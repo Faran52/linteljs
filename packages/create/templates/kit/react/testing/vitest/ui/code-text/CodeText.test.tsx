@@ -4,7 +4,9 @@ import { CodeText } from './CodeText';
 
 describe('CodeText', () => {
   it('sets each marked part as code and the rest as text', () => {
-    const { container } = render(<CodeText text="<code>pnpm check</code> runs <code>lint</code> first" tone="primary" />);
+    const { container } = render(
+      <CodeText text="<code>pnpm check</code> runs <code>lint</code> first" tone="primary" />,
+    );
 
     const codes = [...container.querySelectorAll('code')]
       .map((code) => {
@@ -27,7 +29,9 @@ describe('CodeText', () => {
   it('leaves the code uncoloured without a tone', () => {
     const { container } = render(<CodeText text="<code>pnpm check</code>" />);
 
-    const className = container.querySelector('code')?.getAttribute('class');
+    const className = container
+      .querySelector('code')
+      ?.getAttribute('class');
     expect(className).toBeNull();
   });
 });

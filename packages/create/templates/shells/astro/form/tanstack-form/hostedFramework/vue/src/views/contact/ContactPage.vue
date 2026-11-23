@@ -2,8 +2,8 @@
 import AppButton from '@ui/app-button/AppButton.vue';
 import TextInput from '@ui/text-input/TextInput.vue';
 
-import { useContactForm } from './use-contact-form/useContactForm';
 import { styles } from './ContactView.styles';
+import { useContactForm } from './use-contact-form/useContactForm';
 
 import type { ContactCopyKey } from './utils/contactCopyUtils';
 

@@ -10,7 +10,11 @@ const VITE_CONFIG_PARAMETERS: Readonly<Record<string, Parameter>> = {
   './router': { question: 'router' },
   './notFound': {
     question: 'router',
-    files: { 'client-side': 'notFound.ts', 'react-router-framework': 'notFound.ts' },
+    files: {
+      'react-router-framework': 'notFound.ts',
+      'tanstack-router': 'notFound.ts',
+      'tanstack-router-free': 'notFound.ts',
+    },
   },
 };
 
@@ -135,7 +139,7 @@ export const VITE_REACT_SUBJECTS: readonly Subject[] = [
     path: 'vitest.config.ts',
     base: 'vite-react/vitest-config/vitest.config.ts',
     parameters: {
-      './router': { question: 'router', default: 'react-router-free' },
+      './router': { question: 'router', default: 'single-page' },
       './styling': { question: 'styling', default: 'classes' },
     },
     groups: ROUTER_GROUPS,

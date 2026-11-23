@@ -6,7 +6,7 @@ const sheet = stylex.create({
   // The status pages: a crash, a refusal and a path nothing routes.
   status: {
     display: 'grid',
-    flex: 1,
+    flex: '1',
     placeContent: 'center',
     justifyItems: 'center',
     padding: '1.5rem',

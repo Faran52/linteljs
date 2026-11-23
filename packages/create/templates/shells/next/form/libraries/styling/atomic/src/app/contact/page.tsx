@@ -4,8 +4,8 @@ import { useTranslations } from 'next-intl';
 
 import { Button, TextInput } from '@ui';
 
-import { useContactForm } from './use-contact-form/useContactForm';
 import { styles } from './page.styles';
+import { useContactForm } from './use-contact-form/useContactForm';
 
 import type { ReactNode } from 'react';
 

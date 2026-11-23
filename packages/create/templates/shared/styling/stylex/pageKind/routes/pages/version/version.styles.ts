@@ -82,7 +82,7 @@ const sheet = stylex.create({
   },
 
   value: {
-    flex: 1,
+    flex: '1',
     minWidth: 0,
     margin: 0,
     fontSize: tokens.textBody,

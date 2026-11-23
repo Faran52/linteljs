@@ -14,9 +14,9 @@
       "react-router",
       "react-router-framework"
     ],
-    "react-router-free": [
-      "single-page",
-      "tanstack-router"
+    "tanstack-router-free": [
+      "react-router",
+      "single-page"
     ]
   }
 }

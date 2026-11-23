@@ -6,7 +6,7 @@ const sheet = stylex.create({
   // The 360px floor is what an extension popup gives you.
   hero: {
     display: 'flex',
-    flex: 1,
+    flex: '1',
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',

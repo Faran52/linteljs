@@ -2,8 +2,8 @@ import { t } from '@i18n/i18n';
 
 import { Button, TextInput } from '@ui';
 
-import { createContactForm } from './create-contact-form/createContactForm';
 import { styles } from './ContactPage.styles';
+import { createContactForm } from './create-contact-form/createContactForm';
 
 import type { JSX } from 'solid-js';
 

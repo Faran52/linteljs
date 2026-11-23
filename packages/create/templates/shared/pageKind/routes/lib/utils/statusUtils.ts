@@ -12,7 +12,8 @@ const KNOWN_STATUSES = [STATUSES.forbidden, STATUSES.notFound];
 
 // Any other status is a crash, which shows the server error page.
 export const knownStatus = (code: number): (typeof KNOWN_STATUSES)[number] | undefined => {
-  return KNOWN_STATUSES.find((status) => {
-    return status.code === code;
-  });
+  return KNOWN_STATUSES
+    .find((status) => {
+      return status.code === code;
+    });
 };

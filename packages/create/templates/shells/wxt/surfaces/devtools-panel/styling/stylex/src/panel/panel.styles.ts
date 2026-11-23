@@ -5,7 +5,7 @@ import { tokens } from '@styles/tokens.stylex';
 const sheet = stylex.create({
   hero: {
     display: 'flex',
-    flex: 1,
+    flex: '1',
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',

@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next';
 
 import { Button, TextInput } from '@ui';
 
-import { useContactForm } from './use-contact-form/useContactForm';
 import { styles } from './ContactPage.styles';
+import { useContactForm } from './use-contact-form/useContactForm';
 
 import type { FC } from 'react';
 

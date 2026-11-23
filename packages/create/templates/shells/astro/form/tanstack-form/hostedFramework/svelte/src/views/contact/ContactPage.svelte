@@ -2,8 +2,8 @@
   import Button from '@ui/button/Button.svelte';
   import TextInput from '@ui/text-input/TextInput.svelte';
 
-  import { useContactForm } from './use-contact-form/useContactForm';
   import { styles } from './ContactView.styles';
+  import { useContactForm } from './use-contact-form/useContactForm';
 
   import type { ContactCopyKey } from './utils/contactCopyUtils';
 

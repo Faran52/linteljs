@@ -6,7 +6,6 @@
     "oxc-transform-react"
   ],
   "scripts": {
-    "typecheck": "tsc --noEmit",
     "dev": "vite",
     "preview": "vite preview",
     "build": "vite build"

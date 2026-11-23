@@ -4,9 +4,20 @@
     "@tanstack/react-router"
   ],
   "devDependencies": [
-    "@tanstack/eslint-plugin-router"
+    "@tanstack/eslint-plugin-router",
+    "@tanstack/router-cli",
+    "@tanstack/router-plugin"
   ],
   "eslint": {
-    "router": "tanstack-router"
+    "router": "tanstack-router",
+    "ignores": [
+      "src/routeTree.gen.ts"
+    ]
+  },
+  "scripts": {
+    "typecheck": "tsr generate && tsc --noEmit",
+    "prepare": [
+      "tsr generate"
+    ]
   }
 }
