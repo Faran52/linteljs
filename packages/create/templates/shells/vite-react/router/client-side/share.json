@@ -12,14 +12,7 @@
     "build": "vite build"
   },
   "eslint": {
-    "html": true,
-    "ignores": [
-      "dist/**",
-      "coverage/**",
-      ".claude/**",
-      ".agents/**",
-      "plugins/linteljs/**"
-    ]
+    "html": true
   },
   "gitignore": [
     "dist",

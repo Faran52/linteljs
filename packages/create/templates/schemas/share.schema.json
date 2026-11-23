@@ -63,7 +63,7 @@
       "uniqueItems": true
     },
     "eslint": {
-      "description": "Options of the one `linteljs()` call; an option is set once.",
+      "description": "Options of the one `linteljs()` call; lists are unioned, any other option is set once.",
       "type": "object",
       "propertyNames": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" }
     },

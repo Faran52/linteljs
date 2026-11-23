@@ -88,7 +88,14 @@
     },
     "folderNaming": {
       "src/**/": "@(+([a-z0-9])*(-+([a-z0-9]))|__tests__|\\[*\\]|\\(*\\)|{*})"
-    }
+    },
+    "ignores": [
+      "dist/**",
+      "coverage/**",
+      ".claude/**",
+      ".agents/**",
+      "plugins/linteljs/**"
+    ]
   },
   "gitignore": [
     "node_modules/",

@@ -15,6 +15,7 @@ import {
 import {
   difference,
   intersection,
+  omitBy,
   pickBy,
   xor,
 } from 'es-toolkit';
@@ -326,6 +327,15 @@ describe('layerReader, on the vite-react shell', () => {
     return difference(names, whole);
   };
 
+  const eslintOptions = (share: Share): string[] => {
+    const options = shareOf(share, 'eslint');
+    const single = omitBy(options, (value) => {
+      return Array.isArray(value);
+    });
+
+    return Object.keys(single);
+  };
+
   const compilerScalars = (share: Share): string[] => {
     const tsconfig = shareOf(share, 'tsconfig');
     const options = shareOf(tsconfig, 'compilerOptions');
@@ -415,7 +425,7 @@ describe('layerReader, on the vite-react shell', () => {
 
   it.each([
     ['whole script', wholeScripts],
-    ['eslint option', keysUnder('eslint')],
+    ['eslint option', eslintOptions],
     ['tsconfig scalar', compilerScalars],
     ['package field', keysUnder('package')],
   ])('sets no %s twice', (_kind, keysOf) => {

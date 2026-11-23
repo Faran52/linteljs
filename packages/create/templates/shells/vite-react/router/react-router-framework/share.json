@@ -21,11 +21,6 @@
   },
   "eslint": {
     "ignores": [
-      "dist/**",
-      "coverage/**",
-      ".claude/**",
-      ".agents/**",
-      "plugins/linteljs/**",
       ".react-router/**",
       "build/**"
     ],
