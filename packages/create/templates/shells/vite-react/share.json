@@ -47,12 +47,57 @@
     "husky",
     "jiti",
     "lint-staged",
-    "stylelint",
-    "stylelint-config-recess-order",
-    "stylelint-config-standard",
-    "stylelint-order",
     "typescript",
     "vite"
+  ],
+  "allowBuilds": [
+    "@swc/core",
+    "fsevents",
+    "sharp",
+    "unrs-resolver"
+  ],
+  "package": {
+    "type": "module",
+    "private": true
+  },
+  "scripts": {
+    "lint": "eslint . --concurrency auto",
+    "lint:fix": "eslint . --fix --concurrency auto",
+    "lint:types": "node scripts/checkBannedPatterns.ts src",
+    "prepare": [
+      "husky"
+    ]
+  },
+  "gate": [
+    "lint",
+    "lint:types",
+    "lint:css",
+    "typecheck",
+    "test:coverage",
+    "build"
+  ],
+  "eslint": {
+    "framework": "react",
+    "typescript": true,
+    "naming": {
+      "src/**/*.tsx": "!([a-z]*[A-Z]*)",
+      "src/**/!(*.d|*.test|*.spec|*.styles).ts": "CAMEL_CASE",
+      "src/**/*.styles.ts": "!([a-z]*[A-Z]*)",
+      "**/utils/*.ts": "*Utils",
+      "src/**/*.d.ts": "@(+([a-z0-9])*(-+([a-z0-9]))|+([a-z])*([a-zA-Z0-9]))"
+    },
+    "folderNaming": {
+      "src/**/": "@(+([a-z0-9])*(-+([a-z0-9]))|__tests__|\\[*\\]|\\(*\\)|{*})"
+    }
+  },
+  "gitignore": [
+    "node_modules/",
+    ".env",
+    ".env.*",
+    "!.env.example",
+    ".DS_Store",
+    "coverage/",
+    "*.tsbuildinfo"
   ],
   "pages": {
     "home": "src/pages/home",
@@ -62,6 +107,42 @@
   },
   "tsconfig": {
     "compilerOptions": {
+      "rootDir": ".",
+      "target": "esnext",
+      "lib": [
+        "dom",
+        "dom.iterable",
+        "esnext"
+      ],
+      "useDefineForClassFields": true,
+      "jsx": "react-jsx",
+      "module": "esnext",
+      "moduleResolution": "bundler",
+      "resolveJsonModule": true,
+      "allowImportingTsExtensions": true,
+      "isolatedModules": true,
+      "moduleDetection": "force",
+      "importHelpers": true,
+      "verbatimModuleSyntax": true,
+      "noEmit": true,
+      "incremental": true,
+      "strict": true,
+      "noUncheckedIndexedAccess": true,
+      "exactOptionalPropertyTypes": true,
+      "noImplicitOverride": true,
+      "noFallthroughCasesInSwitch": true,
+      "allowUnreachableCode": false,
+      "allowUnusedLabels": false,
+      "erasableSyntaxOnly": true,
+      "allowJs": true,
+      "checkJs": false,
+      "skipLibCheck": true,
+      "esModuleInterop": true,
+      "forceConsistentCasingInFileNames": true,
+      "types": [
+        "node",
+        "vite/client"
+      ],
       "paths": {
         "@router/*": [
           "./src/router/*"
@@ -106,7 +187,19 @@
           "./src/i18n/*"
         ]
       }
-    }
+    },
+    "include": [
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.mts"
+    ],
+    "exclude": [
+      "node_modules",
+      "dist",
+      "build",
+      "coverage",
+      "plugins/linteljs"
+    ]
   },
   "place": {
     "naming": "camel",

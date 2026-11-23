@@ -4,7 +4,15 @@ import {
   STYLEX_PURE_CALLS,
 } from '../constants';
 
-import type { Subject } from '../../utils/variantUtils';
+import type { Parameter, Subject } from '../../utils/variantUtils';
+
+const VITE_CONFIG_PARAMETERS: Readonly<Record<string, Parameter>> = {
+  './router': { question: 'router' },
+  './notFound': {
+    question: 'router',
+    files: { 'client-side': 'notFound.ts', 'react-router-framework': 'notFound.ts' },
+  },
+};
 
 export const VITE_REACT_SUBJECTS: readonly Subject[] = [
   {
@@ -84,6 +92,52 @@ export const VITE_REACT_SUBJECTS: readonly Subject[] = [
     path: 'src/root.tsx',
     base: 'vite-react/root/root.tsx',
     parameters: { './styling': { question: 'styling', default: 'classes' } },
+    groups: ROUTER_GROUPS,
+    plainData: [],
+    pureCalls: [],
+    modules: {},
+  },
+  {
+    shell: 'vite-react',
+    path: 'vite.config.ts',
+    where: { styling: 'css' },
+    base: 'vite-react/vite-config/vite.config.ts',
+    parameters: VITE_CONFIG_PARAMETERS,
+    groups: ROUTER_GROUPS,
+    plainData: [],
+    pureCalls: [],
+    modules: {},
+  },
+  {
+    shell: 'vite-react',
+    path: 'vite.config.ts',
+    where: { styling: 'tailwind' },
+    base: 'vite-react/vite-config/vite.config.tailwind.ts',
+    parameters: VITE_CONFIG_PARAMETERS,
+    groups: ROUTER_GROUPS,
+    plainData: [],
+    pureCalls: [],
+    modules: {},
+  },
+  {
+    shell: 'vite-react',
+    path: 'vite.config.ts',
+    where: { styling: 'stylex' },
+    base: 'vite-react/vite-config/vite.config.stylex.ts',
+    parameters: VITE_CONFIG_PARAMETERS,
+    groups: ROUTER_GROUPS,
+    plainData: [],
+    pureCalls: [],
+    modules: {},
+  },
+  {
+    shell: 'vite-react',
+    path: 'vitest.config.ts',
+    base: 'vite-react/vitest-config/vitest.config.ts',
+    parameters: {
+      './router': { question: 'router', default: 'react-router-free' },
+      './styling': { question: 'styling', default: 'classes' },
+    },
     groups: ROUTER_GROUPS,
     plainData: [],
     pureCalls: [],

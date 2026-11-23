@@ -3,11 +3,50 @@
   "dependencies": [
     "@react-router/node",
     "@react-router/serve",
-    "es-toolkit",
     "isbot",
     "react-router"
   ],
   "devDependencies": [
     "@react-router/dev"
-  ]
+  ],
+  "scripts": {
+    "typecheck": "react-router typegen && tsc --noEmit",
+    "dev": "react-router dev",
+    "start": "react-router-serve ./build/server/index.js",
+    "preview": "react-router-serve ./build/server/index.js",
+    "build": "react-router build",
+    "prepare": [
+      "react-router typegen"
+    ]
+  },
+  "eslint": {
+    "ignores": [
+      "dist/**",
+      "coverage/**",
+      ".claude/**",
+      ".agents/**",
+      "plugins/linteljs/**",
+      ".react-router/**",
+      "build/**"
+    ],
+    "aliasExempt": [
+      "src/routes.ts"
+    ],
+    "enforceRelativeImports": true
+  },
+  "gitignore": [
+    "/.react-router/",
+    "/build/"
+  ],
+  "tsconfig": {
+    "compilerOptions": {
+      "rootDirs": [
+        ".",
+        "./.react-router/types"
+      ]
+    },
+    "include": [
+      ".react-router/types/**/*"
+    ]
+  }
 }

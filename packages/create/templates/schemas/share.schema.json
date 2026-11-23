@@ -36,6 +36,49 @@
     },
     "dependencies": { "$ref": "#/$defs/packageNames" },
     "devDependencies": { "$ref": "#/$defs/packageNames" },
+    "allowBuilds": {
+      "description": "Packages whose install scripts may run, unioned.",
+      "$ref": "#/$defs/packageNames"
+    },
+    "package": {
+      "description": "Other package.json fields, as written there.",
+      "type": "object"
+    },
+    "scripts": {
+      "description": "package.json script name -> the whole script, set once; or commands, joined over every folder's list in folder order with `&&`.",
+      "type": "object",
+      "propertyNames": { "type": "string", "pattern": "^[a-z][a-z0-9]*([:-][a-z0-9]+)*$" },
+      "additionalProperties": {
+        "oneOf": [
+          { "type": "string", "minLength": 1 },
+          { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1, "uniqueItems": true }
+        ]
+      }
+    },
+    "gate": {
+      "description": "Shell only: the scripts `check` chains, in order, less those the project lacks.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "eslint": {
+      "description": "Options of the one `linteljs()` call; an option is set once.",
+      "type": "object",
+      "propertyNames": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" }
+    },
+    "gitignore": {
+      "description": ".gitignore lines, appended in folder order without repeats.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "setupFiles": {
+      "description": "Test setup files the folder places under `__mocks__/`, which the generated setup imports in folder order.",
+      "type": "array",
+      "items": { "type": "string", "pattern": "^setup[A-Z][A-Za-z0-9]*\\.tsx?$" },
+      "uniqueItems": true
+    },
     "providers": {
       "type": "array",
       "items": {
@@ -84,13 +127,20 @@
       "enum": ["react", "vue", "svelte", "solid", "angular", "none"]
     },
     "tsconfig": {
-      "description": "Shell or shell value: what it adds to the generated tsconfig.json.",
+      "description": "Shell or shell value: what it adds to the generated tsconfig.json; lists are unioned, any other option is set once.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "include": { "$ref": "#/$defs/globs" },
+        "exclude": { "$ref": "#/$defs/globs" },
         "compilerOptions": {
           "type": "object",
-          "additionalProperties": false,
+          "additionalProperties": {
+            "oneOf": [
+              { "type": ["string", "boolean"] },
+              { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+            ]
+          },
           "properties": {
             "paths": {
               "description": "Alias -> its directory, the one alias source: placement resolves layer imports through it.",
@@ -116,6 +166,7 @@
     }
   },
   "$defs": {
+    "globs": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
     "questionKey": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" },
     "value": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]*$|^[a-z]{2}(-[A-Z]{2})?$" },
     "packageNames": {

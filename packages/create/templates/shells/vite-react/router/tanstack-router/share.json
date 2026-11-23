@@ -1,13 +1,12 @@
 {
   "$schema": "../../../../schemas/share.schema.json",
   "dependencies": [
-    "@tanstack/react-router",
-    "es-toolkit"
+    "@tanstack/react-router"
   ],
   "devDependencies": [
-    "@html-eslint/eslint-plugin",
-    "@html-eslint/parser",
-    "@tanstack/eslint-plugin-router",
-    "oxc-transform-react"
-  ]
+    "@tanstack/eslint-plugin-router"
+  ],
+  "eslint": {
+    "router": "tanstack-router"
+  }
 }

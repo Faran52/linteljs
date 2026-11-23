@@ -1,13 +1,7 @@
 {
   "$schema": "../../../../schemas/share.schema.json",
-  "dependencies": [
-    "es-toolkit"
-  ],
   "devDependencies": [
-    "@html-eslint/eslint-plugin",
-    "@html-eslint/parser",
-    "msw",
-    "oxc-transform-react"
+    "msw"
   ],
   "tsconfig": {
     "compilerOptions": {
@@ -17,5 +11,20 @@
         ]
       }
     }
+  },
+  "allowBuilds": [
+    "msw"
+  ],
+  "package": {
+    "msw": {
+      "workerDirectory": [
+        "public"
+      ]
+    }
+  },
+  "scripts": {
+    "prepare": [
+      "msw init"
+    ]
   }
 }

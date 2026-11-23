@@ -1,26 +1,33 @@
 {
   "$schema": "../../../../schemas/share.schema.json",
-  "dependencies": [
-    "es-toolkit"
-  ],
   "devDependencies": [
-    "@html-eslint/eslint-plugin",
-    "@html-eslint/parser",
     "@testing-library/dom",
     "@testing-library/react",
     "@vitest/coverage-v8",
     "@vitest/eslint-plugin",
     "happy-dom",
-    "oxc-transform-react",
     "vitest"
   ],
   "tsconfig": {
     "compilerOptions": {
+      "types": [
+        "vitest/globals"
+      ],
       "paths": {
         "@mocks/*": [
           "./__mocks__/*"
         ]
       }
     }
-  }
+  },
+  "scripts": {
+    "test": "vitest run --passWithNoTests",
+    "test:coverage": "vitest run --coverage"
+  },
+  "eslint": {
+    "testing": "vitest"
+  },
+  "setupFiles": [
+    "setupI18n.ts"
+  ]
 }

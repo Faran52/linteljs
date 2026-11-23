@@ -1,13 +1,12 @@
 {
   "$schema": "../../../../schemas/share.schema.json",
   "dependencies": [
-    "@tanstack/react-query",
-    "es-toolkit"
+    "@tanstack/react-query"
   ],
   "devDependencies": [
-    "@html-eslint/eslint-plugin",
-    "@html-eslint/parser",
-    "@tanstack/eslint-plugin-query",
-    "oxc-transform-react"
-  ]
+    "@tanstack/eslint-plugin-query"
+  ],
+  "eslint": {
+    "data": "tanstack-query"
+  }
 }

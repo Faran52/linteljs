@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../../schemas/share.schema.json",
+  "devDependencies": [
+    "@html-eslint/eslint-plugin",
+    "@html-eslint/parser",
+    "oxc-transform-react"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "dev": "vite",
+    "preview": "vite preview",
+    "build": "vite build"
+  },
+  "eslint": {
+    "html": true,
+    "ignores": [
+      "dist/**",
+      "coverage/**",
+      ".claude/**",
+      ".agents/**",
+      "plugins/linteljs/**"
+    ]
+  },
+  "gitignore": [
+    "dist",
+    "dist-ssr",
+    "*.local"
+  ]
+}
