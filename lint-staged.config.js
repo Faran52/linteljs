@@ -11,7 +11,7 @@ const config = {
 
     return commands;
   },
-  '*.css': ['stylelint --fix'],
+  '*.css': ['stylelint --config stylelint.config.js --fix'],
 };
 
 export default config;

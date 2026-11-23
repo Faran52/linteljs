@@ -1,4 +1,4 @@
-@import url("tailwindcss");
-@import url("./styles/tokens.css");
-@import url("./styles/base.css");
-@import url("./styles/theme.css");
+@import "tailwindcss";
+@import "./styles/tokens.css";
+@import "./styles/base.css";
+@import "./styles/theme.css";
