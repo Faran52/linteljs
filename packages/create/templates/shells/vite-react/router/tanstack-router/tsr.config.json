@@ -1,3 +1,4 @@
 {
-  "routeFileIgnorePattern": "\\.test\\."
+  "routeFileIgnorePattern": "\\.test\\.",
+  "routeTreeFileHeader": []
 }
