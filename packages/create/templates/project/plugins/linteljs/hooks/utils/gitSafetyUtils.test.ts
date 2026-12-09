@@ -205,6 +205,38 @@ const DENIED: CommandProbe[] = [
     label: 'amend beside a substituted message',
     command: 'git commit -m "$(echo x)" --amend',
   },
+  {
+    label: 'commit -n, the short --no-verify',
+    command: 'git commit -n -F m.txt',
+  },
+  {
+    label: '-n inside a short cluster',
+    command: 'git commit -an -F m.txt',
+  },
+  {
+    label: 'an abbreviated --no-verify',
+    command: 'git push --no-verif',
+  },
+  {
+    label: 'an abbreviated --amend',
+    command: 'git commit --amen -F m.txt',
+  },
+  {
+    label: 'add ./',
+    command: 'git add ./',
+  },
+  {
+    label: 'add :/ (the whole tree)',
+    command: 'git add :/',
+  },
+  {
+    label: 'add :(top)',
+    command: 'git add ":(top)"',
+  },
+  {
+    label: 'an abbreviated add --all',
+    command: 'git add --al',
+  },
 ];
 
 const UNREADABLE_COMMANDS: CommandProbe[] = [
@@ -358,6 +390,26 @@ const CLEARED: CommandProbe[] = [
   {
     label: 'substituted message in its other spellings',
     command: 'git commit --message "$(a)" -F "$(b)" --file "$(c)" --message="$(d)" -m"$(e)"',
+  },
+  {
+    label: 'a message that is only n',
+    command: 'git commit -mn',
+  },
+  {
+    label: '-n after a valued short option',
+    command: 'git commit -Fn.txt',
+  },
+  {
+    label: 'push -n, a dry run',
+    command: 'git push -n',
+  },
+  {
+    label: 'add of a dotted path',
+    command: 'git add ./src/a.ts',
+  },
+  {
+    label: 'an ambiguous --a',
+    command: 'git commit --a -F m.txt',
   },
 ];
 

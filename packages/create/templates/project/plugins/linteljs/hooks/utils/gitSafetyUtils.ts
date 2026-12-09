@@ -38,11 +38,53 @@ const beforeSeparator = (arguments_: string[]): string[] => {
   return separator === -1 ? arguments_ : arguments_.slice(0, separator);
 };
 
+// Git takes any unambiguous prefix of a long option, so `--amen` is `--amend`.
+const isLongOption = (argument: string, option: string, shortest: number): boolean => {
+  return argument.length >= shortest && option.startsWith(argument);
+};
+
+// Pathspecs that name the whole tree: `.`, `./`, `:/` and `:(top)`, with or without a trailing `.`.
+const WHOLE_TREE = /^(?:\.\/?|:\/\.?|:\(top\)\.?)$/u;
+
 const addIsBanned = (arguments_: string[]): boolean => {
   const options = beforeSeparator(arguments_);
-  return arguments_.includes('.') || options
+  return arguments_
     .some((argument) => {
-      return argument === '--all' || (/^-[^-]/u.test(argument) && argument.includes('A'));
+      return WHOLE_TREE.test(argument);
+    }) || options
+    .some((argument) => {
+      return isLongOption(argument, '--all', '--al'.length) || (/^-[^-]/u.test(argument) && argument.includes('A'));
+    });
+};
+
+// Short commit options that take a value: the rest of a cluster after one of them is that value.
+const COMMIT_VALUED_SHORT = new Set([
+  'm',
+  'F',
+  'c',
+  'C',
+  't',
+]);
+
+// `-n` is `--no-verify` for commit, alone or in a cluster such as `-anm`.
+const hasShortNoVerify = (options: string[]): boolean => {
+  return options
+    .some((option) => {
+      if (!/^-[^-]/u.test(option)) {
+        return false;
+      }
+
+      for (const flag of option.slice(1)) {
+        if (flag === 'n') {
+          return true;
+        }
+
+        if (COMMIT_VALUED_SHORT.has(flag)) {
+          return false;
+        }
+      }
+
+      return false;
     });
 };
 
@@ -96,11 +138,17 @@ const gitVerdict = ({ tokens, opaque }: ParsedCommand): string | undefined => {
     return UNREADABLE_REASON;
   }
 
-  if (options.includes('--no-verify')) {
+  if (options
+    .some((option) => {
+      return isLongOption(option, '--no-verify', '--no-veri'.length);
+    }) || (subcommand === 'commit' && hasShortNoVerify(options))) {
     return NO_VERIFY;
   }
 
-  if (subcommand === 'commit' && options.includes('--amend')) {
+  if (subcommand === 'commit' && options
+    .some((option) => {
+      return isLongOption(option, '--amend', '--am'.length);
+    })) {
     return AMEND;
   }
 
