@@ -18,6 +18,7 @@ import {
 } from 'vitest';
 
 import { bannedPatternReason } from './bannedPatternUtils.ts';
+import { nodeSystem } from './nodeSystemUtils.ts';
 
 import type { EditInput } from './hostUtils.ts';
 
@@ -87,17 +88,17 @@ describe('bannedPatternReason', () => {
     return input;
   };
 
-  it('checks a path relative to the cwd, and tells the agent what to do', () => {
-    const reason = bannedPatternReason(edit(['src/app.ts']), undefined);
+  it('checks a path relative to the cwd, and tells the agent what to do', async () => {
+    const reason = await bannedPatternReason(nodeSystem, edit(['src/app.ts']), undefined);
 
     expect(reason).toBe(`${join(cwd, 'src/app.ts')} now holds a banned pattern, so the edit was blocked. Build `
       + 'the real type instead of casting or suppressing, then write the file again.\nbad cast');
   });
 
-  it('clears a file the checker passes, and checks each path once', () => {
+  it('clears a file the checker passes, and checks each path once', async () => {
     writeFileSync(join(cwd, 'src/safe.ts'), 'safe\n');
 
-    const reason = bannedPatternReason(edit(['src/safe.ts', './src/safe.ts']), undefined);
+    const reason = await bannedPatternReason(nodeSystem, edit(['src/safe.ts', './src/safe.ts']), undefined);
 
     expect(reason).toBeUndefined();
     const actual = checkedPaths();
@@ -109,11 +110,11 @@ describe('bannedPatternReason', () => {
     ['the host names the project root', true],
     ['the host names nothing, so it is found by walking up', false],
   ])('an agent working from a subdirectory, when %s', (_case, hosted) => {
-    it('checks the file against the root checker rather than blocking on a missing one', () => {
+    it('checks the file against the root checker rather than blocking on a missing one', async () => {
       mkdirSync(join(cwd, 'dist'));
 
       const input = edit(['../src/app.ts'], join(cwd, 'dist'));
-      const reason = bannedPatternReason(input, hosted ? cwd : undefined);
+      const reason = await bannedPatternReason(nodeSystem, input, hosted ? cwd : undefined);
 
       expect(reason).toContain('bad cast');
       const actual = checkedPaths();
@@ -122,45 +123,45 @@ describe('bannedPatternReason', () => {
     });
   });
 
-  it('reads an empty project directory as none', () => {
-    const reason = bannedPatternReason(edit(['src/app.ts']), '');
+  it('reads an empty project directory as none', async () => {
+    const reason = await bannedPatternReason(nodeSystem, edit(['src/app.ts']), '');
     expect(reason).toContain('bad cast');
   });
 
-  it('finds the checker under the project directory when the cwd is outside the project', () => {
+  it('finds the checker under the project directory when the cwd is outside the project', async () => {
     const prefix = join(tmpdir(), 'linteljs-hook-outside-');
     const outside = mkdtempSync(prefix);
     const file = join(cwd, 'src/app.ts');
 
-    const reason = bannedPatternReason(edit([file], outside), cwd);
+    const reason = await bannedPatternReason(nodeSystem, edit([file], outside), cwd);
     rmSync(outside, { recursive: true });
 
     expect(reason).toContain('bad cast');
   });
 
-  it('falls back to the cwd when the project directory holds no checker', () => {
+  it('falls back to the cwd when the project directory holds no checker', async () => {
     const prefix = join(tmpdir(), 'linteljs-hook-elsewhere-');
     const elsewhere = mkdtempSync(prefix);
 
-    const reason = bannedPatternReason(edit(['src/app.ts']), elsewhere);
+    const reason = await bannedPatternReason(nodeSystem, edit(['src/app.ts']), elsewhere);
     rmSync(elsewhere, { recursive: true });
 
     expect(reason).toContain('bad cast');
   });
 
-  it('stays silent when no checker exists above the file at all', () => {
+  it('stays silent when no checker exists above the file at all', async () => {
     rmSync(join(cwd, 'scripts/checkBannedPatterns.ts'));
 
-    const reason = bannedPatternReason(edit(['src/app.ts']), undefined);
+    const reason = await bannedPatternReason(nodeSystem, edit(['src/app.ts']), undefined);
     expect(reason).toBeUndefined();
   });
 
-  it('passes metacharacter, space, and newline paths without shell evaluation', () => {
+  it('passes metacharacter, space, and newline paths without shell evaluation', async () => {
     const relative = 'src/space ; $(touch injected)\nname.ts';
     const absolute = join(cwd, relative);
     writeFileSync(absolute, 'fail\n');
 
-    const reason = bannedPatternReason(edit([relative]), undefined);
+    const reason = await bannedPatternReason(nodeSystem, edit([relative]), undefined);
 
     expect(reason).toContain('now holds a banned pattern');
     const actual = checkedPaths();
@@ -170,18 +171,18 @@ describe('bannedPatternReason', () => {
     expect(exists).toBe(false);
   });
 
-  it('keeps multiline checker output as it is', () => {
+  it('keeps multiline checker output as it is', async () => {
     writeFileSync(join(cwd, 'src/escape.ts'), 'fail escape\n');
 
-    const reason = bannedPatternReason(edit(['src/escape.ts']), undefined);
+    const reason = await bannedPatternReason(nodeSystem, edit(['src/escape.ts']), undefined);
 
     expect(reason).toMatch(/\nbad "cast"\nline\\slash\tend$/u);
   });
 
-  it('ignores missing files and irrelevant extensions', () => {
+  it('ignores missing files and irrelevant extensions', async () => {
     writeFileSync(join(cwd, 'src/app.ts.md'), 'fail\n');
 
-    const reason = bannedPatternReason(edit([
+    const reason = await bannedPatternReason(nodeSystem, edit([
       'src/missing.ts',
       'src/app.md',
       'src/app.ts.md',

@@ -1,9 +1,6 @@
 import { eslintFixReason } from './utils/eslintFixUtils.ts';
-import {
-  readCommand,
-  readPayload,
-  writeDecision,
-} from './utils/hostUtils.ts';
+import { readCommand } from './utils/hostUtils.ts';
+import { readPayload, writeDecision } from './utils/nodeSystemUtils.ts';
 
 const payload = readPayload();
 const input = payload === undefined ? undefined : readCommand(payload, 'postToolUse');

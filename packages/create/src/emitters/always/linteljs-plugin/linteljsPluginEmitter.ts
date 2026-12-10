@@ -58,6 +58,7 @@ export const linteljsPluginEmitter = (workspace: Workspace): Artifact[] => {
     copied('plugins/linteljs/hooks/utils/generatedFileUtils.ts'),
     copied('plugins/linteljs/hooks/utils/gitSafetyUtils.ts'),
     copied('plugins/linteljs/hooks/utils/hostUtils.ts'),
+    copied('plugins/linteljs/hooks/utils/nodeSystemUtils.ts'),
   ];
 
   return artifacts;

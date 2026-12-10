@@ -1,8 +1,8 @@
 import { finishCheck } from './utils/checkGateUtils.ts';
-import { readPayload } from './utils/hostUtils.ts';
+import { nodeSystem, readPayload } from './utils/nodeSystemUtils.ts';
 
 const payload = readPayload();
 
 if (payload !== undefined) {
-  finishCheck(payload);
+  await finishCheck(nodeSystem, payload);
 }

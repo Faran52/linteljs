@@ -35,6 +35,7 @@ import {
   startCheck,
   treeOf,
 } from './checkGateUtils.ts';
+import { nodeSystem } from './nodeSystemUtils.ts';
 
 let root = '';
 
@@ -67,9 +68,9 @@ const shell = (command: string, event = 'PreToolUse', tool = 'Bash'): object => 
   return payload;
 };
 
-const runCheck = (command: string, event = 'PostToolUse'): void => {
-  startCheck(shell(command));
-  finishCheck(shellResult(root, command, event));
+const runCheck = async (command: string, event = 'PostToolUse'): Promise<void> => {
+  await startCheck(nodeSystem, shell(command));
+  await finishCheck(nodeSystem, shellResult(root, command, event));
 };
 
 const scratchDirectory = (name: string): string => {
@@ -132,8 +133,8 @@ describe('managerOf', () => {
 });
 
 describe('projectOf', () => {
-  it('reads the root, the state directory, the index and the manager', () => {
-    const project = projectOf(root);
+  it('reads the root, the state directory, the index and the manager', async () => {
+    const project = await projectOf(nodeSystem, root);
 
     expect(project).toEqual({
       root,
@@ -147,13 +148,13 @@ describe('projectOf', () => {
   it.each([
     ['a PATH of relative entries only', 'bin:.'],
     ['no PATH', undefined],
-  ])('answers nothing with %s, so no git in the working directory runs', (_label, path) => {
+  ])('answers nothing with %s, so no git in the working directory runs', async (_label, path) => {
     vi.stubEnv('PATH', path);
-    const project = projectOf(root);
+    const project = await projectOf(nodeSystem, root);
     expect(project).toBeUndefined();
   });
 
-  it('runs the first git in an absolute PATH entry, past a relative one and one with no git', () => {
+  it('runs the first git in an absolute PATH entry, past a relative one and one with no git', async () => {
     const planted = scratchDirectory('planted');
     const empty = scratchDirectory('empty');
     const failing = '#!/bin/sh\nexit 1\n';
@@ -168,7 +169,7 @@ describe('projectOf', () => {
 
     vi.stubEnv('PATH', path);
 
-    const project = projectOf(root);
+    const project = await projectOf(nodeSystem, root);
     rmSync(planted, { recursive: true });
     rmSync(empty, { recursive: true });
 
@@ -178,19 +179,19 @@ describe('projectOf', () => {
   it.each([
     ['one', 'echo {root}'],
     ['four', 'printf "{root}\\n{root}\\n{root}\\n{root}\\n"'],
-  ])('answers nothing from a git that names %s of its five paths', (_label, script) => {
+  ])('answers nothing from a git that names %s of its five paths', async (_label, script) => {
     const planted = scratchDirectory('short');
     const body = script.replaceAll('{root}', root);
     writeFileSync(join(planted, 'git'), `#!/bin/sh\n${body}\n`, { mode: 0o755 });
     vi.stubEnv('PATH', planted);
 
-    const project = projectOf(root);
+    const project = await projectOf(nodeSystem, root);
     rmSync(planted, { recursive: true });
 
     expect(project).toBeUndefined();
   });
 
-  it('keeps what git writes to stderr out of the hook\'s output', () => {
+  it('keeps what git writes to stderr out of the hook\'s output', async () => {
     rmSync(join(root, '.git'), {
       force: true,
       recursive: true,
@@ -198,16 +199,16 @@ describe('projectOf', () => {
 
     const write = vi.spyOn(process.stderr, 'write');
 
-    projectOf(root);
+    await projectOf(nodeSystem, root);
     const calls = write.mock.calls.length;
     write.mockRestore();
 
     expect(calls).toBe(0);
   });
 
-  it('answers nothing for a project with no check script, or outside a repository', () => {
+  it('answers nothing for a project with no check script, or outside a repository', async () => {
     writeManifest({ scripts: { test: 'true' } });
-    const unchecked = projectOf(root);
+    const unchecked = await projectOf(nodeSystem, root);
 
     rmSync(join(root, '.git'), {
       force: true,
@@ -215,7 +216,7 @@ describe('projectOf', () => {
     });
 
     writeManifest({ scripts: { check: 'true' } });
-    const outside = projectOf(root);
+    const outside = await projectOf(nodeSystem, root);
 
     expect(unchecked).toBeUndefined();
     expect(outside).toBeUndefined();
@@ -223,16 +224,16 @@ describe('projectOf', () => {
 });
 
 describe('treeOf', () => {
-  it('counts untracked files, leaves ignored ones out, and never touches the real index', () => {
+  it('counts untracked files, leaves ignored ones out, and never touches the real index', async () => {
     writeFileSync(join(root, '.gitignore'), 'ignored.txt\n');
     git('add', '.gitignore');
     const staged = git('diff', '--cached', '--name-only');
-    const project = projectOf(root);
-    const first = project === undefined ? undefined : treeOf(project);
+    const project = await projectOf(nodeSystem, root);
+    const first = project === undefined ? undefined : await treeOf(nodeSystem, project);
     writeFileSync(join(root, 'ignored.txt'), 'x');
-    const ignored = project === undefined ? undefined : treeOf(project);
+    const ignored = project === undefined ? undefined : await treeOf(nodeSystem, project);
     writeFileSync(join(root, 'new.ts'), 'x');
-    const untracked = project === undefined ? undefined : treeOf(project);
+    const untracked = project === undefined ? undefined : await treeOf(nodeSystem, project);
     const stagedAfter = git('diff', '--cached', '--name-only');
 
     expect(first).toMatch(/^[\da-f]{40}$/u);
@@ -241,29 +242,29 @@ describe('treeOf', () => {
     expect(stagedAfter).toBe(staged);
   });
 
-  it('keeps a tracked file that is now ignored', () => {
+  it('keeps a tracked file that is now ignored', async () => {
     writeFileSync(join(root, 'tracked.txt'), 'x');
     git('add', 'tracked.txt');
     writeFileSync(join(root, '.gitignore'), 'tracked.txt\n');
-    const project = projectOf(root);
-    const tree = project === undefined ? undefined : treeOf(project);
+    const project = await projectOf(nodeSystem, root);
+    const tree = project === undefined ? undefined : await treeOf(nodeSystem, project);
     const listing = git('ls-tree', '--name-only', tree ?? 'HEAD');
     const names = listing.split('\n');
 
     expect(names).toContain('tracked.txt');
   });
 
-  it('builds a tree before the repository has an index', () => {
-    const project = projectOf(root);
-    const tree = project === undefined ? undefined : treeOf(project);
+  it('builds a tree before the repository has an index', async () => {
+    const project = await projectOf(nodeSystem, root);
+    const tree = project === undefined ? undefined : await treeOf(nodeSystem, project);
     expect(tree).toMatch(/^[\da-f]{40}$/u);
   });
 
-  it('answers nothing when git refuses', () => {
-    const project = projectOf(root);
+  it('answers nothing when git refuses', async () => {
+    const project = await projectOf(nodeSystem, root);
     const tree = project === undefined
       ? 'no project'
-      : treeOf({
+      : await treeOf(nodeSystem, {
           ...project,
           root: join(root, 'missing'),
         });
@@ -273,14 +274,14 @@ describe('treeOf', () => {
 });
 
 describe('checkState', () => {
-  it('walks from none through running to passed, and goes stale when a file changes', () => {
-    const before = checkState(root);
-    startCheck(shell('pnpm check'));
-    const running = checkState(root);
-    finishCheck(shellResult(root, 'pnpm check', 'PostToolUse'));
-    const passed = checkState(root);
+  it('walks from none through running to passed, and goes stale when a file changes', async () => {
+    const before = await checkState(nodeSystem, root);
+    await startCheck(nodeSystem, shell('pnpm check'));
+    const running = await checkState(nodeSystem, root);
+    await finishCheck(nodeSystem, shellResult(root, 'pnpm check', 'PostToolUse'));
+    const passed = await checkState(nodeSystem, root);
     writeFileSync(join(root, 'changed.ts'), 'x');
-    const stale = checkState(root);
+    const stale = await checkState(nodeSystem, root);
 
     expect([
       before,
@@ -295,15 +296,15 @@ describe('checkState', () => {
     ]);
   });
 
-  it('reads a failed run as failed', () => {
-    runCheck('pnpm check', 'PostToolUseFailure');
-    const state = checkState(root);
+  it('reads a failed run as failed', async () => {
+    await runCheck('pnpm check', 'PostToolUseFailure');
+    const state = await checkState(nodeSystem, root);
     expect(state).toBe('failed');
   });
 
-  it('answers nothing outside a checked project', () => {
+  it('answers nothing outside a checked project', async () => {
     writeManifest({});
-    const state = checkState(root);
+    const state = await checkState(nodeSystem, root);
     expect(state).toBeUndefined();
   });
 
@@ -311,10 +312,10 @@ describe('checkState', () => {
     '{"tree":"abc","result":"done"}',
     '{"result":"passed"}',
     '{',
-  ])('reads a state file it cannot trust, %s, as none', (text) => {
-    runCheck('pnpm check');
+  ])('reads a state file it cannot trust, %s, as none', async (text) => {
+    await runCheck('pnpm check');
     writeFileSync(statePath(), text);
-    const state = checkState(root);
+    const state = await checkState(nodeSystem, root);
 
     expect(state).toBe('none');
   });
@@ -336,9 +337,9 @@ describe('startCheck and finishCheck', () => {
     'FOO=a BAR=b pnpm run check > /tmp/x.log 2>&1',
     'cd . && CI=1 pnpm check > /tmp/check.log 2>&1',
     'pnpm check < /dev/null',
-  ])('counts `%s`', (command) => {
-    runCheck(command);
-    const state = checkState(root);
+  ])('counts `%s`', async (command) => {
+    await runCheck(command);
+    const state = await checkState(nodeSystem, root);
     expect(state).toBe('passed');
   });
 
@@ -375,75 +376,75 @@ describe('startCheck and finishCheck', () => {
     'npm run check',
     'pnpm lint',
     'git status',
-  ])('does not count `%s`', (command) => {
-    runCheck(command);
-    const state = checkState(root);
+  ])('does not count `%s`', async (command) => {
+    await runCheck(command);
+    const state = await checkState(nodeSystem, root);
     expect(state).toBe('none');
   });
 
-  it('records a `cd <dir> &&` check, from anywhere, against <dir>', () => {
+  it('records a `cd <dir> &&` check, from anywhere, against <dir>', async () => {
     const elsewhere = scratchDirectory('elsewhere');
     const payload = {
       ...shell(`cd ${root} && pnpm check > /tmp/check.log 2>&1`),
       cwd: elsewhere,
     };
-    startCheck(payload);
+    await startCheck(nodeSystem, payload);
 
-    finishCheck({
+    await finishCheck(nodeSystem, {
       ...payload,
       hook_event_name: 'PostToolUse',
       tool_response: FINISHED_BASH,
     });
 
-    const state = checkState(root);
+    const state = await checkState(nodeSystem, root);
     rmSync(elsewhere, { recursive: true });
 
     expect(state).toBe('passed');
   });
 
-  it('counts `npm run check` for an npm project, whose bare `npm check` is no script', () => {
+  it('counts `npm run check` for an npm project, whose bare `npm check` is no script', async () => {
     writeManifest({ scripts: { check: 'true' } });
-    runCheck('npm check');
-    const bare = checkState(root);
-    runCheck('npm run check');
-    const run = checkState(root);
+    await runCheck('npm check');
+    const bare = await checkState(nodeSystem, root);
+    await runCheck('npm run check');
+    const run = await checkState(nodeSystem, root);
 
     expect(bare).toBe('none');
     expect(run).toBe('passed');
   });
 
-  it('reads a PowerShell check, and ignores a host other than Claude Code', () => {
-    startCheck({
+  it('reads a PowerShell check, and ignores a host other than Claude Code', async () => {
+    await startCheck(nodeSystem, {
       cursor_version: '2.4.0',
       cwd: root,
       hook_event_name: 'beforeShellExecution',
       command: 'pnpm check',
     });
 
-    const cursor = checkState(root);
-    startCheck(shell('pnpm check', 'PreToolUse', 'PowerShell'));
-    const powershell = checkState(root);
+    const cursor = await checkState(nodeSystem, root);
+    await startCheck(nodeSystem, shell('pnpm check', 'PreToolUse', 'PowerShell'));
+    const powershell = await checkState(nodeSystem, root);
 
     expect(cursor).toBe('none');
     expect(powershell).toBe('running');
   });
 
-  it('finishes only a run it saw start, and leaves a finished one as it was', () => {
-    finishCheck(shellResult(root, 'pnpm check', 'PostToolUse'));
-    const unstarted = checkState(root);
-    runCheck('pnpm check', 'PostToolUseFailure');
-    finishCheck(shellResult(root, 'pnpm check', 'PostToolUse'));
-    const finished = checkState(root);
+  it('finishes only a run it saw start, and leaves a finished one as it was', async () => {
+    await finishCheck(nodeSystem, shellResult(root, 'pnpm check', 'PostToolUse'));
+    const unstarted = await checkState(nodeSystem, root);
+    await runCheck('pnpm check', 'PostToolUseFailure');
+    await finishCheck(nodeSystem, shellResult(root, 'pnpm check', 'PostToolUse'));
+    const finished = await checkState(nodeSystem, root);
 
     expect(unstarted).toBe('none');
     expect(finished).toBe('failed');
   });
 
-  it('records the tree taken as the check started', () => {
-    startCheck(shell('pnpm check'));
+  it('records the tree taken as the check started', async () => {
+    await startCheck(nodeSystem, shell('pnpm check'));
     writeFileSync(join(root, 'during.ts'), 'x');
-    finishCheck(shellResult(root, 'pnpm check', 'PostToolUse'));
-    const state = checkState(root);
+    await finishCheck(nodeSystem, shellResult(root, 'pnpm check', 'PostToolUse'));
+    const state = await checkState(nodeSystem, root);
     const text = readFileSync(statePath(), 'utf8');
     const record: unknown = JSON.parse(text);
 
@@ -482,26 +483,26 @@ describe('startCheck and finishCheck', () => {
       'Exit code 1',
       'failed',
     ],
-  ])('never records a pass for a check %s', (_, response, expected) => {
-    startCheck(shell('pnpm check'));
-    finishCheck(shellResult(root, 'pnpm check', 'PostToolUse', response));
-    const state = checkState(root);
+  ])('never records a pass for a check %s', async (_, response, expected) => {
+    await startCheck(nodeSystem, shell('pnpm check'));
+    await finishCheck(nodeSystem, shellResult(root, 'pnpm check', 'PostToolUse', response));
+    const state = await checkState(nodeSystem, root);
 
     expect(state).toBe(expected);
   });
 
-  it('records nothing for a project with no check script', () => {
+  it('records nothing for a project with no check script', async () => {
     writeManifest({});
-    runCheck('pnpm check');
+    await runCheck('pnpm check');
     writeManifest({ scripts: { check: 'true' } });
-    const state = checkState(root);
+    const state = await checkState(nodeSystem, root);
 
     expect(state).toBe('none');
   });
 
-  it('records nothing when no tree can be built', () => {
+  it('records nothing when no tree can be built', async () => {
     writeFileSync(join(root, '.git/linteljs'), 'a file where the directory goes');
-    startCheck(shell('pnpm check'));
+    await startCheck(nodeSystem, shell('pnpm check'));
     const state = readFileSync(join(root, '.git/linteljs'), 'utf8');
     expect(state).toBe('a file where the directory goes');
   });
@@ -512,8 +513,8 @@ describe('commitGateReason', () => {
     ['git commit -m x', 'not run on these files'],
     ['git -C . commit -m x', 'not run on these files'],
     ['git add a.ts && git commit', 'not run on these files'],
-  ])('holds `%s` until the check passes', (command, why) => {
-    const reason = commitGateReason(shell(command));
+  ])('holds `%s` until the check passes', async (command, why) => {
+    const reason = await commitGateReason(nodeSystem, shell(command));
 
     expect(reason).toContain(why);
     expect(reason).toContain('`pnpm check > /tmp/check.log 2>&1`');
@@ -526,24 +527,24 @@ describe('commitGateReason', () => {
     'cd {root} && git add a.ts && git commit',
     'cd / && git -C {root} commit',
     'Set-Location {root} && git commit',
-  ])('judges `%s` on the project it commits in, not the session\'s', (template) => {
+  ])('judges `%s` on the project it commits in, not the session\'s', async (template) => {
     const elsewhere = scratchDirectory('elsewhere');
     const command = template.replaceAll('{root}', root);
     const payload = {
       ...shell(command),
       cwd: elsewhere,
     };
-    const held = commitGateReason(payload);
-    runCheck('pnpm check');
-    const passed = commitGateReason(payload);
+    const held = await commitGateReason(nodeSystem, payload);
+    await runCheck('pnpm check');
+    const passed = await commitGateReason(nodeSystem, payload);
     rmSync(elsewhere, { recursive: true });
 
     expect(held).toContain('not run on these files');
     expect(passed).toBeUndefined();
   });
 
-  it('reads a `-C` given as another option\'s value as that value', () => {
-    const reason = commitGateReason({
+  it('reads a `-C` given as another option\'s value as that value', async () => {
+    const reason = await commitGateReason(nodeSystem, {
       ...shell(`git --namespace -C -C ${basename(root)} commit`),
       cwd: dirname(root),
     });
@@ -554,11 +555,11 @@ describe('commitGateReason', () => {
     ['cd ~ && git commit', '/'],
     ['cd ~/sub && git commit', '/'],
     ['cd sub~ && git commit', '{root}'],
-  ])('reads a leading `~` in `%s` as the home directory, and no other', (command, cwd) => {
+  ])('reads a leading `~` in `%s` as the home directory, and no other', async (command, cwd) => {
     vi.stubEnv('HOME', root);
     mkdirSync(join(root, 'sub'));
     mkdirSync(join(root, 'sub~'));
-    const reason = commitGateReason({
+    const reason = await commitGateReason(nodeSystem, {
       ...shell(command),
       cwd: cwd.replace('{root}', root),
     });
@@ -569,13 +570,13 @@ describe('commitGateReason', () => {
     'cd /; git commit',
     'cd $() && git commit',
     'git commit -C HEAD',
-  ])('judges `%s` where the session is', (command) => {
-    const reason = commitGateReason(shell(command));
+  ])('judges `%s` where the session is', async (command) => {
+    const reason = await commitGateReason(nodeSystem, shell(command));
     expect(reason).toContain('not run on these files');
   });
 
-  it('says what allowing the commit skips, and how to run the check', () => {
-    const reason = commitGateReason(shell('git commit'));
+  it('says what allowing the commit skips, and how to run the check', async () => {
+    const reason = await commitGateReason(nodeSystem, shell('git commit'));
 
     expect(reason).toBe('Commit held: `pnpm check` has not passed on these files (it has not run on these files). '
       + 'Allowing this commit skips the check. To pass it instead, run `pnpm check` on its own, or with its output '
@@ -585,8 +586,8 @@ describe('commitGateReason', () => {
       + 'chained with one is not counted: its exit status is not the check\'s.');
   });
 
-  it('holds a call whose second commit is in a project not yet checked', () => {
-    runCheck('pnpm check');
+  it('holds a call whose second commit is in a project not yet checked', async () => {
+    await runCheck('pnpm check');
     const other = scratchDirectory('other');
 
     execFileSync('/usr/bin/git', [
@@ -596,24 +597,24 @@ describe('commitGateReason', () => {
     ]);
 
     writeFileSync(join(other, 'package.json'), '{"scripts":{"check":"true"}}');
-    const reason = commitGateReason(shell(`git commit && git -C ${other} commit`));
+    const reason = await commitGateReason(nodeSystem, shell(`git commit && git -C ${other} commit`));
     rmSync(other, { recursive: true });
 
     expect(reason).toMatch(/^Commit held: `npm run check`/u);
   });
 
-  it('names a failed run', () => {
-    runCheck('pnpm check', 'PostToolUseFailure');
-    const reason = commitGateReason(shell('git commit'));
+  it('names a failed run', async () => {
+    await runCheck('pnpm check', 'PostToolUseFailure');
+    const reason = await commitGateReason(nodeSystem, shell('git commit'));
     expect(reason).toContain('it failed when it last ran');
   });
 
-  it('names a run still going, and a pass the files have moved past', () => {
-    startCheck(shell('pnpm check'));
-    const running = commitGateReason(shell('git commit'));
-    finishCheck(shellResult(root, 'pnpm check', 'PostToolUse'));
+  it('names a run still going, and a pass the files have moved past', async () => {
+    await startCheck(nodeSystem, shell('pnpm check'));
+    const running = await commitGateReason(nodeSystem, shell('git commit'));
+    await finishCheck(nodeSystem, shellResult(root, 'pnpm check', 'PostToolUse'));
     writeFileSync(join(root, 'later.ts'), 'x');
-    const stale = commitGateReason(shell('git commit'));
+    const stale = await commitGateReason(nodeSystem, shell('git commit'));
 
     expect(running).toContain('it has not finished, or was stopped');
     expect(stale).toContain('files changed since it passed');
@@ -638,10 +639,10 @@ describe('commitGateReason', () => {
       true,
       'not run on these files',
     ],
-  ])('is %s', (_label, value, linked, why) => {
+  ])('is %s', async (_label, value, linked, why) => {
     vi.stubEnv('LINTELJS_GATE_WORKTREES', value);
     const cwd = linked ? linkedWorktree() : root;
-    const reason = commitGateReason({
+    const reason = await commitGateReason(nodeSystem, {
       ...shell('git commit -m x'),
       cwd,
     });
@@ -649,44 +650,44 @@ describe('commitGateReason', () => {
     expect(reason).toContain(why);
   });
 
-  it('lets a linked worktree commit unheld once the project opts in', () => {
+  it('lets a linked worktree commit unheld once the project opts in', async () => {
     vi.stubEnv('LINTELJS_GATE_WORKTREES', 'off');
     const worktree = linkedWorktree();
-    const reason = commitGateReason({
+    const reason = await commitGateReason(nodeSystem, {
       ...shell('git commit -m x'),
       cwd: worktree,
     });
-    const project = projectOf(worktree);
+    const project = await projectOf(nodeSystem, worktree);
 
     expect(reason).toBeUndefined();
     expect(project?.linked).toBe(true);
   });
 
-  it('lets a commit through once the check passed on the same files', () => {
-    runCheck('pnpm check');
-    const reason = commitGateReason(shell('git commit -m x'));
+  it('lets a commit through once the check passed on the same files', async () => {
+    await runCheck('pnpm check');
+    const reason = await commitGateReason(nodeSystem, shell('git commit -m x'));
     expect(reason).toBeUndefined();
   });
 
-  it('lets markdown through unchecked, against HEAD or the last pass, and holds it beside code', () => {
+  it('lets markdown through unchecked, against HEAD or the last pass, and holds it beside code', async () => {
     git('add', 'package.json');
     git('-c', 'user.name=x', '-c', 'user.email=x@x', 'commit', '--quiet', '-m', 'x');
     writeFileSync(join(root, 'README.md'), 'x');
-    const sinceHead = commitGateReason(shell('git commit'));
+    const sinceHead = await commitGateReason(nodeSystem, shell('git commit'));
     writeFileSync(join(root, 'a.ts'), 'x');
-    const beside = commitGateReason(shell('git commit'));
-    runCheck('pnpm check');
+    const beside = await commitGateReason(nodeSystem, shell('git commit'));
+    await runCheck('pnpm check');
     writeFileSync(join(root, 'notes.md'), 'x');
-    const sincePass = commitGateReason(shell('git commit'));
+    const sincePass = await commitGateReason(nodeSystem, shell('git commit'));
 
     expect(sinceHead).toBeUndefined();
     expect(beside).toContain('not run on these files');
     expect(sincePass).toBeUndefined();
   });
 
-  it('names `npm run check` for an npm project', () => {
+  it('names `npm run check` for an npm project', async () => {
     writeManifest({ scripts: { check: 'true' } });
-    const reason = commitGateReason(shell('git commit'));
+    const reason = await commitGateReason(nodeSystem, shell('git commit'));
     expect(reason).toMatch(/^Commit held: `npm run check` has not passed/u);
   });
 
@@ -697,27 +698,27 @@ describe('commitGateReason', () => {
     'echo commit',
     'git -C',
     'git commit -m "open',
-  ])('passes `%s`, which commits nothing', (command) => {
-    const reason = commitGateReason(shell(command));
+  ])('passes `%s`, which commits nothing', async (command) => {
+    const reason = await commitGateReason(nodeSystem, shell(command));
     expect(reason).toBeUndefined();
   });
 
-  it('passes a commit outside a checked project, and one from another host', () => {
-    const copilot = commitGateReason({
+  it('passes a commit outside a checked project, and one from another host', async () => {
+    const copilot = await commitGateReason(nodeSystem, {
       cwd: root,
       toolName: 'bash',
       toolArgs: '{"command":"git commit"}',
     });
     writeManifest({});
-    const unchecked = commitGateReason(shell('git commit'));
+    const unchecked = await commitGateReason(nodeSystem, shell('git commit'));
 
     expect(copilot).toBeUndefined();
     expect(unchecked).toBeUndefined();
   });
 
-  it('reads the working directory from the process when the payload names none', () => {
-    const reason = commitGateReason({ tool_input: { command: 'git commit' } });
-    const named = commitGateReason({
+  it('reads the working directory from the process when the payload names none', async () => {
+    const reason = await commitGateReason(nodeSystem, { tool_input: { command: 'git commit' } });
+    const named = await commitGateReason(nodeSystem, {
       cwd: process.cwd(),
       tool_input: { command: 'git commit' },
     });

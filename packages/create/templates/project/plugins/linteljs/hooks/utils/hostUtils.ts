@@ -1,5 +1,4 @@
 // Claude Code and Codex send the same payload and read the same decision, so `claude` names both.
-import { readFileSync } from 'node:fs';
 
 import type { Dialect } from './commandParserUtils.ts';
 
@@ -29,6 +28,37 @@ type Field = 'command' | 'content' | 'cursor_version' | 'cwd' | 'file_path'
   | 'path' | 'tool_input' | 'tool_name' | 'tool_response' | 'toolArgs' | 'toolName';
 
 export type Json = number | object | string;
+
+// What the checks need from the machine, so one implementation of each check serves the scripts every agent runs
+// (Node) and Claude Code's in-process module (the engine's own calls), which cannot import Node.
+export interface NodeRun {
+  status: number;
+  output: string;
+}
+
+export interface HookSystem {
+  // The working directory the host gave no `cwd` for.
+  cwd: string;
+  home: string;
+  // As `process.platform` names it: Cursor and Gemini pick the shell dialect by it.
+  platform: string;
+  env: (name: string) => Promise<string | undefined>;
+  join: (...parts: string[]) => string;
+  resolve: (...parts: string[]) => string;
+  dirname: (path: string) => string;
+  sep: string;
+  // `undefined` for a file that is missing or cannot be read.
+  readText: (path: string) => Promise<string | undefined>;
+  writeText: (path: string, text: string) => Promise<void>;
+  exists: (path: string) => Promise<boolean>;
+  makeDirectory: (path: string) => Promise<void>;
+  remove: (path: string) => Promise<void>;
+  copy: (from: string, to: string) => Promise<void>;
+  // Git's trimmed output, `undefined` where no git is found; rejects when git fails. `index` is `GIT_INDEX_FILE`.
+  git: (cwd: string, arguments_: string[], index?: string) => Promise<string | undefined>;
+  // A TypeScript file run by the same Node that runs the hooks: its exit status, and stdout then stderr.
+  node: (script: string, arguments_: string[]) => Promise<NodeRun>;
+}
 
 const PATCHED_FILE = /^\*\*\* (?:Add|Update) File: (.+)/u;
 
@@ -107,19 +137,11 @@ export const toolInputOf = (payload: object, host: Host): Json | undefined => {
   return host === 'copilot' ? toolArgumentsOf(payload) : fieldAt(payload, 'tool_input');
 };
 
-// Descriptor 0, not `node:process`'s stdin, which is set non-blocking and fails a large read with EAGAIN.
-export const readPayload = (source: number | string = 0): object | undefined => {
-  return jsonObjectOf(() => {
-    const text = String(readFileSync(source));
-    return text;
-  });
-};
-
 // Cursor also runs Claude Code's hooks, so a payload for any other event is that second copy and stays silent.
 export const readCommand = (
   payload: object,
   cursorEvent?: CursorEvent,
-  platform: NodeJS.Platform = process.platform,
+  platform?: string,
 ): CommandInput | undefined => {
   const host = hostOf(payload);
 
@@ -137,7 +159,7 @@ export const readCommand = (
   const tool = stringAt(payload, 'tool_name') ?? stringAt(payload, 'toolName');
   // Cursor names no shell, and Gemini CLI's one shell tool runs PowerShell on Windows.
   const powershell = host === 'cursor' || host === 'gemini'
-    ? platform === 'win32'
+    ? (platform ?? process.platform) === 'win32'
     : tool?.toLowerCase() === 'powershell';
   const commandInput: CommandInput = {
     host,
@@ -274,13 +296,4 @@ export const decisionOf = (host: Host, kind: DecisionKind, text: string | undefi
   }
 
   return host === 'copilot' ? copilotDecision(kind, text) : claudeDecision(kind, text);
-};
-
-// Stdout is the decision JSON on one line or nothing: a host parses it whole, and a stray line voids the decision.
-export const writeDecision = (host: Host, kind: DecisionKind, text: string | undefined): void => {
-  const decision = decisionOf(host, kind, text);
-
-  if (decision !== undefined) {
-    process.stdout.write(`${JSON.stringify(decision)}\n`);
-  }
 };

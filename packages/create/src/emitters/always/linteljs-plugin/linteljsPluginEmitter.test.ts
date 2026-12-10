@@ -236,6 +236,7 @@ describe('linteljsPluginEmitter', () => {
       ['plugins/linteljs/hooks/utils/generatedFileUtils.ts', undefined],
       ['plugins/linteljs/hooks/utils/gitSafetyUtils.ts', undefined],
       ['plugins/linteljs/hooks/utils/hostUtils.ts', undefined],
+      ['plugins/linteljs/hooks/utils/nodeSystemUtils.ts', undefined],
     ];
     expect(hooks).toEqual(expected);
   });

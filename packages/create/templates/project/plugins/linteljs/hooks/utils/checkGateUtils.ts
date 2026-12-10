@@ -1,21 +1,4 @@
 // A commit waits for the project's `check` to pass on the files it would commit.
-import { execFileSync } from 'node:child_process';
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
-import { homedir } from 'node:os';
-import {
-  delimiter,
-  isAbsolute,
-  join,
-  resolve,
-} from 'node:path';
-
 import {
   commandName,
   COMPUTED,
@@ -29,6 +12,7 @@ import {
 import { GIT_GLOBAL_VALUED } from './gitSafetyUtils.ts';
 import {
   fieldAt,
+  type HookSystem,
   hostOf,
   type Json,
   jsonObjectOf,
@@ -73,57 +57,9 @@ const isResult = (value: Json | undefined): value is Result => {
   return RESULTS.has(value);
 };
 
-const GIT_NAMES = ['git', 'git.exe'];
-
-const ENCODING = 'utf8';
-
-// From an absolute PATH entry, so a `git` planted in the working directory is never the one run.
-const gitCandidates = (): string[] => {
-  const path = process.env['PATH'];
-
-  if (path === undefined) {
-    return [];
-  }
-
-  const directories = path
-    .split(delimiter)
-    .filter((directory) => {
-      return isAbsolute(directory);
-    });
-
-  return directories
-    .flatMap((directory) => {
-      return GIT_NAMES
-        .map((name) => {
-          return join(directory, name);
-        });
-    });
-};
-
-// A piped stderr is kept from the hook's own output.
-const git = (cwd: string, arguments_: string[], index?: string): string | undefined => {
-  for (const binary of gitCandidates()) {
-    if (existsSync(binary)) {
-      const output = execFileSync(binary, arguments_, {
-        cwd,
-        encoding: ENCODING,
-        env: {
-          ...process.env,
-          GIT_INDEX_FILE: index,
-        },
-        stdio: 'pipe',
-      });
-
-      return output.trim();
-    }
-  }
-
-  return undefined;
-};
-
-const attempt = (read: () => string | undefined): string | undefined => {
+const attempt = async (read: () => Promise<string | undefined>): Promise<string | undefined> => {
   try {
-    return read();
+    return await read();
   }
   catch {
     // Not a repository, or git refused: there is no tree to vouch for.
@@ -137,10 +73,14 @@ const textAt = (value: Json | undefined, key: string): string | undefined => {
   return typeof field === 'string' ? field : undefined;
 };
 
-const jsonAt = (path: string): object | undefined => {
-  return jsonObjectOf(() => {
-    return readFileSync(path, ENCODING);
-  });
+const jsonAt = async (system: HookSystem, path: string): Promise<object | undefined> => {
+  const text = await system.readText(path);
+
+  return text === undefined
+    ? undefined
+    : jsonObjectOf(() => {
+        return text;
+      });
 };
 
 // `devEngines` names the manager on every manager, bun included; `packageManager` is the older field.
@@ -169,9 +109,9 @@ const hasFiveLines = (lines: string[]): lines is RevParseLines => {
   return lines.length >= REV_PARSE_LINE_COUNT;
 };
 
-export const projectOf = (cwd: string): Project | undefined => {
-  const paths = attempt(() => {
-    return git(cwd, [
+export const projectOf = async (system: HookSystem, cwd: string): Promise<Project | undefined> => {
+  const paths = await attempt(() => {
+    return system.git(cwd, [
       'rev-parse',
       '--path-format=absolute',
       '--show-toplevel',
@@ -203,7 +143,7 @@ export const projectOf = (cwd: string): Project | undefined => {
     commonDirectory,
   ] = lines;
 
-  const packageJson = jsonAt(join(root, 'package.json'));
+  const packageJson = await jsonAt(system, system.join(root, 'package.json'));
   const scripts = fieldAt(packageJson, 'scripts');
   const check = textAt(scripts, 'check');
 
@@ -224,32 +164,34 @@ export const projectOf = (cwd: string): Project | undefined => {
 
 // The work tree as a tree object, built in a copy of the real index so the real one is never touched: untracked
 // files join it, ignored ones do not unless already tracked, and unchanged files are not rehashed.
-export const treeOf = (project: Project): string | undefined => {
-  const scratch = join(project.directory, 'index');
+export const treeOf = async (system: HookSystem, project: Project): Promise<string | undefined> => {
+  const scratch = system.join(project.directory, 'index');
 
-  return attempt(() => {
-    mkdirSync(project.directory, { recursive: true });
-    rmSync(scratch, { force: true });
+  return await attempt(async () => {
+    await system.makeDirectory(project.directory);
+    await system.remove(scratch);
 
-    if (existsSync(project.index)) {
-      copyFileSync(project.index, scratch);
+    const indexed = await system.exists(project.index);
+
+    if (indexed) {
+      await system.copy(project.index, scratch);
     }
 
-    git(project.root, [
+    await system.git(project.root, [
       'add',
       '--all',
     ], scratch);
 
-    return git(project.root, ['write-tree'], scratch);
+    return await system.git(project.root, ['write-tree'], scratch);
   });
 };
 
-const statePath = (project: Project): string => {
-  return join(project.directory, 'check.json');
+const statePath = (system: HookSystem, project: Project): string => {
+  return system.join(project.directory, 'check.json');
 };
 
-const readRecord = (project: Project): CheckRecord | undefined => {
-  const state = jsonAt(statePath(project));
+const readRecord = async (system: HookSystem, project: Project): Promise<CheckRecord | undefined> => {
+  const state = await jsonAt(system, statePath(system, project));
   const tree = textAt(state, 'tree');
   const result = fieldAt(state, 'result');
 
@@ -265,23 +207,22 @@ const readRecord = (project: Project): CheckRecord | undefined => {
   return checkRecord;
 };
 
-const writeRecord = (project: Project, checkRecord: CheckRecord): void => {
-  writeFileSync(statePath(project), `${JSON.stringify(checkRecord)}\n`);
+const writeRecord = async (system: HookSystem, project: Project, checkRecord: CheckRecord): Promise<void> => {
+  await system.writeText(statePath(system, project), `${JSON.stringify(checkRecord)}\n`);
 };
 
-const cwdOf = (payload: object): string => {
-  return stringAt(payload, 'cwd') ?? process.cwd();
+const cwdOf = (system: HookSystem, payload: object): string => {
+  return stringAt(payload, 'cwd') ?? system.cwd;
 };
 
 const CD_NAMES = new Set(['cd', 'set-location']);
 
 const HOME = /^~(?=$|[/\\])/u;
 
-const directoryOf = (cwd: string, directory: string): string => {
-  const home = homedir();
-  const expanded = directory.replace(HOME, home);
+const directoryOf = (system: HookSystem, cwd: string, directory: string): string => {
+  const expanded = directory.replace(HOME, system.home);
 
-  return resolve(cwd, expanded);
+  return system.resolve(cwd, expanded);
 };
 
 // Where a `cd <dir>` alone moves to.
@@ -297,7 +238,7 @@ const movedTo = ({ opaque, tokens }: ParsedCommand): string | undefined => {
 };
 
 // A leading `cd <dir> &&` runs the rest in <dir>, and only when the move worked, so its exit is the rest's.
-const locate = (cwd: string, command: string, dialect: Dialect): Located => {
+const locate = (system: HookSystem, cwd: string, command: string, dialect: Dialect): Located => {
   const and = command.indexOf('&&');
   const head = command.slice(0, Math.max(and, 0));
   const move = parseCommand(head, dialect)?.[0];
@@ -306,7 +247,7 @@ const locate = (cwd: string, command: string, dialect: Dialect): Located => {
   // An unreadable line commits nothing here: the git guard denies it.
   const located: Located = {
     commands: parseCommand(rest, dialect) ?? [],
-    cwd: target === undefined ? cwd : directoryOf(cwd, target),
+    cwd: target === undefined ? cwd : directoryOf(system, cwd, target),
     words: wordsOf(rest, dialect),
   };
 
@@ -314,11 +255,11 @@ const locate = (cwd: string, command: string, dialect: Dialect): Located => {
 };
 
 // Claude Code's own calls only: Cursor runs a copy of these hooks, and no other host is given them.
-const claudeCommandOf = (payload: object): Located | undefined => {
-  const input = hostOf(payload) === 'claude' ? readCommand(payload) : undefined;
-  const cwd = cwdOf(payload);
+const claudeCommandOf = (system: HookSystem, payload: object): Located | undefined => {
+  const input = hostOf(payload) === 'claude' ? readCommand(payload, undefined, system.platform) : undefined;
+  const cwd = cwdOf(system, payload);
 
-  return input === undefined ? undefined : locate(cwd, input.command, input.dialect);
+  return input === undefined ? undefined : locate(system, cwd, input.command, input.dialect);
 };
 
 // The git options before `commit`, or nothing when the command is no commit.
@@ -335,12 +276,12 @@ const commitOptionsOf = ({ tokens }: ParsedCommand): string[] | undefined => {
 };
 
 // Each `git -C <dir>` moves git on from the last; `--git-dir` and `--work-tree` are not followed.
-const gitCwdOf = (options: string[], cwd: string): string => {
+const gitCwdOf = (system: HookSystem, options: string[], cwd: string): string => {
   let directory = cwd;
   let option = '';
 
   for (const token of options) {
-    directory = option === '-C' ? directoryOf(directory, token) : directory;
+    directory = option === '-C' ? directoryOf(system, directory, token) : directory;
     option = option === '' && GIT_GLOBAL_VALUED.has(token) ? token : '';
   }
 
@@ -385,9 +326,9 @@ const commandOf = (words: string[]): string => {
 
 // The check alone counts, its output redirected or not, after leading environment assignments and a leading
 // `cd <dir> &&`, or none: a pipe hides its exit status, and any other chain adds to it.
-const checkProjectOf = (payload: object): Project | undefined => {
-  const located = claudeCommandOf(payload);
-  const project = located === undefined ? undefined : projectOf(located.cwd);
+const checkProjectOf = async (system: HookSystem, payload: object): Promise<Project | undefined> => {
+  const located = claudeCommandOf(system, payload);
+  const project = located === undefined ? undefined : await projectOf(system, located.cwd);
   const command = located?.words === undefined ? undefined : commandOf(located.words);
 
   if (project === undefined) {
@@ -399,33 +340,35 @@ const checkProjectOf = (payload: object): Project | undefined => {
   return ran ? project : undefined;
 };
 
-const stateOf = (project: Project): CheckState => {
-  const checkRecord = readRecord(project);
+const stateOf = async (system: HookSystem, project: Project): Promise<CheckState> => {
+  const checkRecord = await readRecord(system, project);
 
   if (checkRecord?.result !== 'passed') {
     return checkRecord?.result ?? 'none';
   }
 
-  return treeOf(project) === checkRecord.tree ? 'passed' : 'stale';
+  const tree = await treeOf(system, project);
+
+  return tree === checkRecord.tree ? 'passed' : 'stale';
 };
 
-export const checkState = (cwd: string): CheckState | undefined => {
-  const project = projectOf(cwd);
-  return project === undefined ? undefined : stateOf(project);
+export const checkState = async (system: HookSystem, cwd: string): Promise<CheckState | undefined> => {
+  const project = await projectOf(system, cwd);
+  return project === undefined ? undefined : await stateOf(system, project);
 };
 
 // The tree is taken as the check starts, so a file changed while it runs leaves the pass stale.
-export const startCheck = (payload: object): void => {
-  const project = checkProjectOf(payload);
+export const startCheck = async (system: HookSystem, payload: object): Promise<void> => {
+  const project = await checkProjectOf(system, payload);
 
   if (project === undefined) {
     return;
   }
 
-  const tree = treeOf(project);
+  const tree = await treeOf(system, project);
 
   if (tree !== undefined) {
-    writeRecord(project, {
+    await writeRecord(system, project, {
       tree,
       result: 'running',
     });
@@ -449,20 +392,20 @@ const outcomeOf = (payload: object): Result => {
 };
 
 // A run moved to the background stays running: nothing reports its exit, so it never passes.
-export const finishCheck = (payload: object): void => {
-  const project = checkProjectOf(payload);
+export const finishCheck = async (system: HookSystem, payload: object): Promise<void> => {
+  const project = await checkProjectOf(system, payload);
 
   if (project === undefined) {
     return;
   }
 
-  const checkRecord = readRecord(project);
+  const checkRecord = await readRecord(system, project);
 
   if (checkRecord?.result !== 'running') {
     return;
   }
 
-  writeRecord(project, {
+  await writeRecord(system, project, {
     tree: checkRecord.tree,
     result: outcomeOf(payload),
   });
@@ -475,9 +418,9 @@ const WHY: Record<Exclude<CheckState, 'passed'>, string> = {
   stale: 'files changed since it passed',
 };
 
-const docsOnlySince = (project: Project, tree: string, base: string): boolean => {
-  const changed = attempt(() => {
-    return git(project.root, [
+const docsOnlySince = async (system: HookSystem, project: Project, tree: string, base: string): Promise<boolean> => {
+  const changed = await attempt(() => {
+    return system.git(project.root, [
       'diff-tree',
       '-r',
       '--name-only',
@@ -498,32 +441,52 @@ const docsOnlySince = (project: Project, tree: string, base: string): boolean =>
 };
 
 // Markdown needs no check: files that differ from HEAD, or from the last pass, only in `.md` commit freely.
-const docsOnly = (project: Project): boolean => {
-  const tree = treeOf(project);
-  const checkRecord = readRecord(project);
+const docsOnly = async (system: HookSystem, project: Project): Promise<boolean> => {
+  const tree = await treeOf(system, project);
+  const checkRecord = await readRecord(system, project);
   const passed = checkRecord?.result === 'passed' ? checkRecord.tree : 'HEAD';
+
+  if (tree === undefined) {
+    return false;
+  }
+
   const bases = ['HEAD', passed];
 
-  return tree !== undefined && bases
-    .some((base) => {
-      return docsOnlySince(project, tree, base);
-    });
+  for (const base of bases) {
+    const since = await docsOnlySince(system, project, tree, base);
+
+    if (since) {
+      return true;
+    }
+  }
+
+  return false;
 };
 
 // A project that sets `LINTELJS_GATE_WORKTREES=off` runs the check once before a branch merges, so a linked
 // worktree commits unheld; the main working tree is held as ever.
-const unheld = (project: Project): boolean => {
-  return project.linked && process.env['LINTELJS_GATE_WORKTREES'] === 'off';
+const unheld = async (system: HookSystem, project: Project): Promise<boolean> => {
+  const worktrees = await system.env('LINTELJS_GATE_WORKTREES');
+
+  return project.linked && worktrees === 'off';
 };
 
-const heldReason = (project: Project): string | undefined => {
-  if (unheld(project)) {
+const heldReason = async (system: HookSystem, project: Project): Promise<string | undefined> => {
+  const isUnheld = await unheld(system, project);
+
+  if (isUnheld) {
     return undefined;
   }
 
-  const state = stateOf(project);
+  const state = await stateOf(system, project);
 
-  if (state === 'passed' || docsOnly(project)) {
+  if (state === 'passed') {
+    return undefined;
+  }
+
+  const isDocsOnly = await docsOnly(system, project);
+
+  if (isDocsOnly) {
     return undefined;
   }
 
@@ -536,16 +499,16 @@ const heldReason = (project: Project): string | undefined => {
     + 'with one is not counted: its exit status is not the check\'s.';
 };
 
-export const commitGateReason = (payload: object): string | undefined => {
-  const located = claudeCommandOf(payload);
+export const commitGateReason = async (system: HookSystem, payload: object): Promise<string | undefined> => {
+  const located = claudeCommandOf(system, payload);
 
   if (located === undefined) {
     return undefined;
   }
 
   for (const options of located.commands.map(commitOptionsOf)) {
-    const project = options === undefined ? undefined : projectOf(gitCwdOf(options, located.cwd));
-    const reason = project === undefined ? undefined : heldReason(project);
+    const project = options === undefined ? undefined : await projectOf(system, gitCwdOf(system, options, located.cwd));
+    const reason = project === undefined ? undefined : await heldReason(system, project);
 
     if (reason !== undefined) {
       return reason;
