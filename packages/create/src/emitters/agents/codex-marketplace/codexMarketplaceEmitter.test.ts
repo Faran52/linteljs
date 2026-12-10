@@ -4,13 +4,10 @@ import {
   it,
 } from 'vitest';
 
-import { isJsonObject, parsedAs } from '@utils/objectUtils';
-
 import { DEFAULT_ANSWERS } from '@answers';
 import { shippedAssetsReader } from '@disk';
 
 import {
-  codexHooks,
   codexMarketplaceEmitter,
   emitCodexMarketplace,
 } from './codexMarketplaceEmitter';
@@ -211,7 +208,7 @@ describe('codexMarketplaceEmitter', () => {
 `);
   });
 
-  it('ships Claude Code\'s hooks to Codex without the modules key Codex refuses', async () => {
+  it('ships Codex the same command hooks the other agents run', async () => {
     const [
       ,
       ,
@@ -219,23 +216,70 @@ describe('codexMarketplaceEmitter', () => {
     ] = codexMarketplaceEmitter(CODEX);
 
     const hooksText = hooksFile === undefined ? '' : await shippedAssetsReader(hooksFile.content);
-    const claudeText = await shippedAssetsReader({ sources: ['project/plugins/linteljs/hooks/hooks.json'] });
-    const claudeHooks = parsedAs(claudeText, isJsonObject);
-    const codexFile = parsedAs(hooksText, isJsonObject) ?? {};
-    const codexKeys = Object.keys(codexFile);
-    const isTerminated = hooksText.endsWith('}\n');
 
-    expect(claudeHooks).toHaveProperty('modules');
-    expect(claudeHooks).toMatchObject(codexFile);
-    expect(codexKeys).toEqual(['hooks']);
-    expect(isTerminated).toBe(true);
-  });
-
-  it('drops the modules key and keeps every other one', () => {
-    const source = '{"modules":["./a.tsx"],"hooks":{"Stop":[]},"description":"d"}';
-
-    const written = codexHooks(source);
-
-    expect(written).toBe('{\n  "hooks": {\n    "Stop": []\n  },\n  "description": "d"\n}\n');
+    expect(hooksText).toBe(`{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"\${CLAUDE_PLUGIN_ROOT}/hooks/gitSafetyGuardHook.ts\\""
+          },
+          {
+            "type": "command",
+            "command": "node \\"\${CLAUDE_PLUGIN_ROOT}/hooks/eslintFixWarningHook.ts\\""
+          },
+          {
+            "type": "command",
+            "command": "node \\"\${CLAUDE_PLUGIN_ROOT}/hooks/commitGateHook.ts\\""
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|apply_patch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"\${CLAUDE_PLUGIN_ROOT}/hooks/generatedFileGuardHook.ts\\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|apply_patch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"\${CLAUDE_PLUGIN_ROOT}/hooks/bannedPatternGuardHook.ts\\""
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"\${CLAUDE_PLUGIN_ROOT}/hooks/checkRecordHook.ts\\""
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"\${CLAUDE_PLUGIN_ROOT}/hooks/checkRecordHook.ts\\""
+          }
+        ]
+      }
+    ]
+  }
+}
+`);
   });
 });

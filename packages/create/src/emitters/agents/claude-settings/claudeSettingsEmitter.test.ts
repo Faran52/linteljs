@@ -146,6 +146,7 @@ describe('claudeSettingsEmitter', () => {
       ['plugins/linteljs/hooks/checkBand.tsx', undefined],
       ['plugins/linteljs/hooks/contextCeiling.tsx', undefined],
       ['plugins/linteljs/hooks/register.tsx', undefined],
+      ['plugins/linteljs/hooks/toolGuards.tsx', undefined],
       ['plugins/linteljs/types/index.d.ts', undefined],
     ];
     expect(written).toEqual(expected);
@@ -161,7 +162,7 @@ describe('claudeSettingsEmitter', () => {
 
     expect(pluginText).toBe(`{
   "name": "linteljs",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "LintelJS project standards and safety hooks",
   "author": { "name": "Faran Ali" },
   "types": "./types/index.d.ts",

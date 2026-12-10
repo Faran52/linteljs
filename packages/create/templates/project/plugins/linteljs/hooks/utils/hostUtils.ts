@@ -42,7 +42,8 @@ export interface HookSystem {
   home: string;
   // As `process.platform` names it: Cursor and Gemini pick the shell dialect by it.
   platform: string;
-  env: (name: string) => Promise<string | undefined>;
+  // `LINTELJS_GATE_WORKTREES`: the engine reads only variables it is named literally.
+  gateWorktrees: () => Promise<string | undefined>;
   join: (...parts: string[]) => string;
   resolve: (...parts: string[]) => string;
   dirname: (path: string) => string;
@@ -140,8 +141,8 @@ export const toolInputOf = (payload: object, host: Host): Json | undefined => {
 // Cursor also runs Claude Code's hooks, so a payload for any other event is that second copy and stays silent.
 export const readCommand = (
   payload: object,
-  cursorEvent?: CursorEvent,
-  platform?: string,
+  cursorEvent: CursorEvent | undefined,
+  platform: string,
 ): CommandInput | undefined => {
   const host = hostOf(payload);
 
@@ -159,7 +160,7 @@ export const readCommand = (
   const tool = stringAt(payload, 'tool_name') ?? stringAt(payload, 'toolName');
   // Cursor names no shell, and Gemini CLI's one shell tool runs PowerShell on Windows.
   const powershell = host === 'cursor' || host === 'gemini'
-    ? (platform ?? process.platform) === 'win32'
+    ? platform === 'win32'
     : tool?.toLowerCase() === 'powershell';
   const commandInput: CommandInput = {
     host,

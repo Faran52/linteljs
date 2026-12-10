@@ -90,6 +90,7 @@ export const claudeSettingsEmitter = (answers: Answers): Artifact[] => {
     copied('plugins/linteljs/hooks/checkBand.tsx'),
     copied('plugins/linteljs/hooks/contextCeiling.tsx'),
     copied('plugins/linteljs/hooks/register.tsx'),
+    copied('plugins/linteljs/hooks/toolGuards.tsx'),
     copied('plugins/linteljs/types/index.d.ts'),
   ];
 

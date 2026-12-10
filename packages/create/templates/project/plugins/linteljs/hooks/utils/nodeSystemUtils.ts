@@ -108,8 +108,10 @@ export const nodeSystem: HookSystem = {
     return homedir();
   },
   platform: process.platform,
-  env: (name) => {
-    return Promise.resolve(process.env[name]);
+  gateWorktrees: () => {
+    const value = process.env['LINTELJS_GATE_WORKTREES'];
+
+    return Promise.resolve(value);
   },
   join,
   resolve,

@@ -9,6 +9,7 @@
     "hooks/checkBand.test.tsx",
     "hooks/contextCeiling.tsx",
     "hooks/contextCeiling.test.tsx",
+    "hooks/toolGuards.test.tsx",
     "hooks/register.tsx",
     "types"
   ]

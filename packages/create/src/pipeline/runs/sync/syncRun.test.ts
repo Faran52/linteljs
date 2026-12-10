@@ -308,6 +308,7 @@ describe('syncPlugin', () => {
       'plugins/linteljs/hooks/contextCeiling.tsx',
       'plugins/linteljs/hooks/hooks.json',
       'plugins/linteljs/hooks/register.tsx',
+      'plugins/linteljs/hooks/toolGuards.tsx',
       'plugins/linteljs/types/index.d.ts',
     ]);
 

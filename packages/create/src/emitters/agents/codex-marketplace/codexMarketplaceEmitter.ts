@@ -6,6 +6,8 @@ import {
 
 import { copied, emitted } from '../../utils/artifactUtils';
 
+import { EDIT, SHELL } from './constants';
+
 interface MarketplaceSource {
   source: 'git-subdir' | 'local' | 'url';
   path?: string;
@@ -23,6 +25,16 @@ interface MarketplaceEntry {
   source: MarketplaceSource;
   policy: MarketplacePolicy;
   category: 'Design' | 'Developer Tools' | 'Productivity';
+}
+
+interface CodexCommand {
+  type: 'command';
+  command: string;
+}
+
+interface CodexMatcher {
+  matcher: string;
+  hooks: CodexCommand[];
 }
 
 const LOCAL_LINTEL: MarketplaceEntry = {
@@ -95,12 +107,43 @@ export const emitCodexMarketplace = (plugins: Plugin[]): string => {
   return `${JSON.stringify(marketplace, null, 2)}\n`;
 };
 
-// Codex refuses a hooks file holding a key it does not know, and `modules` is Claude Code's. No hook entry has a
-// `modules` key, so the reviver drops only the top-level one.
-export const codexHooks = (source: string): string => {
-  const hooks: unknown = JSON.parse(source, (key: string, value: unknown): unknown => {
-    return key === 'modules' ? undefined : value;
-  });
+// Codex runs the scripts every agent but Claude Code runs; Claude Code runs the same checks in process.
+const command = (name: string): CodexCommand => {
+  const entry: CodexCommand = {
+    type: 'command',
+    command: `node "\${CLAUDE_PLUGIN_ROOT}/hooks/${name}Hook.ts"`,
+  };
+
+  return entry;
+};
+
+const matcher = (on: string, names: string[]): CodexMatcher => {
+  const entry: CodexMatcher = {
+    matcher: on,
+    hooks: names.map(command),
+  };
+
+  return entry;
+};
+
+export const codexHooks = (): string => {
+  const hooks = {
+    hooks: {
+      PreToolUse: [
+        matcher(SHELL, [
+          'gitSafetyGuard',
+          'eslintFixWarning',
+          'commitGate',
+        ]),
+        matcher(EDIT, ['generatedFileGuard']),
+      ],
+      PostToolUse: [
+        matcher(EDIT, ['bannedPatternGuard']),
+        matcher(SHELL, ['checkRecord']),
+      ],
+      PostToolUseFailure: [matcher(SHELL, ['checkRecord'])],
+    },
+  };
 
   return `${JSON.stringify(hooks, null, 2)}\n`;
 };
@@ -111,18 +154,11 @@ export const codexMarketplaceEmitter = (answers: Answers): Artifact[] => {
   }
 
   const marketplace = emitCodexMarketplace(answers.plugins);
-  const hooks: Artifact = {
-    stage: 'standard',
-    target: 'plugins/linteljs/hooks/codexHooks.json',
-    content: {
-      sources: ['project/plugins/linteljs/hooks/hooks.json'],
-      transform: codexHooks,
-    },
-  };
-  const artifacts = [
+  const hooks = codexHooks();
+  const artifacts: Artifact[] = [
     emitted('standard', '.agents/plugins/marketplace.json', marketplace),
     copied('plugins/linteljs/.codex-plugin/plugin.json'),
-    hooks,
+    emitted('standard', 'plugins/linteljs/hooks/codexHooks.json', hooks),
   ];
 
   return artifacts;

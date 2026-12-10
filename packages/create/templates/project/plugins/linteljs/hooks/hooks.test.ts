@@ -25,74 +25,11 @@ import {
   it,
 } from 'vitest';
 
-it('registers the eight hooks, each run by node from the plugin root', () => {
+it('names only the hooks module: Claude Code runs every check in process', () => {
   const hooksText = readFileSync(join(import.meta.dirname, 'hooks.json'), 'utf8');
   const hooks: unknown = JSON.parse(hooksText);
 
-  expect(hooks).toEqual({
-    modules: ['./register.tsx'],
-    hooks: {
-      PreToolUse: [
-        {
-          matcher: 'Bash|PowerShell',
-          hooks: [
-            {
-              type: 'command',
-              command: 'node "${CLAUDE_PLUGIN_ROOT}/hooks/gitSafetyGuardHook.ts"',
-            },
-            {
-              type: 'command',
-              command: 'node "${CLAUDE_PLUGIN_ROOT}/hooks/eslintFixWarningHook.ts"',
-            },
-            {
-              type: 'command',
-              command: 'node "${CLAUDE_PLUGIN_ROOT}/hooks/commitGateHook.ts"',
-            },
-          ],
-        },
-        {
-          matcher: 'Edit|Write|apply_patch',
-          hooks: [
-            {
-              type: 'command',
-              command: 'node "${CLAUDE_PLUGIN_ROOT}/hooks/generatedFileGuardHook.ts"',
-            },
-          ],
-        },
-      ],
-      PostToolUse: [
-        {
-          matcher: 'Edit|Write|apply_patch',
-          hooks: [
-            {
-              type: 'command',
-              command: 'node "${CLAUDE_PLUGIN_ROOT}/hooks/bannedPatternGuardHook.ts"',
-            },
-          ],
-        },
-        {
-          matcher: 'Bash|PowerShell',
-          hooks: [
-            {
-              type: 'command',
-              command: 'node "${CLAUDE_PLUGIN_ROOT}/hooks/checkRecordHook.ts"',
-            },
-          ],
-        },
-      ],
-      PostToolUseFailure: [
-        {
-          matcher: 'Bash|PowerShell',
-          hooks: [
-            {
-              type: 'command',
-              command: 'node "${CLAUDE_PLUGIN_ROOT}/hooks/checkRecordHook.ts"',
-            },
-          ],
-        },
-      ],
-    },
-  });
+  expect(hooks).toEqual({ modules: ['./register.tsx'] });
 });
 
 it('leaves .claude-plugin/plugin.json to discover hooks.json', () => {

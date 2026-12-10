@@ -466,7 +466,7 @@ const docsOnly = async (system: HookSystem, project: Project): Promise<boolean> 
 // A project that sets `LINTELJS_GATE_WORKTREES=off` runs the check once before a branch merges, so a linked
 // worktree commits unheld; the main working tree is held as ever.
 const unheld = async (system: HookSystem, project: Project): Promise<boolean> => {
-  const worktrees = await system.env('LINTELJS_GATE_WORKTREES');
+  const worktrees = await system.gateWorktrees();
 
   return project.linked && worktrees === 'off';
 };

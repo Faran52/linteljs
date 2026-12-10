@@ -111,7 +111,7 @@ describe('readCommand', () => {
     const command = readCommand({
       tool_name: tool,
       tool_input: { command: 'git status' },
-    }, 'beforeShellExecution');
+    }, 'beforeShellExecution', 'linux');
     const expected = {
       host: 'claude',
       command: 'git status',
@@ -124,7 +124,7 @@ describe('readCommand', () => {
     ['bash', 'bash'],
     ['powershell', 'powershell'],
   ])('reads Copilot %s arguments sent as JSON text', (tool, dialect) => {
-    const command = readCommand(copilotPayload(tool, { command: 'git status' }), 'postToolUse');
+    const command = readCommand(copilotPayload(tool, { command: 'git status' }), 'postToolUse', 'linux');
     const expected = {
       host: 'copilot',
       command: 'git status',
@@ -137,7 +137,7 @@ describe('readCommand', () => {
     expect(readCommand({
       toolName: 'bash',
       toolArgs: { command: 'git status' },
-    }, 'postToolUse')?.command).toBe('git status');
+    }, 'postToolUse', 'linux')?.command).toBe('git status');
   });
 
   it.each([
@@ -148,7 +148,7 @@ describe('readCommand', () => {
     const command = readCommand({
       toolName: 'bash',
       toolArgs,
-    }, 'postToolUse');
+    }, 'postToolUse', 'linux');
     expect(command).toBeUndefined();
   });
 
@@ -183,12 +183,12 @@ describe('readCommand', () => {
     [cursorToolPayload('eslint src', 'preToolUse'), 'postToolUse'],
     [cursorShellPayload('eslint src'), 'postToolUse'],
   ])('ignores a Cursor payload for any event but the one the hook answers', (payload, event) => {
-    const command = readCommand(payload, event);
+    const command = readCommand(payload, event, 'linux');
     expect(command).toBeUndefined();
   });
 
   it('reads a command sent with no tool name as bash', () => {
-    const command = readCommand({ tool_input: { command: 'ls' } }, 'beforeShellExecution');
+    const command = readCommand({ tool_input: { command: 'ls' } }, 'beforeShellExecution', 'linux');
     const expected = {
       host: 'claude',
       command: 'ls',
@@ -198,9 +198,9 @@ describe('readCommand', () => {
   });
 
   it('reads nothing where there is no command', () => {
-    const emptyInputCommand = readCommand({ tool_input: {} }, 'beforeShellExecution');
+    const emptyInputCommand = readCommand({ tool_input: {} }, 'beforeShellExecution', 'linux');
     expect(emptyInputCommand).toBeUndefined();
-    const numericCommand = readCommand({ tool_input: { command: 7 } }, 'beforeShellExecution');
+    const numericCommand = readCommand({ tool_input: { command: 7 } }, 'beforeShellExecution', 'linux');
     expect(numericCommand).toBeUndefined();
   });
 });
