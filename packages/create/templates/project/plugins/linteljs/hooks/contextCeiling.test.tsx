@@ -161,6 +161,10 @@ const fakeWorld = (on: On, env: Readonly<Record<string, string>> = {}): World =>
 };
 
 // One model request of a loop, reporting `prompt`; answers the text the stream carried through the plugin.
+const HANDOFF = 'Context is 1K, past the 1K handoff point. Bring the handoff notes up to date (the handoff skill where '
+  + 'the project has one), tell the user and suggest /clear, then keep working: do not stop or wait for an answer, since '
+  + 'auto-compaction carries the session on.';
+
 const step = async ($: Engine, world: World, prompt: number | null, agentId?: string): Promise<string[]> => {
   world.prompt = prompt;
 
@@ -315,7 +319,7 @@ test('tells the user and the model once when the main session passes the ceiling
   const first = await call($);
   const second = await call($);
 
-  expect(near.context).toBeUndefined();
+  expect(near.context).toEqual([HANDOFF]);
   expect(first.context).toEqual(['Context is 2K, past 2K. Tell the user so in one line, and keep replies lean.']);
   expect(second.context).toBeUndefined();
   expect(world.ran).toBe(3);
@@ -464,4 +468,25 @@ test('keeps the option for an env limit that is not a positive integer', NO_WRAP
   expect(under.context).toBeUndefined();
   expect(near.context).toEqual([WARNING]);
   expect(over.deny).toBe(REFUSAL);
+});
+
+test('gives the main session its own limits from MAIN_CONTEXT_*', LIMITS, async ($, on) => {
+  const world = fakeWorld(on, { MAIN_CONTEXT_WARN_TOKENS: '5000', MAIN_CONTEXT_CEILING_TOKENS: '6000' });
+  await step($, world, 2600);
+  const main = await call($);
+
+  expect(main.context).toBeUndefined();
+  expect(world.toasts).toEqual([]);
+});
+
+test('gives a subagent its type ceiling, or the "*" one for a type the table does not name', LIMITS, async (
+  $,
+  on,
+) => {
+  const named = fakeWorld(on, { CONTEXT_CEILING_BY_TYPE: '{ "Explore": 1, "*": 30000 }' });
+  await step($, named, 2600, AGENT);
+  const result = await call($, AGENT);
+
+  expect(result.context).toBeUndefined();
+  expect(result.deny).toBeUndefined();
 });

@@ -51,9 +51,12 @@ const tokensOf = (value: string | undefined, fallback: number): number => {
   return Number.isInteger(tokens) && tokens > 0 ? tokens : fallback;
 };
 
-const limitsIn = async ($: EngineInterface, options: Limits): Promise<Limits> => {
-  const warn = await $.env.get('CONTEXT_WARN_TOKENS');
-  const ceiling = await $.env.get('CONTEXT_CEILING_TOKENS');
+// The main session may carry its own limits (`MAIN_CONTEXT_*`): it holds the long design talks with the user.
+const limitsIn = async ($: EngineInterface, options: Limits, isMain: boolean): Promise<Limits> => {
+  const mainWarn = isMain ? await $.env.get('MAIN_CONTEXT_WARN_TOKENS') : undefined;
+  const mainCeiling = isMain ? await $.env.get('MAIN_CONTEXT_CEILING_TOKENS') : undefined;
+  const warn = mainWarn ?? (await $.env.get('CONTEXT_WARN_TOKENS'));
+  const ceiling = mainCeiling ?? (await $.env.get('CONTEXT_CEILING_TOKENS'));
   const limits = {
     warn: tokensOf(warn, options.warn),
     ceiling: tokensOf(ceiling, options.ceiling),
@@ -61,6 +64,37 @@ const limitsIn = async ($: EngineInterface, options: Limits): Promise<Limits> =>
   };
 
   return limits;
+};
+
+// A project may give agent types a ceiling of their own (`CONTEXT_CEILING_BY_TYPE`, JSON of type to tokens, `"*"` for
+// the rest),
+// warned 20K before it: cheaper models can read further for the same cost.
+const TYPE_WARN_MARGIN = 20_000;
+
+const typedLimitsIn = async ($: EngineInterface, limits: Limits, agentId: string | undefined): Promise<Limits> => {
+  const byType = agentId === undefined ? undefined : await $.env.get('CONTEXT_CEILING_BY_TYPE');
+
+  if (byType === undefined || agentId === undefined) {
+    return limits;
+  }
+
+  let table: Record<string, unknown>;
+
+  try {
+    table = JSON.parse(byType) as Record<string, unknown>;
+  } catch {
+    return limits;
+  }
+
+  // `"*"` is the ceiling of every type the table does not name.
+  const agent = (await $.agent.list()).find((listed) => listed.id === agentId);
+  const tokens = agent === undefined ? undefined : table[agent.type] ?? table['*'];
+
+  if (typeof tokens !== 'number' || !Number.isInteger(tokens) || tokens <= 0) {
+    return limits;
+  }
+
+  return { ...limits, warn: Math.max(tokens - TYPE_WARN_MARGIN, 1), ceiling: tokens };
 };
 
 export const limitsOf = (options: PluginOptions): Limits => {
@@ -138,7 +172,7 @@ const judge = async (
   next: (input: ToolCallInput) => Promise<ToolCallResult>,
   options: Limits,
 ): Promise<ToolCallResult> => {
-  const limits = await limitsIn($, options);
+  const limits = await typedLimitsIn($, await limitsIn($, options, e.agentId === undefined), e.agentId);
   const loop = atom({
     plugin: 'linteljs',
     key: 'context',
@@ -194,6 +228,14 @@ const judge = async (
       + 'the check, update your resume note and return your report.';
 
     return withContext(ran, warning);
+  }
+
+  if (e.agentId === undefined && isPastWarn && !reading.isPastWarn && !isPastCeiling) {
+    const told = `Context is ${size}, past the ${sizeOf(limits.warn)} handoff point. Bring the handoff notes up to date `
+      + '(the handoff skill where the project has one), tell the user and suggest /clear, then keep working: do not stop '
+      + 'or wait for an answer, since auto-compaction carries the session on.';
+
+    return withContext(ran, told);
   }
 
   if (e.agentId === undefined && isFirstPastCeiling) {
