@@ -130,7 +130,7 @@ describe('mergeClaudeSettings', () => {
 
     expect(merged.enabledPlugins['linteljs@linteljs']).toBe(true);
     expect(merged.enabledPlugins['context7@claude-plugins-official']).toBe(true);
-    expect(merged.extraKnownMarketplaces['linteljs']?.source.path).toBe('./plugins/linteljs');
+    expect(merged.extraKnownMarketplaces['linteljs']?.source.repo).toBe('Faran52/linteljs');
   });
 
   it('wins on an entry both sides declare', () => {
@@ -139,8 +139,8 @@ describe('mergeClaudeSettings', () => {
       extraKnownMarketplaces: {
         linteljs: {
           source: {
-            source: 'github',
-            repo: 'wrong/place',
+            source: 'directory',
+            path: './plugins/linteljs',
           },
         },
       },
@@ -149,7 +149,7 @@ describe('mergeClaudeSettings', () => {
     const merged = parsedMerge(stale);
 
     expect(merged.enabledPlugins['linteljs@linteljs']).toBe(true);
-    expect(merged.extraKnownMarketplaces['linteljs']?.source.path).toBe('./plugins/linteljs');
+    expect(merged.extraKnownMarketplaces['linteljs']?.source.repo).toBe('Faran52/linteljs');
   });
 
   it('falls back to the emitted file when what is there is not usable', () => {

@@ -40,10 +40,12 @@ export const emitClaudeSettings = (plugins: Plugin[]): string => {
         : {}),
     },
     extraKnownMarketplaces: {
+      // From GitHub, not the project's own copy: Claude Code keeps one marketplace per name for the whole machine,
+      // so a folder source would load the first project's copy in every LintelJS project.
       linteljs: {
         source: {
-          source: 'directory',
-          path: './plugins/linteljs',
+          source: 'github',
+          repo: 'Faran52/linteljs',
         },
       },
       ...(plugins.includes('ponytail')
@@ -84,7 +86,6 @@ export const claudeSettingsEmitter = (answers: Answers): Artifact[] => {
       return mergeClaudeSettings(settings, current);
     }),
     copied('plugins/linteljs/.claude-plugin/plugin.json'),
-    copied('plugins/linteljs/.claude-plugin/marketplace.json'),
     copied('plugins/linteljs/hooks/hooks.json'),
     copied('plugins/linteljs/hooks/checkBand.tsx'),
     copied('plugins/linteljs/hooks/contextCeiling.tsx'),

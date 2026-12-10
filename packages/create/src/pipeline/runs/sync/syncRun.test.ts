@@ -85,7 +85,6 @@ vi.mock('@disk', async (importOriginal) => {
 });
 
 const CLAUDE_PLUGIN = 'plugins/linteljs/.claude-plugin/plugin.json';
-const CLAUDE_MARKETPLACE = 'plugins/linteljs/.claude-plugin/marketplace.json';
 const TYPE_STANDARDS = 'plugins/linteljs/skills/linteljs/references/type-standards.md';
 
 const CODEX_ONLY: HostedAnswers = {
@@ -304,7 +303,6 @@ describe('syncPlugin', () => {
     const { removed } = await syncPlugin(cwd, CODEX_ONLY);
 
     expect(removed).toEqual([
-      CLAUDE_MARKETPLACE,
       CLAUDE_PLUGIN,
       'plugins/linteljs/hooks/checkBand.tsx',
       'plugins/linteljs/hooks/contextCeiling.tsx',

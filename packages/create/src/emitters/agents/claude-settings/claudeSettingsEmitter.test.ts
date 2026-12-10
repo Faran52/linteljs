@@ -43,8 +43,8 @@ describe('emitClaudeSettings', () => {
       extraKnownMarketplaces: {
         'linteljs': {
           source: {
-            source: 'directory',
-            path: './plugins/linteljs',
+            source: 'github',
+            repo: 'Faran52/linteljs',
           },
         },
         'ponytail': {
@@ -64,7 +64,7 @@ describe('emitClaudeSettings', () => {
     expect(settings).toEqual(expected);
   });
 
-  it('retains only the local LintelJS declaration with no selected plugins', () => {
+  it('retains only the LintelJS declaration with no selected plugins', () => {
     const settings: unknown = JSON.parse(emitClaudeSettings([]));
 
     const expected = {
@@ -74,8 +74,8 @@ describe('emitClaudeSettings', () => {
       extraKnownMarketplaces: {
         linteljs: {
           source: {
-            source: 'directory',
-            path: './plugins/linteljs',
+            source: 'github',
+            repo: 'Faran52/linteljs',
           },
         },
       },
@@ -97,8 +97,8 @@ describe('emitClaudeSettings', () => {
       extraKnownMarketplaces: {
         'linteljs': {
           source: {
-            source: 'directory',
-            path: './plugins/linteljs',
+            source: 'github',
+            repo: 'Faran52/linteljs',
           },
         },
         'claude-plugins-official': {
@@ -142,7 +142,6 @@ describe('claudeSettingsEmitter', () => {
     const expected = [
       ['.claude/settings.json', undefined],
       ['plugins/linteljs/.claude-plugin/plugin.json', undefined],
-      ['plugins/linteljs/.claude-plugin/marketplace.json', undefined],
       ['plugins/linteljs/hooks/hooks.json', undefined],
       ['plugins/linteljs/hooks/checkBand.tsx', undefined],
       ['plugins/linteljs/hooks/contextCeiling.tsx', undefined],
@@ -156,7 +155,6 @@ describe('claudeSettingsEmitter', () => {
     const [
       ,
       plugin,
-      marketplace,
     ] = claudeSettingsEmitter(CLAUDE);
 
     const pluginText = plugin === undefined ? '' : await shippedAssetsReader(plugin.content);
@@ -190,21 +188,6 @@ describe('claudeSettingsEmitter', () => {
       "min": 0
     }
   }
-}
-`);
-
-    const marketplaceText = marketplace === undefined ? '' : await shippedAssetsReader(marketplace.content);
-
-    expect(marketplaceText).toBe(`{
-  "name": "linteljs",
-  "owner": { "name": "Faran Ali" },
-  "plugins": [
-    {
-      "name": "linteljs",
-      "source": "./",
-      "description": "LintelJS project standards and safety hooks"
-    }
-  ]
 }
 `);
   });

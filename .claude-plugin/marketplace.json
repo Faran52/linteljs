@@ -1,0 +1,13 @@
+{
+  "name": "linteljs",
+  "owner": {
+    "name": "Faran Ali"
+  },
+  "plugins": [
+    {
+      "name": "linteljs",
+      "source": "./packages/create/templates/project/plugins/linteljs",
+      "description": "LintelJS project standards and safety hooks"
+    }
+  ]
+}
