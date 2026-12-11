@@ -782,6 +782,32 @@ describe('answers a target never asks for', () => {
       },
       'react-hook-form is not an answer for vue',
     ],
+    [
+      'a form on Solid',
+      {
+        target: 'solid',
+        form: 'tanstack-form',
+      },
+      'form is not an answer for solid',
+    ],
+    [
+      'a form on Astro hosting Solid',
+      {
+        target: 'astro',
+        hostedFramework: 'solid',
+        form: 'tanstack-form',
+      },
+      'form is not an answer for astro',
+    ],
+    [
+      'a store on Astro hosting Solid',
+      {
+        target: 'astro',
+        hostedFramework: 'solid',
+        store: 'nanostores',
+      },
+      'store is not an answer for astro',
+    ],
   ])('refuses %s', (_case, overrides, message) => {
     expect(() => {
       const configText = config(overrides);
@@ -802,7 +828,6 @@ describe('answers a target never asks for', () => {
   it.each([
     'vue',
     'svelte',
-    'solid',
     'angular',
   ])('still refuses react-hook-form on %s', (target) => {
     expect(() => {

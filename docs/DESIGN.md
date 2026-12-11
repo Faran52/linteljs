@@ -714,7 +714,9 @@ The Solid target and a Solid island in Astro or the extension install `solid-js`
 `@tanstack/solid-query` 6.0.0-rc.6 and `@solidjs/testing-library` 1.0.0-rc.2, each pinned exactly. An alpha is
 not taken: `@tanstack/solid-store` reaches Solid 2 only at 1.0.0-alpha.0, so Solid offers no store question until
 a release ships, and its store template stays in place for that day. `eslint-plugin-solid` ships `configs/v2`, so
-the layer will switch on the version rather than fork.
+the layer will switch on the version rather than fork. `tanstack-form` (TanStack/form#2464 open) and
+`@nanostores/solid` (peers `solid-js` ^1) have no Solid 2 release, so Solid asks no form question and Astro with
+Solid no store question.
 
 ### The React Compiler runs natively
 

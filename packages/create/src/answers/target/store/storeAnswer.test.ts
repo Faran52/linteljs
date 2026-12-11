@@ -39,6 +39,24 @@ describe('storeAnswer', () => {
     expect(onSolid).toBe(false);
   });
 
+  it('asks no store question on Astro hosting Solid, and still asks it beside a React island', () => {
+    const solidIsland = targetFor({
+      ...DEFAULT_ANSWERS,
+      target: 'astro',
+      hostedFramework: 'solid',
+    });
+    const reactIsland = targetFor({
+      ...DEFAULT_ANSWERS,
+      target: 'astro',
+      hostedFramework: 'react',
+    });
+
+    const onSolidIsland = storeAnswer.slot(solidIsland);
+    expect(onSolidIsland).toBe(false);
+    const onReactIsland = storeAnswer.slot(reactIsland);
+    expect(onReactIsland).toBe(true);
+  });
+
   it.each(STORES)('offers %s only to a target that lists it', (store) => {
     const react = targetFor({
       ...DEFAULT_ANSWERS,

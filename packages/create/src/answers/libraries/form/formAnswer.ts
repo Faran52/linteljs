@@ -7,9 +7,10 @@ export const formAnswer = {
   key: 'form',
   flag: 'form',
   prompt: 'Form library',
-  note: 'not on typescript or webextension',
+  note: 'not on typescript, webextension or solid',
+  // @tanstack/solid-form has no Solid 2 release, which leaves Solid no form library.
   slot: (target) => {
-    return target.noContactPage !== true;
+    return target.noContactPage !== true && target.framework !== 'solid';
   },
   kind: 'optionalChoice',
   none: {

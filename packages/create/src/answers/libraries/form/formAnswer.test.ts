@@ -31,6 +31,23 @@ describe('formAnswer', () => {
     expect(onExtension).toBe(false);
   });
 
+  it('takes no slot where Solid is the UI, which has no Solid 2 form library', () => {
+    const solid = targetFor({
+      ...DEFAULT_ANSWERS,
+      target: 'solid',
+    });
+    const solidIsland = targetFor({
+      ...DEFAULT_ANSWERS,
+      target: 'astro',
+      hostedFramework: 'solid',
+    });
+
+    const onSolid = formAnswer.slot(solid);
+    expect(onSolid).toBe(false);
+    const onSolidIsland = formAnswer.slot(solidIsland);
+    expect(onSolidIsland).toBe(false);
+  });
+
   it('is keyed form', () => {
     expect(formAnswer.key).toBe('form');
   });

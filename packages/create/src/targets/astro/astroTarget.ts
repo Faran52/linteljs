@@ -53,8 +53,9 @@ export const astroTarget: TargetBuilder = (answers) => {
     astro: true,
     // The html layer's parser cannot read a template's frontmatter fence.
     html: false,
-    // Atoms outlive an island, which is the state problem Astro actually has.
-    stores: ['nanostores'],
+    // Atoms outlive an island, which is the state problem Astro actually has. @nanostores/solid peers
+    // solid-js ^1, so a Solid island gets no store.
+    ...(framework === 'solid' ? {} : { stores: ['nanostores'] }),
     ignores: ['.astro/**'],
     gitignore: ['dist/', '.astro/'],
     // `COMPONENT` admits both `Card.astro` and a route's lowercase `index.astro`.

@@ -1015,6 +1015,8 @@ const PINNED_TIGHTER: Record<string, string> = {
   '@react-native-async-storage/async-storage': '',
   '@react-native/jest-preset': '',
   '@react-native/metro-config': '',
+  '@solidjs/testing-library': '',
+  '@tanstack/solid-query': '',
   'expo': '~',
   'expo-constants': '~',
   'expo-linking': '~',
