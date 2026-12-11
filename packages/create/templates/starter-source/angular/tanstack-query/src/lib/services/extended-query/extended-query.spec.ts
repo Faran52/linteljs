@@ -31,7 +31,9 @@ const runQuery = (path: string, query?: Record<string, string[]>): ReturnType<ty
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
   TestBed.configureTestingModule({
-    providers: [provideTanStackQuery(() => client)],
+    providers: [provideTanStackQuery(() => {
+      return client;
+    })],
   });
 
   return TestBed.runInInjectionContext(() => {
