@@ -102,11 +102,7 @@ const isPlaced = (placed: readonly string[], path: string): boolean => {
 
 // The composed `place.pages` template, filled for each page of the composed `pages` map, names a page file of any
 // extension. A `surface:` entry is no page a layer places through it.
-const pageFilesOf = (shares: readonly TreeShare[]): Named[] => {
-  const composed = shares
-    .reduce<Share>((merged, { share }) => {
-      return shareMergeOf(merged, share).merged;
-    }, {});
+const pageFilesOf = (composed: Share): Named[] => {
   const template = shareOf(composed, 'place')['pages'];
 
   if (typeof template !== 'string') {
@@ -135,6 +131,62 @@ const pageFilesOf = (shares: readonly TreeShare[]): Named[] => {
     });
 };
 
+// A command runs a tree file only as the first operand of `node` or `tsx`; build outputs, globs and bin names elsewhere
+// in a command are not checked.
+const RUNNERS = new Set([
+  'node',
+  'tsx',
+]);
+
+const scriptFilesOf = (composed: Share): Named[] => {
+  const scripts = shareOf(composed, 'scripts');
+
+  return Object.entries(scripts)
+    .flatMap(([script, value]) => {
+      const commands = typeof value === 'string' ? [value] : stringsOf(scripts, script);
+
+      return commands
+        .flatMap((command) => {
+          return command.split(/&&|;/u);
+        })
+        .flatMap((segment) => {
+          const tokens = segment
+            .trim()
+            .split(/\s+/u);
+
+          return tokens
+            .flatMap((token, index) => {
+              if (!RUNNERS.has(token)) {
+                const none: Named[] = [];
+
+                return none;
+              }
+
+              const file = tokens
+                .slice(index + 1)
+                .find((operand) => {
+                  return !operand.startsWith('-');
+                });
+
+              if (file === undefined) {
+                const none: Named[] = [];
+
+                return none;
+              }
+
+              const named: Named[] = [
+                {
+                  path: file.replace(/^\.\//u, ''),
+                  by: `script ${script}`,
+                },
+              ];
+
+              return named;
+            });
+        });
+    });
+};
+
 export const missingFileCheck = (tree: Tree): Finding[] => {
   const placed = tree.writes
     .map((write) => {
@@ -142,7 +194,15 @@ export const missingFileCheck = (tree: Tree): Finding[] => {
     });
 
   const named = tree.shares.flatMap(namedBy);
-  const everyNamed = [...named, ...pageFilesOf(tree.shares)];
+  const composed = tree.shares
+    .reduce<Share>((merged, { share }) => {
+      return shareMergeOf(merged, share).merged;
+    }, {});
+  const everyNamed = [
+    ...named,
+    ...pageFilesOf(composed),
+    ...scriptFilesOf(composed),
+  ];
 
   return everyNamed
     .filter((named) => {

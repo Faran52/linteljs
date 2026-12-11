@@ -148,3 +148,102 @@ it('finds every place root, pages directory and page file the tree lacks, a surf
     },
   ]);
 });
+
+it('passes a script whose node or tsx file the tree holds', () => {
+  const tree = {
+    writes: [
+      {
+        path: 'scripts/checkBannedPatterns.ts',
+        content: '',
+        source: 'shells/vite-react/base',
+      },
+    ],
+    shares: [
+      {
+        source: 'shells/vite-react',
+        share: { scripts: { 'lint:types': 'node scripts/checkBannedPatterns.ts src' } },
+      },
+    ],
+  };
+
+  const findings = missingFileCheck(tree);
+
+  expect(findings).toEqual([]);
+});
+
+it('finds a script file the tree lacks, skipping flags before it', () => {
+  const tree = {
+    writes: [],
+    shares: [{ source: 'shells/vite-react', share: { scripts: { seed: 'node --env-file=.env ./scripts/seed.ts' } } }],
+  };
+
+  const findings = missingFileCheck(tree);
+
+  expect(findings).toEqual([
+    {
+      check: 'missing-file',
+      path: 'scripts/seed.ts',
+      detail: 'named by script seed, absent from the tree',
+    },
+  ]);
+});
+
+it('finds the missing file of a later command in a chain', () => {
+  const tree = {
+    writes: [
+      {
+        path: 'scripts/build.ts',
+        content: '',
+        source: 'shells/vite-react/base',
+      },
+    ],
+    shares: [
+      {
+        source: 'shells/vite-react',
+        share: {
+          scripts: {
+            release: 'vite build && tsx scripts/build.ts; node scripts/publish.ts',
+            prepare: ['husky', 'node scripts/prepare.ts'],
+          },
+        },
+      },
+    ],
+  };
+
+  const findings = missingFileCheck(tree);
+
+  expect(findings).toEqual([
+    {
+      check: 'missing-file',
+      path: 'scripts/publish.ts',
+      detail: 'named by script release, absent from the tree',
+    },
+    {
+      check: 'missing-file',
+      path: 'scripts/prepare.ts',
+      detail: 'named by script prepare, absent from the tree',
+    },
+  ]);
+});
+
+it('ignores a script that runs no file through node or tsx, or runs node on no file', () => {
+  const tree = {
+    writes: [],
+    shares: [
+      {
+        source: 'shells/react-router',
+        share: {
+          scripts: {
+            start: 'react-router-serve ./build/server/index.js',
+            debug: 'node --inspect',
+            prepare: ['husky', 'react-router typegen'],
+          },
+        },
+      },
+    ],
+  };
+
+  const findings = missingFileCheck(tree);
+
+  expect(findings).toEqual([]);
+});
