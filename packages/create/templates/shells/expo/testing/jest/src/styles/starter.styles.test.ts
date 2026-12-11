@@ -10,7 +10,7 @@ describe('stylesFor', () => {
 
   it('answers the light tokens otherwise', () => {
     const light = stylesFor('light').colors.background;
-    const unset = stylesFor('unspecified').colors.background;
+    const unset = stylesFor(null).colors.background;
 
     expect(light).toBe('#faf9f7');
     expect(unset).toBe('#faf9f7');

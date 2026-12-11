@@ -7,6 +7,7 @@ jest.mock('react-native-reanimated', () => {
   const reanimated = {
     __esModule: true,
     default: { View },
+    css: { keyframes: jest.fn() },
     cubicBezier: jest.fn(),
     useReducedMotion: jest.fn(() => {
       return false;

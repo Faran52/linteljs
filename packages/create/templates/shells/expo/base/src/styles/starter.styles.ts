@@ -248,7 +248,7 @@ const SHEETS = {
   dark: sheetsFor(PALETTES.dark),
 };
 
-export const stylesFor = (scheme: ColorSchemeName): StarterStyles => {
+export const stylesFor = (scheme: ColorSchemeName | null): StarterStyles => {
   return scheme === 'dark' ? SHEETS.dark : SHEETS.light;
 };
 

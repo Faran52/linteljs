@@ -9,6 +9,7 @@ import {
   Keyboard,
   Pressable,
   ScrollView,
+  type ScrollViewInstance,
   Text,
   View,
 } from 'react-native';
@@ -22,7 +23,7 @@ import { TextInput } from '@ui';
 const ContactScreen = (): ReactNode => {
   const { t } = useTranslation();
   const { layout, text } = useStarterStyles();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
 
   // A focused field scrolls only its caret into view, and Send sits below the message field.
   useEffect(() => {

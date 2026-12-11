@@ -1,6 +1,8 @@
-import { View } from 'react-native';
+import { type TransformsStyle, View } from 'react-native';
 import Animated, {
-  type CSSAnimationKeyframes,
+  css,
+  type CSSAnimationProperties,
+  type CSSKeyframesRule,
   cubicBezier,
   useReducedMotion,
 } from 'react-native-reanimated';
@@ -33,8 +35,9 @@ const OVERSHOOT_START = 0.3;
 const OVERSHOOT_PEAK = 1.6;
 const OVERSHOOT_SETTLE = 0.5;
 
-const cascade = (drift: number): CSSAnimationKeyframes => {
-  const keyframes: CSSAnimationKeyframes = {
+// Typed by its transform alone: Expo widens a view style's timing function to a web string.
+const cascade = (drift: number): CSSKeyframesRule => {
+  return css.keyframes<TransformsStyle>({
     '0%': {
       transform: [{ translateX: 0 }],
       animationTimingFunction: 'ease-in-out',
@@ -50,9 +53,7 @@ const cascade = (drift: number): CSSAnimationKeyframes => {
     },
     '82%': { transform: [{ translateX: 0 }] },
     '100%': { transform: [{ translateX: 0 }] },
-  };
-
-  return keyframes;
+  });
 };
 
 export const Mark = (): ReactNode => {
@@ -73,13 +74,13 @@ export const Mark = (): ReactNode => {
           delay,
         }) => {
           const animation = still
-            ? {}
+            ? undefined
             : {
                 animationName: cascade(drift),
                 animationDuration: '5s',
                 animationDelay: delay,
                 animationIterationCount: 'infinite',
-              } as const;
+              } satisfies CSSAnimationProperties;
           const lineStyle = [
             layout.line,
             { width },
