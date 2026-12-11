@@ -40,7 +40,7 @@ const runMutation = (
   client: QueryClient = freshClient(),
   invalidates: readonly string[] = [],
 ): ReturnType<typeof injectExtendedMutation<Accepted, Message>> => {
-  TestBed.configureTestingModule({ providers: [provideTanStackQuery(client)] });
+  TestBed.configureTestingModule({ providers: [provideTanStackQuery(() => client)] });
 
   return TestBed.runInInjectionContext(() => {
     return injectExtendedMutation<Accepted, Message>(path, { invalidates });
