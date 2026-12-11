@@ -5,7 +5,7 @@ if (__DEV__) {
   import('@mocks/msw/polyfills')
     .then(async () => {
       const { server } = await import('@mocks/msw/native');
-      server.listen({ onUnhandledRequest: 'bypass' });
+      server.listen({ onUnhandledFrame: 'bypass' });
     })
     .catch((err: unknown) => {
       console.error(err);

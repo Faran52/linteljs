@@ -189,7 +189,7 @@ export const OPTIONS_UTILS = 'src/lib/utils/queryOptionsUtils';
 // Not awaited: nothing posts before a person sends the form, and no entry needs a top-level await.
 export const WORKER_START = `import('@mocks/msw/browser')
     .then(async ({ worker }) => {
-      await worker.start({ onUnhandledRequest: 'bypass' });
+      await worker.start({ onUnhandledFrame: 'bypass' });
     })
     .catch((err: unknown) => {
       console.error(err);

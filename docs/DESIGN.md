@@ -586,7 +586,7 @@ refuses `unknown` shapes and type arguments are all or nothing. Query strings us
 `URLSearchParams` stringifies arrays as `a,b`; Angular lists `qs` in `allowedCommonJsDependencies`.
 
 **MSW (`mocking: 'msw'`) makes an api layer demonstrable.** The boundary moves rather than the call site, so the
-code under test is the code that ships. `onUnhandledRequest: 'error'`, since an unhandled request is a test
+code under test is the code that ships. `onUnhandledFrame: 'error'`, since an unhandled request is a test
 reaching the network. The worker starts in development only and is not awaited (nothing posts before a person
 sends the form), except in Nuxt's plugin, which Nuxt awaits anyway. SvelteKit's `server.fs.allow` gains
 `__mocks__`, or the worker's import is a 403. The extension starts none: it fetches nothing under `/api`.

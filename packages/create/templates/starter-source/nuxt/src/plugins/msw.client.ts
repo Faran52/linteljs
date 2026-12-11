@@ -6,7 +6,7 @@ export default defineNuxtPlugin(async () => {
   try {
     const { worker } = await import('@mocks/msw/browser');
 
-    await worker.start({ onUnhandledRequest: 'bypass' });
+    await worker.start({ onUnhandledFrame: 'bypass' });
   }
   catch (err) {
     console.error(err);
