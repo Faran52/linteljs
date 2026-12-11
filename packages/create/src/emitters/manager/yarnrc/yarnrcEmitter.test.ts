@@ -67,18 +67,15 @@ describe('emitYarnrc', () => {
     expect(yarnrc).not.toContain('@tanstack/react-form');
   });
 
-  it('answers the peers beneath the Angular TanStack packages only when they are chosen', () => {
+  it('answers the peer beneath the Angular TanStack Form binding only when it is chosen', () => {
     const chosen = emitYarnrc(answersFor({
       target: 'angular',
       form: 'tanstack-form',
-      data: 'tanstack-query',
     }));
     const bare = emitYarnrc(answersFor({ target: 'angular' }));
 
     expect(chosen).toContain('  "@tanstack/angular-form@*":\n    peerDependencies:\n      "@angular/common": "*"\n');
-    expect(chosen).toContain('  "goober@*":\n    peerDependenciesMeta:\n      csstype:\n        optional: true\n');
     expect(bare).not.toContain('@tanstack/angular-form');
-    expect(bare).not.toContain('goober');
   });
 
   it('writes the toolchain entries each of angular, astro and next needs', () => {

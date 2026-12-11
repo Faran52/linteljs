@@ -1,4 +1,4 @@
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import { injectQuery } from '@tanstack/angular-query';
 
 import { type ExtendedQueryOptions, extendedQueryOptions } from '@utils/query-options-utils';
 

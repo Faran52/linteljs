@@ -71,7 +71,7 @@ export const VERSIONS: Record<string, string> = {
   // The PostCSS half, for a target with no vite.config.ts.
   '@tailwindcss/postcss': '^4.3.5',
   '@tailwindcss/vite': '^4.3.5',
-  '@tanstack/angular-query-experimental': '^5.107.2',
+  '@tanstack/angular-query': '^5.108.7',
   '@tanstack/eslint-plugin-query': '^5.108.7',
   '@tanstack/react-query': '^5.108.7',
   '@tanstack/solid-query': '^5.108.7',
@@ -322,7 +322,7 @@ export const TANSTACK_QUERY_BINDINGS: Record<Framework, string> = {
   'nuxt': '@tanstack/vue-query',
   'svelte': '@tanstack/svelte-query',
   'solid': '@tanstack/solid-query',
-  'angular': '@tanstack/angular-query-experimental',
+  'angular': '@tanstack/angular-query',
 };
 
 // TanStack Store's binding re-exports the core; RTK Query ships inside the toolkit.

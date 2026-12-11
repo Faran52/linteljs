@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 
-import { injectMutation, QueryClient } from '@tanstack/angular-query-experimental';
+import { injectMutation, QueryClient } from '@tanstack/angular-query';
 
 import { type ExtendedMutationOptions, extendedMutationOptions } from '@utils/query-options-utils';
 

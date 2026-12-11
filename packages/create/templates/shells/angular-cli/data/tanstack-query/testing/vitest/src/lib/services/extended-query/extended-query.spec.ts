@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { provideTanStackQuery, QueryClient } from '@tanstack/angular-query-experimental';
+import { provideTanStackQuery, QueryClient } from '@tanstack/angular-query';
 import {
   afterEach,
   beforeEach,
