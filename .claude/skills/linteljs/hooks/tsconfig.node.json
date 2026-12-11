@@ -1,0 +1,8 @@
+{
+  // The one classic hook command, run by node, so Node code rather than mod code.
+  "extends": "../../../../tsconfig.root.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "../../../../node_modules/.cache/tsconfig.mod-hooks.tsbuildinfo"
+  },
+  "include": ["checkStatusHook.ts"]
+}

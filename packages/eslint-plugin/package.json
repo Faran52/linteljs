@@ -33,7 +33,6 @@
   ],
   "scripts": {
     "build": "tsdown && tsx scripts/build/dist-manifest/distManifestBuild.ts && tsx scripts/build/rule-docs/ruleDocsBuild.ts",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.src.json",
     "test": "vitest run",
     "prepack": "pnpm run build",
     "smoke": "tsx scripts/release/smoke/smokeRelease.ts",

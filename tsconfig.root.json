@@ -1,6 +1,7 @@
 {
-  "extends": "./tsconfig.json",
+  "extends": "./tsconfig.base.json",
   "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.cache/tsconfig.root.tsbuildinfo",
     /**
      * Off for the same reason `packages/eslint-config` turns it off: `eslint.config.ts` composes
      * layers out of that package's source, and ESLint types a config field as `X | undefined`
@@ -17,9 +18,6 @@
     "eslint.config.ts",
     "vitest.config.ts",
     "scripts/**/*.ts",
-
-    // The repo mod's one classic hook command, run by node; its tsconfig.json checks the rest as mod code.
-    ".claude/skills/linteljs/hooks/checkStatusHook.ts",
 
     // The layers `eslint.config.ts` pulls in from source lean on these shims for plugins that ship no types.
     "packages/eslint-config/typings/**/*.d.ts"

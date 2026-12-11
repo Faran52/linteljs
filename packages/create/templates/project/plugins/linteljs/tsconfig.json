@@ -4,11 +4,15 @@
     "./.claude-plugin/types/tsconfig.json",
     "../../../../../../tsconfig.mod.json"
   ],
+  "compilerOptions": {
+    "tsBuildInfoFile": "../../../../../node_modules/.cache/tsconfig.plugin.tsbuildinfo"
+  },
   "include": [
     "hooks/checkBand.tsx",
     "hooks/checkBand.test.tsx",
     "hooks/contextCeiling.tsx",
     "hooks/contextCeiling.test.tsx",
+    "hooks/toolGuards.tsx",
     "hooks/toolGuards.test.tsx",
     "hooks/register.tsx",
     "types"

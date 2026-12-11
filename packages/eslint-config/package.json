@@ -32,7 +32,6 @@
     "prepack": "pnpm run build",
     "smoke": "tsx scripts/smoke/smokeScript.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
     "typegen": "tsx scripts/typegen/typegenScript.ts"
   },
   "exports": {

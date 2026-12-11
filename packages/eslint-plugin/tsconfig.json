@@ -1,5 +1,5 @@
 {
-  "extends": "../../tsconfig.json",
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     /**
      * The repository root, so a script can import the shared `scripts/utils/`. Nothing is emitted from here and

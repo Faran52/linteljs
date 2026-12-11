@@ -1,6 +1,7 @@
 {
-  "extends": "../../tsconfig.json",
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.cache/tsconfig.tsbuildinfo",
     /**
      * The repository root, so a script can import the shared `scripts/utils/`. Nothing is emitted from here and
      * tsdown ignores it: the build is byte-identical either way.
@@ -41,7 +42,6 @@
     "e2e/**/*.ts",
     "scripts/**/*.ts",
     "templates/project/scripts/**/*.ts",
-    "templates/project/plugins/**/*.ts",
     "tsdown.config.ts",
     "vitest.config.ts",
     "vitest.e2e.config.ts"

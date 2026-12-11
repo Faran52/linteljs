@@ -1,0 +1,11 @@
+{
+  // The classic hook commands and their utils, run by node; the `.tsx` modules are the plugin tsconfig's.
+  "extends": "../../../../../tsconfig.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "../../../../../node_modules/.cache/tsconfig.plugin-hooks.tsbuildinfo"
+  },
+  "include": [
+    "*.ts",
+    "utils/**/*.ts"
+  ]
+}

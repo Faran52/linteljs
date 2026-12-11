@@ -1,94 +1,23 @@
 {
-  "compilerOptions": {
-    "rootDir": ".",
-
-    /* Language and Environment */
-    "target": "esnext",
-    "lib": [
-      "dom",
-      "dom.iterable",
-      "esnext"
-    ],
-    "useDefineForClassFields": true,
-
-    /* Modules */
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "resolveJsonModule": true,
-    "allowImportingTsExtensions": false,
-    "isolatedModules": true,
-    "moduleDetection": "force",
-    "importHelpers": true,
-    "verbatimModuleSyntax": true,
-
-    /* Emit */
-    "noEmit": true,
-    "incremental": true,
-
-    /* Type Checking */
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
-    "noImplicitOverride": true,
-    "noFallthroughCasesInSwitch": true,
-    "noPropertyAccessFromIndexSignature": true,
-    "allowUnreachableCode": false,
-    "allowUnusedLabels": false,
-    "erasableSyntaxOnly": true,
-    "allowJs": true,
-    "checkJs": false,
-    "skipLibCheck": true,
-
-    /* Interop Constraints */
-    "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
-
-    "types": [
-      "node",
-      "vitest/globals"
-    ],
-
-    /**
-     * `@linteljs/create`'s ring aliases, for what sits outside a package and reads its source: the root scripts, run
-     * by tsx, which reads this file, and the root `base()` import groups. A child's `paths` replaces this map rather
-     * than merging, so each package declares its own.
-     */
-    "paths": {
-      "@answers": ["./packages/create/src/answers/index.ts"],
-      "@answers/*": ["./packages/create/src/answers/*"],
-      "@assemble/*": ["./packages/create/src/assemble/*"],
-      "@choices/*": ["./packages/create/src/choices/*"],
-      "@config/*": ["./packages/create/src/config/*"],
-      "@disk": ["./packages/create/src/disk/index.ts"],
-      "@disk/*": ["./packages/create/src/disk/*"],
-      "@e2e/*": ["./packages/create/e2e/*"],
-      "@emitters": ["./packages/create/src/emitters/index.ts"],
-      "@emitters/*": ["./packages/create/src/emitters/*"],
-      "@pipeline": ["./packages/create/src/pipeline/index.ts"],
-      "@pipeline/*": ["./packages/create/src/pipeline/*"],
-      "@prompt/*": ["./packages/create/src/prompt/*"],
-      "@spawns": ["./packages/create/src/spawns/index.ts"],
-      "@spawns/*": ["./packages/create/src/spawns/*"],
-      "@targets": ["./packages/create/src/targets/index.ts"],
-      "@targets/*": ["./packages/create/src/targets/*"],
-      "@terminal": ["./packages/create/src/terminal/index.ts"],
-      "@terminal/*": ["./packages/create/src/terminal/*"],
-      "@utils/*": ["./packages/create/src/utils/*"]
-    }
-  },
-
-  "include": [
-    "**/*.ts",
-    "**/*.mts",
-    // A wildcard skips dot folders; the repo mod's classic hook is Node code, its tsconfig.json excludes it.
-    ".claude/skills/linteljs/hooks/checkStatusHook.ts"
-  ],
-
-  "exclude": [
-    "node_modules",
-    "dist",
-    "build",
-    "coverage",
-    "**/*.tmp.ts"
+  // A solution: each file is owned by its nearest tsconfig, which the tsgo project service needs. docs/DESIGN.md.
+  // compilerOptions come from tsconfig.root.json so tsx resolves the aliases; the empty include keeps root owning none.
+  "extends": "./tsconfig.root.json",
+  // Compiles nothing, so writes no buildinfo (the inherited path is tsconfig.root.json's own).
+  "compilerOptions": { "incremental": false },
+  "files": [],
+  "include": [],
+  "references": [
+    { "path": "./tsconfig.root.json" },
+    { "path": "./.claude/skills/linteljs" },
+    { "path": "./.claude/skills/linteljs/hooks" },
+    { "path": "./packages/compose" },
+    { "path": "./packages/create" },
+    { "path": "./packages/create/templates/fragments/test-setup" },
+    { "path": "./packages/create/templates/project/src/typings" },
+    { "path": "./packages/create/templates/project/plugins/linteljs" },
+    { "path": "./packages/create/templates/project/plugins/linteljs/hooks" },
+    { "path": "./packages/eslint-config" },
+    { "path": "./packages/eslint-plugin" },
+    { "path": "./packages/eslint-plugin/tsconfig.src.json" }
   ]
 }

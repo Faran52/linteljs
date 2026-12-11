@@ -6,8 +6,7 @@
   "type": "module",
   "scripts": {
     "mutation": "stryker run",
-    "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "test": "vitest run"
   },
   "devDependencies": {
     "@stryker-mutator/core": "catalog:",

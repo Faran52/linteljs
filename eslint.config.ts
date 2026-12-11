@@ -101,6 +101,7 @@ const config = [
 
   ...base({
     root: import.meta.dirname,
+    tsconfig: 'tsconfig.root.json',
     // docs/DESIGN.md: Ignores
     ignores: [
       '**/dist/**',
@@ -143,6 +144,28 @@ const config = [
   })
     .map(e2eAsSource),
   ...typescript(),
+
+  // docs/DESIGN.md: `@linteljs/workspace/tsgo`
+  {
+    name: '@linteljs/workspace/tsgo',
+    files: ['**/*.{ts,tsx,mts,cts}'],
+    languageOptions: {
+      parserOptions: { projectService: { EXPERIMENTAL_backend: 'tsgo' } },
+    },
+    rules: {
+      'sonarjs/deprecation': 'off',
+      'sonarjs/function-return-type': 'off',
+    },
+  },
+
+  // docs/DESIGN.md: `@linteljs/workspace/tsgo-intersection`
+  {
+    name: '@linteljs/workspace/tsgo-intersection',
+    files: ['packages/eslint-config/src/types.ts'],
+    rules: {
+      'sonarjs/no-useless-intersection': 'off',
+    },
+  },
   ...vitest(),
 
   // docs/DESIGN.md: `@linteljs/workspace/create-rings`

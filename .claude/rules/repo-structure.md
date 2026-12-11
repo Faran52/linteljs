@@ -122,7 +122,8 @@ each mod folder (this one and the shipped plugin) carries a `tsconfig.json`
 extending the engine's `.claude-plugin/types/tsconfig.json`, then the root `tsconfig.mod.json`'s strict flags.
 `pnpm mod-types` has the pinned engine write those types (gitignored, never packed), and CI runs it before
 `pnpm check`; `scripts/typecheck-mods/` runs `tsc` on both, failing without them. `hooks/checkStatusHook.ts` is a classic hook
-command, checked as Node code by `tsconfig.root.json`. The root `eslint.config.ts` lints the files each mod's
+command, checked as Node code by the `hooks/tsconfig.node.json` beside it (`hooks/tsconfig.json` is a solution over
+that and the mod config). The root `eslint.config.ts` lints the files each mod's
 tsconfig checks, and ignores them where the types are missing.
 
 - **Check band**: `checkBand.tsx` is a byte copy of the shipped band under
@@ -157,7 +158,8 @@ tsconfig checks, and ignores them where the types are missing.
   block in the root `eslint.config.ts` names its section there. `docs/CONTRIBUTING.md` is for people.
   `docs/assets/` holds what a README shows by raw URL on `main` (`logo.svg`, the Mark); no tarball ships it.
 - Root config: `eslint.config.ts` (the workspace's own lint, built from the layers' source), `vitest.config.ts`
-  (one project per package, the coverage thresholds), `tsconfig.json` and `tsconfig.root.json`,
+  (one project per package, the coverage thresholds), `tsconfig.json` (the solution referencing every typechecked
+  config), `tsconfig.base.json` (the options each extends), `tsconfig.root.json` (root scripts and configs),
   `pnpm-workspace.yaml` (the `catalog:` versions), `lint-staged.config.js`, `commitlint.config.js`, `.husky/`,
   `.claude/settings.json` (the shipped hooks, run from `templates/project/plugins/linteljs/hooks/`),
   `stryker.parts.mjs` (what every `stryker.config.mjs` shares: the runner, the reports, the `STRYKER_PART` split).

@@ -1,0 +1,8 @@
+{
+  // A solution, so the mod modules here resolve through `..` and the Node hook commands through `tsconfig.node.json`.
+  "files": [],
+  "references": [
+    { "path": ".." },
+    { "path": "./tsconfig.node.json" }
+  ]
+}

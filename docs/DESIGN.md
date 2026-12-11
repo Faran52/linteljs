@@ -1099,7 +1099,7 @@ package-wide suites are named in `.claude/rules/repo-structure.md`.
 
 ## The shipped starter source, and the gate that reads it
 
-`templates/starter-source/**`, like the rewrite's converted layers in `templates/{app,bindings,kit,shared,ui,shells}/**`, is outside every tsconfig, the root ESLint config and vitest: it imports ten targets'
+`templates/starter-source/**`, like the rewrite's converted layers in `templates/{app,bindings,kit,shared,ui,shells}/**`, is outside every typechecked tsconfig, the root ESLint config and vitest: it imports ten targets'
 runtimes, which this workspace does not install, and outside a project the type-aware rules have no program
 (6,261 findings, almost all `no-unsafe-*`).
 
@@ -1367,6 +1367,22 @@ The decisions the mod's code cannot show:
 `CAMEL_CASE` entry both apply and `layoutUtils` is the only shape satisfying both. Proven to fire: `stray.ts` under
 `utils/` reports, `strayUtils.ts` exits 0. `ignoreMiddleExtensions` judges `layoutUtils.test.ts` as `layoutUtils`.
 
+### The tsconfig layout
+
+Root `tsconfig.json` is a solution (`files: []`) referencing every typechecked config, and `tsconfig.base.json`
+holds the options each extends. Every linted file is owned by its nearest `tsconfig.json`, since that is the only
+one the tsgo project service opens for it (and the references of a solution). Each mod's `hooks/tsconfig.json` is a
+solution over the mod config (`..`) and `tsconfig.node.json`, which holds the Node hook commands, so both kinds in
+one folder resolve with no composite or emit; the test-setup fragments and `customTypes.d.ts` each have a config
+extending `create`'s. `pnpm typecheck` is `tsc -b` over the root, then `typecheck:mods`; the root `tsc` bin is
+`@typescript/native`'s, so that is tsgo 7.1.1-rc. The
+ESLint-ignored template trees get an editor-only config each, referenced by nothing and kept out of the tarball;
+`templates/starter-source/` has none, since it stays a pure asset tree the registry test reads whole. The solution
+extends `tsconfig.root.json` for its options only (`include: []` keeps it owning no file), so a plain `tsx` resolves
+the `@` aliases from it; a `tsx --tsconfig` flag would leak `TSX_TSCONFIG_PATH` into package scripts the root spawns
+and resolve there. It sets `incremental: false`, since it compiles nothing and the inherited buildinfo path is
+`tsconfig.root.json`'s own (TS6377). `base()` reads `tsconfig.root.json`'s `paths`.
+
 ### `resolver: { project: 'packages/*/tsconfig.json' }`
 
 The default resolver reads only the root tsconfig, and each package's `@mocks/*` lives in its own. Measured without
@@ -1484,6 +1500,28 @@ ends in the engine's `on(...).catch(...)`, which answers in the hook's place whe
 skips a failed guard and lets the call through. The rule reads that as a promise `.catch`. Measured: 6 findings in
 `repoGuards.ts` and 1 in each `contextCeiling.tsx`, one per guard, none on a promise, and none can be written with
 `await`.
+
+### tsgo
+
+The workspace lint takes its type information from TypeScript 7.1.1-rc (`@typescript/native`) through
+`projectService: { EXPERIMENTAL_backend: 'tsgo' }`; `typescript` 6 still parses, and generated projects stay on 6.
+Each block below was measured by removing it and running `pnpm lint`.
+
+`@linteljs/workspace/tsgo`: two sonarjs rules crash the run under tsgo. `sonarjs/deprecation` throws
+`TypeError: checker.getSuggestionDiagnostics is not a function` (sonarjs `cjs/S1874/rule.js:75`), first at
+`.claude/skills/linteljs/hooks/constants.ts:1`. `sonarjs/function-return-type` throws
+`TypeError: Cannot read properties of undefined (reading 'kind')` from typescript-estree's
+`native/nativeNodeAdapter.js:196` (`isHeritageTypeReference`), first at `.claude/skills/linteljs/hooks/ciBand.tsx:73`.
+
+No file stays on the classic backend: tsgo's project service finds a file only through its nearest tsconfig (and
+that config's references), so the tsconfig layout gives every linted file one (below). Measured before it, the 7 files
+only root `tsconfig.json` owned went missing in 4 to 7 of 7 per `--concurrency auto` run and 1 with it off, and every
+one was found once owned.
+
+`@linteljs/workspace/tsgo-intersection`: `sonarjs/no-useless-intersection` reports `Remove this type without members
+or change this type intersection` at `packages/eslint-config/src/types.ts:9`, on `RuleOptions & Linter.RulesRecord`.
+It is false: `Linter.RulesRecord` is an index signature, so the intersection widens `RuleOptions` to any rule name,
+which is what lets a plugin added after a layer type its rules. The classic backend does not report it.
 
 ### Coverage thresholds, in `vitest.config.ts`
 

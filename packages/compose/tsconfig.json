@@ -1,6 +1,7 @@
 {
-  "extends": "../../tsconfig.json",
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.cache/tsconfig.tsbuildinfo",
     // Replaces the root map, `create`'s ring aliases.
     "paths": {
       "@mocks/*": ["./__mocks__/*"]

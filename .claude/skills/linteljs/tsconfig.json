@@ -4,6 +4,9 @@
     "./.claude-plugin/types/tsconfig.json",
     "../../../tsconfig.mod.json"
   ],
+  "compilerOptions": {
+    "tsBuildInfoFile": "../../../node_modules/.cache/tsconfig.mod.tsbuildinfo"
+  },
   "include": [
     "hooks",
     "types"
