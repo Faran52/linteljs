@@ -1,4 +1,5 @@
 import { tsxRuleTester } from '@mocks/ruleTesters';
+import { Linter } from 'eslint';
 
 import { noEslintDisable } from './noEslintDisableRule.ts';
 
@@ -116,16 +117,6 @@ tsxRuleTester.run('no-eslint-disable', noEslintDisable, {
       errors: [{ messageId: 'noDisable' }],
     },
     {
-      code: '/* eslint no-console: "OFF" */\nconsole.log(1);\n',
-      // ESLint 10 refuses the severity; ESLint 8 and older honour it.
-      errors: [{ message: /^Inline configuration for rule "no-console" is invalid/u }, { messageId: 'noDisable' }],
-    },
-    {
-      code: '/* eslint no-console: ["Off", "x"] */\nconsole.log(1);\n',
-      // ESLint 10 refuses the severity; ESLint 8 and older honour it.
-      errors: [{ message: /^Inline configuration for rule "no-console" is invalid/u }, { messageId: 'noDisable' }],
-    },
-    {
       code: '/* eslint\n  eqeqeq: "error",\n  no-console: "off",\n*/\nconsole.log(1);\n',
       errors: [{ messageId: 'noDisable' }],
     },
@@ -213,4 +204,26 @@ tsxRuleTester.run('no-eslint-disable: allowRules', noEslintDisable, {
       errors: [{ messageId: 'noDisable' }],
     },
   ],
+});
+
+describe('a severity ESLint refuses', () => {
+  const ruleIdsFor = (code: string) => {
+    return new Linter()
+      .verify(code, [{
+        plugins: { linteljs: { rules: { 'no-eslint-disable': noEslintDisable } } },
+        rules: { 'linteljs/no-eslint-disable': 'error' },
+      }])
+      .map(({ ruleId }) => {
+        return ruleId;
+      });
+  };
+
+  it.each([
+    '/* eslint no-console: "OFF" */\nconsole.log(1);\n',
+    '/* eslint no-console: ["Off", "x"] */\nconsole.log(1);\n',
+  ])('is left to ESLint: %s', (code) => {
+    const ruleIds = ruleIdsFor(code);
+
+    expect(ruleIds).toStrictEqual(['no-console']);
+  });
 });
