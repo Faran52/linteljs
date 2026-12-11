@@ -92,12 +92,16 @@ describe('answerUsage', () => {
   });
 
   it.each([
-    'form',
     'data',
     'mocking',
   ])('notes that --%s is not offered where no contact page renders', (flag) => {
     const line = lineFor(flag);
     expect(line).toMatch(/ \(not on typescript or webextension\)$/u);
+  });
+
+  it('notes that --form is not offered where no contact page renders, nor on solid', () => {
+    const line = lineFor('form');
+    expect(line).toMatch(/ \(not on typescript, webextension or solid\)$/u);
   });
 
   it('does not scope --form to react, since only one of its values is', () => {

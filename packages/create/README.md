@@ -80,7 +80,7 @@ the layer order. `check` runs lint, the banned-pattern check, Stylelint, the typ
 The starter is linteljs's own, not a framework scaffolder's. Every app target but the web extension gets a header with
 tabs, Home, About and Version pages, and a status page for each 403, 404 and crash the target can produce. React,
 Next, React Native, Vue and Svelte add a Contact page with a form library, Angular always has one, and Solid
-has one on plain controlled inputs until a form library ships for Solid 2. The
+has none until a form library ships for Solid 2. The
 web extension renders none, so it asks no form library, data fetching or API mocking question. The
 starter follows the system colour scheme at WCAG AA contrast in both, carries a description meta and, where a
 public directory is served, a `robots.txt`. It ships the chosen languages and remembers the choice; the

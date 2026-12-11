@@ -13,6 +13,6 @@ export const createSubmitContact = (): ((values: ContactValues) => Promise<Conta
   });
 
   return async (values) => {
-    return await mutation.mutateAsync(values);
+    return await mutation.mutate(values);
   };
 };

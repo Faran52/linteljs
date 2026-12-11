@@ -27,7 +27,7 @@ export const createExtendedMutation = <TResponse, TBody extends object>(
 
   const extendedMutation: ExtendedMutationResult<TResponse, TBody> = {
     send: (body) => {
-      return mutation.mutateAsync(body);
+      return mutation.mutate(body);
     },
     error: () => {
       return mutation.error;

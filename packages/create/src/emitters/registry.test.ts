@@ -84,7 +84,144 @@ interface ScannedArtifact {
   text: string;
 }
 
+interface Parked {
+  path: string;
+  until: string;
+}
+
+interface ParkedSuite extends Parked {
+  target: TargetId;
+}
+
 const TARGET_IDS = keysOf(ANSWERS.target.values);
+
+const SOLID_FORM_RELEASE = '@tanstack/solid-form Solid 2 release';
+const SOLID_STORE_RELEASE = '@tanstack/solid-store stable on Solid 2';
+
+// Kept for the day their package ships for Solid 2, so no answers reach them until then.
+const PARKED_ASSETS: readonly Parked[] = [
+  {
+    path: 'starter-source/astro/solid/src/views/contact/ContactIsland.test.tsx',
+    until: SOLID_FORM_RELEASE,
+  },
+  {
+    path: 'starter-source/astro/solid/src/views/contact/ContactIsland.tsx',
+    until: SOLID_FORM_RELEASE,
+  },
+  {
+    path: 'starter-source/astro/solid-i18n/src/views/contact/ContactIsland.test.tsx',
+    until: SOLID_FORM_RELEASE,
+  },
+  {
+    path: 'starter-source/astro/solid-i18n/src/views/contact/ContactIsland.tsx',
+    until: SOLID_FORM_RELEASE,
+  },
+  {
+    path: 'starter-source/astro/solid-i18n/src/views/contact/ContactPage.test.tsx',
+    until: SOLID_FORM_RELEASE,
+  },
+  {
+    path: 'starter-source/astro/solid-i18n/src/views/contact/ContactPage.tsx',
+    until: SOLID_FORM_RELEASE,
+  },
+  {
+    path: 'starter-source/solid/i18n/src/pages/contact/ContactPage.tsx',
+    until: SOLID_FORM_RELEASE,
+  },
+  {
+    path: 'starter-source/solid/src/components/ui/text-input/TextInput.tsx',
+    until: SOLID_FORM_RELEASE,
+  },
+  {
+    path: 'starter-source/solid/src/lib/apis/contact/contactApi.ts',
+    until: SOLID_FORM_RELEASE,
+  },
+  {
+    path: 'starter-source/solid/src/lib/apis/contact/index.ts',
+    until: SOLID_FORM_RELEASE,
+  },
+  {
+    path: 'starter-source/solid/src/pages/contact/ContactPage.tsx',
+    until: SOLID_FORM_RELEASE,
+  },
+  {
+    path: 'starter-source/solid/src/pages/contact/create-contact-form/createContactForm.ts',
+    until: SOLID_FORM_RELEASE,
+  },
+  {
+    path: 'starter-source/solid/tanstack-query/src/lib/apis/contact/contactApi.ts',
+    until: SOLID_FORM_RELEASE,
+  },
+  {
+    path: 'starter-source/solid/with-form/src/router/router.tsx',
+    until: SOLID_FORM_RELEASE,
+  },
+  {
+    path: 'starter-source/solid/tanstack-store/src/lib/store/counter/counterStore.ts',
+    until: SOLID_STORE_RELEASE,
+  },
+  {
+    path: 'starter-source/solid/with-store/src/pages/home/HomePage.test.tsx',
+    until: SOLID_STORE_RELEASE,
+  },
+  {
+    path: 'starter-source/solid/with-store/src/pages/home/HomePage.tsx',
+    until: SOLID_STORE_RELEASE,
+  },
+  {
+    path: 'starter-source/solid/with-store-i18n/src/pages/home/HomePage.test.tsx',
+    until: SOLID_STORE_RELEASE,
+  },
+  {
+    path: 'starter-source/solid/with-store-i18n/src/pages/home/HomePage.tsx',
+    until: SOLID_STORE_RELEASE,
+  },
+];
+
+const PARKED_SUITES: readonly ParkedSuite[] = [
+  {
+    target: 'solid',
+    path: 'src/components/ui/text-input/TextInput.test.tsx',
+    until: SOLID_FORM_RELEASE,
+  },
+  {
+    target: 'solid',
+    path: 'src/lib/apis/contact/contactApi.test.ts',
+    until: SOLID_FORM_RELEASE,
+  },
+  {
+    target: 'solid',
+    path: 'src/lib/apis/contact/contactEndpoints.test.ts',
+    until: SOLID_FORM_RELEASE,
+  },
+  {
+    target: 'solid',
+    path: 'src/lib/services/contact-form/contactFormService.test.ts',
+    until: SOLID_FORM_RELEASE,
+  },
+  {
+    target: 'solid',
+    path: 'src/pages/contact/ContactPage.test.tsx',
+    until: SOLID_FORM_RELEASE,
+  },
+  {
+    target: 'solid',
+    path: 'src/pages/contact/create-contact-form/createContactForm.test.ts',
+    until: SOLID_FORM_RELEASE,
+  },
+  {
+    target: 'solid',
+    path: 'src/lib/store/counter/counterStore.test.ts',
+    until: SOLID_STORE_RELEASE,
+  },
+];
+
+const pathsOf = (parked: readonly Parked[]): string[] => {
+  return parked
+    .map(({ path }) => {
+      return path;
+    });
+};
 
 const workspaceFor = (answers: HostedAnswers, name: string): Workspace => {
   return workspaceOf(name, [{ name, answers }]);
@@ -572,6 +709,11 @@ describe('the project the answers write', () => {
       });
 
     const suites = [...new Set(requiring)];
+    const targetParked = PARKED_SUITES
+      .filter((suite) => {
+        return suite.target === target;
+      });
+    const parked = pathsOf(targetParked);
 
     const unwritten = suites
       .filter((suite) => {
@@ -581,7 +723,18 @@ describe('the project the answers write', () => {
           });
       });
 
-    expect(unwritten).toEqual([]);
+    const unparked = unwritten
+      .filter((suite) => {
+        return !parked.includes(suite);
+      });
+    expect(unparked).toEqual([]);
+
+    // A parked suite the target no longer lists, or one some project now writes, is due for removal here.
+    const liveParked = parked
+      .filter((suite) => {
+        return !unwritten.includes(suite);
+      });
+    expect(liveParked).toEqual([]);
   });
 
   it('reads every starter asset some project is written from, and no other', async () => {
@@ -633,12 +786,20 @@ describe('the project the answers write', () => {
 
     expect(missingAssets).toEqual([]);
 
+    const parked = pathsOf(PARKED_ASSETS);
     const unusedAssets = assets
       .filter((asset) => {
-        return !sources.has(asset);
+        return !sources.has(asset) && !parked.includes(asset);
       });
 
     expect(unusedAssets).toEqual([]);
+
+    const liveParked = parked
+      .filter((path) => {
+        return !assets.includes(path) || sources.has(path);
+      });
+
+    expect(liveParked).toEqual([]);
   });
 });
 

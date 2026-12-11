@@ -716,7 +716,8 @@ not taken: `@tanstack/solid-store` reaches Solid 2 only at 1.0.0-alpha.0, so Sol
 a release ships, and its store template stays in place for that day. `eslint-plugin-solid` ships `configs/v2`, so
 the layer will switch on the version rather than fork. `tanstack-form` (TanStack/form#2464 open) and
 `@nanostores/solid` (peers `solid-js` ^1) have no Solid 2 release, so Solid asks no form question and Astro with
-Solid no store question.
+Solid no store question. With no form library, a Solid project or an Astro project hosting Solid has no Contact page,
+as on every target but Angular, and the Solid form templates stay in place for that release.
 
 ### The React Compiler runs natively
 

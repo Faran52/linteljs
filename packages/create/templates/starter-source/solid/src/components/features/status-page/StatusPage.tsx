@@ -12,9 +12,12 @@ export interface StatusPageProps {
 // Home is a full load, so a crash leaves no state behind.
 export const StatusPage = (props: StatusPageProps): JSX.Element => {
   const actionClasses = createMemo(() => {
-    const classList = { 'status-action-outline': props.onRetry !== undefined };
+    const classes = {
+      'status-action': true,
+      'status-action-outline': props.onRetry !== undefined,
+    };
 
-    return classList;
+    return classes;
   });
 
   return (
@@ -30,8 +33,7 @@ export const StatusPage = (props: StatusPageProps): JSX.Element => {
         {/* `href` first: Solid writes the template unquoted, and happy-dom reads a closing `href=/>` as empty. */}
         <a
           href="/"
-          class="status-action"
-          classList={actionClasses()}
+          class={actionClasses()}
         >
           Go home
         </a>
