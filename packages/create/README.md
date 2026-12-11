@@ -113,7 +113,7 @@ the target offers it. Passing any answer flag makes the run non-interactive, wit
 | Router | `--router` | `react-router`, `react-router-framework`, `tanstack-router` (react) | none |
 | State store | `--store` | the stores the target offers | none |
 | Data fetching | `--data` | `tanstack-query`, `rtk-query` (with `redux-toolkit`; not on typescript or webextension) | none |
-| API mocking | `--mocking` | `msw` (not on typescript or webextension) | none |
+| API mocking | `--mocking` | `msw` (not on typescript, webextension or react-native) | none |
 | Languages | `--languages` | `en`, `ar`, `ja`, `ko`, `zh-CN`, `zh-TW`, with English always shipped (a webextension needs a popup) | none |
 | Type safety | `--type-safety` | `strict`, `relaxed` | `strict` |
 | AI agents | `--agents` | `claude-code`, `codex`, `copilot`, `cursor`, `gemini-cli`, `antigravity` | `claude-code` |

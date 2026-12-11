@@ -32,6 +32,16 @@ describe('mockingAnswer', () => {
     expect(onExtension).toBe(false);
   });
 
+  it('takes no slot on React Native, which msw 3 no longer serves', () => {
+    const native = targetFor({
+      ...DEFAULT_ANSWERS,
+      target: 'react-native',
+    });
+
+    const onNative = mockingAnswer.slot(native);
+    expect(onNative).toBe(false);
+  });
+
   it('reads msw as the one mocking layer', () => {
     const answer = readAnswer(mockingAnswer, 'msw');
     expect(answer).toBe('msw');

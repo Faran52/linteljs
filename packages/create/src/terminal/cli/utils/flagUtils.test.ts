@@ -91,12 +91,14 @@ describe('answerUsage', () => {
     expect(line).toMatch(/ \(not on typescript\)$/u);
   });
 
-  it.each([
-    'data',
-    'mocking',
-  ])('notes that --%s is not offered where no contact page renders', (flag) => {
-    const line = lineFor(flag);
+  it('notes that --data is not offered where no contact page renders', () => {
+    const line = lineFor('data');
     expect(line).toMatch(/ \(not on typescript or webextension\)$/u);
+  });
+
+  it('notes that --mocking is not offered where no contact page renders, nor on react-native', () => {
+    const line = lineFor('mocking');
+    expect(line).toMatch(/ \(not on typescript, webextension or react-native\)$/u);
   });
 
   it('notes that --form is not offered where no contact page renders, nor on solid', () => {

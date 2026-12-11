@@ -81,15 +81,8 @@ describe('mockFiles', () => {
     expect(handlers).toHaveLength(1);
   });
 
-  it('leaves the browser worker out for a target that serves none, and lands the adapter where it is asked', () => {
-    const files = mockFiles(hasForm, false, 'src/lib/utils/fetch-extended-utils.ts');
-
-    const targets = files
-      .map(({ target }) => {
-        return target;
-      });
-
-    expect(targets).not.toContain('__mocks__/msw/browser.ts');
+  it('lands the adapter where it is asked', () => {
+    const files = mockFiles(hasForm, 'src/lib/utils/fetch-extended-utils.ts');
 
     const expected = {
       target: 'src/lib/utils/fetch-extended-utils.ts',

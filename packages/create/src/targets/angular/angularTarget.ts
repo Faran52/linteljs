@@ -103,7 +103,7 @@ export const angularTarget: TargetBuilder = () => {
       code: `if (isDevMode()) {\n  ${WORKER_START}\n}`,
     },
     starterFiles: [
-      ...mockFiles(always, true, 'src/lib/utils/fetch-extended-utils.ts'),
+      ...mockFiles(always, 'src/lib/utils/fetch-extended-utils.ts'),
       {
         target: 'src/lib/utils/status-utils.ts',
         source: 'src/lib/utils/statusUtils.ts',

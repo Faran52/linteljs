@@ -86,7 +86,7 @@ export const homeGates = (target: string): GateRow[] => {
 };
 
 // `always`: a target whose contact page ships without a form answer.
-export const mswGates = (contact: boolean | 'always', servesAWorker = true): GateRow[] => {
+export const mswGates = (contact: boolean | 'always'): GateRow[] => {
   const msw: readonly Condition[] = [{ mocking: ['msw'] }];
   const bare: readonly Condition[] = [{
     mocking: ['msw'],
@@ -98,7 +98,7 @@ export const mswGates = (contact: boolean | 'always', servesAWorker = true): Gat
   }];
 
   const gates: GateRow[] = [
-    ...servesAWorker ? [['__mocks__/msw/browser.ts', msw] as const] : [],
+    ['__mocks__/msw/browser.ts', msw],
     ['__mocks__/msw/node.ts', msw],
     ...contact === 'always' ? [['__mocks__/msw/handlers.ts@with-form', msw]] as const : [],
     ...contact === true

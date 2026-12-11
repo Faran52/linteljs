@@ -21,6 +21,7 @@ export const ALWAYS: readonly string[] = [
 // React Native has no CSS, so the stylesheets are not shared. Expo serves `public/` on the web.
 export const SHARED: readonly string[] = [
   'src/lib/utils/statusUtils.ts',
+  'src/lib/utils/fetchExtendedUtils.ts',
   'public/favicon.svg',
 ];
 

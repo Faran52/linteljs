@@ -30,7 +30,6 @@ const FETCH_ADAPTER = 'src/lib/utils/fetchExtendedUtils';
 // `hasContact`: whether the project has a contact page, whose POST the handlers answer.
 export const mockFiles = (
   hasContact?: (answers: Answers) => boolean,
-  servesAWorker = true,
   adapter = 'src/lib/utils/fetchExtendedUtils.ts',
 ): StarterFile[] => {
   const files: StarterFile[] = [
@@ -45,14 +44,12 @@ export const mockFiles = (
       when: hasMsw,
       shared: true,
     },
+    {
+      target: '__mocks__/msw/browser.ts',
+      when: hasMsw,
+      shared: true,
+    },
     // Passed in: reading the registry back from here would close a cycle.
-    ...servesAWorker
-      ? [{
-          target: '__mocks__/msw/browser.ts',
-          when: hasMsw,
-          shared: true,
-        } satisfies StarterFile]
-      : [],
     ...hasContact === always
       ? []
       : [{

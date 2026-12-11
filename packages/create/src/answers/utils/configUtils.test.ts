@@ -808,6 +808,14 @@ describe('answers a target never asks for', () => {
       },
       'store is not an answer for astro',
     ],
+    [
+      'mocking on React Native',
+      {
+        target: 'react-native',
+        mocking: 'msw',
+      },
+      'mocking is not an answer for react-native',
+    ],
   ])('refuses %s', (_case, overrides, message) => {
     expect(() => {
       const configText = config(overrides);

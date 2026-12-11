@@ -596,9 +596,7 @@ The project's own install script copies the worker (`msw init`, reading `msw.wor
 postinstall: that one swallows its errors, reads the manifest where the install ran, and a warm pnpm store
 replays its cached build without running it, leaving no `mockServiceWorker.js`.
 
-React Native starts `msw/native` from `src/main.ts` under `__DEV__`, so Metro strips it from a release. Hermes
-lacks `MessageEvent` and `BroadcastChannel`, which msw needs to exist at load, so a polyfill aliases them. No URL
-polyfill: Expo resolves `/api/contact` against the dev server.
+React Native is offered no MSW: msw 3 dropped `msw/native`, its React Native path.
 
 The starter copy says what MSW changes, so the page never claims what the network tab contradicts: a locale key's
 `<key>Msw` twin replaces it under MSW, and `CONTACT_COPY` ships as an `msw` variant asset.
@@ -752,9 +750,8 @@ The accepted costs:
 No worklets Jest resolver: under pnpm it strips native extensions from expo-modules-core's path, and a web file
 throws. Reanimated keeps the View stand-in mock.
 
-The `react-native` export condition needs `jest.config.js` fixes for msw (`customExportConditions`, un-ignored ESM
-dependencies, a `.mjs` transform) and redux-toolkit (un-ignored `immer` and `react-redux`); the list is built from
-the answers. No `babel.config.js`: the default preset carries its own transform.
+The `react-native` export condition needs `jest.config.js` to un-ignore redux-toolkit's `immer` and `react-redux`.
+No `babel.config.js`: the default preset carries its own transform.
 
 `sync` changes no runner. A project whose installed runner differs from the target's is refused before any write,
 naming both; rewriting its lint and tsconfig for Jest would strand suites `sync` does not own.
@@ -1335,7 +1332,7 @@ The shipped `templates/fragments/test-setup/setupTests.*.ts` files listed in the
 `templates/{app,bindings,kit,shared,ui,shells}/**` are shipped source, never imported here. Each imports a framework this workspace does
 not install, or a path or alias (`./msw/node`, `@i18n`) only the generated project has, so every import is
 unresolvable. A generated project's own `eslint .` judges them, proven by `pnpm lint:starters` and the end-to-end
-suite. Measured on `setupTests.mswJest.ts` without its entry: 9 errors, all `no-unsafe-*`.
+suite. Measured on `setupTests.msw.ts` without its entry: 8 errors, 7 `no-unsafe-*` and 1 `no-unresolved`.
 On `templates/{app,bindings,kit,shared,ui,shells}/**`: 8,961 findings in 638 of 731 linted files, 8,377 of them `no-unsafe-*` or
 unresolved. `templates/codegen/**` holds the `tailwind-styles` and `css-markup` input tables, whose class strings are
 copied verbatim into the generated files: linted, 13 findings in 5 of 22 files, all `@stylistic/max-len`.

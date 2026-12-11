@@ -257,8 +257,7 @@ when a version's change lives in a sibling it is described there instead:
   service may not import from `apis/`; RTK Query keeps its own endpoints there instead.
 - **With MSW, the dev server answers it.** React, Solid, Vue, Angular, Next and SvelteKit start the MSW browser
   worker from their entry in development, so the contact form's POST is answered in the browser too. React
-  Native starts `msw/native` in development from its own entry, `src/main.ts`, so the POST is answered on a
-  device or simulator, with the two globals msw needs and Hermes lacks polyfilled.
+  Native is offered no MSW: msw 3 dropped `msw/native`.
 - **With MSW, the contact copy says the form posts.** The pages, their suites and every locale file say it posts
   to `/api/contact`, mocked in development, instead of saying nothing is sent: the English pages read their words from
   one `CONTACT_COPY` in `src/lib/services/contact-form/constants.ts`, whose `msw` variant says it posts, and each

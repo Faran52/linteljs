@@ -8,11 +8,14 @@ import { hasTests, localesOf } from '@utils/answerUtils';
 
 import { targetFor, type TargetRecord } from '@targets';
 
-import { TEST_RUNNERS } from '../../constants';
 import { joined } from '../../utils/artifactUtils';
 import { setupTestsPath } from '../../utils/shapeUtils';
 
-import { BASE_SETUP, QUERY_SETUP } from './constants';
+import {
+  BASE_SETUP,
+  MSW_SETUP,
+  QUERY_SETUP,
+} from './constants';
 
 // Import-free fragments after the target setup, so Angular's imports stay first.
 const setupSources = (answers: Answers, target: TargetRecord): string[] => {
@@ -23,7 +26,7 @@ const setupSources = (answers: Answers, target: TargetRecord): string[] => {
     ...(answers.data !== 'tanstack-query' || target.querySetup === undefined ? [] : [target.querySetup]),
     ...(localesOf(answers).length === 0 || target.i18n?.testSetup === undefined ? [] : [target.i18n.testSetup]),
     // Last, so the interceptor is listening by the time anything else in the setup makes a request.
-    ...(answers.mocking === 'msw' ? [target.mswSetup ?? TEST_RUNNERS[target.testRunner ?? 'vitest'].mswSetup] : []),
+    ...(answers.mocking === 'msw' ? [target.mswSetup ?? MSW_SETUP] : []),
   ];
 
   return sources;

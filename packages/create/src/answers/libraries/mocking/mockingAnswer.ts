@@ -5,9 +5,10 @@ export const mockingAnswer = {
   key: 'mocking',
   flag: 'mocking',
   prompt: 'API mocking',
-  note: 'not on typescript or webextension',
+  note: 'not on typescript, webextension or react-native',
+  // msw 3 dropped `msw/native`, which leaves React Native no msw.
   slot: (target) => {
-    return target.noContactPage !== true;
+    return target.noContactPage !== true && target.framework !== 'react-native';
   },
   kind: 'optionalChoice',
   none: {

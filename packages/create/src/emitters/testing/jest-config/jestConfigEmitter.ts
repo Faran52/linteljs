@@ -10,8 +10,6 @@ import { setupTestsPath } from '../../utils/shapeUtils';
 import { coverageExclude, coverageInclude } from '../utils/coverageUtils';
 
 import {
-  MSW_ESM_ONLY,
-  MSW_OPTIONS,
   PRESET_IMPORT,
   REDUX_ESM_ONLY,
   UNIGNORE_OPTION,
@@ -37,14 +35,9 @@ export const emitJestConfig = (answers: Answers, setup: string): string => {
     .map((glob) => {
       return `!${glob}`;
     });
-  const hasMsw = answers.mocking === 'msw';
-  const esmOnly = [
-    ...hasMsw ? MSW_ESM_ONLY : [],
-    ...answers.store === 'redux-toolkit' ? REDUX_ESM_ONLY : [],
-  ];
-  const unignores = esmOnly.length > 0;
+  const unignores = answers.store === 'redux-toolkit';
   const unignoreParts = unignores
-    ? `\nconst [modules, ...ignored] = expo.transformIgnorePatterns;\nconst esmOnly = '|${esmOnly.join('|')}';\n`
+    ? `\nconst [modules, ...ignored] = expo.transformIgnorePatterns;\nconst esmOnly = '|${REDUX_ESM_ONLY.join('|')}';\n`
     : '';
 
   return `${unignores ? PRESET_IMPORT : ''}import tsconfig from './tsconfig.json' with { type: 'json' };
@@ -64,7 +57,7 @@ const moduleNameMapper = Object.fromEntries(
 ${unignoreParts}
 const config = {
   preset: 'jest-expo',
-  moduleNameMapper,${hasMsw ? MSW_OPTIONS : ''}${unignores ? UNIGNORE_OPTION : ''}
+  moduleNameMapper,${unignores ? UNIGNORE_OPTION : ''}
   setupFilesAfterEnv: ['<rootDir>/${setup}'],
   testMatch: ['<rootDir>/src/**/*.test.{ts,tsx}'],
   // A file's first render transforms React Native lazily, past Jest's 5s default on a shared CI runner.

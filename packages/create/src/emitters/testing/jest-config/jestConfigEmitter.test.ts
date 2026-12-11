@@ -67,17 +67,6 @@ describe('jestConfigEmitter', () => {
     expect(artifacts).toEqual(expected);
   });
 
-  it('resolves msw on Node and transforms its ES-module dependencies', () => {
-    const answers = answersFor({ target: 'react-native', mocking: 'msw' });
-    const text = emitJestConfig(answers, '__mocks__/setupTests.tsx');
-
-    const opensWithPreset = text.startsWith("import expo from 'jest-expo/jest-preset.js';\n\nimport tsconfig");
-    expect(opensWithPreset).toBe(true);
-    expect(text).toContain("customExportConditions: [\n    'node',\n    'require',\n    'react-native',\n  ] },");
-    expect(text).toContain("const esmOnly = '|msw|rettime|until-async|@open-draft';");
-    expect(text).toContain('transformIgnorePatterns: [modules.replace(/\\)\\)$/u, `${esmOnly}))`), ...ignored],');
-  });
-
   it('names the setup file the project already has', () => {
     const answers = answersFor({ target: 'react-native' });
     const project = {
@@ -91,7 +80,7 @@ describe('jestConfigEmitter', () => {
     expect(artifacts).toEqual(expected);
   });
 
-  it('un-ignores immer and react-redux for redux-toolkit, with no msw conditions', () => {
+  it('un-ignores immer and react-redux for redux-toolkit', () => {
     const answers = answersFor({ target: 'react-native', store: 'redux-toolkit' });
     const text = emitJestConfig(answers, '__mocks__/setupTests.tsx');
 
@@ -99,18 +88,6 @@ describe('jestConfigEmitter', () => {
     expect(opensWithPreset).toBe(true);
     expect(text).toContain("const esmOnly = '|immer|react-redux';");
     expect(text).toContain('transformIgnorePatterns: [modules.replace(/\\)\\)$/u, `${esmOnly}))`), ...ignored],');
-    expect(text).not.toContain('customExportConditions');
-  });
-
-  it('un-ignores both lists when msw meets redux-toolkit', () => {
-    const answers = answersFor({
-      target: 'react-native',
-      store: 'redux-toolkit',
-      mocking: 'msw',
-    });
-    const text = emitJestConfig(answers, '__mocks__/setupTests.tsx');
-
-    expect(text).toContain("const esmOnly = '|msw|rettime|until-async|@open-draft|immer|react-redux';");
   });
 
   it.each<[string, Partial<Answers>]>([
