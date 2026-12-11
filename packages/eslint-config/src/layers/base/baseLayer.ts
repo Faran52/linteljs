@@ -198,7 +198,7 @@ export const base = (options: BaseOptions = {}): Layer => {
     ...presetOf(sonarjs.configs?.['recommended'], 'sonarjs/recommended', scriptFiles),
     // `recommended` with its JSX rules left to the JSX frameworks: a `.ts` or `.vue` file holds no JSX.
     ...presetOf(stylisticPreset, 'stylistic/customize', scriptFiles),
-    ...presetOf(linteljs.configs['flat/recommended'], '@linteljs/flat/recommended', scriptFiles),
+    ...presetOf(linteljs.configs.recommended, '@linteljs/recommended', scriptFiles),
 
     {
       name: 'linteljs/base/rules',

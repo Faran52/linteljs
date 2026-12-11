@@ -9,11 +9,9 @@ the plugin's alone and wins inside the package.
 - **Autofix never changes behaviour.** A transform that cannot be proven safe ships as a suggestion or
   report-only.
 - **Zero runtime dependencies.** No `dependencies` block. `eslint` is a peer, the rest are devDependencies.
-- **The published floors hold.** `engines.node` is `>=22.0.0` and `peerDependencies.eslint` is `>=8.40.0`,
+- **The published floors hold.** `engines.node` is `^22.13.0 || >=24` and `peerDependencies.eslint` is `>=10`,
   and consumers install against both, so narrowing either is a silent break. Hence `tsdown.config.ts`
-  targets `node22`, `tsconfig.src.json` holds `src/` to the ES2024 built-ins, and a rule reads only the
-  context API 8.40 has (`context.sourceCode`, `context.physicalFilename`, `sourceCode.getScope(node)`).
-  The eslintrc presets stay for ESLint 8 consumers.
+  targets `node22` and `tsconfig.src.json` holds `src/` to the ES2024 built-ins. The presets are flat only.
 - **No casts to satisfy a type, tests included.** Three survive as tracked debt; add none:
   `as RuleNode` in `preferArrowFunctionsRule.ts`, `{} as LintelConfigs` in `src/plugin.ts`,
   `as Partial<T>` in `src/utils/ruleUtils.ts`.
@@ -53,9 +51,8 @@ the code. Everything else in that standard stands.
   axis; never lower a threshold.
 - Run `--fix` on this repo after touching a fixer.
 - Before a release: `pnpm smoke` (packs the tarball, runs ESLint through the ESM and CJS entries, scans
-  the bundle for post-Node-22 APIs) and `pnpm compat` (ESLint 8.40 on eslintrc, 9 and 10 on flat config,
-  byte-identical fixed text). Both need the network. CI runs them plus `oldest-runtime` on `node:22-alpine`
-  with ESLint 8.40.0.
+  the bundle for post-Node-22 APIs). It needs the network. CI runs it plus `oldest-runtime` on
+  `node:22.13-alpine` with ESLint 10.0.0.
 - The CJS build is `index.js`, not `.cjs`, so deep imports of it keep resolving;
   `scripts/build/dist-manifest/distManifestBuild.ts` marks `dist/` as `commonjs`.
 

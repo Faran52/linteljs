@@ -99,4 +99,4 @@ is one thing or several, and only the author knows.
 
 ## Notes
 
-This rule is not in `recommended`. Take `flat/all`, or name the rule in a React Native config.
+This rule is not in `recommended`. Take `all`, or name the rule in a React Native config.

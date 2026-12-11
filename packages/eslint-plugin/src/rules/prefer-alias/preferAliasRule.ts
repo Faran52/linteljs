@@ -47,7 +47,7 @@ interface TypedServices {
   esTreeNodeToTSNodeMap: NodeMap;
 }
 
-// ESLint 8 to 10 default `parserServices` to `{}`.
+// ESLint 10 defaults `parserServices` to `{}`.
 interface ServicesHost {
   parserServices: Partial<TypedServices>;
 }

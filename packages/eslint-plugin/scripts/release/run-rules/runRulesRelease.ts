@@ -11,14 +11,12 @@ interface LintMessage {
   fatal?: boolean;
 }
 
-// `defineRule` left in ESLint 9, so the installed types no longer describe it.
-interface LegacyLinter {
-  defineRule: (id: string, rule: object) => void;
-  verify: (code: string, config: object) => LintMessage[];
+interface FlatLinter {
+  verify: (code: string, config: object[]) => LintMessage[];
 }
 
-interface LegacyEslint {
-  Linter: new () => LegacyLinter;
+interface FlatEslint {
+  Linter: new () => FlatLinter;
 }
 
 interface BuiltPlugin {
@@ -39,10 +37,10 @@ const FIXTURE = [
   '',
 ].join('\n');
 
-const isLegacyEslint = (value: unknown): value is LegacyEslint => {
+const isFlatEslint = (value: unknown): value is FlatEslint => {
   const linter = fieldOf(value, 'Linter');
 
-  return typeof linter === 'function' && 'defineRule' in linter.prototype;
+  return typeof linter === 'function' && 'verify' in linter.prototype;
 };
 
 const isBuiltPlugin = (value: unknown): value is BuiltPlugin => {
@@ -51,7 +49,7 @@ const isBuiltPlugin = (value: unknown): value is BuiltPlugin => {
   return isObjectValue(rules);
 };
 
-// `require`, since ESLint 8 and the bundle are CommonJS; resolved from where the container copies it.
+// `require`, since ESLint and the bundle are CommonJS; resolved from where the container copies it.
 const require = createRequire(import.meta.url);
 const eslint: unknown = require('eslint');
 
@@ -60,31 +58,29 @@ const entry = process.argv[2] === undefined
   : resolve(process.cwd(), process.argv[2]);
 const plugin: unknown = require(entry);
 
-if (!isLegacyEslint(eslint) || !isBuiltPlugin(plugin)) {
-  throw new Error('eslint has no eslintrc Linter (this runner needs 8), or the built plugin no rules');
+if (!isFlatEslint(eslint) || !isBuiltPlugin(plugin)) {
+  throw new Error('eslint has no Linter, or the built plugin no rules');
 }
 
 const linter = new eslint.Linter();
 const rules: Record<string, string> = {};
 
 for (const name of EXPECTED) {
-  const rule = plugin.rules[name];
-
-  if (rule === undefined) {
+  if (plugin.rules[name] === undefined) {
     throw new Error(`the built plugin does not register ${name}`);
   }
 
-  linter.defineRule(`@linteljs/${name}`, rule);
   rules[`@linteljs/${name}`] = 'error';
 }
 
-const messages = linter.verify(FIXTURE, {
-  parserOptions: {
+const messages = linter.verify(FIXTURE, [{
+  plugins: { '@linteljs': plugin },
+  languageOptions: {
     ecmaVersion: 2018,
     sourceType: 'module',
   },
   rules,
-});
+}]);
 const ruleIds = messages
   .map((message) => {
     return message.ruleId;

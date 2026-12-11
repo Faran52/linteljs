@@ -14,6 +14,7 @@ import { FIX_SHAPES, TYPESCRIPT_FILES } from './constants';
 import plugin, {
   configs,
   PLUGIN_NAME,
+  type PresetName,
   rules,
 } from './index';
 import { docsUrl } from './utils/ruleUtils';
@@ -73,7 +74,7 @@ const enabledIn = (preset: Linter.Config[]): string[] => {
     .toSorted(alphabetically);
 };
 
-const PRESET_NAMES = ['recommended', 'all'] as const;
+const PRESET_NAMES: PresetName[] = ['recommended', 'all'];
 
 const recommendedNames = Object.entries(rules)
   .filter(([, rule]) => {
@@ -223,62 +224,25 @@ describe('rule metadata', () => {
 });
 
 describe('configs', () => {
-  const allPresets = PRESET_NAMES
-    .map((name) => {
-      const entry = [name, configs[`flat/${name}`]] as const;
-
-      return entry;
-    });
-
-  it('exposes both shapes of every preset and nothing else', () => {
+  it('exposes every preset as a flat array and nothing else', () => {
     const configNames = Object.keys(configs)
       .toSorted(alphabetically);
-
-    const flatNames = PRESET_NAMES
-      .map((name) => {
-        return `flat/${name}`;
-      });
-    const shipped = [...PRESET_NAMES, ...flatNames];
-    const presetNames = shipped.toSorted(alphabetically);
+    const presetNames = PRESET_NAMES.toSorted(alphabetically);
 
     expect(configNames).toEqual(presetNames);
 
-    for (const [, preset] of allPresets) {
+    for (const name of PRESET_NAMES) {
+      const preset = configs[name];
+
       const actual = Array.isArray(preset);
       expect(actual).toBe(true);
       expect(preset.length).toBeGreaterThan(0);
     }
   });
 
-  it('keeps the bare names as eslintrc objects, not flat arrays', () => {
-    for (const name of PRESET_NAMES) {
-      const preset = configs[name];
-
-      const actual = Array.isArray(preset);
-      expect(actual).toBe(false);
-      const expected = [PLUGIN_NAME];
-      expect(preset.plugins).toEqual(expected);
-
-      const enabled = Object.keys(preset.rules).length + preset.overrides
-        .reduce((total, override) => {
-          return total + Object.keys(override.rules).length;
-        }, 0);
-
-      expect(enabled).toBeGreaterThan(0);
-    }
-  });
-
-  it('puts the TypeScript-only rules behind an eslintrc override', () => {
-    const [override] = configs.recommended.overrides;
-
-    const expected = [...TYPESCRIPT_FILES];
-    expect(override?.files).toEqual(expected);
-    expect(Object.keys(override?.rules ?? {}).length).toBeGreaterThan(0);
-  });
-
   it('names every flat block after the preset it came from, universal first', () => {
     for (const name of PRESET_NAMES) {
-      const blocks = configs[`flat/${name}`];
+      const blocks = configs[name];
       const expected = [`${PLUGIN_NAME}/${name}`, `${PLUGIN_NAME}/${name}/typescript`];
 
       const blockNames = blocks
@@ -290,36 +254,23 @@ describe('configs', () => {
     }
   });
 
-  it('carries an eslintrc override exactly where the flat preset carries a second block', () => {
-    const anyTwo = PRESET_NAMES
-      .some((name) => {
-        return configs[`flat/${name}`].length === 2;
-      });
-
-    expect(anyTwo).toBe(true);
-
-    for (const name of PRESET_NAMES) {
-      expect(configs[name].overrides).toHaveLength(configs[`flat/${name}`].length - 1);
-    }
-  });
-
   it('carries the rules and the presets on the default export, as the same objects', () => {
     expect(plugin.configs).toBe(configs);
     expect(plugin.rules).toBe(rules);
   });
 
   it('enables exactly the recommended rules in recommended', () => {
-    const enabled = enabledIn(configs['flat/recommended']);
+    const enabled = enabledIn(configs.recommended);
     expect(enabled).toEqual(prefixed(recommendedNames));
   });
 
   it('carries every rule in all', () => {
-    const enabled = enabledIn(configs['flat/all']);
+    const enabled = enabledIn(configs.all);
     expect(enabled).toEqual(prefixed(ruleNames));
   });
 
   it('registers the plugin once per preset, on the unscoped block', () => {
-    for (const [, preset] of allPresets) {
+    for (const preset of Object.values(configs)) {
       const [base, ...rest] = preset;
 
       const actual = Object.keys(base?.plugins ?? {});
@@ -333,7 +284,7 @@ describe('configs', () => {
   });
 
   it('sets every rule to error', () => {
-    for (const [, preset] of allPresets) {
+    for (const preset of Object.values(configs)) {
       for (const config of preset) {
         for (const severity of Object.values(config.rules ?? {})) {
           expect(severity).toBe('error');
@@ -343,10 +294,8 @@ describe('configs', () => {
   });
 
   it('puts TypeScript-only rules behind a files glob and nothing else', () => {
-    const misplaced = allPresets
-      .flatMap(([, preset]) => {
-        return preset;
-      })
+    const misplaced = Object.values(configs)
+      .flat()
       .filter((config) => {
         const ruleIds = Object.keys(config.rules ?? {});
         const languages = new Set(languagesOf(ruleIds));
@@ -363,10 +312,8 @@ describe('configs', () => {
   });
 
   it('scopes those blocks to the TypeScript extensions and nothing else', () => {
-    const globs = allPresets
-      .flatMap(([, preset]) => {
-        return preset;
-      })
+    const globs = Object.values(configs)
+      .flat()
       .flatMap((config) => {
         return config.files ?? [];
       });
@@ -403,7 +350,7 @@ describe('language scoping, resolved by eslint', () => {
   const resolve = async (filename: string): Promise<string[]> => {
     const eslint = new ESLint({
       overrideConfigFile: true,
-      overrideConfig: configs['flat/recommended'],
+      overrideConfig: configs.recommended,
     });
 
     const resolved: unknown = await eslint.calculateConfigForFile(filename);

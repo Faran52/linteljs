@@ -12,7 +12,7 @@ when a version's change lives in a sibling it is described there instead:
 
 - **The root export carries `linteljs`, the file globs and the types, and no layer.** Import a layer and its
   group from its subpath (`import react, { reactGroup } from '@linteljs/eslint-config/react'`).
-- **Node `>=22.0.0`**, up from 18.18. Node below 22 is dropped. ESLint stays `>=9`, flat config only.
+- **Node `^22.13.0 || >=24`**, up from 18.18, and **ESLint `>=10`**, up from 9, flat config only.
 - **`defineConfig` is now `linteljs`, on the root export.** The `./define-config` subpath and
   `DefineConfigOptions` are gone, and there is no default export. Its options become the named options under
   Added, the answers `@linteljs/create` asks: `{ framework: 'react', libraries: ['tailwind'] }` is

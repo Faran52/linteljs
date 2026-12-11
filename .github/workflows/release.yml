@@ -113,9 +113,6 @@ jobs:
       # SonarSource's own analyser for JS/TS, run locally since this project has no SonarQube server or token.
       - run: pnpm --filter @linteljs/eslint-plugin audit:security
 
-      # Every major in `peerDependencies`, not the pinned devDependency alone.
-      - run: pnpm --filter @linteljs/eslint-plugin compat
-
       - run: pnpm --filter @linteljs/eslint-plugin smoke
       - run: pnpm --filter @linteljs/eslint-config smoke
       - run: pnpm --filter @linteljs/create smoke

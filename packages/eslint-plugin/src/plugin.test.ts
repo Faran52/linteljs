@@ -8,10 +8,11 @@ import linteljs, {
   configs,
   meta,
   PLUGIN_NAME,
+  type PresetName,
 } from './plugin.ts';
 import { rules } from './rules/registry.ts';
 
-const PRESET_NAMES = ['recommended', 'all'] as const;
+const PRESET_NAMES: PresetName[] = ['recommended', 'all'];
 
 describe('meta', () => {
   it('declares its published name and a semver version', () => {
@@ -65,22 +66,8 @@ describe('recommended preset', () => {
     expect(recommendedIds.length).toBeLessThan(Object.keys(rules).length);
   });
 
-  it('enables exactly those ids in the legacy shape', () => {
-    const overrideIds = configs.recommended.overrides
-      .flatMap((override) => {
-        return Object.keys(override.rules);
-      });
-    const ids = [...Object.keys(configs.recommended.rules), ...overrideIds];
-    const enabled = ids
-      .toSorted((left, right) => {
-        return left.localeCompare(right);
-      });
-
-    expect(enabled).toEqual(recommendedIds);
-  });
-
   it('enables exactly those ids across the flat blocks', () => {
-    const enabled = configs['flat/recommended']
+    const enabled = configs.recommended
       .flatMap((block) => {
         return Object.keys(block.rules ?? {});
       })
@@ -91,18 +78,8 @@ describe('recommended preset', () => {
     expect(enabled).toEqual(recommendedIds);
   });
 
-  it('sets every recommended rule to error, in both shapes', () => {
-    for (const severity of Object.values(configs.recommended.rules)) {
-      expect(severity).toBe('error');
-    }
-
-    for (const override of configs.recommended.overrides) {
-      for (const severity of Object.values(override.rules)) {
-        expect(severity).toBe('error');
-      }
-    }
-
-    for (const block of configs['flat/recommended']) {
+  it('sets every recommended rule to error', () => {
+    for (const block of configs.recommended) {
       for (const severity of Object.values(block.rules ?? {})) {
         expect(severity).toBe('error');
       }
@@ -112,17 +89,12 @@ describe('recommended preset', () => {
 
 describe.each(PRESET_NAMES)('preset "%s"', (name) => {
   it('carries the plugin instance itself on the flat block, and nowhere else', () => {
-    const [base, ...rest] = configs[`flat/${name}`];
+    const [base, ...rest] = configs[name];
 
     expect(base?.plugins?.[PLUGIN_NAME]).toBe(linteljs);
 
     for (const block of rest) {
       expect(block.plugins).toBeUndefined();
     }
-  });
-
-  it('carries the plugin name as a bare string in the legacy shape', () => {
-    const expected = [PLUGIN_NAME];
-    expect(configs[name].plugins).toEqual(expected);
   });
 });

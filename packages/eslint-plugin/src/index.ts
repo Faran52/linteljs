@@ -4,7 +4,6 @@ export {
   TYPESCRIPT_FILES,
 } from './constants.ts';
 export type {
-  LegacyPreset,
   LintelConfigs,
   PresetName,
 } from './plugin.ts';

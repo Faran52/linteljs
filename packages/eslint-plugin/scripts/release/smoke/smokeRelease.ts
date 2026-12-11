@@ -11,8 +11,6 @@ import {
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { sumBy } from 'es-toolkit';
-
 import { fieldOf } from '../../../../../scripts/utils/guardUtils.ts';
 import { unpackTarball } from '../../../../../scripts/utils/processUtils.ts';
 import { log } from '../../../../create/templates/project/scripts/utils/loggerUtils.ts';
@@ -22,17 +20,6 @@ import {
   ruleIdsOf,
 } from '../utils/eslintOutputUtils.ts';
 
-interface EslintrcOverride {
-  rules?: object;
-}
-
-// Written out rather than imported: this reads the artifact as a stranger.
-interface EslintrcPreset {
-  plugins?: string[];
-  rules?: object;
-  overrides?: EslintrcOverride[];
-}
-
 interface PluginMeta {
   name?: string;
   version?: string;
@@ -40,7 +27,7 @@ interface PluginMeta {
 
 interface PluginShape {
   rules: object;
-  configs: Record<string, EslintrcPreset | unknown[]>;
+  configs: Record<string, unknown>;
   meta?: PluginMeta;
 }
 
@@ -88,8 +75,6 @@ const expectedRuleIds = [
 // Written out, so a rename fails here.
 const expectedPresetNames = [
   'all',
-  'flat/all',
-  'flat/recommended',
   'recommended',
 ];
 
@@ -99,7 +84,7 @@ const esmPresetConfig = (pluginPath: string): string => {
     `import linteljs from ${JSON.stringify(pluginPath)};`,
     '',
     'export default [',
-    '  ...linteljs.configs[\'flat/recommended\'],',
+    '  ...linteljs.configs.recommended,',
     '];',
     '',
   ].join('\n');
@@ -211,23 +196,9 @@ for (const [label, shape] of entries) {
     `${label}: published preset names changed`,
   );
 
-  // Backwards either way breaks a consumer with this plugin's name nowhere in the error.
   for (const [presetName, preset] of Object.entries(shape.configs)) {
-    if (presetName.startsWith('flat/')) {
-      assert.ok(Array.isArray(preset), `${label}: configs['${presetName}'] is not an array`);
-      assert.ok(preset.length > 0, `${label}: configs['${presetName}'] is empty`);
-      continue;
-    }
-
-    assert.ok(!Array.isArray(preset), `${label}: configs.${presetName} is an array, not eslintrc`);
-    assert.deepEqual(preset.plugins, ['@linteljs'], `${label}: configs.${presetName} names no plugin`);
-
-    const enabled = Object.keys(preset.rules ?? {}).length
-      + sumBy(preset.overrides ?? [], (override) => {
-        return Object.keys(override.rules ?? {}).length;
-      });
-
-    assert.ok(enabled > 0, `${label}: configs.${presetName} enables nothing`);
+    assert.ok(Array.isArray(preset), `${label}: configs.${presetName} is not an array`);
+    assert.ok(preset.length > 0, `${label}: configs.${presetName} is empty`);
   }
 }
 

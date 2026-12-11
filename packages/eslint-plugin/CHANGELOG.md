@@ -10,8 +10,9 @@ when a version's change lives in a sibling it is described there instead:
 
 ### Breaking
 
-- **Node `>=22.0.0`**, up from 12, and **ESLint `>=8.40.0`**, up from 5. Node below 22 and ESLint below 8.40
-  are dropped. The eslintrc presets stay for ESLint 8.
+- **Node `^22.13.0 || >=24`**, up from 12, and **ESLint `>=10`**, up from 5, flat config only. The eslintrc
+  presets are gone, and the flat presets take the bare names: `configs['flat/recommended']` is now
+  `configs.recommended` and `configs['flat/all']` is now `configs.all`.
 - **`newline-destructuring` is now `member-newline`.** Rename the id wherever it is configured. The message id
   `consistNewline` is now `membersOnNewline`, and the messages say "Members".
 - **`member-newline` covers object literals, interfaces and type literals too**, at one threshold: three or more

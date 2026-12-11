@@ -79,4 +79,4 @@ rather than how it is annotated.
 The `aria-*` aliases (`aria-disabled`, `aria-checked` and the rest) set the same state through
 separate props and are typed individually by React Native, so they need no checking here.
 
-This rule is not in `recommended`. Take `flat/all`, or name the rule in a React Native config.
+This rule is not in `recommended`. Take `all`, or name the rule in a React Native config.

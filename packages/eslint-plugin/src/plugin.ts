@@ -7,20 +7,7 @@ import type { LintelRuleModule, RuleLanguage } from './types.ts';
 // A rule's domain is carried by its id, not by a field generating a preset per value.
 export type PresetName = 'recommended' | 'all';
 
-export interface LegacyOverride {
-  files: string[];
-  rules: Partial<Record<string, Linter.RuleEntry>>;
-}
-
-export interface LegacyPreset {
-  plugins: string[];
-  rules: Partial<Record<string, Linter.RuleEntry>>;
-  overrides: LegacyOverride[];
-}
-
-export type LintelConfigs =
-  & Record<PresetName, LegacyPreset>
-  & Record<`flat/${PresetName}`, Linter.Config[]>;
+export type LintelConfigs = Record<PresetName, Linter.Config[]>;
 
 interface WithConfigs {
   configs: LintelConfigs;
@@ -28,7 +15,6 @@ interface WithConfigs {
 
 type RuleEntry = [string, LintelRuleModule];
 
-// The eslintrc form derives the prefix from the package name; a mismatch breaks every ESLint 8 consumer.
 export const PLUGIN_NAME = '@linteljs';
 
 // Named as well as default: a `.cjs` flat config reaches this through `require`'s namespace.
@@ -100,30 +86,12 @@ const presets: [PresetName, RuleEntry[]][] = [
   ['all', ruleEntries],
 ];
 
-const defineLegacyPreset = (
-  selected: RuleEntry[],
-): LegacyPreset => {
-  const universalRules = toRuleRecord(byLanguage(selected, 'universal'));
-  const typescriptRules = toRuleRecord(byLanguage(selected, 'typescript'));
-  const preset: LegacyPreset = {
-    plugins: [PLUGIN_NAME],
-    rules: universalRules,
-    overrides: [{
-      files: [...TYPESCRIPT_FILES],
-      rules: typescriptRules,
-    }],
-  };
-
-  return preset;
-};
-
 const buildConfigs = (): LintelConfigs => {
   // A Record keyed by a union cannot be built incrementally without this cast.
   const built = {} as LintelConfigs;
 
   for (const [name, selected] of presets) {
-    built[name] = defineLegacyPreset(selected);
-    built[`flat/${name}`] = definePreset(name, selected);
+    built[name] = definePreset(name, selected);
   }
 
   return built;

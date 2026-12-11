@@ -52,7 +52,7 @@ For flat config, spread the recommended preset:
 import linteljs from '@linteljs/eslint-plugin';
 
 export default [
-  ...linteljs.configs['flat/recommended'],
+  ...linteljs.configs.recommended,
 ];
 ```
 
@@ -62,16 +62,8 @@ The same shape works in CommonJS:
 const linteljs = require('@linteljs/eslint-plugin');
 
 module.exports = [
-  ...linteljs.configs['flat/recommended'],
+  ...linteljs.configs.recommended,
 ];
-```
-
-For ESLint 8 on eslintrc, use the legacy preset name:
-
-```jsonc
-{
-  "extends": ["plugin:@linteljs/recommended"]
-}
 ```
 
 To enable a single rule:
@@ -91,7 +83,7 @@ export default [
 
 ```js
 export default [
-  ...linteljs.configs['flat/all'],
+  ...linteljs.configs.all,
 ];
 ```
 
@@ -104,7 +96,7 @@ and turn off what you do not.
 
 ```js
 export default [
-  ...linteljs.configs['flat/recommended'],
+  ...linteljs.configs.recommended,
   {
     files: ['**/*.{jsx,tsx}'],
     plugins: { '@linteljs': linteljs },
@@ -119,7 +111,7 @@ TypeScript-only rules are scoped to `**/*.{ts,tsx,mts,cts}`. Add a TypeScript pa
 import tseslint from 'typescript-eslint';
 
 export default [
-  ...linteljs.configs['flat/recommended'],
+  ...linteljs.configs.recommended,
   {
     files: ['**/*.{ts,tsx,mts,cts}'],
     languageOptions: { parser: tseslint.parser },
@@ -160,17 +152,9 @@ Each rule link has examples, options, and cases it declines to fix. Fixable is t
 
 ## Compatibility
 
-It needs Node 22 or later and ESLint 8.40 or later, on flat config or eslintrc.
+It needs ESLint 10 or later, on flat config, and Node `^22.13.0 || >=24`, the floor ESLint 10 sets.
 
-| ESLint | Config format | Preset |
-| --- | --- | --- |
-| 10.x | Flat config | `configs['flat/recommended']` |
-| 9.x | Flat config | `configs['flat/recommended']` |
-| 8.40 to 8.x | eslintrc | `extends: ['plugin:@linteljs/recommended']` |
-
-The package has no runtime dependencies: what it uses is bundled. Its compatibility matrix packs the tarball,
-runs it with ESLint 8.40, 9 and 10, and checks that fixed output is identical across them. A fixer must preserve
-behaviour, so a rule that cannot prove a rewrite safe reports without fixing. The bundle targets Node 22 and the
+The package has no runtime dependencies: what it uses is bundled. A fixer must preserve behaviour, so a rule that cannot prove a rewrite safe reports without fixing. The bundle targets Node 22 and the
 source uses only ES2024 built-ins.
 
 ## Adding a rule

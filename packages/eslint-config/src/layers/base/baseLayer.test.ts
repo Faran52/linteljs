@@ -1003,9 +1003,9 @@ describe('base: presets', () => {
   });
 
   it('names the linteljs preset when the plugin stops publishing it', async () => {
-    const layer = await layerWithoutConfig('@linteljs/eslint-plugin', 'flat/recommended', loadBase);
+    const layer = await layerWithoutConfig('@linteljs/eslint-plugin', 'recommended', loadBase);
 
-    expect(layer).toThrow('@linteljs/flat/recommended is not published');
+    expect(layer).toThrow('@linteljs/recommended is not published');
   });
 });
 

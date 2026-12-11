@@ -10,7 +10,7 @@
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
   "engines": {
-    "node": ">=22.0.0"
+    "node": "^22.13.0 || >=24"
   },
   "publishConfig": {
     "access": "public",
@@ -42,7 +42,6 @@
     "audit:mutants": "tsx scripts/audit/mutation-summary/mutationSummaryAudit.ts",
     "audit:security": "tsx scripts/audit/security/securityAudit.ts",
     "mutation": "stryker run",
-    "compat": "tsx scripts/release/compat-matrix/compatMatrixRelease.ts",
     "prepare": "pnpm run build"
   },
   "exports": {
@@ -77,7 +76,7 @@
     "vue-eslint-parser": "catalog:"
   },
   "peerDependencies": {
-    "eslint": ">=8.40.0"
+    "eslint": ">=10"
   },
   "keywords": [
     "codestyle",

@@ -704,9 +704,8 @@ background shape and types): one bundle, the manifest swapped at package time. `
 
 ### The published packages' floors
 
-Both libraries need Node 22. The plugin peers ESLint `>=8.40.0`, the first with `context.sourceCode`, so no shim,
-and keeps its eslintrc presets for ESLint 8 users. The config is flat config only, ESLint 9 or later.
-`pnpm compat` and CI's `oldest-runtime` hold those floors.
+Both libraries need Node `^22.13.0 || >=24`, the floor ESLint 10 sets, and peer ESLint `>=10`, flat config only:
+the plugin ships no eslintrc presets. CI's `oldest-runtime` holds those floors with Node 22.13 and ESLint 10.0.0.
 
 ### Solid stays on 1 until two peers move
 
@@ -1210,7 +1209,7 @@ after a threshold failure, so a drop shows. Only that job gets `contents: write`
 ## One version per shared dependency
 
 A dependency more than one package declares reads `catalog:`, its version once in `pnpm-workspace.yaml`. Peer
-ranges stay out: they are deliberately wider (`eslint` is `>=9` for a consumer). `pnpm pack` rewrites the protocol,
+ranges stay out: they are deliberately wider (`eslint` is `>=10` for a consumer). `pnpm pack` rewrites the protocol,
 so releases go through pnpm; a bare `npm publish` would ship `catalog:` verbatim.
 
 `@linteljs/create`'s `VERSIONS` is deliberately **not** on the catalog: it names versions for someone else's
