@@ -174,7 +174,10 @@ const SHAPES: RingShape[] = [
   },
   {
     name: 'verify',
-    suffixes: { check: 'Check' },
+    suffixes: {
+      check: 'Check',
+      run: 'Run',
+    },
   },
 ];
 

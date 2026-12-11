@@ -47,13 +47,25 @@ const isQuestion = (value: unknown): value is Question => {
     return false;
   }
 
-  // Every target value names its shell, which the catalog reads.
-  if (value.key === 'target' && isJsonObject(value.values) && !Object.values(value.values).every(namesAShell)) {
-    return false;
-  }
-
   return typeof value.key === 'string' && isValueOf(value.key, ANSWERS) && isKind(value.kind)
     && isJsonObject(value.values);
+};
+
+// Every target value names its shell, which the catalog reads.
+const assertShells = (questions: readonly Question[]): void => {
+  const targets = questions
+    .filter((question) => {
+      return question.key === 'target';
+    })
+    .flatMap((question) => {
+      return Object.entries(question.values);
+    });
+
+  for (const [name, value] of targets) {
+    if (!namesAShell(value)) {
+      throw new Error(`target ${name} names no shell`);
+    }
+  }
 };
 
 const isManifest = (value: unknown): value is Question[] => {
@@ -68,6 +80,8 @@ export const manifestReader = async (root = TEMPLATES_ROOT): Promise<Question[]>
   if (questions === null) {
     throw new Error(`${path} is not a list of questions`);
   }
+
+  assertShells(questions);
 
   return questions;
 };

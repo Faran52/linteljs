@@ -155,21 +155,6 @@ describe('a manifest on disk', () => {
       kind: 'choice',
       values: [],
     }]],
-    ['a target value with no shell', [{
-      key: 'target',
-      kind: 'choice',
-      values: { react: { label: 'React' } },
-    }]],
-    ['a target value whose shell is no string', [{
-      key: 'target',
-      kind: 'choice',
-      values: { react: { label: 'React', shell: 1 } },
-    }]],
-    ['a target value that is no object', [{
-      key: 'target',
-      kind: 'choice',
-      values: { react: 'vite-react' },
-    }]],
   ])('throws on %s', async (_name, body) => {
     const text = JSON.stringify(body);
 
@@ -178,5 +163,24 @@ describe('a manifest on disk', () => {
     const reading = manifestReader(root);
 
     await expect(reading).rejects.toThrow(/is not a list of questions/u);
+  });
+
+  it.each([
+    ['no shell', { label: 'React' }],
+    ['a shell that is no string', { label: 'React', shell: 1 }],
+    ['no object', 'vite-react'],
+  ])('throws on a target value with %s', async (_name, value) => {
+    const body = [{
+      key: 'target',
+      kind: 'choice',
+      values: { react: value },
+    }];
+    const text = JSON.stringify(body);
+
+    await writeFile(join(root, 'common', 'questions.json'), text, 'utf8');
+
+    const reading = manifestReader(root);
+
+    await expect(reading).rejects.toThrow('target react names no shell');
   });
 });
