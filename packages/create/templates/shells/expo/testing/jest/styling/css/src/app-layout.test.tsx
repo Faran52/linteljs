@@ -8,10 +8,11 @@ import RootLayout from './app/_layout';
 import TabsLayout from './app/(tabs)/_layout';
 
 jest.mock('expo-status-bar', () => {
+  const actual = jest.requireActual<typeof import('expo-status-bar')>('expo-status-bar');
   const statusBar = jest.fn((): null => {
     return null;
   });
-  const expoStatusBar = { StatusBar: statusBar };
+  const expoStatusBar = { ...actual, StatusBar: statusBar };
 
   return expoStatusBar;
 });
