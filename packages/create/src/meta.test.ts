@@ -90,7 +90,7 @@ const SHAPES: RingShape[] = [
   {
     name: 'assemble',
     suffixes: {
-      merge: 'Merge',
+      build: 'Build',
       read: 'Reader',
       write: 'Writer',
     },

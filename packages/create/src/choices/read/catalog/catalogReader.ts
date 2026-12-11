@@ -11,6 +11,7 @@ import {
 } from '@assemble/utils/shareUtils';
 import { directoriesIn, readIfPresent } from '@disk';
 
+import { shellOf } from '../../utils/shellUtils';
 import { type Answered, type Question } from '../manifest/manifestReader';
 
 export interface Catalog {
@@ -84,21 +85,6 @@ const defaultsOf = (share: Share): Answered => {
     });
 
   return Object.fromEntries(entries);
-};
-
-const shellOf = (questions: readonly Question[], target: string): string => {
-  const shell = questions
-    .find((question) => {
-      return question.key === 'target';
-    })
-    ?.values[target]
-    ?.shell;
-
-  if (shell === undefined) {
-    throw new Error(`target ${target} names no shell`);
-  }
-
-  return shell;
 };
 
 // `root` holds `shells/<shell>/<question key>/<value or group>/` and `common/languages/`; the target names the shell.
