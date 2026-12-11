@@ -100,7 +100,6 @@ const SHAPES: RingShape[] = [
     suffixes: {
       check: 'Check',
       errors: 'Error',
-      pick: 'Pick',
       read: 'Reader',
       record: 'Record',
     },

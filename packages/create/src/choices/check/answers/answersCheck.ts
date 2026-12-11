@@ -16,7 +16,8 @@ const checkedValue = (question: Question, offers: string[], answered: Answered, 
   }
 };
 
-// Every given answer the catalog offers, in manifest order, with a default for each question left unanswered.
+// Every given answer the catalog offers, in manifest order; an unanswered question takes the shell's default, else
+// its own.
 export const answersCheck = (questions: readonly Question[], catalog: Catalog, given: Answered): Answered => {
   return questions
     .reduce<Answered>((answered, question) => {
@@ -32,9 +33,13 @@ export const answersCheck = (questions: readonly Question[], catalog: Catalog, g
         return answered;
       }
 
+      const defaulted: Question = {
+        ...question,
+        default: catalog.defaults[question.key] ?? question.default,
+      };
       const fallback = question.kind === 'multi'
-        ? multiDefaultOf(question, offers)
-        : choiceDefaultOf(question, offers, first);
+        ? multiDefaultOf(defaulted, offers)
+        : choiceDefaultOf(defaulted, offers, first);
       const picked = value ?? fallback;
 
       if (Array.isArray(picked) !== (question.kind === 'multi')) {

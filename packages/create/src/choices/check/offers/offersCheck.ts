@@ -4,13 +4,14 @@ import { type AnswerKey, ANSWERS } from '@answers';
 
 import { type Catalog } from '../../read/catalog/catalogReader';
 import { type Answered, type Question } from '../../read/manifest/manifestReader';
-import { answeredValues, drawersIn } from '../../utils/drawerUtils';
+import { answeredValues } from '../../utils/drawerUtils';
 
 const ALWAYS_OFFERED = new Set<AnswerKey>([
   'target',
   'layout',
   'plugins',
   'typeSafety',
+  'agents',
 ]);
 
 // The first required key the answers so far leave unmet; `*` wants any answer but none.
@@ -38,24 +39,19 @@ export const unmetOf = (question: Question, value: string, answered: Answered): 
 // The values a question offers after the answers so far; empty when it goes unasked, with nothing but none to pick.
 export const offersCheck = (catalog: Catalog, question: Question, answered: Answered): string[] => {
   const values = [...keysOf(question.values), ...(question.none === undefined ? [] : ['none'])];
-  const drawers = drawersIn(catalog, answered)
-    .filter((drawer) => {
-      return drawer.key === question.key;
-    });
 
   const has = (value: string): boolean => {
     if (ALWAYS_OFFERED.has(question.key)) {
       return true;
     }
 
-    if (question.key === 'languages' || question.key === 'agents') {
-      return catalog[question.key].includes(value);
+    if (question.key === 'languages') {
+      return catalog.languages.includes(value);
     }
 
-    return drawers.length > 0 && (value === 'none' || drawers
-      .some((drawer) => {
-        return drawer.value === value;
-      }));
+    const covered = catalog.values[question.key];
+
+    return covered !== undefined && (value === 'none' || covered.includes(value));
   };
 
   const offers = values

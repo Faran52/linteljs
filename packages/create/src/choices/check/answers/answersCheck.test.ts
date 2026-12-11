@@ -1,8 +1,7 @@
-import { DRAWERS_ROOT } from '@mocks/drawersRoot';
 import { expect, it } from 'vitest';
 
 import { Refused } from '../../errors/refused/refusedError';
-import { catalogReader } from '../../read/catalog/catalogReader';
+import { type Catalog } from '../../read/catalog/catalogReader';
 import {
   type Answered,
   manifestReader,
@@ -11,9 +10,26 @@ import {
 
 import { answersCheck } from './answersCheck';
 
+const catalogOf = (): Catalog => {
+  const catalog: Catalog = {
+    values: {
+      testing: ['vitest'],
+      form: ['react-hook-form'],
+      data: ['rtk-query', 'tanstack-query'],
+      mocking: ['msw'],
+      store: ['redux-toolkit'],
+      styling: ['tailwind'],
+    },
+    languages: ['en'],
+    defaults: {},
+  };
+
+  return catalog;
+};
+
 const checkedFor = async (given: Answered): Promise<Answered> => {
   const questions = await manifestReader();
-  const catalog = await catalogReader(questions, DRAWERS_ROOT, 'react');
+  const catalog = catalogOf();
 
   return answersCheck(questions, catalog, given);
 };
@@ -40,9 +56,27 @@ it('fills each asked question with its offered default and skips the unasked', a
   });
 });
 
+it('takes the shell default over the question default where the shell names one', async () => {
+  const questions = await manifestReader();
+  const catalog: Catalog = {
+    ...catalogOf(),
+    defaults: {
+      testing: 'none',
+      styling: 'tailwind',
+    },
+  };
+  const actual = answersCheck(questions, catalog, { target: 'react' });
+
+  expect(actual).toMatchObject({
+    testing: 'none',
+    styling: 'tailwind',
+    form: 'none',
+  });
+});
+
 it('takes the first offer for a choice whose default is not offered', async () => {
   const questions = await manifestReader();
-  const catalog = await catalogReader(questions, DRAWERS_ROOT, 'react');
+  const catalog = catalogOf();
   const layouts = questions
     .filter((question) => {
       return question.key === 'layout';
@@ -85,7 +119,7 @@ it.each<[string, Answered, RegExp]>([
     /--data rtk-query needs a store answer/u,
   ],
   [
-    'a value the framework lacks',
+    'a value the shell lacks',
     { testing: 'jest' },
     /--testing jest is not offered here; pick from: vitest, none/u,
   ],

@@ -27,8 +27,8 @@ pipeline/   the stage machine, sync, and the passes over written source.
 The 2.0 rewrite grows beside them, in `REWRITE_RINGS` with no zones yet:
 
 ```
-choices/    the question manifest, the drawer catalog, what each question offers, the checked answers, the
-            drawers they pick, and the recorded config. Reads @answers and @disk.
+choices/    the question manifest, the shell catalog, what each question offers, the checked answers and the
+            recorded config. Reads @answers and @disk.
 prompt/     asking the questions; throws Cancelled.
 assemble/   reads drawers and layers, merges files and shares (a path or a share key twice is an authoring error),
             writes package.json, eslint.config.ts, locales, routes and the CSS entry from the merged share, and

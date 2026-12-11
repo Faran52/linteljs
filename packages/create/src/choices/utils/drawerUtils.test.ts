@@ -4,13 +4,7 @@ import {
   it,
 } from 'vitest';
 
-import { type Catalog, type Drawer } from '../read/catalog/catalogReader';
-
-import {
-  answeredValues,
-  drawersIn,
-  givenValues,
-} from './drawerUtils';
+import { answeredValues, givenValues } from './drawerUtils';
 
 describe('givenValues', () => {
   it('lists an answer\'s values, none kept', () => {
@@ -36,33 +30,5 @@ describe('answeredValues', () => {
       ['en', 'ja'],
       [],
     ]);
-  });
-});
-
-describe('drawersIn', () => {
-  it('reads any, then the picked styling\'s directory, css when none', () => {
-    const drawer = (dir: string): Drawer => {
-      const base: Drawer = {
-        dir,
-        name: 'base',
-        key: null,
-        value: '',
-      };
-
-      return base;
-    };
-
-    const any = drawer('any');
-    const css = drawer('css');
-    const catalog: Catalog = {
-      drawers: [css, any],
-      languages: [],
-      agents: [],
-    };
-    const plain = drawersIn(catalog, { styling: 'none' });
-    const tailwind = drawersIn(catalog, { styling: 'tailwind' });
-
-    expect(plain).toEqual([any, css]);
-    expect(tailwind).toEqual([any]);
   });
 });

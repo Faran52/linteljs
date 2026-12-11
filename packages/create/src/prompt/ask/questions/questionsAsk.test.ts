@@ -82,22 +82,9 @@ const QUESTIONS: Question[] = [
 ];
 
 const CATALOG: Catalog = {
-  drawers: [
-    {
-      dir: 'any',
-      name: 'testing-vitest',
-      key: 'testing',
-      value: 'vitest',
-    },
-    {
-      dir: 'any',
-      name: 'testing-jest',
-      key: 'testing',
-      value: 'jest',
-    },
-  ],
+  values: { testing: ['vitest', 'jest'] },
   languages: ['en', 'de'],
-  agents: [],
+  defaults: {},
 };
 
 // Picks each select's initial value and each multiselect's initial values, or cancels at `cancelAt`.

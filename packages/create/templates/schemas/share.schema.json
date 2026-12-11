@@ -18,14 +18,6 @@
         ]
       }
     },
-    "requires": {
-      "description": "Picking this folder's value requires another question to hold one of these values.",
-      "type": "object",
-      "propertyNames": { "$ref": "#/$defs/questionKey" },
-      "additionalProperties": {
-        "type": "array", "items": { "$ref": "#/$defs/value" }, "minItems": 1, "uniqueItems": true
-      }
-    },
     "groups": {
       "description": "Question folder only: group folder name -> the values it serves. A group folder is picked when the answer is any listed value; adding a value edits its list, never a path.",
       "type": "object",

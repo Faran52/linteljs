@@ -1,5 +1,0 @@
-{
-  "package": {
-    "devDependencies": { "vitest": "^4.0.0" }
-  }
-}

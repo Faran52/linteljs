@@ -1,70 +1,109 @@
-import { DRAWERS_ROOT } from '@mocks/drawersRoot';
-import { expect, it } from 'vitest';
+import {
+  mkdir,
+  mkdtemp,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 
-import { type AnswerKey } from '@answers';
+import {
+  afterEach,
+  beforeEach,
+  expect,
+  it,
+} from 'vitest';
 
-import { manifestReader, type Question } from '../manifest/manifestReader';
+import { manifestReader } from '../manifest/manifestReader';
 
 import { catalogReader } from './catalogReader';
 
-it('reads each directory\'s drawers and the common languages and agents', async () => {
-  const questions = await manifestReader();
-  const catalog = await catalogReader(questions, DRAWERS_ROOT, 'react');
-  const names = catalog.drawers
-    .map((drawer) => {
-      return `${drawer.dir}/${drawer.name}=${drawer.value}`;
-    });
+// A path ending in `/` is a folder, any other a file with that text.
+const TREE: Record<string, string> = {
+  'common/languages/en/': '',
+  'common/languages/ja/': '',
+  'shells/demo/share.json': '{ "defaults": { "testing": "vitest", "libraries": ["zod"] } }',
+  'shells/demo/base/src/': '',
+  'shells/demo/browsers/chrome/': '',
+  'shells/demo/testing/vitest/': '',
+  'shells/demo/mocking/msw/testing/vitest/': '',
+  'shells/demo/styling/share.json': '{ "groups": { "atomic": ["stylex", "tailwind"] } }',
+  'shells/demo/styling/atomic/': '',
+  'shells/demo/libraries/es-toolkit/': '',
+  'shells/demo/libraries/zod-off/': '',
+  'shells/bare/base/': '',
+  'shells/no-value/testing/mocha/': '',
+  'shells/no-group-value/styling/share.json': '{ "groups": { "sheets": ["css", "tailwind"] } }',
+  'shells/no-group-value/styling/sheets/': '',
+  'shells/no-off-value/libraries/lodash-off/': '',
+  'shells/not-object/testing/share.json': '[]',
+  'shells/not-object/testing/vitest/': '',
+  'shells/bad-default/share.json': '{ "defaults": { "libraries": [1] } }',
+};
 
-  expect(names).toEqual([
-    'any/base=',
-    'any/data-rtk-query=rtk-query',
-    'any/data-tanstack-query=tanstack-query',
-    'any/form-react-hook-form=react-hook-form',
-    'any/mocking-msw=msw',
-    'any/store-redux-toolkit=redux-toolkit',
-    'any/styling-tailwind=tailwind',
-    'any/testing-none=none',
-    'any/testing-vitest=vitest',
-    'css/form-none=none',
-    'tailwind/base=',
-  ]);
+let root = '';
 
-  expect([catalog.languages, catalog.agents]).toEqual([['en'], ['claude-code']]);
+beforeEach(async () => {
+  const prefix = join(tmpdir(), 'catalog-reader-');
+
+  root = await mkdtemp(prefix);
+
+  for (const [path, text] of Object.entries(TREE)) {
+    const full = join(root, path);
+
+    if (path.endsWith('/')) {
+      await mkdir(full, { recursive: true });
+    }
+    else {
+      await mkdir(dirname(full), { recursive: true });
+      await writeFile(full, text);
+    }
+  }
 });
 
-it('reads a drawer by the longest question it starts with', async () => {
-  const keys: AnswerKey[] = ['packageManager', 'packageManagerVersion'];
-  const questions = keys
-    .map((key) => {
-      const question: Question = {
-        key,
-        flag: key,
-        prompt: key,
-        kind: 'choice',
-        scope: 'workspace',
-        default: '11',
-        values: { 11: { label: '11' } },
-      };
+afterEach(async () => {
+  await rm(root, {
+    recursive: true,
+    force: true,
+  });
+});
 
-      return question;
-    });
-  const catalog = await catalogReader(questions, DRAWERS_ROOT, 'prefix');
+it('offers what each question folder covers at its top level, with the languages and shell defaults', async () => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, root, 'demo');
 
-  expect(catalog.drawers).toEqual([{
-    dir: 'any',
-    name: 'package-manager-version-11',
-    key: 'packageManagerVersion',
-    value: '11',
-  }]);
+  expect(catalog).toEqual({
+    values: {
+      testing: ['vitest'],
+      libraries: ['es-toolkit'],
+      styling: ['stylex', 'tailwind'],
+      mocking: ['msw'],
+    },
+    languages: ['en', 'ja'],
+    defaults: {
+      testing: 'vitest',
+      libraries: ['zod'],
+    },
+  });
+});
+
+it('reads a shell with no question folder and no share.json as offering nothing', async () => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, root, 'bare');
+
+  expect([catalog.values, catalog.defaults]).toEqual([{}, {}]);
 });
 
 it.each([
-  ['no-question', /colour-red names no question/u],
-  ['no-value', /form-formik names no question and value/u],
-])('throws on a drawer in %s', async (framework, message) => {
+  ['no-value', 'shells/no-value/testing/mocha names no value of testing: mocha'],
+  ['no-group-value', 'shells/no-group-value/styling/sheets names no value of styling: css'],
+  ['no-off-value', 'shells/no-off-value/libraries/lodash-off names no value of libraries: lodash'],
+  ['not-object', 'shells/not-object/testing/share.json is not an object'],
+  ['bad-default', 'share key libraries must be a list of strings'],
+])('refuses the %s shell', async (shell, message) => {
   const questions = await manifestReader();
 
-  const reading = catalogReader(questions, DRAWERS_ROOT, framework);
+  const reading = catalogReader(questions, root, shell);
 
   await expect(reading).rejects.toThrow(message);
 });

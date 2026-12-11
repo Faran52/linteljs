@@ -1,4 +1,3 @@
-import { DRAWERS_ROOT } from '@mocks/drawersRoot';
 import {
   describe,
   expect,
@@ -7,7 +6,7 @@ import {
 
 import { type AnswerKey } from '@answers';
 
-import { catalogReader } from '../../read/catalog/catalogReader';
+import { type Catalog } from '../../read/catalog/catalogReader';
 import {
   type Answered,
   manifestReader,
@@ -30,11 +29,26 @@ const questionOf = async (key: AnswerKey): Promise<Question> => {
   return question;
 };
 
-const offersOf = async (key: AnswerKey, answered: Answered = {}): Promise<string[]> => {
-  const questions = await manifestReader();
-  const catalog = await catalogReader(questions, DRAWERS_ROOT, 'react');
+const catalogOf = (): Catalog => {
+  const catalog: Catalog = {
+    values: {
+      testing: ['vitest'],
+      form: ['react-hook-form'],
+      data: ['rtk-query', 'tanstack-query'],
+      mocking: ['msw'],
+      store: ['redux-toolkit'],
+      styling: ['tailwind'],
+    },
+    languages: ['en'],
+    defaults: {},
+  };
 
+  return catalog;
+};
+
+const offersOf = async (key: AnswerKey, answered: Answered = {}): Promise<string[]> => {
   const question = await questionOf(key);
+  const catalog = catalogOf();
 
   return offersCheck(catalog, question, answered);
 };
@@ -49,11 +63,6 @@ describe('offersCheck', () => {
     [
       'form',
       {},
-      ['react-hook-form', 'none'],
-    ],
-    [
-      'form',
-      { styling: 'tailwind' },
       ['react-hook-form', 'none'],
     ],
     [
@@ -98,7 +107,14 @@ describe('offersCheck', () => {
     [
       'agents',
       {},
-      ['claude-code'],
+      [
+        'claude-code',
+        'codex',
+        'copilot',
+        'cursor',
+        'gemini-cli',
+        'antigravity',
+      ],
     ],
     [
       'layout',

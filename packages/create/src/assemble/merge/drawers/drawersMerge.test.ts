@@ -1,22 +1,12 @@
 import { join } from 'node:path';
 
-import { DRAWERS_ROOT } from '@mocks/drawersRoot';
 import {
   describe,
   expect,
   it,
 } from 'vitest';
 
-import { offersCheck } from '@choices/check/offers/offersCheck';
-import { drawersPick } from '@choices/pick/drawers/drawersPick';
-import { type Catalog, catalogReader } from '@choices/read/catalog/catalogReader';
-import {
-  type Answered,
-  manifestReader,
-  type Question,
-} from '@choices/read/manifest/manifestReader';
-
-import { drawerReader, type Drawn } from '../../read/drawer/drawerReader';
+import { type Drawn } from '../../read/drawer/drawerReader';
 
 import { drawersMerge } from './drawersMerge';
 
@@ -37,65 +27,6 @@ const drawnOf = (name: string, paths: string[], share: Drawn['share']): Drawn =>
   };
 
   return drawn;
-};
-
-const combinationsOf = (questions: readonly Question[], catalog: Catalog, target: string): Answered[] => {
-  let combinations: Answered[] = [{ target }];
-
-  for (const question of questions) {
-    if (question.scope === 'project' && question.key !== 'target') {
-      combinations = combinations
-        .flatMap((answered) => {
-          const offers = offersCheck(catalog, question, answered);
-          const picks = question.kind === 'multi' ? [[], offers] : offers;
-
-          if (offers.length === 0) {
-            const unchanged = [answered];
-
-            return unchanged;
-          }
-
-          const variants = picks
-            .map((value) => {
-              const picked: Answered = {
-                ...answered,
-                [question.key]: value,
-              };
-
-              return picked;
-            });
-
-          return variants;
-        });
-    }
-  }
-
-  return combinations;
-};
-
-const clashesIn = async (root: string, framework: string): Promise<string[]> => {
-  const questions = await manifestReader();
-  const catalog = await catalogReader(questions, root, framework);
-  const combinations = combinationsOf(questions, catalog, framework);
-  const merges = combinations
-    .map(async (answered) => {
-      const reads = drawersPick(catalog, answered)
-        .map(async (drawer) => {
-          return await drawerReader(root, `frameworks/${framework}/${drawer}`, true);
-        });
-      const drawn = await Promise.all(reads);
-
-      return drawersMerge(drawn);
-    });
-  const outcomes = await Promise.allSettled(merges);
-
-  return outcomes
-    .filter((outcome) => {
-      return outcome.status === 'rejected';
-    })
-    .map((outcome) => {
-      return `${framework}: ${String(outcome.reason)}`;
-    });
 };
 
 describe('drawersMerge', () => {
@@ -125,11 +56,5 @@ describe('drawersMerge', () => {
     };
 
     expect(merging).toThrow('x.ts is in both a and b');
-  });
-
-  it('meets no clash in any legal combination', async () => {
-    const clashes = await clashesIn(DRAWERS_ROOT, 'react');
-
-    expect(clashes).toEqual([]);
   });
 });

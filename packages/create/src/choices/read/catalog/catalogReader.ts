@@ -1,92 +1,111 @@
 import { join } from 'node:path';
 
-import { kebabCase, maxBy } from 'es-toolkit';
+import { keysOf, parsedAs } from '@utils/objectUtils';
 
 import { type AnswerKey } from '@answers';
-import { directoriesIn } from '@disk';
+import {
+  isShare,
+  type Share,
+  shareOf,
+  stringsOf,
+} from '@assemble/utils/shareUtils';
+import { directoriesIn, readIfPresent } from '@disk';
 
-import { type Question } from '../manifest/manifestReader';
-
-// `base` carries no key; `dir` is `any` or a styling.
-export interface Drawer {
-  dir: string;
-  name: string;
-  key: AnswerKey | null;
-  value: string;
-}
+import { type Answered, type Question } from '../manifest/manifestReader';
 
 export interface Catalog {
-  drawers: Drawer[];
+  // Per question with a folder in the shell, the values its value and group folders cover.
+  values: Partial<Record<AnswerKey, string[]>>;
   languages: string[];
-  agents: string[];
+  defaults: Answered;
 }
 
-// The longest question prefix wins, so `browser-x` never reads as a `browsers` drawer.
-const drawerOf = (questions: readonly Question[], dir: string, name: string): Drawer => {
-  if (name === 'base') {
-    const base: Drawer = {
-      dir,
-      name,
-      key: null,
-      value: '',
-    };
+const shareAt = async (path: string): Promise<Share> => {
+  const text = await readIfPresent(path);
+  const share = text === null ? {} : parsedAs(text, isShare);
 
-    return base;
+  if (share === null) {
+    throw new Error(`${path} is not an object`);
   }
 
-  const unknown = `Drawer ${name} names no question and value`;
-  const prefixed = questions
-    .filter((candidate) => {
-      return name.startsWith(`${kebabCase(candidate.key)}-`);
-    });
-  const question = maxBy(prefixed, (candidate) => {
-    return candidate.key.length;
-  });
-
-  if (question === undefined) {
-    throw new Error(unknown);
-  }
-
-  const value = name.slice(kebabCase(question.key).length + 1);
-  const isNone = value === 'none' && question.none !== undefined;
-
-  if (!isNone && !Object.hasOwn(question.values, value)) {
-    throw new Error(unknown);
-  }
-
-  const drawer: Drawer = {
-    dir,
-    name,
-    key: question.key,
-    value,
-  };
-
-  return drawer;
+  return share;
 };
 
-// `root` holds `frameworks/<framework>/<dir>/<drawer>/` and `common/{languages,agents}/`.
+// A `<value>-off` folder is picked when its value is absent, so it names a value but offers none.
+const servedBy = (name: string, groups: Share): string[] => {
+  if (name.endsWith('-off')) {
+    const offValue = name.slice(0, -'-off'.length);
+    const named = [offValue];
+
+    return named;
+  }
+
+  const own = [name];
+
+  return Object.hasOwn(groups, name) ? stringsOf(groups, name) : own;
+};
+
+// Only the top level of the question folder offers; deeper folders are content for a combination.
+const valuesOf = async (root: string, folder: string, question: Question): Promise<string[]> => {
+  const share = await shareAt(join(root, folder, 'share.json'));
+  const groups = shareOf(share, 'groups');
+  const names = await directoriesIn(join(root, folder));
+  const known = [...keysOf(question.values), ...(question.none === undefined ? [] : ['none'])];
+
+  return names
+    .flatMap((name) => {
+      const served = servedBy(name, groups);
+      const unknown = served
+        .filter((value) => {
+          return !known.includes(value);
+        });
+
+      if (unknown.length > 0) {
+        throw new Error(`${folder}/${name} names no value of ${question.key}: ${unknown.join(', ')}`);
+      }
+
+      return name.endsWith('-off') ? [] : served;
+    });
+};
+
+const defaultsOf = (share: Share): Answered => {
+  const defaults = shareOf(share, 'defaults');
+  const entries = Object.entries(defaults)
+    .map(([key, value]) => {
+      const picked = typeof value === 'string' ? value : stringsOf(defaults, key);
+      const entry: [string, string | string[]] = [key, picked];
+
+      return entry;
+    });
+
+  return Object.fromEntries(entries);
+};
+
+// `root` holds `shells/<shell>/<question key>/<value or group>/` and `common/languages/`.
 export const catalogReader = async (
   questions: readonly Question[],
   root: string,
-  framework: string,
+  shell: string,
 ): Promise<Catalog> => {
-  const frameworkDir = join(root, 'frameworks', framework);
-  const dirs = await directoriesIn(frameworkDir);
-  const perDir = await Promise.all(dirs
-    .map(async (dir) => {
-      const names = await directoriesIn(join(frameworkDir, dir));
+  const shellFolder = join('shells', shell);
+  const folders = await directoriesIn(join(root, shellFolder));
+  const asked = questions
+    .filter((question) => {
+      return folders.includes(question.key);
+    })
+    .map(async (question) => {
+      const values = await valuesOf(root, join(shellFolder, question.key), question);
+      const entry: [AnswerKey, string[]] = [question.key, values];
 
-      return names
-        .map((name) => {
-          return drawerOf(questions, dir, name);
-        });
-    }));
+      return entry;
+    });
+  const values = await Promise.all(asked);
   const languages = await directoriesIn(join(root, 'common', 'languages'));
-  const agents = await directoriesIn(join(root, 'common', 'agents'));
+  const share = await shareAt(join(root, shellFolder, 'share.json'));
   const found: Catalog = {
-    drawers: perDir.flat(),
+    values: Object.fromEntries(values),
     languages,
-    agents,
+    defaults: defaultsOf(share),
   };
 
   return found;
