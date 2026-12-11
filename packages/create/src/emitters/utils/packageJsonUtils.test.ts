@@ -921,7 +921,7 @@ describe('buildDevDependencies', () => {
     [
       'react-native',
       { target: 'react-native' },
-      [],
+      ['@parcel/watcher'],
     ],
   ])('allows the builds %s runs', (_label, overrides, own) => {
     const builds = [

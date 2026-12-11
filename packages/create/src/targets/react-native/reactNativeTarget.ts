@@ -380,7 +380,7 @@ export const reactNativeTarget: TargetBuilder = (answers) => {
       'jest-expo',
       'test-renderer',
     ],
-    allowBuilds: [],
+    allowBuilds: ['@parcel/watcher'],
     // What Expo SDK 58's own template pins.
     versions: {
       'react': '19.3.0',
