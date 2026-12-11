@@ -20,10 +20,10 @@ import {
   fixedTextFor,
   frameworkRuleIdsFor,
   functionOf,
+  messagesForFile,
   ownBlockNames,
   ruleEntryFor,
   ruleIdsFor,
-  ruleIdsForFile,
   ruleNamesFor,
 } from '@mocks/lintText';
 import { layerWithout, layerWithoutConfig } from '@mocks/presets';
@@ -801,10 +801,25 @@ describe('base: module hygiene', () => {
 
 describe('base: import-x/no-cycle', () => {
   const entry = join(import.meta.dirname, '../../../__mocks__/fixtures/cycle/a.cts');
+  // The resolver otherwise reads the tsconfig in process.cwd(), so the result would depend on where vitest runs.
+  const project = join(import.meta.dirname, '../../../tsconfig.json');
+
+  const findingsFor = async (layer: Layer): Promise<string[]> => {
+    const messages = await messagesForFile(layer, entry);
+
+    return messages
+      .map((message) => {
+        return `${message.ruleId ?? 'null'}: ${message.message}`;
+      });
+  };
 
   it('reports a two-file cycle across .cts files', async () => {
-    const actual = await ruleIdsForFile(base(), entry);
-    expect(actual).toContain('import-x/no-cycle');
+    const actual = await findingsFor(base({ resolver: { project } }));
+    const reportsCycle = actual
+      .some((finding) => {
+        return finding.startsWith('import-x/no-cycle: Dependency cycle detected');
+      });
+    expect(reportsCycle).toBe(true);
   });
 
   it('does not report the same cycle under the hand-written settings block it replaces', async () => {
@@ -817,13 +832,18 @@ describe('base: import-x/no-cycle', () => {
         plugins: { 'import-x': importX },
         settings: {
           'import-x/parsers': { '@typescript-eslint/parser': ['.ts', '.tsx'] },
-          'import-x/resolver': { typescript: { alwaysTryTypes: true } },
+          'import-x/resolver': {
+            typescript: {
+              alwaysTryTypes: true,
+              project,
+            },
+          },
         },
         rules: { 'import-x/no-cycle': 'error' },
       },
     ];
 
-    const actual = await ruleIdsForFile(handWritten, entry);
+    const actual = await findingsFor(handWritten);
     expect(actual).toEqual([]);
   });
 });
