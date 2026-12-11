@@ -95,7 +95,7 @@ export const VERSIONS: Record<string, string> = {
   '@vitest/coverage-v8': '^5.1.2',
   '@vitest/eslint-plugin': '^1.6.28',
   '@vue/test-utils': '^2.6.0',
-  '@nuxt/test-utils': '^4.4.0',
+  '@nuxt/test-utils': '^4.5.0',
   'angular-eslint': '^22.8.0',
   'astro': '^7.4.14',
   'astro-eslint-parser': '^3.2.0',
