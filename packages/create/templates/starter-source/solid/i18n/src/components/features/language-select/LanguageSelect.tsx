@@ -1,5 +1,4 @@
 import { For } from 'solid-js';
-import type { JSX } from '@solidjs/web';
 
 import { languages } from '@i18n/config';
 import {
@@ -7,6 +6,8 @@ import {
   language,
   t,
 } from '@i18n/i18n';
+
+import type { JSX } from '@solidjs/web';
 
 export type LanguageSelectProps = Pick<JSX.SelectHTMLAttributes<HTMLSelectElement>, 'class' | 'style'>;
 

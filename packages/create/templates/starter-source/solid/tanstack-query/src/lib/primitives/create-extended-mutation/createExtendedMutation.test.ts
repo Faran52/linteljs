@@ -1,6 +1,5 @@
 import { createComponent } from 'solid-js';
 import { render, waitFor } from '@solidjs/testing-library';
-import type { JSX } from '@solidjs/web';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
 import {
@@ -17,6 +16,7 @@ import {
   type ExtendedMutationResult,
 } from './createExtendedMutation';
 
+import type { JSX } from '@solidjs/web';
 import type { ExtendedMutationOptions } from '@utils/queryOptionsUtils';
 
 interface Accepted {

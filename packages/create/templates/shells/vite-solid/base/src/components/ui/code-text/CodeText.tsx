@@ -1,7 +1,8 @@
 import { For } from 'solid-js';
-import type { JSX } from '@solidjs/web';
 
 import { styles } from './CodeText.styles';
+
+import type { JSX } from '@solidjs/web';
 
 export type CodeTone = keyof typeof styles;
 

@@ -26,7 +26,9 @@ const resolveTemplate: TemplateResolver = (template, ...args) => {
 
   return template
     .replace(/\{(\w+)\}/gu, (match, name: string) => {
-      return String(values?.[name] ?? match);
+      const value = values?.[name];
+
+      return typeof value === 'string' ? value : match;
     });
 };
 

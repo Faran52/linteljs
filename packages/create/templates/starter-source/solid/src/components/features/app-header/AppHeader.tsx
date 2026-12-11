@@ -1,9 +1,10 @@
 import { For } from 'solid-js';
-import type { JSX } from '@solidjs/web';
 
 import { ROUTES } from '@router/router';
 
 import { styles } from './AppHeader.styles';
+
+import type { JSX } from '@solidjs/web';
 
 export interface AppHeaderProps {
   readonly name: string;

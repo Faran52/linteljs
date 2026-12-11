@@ -1,3 +1,4 @@
+import { flush } from 'solid-js';
 import {
   fireEvent,
   render,
@@ -44,6 +45,7 @@ describe('App', () => {
 
     for (const route of ROUTES.slice(1)) {
       fireEvent.click(screen.getByRole('button', { name: route.label }));
+      flush();
 
       const element = screen.getByRole('heading', { name: route.label });
       expect(element).toBeTruthy();
@@ -59,10 +61,12 @@ describe('App', () => {
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'About' }));
+    flush();
 
     const about = document.body.textContent;
 
     fireEvent.click(screen.getByRole('button', { name: 'Version' }));
+    flush();
 
     const version = document.body.textContent;
 

@@ -1,3 +1,4 @@
+import { flush } from 'solid-js';
 import {
   fireEvent,
   render,
@@ -35,6 +36,7 @@ describe('AppHeader', () => {
   it('names each page in the language applied, and follows a switch', () => {
     open();
     applyLanguage(last);
+    flush();
 
     const { common } = resources[last];
     const labels = screen.getAllByRole('button')

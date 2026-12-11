@@ -1,3 +1,5 @@
+import { flush } from 'solid-js';
+
 import {
   languages,
   languageStorageKey,
@@ -81,6 +83,7 @@ describe('i18n', () => {
 
   it('stores a choice, and switches the text, language and direction', () => {
     chooseLanguage(last);
+    flush();
 
     const item = localStorage.getItem(languageStorageKey);
     expect(item).toBe(last);
@@ -101,6 +104,7 @@ describe('i18n', () => {
 
   it('renders each message in the language applied', () => {
     applyLanguage(last);
+    flush();
 
     const text = t('home');
 
@@ -109,6 +113,7 @@ describe('i18n', () => {
 
   it('applies a language without storing it', () => {
     applyLanguage(last);
+    flush();
 
     const actual = language();
     expect(actual).toBe(last);
@@ -140,6 +145,7 @@ describe('i18n', () => {
 
   it('names a page by its id, and shows an id no locale names as itself', () => {
     applyLanguage(last);
+    flush();
 
     const translatedId = translateId('home');
     expect(translatedId).toBe(resources[last].common.home);

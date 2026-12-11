@@ -1,5 +1,4 @@
 import { For } from 'solid-js';
-import type { JSX } from '@solidjs/web';
 
 import {
   CHECK,
@@ -7,6 +6,8 @@ import {
   SYNC,
 } from '@config/linteljs';
 import { STANDARD_PATHS } from '@config/standard';
+
+import type { JSX } from '@solidjs/web';
 
 export const AboutPage = (): JSX.Element => {
   return (

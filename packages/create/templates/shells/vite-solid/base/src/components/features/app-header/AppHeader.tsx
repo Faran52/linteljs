@@ -1,5 +1,4 @@
 import { For } from 'solid-js';
-import type { JSX } from '@solidjs/web';
 
 import { t, translateId } from '@i18n/i18n';
 
@@ -8,6 +7,8 @@ import { ROUTES } from '@router/router';
 import { LanguageSelect } from '../language-select/LanguageSelect';
 
 import { styles } from './AppHeader.styles';
+
+import type { JSX } from '@solidjs/web';
 
 export interface AppHeaderProps {
   readonly name: string;

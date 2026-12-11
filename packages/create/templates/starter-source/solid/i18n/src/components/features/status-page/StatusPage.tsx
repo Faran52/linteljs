@@ -1,9 +1,10 @@
 import { createMemo, Show } from 'solid-js';
-import type { JSX } from '@solidjs/web';
 
 import { type MessageKey, t } from '@i18n/i18n';
 
 import { Button } from '@ui';
+
+import type { JSX } from '@solidjs/web';
 
 export interface StatusPageProps {
   readonly code: number;

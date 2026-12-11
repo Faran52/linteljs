@@ -1,3 +1,4 @@
+import { flush } from 'solid-js';
 import { render, screen } from '@solidjs/testing-library';
 
 import { ANSWERS, STACK } from '@config/linteljs';
@@ -34,6 +35,7 @@ describe('VersionPage', () => {
   it('renders every answer this project was generated from, labelled in the language chosen', () => {
     open();
     applyLanguage(last);
+    flush();
 
     const { common } = resources[last];
 

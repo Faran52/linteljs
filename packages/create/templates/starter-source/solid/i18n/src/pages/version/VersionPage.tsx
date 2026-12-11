@@ -1,11 +1,12 @@
 import { For } from 'solid-js';
-import type { JSX } from '@solidjs/web';
 
 import { ANSWERS, STACK } from '@config/linteljs';
 
 import { t } from '@i18n/i18n';
 
 import { CodeText } from '@ui/code-text/CodeText';
+
+import type { JSX } from '@solidjs/web';
 
 // Recorded when the project was generated: a browser cannot read its machine's Node or package manager.
 export const VersionPage = (): JSX.Element => {

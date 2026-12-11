@@ -1,5 +1,4 @@
 import { For } from 'solid-js';
-import type { JSX } from '@solidjs/web';
 
 import {
   CHECK,
@@ -11,6 +10,8 @@ import { STANDARD_PATHS } from '@config/standard';
 import { t } from '@i18n/i18n';
 
 import { CodeText } from '@ui/code-text/CodeText';
+
+import type { JSX } from '@solidjs/web';
 
 export const AboutPage = (): JSX.Element => {
   return (

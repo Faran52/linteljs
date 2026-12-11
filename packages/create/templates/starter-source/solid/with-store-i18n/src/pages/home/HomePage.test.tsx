@@ -1,3 +1,4 @@
+import { flush } from 'solid-js';
 import {
   fireEvent,
   render,
@@ -54,6 +55,7 @@ describe('HomePage', () => {
   it('speaks the language chosen', () => {
     open();
     applyLanguage(last);
+    flush();
 
     const { common } = resources[last];
     const element = screen.getByText(common.homeLedeSolid);

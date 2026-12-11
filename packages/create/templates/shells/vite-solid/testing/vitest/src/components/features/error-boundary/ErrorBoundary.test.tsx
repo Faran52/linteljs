@@ -1,3 +1,4 @@
+import { flush } from 'solid-js';
 import {
   fireEvent,
   render,
@@ -61,6 +62,7 @@ describe('ErrorBoundary', () => {
     renderFlaky();
     failure.armed = false;
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    flush();
 
     const element = screen.getByText('Rendered');
     expect(element).toBeTruthy();

@@ -1,11 +1,12 @@
 import { Errored } from 'solid-js';
-import type { JSX } from '@solidjs/web';
 
 import { STATUSES } from '@config/statuses';
 
 import { ForbiddenError } from '@utils/statusUtils';
 
 import { StatusPage } from '../status-page/StatusPage';
+
+import type { JSX } from '@solidjs/web';
 
 export interface ErrorBoundaryProps {
   readonly children: JSX.Element;

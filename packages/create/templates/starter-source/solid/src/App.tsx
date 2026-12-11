@@ -1,5 +1,4 @@
 import { createSignal, Show } from 'solid-js';
-import type { JSX } from '@solidjs/web';
 
 import { NAME } from '@config/linteljs';
 
@@ -7,6 +6,8 @@ import { AppHeader } from '@features/app-header/AppHeader';
 import { ErrorBoundary } from '@features/error-boundary/ErrorBoundary';
 
 import { ROUTES } from '@router/router';
+
+import type { JSX } from '@solidjs/web';
 
 export interface AppProps {
   readonly initialPage?: string;

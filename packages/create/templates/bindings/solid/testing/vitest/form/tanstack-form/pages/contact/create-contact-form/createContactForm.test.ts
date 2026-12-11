@@ -1,11 +1,12 @@
 import { createComponent } from 'solid-js';
 import { render, waitFor } from '@solidjs/testing-library';
-import type { JSX } from '@solidjs/web';
 
 import { DataProvider } from '@lib/providers/data/DataProvider';
 import { type ContactKey } from '@services/contact-form/contactFormService';
 
 import { type ContactForm, createContactForm } from './createContactForm';
+
+import type { JSX } from '@solidjs/web';
 
 const translate = (key: ContactKey): string => {
   return `t:${key}`;

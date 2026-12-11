@@ -1,11 +1,12 @@
 import { createSignal, onSettled } from 'solid-js';
-import type { JSX } from '@solidjs/web';
 
 import { DataProvider } from '@lib/providers/data/DataProvider';
 import { fallbackLanguage } from '@i18n/config';
 
 import { ContactPage } from './ContactPage';
 import { type ContactCopy, type ContactCopyKey } from './utils/contactCopyUtils';
+
+import type { JSX } from '@solidjs/web';
 
 interface ContactIslandProps {
   readonly copy: ContactCopy;
