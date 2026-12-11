@@ -1,3 +1,4 @@
+import { createSignal, flush } from 'solid-js';
 import {
   fireEvent,
   render,
@@ -89,5 +90,22 @@ describe('LanguageSelect', () => {
     const attribute = select.getAttribute('class');
     expect(attribute).toBe('tab');
     expect(select.style.color).toBe('red');
+  });
+
+  it('keeps the language shown when its header restyles it', () => {
+    const [headerClass, setHeaderClass] = createSignal('tab');
+
+    render(() => {
+      return <LanguageSelect class={headerClass()} />;
+    });
+
+    const select = screen.getByRole<HTMLSelectElement>('combobox');
+
+    setHeaderClass('tab active');
+    flush();
+
+    const attribute = select.getAttribute('class');
+    expect(attribute).toBe('tab active');
+    expect(select.value).toBe('en');
   });
 });

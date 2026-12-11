@@ -5,7 +5,11 @@ import {
   it,
 } from 'vitest';
 
-import { allowBuildsBlock, overridesBlock } from './emitUtils';
+import {
+  allowBuildsBlock,
+  overridesBlock,
+  releaseAgeBlock,
+} from './emitUtils';
 
 describe('overridesBlock', () => {
   it('quotes each name and version, one per line', () => {
@@ -98,5 +102,22 @@ describe('allowBuildsBlock', () => {
       + "  'sharp': true\n"
       + "  'unrs-resolver': true\n",
     );
+  });
+});
+
+describe('releaseAgeBlock', () => {
+  it('holds installs two days back, the linteljs packages exempt', () => {
+    const block = releaseAgeBlock([answersFor({})]);
+
+    expect(block).toBe("minimumReleaseAge: 2880\nminimumReleaseAgeExclude:\n  - '@linteljs/*'\n");
+  });
+
+  it('exempts an early release once for a workspace whose projects install it', () => {
+    const nuxt = answersFor({ target: 'nuxt' });
+
+    const block = releaseAgeBlock([nuxt, nuxt]);
+    const expected = 'minimumReleaseAge: 2880\nminimumReleaseAgeExclude:\n'
+      + "  - '@linteljs/*'\n  - '@nuxt/test-utils@4.5.0'\n";
+    expect(block).toBe(expected);
   });
 });

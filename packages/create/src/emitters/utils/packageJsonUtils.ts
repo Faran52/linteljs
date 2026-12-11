@@ -25,6 +25,7 @@ import {
 
 import {
   ALLOWED_BUILDS,
+  EARLY_RELEASES,
   ESLINT_CONFIG_PEERS,
   HTML_DEV_DEPENDENCIES,
   ROUTER_DEPENDENCIES,
@@ -363,6 +364,21 @@ export const buildDevDependencies = (answers: Answers): Record<string, string> =
     // `qs` ships no types of its own.
     ...(target.packageProject === true ? [] : ['@types/qs']),
   ], target.versions);
+};
+
+export const earlyReleases = (answers: Answers): string[] => {
+  const installed = {
+    ...buildDependencies(answers),
+    ...buildDevDependencies(answers),
+  };
+
+  return Object.entries(EARLY_RELEASES)
+    .filter(([name]) => {
+      return name in installed;
+    })
+    .map(([name, version]) => {
+      return `${name}@${version}`;
+    });
 };
 
 export const allowedBuildNames = (answers: Answers): string[] => {

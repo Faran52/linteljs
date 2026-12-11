@@ -28,6 +28,20 @@ describe('bunfigEmitter', () => {
     expect(artifacts).toEqual(expected);
   });
 
+  it('exempts the early release a nuxt project installs', () => {
+    const [artifact] = bunfigEmitter({
+      ...DEFAULT_ANSWERS,
+      target: 'nuxt',
+      packageManager: 'bun',
+    });
+
+    const text = artifact !== undefined && 'text' in artifact.content ? artifact.content.text : '';
+
+    expect(text).toContain(
+      'minimumReleaseAgeExcludes = ["@linteljs/eslint-config", "@linteljs/eslint-plugin", "@nuxt/test-utils@4.5.0"]\n',
+    );
+  });
+
   it.each<PackageManager>([
     'pnpm',
     'npm',

@@ -1,11 +1,20 @@
 import { uniq } from 'es-toolkit';
 
-import { allowedBuildNames } from '../../../utils/packageJsonUtils';
+import { allowedBuildNames, earlyReleases } from '../../../utils/packageJsonUtils';
 
 import type { Answers } from '@config/types';
 
 // linteljs is exempt so a fresh release installs the day it ships.
-export const RELEASE_AGE_BLOCK = "minimumReleaseAge: 2880\nminimumReleaseAgeExclude:\n  - '@linteljs/*'\n";
+export const releaseAgeBlock = (projects: readonly Answers[]): string => {
+  const early = uniq(projects.flatMap(earlyReleases));
+  const entries = ['@linteljs/*', ...early]
+    .map((entry) => {
+      return `  - '${entry}'\n`;
+    })
+    .join('');
+
+  return `minimumReleaseAge: 2880\nminimumReleaseAgeExclude:\n${entries}`;
+};
 
 // No `packages:` key: the file exists for `allowBuilds`. A workspace allows what any of its projects needs.
 export const allowBuildsBlock = (projects: readonly Answers[]): string => {

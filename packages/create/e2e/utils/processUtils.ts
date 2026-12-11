@@ -55,12 +55,6 @@ export const run = async (
         npm_config_registry: registry.url,
         NPM_CONFIG_REGISTRY: registry.url,
         pnpm_config_registry: registry.url,
-        /**
-         * Only this workspace's packages skip pnpm's age gate: they are published seconds before install.
-         * JSON, because it is a list: a bare `@linteljs/*` through the environment is silently ignored.
-         * Yarn and bun take theirs from the project's own `.yarnrc.yml` and `bunfig.toml`.
-         */
-        pnpm_config_minimum_release_age_exclude: '["@linteljs/*"]',
         BUN_CONFIG_REGISTRY: registry.url,
         YARN_NPM_REGISTRY_SERVER: registry.url,
         YARN_UNSAFE_HTTP_WHITELIST: '127.0.0.1',

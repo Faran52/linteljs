@@ -11,7 +11,7 @@ import { flatOverrides } from '../../utils/packageJsonUtils';
 import {
   allowBuildsBlock,
   overridesBlock,
-  RELEASE_AGE_BLOCK,
+  releaseAgeBlock,
 } from './utils/emitUtils';
 
 // create-next-app opts out of exactly the builds linteljs opts into; left in, pnpm refuses the install.
@@ -93,7 +93,7 @@ export const mergePnpmWorkspace = (existing: string | null, projects: readonly A
 
   const builds = withBuilds(remainder, projects);
   const hasAgePolicy = /^minimumReleaseAge:/m.test(builds);
-  const withAge = hasAgePolicy ? builds : `${builds.trimEnd()}\n\n${RELEASE_AGE_BLOCK}`;
+  const withAge = hasAgePolicy ? builds : `${builds.trimEnd()}\n\n${releaseAgeBlock(projects)}`;
   const overrides = Object.fromEntries(projects
     .flatMap((answers) => {
       const own = flatOverrides(answers, 'pnpm');

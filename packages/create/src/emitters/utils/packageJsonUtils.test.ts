@@ -23,6 +23,7 @@ import {
   buildDevDependencies,
   buildOverrides,
   dependencyDrift,
+  earlyReleases,
   parsePackageJson,
   pinned,
   serializedPackageJson,
@@ -997,6 +998,20 @@ describe('the router', () => {
     const actual = Object.keys(devDependencies);
     expect(actual).toEqual(expect.arrayContaining(tools));
     expect(devDependencies).not.toHaveProperty('@tanstack/router-plugin');
+  });
+});
+
+describe('earlyReleases', () => {
+  it('names the pinned early release a project installs', () => {
+    const releases = earlyReleases(answersFor({ target: 'nuxt' }));
+
+    expect(releases).toEqual(['@nuxt/test-utils@4.5.0']);
+  });
+
+  it('names none for a project that does not install it', () => {
+    const releases = earlyReleases(answersFor({ target: 'vue' }));
+
+    expect(releases).toEqual([]);
   });
 });
 

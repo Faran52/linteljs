@@ -11,9 +11,11 @@ import {
   mergePnpmWorkspace,
   pnpmWorkspaceEmitter,
 } from './pnpmWorkspaceEmitter';
-import { allowBuildsBlock, RELEASE_AGE_BLOCK } from './utils/emitUtils';
+import { allowBuildsBlock, releaseAgeBlock } from './utils/emitUtils';
 
 import type { Answers, Workspace } from '@config/types';
+
+const RELEASE_AGE_BLOCK = releaseAgeBlock([answersFor({})]);
 
 const workspaceFor = (overrides: Partial<Answers>): Workspace => {
   return workspaceOf('demo-app', [{

@@ -377,8 +377,15 @@ export const ROUTER_DEV_DEPENDENCIES: Record<Router, string[]> = {
   'tanstack-router': ['@tanstack/eslint-plugin-router'],
 };
 
-// Measured with `collect:builds`; Yarn runs install scripts by default and has nothing to approve.
-// `sharp` and `@swc/core` stay: an allowance for an absent package is silent, and removing one buys nothing.
+/**
+ * Measured with `collect:builds`; Yarn runs install scripts by default and has nothing to approve.
+ * `sharp` and `@swc/core` stay: an allowance for an absent package is silent, and removing one buys nothing.
+ * Taken before the release-age gate clears them; an exact version lapses once a newer one ages in.
+ */
+export const EARLY_RELEASES: Record<string, string> = {
+  '@nuxt/test-utils': '4.5.0',
+};
+
 export const ALLOWED_BUILDS = [
   '@swc/core',
   'fsevents',

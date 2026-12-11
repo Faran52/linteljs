@@ -24,10 +24,10 @@ export const LanguageSelect = (props: LanguageSelectProps): JSX.Element => {
       }}
     >
       <For each={languages}>
-        {(option) => {
+        {({ id, label }) => {
           return (
-            <option value={option.id} lang={option.id}>
-              {option.label}
+            <option value={id} lang={id}>
+              {label}
             </option>
           );
         }}
