@@ -25,15 +25,22 @@ const foldedShare = (drawn: readonly Drawn[]): Share => {
     }, {});
 };
 
-const givenOf = (answers: Answered): Given => {
-  const entries = Object.entries(answers)
+// An unanswered question still marks its folders, so its `-off` folder is picked and the rest skipped.
+const givenOf = (questions: readonly Question[], answers: Answered): Given => {
+  const unanswered = questions
+    .map(({ key }) => {
+      const entry: [string, string[]] = [key, []];
+
+      return entry;
+    });
+  const answered = Object.entries(answers)
     .map(([key, value]) => {
       const entry: [string, string[]] = [key, [value].flat()];
 
       return entry;
     });
 
-  return Object.fromEntries(entries);
+  return Object.fromEntries([...unanswered, ...answered]);
 };
 
 const factsOf = (share: Share): Given => {
@@ -119,7 +126,7 @@ export const treeBuild = async (root: string, questions: readonly Question[], an
 
   const shell = `shells/${shellOf(questions, target)}`;
   const withTests = answers.testing !== 'none';
-  const answered = givenOf(answers);
+  const answered = givenOf(questions, answers);
   const walked = await layerReader(root, shell, answered, withTests);
   const shellShare = foldedShare(walked);
   const given: Given = {
@@ -135,7 +142,8 @@ export const treeBuild = async (root: string, questions: readonly Question[], an
   const shellDrawn = await layerReader(root, shell, given, withTests);
   const drawn = [...layerDrawn, ...shellDrawn];
   const layerTexts = await textFilesOf(filesOf(layerDrawn));
-  const placedFiles = filesPlace(layerTexts, foldedShare(drawn));
+  // A shell without layer files may carry no place to parse.
+  const placedFiles = layerTexts.length === 0 ? [] : filesPlace(layerTexts, foldedShare(drawn));
   const placed = zipWith(placedFiles, layerTexts, (file, { text }) => {
     return writeOf(file.path, file.text ?? text, file.source);
   });

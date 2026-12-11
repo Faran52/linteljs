@@ -68,6 +68,11 @@ const TREE: Record<string, string> = {
   'extra/share.json': '{ "port": 2 }',
   'extra/lib/dup.ts': 'export const extra = 1;\n',
   'plain/lib/plain.ts': 'export const plain = 1;\n',
+  'shells/demo/styling/forms/share.json': '{ "layers": ["forms"] }',
+  'forms/libraries/zod/lib/zod.ts': 'export const zod = 1;\n',
+  'forms/libraries/zod-off/lib/unchecked.ts': 'export const unchecked = 1;\n',
+  'shells/bare/share.json': '{}',
+  'shells/bare/base/index.html': '<html></html>\n',
 };
 
 const QUESTIONS: Question[] = [
@@ -78,7 +83,19 @@ const QUESTIONS: Question[] = [
     kind: 'choice',
     scope: 'project',
     default: 'demo',
-    values: { demo: { label: 'Demo', shell: 'demo' } },
+    values: {
+      demo: { label: 'Demo', shell: 'demo' },
+      bare: { label: 'Bare', shell: 'bare' },
+    },
+  },
+  {
+    key: 'libraries',
+    flag: 'libraries',
+    prompt: 'Libraries',
+    kind: 'multi',
+    scope: 'project',
+    default: [],
+    values: { zod: { label: 'Zod' } },
   },
 ];
 
@@ -217,6 +234,47 @@ describe('treeBuild on a crafted shell', () => {
       'index.html',
       'src/main.ts',
     ]);
+  });
+
+  it('reads an unanswered question\'s off folder', async () => {
+    const tree = await treeBuild(root, QUESTIONS, {
+      target: 'demo',
+      styling: 'forms',
+      testing: 'none',
+    });
+    const sources = tree.writes
+      .map(({ source }) => {
+        return source.slice(root.length + 1);
+      });
+
+    expect(sources).toContain('forms/libraries/zod-off/lib/unchecked.ts');
+  });
+
+  it('reads no other folder of an unanswered question, as a value or as plain paths', async () => {
+    const tree = await treeBuild(root, QUESTIONS, {
+      target: 'demo',
+      styling: 'forms',
+      testing: 'none',
+    });
+    const sources = tree.writes
+      .map(({ source }) => {
+        return source.slice(root.length + 1);
+      });
+
+    expect(sources).not.toContain('forms/libraries/zod/lib/zod.ts');
+  });
+
+  it('writes a shell with no layers and no place as it stands', async () => {
+    const tree = await treeBuild(root, QUESTIONS, {
+      target: 'bare',
+      testing: 'none',
+    });
+    const paths = tree.writes
+      .map(({ path }) => {
+        return path;
+      });
+
+    expect(paths).toEqual(['index.html']);
   });
 
   it('refuses answers with no target', async () => {
