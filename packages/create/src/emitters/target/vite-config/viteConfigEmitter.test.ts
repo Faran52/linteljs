@@ -107,10 +107,10 @@ describe('emitViteConfig', () => {
       'solid',
       { target: 'solid' },
       [
+        "import solid from '@solidjs/vite-plugin';",
         "import { defineConfig } from 'vite';",
-        "import solid from 'vite-plugin-solid';",
       ],
-      '    solid({ hot: process.env.VITEST === undefined }),',
+      '    solid({ refresh: process.env.VITEST === undefined }),',
     ],
     [
       'webextension',
@@ -256,8 +256,8 @@ describe('emitViteConfig', () => {
     ],
     [
       'solid',
-      "import solid from 'vite-plugin-solid';",
-      'solid({ hot: process.env.VITEST === undefined })',
+      "import solid from '@solidjs/vite-plugin';",
+      'solid({ refresh: process.env.VITEST === undefined })',
     ],
   ])('builds an extension hosting %s through its framework plugin', (hostedFramework, line, call) => {
     const config = configFor({

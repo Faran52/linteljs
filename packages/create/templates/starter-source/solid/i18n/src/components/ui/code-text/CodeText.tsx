@@ -1,4 +1,5 @@
-import { Index, type JSX } from 'solid-js';
+import { For } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 
 export interface CodeTextProps {
   readonly text: string;
@@ -8,11 +9,11 @@ export interface CodeTextProps {
 export const CodeText = (props: CodeTextProps): JSX.Element => {
   return (
     <span>
-      <Index each={props.text.split(/<\/?code>/u)}>
+      <For each={props.text.split(/<\/?code>/u)} keyed={false}>
         {(part, index) => {
           return index % 2 === 1 ? <code>{part()}</code> : <>{part()}</>;
         }}
-      </Index>
+      </For>
     </span>
   );
 };

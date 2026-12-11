@@ -1,5 +1,6 @@
-import { createComponent, type JSX } from 'solid-js';
+import { createComponent } from 'solid-js';
 import { render, waitFor } from '@solidjs/testing-library';
+import type { JSX } from '@solidjs/web';
 
 import { DataProvider } from '@lib/providers/data/DataProvider';
 import { type ContactKey } from '@services/contact-form/contactFormService';

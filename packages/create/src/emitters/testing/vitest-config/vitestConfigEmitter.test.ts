@@ -335,8 +335,8 @@ export default defineVitestConfig({
       hostedFramework: 'solid',
     });
 
-    expect(config).toContain(`import { getViteConfig } from 'astro/config';
-import solid from 'vite-plugin-solid';
+    expect(config).toContain(`import solid from '@solidjs/vite-plugin';
+import { getViteConfig } from 'astro/config';
 import { defineConfig } from 'vitest/config';
 
 const factoryConfig = getViteConfig({`);
@@ -348,7 +348,7 @@ const factoryConfig = getViteConfig({`);
     .filter((plugin) => {
       return !(typeof plugin === 'object' && plugin !== null && 'name' in plugin && plugin.name === 'solid');
     });
-  const swapped = { ...config, plugins: [...plugins, solid({ hot: false, ssr: true })] };
+  const swapped = { ...config, plugins: [...plugins, solid({ refresh: false, ssr: true })] };
 
   return swapped;
 });

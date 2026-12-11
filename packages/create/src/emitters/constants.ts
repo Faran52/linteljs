@@ -16,7 +16,7 @@ export const VERSIONS: Record<string, string> = {
   '@analogjs/vite-plugin-angular': '^3.0.1',
   '@astrojs/check': '^0.9.12',
   '@astrojs/react': '^7.1.9',
-  '@astrojs/solid-js': '^7.1.6',
+  '@astrojs/solid-js': '^8.0.1',
   '@astrojs/svelte': '^9.1.6',
   '@astrojs/vue': '^7.1.6',
   'vite': '^8.4.2',
@@ -64,8 +64,9 @@ export const VERSIONS: Record<string, string> = {
   '@stylexjs/stylex': '^0.19.2',
   '@stylexjs/unplugin': '^0.19.2',
   'unplugin': '^3.7.0',
-  '@solid-primitives/i18n': '^2.2.1',
-  '@solidjs/testing-library': '^0.8.10',
+  '@solid-primitives/i18n': '^3.0.1',
+  // Exact, and a prerelease: the first release that peers Solid 2.
+  '@solidjs/testing-library': '1.0.0-rc.2',
   // The bare plugin, for a host that owns its entry; `sveltekit()` would take it over.
   '@sveltejs/vite-plugin-svelte': '^7.3.3',
   // The PostCSS half, for a target with no vite.config.ts.
@@ -74,7 +75,8 @@ export const VERSIONS: Record<string, string> = {
   '@tanstack/angular-query': '^5.108.7',
   '@tanstack/eslint-plugin-query': '^5.108.7',
   '@tanstack/react-query': '^5.108.7',
-  '@tanstack/solid-query': '^5.108.7',
+  // Exact, and a prerelease: the first release that peers Solid 2.
+  '@tanstack/solid-query': '6.0.0-rc.6',
   '@tanstack/svelte-query': '^6.4.10',
   '@tanstack/vue-query': '^5.108.7',
   // An unbundled peer of the React binding; inherited, pnpm leaves the first render() unresolved.
@@ -148,7 +150,8 @@ export const VERSIONS: Record<string, string> = {
   // A vanilla or Astro scaffold installs no framework, so a hosted one brings its own.
   'react': '^19.3.1',
   'react-dom': '^19.3.1',
-  'solid-js': '^1.9.20',
+  'solid-js': '^2.0.5',
+  '@solidjs/web': '^2.0.5',
   // stylelint-config-standard@41 peers on ^18.
   'stylelint': '^18.2.0',
   'stylelint-config-recess-order': '^7.10.2',
@@ -172,7 +175,7 @@ export const VERSIONS: Record<string, string> = {
   // `URLSearchParams` loses an array; this keeps it.
   'qs': '^6.17.1',
   '@types/qs': '^6.15.1',
-  'vite-plugin-solid': '^2.11.17',
+  '@solidjs/vite-plugin': '^3.0.1',
   'vitest': '^5.1.2',
   'vue': '^3.5.47',
   'nuxt': '^4.7.1',

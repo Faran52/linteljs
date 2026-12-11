@@ -4,7 +4,7 @@ import { Button, TextInput } from '@ui';
 
 import { createContactForm } from './create-contact-form/createContactForm';
 
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 
 export const ContactPage = (): JSX.Element => {
   const form = createContactForm(t);

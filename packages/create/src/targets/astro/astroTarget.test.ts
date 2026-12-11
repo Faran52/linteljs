@@ -100,14 +100,14 @@ describe('the build it owns', () => {
 
     const expected = {
       imports: [
+        "import solid from '@solidjs/vite-plugin';",
         "import { getViteConfig } from 'astro/config';",
-        "import solid from 'vite-plugin-solid';",
         "import { defineConfig } from 'vitest/config';",
       ],
       call: 'getViteConfig',
       swap: {
         name: 'solid',
-        call: 'solid({ hot: false, ssr: true })',
+        call: 'solid({ refresh: false, ssr: true })',
       },
     };
     expect(record.vitestFactory).toEqual(expected);
@@ -265,7 +265,7 @@ describe('the hosted framework axis', () => {
   });
 
   it('adds a jsx import source only where the framework needs one', () => {
-    expect(recordFor({ hostedFramework: 'solid' }).tsconfig.jsxImportSource).toBe('solid-js');
+    expect(recordFor({ hostedFramework: 'solid' }).tsconfig.jsxImportSource).toBe('@solidjs/web');
     expect(recordFor({ hostedFramework: 'react' }).tsconfig.jsxImportSource).toBeUndefined();
     expect(recordFor().tsconfig.jsx).toBeUndefined();
   });

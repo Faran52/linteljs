@@ -1,4 +1,5 @@
-import { ErrorBoundary as SolidErrorBoundary, type JSX } from 'solid-js';
+import { Errored } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 
 import { STATUSES } from '@config/statuses';
 
@@ -12,9 +13,9 @@ export interface ErrorBoundaryProps {
 
 export const ErrorBoundary = (props: ErrorBoundaryProps): JSX.Element => {
   return (
-    <SolidErrorBoundary fallback={(error, reset) => {
+    <Errored fallback={(error, reset) => {
       // Trying again cannot grant access.
-      if (error instanceof ForbiddenError) {
+      if (error() instanceof ForbiddenError) {
         return <StatusPage {...STATUSES.forbidden} />;
       }
 
@@ -22,6 +23,6 @@ export const ErrorBoundary = (props: ErrorBoundaryProps): JSX.Element => {
     }}
     >
       {props.children}
-    </SolidErrorBoundary>
+    </Errored>
   );
 };

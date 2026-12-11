@@ -5,7 +5,7 @@ export const STARTER_CASES: readonly string[] = [
   'next pnpm vitest tanstack-form zustand stylex tanstack-query msw languages zod+es-toolkit+ts-pattern+t3-env',
   'svelte pnpm vitest tanstack-form tanstack-store stylex'
   + ' tanstack-query msw languages zod+es-toolkit+ts-pattern+t3-env',
-  'solid pnpm vitest tanstack-form tanstack-store stylex tanstack-query msw languages zod+es-toolkit+ts-pattern+t3-env',
+  'solid pnpm vitest tanstack-form stylex tanstack-query msw languages zod+es-toolkit+ts-pattern+t3-env',
   'vue pnpm vitest tanstack-form pinia stylex tanstack-query msw languages zod+es-toolkit+ts-pattern+t3-env',
   'nuxt pnpm vitest tanstack-form stylex tanstack-query msw languages zod+es-toolkit+ts-pattern+t3-env',
   'angular pnpm vitest tanstack-query msw languages zod+es-toolkit+ts-pattern+t3-env',

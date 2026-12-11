@@ -67,12 +67,11 @@ export const PEER_EXTENSIONS: Record<string, string> = {
     dependencies:
       "@babel/core": "^7"
 `,
-  // jest-expo 57 and the React Native preset beneath it pass none of babel, jest or react to what they install.
+  // jest-expo 58 and the React Native preset beneath it pass neither babel nor react to what they install.
   'jest-expo': `  "jest-expo@*":
     dependencies:
       "@babel/core": "^7"
     peerDependencies:
-      jest: "*"
       react: "*"
   "@react-native/jest-preset@*":
     dependencies:

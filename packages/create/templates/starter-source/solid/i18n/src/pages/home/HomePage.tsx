@@ -5,7 +5,7 @@ import { t } from '@i18n/i18n';
 import { Mark } from '@ui';
 import { CodeText } from '@ui/code-text/CodeText';
 
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 
 export interface HomePageProps {
   readonly name: string;

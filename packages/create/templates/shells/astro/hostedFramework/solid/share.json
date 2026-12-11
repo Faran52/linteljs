@@ -4,14 +4,15 @@
     "bindings/solid"
   ],
   "dependencies": [
+    "@solidjs/web",
     "es-toolkit",
     "solid-js"
   ],
   "devDependencies": [
     "@astrojs/solid-js",
+    "@solidjs/vite-plugin",
     "eslint-plugin-jsx-a11y-x",
-    "eslint-plugin-solid",
-    "vite-plugin-solid"
+    "eslint-plugin-solid"
   ],
   "framework": "solid"
 }

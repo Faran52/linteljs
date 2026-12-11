@@ -164,7 +164,6 @@ export const PLAIN_STRING = /^[^"\n{}<>&\\]*$/u;
 // The mark `simple-import-sort` puts before a side-effect import's source and after a type import's.
 export const SORT_MARK = '\u0000';
 
-// The characters `simple-import-sort` swaps in its sort key, so `vite` sorts before `vite-plugin-solid`.
 // The collation `simple-import-sort` compares modules with.
 export const SORT_COLLATION: Intl.CollatorOptions = {
   sensitivity: 'base',
@@ -178,6 +177,7 @@ export const IMPORT_STYLES: readonly string[] = [
   'named',
 ];
 
+// The characters `simple-import-sort` swaps in its sort key, so a path segment sorts before a dashed name.
 export const SORT_SWAPPED = './_-';
 
 export const SORT_SWAPS = '_-./';

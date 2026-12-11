@@ -21,6 +21,7 @@
   },
   "dependencies": [
     "@solid-primitives/i18n",
+    "@solidjs/web",
     "qs",
     "solid-js"
   ],
@@ -30,6 +31,7 @@
     "@html-eslint/eslint-plugin",
     "@html-eslint/parser",
     "@linteljs/eslint-config",
+    "@solidjs/vite-plugin",
     "@types/node",
     "@types/qs",
     "eslint",
@@ -43,8 +45,7 @@
     "stylelint-config-standard",
     "stylelint-order",
     "typescript",
-    "vite",
-    "vite-plugin-solid"
+    "vite"
   ],
   "pages": {
     "home": "src/pages/home",

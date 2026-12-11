@@ -1,8 +1,5 @@
-import {
-  createMemo,
-  type JSX,
-  Show,
-} from 'solid-js';
+import { createMemo, Show } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 
 import { type MessageKey, t } from '@i18n/i18n';
 

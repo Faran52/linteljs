@@ -21,15 +21,16 @@ Use the first option that fits.
    site. It costs nothing and needs no primitive.
 2. **`createMemo`.** The same thing, cached. Reach for it when the computation is expensive or the
    result is read by many consumers and identity stability matters.
-3. **`createEffect`.** A genuine side effect: an imperative API, a subscription, logging. Pair it
-   with `onCleanup` for anything it starts.
-4. **`createResource`.** Async data. Never fetch inside a `createEffect` and assign to a signal.
+3. **`createEffect`.** A genuine side effect: an imperative API, a subscription, logging. Its first
+   function reads the signals; its second acts on the value and returns the cleanup for anything
+   it starts.
+4. **An async `createMemo`.** Async data. Never fetch inside a `createEffect` and assign to a signal.
 
 ## Rules
 
 - **Never destructure props.** `const { value } = props` reads once, at component setup, and never
   updates again: the component renders correctly the first time and then silently freezes. Read
-  `props.value` at the point of use, or use `splitProps` / `mergeProps`.
+  `props.value` at the point of use, or use `omit` / `merge`.
 - The same applies to a store: destructuring a `createStore` value severs tracking.
 - **Never set a signal from a `createEffect` in order to derive it.** Use a memo. The effect version
   runs a tick late and shows the previous value in between.

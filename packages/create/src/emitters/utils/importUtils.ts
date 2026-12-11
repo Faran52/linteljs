@@ -12,7 +12,7 @@ const specifierOf = (line: string): string => {
   return line.slice(start, end);
 };
 
-// `simple-import-sort`'s own key: it swaps these four so `vite` sorts before `vite-plugin-solid`.
+// `simple-import-sort`'s own key: it swaps these four so a path segment sorts before a dashed name.
 const sortKeyOf = (line: string): string => {
   return specifierOf(line)
     .replaceAll(/[./_-]/g, (character) => {

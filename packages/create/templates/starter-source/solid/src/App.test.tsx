@@ -13,7 +13,7 @@ import { ROUTES } from '@router/router';
 
 import { App } from './App';
 
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 
 const open = (ui: () => JSX.Element): void => {
   render(() => {

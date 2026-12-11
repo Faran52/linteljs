@@ -5,7 +5,7 @@ import { Button, TextInput } from '@ui';
 
 import { createContactForm } from './create-contact-form/createContactForm';
 
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 
 const inEnglish: Translate = (key) => {
   return CONTACT_TEXT[key];

@@ -4,7 +4,7 @@ import { createCounter } from '@store/counter/counterStore';
 
 import { Button, Mark } from '@ui';
 
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 
 export interface HomePageProps {
   readonly name: string;

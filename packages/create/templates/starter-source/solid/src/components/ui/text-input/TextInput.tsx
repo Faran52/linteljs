@@ -1,6 +1,6 @@
 import { styles } from './TextInput.styles';
 
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 
 // Required and nullable: a getter cannot be conditionally present under `exactOptionalPropertyTypes`.
 export interface TextInputProps {

@@ -2,7 +2,7 @@ import { CHECK } from '@config/linteljs';
 
 import { Mark } from '@ui';
 
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 
 export interface HomePageProps {
   readonly name: string;

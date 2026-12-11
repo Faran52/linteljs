@@ -123,7 +123,7 @@ describe('sortedImports', () => {
 
   it('sorts a name before a longer one it prefixes, as simple-import-sort does', () => {
     const sorted = sortedImports([
-      "import solid from 'vite-plugin-solid';",
+      "import { defineConfig as defineTestConfig } from 'vite-plus';",
       "import { defineConfig } from 'vite';",
       "import tailwindcss from '@tailwindcss/vite';",
     ]);
@@ -131,7 +131,7 @@ describe('sortedImports', () => {
     const lines = [
       "import tailwindcss from '@tailwindcss/vite';",
       "import { defineConfig } from 'vite';",
-      "import solid from 'vite-plugin-solid';",
+      "import { defineConfig as defineTestConfig } from 'vite-plus';",
     ];
     const expected = lines.join('\n');
     expect(sorted).toBe(expected);

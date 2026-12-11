@@ -417,7 +417,7 @@ The form, Zod and data answers are demonstrated on every target with a contact p
 hooks. Angular always renders one on Reactive Forms. On Astro the contact island is the hosted framework's own page
 inside a `ContactIsland` that brings its provider (an island is its own root), and under languages the page hands
 it the build-time words as a prop and the island follows `<html lang>`, so no i18n library ships to it. Astro's
-Solid host inlines `solid-js` in vitest and runs vite-plugin-solid with `hot: false`, or coverage stops at 95%
+Solid host inlines `solid-js` in vitest and runs @solidjs/vite-plugin with `refresh: false`, or coverage stops at 95%
 branches. The extension, the library and Astro hosting nothing have no contact page (`noContactPage`), so the
 form, data and mocking questions are not asked there. The extension installs the form library without a demo and
 Nuxt declares its stores without a counter, on purpose.
@@ -707,11 +707,14 @@ background shape and types): one bundle, the manifest swapped at package time. `
 Both libraries need Node `^22.13.0 || >=24`, the floor ESLint 10 sets, and peer ESLint `>=10`, flat config only:
 the plugin ships no eslintrc presets. CI's `oldest-runtime` holds those floors with Node 22.13 and ESLint 10.0.0.
 
-### Solid stays on 1 until two peers move
+### Solid runs on 2
 
-`@tanstack/solid-query` and `@astrojs/solid-js` peer `solid-js ^1`, so moving first would leave a target unable to
-take its own options. `eslint-plugin-solid` ships `configs/v2`, so the layer will switch on the version rather
-than fork.
+The Solid target and a Solid island in Astro or the extension install `solid-js` and `@solidjs/web` 2, with
+`@solidjs/vite-plugin` and `@astrojs/solid-js` 8. Two prereleases are taken because no stable release peers Solid 2:
+`@tanstack/solid-query` 6.0.0-rc.6 and `@solidjs/testing-library` 1.0.0-rc.2, each pinned exactly. An alpha is
+not taken: `@tanstack/solid-store` reaches Solid 2 only at 1.0.0-alpha.0, so Solid offers no store question until
+a release ships, and its store template stays in place for that day. `eslint-plugin-solid` ships `configs/v2`, so
+the layer will switch on the version rather than fork.
 
 ### The React Compiler runs natively
 

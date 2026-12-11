@@ -330,7 +330,7 @@ describe('the hosted framework axis', () => {
   });
 
   it('runs the framework plugin ahead of crx', () => {
-    const expected = ['solid({ hot: process.env.VITEST === undefined })', 'crx({ manifest })'];
+    const expected = ['solid({ refresh: process.env.VITEST === undefined })', 'crx({ manifest })'];
 
     expect(recordFor({ hostedFramework: 'solid' }).vitePlugin?.calls)
       .toEqual(expected);

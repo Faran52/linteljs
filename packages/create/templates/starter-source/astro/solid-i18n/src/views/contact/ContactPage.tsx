@@ -2,7 +2,7 @@ import { Button, TextInput } from '@ui';
 
 import { createContactForm } from './create-contact-form/createContactForm';
 
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import type { ContactCopyKey } from './utils/contactCopyUtils';
 
 interface ContactPageProps {

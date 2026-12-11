@@ -101,14 +101,14 @@ export const FRAMEWORK_RECORD: Record<HostedFramework, Pick<TargetRecord, 'packa
   solid: {
     vitestFactory: {
       imports: [
+        "import solid from '@solidjs/vite-plugin';",
         "import { getViteConfig } from 'astro/config';",
-        "import solid from 'vite-plugin-solid';",
         "import { defineConfig } from 'vitest/config';",
       ],
       call: 'getViteConfig',
       swap: {
         name: 'solid',
-        call: 'solid({ hot: false, ssr: true })',
+        call: 'solid({ refresh: false, ssr: true })',
       },
     },
     testInline: /solid-js/,

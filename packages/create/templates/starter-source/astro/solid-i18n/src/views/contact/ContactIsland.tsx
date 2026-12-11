@@ -1,9 +1,5 @@
-import {
-  createSignal,
-  type JSX,
-  onCleanup,
-  onMount,
-} from 'solid-js';
+import { createSignal, onSettled } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 
 import { DataProvider } from '@lib/providers/data/DataProvider';
 import { fallbackLanguage } from '@i18n/config';
@@ -20,7 +16,7 @@ export const ContactIsland = (props: ContactIslandProps): JSX.Element => {
   // The build language until mounted, so hydration matches; then `<html lang>`, which the switcher sets.
   const [language, setLanguage] = createSignal<string>(fallbackLanguage);
 
-  onMount(() => {
+  onSettled(() => {
     const follow = (): void => {
       setLanguage(document.documentElement.lang);
     };
@@ -31,9 +27,9 @@ export const ContactIsland = (props: ContactIslandProps): JSX.Element => {
 
     observer.observe(document.documentElement, { attributeFilter: ['lang'] });
 
-    onCleanup(() => {
+    return () => {
       observer.disconnect();
-    });
+    };
   });
 
   const translate = (key: ContactCopyKey): string => {

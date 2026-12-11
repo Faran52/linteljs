@@ -49,7 +49,7 @@ describe('hostedRecordParts', () => {
     expect(parts.tsconfig).toStrictEqual({
       types: BROWSERS.chrome.types,
       jsx: 'preserve',
-      jsxImportSource: 'solid-js',
+      jsxImportSource: '@solidjs/web',
     });
 
     expect(parts.testConditions).toStrictEqual(['development', 'browser']);

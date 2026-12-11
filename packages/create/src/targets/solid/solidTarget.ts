@@ -66,7 +66,6 @@ export const solidTarget: TargetBuilder = () => {
     },
     framework: 'solid',
     html: true,
-    stores: ['tanstack-store'],
     ignores: [],
     gitignore: VITE_GITIGNORE,
     naming: componentNaming(),
@@ -88,12 +87,12 @@ export const solidTarget: TargetBuilder = () => {
     ],
     tailwindTheme: './styles/theme.css',
     vitePlugin: {
-      imports: ["import solid from 'vite-plugin-solid';"],
-      calls: [`solid({ hot: ${OUTSIDE_TESTS} })`],
+      imports: ["import solid from '@solidjs/vite-plugin';"],
+      calls: [`solid({ refresh: ${OUTSIDE_TESTS} })`],
     },
     tsconfig: {
       jsx: 'preserve',
-      jsxImportSource: 'solid-js',
+      jsxImportSource: '@solidjs/web',
     },
     // Without these, vitest resolves the server build and a rendered component has no reactive owner.
     testConditions: ['development', 'browser'],

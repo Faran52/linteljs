@@ -41,7 +41,7 @@ src/
   i18n/           the languages and their messages <!-- when languages -->
 ```
 
-The store is Solid's own: `createStore` from `solid-js/store`, which ships inside `solid-js`. No <!-- when no-store -->
+The store is Solid's own: `createStore` from `solid-js`. No <!-- when no-store -->
 store library is installed, so do not add one for state a module in `lib/store/` can already hold. <!-- when no-store -->
 
 ## Placement

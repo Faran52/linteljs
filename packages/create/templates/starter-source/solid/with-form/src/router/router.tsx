@@ -5,7 +5,7 @@ import { ContactPage } from '@pages/contact/ContactPage';
 import { HomePage } from '@pages/home/HomePage';
 import { VersionPage } from '@pages/version/VersionPage';
 
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 
 export interface Route {
   readonly id: string;

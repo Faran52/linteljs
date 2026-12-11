@@ -279,7 +279,7 @@ describe('what each target offers', () => {
     ],
     [
       'solid',
-      ['tanstack-store'],
+      undefined,
       undefined,
     ],
     [

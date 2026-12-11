@@ -29,6 +29,16 @@ describe('storeAnswer', () => {
     expect(onExtension).toBe(false);
   });
 
+  it('asks no store question on Solid, whose one store has no Solid 2 release yet', () => {
+    const solid = targetFor({
+      ...DEFAULT_ANSWERS,
+      target: 'solid',
+    });
+
+    const onSolid = storeAnswer.slot(solid);
+    expect(onSolid).toBe(false);
+  });
+
   it.each(STORES)('offers %s only to a target that lists it', (store) => {
     const react = targetFor({
       ...DEFAULT_ANSWERS,

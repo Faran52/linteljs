@@ -1,6 +1,6 @@
 import { styles } from './Button.styles';
 
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 
 export interface ButtonProps {
   readonly children: JSX.Element;

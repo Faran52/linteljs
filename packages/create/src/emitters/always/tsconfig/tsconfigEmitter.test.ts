@@ -248,7 +248,7 @@ describe('buildTsconfig', () => {
           '**/*.mts',
         ],
         jsx: 'preserve',
-        jsxImportSource: 'solid-js',
+        jsxImportSource: '@solidjs/web',
       },
     ],
     [
@@ -598,7 +598,7 @@ describe('a hosted framework brings its own JSX settings', () => {
     );
 
     expect(compilerOptions.jsx).toBe('preserve');
-    expect(compilerOptions.jsxImportSource).toBe('solid-js');
+    expect(compilerOptions.jsxImportSource).toBe('@solidjs/web');
   });
 
   it('gives it react’s, which needs no import source', () => {

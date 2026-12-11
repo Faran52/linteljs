@@ -8,7 +8,7 @@ import { ForbiddenError } from '@utils/statusUtils';
 
 import { ErrorBoundary } from './ErrorBoundary';
 
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 
 const failure = {
   armed: true,
