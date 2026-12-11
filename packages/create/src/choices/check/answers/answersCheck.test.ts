@@ -1,7 +1,9 @@
 import { expect, it } from 'vitest';
 
+import { TEMPLATES_ROOT } from '@disk';
+
 import { Refused } from '../../errors/refused/refusedError';
-import { type Catalog } from '../../read/catalog/catalogReader';
+import { type Catalog, catalogReader } from '../../read/catalog/catalogReader';
 import {
   type Answered,
   manifestReader,
@@ -115,6 +117,21 @@ it('keeps what is given and offered', async () => {
   });
 
   expect(actual).not.toHaveProperty('plugins');
+});
+
+it.each(['vue', 'nuxt'])('accepts v-model form and local mocking on the %s target', async (target) => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, target);
+  const actual = answersCheck(questions, catalog, {
+    target,
+    form: 'v-model',
+    mocking: 'local',
+  });
+
+  expect(actual).toMatchObject({
+    form: 'v-model',
+    mocking: 'local',
+  });
 });
 
 it.each<[string, Answered, RegExp]>([

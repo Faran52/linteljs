@@ -87,7 +87,7 @@ describe('the shipped questions', () => {
   });
 });
 
-describe('a broken manifest', () => {
+describe('a manifest on disk', () => {
   let root = '';
 
   beforeEach(async () => {
@@ -102,6 +102,25 @@ describe('a broken manifest', () => {
       recursive: true,
       force: true,
     });
+  });
+
+  it('reads target values that each name a shell', async () => {
+    const body = [{
+      key: 'target',
+      kind: 'choice',
+      values: { react: { label: 'React', shell: 'vite-react' } },
+    }, {
+      key: 'testing',
+      kind: 'choice',
+      values: { vitest: { label: 'Vitest' } },
+    }];
+    const text = JSON.stringify(body);
+
+    await writeFile(join(root, 'common', 'questions.json'), text, 'utf8');
+
+    const questions = await manifestReader(root);
+
+    expect(questions).toEqual(body);
   });
 
   it('throws when the file is missing', async () => {
@@ -135,6 +154,21 @@ describe('a broken manifest', () => {
       key: 'target',
       kind: 'choice',
       values: [],
+    }]],
+    ['a target value with no shell', [{
+      key: 'target',
+      kind: 'choice',
+      values: { react: { label: 'React' } },
+    }]],
+    ['a target value whose shell is no string', [{
+      key: 'target',
+      kind: 'choice',
+      values: { react: { label: 'React', shell: 1 } },
+    }]],
+    ['a target value that is no object', [{
+      key: 'target',
+      kind: 'choice',
+      values: { react: 'vite-react' },
     }]],
   ])('throws on %s', async (_name, body) => {
     const text = JSON.stringify(body);

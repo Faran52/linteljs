@@ -38,8 +38,17 @@ const isKind = (value: unknown): value is Question['kind'] => {
   return value === 'choice' || value === 'multi';
 };
 
+const namesAShell = (value: unknown): value is Pick<Required<Value>, 'shell'> => {
+  return isJsonObject(value) && 'shell' in value && typeof value.shell === 'string';
+};
+
 const isQuestion = (value: unknown): value is Question => {
   if (!isJsonObject(value) || !('key' in value) || !('kind' in value) || !('values' in value)) {
+    return false;
+  }
+
+  // Every target value names its shell, which the catalog reads.
+  if (value.key === 'target' && isJsonObject(value.values) && !Object.values(value.values).every(namesAShell)) {
     return false;
   }
 

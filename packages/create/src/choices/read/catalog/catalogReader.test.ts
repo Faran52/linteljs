@@ -32,6 +32,9 @@ const TREE: Record<string, string> = {
   'shells/demo/mocking/msw/testing/vitest/': '',
   'shells/demo/styling/share.json': '{ "groups": { "atomic": ["stylex", "tailwind"] } }',
   'shells/demo/styling/atomic/': '',
+  'shells/overlap/styling/share.json': '{ "groups": { "one": ["stylex", "tailwind"], "two": ["tailwind", "css"] } }',
+  'shells/overlap/styling/one/': '',
+  'shells/overlap/styling/two/': '',
   'shells/demo/libraries/es-toolkit/': '',
   'shells/demo/libraries/zod-off/': '',
   'shells/bare/base/': '',
@@ -46,6 +49,7 @@ const TREE: Record<string, string> = {
 
 const FIXTURE_SHELLS = [
   'demo',
+  'overlap',
   'bare',
   'no-value',
   'no-group-value',
@@ -123,6 +127,18 @@ it('offers what each question folder covers at its top level, with the languages
       libraries: ['zod'],
     },
   });
+});
+
+it('offers a value that overlapping groups both serve once, in first-seen order', async () => {
+  const questions = await fixtureQuestions();
+  const catalog = await catalogReader(questions, root, 'overlap');
+  const expected = [
+    'stylex',
+    'tailwind',
+    'css',
+  ];
+
+  expect(catalog.values.styling).toEqual(expected);
 });
 
 it('reads a shell with no question folder and no share.json as offering nothing', async () => {
@@ -205,11 +221,11 @@ describe('the react target on vite-react', () => {
     const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'react');
     const entries = Object.entries(catalog.values)
       .map(([key, values]) => {
-        const unique = [...new Set(values)]
+        const sorted = values
           .toSorted((left, right) => {
             return left.localeCompare(right);
           });
-        const entry: [string, string[]] = [key, unique];
+        const entry: [string, string[]] = [key, sorted];
 
         return entry;
       });

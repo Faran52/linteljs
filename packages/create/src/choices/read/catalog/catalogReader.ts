@@ -52,7 +52,7 @@ const valuesOf = async (root: string, folder: string, question: Question): Promi
   const names = await directoriesIn(join(root, folder));
   const known = [...keysOf(question.values), ...(question.none === undefined ? [] : ['none'])];
 
-  return names
+  const offered = names
     .flatMap((name) => {
       const served = servedBy(name, groups);
       const unknown = served
@@ -66,6 +66,11 @@ const valuesOf = async (root: string, folder: string, question: Question): Promi
 
       return name.endsWith('-off') ? [] : served;
     });
+
+  // Overlapping groups serve a value more than once; keep its first place.
+  const unique = [...new Set(offered)];
+
+  return unique;
 };
 
 const defaultsOf = (share: Share): Answered => {
