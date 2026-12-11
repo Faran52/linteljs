@@ -10,13 +10,19 @@ export type ShareValue = string | number | boolean | null | ShareValue[] | Share
 // alias cannot refer to itself.
 export type Share = { [key in string]: ShareValue };
 
+export interface ShareMerge {
+  merged: Share;
+  clashes: string[];
+}
+
 export const isShare = (value: unknown): value is Share => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 };
 
-// Objects merge deep and lists join without repeats; one key at two different values is an authoring error.
-export const mergedShare = (left: Share, right: Share, at = ''): Share => {
+// Objects merge deep and lists join without repeats; one key at two different values is a clash, the left kept.
+export const shareMergeOf = (left: Share, right: Share, at = ''): ShareMerge => {
   const merged: Share = { ...left };
+  const clashes: string[] = [];
 
   for (const [key, value] of Object.entries(right)) {
     const current = left[key];
@@ -29,11 +35,30 @@ export const mergedShare = (left: Share, right: Share, at = ''): Share => {
       merged[key] = uniqWith([...current, ...value], isEqual);
     }
     else if (isShare(current) && isShare(value)) {
-      merged[key] = mergedShare(current, value, path);
+      const inner = shareMergeOf(current, value, path);
+      merged[key] = inner.merged;
+      clashes.push(...inner.clashes);
     }
     else {
-      throw new Error(`${path} is ${JSON.stringify(current)} in one drawer and ${JSON.stringify(value)} in another`);
+      clashes.push(`${path} is ${JSON.stringify(current)} in one drawer and ${JSON.stringify(value)} in another`);
     }
+  }
+
+  const result: ShareMerge = {
+    merged,
+    clashes,
+  };
+
+  return result;
+};
+
+// A clash is an authoring error.
+export const mergedShare = (left: Share, right: Share): Share => {
+  const { merged, clashes } = shareMergeOf(left, right);
+  const [clash] = clashes;
+
+  if (clash !== undefined) {
+    throw new Error(clash);
   }
 
   return merged;

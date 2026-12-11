@@ -1,0 +1,28 @@
+import { type Share } from '@assemble/utils/shareUtils';
+
+// One file placed in the tree, with the template that wrote it, so a second writer of a path stays visible.
+export interface TreeWrite {
+  readonly path: string;
+  readonly content: string;
+  readonly source: string;
+}
+
+// One picked folder's share.json, named by the folder it came from.
+export interface TreeShare {
+  readonly source: string;
+  readonly share: Readonly<Share>;
+}
+
+// What compose hands verify: every write in order, never collapsed by path, and every share it read.
+export interface Tree {
+  readonly writes: readonly TreeWrite[];
+  readonly shares: readonly TreeShare[];
+}
+
+export type CheckId = 'missing-file' | 'name-token' | 'path-collision' | 'share-clash' | 'unresolved-import';
+
+export interface Finding {
+  readonly check: CheckId;
+  readonly path: string;
+  readonly detail: string;
+}

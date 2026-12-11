@@ -33,6 +33,9 @@ prompt/     asking the questions; throws Cancelled.
 assemble/   reads drawers and layers, merges files and shares (a path or a share key twice is an authoring error),
             writes package.json, eslint.config.ts, locales, routes and the CSS entry from the merged share, and
             places layer files. Reads @disk and @emitters; a suite reads @choices. No entry runs it yet.
+verify/     pure checks over a composed Tree (`constants.ts`: every write with its source, every share read),
+            each `check/<subject>/<subject>Check.ts` answering every Finding: path-collision, name-token,
+            missing-file, unresolved-import, share-clash. Reads @assemble's shareUtils. No entry runs it yet.
 ```
 
 None has a barrel until an outer ring imports it; `meta.test.ts` lists them in `BARRELLESS`.

@@ -30,6 +30,7 @@ export const REWRITE_RINGS = [
   'choices',
   'prompt',
   'assemble',
+  'verify',
 ] as const;
 
 export const RINGS = [

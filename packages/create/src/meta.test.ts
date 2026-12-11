@@ -61,6 +61,7 @@ const BARRELLESS = new Set<Ring>([
   'assemble',
   'choices',
   'prompt',
+  'verify',
 ]);
 
 const kebab = (key: string): string => {
@@ -171,6 +172,10 @@ const SHAPES: RingShape[] = [
     name: 'utils',
     suffixes: {},
     files: true,
+  },
+  {
+    name: 'verify',
+    suffixes: { check: 'Check' },
   },
 ];
 

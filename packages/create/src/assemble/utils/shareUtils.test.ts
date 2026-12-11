@@ -7,6 +7,7 @@ import {
 import {
   isShare,
   mergedShare,
+  shareMergeOf,
   shareOf,
   stringOf,
   stringRecordOf,
@@ -67,6 +68,35 @@ describe('mergedShare', () => {
     };
 
     expect(merging).toThrow('package.dependencies.react is "^19.0.0" in one drawer and "^18.0.0" in another');
+  });
+});
+
+describe('shareMergeOf', () => {
+  it('collects every clash, keeps the left value and still merges the rest', () => {
+    const left = {
+      scripts: { dev: 'vite', build: 'vite build' },
+      flag: true,
+    };
+    const right = {
+      scripts: { dev: 'next dev', lint: 'eslint' },
+      flag: false,
+    };
+
+    const { merged, clashes } = shareMergeOf(left, right);
+
+    expect(clashes).toEqual([
+      'scripts.dev is "vite" in one drawer and "next dev" in another',
+      'flag is true in one drawer and false in another',
+    ]);
+
+    expect(merged).toEqual({
+      scripts: {
+        dev: 'vite',
+        build: 'vite build',
+        lint: 'eslint',
+      },
+      flag: true,
+    });
   });
 });
 
