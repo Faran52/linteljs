@@ -31,7 +31,7 @@ export const ACCESSORS: AccessorNames = {
   testSuffix: '.test.ts',
 };
 
-// React's i18next, less its browser detector: Expo SDK 57's own AsyncStorage keeps the choice, and expo-localization
+// React's i18next, less its browser detector: Expo SDK 58's own AsyncStorage keeps the choice, and expo-localization
 // reads the device's languages.
 export const REACT_NATIVE_I18N: I18nParts = {
   dependencies: [

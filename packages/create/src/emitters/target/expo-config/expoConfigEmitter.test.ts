@@ -9,7 +9,6 @@ import { EMPTY_PROJECT } from '@config/constants';
 
 import { emitExpoConfig, expoConfigEmitter } from './expoConfigEmitter';
 
-const SCENE_SUPPORT = ['expo-build-properties', { ios: { enableSceneSupport: true } }];
 const DAEMON_JVM = './src/config-plugins/with-gradle-daemon-jvm/withGradleDaemonJvm.ts';
 const SPLASH_SCREEN = ['expo-splash-screen', {
   image: './assets/images/splash.png',
@@ -55,7 +54,6 @@ describe('emitExpoConfig', () => {
         },
         plugins: [
           'expo-router',
-          SCENE_SUPPORT,
           DAEMON_JVM,
           SPLASH_SCREEN,
         ],
@@ -74,7 +72,6 @@ describe('emitExpoConfig', () => {
       expo: {
         plugins: [
           'expo-router',
-          SCENE_SUPPORT,
           DAEMON_JVM,
           SPLASH_SCREEN,
           ['expo-localization', {
@@ -96,7 +93,6 @@ describe('emitExpoConfig', () => {
       expo: {
         plugins: [
           'expo-router',
-          SCENE_SUPPORT,
           DAEMON_JVM,
           SPLASH_SCREEN,
           ['expo-localization', {
@@ -124,8 +120,8 @@ describe('emitExpoConfig', () => {
     const arabic: unknown = JSON.parse(emitExpoConfig('demo', ['en', 'ar']));
     const japanese: unknown = JSON.parse(emitExpoConfig('demo', ['en', 'ja']));
 
-    expect(arabic).toHaveProperty('expo.plugins.4.1.supportsRTL', null);
-    expect(japanese).not.toHaveProperty('expo.plugins.4.1.supportsRTL');
+    expect(arabic).toHaveProperty('expo.plugins.3.1.supportsRTL', null);
+    expect(japanese).not.toHaveProperty('expo.plugins.3.1.supportsRTL');
   });
 });
 

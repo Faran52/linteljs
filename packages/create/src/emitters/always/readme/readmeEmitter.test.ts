@@ -80,7 +80,7 @@ describe('readmeEmitter', () => {
     const webReadme = web === undefined ? '' : await shippedAssetsReader(web.content, null);
 
     expect(nativeReadme).toContain('`npx expo run:ios` or `npx expo run:android`');
-    expect(nativeReadme).toContain('enableSceneSupport');
+    expect(nativeReadme).not.toContain('enableSceneSupport');
     expect(nativeReadme).toContain('gradle-daemon-jvm.properties');
     expect(webReadme).not.toContain('## Native builds');
   });

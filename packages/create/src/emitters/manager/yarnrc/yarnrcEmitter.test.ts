@@ -117,7 +117,7 @@ describe('emitYarnrc', () => {
 
     expect(native).toContain('  "react-native-worklets@*":\n    dependencies:\n      "@babel/core": "^7"\n');
     expect(native).not.toContain('"@react-native/metro-config"');
-    expect(native).toContain('  "expo-linking@*":\n    peerDependencies:\n      expo: "*"\n');
+    expect(native).not.toContain('"expo-linking@*"');
     expect(native).not.toContain('react-native-css');
     expect(native).toContain('  "jest-expo@*":\n    dependencies:\n      "@babel/core": "^7"\n    peerDependencies:\n');
     expect(styled).toContain(css);

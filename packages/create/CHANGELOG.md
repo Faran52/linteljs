@@ -402,8 +402,8 @@ when a version's change lives in a sibling it is described there instead:
 - A web extension's DevTools panel page has a `main` landmark and an `h1`, as the popup does, where it held one bare
   line of text.
 - A React Native development build launches on Xcode 27, where iOS stopped it with "UIScene life cycle is
-  required": `app.json` opts into Expo SDK 57's scene support through `expo-build-properties`. The README gains
-  native-build notes, with `expo run:*` through the project's manager.
+  required": Expo SDK 58 adopts the scene life cycle in its project template. The README gains native-build
+  notes, with `expo run:*` through the project's manager.
 - A React Native Android build passes on any JDK from 17, where JDK 24 and later failed `configureCMakeDebug` on a
   restricted native method. A starter config plugin pins Gradle's daemon to JDK 17 on every prebuild, downloading
   Temurin 17 where none is installed.

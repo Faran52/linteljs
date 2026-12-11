@@ -136,7 +136,6 @@ export const VERSIONS: Record<string, string> = {
   'expo-constants': '~58.0.16',
   'expo-linking': '~58.0.17',
   'expo-status-bar': '~58.0.6',
-  'expo-build-properties': '~58.0.12',
   'expo-splash-screen': '~58.0.15',
   'expo-localization': '~58.0.5',
   'react-native-safe-area-context': '~5.11.1',

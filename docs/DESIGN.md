@@ -773,11 +773,11 @@ The project declares `@react-native/metro-config` at react-native's version, or 
 worklets' `*` peer resolve apart. Yarn's YN0086 reports inside Expo's own tree each get a `packageExtensions`
 entry, never `logFilters`.
 
-### A native build opts into the UIScene life cycle
+### A native build runs on Xcode 27 and any JDK from 17
 
-Xcode 27's SDK refuses to launch an app without the UIScene life cycle, which Expo SDK 57 adopts only as an opt-in,
-so `app.json` sets `ios.enableSceneSupport` through `expo-build-properties`
-([expo/expo#46664](https://github.com/expo/expo/issues/46664)). SDK 58 adopts it by default; drop the entry then.
+Xcode 27's SDK refuses to launch an app without the UIScene life cycle
+([expo/expo#46664](https://github.com/expo/expo/issues/46664)). Expo SDK 58's project template adopts it, so
+`app.json` carries no opt-in: `expo-build-properties`' `ios.enableSceneSupport` is a no-op there that only warns.
 
 Android on JDK 24+ fails in `configureCMakeDebug` (Prefab's bundled JNA warning is taken as a failure), and no
 committed flag reaches that process. React Native builds on JDK 17, so a starter config plugin writes

@@ -46,7 +46,7 @@ export const PEER_EXTENSIONS: Record<string, string> = {
     dependencies:
       "@babel/core": "^7"
 `,
-  // Expo SDK 57: `react` walks up to the project, and babel has no parent that declares it.
+  // Expo SDK 58: `react` walks up to the project, and babel has no parent that declares it.
   'expo': `  "@expo/cli@*":
     peerDependencies:
       react: "*"
@@ -60,9 +60,6 @@ export const PEER_EXTENSIONS: Record<string, string> = {
     peerDependenciesMeta:
       expo-font:
         optional: true
-  "expo-linking@*":
-    peerDependencies:
-      expo: "*"
   "babel-preset-expo@*":
     dependencies:
       "@babel/core": "^7"
