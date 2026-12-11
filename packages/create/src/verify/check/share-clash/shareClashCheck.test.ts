@@ -39,14 +39,45 @@ it('finds every scalar and script set twice at different values, naming the late
   ]);
 });
 
-it('passes equal values and unions lists', () => {
+it('finds every scalar and script set again at an equal value, inside objects too', () => {
+  const tree = {
+    writes: [],
+    shares: [
+      {
+        source: 'shells/vite-react',
+        share: { scripts: { dev: 'vite' }, tsconfig: { compilerOptions: { jsx: 'react-jsx' } } },
+      },
+      {
+        source: 'shells/vite-react/testing/vitest',
+        share: { scripts: { dev: 'vite' }, tsconfig: { compilerOptions: { jsx: 'react-jsx' } } },
+      },
+    ],
+  };
+
+  const findings = shareClashCheck(tree);
+
+  expect(findings).toEqual([
+    {
+      check: 'share-clash',
+      path: 'shells/vite-react/testing/vitest',
+      detail: 'scripts.dev is set to "vite" again',
+    },
+    {
+      check: 'share-clash',
+      path: 'shells/vite-react/testing/vitest',
+      detail: 'tsconfig.compilerOptions.jsx is set to "react-jsx" again',
+    },
+  ]);
+});
+
+it('unions lists, script lists included, and passes keys set once', () => {
   const tree = {
     writes: [],
     shares: [
       { source: 'shells/vite-react', share: { scripts: { dev: 'vite', check: ['lint'] }, gitignore: ['dist'] } },
       {
         source: 'shells/vite-react/testing/vitest',
-        share: { scripts: { dev: 'vite', check: ['test'] }, gitignore: ['coverage'] },
+        share: { scripts: { test: 'vitest', check: ['lint', 'test'] }, gitignore: ['dist', 'coverage'] },
       },
     ],
   };

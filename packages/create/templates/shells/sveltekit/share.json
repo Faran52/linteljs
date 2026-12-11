@@ -7,6 +7,9 @@
   "ui": [
     "svelte"
   ],
+  "virtualModules": [
+    "$app/"
+  ],
   "defaults": {
     "testing": "vitest",
     "e2e": "off",

@@ -182,6 +182,9 @@ catalogs:
     '@vue/compiler-sfc':
       specifier: ^3.5.47
       version: 3.5.47
+    ajv:
+      specifier: ^8.20.0
+      version: 8.20.0
     astro-eslint-parser:
       specifier: ^3.2.0
       version: 3.2.0
@@ -335,6 +338,9 @@ importers:
       '@stryker-mutator/vitest-runner':
         specifier: 'catalog:'
         version: 10.1.1(@stryker-mutator/core@10.1.1(@types/node@26.6.11))(vitest@5.1.2)
+      ajv:
+        specifier: 'catalog:'
+        version: 8.20.0
       playwright-core:
         specifier: ^1.65.2
         version: 1.65.2

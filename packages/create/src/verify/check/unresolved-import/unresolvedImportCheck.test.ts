@@ -137,3 +137,21 @@ it('finds a bare specifier in a tree with no package.json or tsconfig.json', () 
 
   expect(findings).toHaveLength(1);
 });
+
+it('accepts a specifier under a virtual module prefix a share declares, and only there', () => {
+  const tree = {
+    writes: written({
+      'package.json': manifest,
+      'src/routes/+page.ts': 'import { goto } from \'$app/navigation\';\nimport { env } from \'$env/static/public\';',
+    }),
+    shares: [{ source: 'shells/sveltekit', share: { virtualModules: ['$app/'] } }],
+  };
+
+  const findings = unresolvedImportCheck(tree);
+  const details = findings
+    .map((finding) => {
+      return finding.detail;
+    });
+
+  expect(details).toEqual(['$env/static/public resolves to no placed file and no declared dependency']);
+});

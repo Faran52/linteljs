@@ -79,6 +79,12 @@
       "items": { "type": "string", "pattern": "^setup[A-Z][A-Za-z0-9]*\\.tsx?$" },
       "uniqueItems": true
     },
+    "virtualModules": {
+      "description": "Shell or shell value: import specifier prefixes its framework resolves itself, with no file or package behind them.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
     "providers": {
       "type": "array",
       "items": {

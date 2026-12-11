@@ -1,6 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { Ajv2020 } from 'ajv/dist/2020';
+
+import { filesUnder } from '@disk';
+
 import { ANSWERS } from '../registry';
 
 import { schemaFor } from './schemaUtils';
@@ -135,5 +139,44 @@ describe('schemaFor', () => {
       },
     ];
     expect(refusals).toEqual(expected);
+  });
+});
+
+describe('share.schema.json', () => {
+  it('accepts every share.json under the templates', async () => {
+    const templates = join(packageRoot, 'templates');
+    const schemaText = await readFile(join(templates, 'schemas/share.schema.json'), 'utf8');
+    const ajv = new Ajv2020({
+      allErrors: true,
+      allowUnionTypes: true,
+    });
+    const validate = ajv.compile(JSON.parse(schemaText));
+    const paths = await filesUnder(templates);
+    const shares = paths
+      .filter((path) => {
+        return path.endsWith('/share.json');
+      })
+      .toSorted((left, right) => {
+        return left.localeCompare(right);
+      });
+    const reads = shares
+      .map(async (path) => {
+        const text = await readFile(join(templates, path), 'utf8');
+        const valid = validate(JSON.parse(text));
+
+        if (valid) {
+          const none: string[] = [];
+
+          return none;
+        }
+
+        const failed = [`${path}: ${ajv.errorsText(validate.errors)}`];
+
+        return failed;
+      });
+    const results = await Promise.all(reads);
+    const failures = results.flat();
+
+    expect(failures).toEqual([]);
   });
 });

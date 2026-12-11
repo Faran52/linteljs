@@ -192,8 +192,13 @@ const resolves = (files: Files, path: string, specifier: string): boolean => {
   return aliased ?? isDeclared(files, path, specifier);
 };
 
-// Resolves every import of every placed code file against the tree and the dependencies it declares.
+// Resolves every import of every placed code file against the tree, the dependencies it declares and the virtual
+// module prefixes a share declares.
 export const unresolvedImportCheck = (tree: Tree): Finding[] => {
+  const virtualPrefixes = tree.shares
+    .flatMap(({ share }) => {
+      return stringsOf(share, 'virtualModules');
+    });
   const entries = tree.writes
     .map((write) => {
       const entry: [string, string] = [write.path, write.content];
@@ -215,7 +220,12 @@ export const unresolvedImportCheck = (tree: Tree): Finding[] => {
           return match[0];
         })
         .filter((specifier) => {
-          return !resolves(files, path, specifier);
+          const isVirtual = virtualPrefixes
+            .some((prefix) => {
+              return specifier.startsWith(prefix);
+            });
+
+          return !isVirtual && !resolves(files, path, specifier);
         })
         .map((specifier) => {
           const finding: Finding = {

@@ -89,3 +89,62 @@ it('passes a tree holding every file its shares name', () => {
 
   expect(findings).toEqual([]);
 });
+
+it('finds every place root, pages directory and page file the tree lacks, a surface naming no page file', () => {
+  const shell = {
+    place: {
+      naming: 'camel',
+      tests: '.test',
+      ui: 'src/components/ui',
+      public: 'public',
+    },
+    pages: {
+      'home': 'src/pages/home',
+      'about': 'src/pages/about',
+      'surface:popup': 'src/popup',
+    },
+  };
+  const tree = {
+    writes: [
+      {
+        path: 'src/components/ui/button/Button.tsx',
+        content: '',
+        source: 'kit/react',
+      },
+      {
+        path: 'src/pages/home/HomePage.tsx',
+        content: '',
+        source: 'app/react',
+      },
+      {
+        path: 'src/pages/about/aboutPage.test.tsx',
+        content: '',
+        source: 'app/react',
+      },
+    ],
+    shares: [
+      { source: 'shells/vite-react', share: shell },
+      { source: 'shells/vite-react/router/client-side', share: { place: { pages: '{dir}/{Page}Page' } } },
+    ],
+  };
+
+  const findings = missingFileCheck(tree);
+
+  expect(findings).toEqual([
+    {
+      check: 'missing-file',
+      path: 'public/*',
+      detail: 'named by shells/vite-react place public, absent from the tree',
+    },
+    {
+      check: 'missing-file',
+      path: 'src/popup/*',
+      detail: 'named by shells/vite-react pages surface:popup, absent from the tree',
+    },
+    {
+      check: 'missing-file',
+      path: 'src/pages/about/AboutPage.*',
+      detail: 'named by place pages for about, absent from the tree',
+    },
+  ]);
+});

@@ -1,5 +1,10 @@
+import { pascalCase } from 'es-toolkit';
+
 import {
+  type Share,
+  shareMergeOf,
   shareOf,
+  stringRecordOf,
   stringsOf,
 } from '@assemble/utils/shareUtils';
 
@@ -14,8 +19,15 @@ interface Named {
   by: string;
 }
 
+// The `place` keys that name no directory.
+const PLACE_SETTINGS = new Set([
+  'naming',
+  'tests',
+  'pages',
+]);
+
 // A `setupFiles` entry names a file under `__mocks__/`; a tsconfig `paths` target names a file, or with `*` a
-// directory that must hold one.
+// directory that must hold one; a `place` root and a `pages` entry each name a directory that must hold one.
 const namedBy = ({ source, share }: TreeShare): Named[] => {
   const setupFiles = stringsOf(share, 'setupFiles')
     .map((file) => {
@@ -41,7 +53,36 @@ const namedBy = ({ source, share }: TreeShare): Named[] => {
         });
     });
 
-  const everyNamed = [...setupFiles, ...aliasTargets];
+  const place = stringRecordOf(share, 'place');
+  const placeRoots = Object.entries(place)
+    .filter(([root]) => {
+      return !PLACE_SETTINGS.has(root);
+    })
+    .map(([root, directory]) => {
+      const named: Named = {
+        path: `${directory}/*`,
+        by: `${source} place ${root}`,
+      };
+
+      return named;
+    });
+  const pages = stringRecordOf(share, 'pages');
+  const pageDirectories = Object.entries(pages)
+    .map(([page, directory]) => {
+      const named: Named = {
+        path: `${directory}/*`,
+        by: `${source} pages ${page}`,
+      };
+
+      return named;
+    });
+
+  const everyNamed = [
+    ...setupFiles,
+    ...aliasTargets,
+    ...placeRoots,
+    ...pageDirectories,
+  ];
 
   return everyNamed;
 };
@@ -59,14 +100,51 @@ const isPlaced = (placed: readonly string[], path: string): boolean => {
     });
 };
 
+// The composed `place.pages` template, filled for each page of the composed `pages` map, names a page file of any
+// extension. A `surface:` entry is no page a layer places through it.
+const pageFilesOf = (shares: readonly TreeShare[]): Named[] => {
+  const composed = shares
+    .reduce<Share>((merged, { share }) => {
+      return shareMergeOf(merged, share).merged;
+    }, {});
+  const template = shareOf(composed, 'place')['pages'];
+
+  if (typeof template !== 'string') {
+    const none: Named[] = [];
+
+    return none;
+  }
+
+  const pages = stringRecordOf(composed, 'pages');
+
+  return Object.entries(pages)
+    .filter(([page]) => {
+      return !page.startsWith('surface:');
+    })
+    .map(([page, directory]) => {
+      const stem = template
+        .replaceAll('{dir}', directory)
+        .replaceAll('{page}', page)
+        .replaceAll('{Page}', pascalCase(page));
+      const named: Named = {
+        path: `${stem}.*`,
+        by: `place pages for ${page}`,
+      };
+
+      return named;
+    });
+};
+
 export const missingFileCheck = (tree: Tree): Finding[] => {
   const placed = tree.writes
     .map((write) => {
       return write.path;
     });
 
-  return tree.shares
-    .flatMap(namedBy)
+  const named = tree.shares.flatMap(namedBy);
+  const everyNamed = [...named, ...pageFilesOf(tree.shares)];
+
+  return everyNamed
     .filter((named) => {
       return !isPlaced(placed, named.path);
     })

@@ -85,6 +85,7 @@
     "@linteljs/eslint-config": "workspace:*",
     "@stryker-mutator/core": "catalog:",
     "@stryker-mutator/vitest-runner": "catalog:",
+    "ajv": "catalog:",
     "playwright-core": "^1.65.2",
     "tsx": "catalog:",
     "typescript": "catalog:"
