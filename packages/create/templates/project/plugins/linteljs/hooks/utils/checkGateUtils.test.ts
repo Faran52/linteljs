@@ -669,6 +669,12 @@ describe('commitGateReason', () => {
     expect(reason).toBeUndefined();
   });
 
+  it('holds a commit when no tree can be built to vouch for markdown', async () => {
+    writeFileSync(join(root, '.git/linteljs'), 'a file where the directory goes');
+    const reason = await commitGateReason(nodeSystem, shell('git commit -m x'));
+    expect(reason).toContain('not run on these files');
+  });
+
   it('lets markdown through unchecked, against HEAD or the last pass, and holds it beside code', async () => {
     git('add', 'package.json');
     git('-c', 'user.name=x', '-c', 'user.email=x@x', 'commit', '--quiet', '-m', 'x');

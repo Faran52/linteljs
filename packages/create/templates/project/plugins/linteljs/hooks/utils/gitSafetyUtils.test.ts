@@ -396,6 +396,10 @@ const CLEARED: CommandProbe[] = [
     command: 'git commit -mn',
   },
   {
+    label: 'a short cluster with no n',
+    command: 'git commit -av',
+  },
+  {
     label: '-n after a valued short option',
     command: 'git commit -Fn.txt',
   },

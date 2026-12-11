@@ -15,7 +15,11 @@ import {
   vi,
 } from 'vitest';
 
-import { readPayload, writeDecision } from './nodeSystemUtils.ts';
+import {
+  nodeSystem,
+  readPayload,
+  writeDecision,
+} from './nodeSystemUtils.ts';
 
 describe('writeDecision', () => {
   afterEach(() => {
@@ -61,5 +65,19 @@ describe('readPayload', () => {
     rmSync(directory, { recursive: true });
 
     expect(payload).toStrictEqual(expected);
+  });
+});
+
+describe('nodeSystem.node', () => {
+  it('answers 1 for a script killed by a signal', async () => {
+    const prefix = join(tmpdir(), 'linteljs-node-');
+    const directory = mkdtempSync(prefix);
+    const script = join(directory, 'killed.js');
+    writeFileSync(script, 'process.kill(process.pid, "SIGKILL");');
+
+    const run = await nodeSystem.node(script, []);
+    rmSync(directory, { recursive: true });
+
+    expect(run.status).toBe(1);
   });
 });

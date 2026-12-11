@@ -162,8 +162,8 @@ const fakeWorld = (on: On, env: Readonly<Record<string, string>> = {}): World =>
 
 // One model request of a loop, reporting `prompt`; answers the text the stream carried through the plugin.
 const HANDOFF = 'Context is 1K, past the 1K handoff point. Bring the handoff notes up to date (the handoff skill where '
-  + 'the project has one), tell the user and suggest /clear, then keep working: do not stop or wait for an answer, since '
-  + 'auto-compaction carries the session on.';
+  + 'the project has one), tell the user and suggest /clear, then keep working: do not stop or wait for an answer, '
+  + 'since auto-compaction carries the session on.';
 
 const step = async ($: Engine, world: World, prompt: number | null, agentId?: string): Promise<string[]> => {
   world.prompt = prompt;
