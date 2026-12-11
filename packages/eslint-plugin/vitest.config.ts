@@ -2,6 +2,8 @@ import { defineConfig, type ViteUserConfig } from 'vitest/config';
 
 const config: ViteUserConfig = {
   cacheDir: '.vitest-cache',
+  // Not each file's nearest: a mod's tsconfig extends engine-written types that CI lacks.
+  tsconfig: 'tsconfig.json',
   resolve: {
     tsconfigPaths: true,
   },
