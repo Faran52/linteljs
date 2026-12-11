@@ -381,13 +381,12 @@ export const reactNativeTarget: TargetBuilder = (answers) => {
       'test-renderer',
     ],
     allowBuilds: [],
-    // What Expo SDK 57's own template pins.
+    // What Expo SDK 58's own template pins.
     versions: {
-      'react': '19.2.3',
-      'react-dom': '19.2.3',
-      '@types/react': '~19.2.2',
-      // 19.3 peers `@types/react ^19.3.0`, past the pin above.
-      '@types/react-dom': '~19.2.3',
+      'react': '19.3.0',
+      'react-dom': '19.3.0',
+      '@types/react': '~19.3.0',
+      '@types/react-dom': '~19.3.0',
     },
     i18n: REACT_NATIVE_I18N,
     stateRules: ['react-state.md', 'hooks-order.md'],

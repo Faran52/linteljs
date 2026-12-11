@@ -12,15 +12,6 @@ import { ESLint, type Linter } from 'eslint';
 
 import type { Layer } from '../src/types';
 
-// ESLint types the method `any`, so the shape is declared here.
-interface CalculatedConfig {
-  rules: Partial<Linter.RulesRecord>;
-}
-
-interface ConfigReader {
-  calculateConfigForFile: (filePath: string) => Promise<CalculatedConfig>;
-}
-
 // `projectService: true` needs the file inside a real tsconfig; `fixtures/sfc/` carries one.
 export const SFC_FIXTURES = join(import.meta.dirname, 'fixtures/sfc');
 
@@ -56,15 +47,25 @@ export const startsWith = (prefix: string) => {
   };
 };
 
-// The only way to tell a rule that is off from one that is on and silent.
-export const ruleNamesFor = async (config: Layer, filePath: string): Promise<string[]> => {
-  const reader: ConfigReader = new ESLint({
+const rulesFor = async (config: Layer, filePath: string): Promise<Record<string, Linter.RuleEntry>> => {
+  const eslint = new ESLint({
     overrideConfigFile: true,
     overrideConfig: config,
   });
-  const calculated = await reader.calculateConfigForFile(filePath);
+  const calculated = await eslint.calculateConfigForFile(filePath);
 
-  return Object.keys(calculated.rules);
+  if (!calculated?.rules) {
+    throw new Error(`${filePath} has no rules under this config`);
+  }
+
+  return calculated.rules;
+};
+
+// The only way to tell a rule that is off from one that is on and silent.
+export const ruleNamesFor = async (config: Layer, filePath: string): Promise<string[]> => {
+  const rules = await rulesFor(config, filePath);
+
+  return Object.keys(rules);
 };
 
 export const ruleEntryFor = async (
@@ -72,24 +73,16 @@ export const ruleEntryFor = async (
   filePath: string,
   ruleId: string,
 ): Promise<Linter.RuleEntry | undefined> => {
-  const reader: ConfigReader = new ESLint({
-    overrideConfigFile: true,
-    overrideConfig: config,
-  });
-  const calculated = await reader.calculateConfigForFile(filePath);
+  const rules = await rulesFor(config, filePath);
 
-  return calculated.rules[ruleId];
+  return rules[ruleId];
 };
 
 // One turned off is still a key in the same map.
 export const enabledRuleIdsFor = async (config: Layer, filePath: string): Promise<string[]> => {
-  const reader: ConfigReader = new ESLint({
-    overrideConfigFile: true,
-    overrideConfig: config,
-  });
-  const calculated = await reader.calculateConfigForFile(filePath);
+  const rules = await rulesFor(config, filePath);
 
-  return Object.entries(calculated.rules)
+  return Object.entries(rules)
     .filter(([, entry]) => {
       const severity = Array.isArray(entry) ? entry[0] : entry;
 

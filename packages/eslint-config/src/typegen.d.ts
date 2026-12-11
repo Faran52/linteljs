@@ -2308,702 +2308,712 @@ export interface RuleOptions {
    */
   '@tanstack/router/create-route-property-order'?: Linter.RuleEntry<[]>
   /**
+   * Require a `select` option when calling React TanStack Router state hooks (`useRouterState`, `useMatches`, `useChildMatches`, `useParentMatches`) to avoid unnecessary re-renders
+   * @see https://tanstack.com/router/latest/docs/eslint/no-unselected-router-state
+   */
+  '@tanstack/router/no-unselected-router-state'?: Linter.RuleEntry<[]>
+  /**
+   * Suggest enabling `structuralSharing: true` on React TanStack Router hook calls with `select` when the router does not enable `defaultStructuralSharing: true` and the selected value is structurally shareable
+   * @see https://tanstack.com/router/latest/docs/eslint/prefer-structural-sharing
+   */
+  '@tanstack/router/prefer-structural-sharing'?: Linter.RuleEntry<[]>
+  /**
    * Ensure route param names are valid JavaScript identifiers
    * @see https://tanstack.com/router/latest/docs/eslint/route-param-names
    */
   '@tanstack/router/route-param-names'?: Linter.RuleEntry<[]>
   /**
    * Require that function overload signatures be consecutive
-   * @see https://typescript-eslint.io/rules/adjacent-overload-signatures
+   * @see https://typescript-eslint.io/rules/adjacent-overload-signatures/
    */
-  '@typescript-eslint/adjacent-overload-signatures'?: Linter.RuleEntry<[]>
+  '@typescript-eslint/adjacent-overload-signatures'?: Linter.RuleEntry<TypescriptEslintAdjacentOverloadSignatures>
   /**
    * Require consistently using either `T[]` or `Array<T>` for arrays
-   * @see https://typescript-eslint.io/rules/array-type
+   * @see https://typescript-eslint.io/rules/array-type/
    */
   '@typescript-eslint/array-type'?: Linter.RuleEntry<TypescriptEslintArrayType>
   /**
    * Disallow awaiting a value that is not a Thenable
-   * @see https://typescript-eslint.io/rules/await-thenable
+   * @see https://typescript-eslint.io/rules/await-thenable/
    */
   '@typescript-eslint/await-thenable'?: Linter.RuleEntry<TypescriptEslintAwaitThenable>
   /**
    * Disallow `@ts-<directive>` comments or require descriptions after directives
-   * @see https://typescript-eslint.io/rules/ban-ts-comment
+   * @see https://typescript-eslint.io/rules/ban-ts-comment/
    */
   '@typescript-eslint/ban-ts-comment'?: Linter.RuleEntry<TypescriptEslintBanTsComment>
   /**
    * Disallow `// tslint:<rule-flag>` comments
-   * @see https://typescript-eslint.io/rules/ban-tslint-comment
+   * @see https://typescript-eslint.io/rules/ban-tslint-comment/
    */
   '@typescript-eslint/ban-tslint-comment'?: Linter.RuleEntry<[]>
   /**
    * Enforce that literals on classes are exposed in a consistent style
-   * @see https://typescript-eslint.io/rules/class-literal-property-style
+   * @see https://typescript-eslint.io/rules/class-literal-property-style/
    */
   '@typescript-eslint/class-literal-property-style'?: Linter.RuleEntry<TypescriptEslintClassLiteralPropertyStyle>
   /**
    * Enforce that class methods utilize `this`
-   * @see https://typescript-eslint.io/rules/class-methods-use-this
+   * @see https://typescript-eslint.io/rules/class-methods-use-this/
    */
   '@typescript-eslint/class-methods-use-this'?: Linter.RuleEntry<TypescriptEslintClassMethodsUseThis>
   /**
    * Enforce specifying generic type arguments on type annotation or constructor name of a constructor call
-   * @see https://typescript-eslint.io/rules/consistent-generic-constructors
+   * @see https://typescript-eslint.io/rules/consistent-generic-constructors/
    */
   '@typescript-eslint/consistent-generic-constructors'?: Linter.RuleEntry<TypescriptEslintConsistentGenericConstructors>
   /**
    * Require or disallow the `Record` type
-   * @see https://typescript-eslint.io/rules/consistent-indexed-object-style
+   * @see https://typescript-eslint.io/rules/consistent-indexed-object-style/
    */
   '@typescript-eslint/consistent-indexed-object-style'?: Linter.RuleEntry<TypescriptEslintConsistentIndexedObjectStyle>
   /**
    * Require `return` statements to either always or never specify values
-   * @see https://typescript-eslint.io/rules/consistent-return
+   * @see https://typescript-eslint.io/rules/consistent-return/
    */
   '@typescript-eslint/consistent-return'?: Linter.RuleEntry<TypescriptEslintConsistentReturn>
   /**
    * Enforce consistent usage of type assertions
-   * @see https://typescript-eslint.io/rules/consistent-type-assertions
+   * @see https://typescript-eslint.io/rules/consistent-type-assertions/
    */
   '@typescript-eslint/consistent-type-assertions'?: Linter.RuleEntry<TypescriptEslintConsistentTypeAssertions>
   /**
    * Enforce type definitions to consistently use either `interface` or `type`
-   * @see https://typescript-eslint.io/rules/consistent-type-definitions
+   * @see https://typescript-eslint.io/rules/consistent-type-definitions/
    */
   '@typescript-eslint/consistent-type-definitions'?: Linter.RuleEntry<TypescriptEslintConsistentTypeDefinitions>
   /**
    * Enforce consistent usage of type exports
-   * @see https://typescript-eslint.io/rules/consistent-type-exports
+   * @see https://typescript-eslint.io/rules/consistent-type-exports/
    */
   '@typescript-eslint/consistent-type-exports'?: Linter.RuleEntry<TypescriptEslintConsistentTypeExports>
   /**
    * Enforce consistent usage of type imports
-   * @see https://typescript-eslint.io/rules/consistent-type-imports
+   * @see https://typescript-eslint.io/rules/consistent-type-imports/
    */
   '@typescript-eslint/consistent-type-imports'?: Linter.RuleEntry<TypescriptEslintConsistentTypeImports>
   /**
    * Enforce default parameters to be last
-   * @see https://typescript-eslint.io/rules/default-param-last
+   * @see https://typescript-eslint.io/rules/default-param-last/
    */
   '@typescript-eslint/default-param-last'?: Linter.RuleEntry<[]>
   /**
    * Enforce dot notation whenever possible
-   * @see https://typescript-eslint.io/rules/dot-notation
+   * @see https://typescript-eslint.io/rules/dot-notation/
    */
   '@typescript-eslint/dot-notation'?: Linter.RuleEntry<TypescriptEslintDotNotation>
   /**
    * Require explicit return types on functions and class methods
-   * @see https://typescript-eslint.io/rules/explicit-function-return-type
+   * @see https://typescript-eslint.io/rules/explicit-function-return-type/
    */
   '@typescript-eslint/explicit-function-return-type'?: Linter.RuleEntry<TypescriptEslintExplicitFunctionReturnType>
   /**
    * Require explicit accessibility modifiers on class properties and methods
-   * @see https://typescript-eslint.io/rules/explicit-member-accessibility
+   * @see https://typescript-eslint.io/rules/explicit-member-accessibility/
    */
   '@typescript-eslint/explicit-member-accessibility'?: Linter.RuleEntry<TypescriptEslintExplicitMemberAccessibility>
   /**
    * Require explicit return and argument types on exported functions' and classes' public class methods
-   * @see https://typescript-eslint.io/rules/explicit-module-boundary-types
+   * @see https://typescript-eslint.io/rules/explicit-module-boundary-types/
    */
   '@typescript-eslint/explicit-module-boundary-types'?: Linter.RuleEntry<TypescriptEslintExplicitModuleBoundaryTypes>
   /**
    * Require or disallow initialization in variable declarations
-   * @see https://typescript-eslint.io/rules/init-declarations
+   * @see https://typescript-eslint.io/rules/init-declarations/
    */
   '@typescript-eslint/init-declarations'?: Linter.RuleEntry<TypescriptEslintInitDeclarations>
   /**
    * Enforce a maximum number of parameters in function definitions
-   * @see https://typescript-eslint.io/rules/max-params
+   * @see https://typescript-eslint.io/rules/max-params/
    */
   '@typescript-eslint/max-params'?: Linter.RuleEntry<TypescriptEslintMaxParams>
   /**
    * Require a consistent member declaration order
-   * @see https://typescript-eslint.io/rules/member-ordering
+   * @see https://typescript-eslint.io/rules/member-ordering/
    */
   '@typescript-eslint/member-ordering'?: Linter.RuleEntry<TypescriptEslintMemberOrdering>
   /**
    * Enforce using a particular method signature syntax
-   * @see https://typescript-eslint.io/rules/method-signature-style
+   * @see https://typescript-eslint.io/rules/method-signature-style/
    */
   '@typescript-eslint/method-signature-style'?: Linter.RuleEntry<TypescriptEslintMethodSignatureStyle>
   /**
    * Enforce naming conventions for everything across a codebase
-   * @see https://typescript-eslint.io/rules/naming-convention
+   * @see https://typescript-eslint.io/rules/naming-convention/
    */
   '@typescript-eslint/naming-convention'?: Linter.RuleEntry<TypescriptEslintNamingConvention>
   /**
    * Disallow generic `Array` constructors
-   * @see https://typescript-eslint.io/rules/no-array-constructor
+   * @see https://typescript-eslint.io/rules/no-array-constructor/
    */
   '@typescript-eslint/no-array-constructor'?: Linter.RuleEntry<[]>
   /**
    * Disallow using the `delete` operator on array values
-   * @see https://typescript-eslint.io/rules/no-array-delete
+   * @see https://typescript-eslint.io/rules/no-array-delete/
    */
   '@typescript-eslint/no-array-delete'?: Linter.RuleEntry<[]>
   /**
    * Require `.toString()` and `.toLocaleString()` to only be called on objects which provide useful information when stringified
-   * @see https://typescript-eslint.io/rules/no-base-to-string
+   * @see https://typescript-eslint.io/rules/no-base-to-string/
    */
   '@typescript-eslint/no-base-to-string'?: Linter.RuleEntry<TypescriptEslintNoBaseToString>
   /**
    * Disallow non-null assertion in locations that may be confusing
-   * @see https://typescript-eslint.io/rules/no-confusing-non-null-assertion
+   * @see https://typescript-eslint.io/rules/no-confusing-non-null-assertion/
    */
   '@typescript-eslint/no-confusing-non-null-assertion'?: Linter.RuleEntry<[]>
   /**
    * Require expressions of type void to appear in statement position
-   * @see https://typescript-eslint.io/rules/no-confusing-void-expression
+   * @see https://typescript-eslint.io/rules/no-confusing-void-expression/
    */
   '@typescript-eslint/no-confusing-void-expression'?: Linter.RuleEntry<TypescriptEslintNoConfusingVoidExpression>
   /**
    * Disallow using code marked as `@deprecated`
-   * @see https://typescript-eslint.io/rules/no-deprecated
+   * @see https://typescript-eslint.io/rules/no-deprecated/
    */
   '@typescript-eslint/no-deprecated'?: Linter.RuleEntry<TypescriptEslintNoDeprecated>
   /**
    * Disallow duplicate class members
-   * @see https://typescript-eslint.io/rules/no-dupe-class-members
+   * @see https://typescript-eslint.io/rules/no-dupe-class-members/
    */
   '@typescript-eslint/no-dupe-class-members'?: Linter.RuleEntry<[]>
   /**
    * Disallow duplicate enum member values
-   * @see https://typescript-eslint.io/rules/no-duplicate-enum-values
+   * @see https://typescript-eslint.io/rules/no-duplicate-enum-values/
    */
   '@typescript-eslint/no-duplicate-enum-values'?: Linter.RuleEntry<[]>
   /**
    * Disallow duplicate constituents of union or intersection types
-   * @see https://typescript-eslint.io/rules/no-duplicate-type-constituents
+   * @see https://typescript-eslint.io/rules/no-duplicate-type-constituents/
    */
   '@typescript-eslint/no-duplicate-type-constituents'?: Linter.RuleEntry<TypescriptEslintNoDuplicateTypeConstituents>
   /**
    * Disallow using the `delete` operator on computed key expressions
-   * @see https://typescript-eslint.io/rules/no-dynamic-delete
+   * @see https://typescript-eslint.io/rules/no-dynamic-delete/
    */
   '@typescript-eslint/no-dynamic-delete'?: Linter.RuleEntry<[]>
   /**
    * Disallow empty functions
-   * @see https://typescript-eslint.io/rules/no-empty-function
+   * @see https://typescript-eslint.io/rules/no-empty-function/
    */
   '@typescript-eslint/no-empty-function'?: Linter.RuleEntry<TypescriptEslintNoEmptyFunction>
   /**
    * Disallow the declaration of empty interfaces
-   * @see https://typescript-eslint.io/rules/no-empty-interface
+   * @see https://typescript-eslint.io/rules/no-empty-interface/
    * @deprecated
    */
   '@typescript-eslint/no-empty-interface'?: Linter.RuleEntry<TypescriptEslintNoEmptyInterface>
   /**
    * Disallow accidentally using the "empty object" type
-   * @see https://typescript-eslint.io/rules/no-empty-object-type
+   * @see https://typescript-eslint.io/rules/no-empty-object-type/
    */
   '@typescript-eslint/no-empty-object-type'?: Linter.RuleEntry<TypescriptEslintNoEmptyObjectType>
   /**
    * Disallow the `any` type
-   * @see https://typescript-eslint.io/rules/no-explicit-any
+   * @see https://typescript-eslint.io/rules/no-explicit-any/
    */
   '@typescript-eslint/no-explicit-any'?: Linter.RuleEntry<TypescriptEslintNoExplicitAny>
   /**
    * Disallow extra non-null assertions
-   * @see https://typescript-eslint.io/rules/no-extra-non-null-assertion
+   * @see https://typescript-eslint.io/rules/no-extra-non-null-assertion/
    */
   '@typescript-eslint/no-extra-non-null-assertion'?: Linter.RuleEntry<[]>
   /**
    * Disallow classes used as namespaces
-   * @see https://typescript-eslint.io/rules/no-extraneous-class
+   * @see https://typescript-eslint.io/rules/no-extraneous-class/
    */
   '@typescript-eslint/no-extraneous-class'?: Linter.RuleEntry<TypescriptEslintNoExtraneousClass>
   /**
    * Require Promise-like statements to be handled appropriately
-   * @see https://typescript-eslint.io/rules/no-floating-promises
+   * @see https://typescript-eslint.io/rules/no-floating-promises/
    */
   '@typescript-eslint/no-floating-promises'?: Linter.RuleEntry<TypescriptEslintNoFloatingPromises>
   /**
    * Disallow iterating over an array with a for-in loop
-   * @see https://typescript-eslint.io/rules/no-for-in-array
+   * @see https://typescript-eslint.io/rules/no-for-in-array/
    */
   '@typescript-eslint/no-for-in-array'?: Linter.RuleEntry<[]>
   /**
    * Disallow type operations that resolve to the "empty object" type
-   * @see https://typescript-eslint.io/rules/no-generated-empty-object-type
+   * @see https://typescript-eslint.io/rules/no-generated-empty-object-type/
    */
   '@typescript-eslint/no-generated-empty-object-type'?: Linter.RuleEntry<[]>
   /**
    * Disallow the use of `eval()`-like functions
-   * @see https://typescript-eslint.io/rules/no-implied-eval
+   * @see https://typescript-eslint.io/rules/no-implied-eval/
    */
   '@typescript-eslint/no-implied-eval'?: Linter.RuleEntry<[]>
   /**
    * Enforce the use of top-level import type qualifier when an import only has specifiers with inline type qualifiers
-   * @see https://typescript-eslint.io/rules/no-import-type-side-effects
+   * @see https://typescript-eslint.io/rules/no-import-type-side-effects/
    */
   '@typescript-eslint/no-import-type-side-effects'?: Linter.RuleEntry<[]>
   /**
    * Disallow explicit type declarations for variables or parameters initialized to a number, string, or boolean
-   * @see https://typescript-eslint.io/rules/no-inferrable-types
+   * @see https://typescript-eslint.io/rules/no-inferrable-types/
    */
   '@typescript-eslint/no-inferrable-types'?: Linter.RuleEntry<TypescriptEslintNoInferrableTypes>
   /**
    * Disallow `this` keywords outside of classes or class-like objects
-   * @see https://typescript-eslint.io/rules/no-invalid-this
+   * @see https://typescript-eslint.io/rules/no-invalid-this/
    */
   '@typescript-eslint/no-invalid-this'?: Linter.RuleEntry<TypescriptEslintNoInvalidThis>
   /**
    * Disallow `void` type outside of generic or return types
-   * @see https://typescript-eslint.io/rules/no-invalid-void-type
+   * @see https://typescript-eslint.io/rules/no-invalid-void-type/
    */
   '@typescript-eslint/no-invalid-void-type'?: Linter.RuleEntry<TypescriptEslintNoInvalidVoidType>
   /**
    * Disallow function declarations that contain unsafe references inside loop statements
-   * @see https://typescript-eslint.io/rules/no-loop-func
+   * @see https://typescript-eslint.io/rules/no-loop-func/
    * @deprecated
    */
   '@typescript-eslint/no-loop-func'?: Linter.RuleEntry<[]>
   /**
    * Disallow literal numbers that lose precision
-   * @see https://typescript-eslint.io/rules/no-loss-of-precision
+   * @see https://typescript-eslint.io/rules/no-loss-of-precision/
    * @deprecated
    */
   '@typescript-eslint/no-loss-of-precision'?: Linter.RuleEntry<[]>
   /**
    * Disallow magic numbers
-   * @see https://typescript-eslint.io/rules/no-magic-numbers
+   * @see https://typescript-eslint.io/rules/no-magic-numbers/
    */
   '@typescript-eslint/no-magic-numbers'?: Linter.RuleEntry<TypescriptEslintNoMagicNumbers>
   /**
    * Disallow the `void` operator except when used to discard a value
-   * @see https://typescript-eslint.io/rules/no-meaningless-void-operator
+   * @see https://typescript-eslint.io/rules/no-meaningless-void-operator/
    */
   '@typescript-eslint/no-meaningless-void-operator'?: Linter.RuleEntry<TypescriptEslintNoMeaninglessVoidOperator>
   /**
    * Enforce valid definition of `new` and `constructor`
-   * @see https://typescript-eslint.io/rules/no-misused-new
+   * @see https://typescript-eslint.io/rules/no-misused-new/
    */
   '@typescript-eslint/no-misused-new'?: Linter.RuleEntry<[]>
   /**
    * Disallow Promises in places not designed to handle them
-   * @see https://typescript-eslint.io/rules/no-misused-promises
+   * @see https://typescript-eslint.io/rules/no-misused-promises/
    */
   '@typescript-eslint/no-misused-promises'?: Linter.RuleEntry<TypescriptEslintNoMisusedPromises>
   /**
    * Disallow using the spread operator when it might cause unexpected behavior
-   * @see https://typescript-eslint.io/rules/no-misused-spread
+   * @see https://typescript-eslint.io/rules/no-misused-spread/
    */
   '@typescript-eslint/no-misused-spread'?: Linter.RuleEntry<TypescriptEslintNoMisusedSpread>
   /**
    * Disallow enums from having both number and string members
-   * @see https://typescript-eslint.io/rules/no-mixed-enums
+   * @see https://typescript-eslint.io/rules/no-mixed-enums/
    */
   '@typescript-eslint/no-mixed-enums'?: Linter.RuleEntry<[]>
   /**
    * Disallow TypeScript namespaces
-   * @see https://typescript-eslint.io/rules/no-namespace
+   * @see https://typescript-eslint.io/rules/no-namespace/
    */
   '@typescript-eslint/no-namespace'?: Linter.RuleEntry<TypescriptEslintNoNamespace>
   /**
    * Disallow non-null assertions in the left operand of a nullish coalescing operator
-   * @see https://typescript-eslint.io/rules/no-non-null-asserted-nullish-coalescing
+   * @see https://typescript-eslint.io/rules/no-non-null-asserted-nullish-coalescing/
    */
   '@typescript-eslint/no-non-null-asserted-nullish-coalescing'?: Linter.RuleEntry<[]>
   /**
    * Disallow non-null assertions after an optional chain expression
-   * @see https://typescript-eslint.io/rules/no-non-null-asserted-optional-chain
+   * @see https://typescript-eslint.io/rules/no-non-null-asserted-optional-chain/
    */
   '@typescript-eslint/no-non-null-asserted-optional-chain'?: Linter.RuleEntry<[]>
   /**
    * Disallow non-null assertions using the `!` postfix operator
-   * @see https://typescript-eslint.io/rules/no-non-null-assertion
+   * @see https://typescript-eslint.io/rules/no-non-null-assertion/
    */
   '@typescript-eslint/no-non-null-assertion'?: Linter.RuleEntry<[]>
   /**
    * Disallow variable redeclaration
-   * @see https://typescript-eslint.io/rules/no-redeclare
+   * @see https://typescript-eslint.io/rules/no-redeclare/
    */
   '@typescript-eslint/no-redeclare'?: Linter.RuleEntry<TypescriptEslintNoRedeclare>
   /**
    * Disallow members of unions and intersections that do nothing or override type information
-   * @see https://typescript-eslint.io/rules/no-redundant-type-constituents
+   * @see https://typescript-eslint.io/rules/no-redundant-type-constituents/
    */
   '@typescript-eslint/no-redundant-type-constituents'?: Linter.RuleEntry<[]>
   /**
    * Disallow invocation of `require()`
-   * @see https://typescript-eslint.io/rules/no-require-imports
+   * @see https://typescript-eslint.io/rules/no-require-imports/
    */
   '@typescript-eslint/no-require-imports'?: Linter.RuleEntry<TypescriptEslintNoRequireImports>
   /**
    * Disallow specified modules when loaded by `import`
-   * @see https://typescript-eslint.io/rules/no-restricted-imports
+   * @see https://typescript-eslint.io/rules/no-restricted-imports/
    * @deprecated
    */
   '@typescript-eslint/no-restricted-imports'?: Linter.RuleEntry<TypescriptEslintNoRestrictedImports>
   /**
    * Disallow certain types
-   * @see https://typescript-eslint.io/rules/no-restricted-types
+   * @see https://typescript-eslint.io/rules/no-restricted-types/
    */
   '@typescript-eslint/no-restricted-types'?: Linter.RuleEntry<TypescriptEslintNoRestrictedTypes>
   /**
    * Disallow variable declarations from shadowing variables declared in the outer scope
-   * @see https://typescript-eslint.io/rules/no-shadow
+   * @see https://typescript-eslint.io/rules/no-shadow/
    */
   '@typescript-eslint/no-shadow'?: Linter.RuleEntry<TypescriptEslintNoShadow>
   /**
    * Disallow aliasing `this`
-   * @see https://typescript-eslint.io/rules/no-this-alias
+   * @see https://typescript-eslint.io/rules/no-this-alias/
    */
   '@typescript-eslint/no-this-alias'?: Linter.RuleEntry<TypescriptEslintNoThisAlias>
   /**
    * Disallow type aliases
-   * @see https://typescript-eslint.io/rules/no-type-alias
+   * @see https://typescript-eslint.io/rules/no-type-alias/
    * @deprecated
    */
   '@typescript-eslint/no-type-alias'?: Linter.RuleEntry<TypescriptEslintNoTypeAlias>
   /**
    * Disallow unnecessary equality comparisons against boolean literals
-   * @see https://typescript-eslint.io/rules/no-unnecessary-boolean-literal-compare
+   * @see https://typescript-eslint.io/rules/no-unnecessary-boolean-literal-compare/
    */
   '@typescript-eslint/no-unnecessary-boolean-literal-compare'?: Linter.RuleEntry<TypescriptEslintNoUnnecessaryBooleanLiteralCompare>
   /**
    * Disallow conditionals where the type is always truthy or always falsy
-   * @see https://typescript-eslint.io/rules/no-unnecessary-condition
+   * @see https://typescript-eslint.io/rules/no-unnecessary-condition/
    */
   '@typescript-eslint/no-unnecessary-condition'?: Linter.RuleEntry<TypescriptEslintNoUnnecessaryCondition>
   /**
    * Disallow unnecessary assignment of constructor property parameter
-   * @see https://typescript-eslint.io/rules/no-unnecessary-parameter-property-assignment
+   * @see https://typescript-eslint.io/rules/no-unnecessary-parameter-property-assignment/
    */
   '@typescript-eslint/no-unnecessary-parameter-property-assignment'?: Linter.RuleEntry<[]>
   /**
    * Disallow unnecessary namespace qualifiers
-   * @see https://typescript-eslint.io/rules/no-unnecessary-qualifier
+   * @see https://typescript-eslint.io/rules/no-unnecessary-qualifier/
    */
   '@typescript-eslint/no-unnecessary-qualifier'?: Linter.RuleEntry<[]>
   /**
    * Disallow unnecessary template expressions
-   * @see https://typescript-eslint.io/rules/no-unnecessary-template-expression
+   * @see https://typescript-eslint.io/rules/no-unnecessary-template-expression/
    */
   '@typescript-eslint/no-unnecessary-template-expression'?: Linter.RuleEntry<[]>
   /**
    * Disallow type arguments that are equal to the default
-   * @see https://typescript-eslint.io/rules/no-unnecessary-type-arguments
+   * @see https://typescript-eslint.io/rules/no-unnecessary-type-arguments/
    */
   '@typescript-eslint/no-unnecessary-type-arguments'?: Linter.RuleEntry<[]>
   /**
    * Disallow type assertions that do not change the type of an expression
-   * @see https://typescript-eslint.io/rules/no-unnecessary-type-assertion
+   * @see https://typescript-eslint.io/rules/no-unnecessary-type-assertion/
    */
   '@typescript-eslint/no-unnecessary-type-assertion'?: Linter.RuleEntry<TypescriptEslintNoUnnecessaryTypeAssertion>
   /**
    * Disallow unnecessary constraints on generic types
-   * @see https://typescript-eslint.io/rules/no-unnecessary-type-constraint
+   * @see https://typescript-eslint.io/rules/no-unnecessary-type-constraint/
    */
   '@typescript-eslint/no-unnecessary-type-constraint'?: Linter.RuleEntry<[]>
   /**
    * Disallow conversion idioms when they do not change the type or value of the expression
-   * @see https://typescript-eslint.io/rules/no-unnecessary-type-conversion
+   * @see https://typescript-eslint.io/rules/no-unnecessary-type-conversion/
    */
   '@typescript-eslint/no-unnecessary-type-conversion'?: Linter.RuleEntry<[]>
   /**
    * Disallow type parameters that aren't used multiple times
-   * @see https://typescript-eslint.io/rules/no-unnecessary-type-parameters
+   * @see https://typescript-eslint.io/rules/no-unnecessary-type-parameters/
    */
   '@typescript-eslint/no-unnecessary-type-parameters'?: Linter.RuleEntry<[]>
   /**
    * Disallow calling a function with a value with type `any`
-   * @see https://typescript-eslint.io/rules/no-unsafe-argument
+   * @see https://typescript-eslint.io/rules/no-unsafe-argument/
    */
   '@typescript-eslint/no-unsafe-argument'?: Linter.RuleEntry<[]>
   /**
    * Disallow assigning a value with type `any` to variables and properties
-   * @see https://typescript-eslint.io/rules/no-unsafe-assignment
+   * @see https://typescript-eslint.io/rules/no-unsafe-assignment/
    */
   '@typescript-eslint/no-unsafe-assignment'?: Linter.RuleEntry<[]>
   /**
    * Disallow calling a value with type `any`
-   * @see https://typescript-eslint.io/rules/no-unsafe-call
+   * @see https://typescript-eslint.io/rules/no-unsafe-call/
    */
   '@typescript-eslint/no-unsafe-call'?: Linter.RuleEntry<[]>
   /**
    * Disallow assigning non-instance values to class instance typed locations
-   * @see https://typescript-eslint.io/rules/no-unsafe-class-instance-assignment
+   * @see https://typescript-eslint.io/rules/no-unsafe-class-instance-assignment/
    */
   '@typescript-eslint/no-unsafe-class-instance-assignment'?: Linter.RuleEntry<[]>
   /**
    * Disallow unsafe declaration merging
-   * @see https://typescript-eslint.io/rules/no-unsafe-declaration-merging
+   * @see https://typescript-eslint.io/rules/no-unsafe-declaration-merging/
    */
   '@typescript-eslint/no-unsafe-declaration-merging'?: Linter.RuleEntry<[]>
   /**
    * Disallow assigning non-enum values to enum typed locations
-   * @see https://typescript-eslint.io/rules/no-unsafe-enum-assignment
+   * @see https://typescript-eslint.io/rules/no-unsafe-enum-assignment/
    */
   '@typescript-eslint/no-unsafe-enum-assignment'?: Linter.RuleEntry<[]>
   /**
    * Disallow comparing an enum value with a non-enum value
-   * @see https://typescript-eslint.io/rules/no-unsafe-enum-comparison
+   * @see https://typescript-eslint.io/rules/no-unsafe-enum-comparison/
    */
   '@typescript-eslint/no-unsafe-enum-comparison'?: Linter.RuleEntry<[]>
   /**
    * Disallow using the unsafe built-in Function type
-   * @see https://typescript-eslint.io/rules/no-unsafe-function-type
+   * @see https://typescript-eslint.io/rules/no-unsafe-function-type/
    */
   '@typescript-eslint/no-unsafe-function-type'?: Linter.RuleEntry<[]>
   /**
    * Disallow member access on a value with type `any`
-   * @see https://typescript-eslint.io/rules/no-unsafe-member-access
+   * @see https://typescript-eslint.io/rules/no-unsafe-member-access/
    */
   '@typescript-eslint/no-unsafe-member-access'?: Linter.RuleEntry<TypescriptEslintNoUnsafeMemberAccess>
   /**
    * Disallow returning a value with type `any` from a function
-   * @see https://typescript-eslint.io/rules/no-unsafe-return
+   * @see https://typescript-eslint.io/rules/no-unsafe-return/
    */
   '@typescript-eslint/no-unsafe-return'?: Linter.RuleEntry<[]>
   /**
    * Disallow type assertions that narrow a type
-   * @see https://typescript-eslint.io/rules/no-unsafe-type-assertion
+   * @see https://typescript-eslint.io/rules/no-unsafe-type-assertion/
    */
   '@typescript-eslint/no-unsafe-type-assertion'?: Linter.RuleEntry<[]>
   /**
    * Require unary negation to take a number
-   * @see https://typescript-eslint.io/rules/no-unsafe-unary-minus
+   * @see https://typescript-eslint.io/rules/no-unsafe-unary-minus/
    */
   '@typescript-eslint/no-unsafe-unary-minus'?: Linter.RuleEntry<[]>
   /**
    * Disallow unused expressions
-   * @see https://typescript-eslint.io/rules/no-unused-expressions
+   * @see https://typescript-eslint.io/rules/no-unused-expressions/
    */
   '@typescript-eslint/no-unused-expressions'?: Linter.RuleEntry<TypescriptEslintNoUnusedExpressions>
   /**
    * Disallow unused private class members
-   * @see https://typescript-eslint.io/rules/no-unused-private-class-members
+   * @see https://typescript-eslint.io/rules/no-unused-private-class-members/
    */
   '@typescript-eslint/no-unused-private-class-members'?: Linter.RuleEntry<[]>
   /**
    * Disallow unused variables
-   * @see https://typescript-eslint.io/rules/no-unused-vars
+   * @see https://typescript-eslint.io/rules/no-unused-vars/
    */
   '@typescript-eslint/no-unused-vars'?: Linter.RuleEntry<TypescriptEslintNoUnusedVars>
   /**
    * Disallow the use of variables before they are defined
-   * @see https://typescript-eslint.io/rules/no-use-before-define
+   * @see https://typescript-eslint.io/rules/no-use-before-define/
    */
   '@typescript-eslint/no-use-before-define'?: Linter.RuleEntry<TypescriptEslintNoUseBeforeDefine>
   /**
    * Disallow unnecessary constructors
-   * @see https://typescript-eslint.io/rules/no-useless-constructor
+   * @see https://typescript-eslint.io/rules/no-useless-constructor/
    */
   '@typescript-eslint/no-useless-constructor'?: Linter.RuleEntry<[]>
   /**
    * Disallow default values that will never be used
-   * @see https://typescript-eslint.io/rules/no-useless-default-assignment
+   * @see https://typescript-eslint.io/rules/no-useless-default-assignment/
    */
   '@typescript-eslint/no-useless-default-assignment'?: Linter.RuleEntry<TypescriptEslintNoUselessDefaultAssignment>
   /**
    * Disallow empty exports that don't change anything in a module file
-   * @see https://typescript-eslint.io/rules/no-useless-empty-export
+   * @see https://typescript-eslint.io/rules/no-useless-empty-export/
    */
   '@typescript-eslint/no-useless-empty-export'?: Linter.RuleEntry<[]>
   /**
    * Disallow `require` statements except in import statements
-   * @see https://typescript-eslint.io/rules/no-var-requires
+   * @see https://typescript-eslint.io/rules/no-var-requires/
    * @deprecated
    */
   '@typescript-eslint/no-var-requires'?: Linter.RuleEntry<TypescriptEslintNoVarRequires>
   /**
    * Disallow using confusing built-in primitive class wrappers
-   * @see https://typescript-eslint.io/rules/no-wrapper-object-types
+   * @see https://typescript-eslint.io/rules/no-wrapper-object-types/
    */
   '@typescript-eslint/no-wrapper-object-types'?: Linter.RuleEntry<[]>
   /**
    * Enforce non-null assertions over explicit type assertions
-   * @see https://typescript-eslint.io/rules/non-nullable-type-assertion-style
+   * @see https://typescript-eslint.io/rules/non-nullable-type-assertion-style/
    */
   '@typescript-eslint/non-nullable-type-assertion-style'?: Linter.RuleEntry<[]>
   /**
    * Disallow throwing non-`Error` values as exceptions
-   * @see https://typescript-eslint.io/rules/only-throw-error
+   * @see https://typescript-eslint.io/rules/only-throw-error/
    */
   '@typescript-eslint/only-throw-error'?: Linter.RuleEntry<TypescriptEslintOnlyThrowError>
   /**
    * Require or disallow parameter properties in class constructors
-   * @see https://typescript-eslint.io/rules/parameter-properties
+   * @see https://typescript-eslint.io/rules/parameter-properties/
    */
   '@typescript-eslint/parameter-properties'?: Linter.RuleEntry<TypescriptEslintParameterProperties>
   /**
    * Enforce the use of `as const` over literal type
-   * @see https://typescript-eslint.io/rules/prefer-as-const
+   * @see https://typescript-eslint.io/rules/prefer-as-const/
    */
   '@typescript-eslint/prefer-as-const'?: Linter.RuleEntry<[]>
   /**
    * Require destructuring from arrays and/or objects
-   * @see https://typescript-eslint.io/rules/prefer-destructuring
+   * @see https://typescript-eslint.io/rules/prefer-destructuring/
    */
   '@typescript-eslint/prefer-destructuring'?: Linter.RuleEntry<TypescriptEslintPreferDestructuring>
   /**
    * Require each enum member value to be explicitly initialized
-   * @see https://typescript-eslint.io/rules/prefer-enum-initializers
+   * @see https://typescript-eslint.io/rules/prefer-enum-initializers/
    */
   '@typescript-eslint/prefer-enum-initializers'?: Linter.RuleEntry<[]>
   /**
    * Enforce the use of Array.prototype.find() over Array.prototype.filter() followed by [0] when looking for a single result
-   * @see https://typescript-eslint.io/rules/prefer-find
+   * @see https://typescript-eslint.io/rules/prefer-find/
    */
   '@typescript-eslint/prefer-find'?: Linter.RuleEntry<[]>
   /**
    * Enforce the use of `for-of` loop over the standard `for` loop where possible
-   * @see https://typescript-eslint.io/rules/prefer-for-of
+   * @see https://typescript-eslint.io/rules/prefer-for-of/
    */
   '@typescript-eslint/prefer-for-of'?: Linter.RuleEntry<[]>
   /**
    * Enforce using function types instead of interfaces with call signatures
-   * @see https://typescript-eslint.io/rules/prefer-function-type
+   * @see https://typescript-eslint.io/rules/prefer-function-type/
    */
   '@typescript-eslint/prefer-function-type'?: Linter.RuleEntry<[]>
   /**
    * Enforce `includes` method over `indexOf` method
-   * @see https://typescript-eslint.io/rules/prefer-includes
+   * @see https://typescript-eslint.io/rules/prefer-includes/
    */
   '@typescript-eslint/prefer-includes'?: Linter.RuleEntry<[]>
   /**
    * Require all enum members to be literal values
-   * @see https://typescript-eslint.io/rules/prefer-literal-enum-member
+   * @see https://typescript-eslint.io/rules/prefer-literal-enum-member/
    */
   '@typescript-eslint/prefer-literal-enum-member'?: Linter.RuleEntry<TypescriptEslintPreferLiteralEnumMember>
   /**
    * Require using `namespace` keyword over `module` keyword to declare custom TypeScript modules
-   * @see https://typescript-eslint.io/rules/prefer-namespace-keyword
+   * @see https://typescript-eslint.io/rules/prefer-namespace-keyword/
    */
   '@typescript-eslint/prefer-namespace-keyword'?: Linter.RuleEntry<[]>
   /**
    * Enforce using the nullish coalescing operator instead of logical assignments or chaining
-   * @see https://typescript-eslint.io/rules/prefer-nullish-coalescing
+   * @see https://typescript-eslint.io/rules/prefer-nullish-coalescing/
    */
   '@typescript-eslint/prefer-nullish-coalescing'?: Linter.RuleEntry<TypescriptEslintPreferNullishCoalescing>
   /**
    * Enforce using concise optional chain expressions instead of chained logical ands, negated logical ors, or empty objects
-   * @see https://typescript-eslint.io/rules/prefer-optional-chain
+   * @see https://typescript-eslint.io/rules/prefer-optional-chain/
    */
   '@typescript-eslint/prefer-optional-chain'?: Linter.RuleEntry<TypescriptEslintPreferOptionalChain>
   /**
    * Require using Error objects as Promise rejection reasons
-   * @see https://typescript-eslint.io/rules/prefer-promise-reject-errors
+   * @see https://typescript-eslint.io/rules/prefer-promise-reject-errors/
    */
   '@typescript-eslint/prefer-promise-reject-errors'?: Linter.RuleEntry<TypescriptEslintPreferPromiseRejectErrors>
   /**
    * Require private members to be marked as `readonly` if they're never modified outside of the constructor
-   * @see https://typescript-eslint.io/rules/prefer-readonly
+   * @see https://typescript-eslint.io/rules/prefer-readonly/
    */
   '@typescript-eslint/prefer-readonly'?: Linter.RuleEntry<TypescriptEslintPreferReadonly>
   /**
    * Require function parameters to be typed as `readonly` to prevent accidental mutation of inputs
-   * @see https://typescript-eslint.io/rules/prefer-readonly-parameter-types
+   * @see https://typescript-eslint.io/rules/prefer-readonly-parameter-types/
    */
   '@typescript-eslint/prefer-readonly-parameter-types'?: Linter.RuleEntry<TypescriptEslintPreferReadonlyParameterTypes>
   /**
    * Enforce using type parameter when calling `Array#reduce` instead of using a type assertion
-   * @see https://typescript-eslint.io/rules/prefer-reduce-type-parameter
+   * @see https://typescript-eslint.io/rules/prefer-reduce-type-parameter/
    */
   '@typescript-eslint/prefer-reduce-type-parameter'?: Linter.RuleEntry<[]>
   /**
    * Enforce `RegExp#exec` over `String#match` if no global flag is provided
-   * @see https://typescript-eslint.io/rules/prefer-regexp-exec
+   * @see https://typescript-eslint.io/rules/prefer-regexp-exec/
    */
   '@typescript-eslint/prefer-regexp-exec'?: Linter.RuleEntry<[]>
   /**
    * Enforce that `this` is used when only `this` type is returned
-   * @see https://typescript-eslint.io/rules/prefer-return-this-type
+   * @see https://typescript-eslint.io/rules/prefer-return-this-type/
    */
   '@typescript-eslint/prefer-return-this-type'?: Linter.RuleEntry<[]>
   /**
    * Enforce using `String#startsWith` and `String#endsWith` over other equivalent methods of checking substrings
-   * @see https://typescript-eslint.io/rules/prefer-string-starts-ends-with
+   * @see https://typescript-eslint.io/rules/prefer-string-starts-ends-with/
    */
   '@typescript-eslint/prefer-string-starts-ends-with'?: Linter.RuleEntry<TypescriptEslintPreferStringStartsEndsWith>
   /**
    * Enforce using `@ts-expect-error` over `@ts-ignore`
-   * @see https://typescript-eslint.io/rules/prefer-ts-expect-error
+   * @see https://typescript-eslint.io/rules/prefer-ts-expect-error/
    * @deprecated
    */
   '@typescript-eslint/prefer-ts-expect-error'?: Linter.RuleEntry<[]>
   /**
    * Require any function or method that returns a Promise to be marked async
-   * @see https://typescript-eslint.io/rules/promise-function-async
+   * @see https://typescript-eslint.io/rules/promise-function-async/
    */
   '@typescript-eslint/promise-function-async'?: Linter.RuleEntry<TypescriptEslintPromiseFunctionAsync>
   /**
    * Enforce that `get()` types should be assignable to their equivalent `set()` type
-   * @see https://typescript-eslint.io/rules/related-getter-setter-pairs
+   * @see https://typescript-eslint.io/rules/related-getter-setter-pairs/
    */
   '@typescript-eslint/related-getter-setter-pairs'?: Linter.RuleEntry<[]>
   /**
    * Require `Array#sort` and `Array#toSorted` calls to always provide a `compareFunction`
-   * @see https://typescript-eslint.io/rules/require-array-sort-compare
+   * @see https://typescript-eslint.io/rules/require-array-sort-compare/
    */
   '@typescript-eslint/require-array-sort-compare'?: Linter.RuleEntry<TypescriptEslintRequireArraySortCompare>
   /**
    * Disallow async functions which do not return promises and have no `await` expression
-   * @see https://typescript-eslint.io/rules/require-await
+   * @see https://typescript-eslint.io/rules/require-await/
    */
   '@typescript-eslint/require-await'?: Linter.RuleEntry<[]>
   /**
    * Require both operands of addition to be the same type and be `bigint`, `number`, or `string`
-   * @see https://typescript-eslint.io/rules/restrict-plus-operands
+   * @see https://typescript-eslint.io/rules/restrict-plus-operands/
    */
   '@typescript-eslint/restrict-plus-operands'?: Linter.RuleEntry<TypescriptEslintRestrictPlusOperands>
   /**
    * Enforce template literal expressions to be of `string` type
-   * @see https://typescript-eslint.io/rules/restrict-template-expressions
+   * @see https://typescript-eslint.io/rules/restrict-template-expressions/
    */
   '@typescript-eslint/restrict-template-expressions'?: Linter.RuleEntry<TypescriptEslintRestrictTemplateExpressions>
   /**
    * Enforce consistent awaiting of returned promises
-   * @see https://typescript-eslint.io/rules/return-await
+   * @see https://typescript-eslint.io/rules/return-await/
    */
   '@typescript-eslint/return-await'?: Linter.RuleEntry<TypescriptEslintReturnAwait>
   /**
    * Enforce constituents of a type union/intersection to be sorted alphabetically
-   * @see https://typescript-eslint.io/rules/sort-type-constituents
+   * @see https://typescript-eslint.io/rules/sort-type-constituents/
    * @deprecated
    */
   '@typescript-eslint/sort-type-constituents'?: Linter.RuleEntry<TypescriptEslintSortTypeConstituents>
   /**
    * Disallow certain types in boolean expressions
-   * @see https://typescript-eslint.io/rules/strict-boolean-expressions
+   * @see https://typescript-eslint.io/rules/strict-boolean-expressions/
    */
   '@typescript-eslint/strict-boolean-expressions'?: Linter.RuleEntry<TypescriptEslintStrictBooleanExpressions>
   /**
    * Disallow passing a value-returning function in a position accepting a void function
-   * @see https://typescript-eslint.io/rules/strict-void-return
+   * @see https://typescript-eslint.io/rules/strict-void-return/
    */
   '@typescript-eslint/strict-void-return'?: Linter.RuleEntry<TypescriptEslintStrictVoidReturn>
   /**
    * Require switch-case statements to be exhaustive
-   * @see https://typescript-eslint.io/rules/switch-exhaustiveness-check
+   * @see https://typescript-eslint.io/rules/switch-exhaustiveness-check/
    */
   '@typescript-eslint/switch-exhaustiveness-check'?: Linter.RuleEntry<TypescriptEslintSwitchExhaustivenessCheck>
   /**
    * Disallow certain triple slash directives in favor of ES6-style import declarations
-   * @see https://typescript-eslint.io/rules/triple-slash-reference
+   * @see https://typescript-eslint.io/rules/triple-slash-reference/
    */
   '@typescript-eslint/triple-slash-reference'?: Linter.RuleEntry<TypescriptEslintTripleSlashReference>
   /**
    * Require type annotations in certain places
-   * @see https://typescript-eslint.io/rules/typedef
+   * @see https://typescript-eslint.io/rules/typedef/
    * @deprecated
    */
   '@typescript-eslint/typedef'?: Linter.RuleEntry<TypescriptEslintTypedef>
   /**
    * Enforce unbound methods are called with their expected scope
-   * @see https://typescript-eslint.io/rules/unbound-method
+   * @see https://typescript-eslint.io/rules/unbound-method/
    */
   '@typescript-eslint/unbound-method'?: Linter.RuleEntry<TypescriptEslintUnboundMethod>
   /**
    * Disallow two overloads that could be unified into one with a union or an optional/rest parameter
-   * @see https://typescript-eslint.io/rules/unified-signatures
+   * @see https://typescript-eslint.io/rules/unified-signatures/
    */
   '@typescript-eslint/unified-signatures'?: Linter.RuleEntry<TypescriptEslintUnifiedSignatures>
   /**
    * Enforce typing arguments in Promise rejection callbacks as `unknown`
-   * @see https://typescript-eslint.io/rules/use-unknown-in-catch-callback-variable
+   * @see https://typescript-eslint.io/rules/use-unknown-in-catch-callback-variable/
    */
   '@typescript-eslint/use-unknown-in-catch-callback-variable'?: Linter.RuleEntry<[]>
   /**
@@ -3657,258 +3667,263 @@ export interface RuleOptions {
   'implicit-arrow-linebreak'?: Linter.RuleEntry<ImplicitArrowLinebreak>
   /**
    * Forbid authoring of barrel files.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/avoid-barrel-files.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/avoid-barrel-files.md
    */
   'import-x/avoid-barrel-files'?: Linter.RuleEntry<ImportXAvoidBarrelFiles>
   /**
    * Forbid importing barrel files.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/avoid-importing-barrel-files.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/avoid-importing-barrel-files.md
    */
   'import-x/avoid-importing-barrel-files'?: Linter.RuleEntry<ImportXAvoidImportingBarrelFiles>
   /**
    * Forbid namespace imports.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/avoid-namespace-import.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/avoid-namespace-import.md
    */
   'import-x/avoid-namespace-import'?: Linter.RuleEntry<ImportXAvoidNamespaceImport>
   /**
    * Forbid re-exporting * from a module.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/avoid-re-export-all.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/avoid-re-export-all.md
    */
   'import-x/avoid-re-export-all'?: Linter.RuleEntry<[]>
   /**
    * Enforce or ban the use of inline type-only markers for named imports.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/consistent-type-specifier-style.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/consistent-type-specifier-style.md
    */
   'import-x/consistent-type-specifier-style'?: Linter.RuleEntry<ImportXConsistentTypeSpecifierStyle>
   /**
    * Ensure a default export is present, given a default import.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/default.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/default.md
    */
   'import-x/default'?: Linter.RuleEntry<[]>
   /**
    * Enforce a leading comment with the webpackChunkName for dynamic imports.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/dynamic-import-chunkname.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/dynamic-import-chunkname.md
    */
   'import-x/dynamic-import-chunkname'?: Linter.RuleEntry<ImportXDynamicImportChunkname>
   /**
    * Forbid any invalid exports, i.e. re-export of the same name.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/export.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/export.md
    */
   'import-x/export'?: Linter.RuleEntry<[]>
   /**
    * Ensure all exports appear after other statements.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/exports-last.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/exports-last.md
    */
   'import-x/exports-last'?: Linter.RuleEntry<[]>
   /**
    * Ensure consistent use of file extension within the import path.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/extensions.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/extensions.md
    */
   'import-x/extensions'?: Linter.RuleEntry<ImportXExtensions>
   /**
    * Ensure all imports appear before other statements.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/first.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/first.md
    */
   'import-x/first'?: Linter.RuleEntry<ImportXFirst>
   /**
    * Prefer named exports to be grouped together in a single export declaration.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/group-exports.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/group-exports.md
    */
   'import-x/group-exports'?: Linter.RuleEntry<[]>
   /**
    * Replaced by `import-x/first`.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/imports-first.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/imports-first.md
    * @deprecated
    */
   'import-x/imports-first'?: Linter.RuleEntry<ImportXImportsFirst>
   /**
    * Enforce the maximum number of dependencies a module can have.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/max-dependencies.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/max-dependencies.md
    */
   'import-x/max-dependencies'?: Linter.RuleEntry<ImportXMaxDependencies>
   /**
    * Ensure named imports correspond to a named export in the remote file.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/named.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/named.md
    */
   'import-x/named'?: Linter.RuleEntry<ImportXNamed>
   /**
    * Ensure imported namespaces contain dereferenced properties as they are dereferenced.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/namespace.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/namespace.md
    */
   'import-x/namespace'?: Linter.RuleEntry<ImportXNamespace>
   /**
    * Enforce a newline after import statements.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/newline-after-import.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/newline-after-import.md
    */
   'import-x/newline-after-import'?: Linter.RuleEntry<ImportXNewlineAfterImport>
   /**
    * Forbid import of modules using absolute paths.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-absolute-path.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-absolute-path.md
    */
   'import-x/no-absolute-path'?: Linter.RuleEntry<ImportXNoAbsolutePath>
   /**
    * Forbid AMD `require` and `define` calls.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-amd.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-amd.md
    */
   'import-x/no-amd'?: Linter.RuleEntry<[]>
   /**
    * Forbid anonymous values as default exports.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-anonymous-default-export.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-anonymous-default-export.md
    */
   'import-x/no-anonymous-default-export'?: Linter.RuleEntry<ImportXNoAnonymousDefaultExport>
   /**
    * Forbid CommonJS `require` calls and `module.exports` or `exports.*`.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-commonjs.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-commonjs.md
    */
   'import-x/no-commonjs'?: Linter.RuleEntry<ImportXNoCommonjs>
   /**
    * Forbid a module from importing a module with a dependency path back to itself.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-cycle.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-cycle.md
    */
   'import-x/no-cycle'?: Linter.RuleEntry<ImportXNoCycle>
   /**
    * Forbid default exports.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-default-export.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-default-export.md
    */
   'import-x/no-default-export'?: Linter.RuleEntry<[]>
   /**
    * Forbid imported names marked with `@deprecated` documentation tag.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-deprecated.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-deprecated.md
    */
   'import-x/no-deprecated'?: Linter.RuleEntry<[]>
   /**
    * Forbid repeated import of the same module in multiple places.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-duplicates.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-duplicates.md
    */
   'import-x/no-duplicates'?: Linter.RuleEntry<ImportXNoDuplicates>
   /**
    * Forbid `require()` calls with expressions.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-dynamic-require.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-dynamic-require.md
    */
   'import-x/no-dynamic-require'?: Linter.RuleEntry<ImportXNoDynamicRequire>
   /**
    * Forbid empty named import blocks.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-empty-named-blocks.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-empty-named-blocks.md
    */
   'import-x/no-empty-named-blocks'?: Linter.RuleEntry<[]>
   /**
    * Forbid the use of extraneous packages.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-extraneous-dependencies.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-extraneous-dependencies.md
    */
   'import-x/no-extraneous-dependencies'?: Linter.RuleEntry<ImportXNoExtraneousDependencies>
   /**
    * Forbid import statements with CommonJS module.exports.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-import-module-exports.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-import-module-exports.md
    */
   'import-x/no-import-module-exports'?: Linter.RuleEntry<ImportXNoImportModuleExports>
   /**
    * Forbid importing the submodules of other modules.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-internal-modules.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-internal-modules.md
    */
   'import-x/no-internal-modules'?: Linter.RuleEntry<ImportXNoInternalModules>
   /**
    * Forbid the use of mutable exports with `var` or `let`.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-mutable-exports.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-mutable-exports.md
    */
   'import-x/no-mutable-exports'?: Linter.RuleEntry<[]>
   /**
    * Forbid use of exported name as identifier of default export.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-named-as-default.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-named-as-default.md
    */
   'import-x/no-named-as-default'?: Linter.RuleEntry<[]>
   /**
    * Forbid use of exported name as property of default export.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-named-as-default-member.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-named-as-default-member.md
    */
   'import-x/no-named-as-default-member'?: Linter.RuleEntry<[]>
   /**
    * Forbid named default exports.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-named-default.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-named-default.md
    */
   'import-x/no-named-default'?: Linter.RuleEntry<[]>
   /**
    * Forbid named exports.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-named-export.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-named-export.md
    */
   'import-x/no-named-export'?: Linter.RuleEntry<[]>
   /**
    * Forbid namespace (a.k.a. "wildcard" `*`) imports.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-namespace.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-namespace.md
    */
   'import-x/no-namespace'?: Linter.RuleEntry<ImportXNoNamespace>
   /**
    * Forbid Node.js builtin modules.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-nodejs-modules.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-nodejs-modules.md
    */
   'import-x/no-nodejs-modules'?: Linter.RuleEntry<ImportXNoNodejsModules>
   /**
    * Forbid importing packages through relative paths.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-relative-packages.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-relative-packages.md
    */
   'import-x/no-relative-packages'?: Linter.RuleEntry<ImportXNoRelativePackages>
   /**
    * Forbid importing modules from parent directories.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-relative-parent-imports.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-relative-parent-imports.md
    */
   'import-x/no-relative-parent-imports'?: Linter.RuleEntry<ImportXNoRelativeParentImports>
   /**
    * Forbid importing a default export by a different name.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-rename-default.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-rename-default.md
    */
   'import-x/no-rename-default'?: Linter.RuleEntry<ImportXNoRenameDefault>
   /**
    * Enforce which files can be imported in a given folder.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-restricted-paths.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-restricted-paths.md
    */
   'import-x/no-restricted-paths'?: Linter.RuleEntry<ImportXNoRestrictedPaths>
   /**
    * Forbid a module from importing itself.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-self-import.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-self-import.md
    */
   'import-x/no-self-import'?: Linter.RuleEntry<[]>
   /**
+   * Forbid a package from importing itself through its own `exports` map.
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-self-package-import.md
+   */
+  'import-x/no-self-package-import'?: Linter.RuleEntry<ImportXNoSelfPackageImport>
+  /**
    * Forbid unassigned imports.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-unassigned-import.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-unassigned-import.md
    */
   'import-x/no-unassigned-import'?: Linter.RuleEntry<ImportXNoUnassignedImport>
   /**
    * Ensure imports point to a file/module that can be resolved.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-unresolved.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-unresolved.md
    */
   'import-x/no-unresolved'?: Linter.RuleEntry<ImportXNoUnresolved>
   /**
    * Forbid modules without exports, or exports without matching import in another module.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-unused-modules.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-unused-modules.md
    */
   'import-x/no-unused-modules'?: Linter.RuleEntry<ImportXNoUnusedModules>
   /**
    * Forbid unnecessary path segments in import and require statements.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-useless-path-segments.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-useless-path-segments.md
    */
   'import-x/no-useless-path-segments'?: Linter.RuleEntry<ImportXNoUselessPathSegments>
   /**
    * Forbid webpack loader syntax in imports.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/no-webpack-loader-syntax.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-webpack-loader-syntax.md
    */
   'import-x/no-webpack-loader-syntax'?: Linter.RuleEntry<[]>
   /**
    * Enforce a convention in module import order.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/order.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/order.md
    */
   'import-x/order'?: Linter.RuleEntry<ImportXOrder>
   /**
    * Prefer a default export if module exports a single name or multiple names.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/prefer-default-export.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/prefer-default-export.md
    */
   'import-x/prefer-default-export'?: Linter.RuleEntry<ImportXPreferDefaultExport>
   /**
    * Enforce using namespace imports for specific modules, like `react`/`react-dom`, etc.
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/prefer-namespace-import.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/prefer-namespace-import.md
    */
   'import-x/prefer-namespace-import'?: Linter.RuleEntry<ImportXPreferNamespaceImport>
   /**
    * Forbid potentially ambiguous parse goal (`script` vs. `module`).
-   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.18.1/docs/rules/unambiguous.md
+   * @see https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/unambiguous.md
    */
   'import-x/unambiguous'?: Linter.RuleEntry<[]>
   /**
@@ -3930,537 +3945,537 @@ export interface RuleOptions {
   'init-declarations'?: Linter.RuleEntry<InitDeclarations>
   /**
    * Enforce `test` and `it` usage conventions
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/consistent-test-it.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/consistent-test-it.md
    */
   'jest/consistent-test-it'?: Linter.RuleEntry<JestConsistentTestIt>
   /**
    * Enforce assertion to be made in a test body
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/expect-expect.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/expect-expect.md
    */
   'jest/expect-expect'?: Linter.RuleEntry<JestExpectExpect>
   /**
    * Enforces a maximum number assertion calls in a test body
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/max-expects.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/max-expects.md
    */
   'jest/max-expects'?: Linter.RuleEntry<JestMaxExpects>
   /**
    * Enforces a maximum depth to nested describe calls
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/max-nested-describe.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/max-nested-describe.md
    */
   'jest/max-nested-describe'?: Linter.RuleEntry<JestMaxNestedDescribe>
   /**
    * Disallow alias methods
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/no-alias-methods.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/no-alias-methods.md
    */
   'jest/no-alias-methods'?: Linter.RuleEntry<[]>
   /**
    * Disallow commented out tests
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/no-commented-out-tests.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/no-commented-out-tests.md
    */
   'jest/no-commented-out-tests'?: Linter.RuleEntry<[]>
   /**
    * Disallow calling `expect` conditionally
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/no-conditional-expect.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/no-conditional-expect.md
    */
   'jest/no-conditional-expect'?: Linter.RuleEntry<[]>
   /**
    * Disallow conditional logic in tests
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/no-conditional-in-test.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/no-conditional-in-test.md
    */
   'jest/no-conditional-in-test'?: Linter.RuleEntry<JestNoConditionalInTest>
   /**
    * Disallow confusing usages of jest.setTimeout
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/no-confusing-set-timeout.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/no-confusing-set-timeout.md
    */
   'jest/no-confusing-set-timeout'?: Linter.RuleEntry<[]>
   /**
    * Disallow use of deprecated functions
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/no-deprecated-functions.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/no-deprecated-functions.md
    */
   'jest/no-deprecated-functions'?: Linter.RuleEntry<[]>
   /**
    * Disallow disabled tests
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/no-disabled-tests.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/no-disabled-tests.md
    */
   'jest/no-disabled-tests'?: Linter.RuleEntry<[]>
   /**
    * Disallow using a callback in asynchronous tests and hooks
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/no-done-callback.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/no-done-callback.md
    */
   'jest/no-done-callback'?: Linter.RuleEntry<[]>
   /**
    * Disallow duplicate setup and teardown hooks
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/no-duplicate-hooks.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/no-duplicate-hooks.md
    */
   'jest/no-duplicate-hooks'?: Linter.RuleEntry<[]>
   /**
    * Disallow using equality matchers on error types
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/no-error-equal.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/no-error-equal.md
    */
   'jest/no-error-equal'?: Linter.RuleEntry<[]>
   /**
    * Disallow using `exports` in files containing tests
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/no-export.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/no-export.md
    */
   'jest/no-export'?: Linter.RuleEntry<[]>
   /**
    * Disallow focused tests
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/no-focused-tests.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/no-focused-tests.md
    */
   'jest/no-focused-tests'?: Linter.RuleEntry<[]>
   /**
    * Disallow setup and teardown hooks
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/no-hooks.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/no-hooks.md
    */
   'jest/no-hooks'?: Linter.RuleEntry<JestNoHooks>
   /**
    * Disallow identical titles
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/no-identical-title.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/no-identical-title.md
    */
   'jest/no-identical-title'?: Linter.RuleEntry<[]>
   /**
    * Disallow string interpolation inside snapshots
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/no-interpolation-in-snapshots.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/no-interpolation-in-snapshots.md
    */
   'jest/no-interpolation-in-snapshots'?: Linter.RuleEntry<[]>
   /**
    * Disallow Jasmine globals
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/no-jasmine-globals.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/no-jasmine-globals.md
    */
   'jest/no-jasmine-globals'?: Linter.RuleEntry<[]>
   /**
    * Disallow large snapshots
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/no-large-snapshots.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/no-large-snapshots.md
    */
   'jest/no-large-snapshots'?: Linter.RuleEntry<JestNoLargeSnapshots>
   /**
    * Disallow manually importing from `__mocks__`
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/no-mocks-import.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/no-mocks-import.md
    */
   'jest/no-mocks-import'?: Linter.RuleEntry<[]>
   /**
    * Disallow specific `jest.` methods
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/no-restricted-jest-methods.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/no-restricted-jest-methods.md
    */
   'jest/no-restricted-jest-methods'?: Linter.RuleEntry<JestNoRestrictedJestMethods>
   /**
    * Disallow specific matchers & modifiers
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/no-restricted-matchers.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/no-restricted-matchers.md
    */
   'jest/no-restricted-matchers'?: Linter.RuleEntry<JestNoRestrictedMatchers>
   /**
    * Disallow using `expect` outside of `it` or `test` blocks
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/no-standalone-expect.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/no-standalone-expect.md
    */
   'jest/no-standalone-expect'?: Linter.RuleEntry<JestNoStandaloneExpect>
   /**
    * Require using `.only` and `.skip` over `f` and `x`
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/no-test-prefixes.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/no-test-prefixes.md
    */
   'jest/no-test-prefixes'?: Linter.RuleEntry<[]>
   /**
    * Disallow explicitly returning from tests
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/no-test-return-statement.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/no-test-return-statement.md
    */
   'jest/no-test-return-statement'?: Linter.RuleEntry<[]>
   /**
    * Disallow unnecessary assertions based on types
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/no-unnecessary-assertion.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/no-unnecessary-assertion.md
    */
   'jest/no-unnecessary-assertion'?: Linter.RuleEntry<[]>
   /**
    * Disallow unnecessary async function wrapper for expected promises
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/no-unneeded-async-expect-function.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/no-unneeded-async-expect-function.md
    */
   'jest/no-unneeded-async-expect-function'?: Linter.RuleEntry<[]>
   /**
    * Disallow using `jest.mock()` factories without an explicit type parameter
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/no-untyped-mock-factory.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/no-untyped-mock-factory.md
    */
   'jest/no-untyped-mock-factory'?: Linter.RuleEntry<[]>
   /**
    * Enforce padding around `afterAll` blocks
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/padding-around-after-all-blocks.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/padding-around-after-all-blocks.md
    */
   'jest/padding-around-after-all-blocks'?: Linter.RuleEntry<[]>
   /**
    * Enforce padding around `afterEach` blocks
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/padding-around-after-each-blocks.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/padding-around-after-each-blocks.md
    */
   'jest/padding-around-after-each-blocks'?: Linter.RuleEntry<[]>
   /**
    * Enforce padding around Jest functions
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/padding-around-all.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/padding-around-all.md
    */
   'jest/padding-around-all'?: Linter.RuleEntry<[]>
   /**
    * Enforce padding around `beforeAll` blocks
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/padding-around-before-all-blocks.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/padding-around-before-all-blocks.md
    */
   'jest/padding-around-before-all-blocks'?: Linter.RuleEntry<[]>
   /**
    * Enforce padding around `beforeEach` blocks
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/padding-around-before-each-blocks.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/padding-around-before-each-blocks.md
    */
   'jest/padding-around-before-each-blocks'?: Linter.RuleEntry<[]>
   /**
    * Enforce padding around `describe` blocks
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/padding-around-describe-blocks.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/padding-around-describe-blocks.md
    */
   'jest/padding-around-describe-blocks'?: Linter.RuleEntry<[]>
   /**
    * Enforce padding around `expect` groups
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/padding-around-expect-groups.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/padding-around-expect-groups.md
    */
   'jest/padding-around-expect-groups'?: Linter.RuleEntry<[]>
   /**
    * Enforce padding around `test` and `it` blocks
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/padding-around-test-blocks.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/padding-around-test-blocks.md
    */
   'jest/padding-around-test-blocks'?: Linter.RuleEntry<[]>
   /**
    * Suggest using `toHaveBeenCalledWith()`
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/prefer-called-with.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/prefer-called-with.md
    */
   'jest/prefer-called-with'?: Linter.RuleEntry<[]>
   /**
    * Suggest using the built-in comparison matchers
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/prefer-comparison-matcher.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/prefer-comparison-matcher.md
    */
   'jest/prefer-comparison-matcher'?: Linter.RuleEntry<[]>
   /**
    * Prefer using `.each` rather than manual loops
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/prefer-each.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/prefer-each.md
    */
   'jest/prefer-each'?: Linter.RuleEntry<[]>
   /**
    * Prefer having the last statement in a test be an assertion
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/prefer-ending-with-an-expect.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/prefer-ending-with-an-expect.md
    */
   'jest/prefer-ending-with-an-expect'?: Linter.RuleEntry<JestPreferEndingWithAnExpect>
   /**
    * Suggest using the built-in equality matchers
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/prefer-equality-matcher.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/prefer-equality-matcher.md
    */
   'jest/prefer-equality-matcher'?: Linter.RuleEntry<[]>
   /**
    * Suggest using `expect.assertions()` OR `expect.hasAssertions()`
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/prefer-expect-assertions.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/prefer-expect-assertions.md
    */
   'jest/prefer-expect-assertions'?: Linter.RuleEntry<JestPreferExpectAssertions>
   /**
    * Prefer `await expect(...).resolves` over `expect(await ...)` syntax
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/prefer-expect-resolves.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/prefer-expect-resolves.md
    */
   'jest/prefer-expect-resolves'?: Linter.RuleEntry<[]>
   /**
    * Prefer having hooks in a consistent order
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/prefer-hooks-in-order.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/prefer-hooks-in-order.md
    */
   'jest/prefer-hooks-in-order'?: Linter.RuleEntry<[]>
   /**
    * Suggest having hooks before any test cases
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/prefer-hooks-on-top.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/prefer-hooks-on-top.md
    */
   'jest/prefer-hooks-on-top'?: Linter.RuleEntry<[]>
   /**
    * Prefer importing Jest globals
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/prefer-importing-jest-globals.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/prefer-importing-jest-globals.md
    */
   'jest/prefer-importing-jest-globals'?: Linter.RuleEntry<JestPreferImportingJestGlobals>
   /**
    * Prefer `jest.mocked()` over `fn as jest.Mock`
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/prefer-jest-mocked.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/prefer-jest-mocked.md
    */
   'jest/prefer-jest-mocked'?: Linter.RuleEntry<[]>
   /**
    * Enforce lowercase test names
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/prefer-lowercase-title.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/prefer-lowercase-title.md
    */
   'jest/prefer-lowercase-title'?: Linter.RuleEntry<JestPreferLowercaseTitle>
   /**
    * Prefer mock resolved/rejected shorthands for promises
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/prefer-mock-promise-shorthand.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/prefer-mock-promise-shorthand.md
    */
   'jest/prefer-mock-promise-shorthand'?: Linter.RuleEntry<[]>
   /**
    * Prefer mock return shorthands
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/prefer-mock-return-shorthand.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/prefer-mock-return-shorthand.md
    */
   'jest/prefer-mock-return-shorthand'?: Linter.RuleEntry<[]>
   /**
    * Prefer including a hint with external snapshots
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/prefer-snapshot-hint.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/prefer-snapshot-hint.md
    */
   'jest/prefer-snapshot-hint'?: Linter.RuleEntry<JestPreferSnapshotHint>
   /**
    * Suggest using `jest.spyOn()`
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/prefer-spy-on.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/prefer-spy-on.md
    */
   'jest/prefer-spy-on'?: Linter.RuleEntry<[]>
   /**
    * Suggest using `toStrictEqual()`
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/prefer-strict-equal.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/prefer-strict-equal.md
    */
   'jest/prefer-strict-equal'?: Linter.RuleEntry<[]>
   /**
    * Suggest using `toBe()` for primitive literals
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/prefer-to-be.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/prefer-to-be.md
    */
   'jest/prefer-to-be'?: Linter.RuleEntry<[]>
   /**
    * Suggest using `toContain()`
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/prefer-to-contain.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/prefer-to-contain.md
    */
   'jest/prefer-to-contain'?: Linter.RuleEntry<[]>
   /**
    * Suggest using `toHaveBeenCalled`
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/prefer-to-have-been-called.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/prefer-to-have-been-called.md
    */
   'jest/prefer-to-have-been-called'?: Linter.RuleEntry<[]>
   /**
    * Suggest using `toHaveBeenCalledTimes()`
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/prefer-to-have-been-called-times.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/prefer-to-have-been-called-times.md
    */
   'jest/prefer-to-have-been-called-times'?: Linter.RuleEntry<[]>
   /**
    * Suggest using `toHaveLength()`
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/prefer-to-have-length.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/prefer-to-have-length.md
    */
   'jest/prefer-to-have-length'?: Linter.RuleEntry<[]>
   /**
    * Suggest using `test.todo`
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/prefer-todo.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/prefer-todo.md
    */
   'jest/prefer-todo'?: Linter.RuleEntry<[]>
   /**
    * Require setup and teardown code to be within a hook
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/require-hook.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/require-hook.md
    */
   'jest/require-hook'?: Linter.RuleEntry<JestRequireHook>
   /**
    * Require a message for `toThrow()`
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/require-to-throw-message.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/require-to-throw-message.md
    */
   'jest/require-to-throw-message'?: Linter.RuleEntry<[]>
   /**
    * Require test cases and hooks to be inside a `describe` block
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/require-top-level-describe.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/require-top-level-describe.md
    */
   'jest/require-top-level-describe'?: Linter.RuleEntry<JestRequireTopLevelDescribe>
   /**
    * Enforce unbound methods are called with their expected scope
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/unbound-method.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/unbound-method.md
    */
   'jest/unbound-method'?: Linter.RuleEntry<JestUnboundMethod>
   /**
    * Enforce valid `describe()` callback
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/valid-describe-callback.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/valid-describe-callback.md
    */
   'jest/valid-describe-callback'?: Linter.RuleEntry<[]>
   /**
    * Enforce valid `expect()` usage
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/valid-expect.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/valid-expect.md
    */
   'jest/valid-expect'?: Linter.RuleEntry<JestValidExpect>
   /**
    * Require promises that have expectations in their chain to be valid
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/valid-expect-in-promise.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/valid-expect-in-promise.md
    */
   'jest/valid-expect-in-promise'?: Linter.RuleEntry<[]>
   /**
    * Require that `resolve` and `reject` modifiers are present (and only) for promise-like types
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/valid-expect-with-promise.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/valid-expect-with-promise.md
    */
   'jest/valid-expect-with-promise'?: Linter.RuleEntry<JestValidExpectWithPromise>
   /**
    * Disallow mocking of non-existing module paths
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/valid-mock-module-path.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/valid-mock-module-path.md
    */
   'jest/valid-mock-module-path'?: Linter.RuleEntry<JestValidMockModulePath>
   /**
    * Enforce valid titles
-   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.1/docs/rules/valid-title.md
+   * @see https://github.com/jest-community/eslint-plugin-jest/blob/v29.17.4/docs/rules/valid-title.md
    */
   'jest/valid-title'?: Linter.RuleEntry<JestValidTitle>
   /**
    * Enforce all elements that require alternative text have meaningful information to relay back to end user.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/alt-text.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/alt-text.md
    */
   'jsx-a11y-x/alt-text'?: Linter.RuleEntry<JsxA11YXAltText>
   /**
    * Enforce `<a>` text to not exactly match "click here", "here", "link", or "a link".
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/anchor-ambiguous-text.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/anchor-ambiguous-text.md
    */
   'jsx-a11y-x/anchor-ambiguous-text'?: Linter.RuleEntry<JsxA11YXAnchorAmbiguousText>
   /**
    * Enforce all anchors to contain accessible content.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/anchor-has-content.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/anchor-has-content.md
    */
   'jsx-a11y-x/anchor-has-content'?: Linter.RuleEntry<JsxA11YXAnchorHasContent>
   /**
    * Enforce all anchors are valid, navigable elements.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/anchor-is-valid.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/anchor-is-valid.md
    */
   'jsx-a11y-x/anchor-is-valid'?: Linter.RuleEntry<JsxA11YXAnchorIsValid>
   /**
    * Enforce elements with aria-activedescendant are tabbable.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/aria-activedescendant-has-tabindex.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/aria-activedescendant-has-tabindex.md
    */
   'jsx-a11y-x/aria-activedescendant-has-tabindex'?: Linter.RuleEntry<[]>
   /**
    * Enforce all `aria-*` props are valid.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/aria-props.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/aria-props.md
    */
   'jsx-a11y-x/aria-props'?: Linter.RuleEntry<[]>
   /**
    * Enforce ARIA state and property values are valid.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/aria-proptypes.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/aria-proptypes.md
    */
   'jsx-a11y-x/aria-proptypes'?: Linter.RuleEntry<[]>
   /**
    * Enforce that elements with ARIA roles must use a valid, non-abstract ARIA role.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/aria-role.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/aria-role.md
    */
   'jsx-a11y-x/aria-role'?: Linter.RuleEntry<JsxA11YXAriaRole>
   /**
    * Enforce that elements that do not support ARIA roles, states, and properties do not have those attributes.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/aria-unsupported-elements.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/aria-unsupported-elements.md
    */
   'jsx-a11y-x/aria-unsupported-elements'?: Linter.RuleEntry<[]>
   /**
    * Enforce that autocomplete attributes are used correctly.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/autocomplete-valid.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/autocomplete-valid.md
    */
   'jsx-a11y-x/autocomplete-valid'?: Linter.RuleEntry<JsxA11YXAutocompleteValid>
   /**
    * Enforce a clickable non-interactive element has at least one keyboard event listener.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/click-events-have-key-events.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/click-events-have-key-events.md
    */
   'jsx-a11y-x/click-events-have-key-events'?: Linter.RuleEntry<[]>
   /**
    * Enforce that a control (an interactive element) has a text label.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/control-has-associated-label.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/control-has-associated-label.md
    */
   'jsx-a11y-x/control-has-associated-label'?: Linter.RuleEntry<JsxA11YXControlHasAssociatedLabel>
   /**
    * Enforce heading (`h1`, `h2`, etc) elements contain accessible content.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/heading-has-content.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/heading-has-content.md
    */
   'jsx-a11y-x/heading-has-content'?: Linter.RuleEntry<JsxA11YXHeadingHasContent>
   /**
    * Enforce `<html>` element has `lang` prop.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/html-has-lang.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/html-has-lang.md
    */
   'jsx-a11y-x/html-has-lang'?: Linter.RuleEntry<[]>
   /**
    * Enforce iframe elements have a title attribute.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/iframe-has-title.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/iframe-has-title.md
    */
   'jsx-a11y-x/iframe-has-title'?: Linter.RuleEntry<[]>
   /**
    * Enforce `<img>` alt prop does not contain the word "image", "picture", or "photo".
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/img-redundant-alt.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/img-redundant-alt.md
    */
   'jsx-a11y-x/img-redundant-alt'?: Linter.RuleEntry<JsxA11YXImgRedundantAlt>
   /**
    * Enforce that elements with interactive handlers like `onClick` must be focusable.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/interactive-supports-focus.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/interactive-supports-focus.md
    */
   'jsx-a11y-x/interactive-supports-focus'?: Linter.RuleEntry<JsxA11YXInteractiveSupportsFocus>
   /**
    * Enforce that a `label` tag has a text label and an associated control.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/label-has-associated-control.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/label-has-associated-control.md
    */
   'jsx-a11y-x/label-has-associated-control'?: Linter.RuleEntry<JsxA11YXLabelHasAssociatedControl>
   /**
    * Enforce lang attribute has a valid value.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/lang.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/lang.md
    */
   'jsx-a11y-x/lang'?: Linter.RuleEntry<[]>
   /**
    * Enforces that `<audio>` and `<video>` elements must have a `<track>` for captions.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/media-has-caption.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/media-has-caption.md
    */
   'jsx-a11y-x/media-has-caption'?: Linter.RuleEntry<JsxA11YXMediaHasCaption>
   /**
    * Enforce that `onMouseOver`/`onMouseOut` are accompanied by `onFocus`/`onBlur` for keyboard-only users.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/mouse-events-have-key-events.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/mouse-events-have-key-events.md
    */
   'jsx-a11y-x/mouse-events-have-key-events'?: Linter.RuleEntry<JsxA11YXMouseEventsHaveKeyEvents>
   /**
    * Enforce that the `accessKey` prop is not used on any element to avoid complications with keyboard commands used by a screen reader.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/no-access-key.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/no-access-key.md
    */
   'jsx-a11y-x/no-access-key'?: Linter.RuleEntry<[]>
   /**
    * Disallow `aria-hidden="true"` from being set on focusable elements.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/no-aria-hidden-on-focusable.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/no-aria-hidden-on-focusable.md
    */
   'jsx-a11y-x/no-aria-hidden-on-focusable'?: Linter.RuleEntry<[]>
   /**
    * Enforce autoFocus prop is not enabled.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/no-autofocus.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/no-autofocus.md
    */
   'jsx-a11y-x/no-autofocus'?: Linter.RuleEntry<JsxA11YXNoAutofocus>
   /**
    * Enforce distracting elements are not used.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/no-distracting-elements.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/no-distracting-elements.md
    */
   'jsx-a11y-x/no-distracting-elements'?: Linter.RuleEntry<JsxA11YXNoDistractingElements>
   /**
    * Disallow interactive elements being assigned non-interactive roles.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/no-interactive-element-to-noninteractive-role.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/no-interactive-element-to-noninteractive-role.md
    */
   'jsx-a11y-x/no-interactive-element-to-noninteractive-role'?: Linter.RuleEntry<JsxA11YXNoInteractiveElementToNoninteractiveRole>
   /**
    * Disallow non-interactive elements being assigned mouse or keyboard event listeners.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/no-noninteractive-element-interactions.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/no-noninteractive-element-interactions.md
    */
   'jsx-a11y-x/no-noninteractive-element-interactions'?: Linter.RuleEntry<JsxA11YXNoNoninteractiveElementInteractions>
   /**
    * Disallow non-interactive elements being assigned interactive roles.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/no-noninteractive-element-to-interactive-role.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/no-noninteractive-element-to-interactive-role.md
    */
   'jsx-a11y-x/no-noninteractive-element-to-interactive-role'?: Linter.RuleEntry<JsxA11YXNoNoninteractiveElementToInteractiveRole>
   /**
    * Enforce `tabIndex` only be declared on interactive elements.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/no-noninteractive-tabindex.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/no-noninteractive-tabindex.md
    */
   'jsx-a11y-x/no-noninteractive-tabindex'?: Linter.RuleEntry<JsxA11YXNoNoninteractiveTabindex>
   /**
    * Enforce explicit role property is not the same as implicit/default role property on element.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/no-redundant-roles.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/no-redundant-roles.md
    */
   'jsx-a11y-x/no-redundant-roles'?: Linter.RuleEntry<JsxA11YXNoRedundantRoles>
   /**
    * Enforce that non-interactive, visible elements (such as `<div>`) that have click handlers use the role attribute.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/no-static-element-interactions.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/no-static-element-interactions.md
    */
   'jsx-a11y-x/no-static-element-interactions'?: Linter.RuleEntry<JsxA11YXNoStaticElementInteractions>
   /**
    * Enforces using semantic DOM elements over the ARIA `role` property.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/prefer-tag-over-role.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/prefer-tag-over-role.md
    */
   'jsx-a11y-x/prefer-tag-over-role'?: Linter.RuleEntry<[]>
   /**
    * Enforce that elements with ARIA roles must have all required attributes for that role.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/role-has-required-aria-props.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/role-has-required-aria-props.md
    */
   'jsx-a11y-x/role-has-required-aria-props'?: Linter.RuleEntry<[]>
   /**
    * Enforce that elements with explicit or implicit roles defined contain only `aria-*` properties supported by that `role`.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/role-supports-aria-props.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/role-supports-aria-props.md
    */
   'jsx-a11y-x/role-supports-aria-props'?: Linter.RuleEntry<[]>
   /**
    * Enforce `scope` prop is only used on `<th>` elements.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/scope.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/scope.md
    */
   'jsx-a11y-x/scope'?: Linter.RuleEntry<[]>
   /**
    * Enforce `tabIndex` value is not greater than zero.
-   * @see https://github.com/es-tooling/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/tabindex-no-positive.md
+   * @see https://github.com/eslint-community/eslint-plugin-jsx-a11y-x/tree/HEAD/docs/rules/tabindex-no-positive.md
    */
   'jsx-a11y-x/tabindex-no-positive'?: Linter.RuleEntry<[]>
   /**
@@ -6102,193 +6117,193 @@ export interface RuleOptions {
   'simple-import-sort/imports'?: Linter.RuleEntry<SimpleImportSortImports>
   /**
    * Require a bare yield after await in Solid action generators.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/action-yield-after-await.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/action-yield-after-await.md
    */
   'solid/action-yield-after-await'?: Linter.RuleEntry<[]>
   /**
    * Disallow early returns in components. Solid components only run once, and so conditionals should be inside JSX.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/components-return-once.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/components-return-once.md
    */
   'solid/components-return-once'?: Linter.RuleEntry<[]>
   /**
    * Enforce naming DOM element event handlers consistently and prevent Solid's analysis from misunderstanding whether a prop should be an event handler.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/event-handlers.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/event-handlers.md
    */
   'solid/event-handlers'?: Linter.RuleEntry<SolidEventHandlers>
   /**
    * Enforce consistent imports from "solid-js", "solid-js/web", and "solid-js/store".
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/imports.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/imports.md
    */
   'solid/imports'?: Linter.RuleEntry<[]>
   /**
    * Disallow passing the same prop twice in JSX.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/jsx-no-duplicate-props.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/jsx-no-duplicate-props.md
    */
   'solid/jsx-no-duplicate-props'?: Linter.RuleEntry<SolidJsxNoDuplicateProps>
   /**
    * Disallow javascript: URLs.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/jsx-no-script-url.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/jsx-no-script-url.md
    */
   'solid/jsx-no-script-url'?: Linter.RuleEntry<[]>
   /**
    * Disallow references to undefined variables in JSX. Handles custom directives.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/jsx-no-undef.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/jsx-no-undef.md
    */
   'solid/jsx-no-undef'?: Linter.RuleEntry<SolidJsxNoUndef>
   /**
    * Prevent variables used in JSX from being marked as unused.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/jsx-uses-vars.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/jsx-uses-vars.md
    */
   'solid/jsx-uses-vars'?: Linter.RuleEntry<[]>
   /**
    * Disallow passing uncalled signal accessors or other functions as value-typed DOM element attributes.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-accessor-as-prop.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-accessor-as-prop.md
    */
   'solid/no-accessor-as-prop'?: Linter.RuleEntry<[]>
   /**
    * Disallow usage of type-unsafe event handlers.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-array-handlers.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-array-handlers.md
    */
   'solid/no-array-handlers'?: Linter.RuleEntry<[]>
   /**
    * Disallow boolean values on enumerated attributes like draggable and tristate aria-*, which take string tokens — a boolean false removes the attribute instead of writing "false".
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-boolean-enumerated-attribute.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-boolean-enumerated-attribute.md
    */
   'solid/no-boolean-enumerated-attribute'?: Linter.RuleEntry<[]>
   /**
    * Disallow browser-only globals inside server functions, which run exclusively on the server.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-browser-globals-in-server-function.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-browser-globals-in-server-function.md
    */
   'solid/no-browser-globals-in-server-function'?: Linter.RuleEntry<[]>
   /**
    * Disallow destructuring props. In Solid, props must be used with property accesses (`props.foo`) to preserve reactivity. This rule only tracks destructuring in the parameter list.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-destructure.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-destructure.md
    */
   'solid/no-destructure'?: Linter.RuleEntry<[]>
   /**
    * Disallow usage of the innerHTML attribute, which can often lead to security vulnerabilities.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-innerhtml.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-innerhtml.md
    */
   'solid/no-innerhtml'?: Linter.RuleEntry<SolidNoInnerhtml>
   /**
    * Disallow server functions from capturing variables in enclosing non-module scopes, mirroring the compiler's build-time validation.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-invalid-server-capture.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-invalid-server-capture.md
    */
   'solid/no-invalid-server-capture'?: Linter.RuleEntry<[]>
   /**
    * Disallow reactive primitives at module scope, where state is shared across SSR requests.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-module-scope-reactive-primitive.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-module-scope-reactive-primitive.md
    */
   'solid/no-module-scope-reactive-primitive'?: Linter.RuleEntry<[]>
   /**
    * Disallow usage of APIs that use ES6 Proxies, only to target environments that don't support them.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-proxy-apis.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-proxy-apis.md
    */
   'solid/no-proxy-apis'?: Linter.RuleEntry<[]>
   /**
    * Disallow usage of dependency arrays in `createEffect` and `createMemo`.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-react-deps.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-react-deps.md
    */
   'solid/no-react-deps'?: Linter.RuleEntry<[]>
   /**
    * Disallow usage of React-specific `className`/`htmlFor` props, which were deprecated in v1.4.0.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-react-specific-props.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-react-specific-props.md
    */
   'solid/no-react-specific-props'?: Linter.RuleEntry<[]>
   /**
    * Disallow restating a prop or option value that is already the default.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-restated-default-options.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-restated-default-options.md
    */
   'solid/no-restated-default-options'?: Linter.RuleEntry<[]>
   /**
    * Require the two-argument `createEffect(compute, effect)` form used by Solid 2.0.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-single-arg-create-effect.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-single-arg-create-effect.md
    */
   'solid/no-single-arg-create-effect'?: Linter.RuleEntry<[]>
   /**
    * Disallow mutating a store's read proxy; store state changes only through the setter's mutable draft.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-store-mutation-outside-setter.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-store-mutation-outside-setter.md
    */
   'solid/no-store-mutation-outside-setter'?: Linter.RuleEntry<[]>
   /**
    * Disallow `let` and `var` variables that are read but never assigned, counting `ref={el}` as an assignment. Replaces ESLint's `no-unassigned-vars`.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-unassigned-vars.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-unassigned-vars.md
    */
   'solid/no-unassigned-vars'?: Linter.RuleEntry<[]>
   /**
    * Enforce using only Solid-specific namespaced attribute names (i.e. `'on:'` in `<div on:click={...} />`).
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-unknown-namespaces.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-unknown-namespaces.md
    */
   'solid/no-unknown-namespaces'?: Linter.RuleEntry<SolidNoUnknownNamespaces>
   /**
    * Disallow signals that are never written (use a plain value) or never read (dead state).
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-unused-signal.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-unused-signal.md
    */
   'solid/no-unused-signal'?: Linter.RuleEntry<[]>
   /**
    * Disallow writing signals or stores inside `createMemo`, the compute half of `createEffect`, or a component body, which are pure owned scopes.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-write-in-pure-computation.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-write-in-pure-computation.md
    */
   'solid/no-write-in-pure-computation'?: Linter.RuleEntry<[]>
   /**
    * Enforce using the classlist prop over importing a classnames helper. The classlist prop accepts an object `{ [class: string]: boolean }` just like classnames.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/prefer-classlist.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/prefer-classlist.md
    * @deprecated
    */
   'solid/prefer-classlist'?: Linter.RuleEntry<SolidPreferClasslist>
   /**
    * Enforce using Solid's `<For />` component for mapping an array to JSX elements.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/prefer-for.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/prefer-for.md
    */
   'solid/prefer-for'?: Linter.RuleEntry<[]>
   /**
    * Enforce running side-effectful setup (timers, global listeners, observers) inside `onSettled` instead of the component body.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/prefer-onSettled-for-side-effects.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/prefer-onSettled-for-side-effects.md
    */
   'solid/prefer-onSettled-for-side-effects'?: Linter.RuleEntry<[]>
   /**
    * Enforce using Solid's `<Show />` component for conditionally showing content. Solid's compiler covers this case, so it's a stylistic rule only.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/prefer-show.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/prefer-show.md
    */
   'solid/prefer-show'?: Linter.RuleEntry<[]>
   /**
    * Enforce using the structured array/object forms of the `class` prop over manually-built class strings.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/prefer-structured-class.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/prefer-structured-class.md
    */
   'solid/prefer-structured-class'?: Linter.RuleEntry<[]>
   /**
    * Enforce that reactivity (props, signals, memos, etc.) is properly used, so changes in those values will be tracked and update the view as expected.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/reactivity.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/reactivity.md
    */
   'solid/reactivity'?: Linter.RuleEntry<SolidReactivity>
   /**
    * Disallow Solid 1.x APIs that were removed or renamed in Solid 2.0, with migration guidance.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/removed-api.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/removed-api.md
    */
   'solid/removed-api'?: Linter.RuleEntry<[]>
   /**
    * Require server functions to be async, matching their client-side contract.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/require-async-server-function.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/require-async-server-function.md
    */
   'solid/require-async-server-function'?: Linter.RuleEntry<[]>
   /**
    * Disallow extra closing tags for components without children.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/self-closing-comp.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/self-closing-comp.md
    */
   'solid/self-closing-comp'?: Linter.RuleEntry<SolidSelfClosingComp>
   /**
    * Require CSS properties in the `style` prop to be valid and kebab-cased (ex. 'font-size'), not camel-cased (ex. 'fontSize') like in React, and that property values with dimensions are strings, not numbers with implicit 'px' units.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/style-prop.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/style-prop.md
    */
   'solid/style-prop'?: Linter.RuleEntry<SolidStyleProp>
   /**
    * Enforce that "use server" directives are placed where the compiler honors them, and that module-level directive files export working server functions.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/valid-use-server.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/valid-use-server.md
    */
   'solid/valid-use-server'?: Linter.RuleEntry<SolidValidUseServer>
   /**
    * Disallow HTML nesting the browser refuses to keep, like `<p><div /></p>`, which silently renders a different DOM than the JSX describes.
-   * @see https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/validate-jsx-nesting.md
+   * @see https://github.com/solidjs/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/validate-jsx-nesting.md
    */
   'solid/validate-jsx-nesting'?: Linter.RuleEntry<[]>
   /**
@@ -6760,6 +6775,11 @@ export interface RuleOptions {
    * @see https://sonarsource.github.io/rspec/#/rspec/S5148/javascript
    */
   'sonarjs/link-with-target-blank'?: Linter.RuleEntry<[]>
+  /**
+   * Links with identical accessible names should have identical targets
+   * @see https://sonarsource.github.io/rspec/#/rspec/S1101/javascript
+   */
+  'sonarjs/links-identical-texts-different-targets'?: Linter.RuleEntry<[]>
   /**
    * Files should not have too many lines of code
    * @see https://sonarsource.github.io/rspec/#/rspec/S104/javascript
@@ -7249,7 +7269,7 @@ export interface RuleOptions {
    */
   'sonarjs/no-redundant-jump'?: Linter.RuleEntry<[]>
   /**
-   * Optional property declarations should not use both '?' and 'undefined' syntax
+   * Optional properties should not redundantly include 'undefined'
    * @see https://sonarsource.github.io/rspec/#/rspec/S4782/javascript
    */
   'sonarjs/no-redundant-optional'?: Linter.RuleEntry<[]>
@@ -7856,11 +7876,6 @@ export interface RuleOptions {
    */
   'storybook/hierarchy-separator'?: Linter.RuleEntry<[]>
   /**
-   * Meta should only have inline properties
-   * @see https://github.com/storybookjs/storybook/blob/next/code/lib/eslint-plugin/docs/rules/meta-inline-properties.md
-   */
-  'storybook/meta-inline-properties'?: Linter.RuleEntry<StorybookMetaInlineProperties>
-  /**
    * Meta should use `satisfies Meta`
    * @see https://github.com/storybookjs/storybook/blob/next/code/lib/eslint-plugin/docs/rules/meta-satisfies-type.md
    */
@@ -7876,7 +7891,7 @@ export interface RuleOptions {
    */
   'storybook/no-renderer-packages'?: Linter.RuleEntry<[]>
   /**
-   * storiesOf is deprecated and should not be used
+   * storiesOf was removed in Storybook 8.0; use CSF instead.
    * @see https://github.com/storybookjs/storybook/blob/next/code/lib/eslint-plugin/docs/rules/no-stories-of.md
    */
   'storybook/no-stories-of'?: Linter.RuleEntry<[]>
@@ -7895,6 +7910,11 @@ export interface RuleOptions {
    * @see https://github.com/storybookjs/storybook/blob/next/code/lib/eslint-plugin/docs/rules/prefer-pascal-case.md
    */
   'storybook/prefer-pascal-case'?: Linter.RuleEntry<[]>
+  /**
+   * CSF properties that Storybook reads statically must be analyzable
+   * @see https://github.com/storybookjs/storybook/blob/next/code/lib/eslint-plugin/docs/rules/static-csf-properties.md
+   */
+  'storybook/static-csf-properties'?: Linter.RuleEntry<[]>
   /**
    * A story file must contain at least one story export
    * @see https://github.com/storybookjs/storybook/blob/next/code/lib/eslint-plugin/docs/rules/story-exports.md
@@ -8929,7 +8949,7 @@ export interface RuleOptions {
    */
   'vue/define-macros-order'?: Linter.RuleEntry<VueDefineMacrosOrder>
   /**
-   * enforce declaration style of `defineProps`
+   * enforce declaration style of `defineProps` and `defineModel`
    * @see https://eslint.vuejs.org/rules/define-props-declaration.html
    */
   'vue/define-props-declaration'?: Linter.RuleEntry<VueDefinePropsDeclaration>
@@ -9042,7 +9062,7 @@ export interface RuleOptions {
    * require the registered component name to match the imported component name
    * @see https://eslint.vuejs.org/rules/match-component-import-name.html
    */
-  'vue/match-component-import-name'?: Linter.RuleEntry<[]>
+  'vue/match-component-import-name'?: Linter.RuleEntry<VueMatchComponentImportName>
   /**
    * enforce the maximum number of attributes per line
    * @see https://eslint.vuejs.org/rules/max-attributes-per-line.html
@@ -9198,6 +9218,11 @@ export interface RuleOptions {
    * @see https://eslint.vuejs.org/rules/no-deprecated-html-element-is.html
    */
   'vue/no-deprecated-html-element-is'?: Linter.RuleEntry<[]>
+  /**
+   * disallow using deprecated HTML elements
+   * @see https://eslint.vuejs.org/rules/no-deprecated-html-elements.html
+   */
+  'vue/no-deprecated-html-elements'?: Linter.RuleEntry<VueNoDeprecatedHtmlElements>
   /**
    * disallow using deprecated `inline-template` attribute (in Vue.js 3.0.0+)
    * @see https://eslint.vuejs.org/rules/no-deprecated-inline-template.html
@@ -9819,7 +9844,7 @@ export interface RuleOptions {
    * require a name property in Vue components
    * @see https://eslint.vuejs.org/rules/require-name-property.html
    */
-  'vue/require-name-property'?: Linter.RuleEntry<[]>
+  'vue/require-name-property'?: Linter.RuleEntry<VueRequireNameProperty>
   /**
    * require props to have a comment
    * @see https://eslint.vuejs.org/rules/require-prop-comment.html
@@ -12111,6 +12136,11 @@ type TanstackQueryExhaustiveDeps = []|[{
     types?: string[]
   }
 }]
+// ----- @typescript-eslint/adjacent-overload-signatures -----
+type TypescriptEslintAdjacentOverloadSignatures = []|[{
+  
+  ignoreAccessors?: boolean
+}]
 // ----- @typescript-eslint/array-type -----
 type TypescriptEslintArrayType = []|[{
   
@@ -13395,17 +13425,14 @@ type AstroJsxA11YAltText = []|[{
   object?: string[]
   area?: string[]
   "input[type=\"image\"]"?: string[]
-  [k: string]: unknown | undefined
 }]
 // ----- astro/jsx-a11y/anchor-ambiguous-text -----
 type AstroJsxA11YAnchorAmbiguousText = []|[{
   words?: string[]
-  [k: string]: unknown | undefined
 }]
 // ----- astro/jsx-a11y/anchor-has-content -----
 type AstroJsxA11YAnchorHasContent = []|[{
   components?: string[]
-  [k: string]: unknown | undefined
 }]
 // ----- astro/jsx-a11y/anchor-is-valid -----
 type AstroJsxA11YAnchorIsValid = []|[{
@@ -13413,18 +13440,15 @@ type AstroJsxA11YAnchorIsValid = []|[{
   specialLink?: string[]
   
   aspects?: [("noHref" | "invalidHref" | "preferButton"), ...(("noHref" | "invalidHref" | "preferButton"))[]]
-  [k: string]: unknown | undefined
 }]
 // ----- astro/jsx-a11y/aria-role -----
 type AstroJsxA11YAriaRole = []|[{
   allowedInvalidRoles?: string[]
   ignoreNonDOM?: boolean
-  [k: string]: unknown | undefined
 }]
 // ----- astro/jsx-a11y/autocomplete-valid -----
 type AstroJsxA11YAutocompleteValid = []|[{
   inputComponents?: string[]
-  [k: string]: unknown | undefined
 }]
 // ----- astro/jsx-a11y/control-has-associated-label -----
 type AstroJsxA11YControlHasAssociatedLabel = []|[{
@@ -13434,24 +13458,20 @@ type AstroJsxA11YControlHasAssociatedLabel = []|[{
   ignoreRoles?: string[]
   
   depth?: number
-  [k: string]: unknown | undefined
 }]
 // ----- astro/jsx-a11y/heading-has-content -----
 type AstroJsxA11YHeadingHasContent = []|[{
   components?: string[]
-  [k: string]: unknown | undefined
 }]
 // ----- astro/jsx-a11y/img-redundant-alt -----
 type AstroJsxA11YImgRedundantAlt = []|[{
   components?: string[]
   words?: string[]
-  [k: string]: unknown | undefined
 }]
 // ----- astro/jsx-a11y/interactive-supports-focus -----
 type AstroJsxA11YInteractiveSupportsFocus = []|[{
   
   tabbable?: ("button" | "checkbox" | "columnheader" | "combobox" | "grid" | "gridcell" | "link" | "listbox" | "menu" | "menubar" | "menuitem" | "menuitemcheckbox" | "menuitemradio" | "option" | "progressbar" | "radio" | "radiogroup" | "row" | "rowheader" | "scrollbar" | "searchbox" | "slider" | "spinbutton" | "switch" | "tab" | "tablist" | "textbox" | "tree" | "treegrid" | "treeitem" | "doc-backlink" | "doc-biblioref" | "doc-glossref" | "doc-noteref")[]
-  [k: string]: unknown | undefined
 }]
 // ----- astro/jsx-a11y/label-has-associated-control -----
 type AstroJsxA11YLabelHasAssociatedControl = []|[{
@@ -13462,14 +13482,12 @@ type AstroJsxA11YLabelHasAssociatedControl = []|[{
   assert?: ("htmlFor" | "nesting" | "both" | "either")
   
   depth?: number
-  [k: string]: unknown | undefined
 }]
 // ----- astro/jsx-a11y/media-has-caption -----
 type AstroJsxA11YMediaHasCaption = []|[{
   audio?: string[]
   video?: string[]
   track?: string[]
-  [k: string]: unknown | undefined
 }]
 // ----- astro/jsx-a11y/mouse-events-have-key-events -----
 type AstroJsxA11YMouseEventsHaveKeyEvents = []|[{
@@ -13477,18 +13495,15 @@ type AstroJsxA11YMouseEventsHaveKeyEvents = []|[{
   hoverInHandlers?: string[]
   
   hoverOutHandlers?: string[]
-  [k: string]: unknown | undefined
 }]
 // ----- astro/jsx-a11y/no-autofocus -----
 type AstroJsxA11YNoAutofocus = []|[{
   ignoreNonDOM?: boolean
-  [k: string]: unknown | undefined
 }]
 // ----- astro/jsx-a11y/no-distracting-elements -----
 type AstroJsxA11YNoDistractingElements = []|[{
   
   elements?: ("marquee" | "blink")[]
-  [k: string]: unknown | undefined
 }]
 // ----- astro/jsx-a11y/no-interactive-element-to-noninteractive-role -----
 type AstroJsxA11YNoInteractiveElementToNoninteractiveRole = []|[{
@@ -13497,7 +13512,7 @@ type AstroJsxA11YNoInteractiveElementToNoninteractiveRole = []|[{
 // ----- astro/jsx-a11y/no-noninteractive-element-interactions -----
 type AstroJsxA11YNoNoninteractiveElementInteractions = []|[{
   handlers?: string[]
-  [k: string]: unknown | undefined
+  [k: string]: string[] | undefined
 }]
 // ----- astro/jsx-a11y/no-noninteractive-element-to-interactive-role -----
 type AstroJsxA11YNoNoninteractiveElementToInteractiveRole = []|[{
@@ -13509,7 +13524,7 @@ type AstroJsxA11YNoNoninteractiveTabindex = []|[{
   roles?: string[]
   
   tags?: string[]
-  [k: string]: unknown | undefined
+  allowExpressionValues?: boolean
 }]
 // ----- astro/jsx-a11y/no-redundant-roles -----
 type AstroJsxA11YNoRedundantRoles = []|[{
@@ -13518,7 +13533,7 @@ type AstroJsxA11YNoRedundantRoles = []|[{
 // ----- astro/jsx-a11y/no-static-element-interactions -----
 type AstroJsxA11YNoStaticElementInteractions = []|[{
   handlers?: string[]
-  [k: string]: unknown | undefined
+  allowExpressionValues?: boolean
 }]
 // ----- astro/no-unsafe-inline-scripts -----
 type AstroNoUnsafeInlineScripts = []|[{
@@ -22501,7 +22516,7 @@ type ImportXAvoidNamespaceImport = []|[{
   allowList?: string[]
 }]
 // ----- import-x/consistent-type-specifier-style -----
-type ImportXConsistentTypeSpecifierStyle = []|[("prefer-top-level" | "prefer-inline")]
+type ImportXConsistentTypeSpecifierStyle = []|[("prefer-top-level" | "prefer-inline" | "prefer-top-level-if-only-type-imports" | "top-level" | "inline")]
 // ----- import-x/dynamic-import-chunkname -----
 type ImportXDynamicImportChunkname = []|[{
   importFunctions?: string[]
@@ -22621,10 +22636,13 @@ type ImportXNoCycle = []|[{
   ignoreExternal?: boolean
   
   allowUnsafeDynamicCyclicDependency?: boolean
+  
+  includeTypes?: boolean
 }]
 // ----- import-x/no-duplicates -----
 type ImportXNoDuplicates = []|[{
   considerQueryString?: boolean
+  considerReexports?: boolean
   "prefer-inline"?: boolean
   whitelist?: string[][]
 }]
@@ -22642,6 +22660,9 @@ type ImportXNoExtraneousDependencies = []|[{
   includeInternal?: boolean
   includeTypes?: boolean
   whitelist?: unknown[]
+  transitiveDependencies?: {
+    [k: string]: string[] | undefined
+  }
 }]
 // ----- import-x/no-import-module-exports -----
 type ImportXNoImportModuleExports = []|[{
@@ -22684,6 +22705,8 @@ type ImportXNoRelativeParentImports = []|[{
   }), ...((string | {
     [k: string]: unknown | undefined
   }))[]]
+  maxLevels?: number
+  ignorePrivateImports?: boolean
 }]
 // ----- import-x/no-rename-default -----
 type ImportXNoRenameDefault = []|[{
@@ -22707,6 +22730,11 @@ type ImportXNoRestrictedPaths = []|[{
   })[]]
   basePath?: string
 }]
+// ----- import-x/no-self-package-import -----
+type ImportXNoSelfPackageImport = []|[{
+  allowInFiles?: string[]
+  ignoreTypeImports?: boolean
+}]
 // ----- import-x/no-unassigned-import -----
 type ImportXNoUnassignedImport = []|[{
   devDependencies?: (boolean | unknown[])
@@ -22727,6 +22755,7 @@ type ImportXNoUnresolved = []|[{
   }))[]]
   caseSensitive?: boolean
   caseSensitiveStrict?: boolean
+  includeTypes?: boolean
 }]
 // ----- import-x/no-unused-modules -----
 type ImportXNoUnusedModules = []|[({
@@ -22980,17 +23009,14 @@ type JsxA11YXAltText = []|[{
   object?: string[]
   area?: string[]
   "input[type=\"image\"]"?: string[]
-  [k: string]: unknown | undefined
 }]
 // ----- jsx-a11y-x/anchor-ambiguous-text -----
 type JsxA11YXAnchorAmbiguousText = []|[{
   words?: string[]
-  [k: string]: unknown | undefined
 }]
 // ----- jsx-a11y-x/anchor-has-content -----
 type JsxA11YXAnchorHasContent = []|[{
   components?: string[]
-  [k: string]: unknown | undefined
 }]
 // ----- jsx-a11y-x/anchor-is-valid -----
 type JsxA11YXAnchorIsValid = []|[{
@@ -22998,18 +23024,15 @@ type JsxA11YXAnchorIsValid = []|[{
   specialLink?: string[]
   
   aspects?: [("noHref" | "invalidHref" | "preferButton"), ...(("noHref" | "invalidHref" | "preferButton"))[]]
-  [k: string]: unknown | undefined
 }]
 // ----- jsx-a11y-x/aria-role -----
 type JsxA11YXAriaRole = []|[{
   allowedInvalidRoles?: string[]
   ignoreNonDOM?: boolean
-  [k: string]: unknown | undefined
 }]
 // ----- jsx-a11y-x/autocomplete-valid -----
 type JsxA11YXAutocompleteValid = []|[{
   inputComponents?: string[]
-  [k: string]: unknown | undefined
 }]
 // ----- jsx-a11y-x/control-has-associated-label -----
 type JsxA11YXControlHasAssociatedLabel = []|[{
@@ -23019,24 +23042,20 @@ type JsxA11YXControlHasAssociatedLabel = []|[{
   ignoreRoles?: string[]
   
   depth?: number
-  [k: string]: unknown | undefined
 }]
 // ----- jsx-a11y-x/heading-has-content -----
 type JsxA11YXHeadingHasContent = []|[{
   components?: string[]
-  [k: string]: unknown | undefined
 }]
 // ----- jsx-a11y-x/img-redundant-alt -----
 type JsxA11YXImgRedundantAlt = []|[{
   components?: string[]
   words?: string[]
-  [k: string]: unknown | undefined
 }]
 // ----- jsx-a11y-x/interactive-supports-focus -----
 type JsxA11YXInteractiveSupportsFocus = []|[{
   
   tabbable?: ("button" | "checkbox" | "columnheader" | "combobox" | "grid" | "gridcell" | "link" | "listbox" | "menu" | "menubar" | "menuitem" | "menuitemcheckbox" | "menuitemradio" | "option" | "progressbar" | "radio" | "radiogroup" | "row" | "rowheader" | "scrollbar" | "searchbox" | "slider" | "spinbutton" | "switch" | "tab" | "tablist" | "textbox" | "tree" | "treegrid" | "treeitem" | "doc-backlink" | "doc-biblioref" | "doc-glossref" | "doc-noteref")[]
-  [k: string]: unknown | undefined
 }]
 // ----- jsx-a11y-x/label-has-associated-control -----
 type JsxA11YXLabelHasAssociatedControl = []|[{
@@ -23047,14 +23066,12 @@ type JsxA11YXLabelHasAssociatedControl = []|[{
   assert?: ("htmlFor" | "nesting" | "both" | "either")
   
   depth?: number
-  [k: string]: unknown | undefined
 }]
 // ----- jsx-a11y-x/media-has-caption -----
 type JsxA11YXMediaHasCaption = []|[{
   audio?: string[]
   video?: string[]
   track?: string[]
-  [k: string]: unknown | undefined
 }]
 // ----- jsx-a11y-x/mouse-events-have-key-events -----
 type JsxA11YXMouseEventsHaveKeyEvents = []|[{
@@ -23062,18 +23079,15 @@ type JsxA11YXMouseEventsHaveKeyEvents = []|[{
   hoverInHandlers?: string[]
   
   hoverOutHandlers?: string[]
-  [k: string]: unknown | undefined
 }]
 // ----- jsx-a11y-x/no-autofocus -----
 type JsxA11YXNoAutofocus = []|[{
   ignoreNonDOM?: boolean
-  [k: string]: unknown | undefined
 }]
 // ----- jsx-a11y-x/no-distracting-elements -----
 type JsxA11YXNoDistractingElements = []|[{
   
   elements?: ("marquee" | "blink")[]
-  [k: string]: unknown | undefined
 }]
 // ----- jsx-a11y-x/no-interactive-element-to-noninteractive-role -----
 type JsxA11YXNoInteractiveElementToNoninteractiveRole = []|[{
@@ -23082,7 +23096,7 @@ type JsxA11YXNoInteractiveElementToNoninteractiveRole = []|[{
 // ----- jsx-a11y-x/no-noninteractive-element-interactions -----
 type JsxA11YXNoNoninteractiveElementInteractions = []|[{
   handlers?: string[]
-  [k: string]: unknown | undefined
+  [k: string]: string[] | undefined
 }]
 // ----- jsx-a11y-x/no-noninteractive-element-to-interactive-role -----
 type JsxA11YXNoNoninteractiveElementToInteractiveRole = []|[{
@@ -23094,7 +23108,7 @@ type JsxA11YXNoNoninteractiveTabindex = []|[{
   roles?: string[]
   
   tags?: string[]
-  [k: string]: unknown | undefined
+  allowExpressionValues?: boolean
 }]
 // ----- jsx-a11y-x/no-redundant-roles -----
 type JsxA11YXNoRedundantRoles = []|[{
@@ -23103,7 +23117,7 @@ type JsxA11YXNoRedundantRoles = []|[{
 // ----- jsx-a11y-x/no-static-element-interactions -----
 type JsxA11YXNoStaticElementInteractions = []|[{
   handlers?: string[]
-  [k: string]: unknown | undefined
+  allowExpressionValues?: boolean
 }]
 // ----- jsx-quotes -----
 type JsxQuotes = []|[("prefer-single" | "prefer-double")]
@@ -24565,6 +24579,7 @@ type SonarjsFileHeader = []|[{
 // ----- sonarjs/function-name -----
 type SonarjsFunctionName = []|[{
   format?: string
+  ignoreCallArgumentKeys?: boolean
 }]
 // ----- sonarjs/max-lines -----
 type SonarjsMaxLines = []|[{
@@ -24686,10 +24701,6 @@ type SpacedComment = []|[("always" | "never")]|[("always" | "never"), {
     markers?: string[]
     balanced?: boolean
   }
-}]
-// ----- storybook/meta-inline-properties -----
-type StorybookMetaInlineProperties = []|[{
-  csfVersion?: number
 }]
 // ----- storybook/no-uninstalled-addons -----
 type StorybookNoUninstalledAddons = []|[{
@@ -25742,6 +25753,10 @@ type VueMatchComponentFileName = []|[{
   extensions?: string[]
   shouldMatchCase?: boolean
 }]
+// ----- vue/match-component-import-name -----
+type VueMatchComponentImportName = []|[{
+  ignoreConflictingNames?: boolean
+}]
 // ----- vue/max-attributes-per-line -----
 type VueMaxAttributesPerLine = []|[{
   singleline?: (number | {
@@ -25861,6 +25876,7 @@ type VueMultilineHtmlElementContentNewline = []|[{
   ignoreWhenEmpty?: boolean
   ignores?: string[]
   allowEmptyLines?: boolean
+  ignoreComments?: boolean
 }]
 // ----- vue/multiline-ternary -----
 type VueMultilineTernary = []|[("always" | "always-multiline" | "never")]|[("always" | "always-multiline" | "never"), {
@@ -25901,6 +25917,10 @@ type VueNoConsole = []|[{
 // ----- vue/no-constant-condition -----
 type VueNoConstantCondition = []|[{
   checkLoops?: ("all" | "allExceptWhileTrue" | "none" | true | false)
+}]
+// ----- vue/no-deprecated-html-elements -----
+type VueNoDeprecatedHtmlElements = []|[{
+  ignores?: string[]
 }]
 // ----- vue/no-deprecated-model-definition -----
 type VueNoDeprecatedModelDefinition = []|[{
@@ -26283,6 +26303,7 @@ type VuePaddingLineBetweenTags = []|[{
   blankLine: ("always" | "never" | "consistent")
   prev: string
   next: string
+  betweenConditionalTags?: boolean
 }[]]
 // ----- vue/padding-lines-in-component-definition -----
 type VuePaddingLinesInComponentDefinition = []|[(("always" | "never") | {
@@ -26326,6 +26347,10 @@ type VueRequireMacroVariableName = []|[{
   useSlots?: string
   useAttrs?: string
 }]
+// ----- vue/require-name-property -----
+type VueRequireNameProperty = []|[{
+  checkScriptSetup?: boolean
+}]
 // ----- vue/require-prop-comment -----
 type VueRequirePropComment = []|[{
   type?: ("JSDoc" | "line" | "block" | "any")
@@ -26358,6 +26383,7 @@ type VueSinglelineHtmlElementContentNewline = []|[{
   ignoreWhenEmpty?: boolean
   ignores?: string[]
   externalIgnores?: string[]
+  ignoreComments?: boolean
 }]
 // ----- vue/slot-name-casing -----
 type VueSlotNameCasing = []|[("camelCase" | "kebab-case" | "singleword")]
@@ -26409,7 +26435,7 @@ type VueVOnEventHyphenation = []|[("always" | "never")]|[("always" | "never"), {
   ignoreTags?: string[]
 }]
 // ----- vue/v-on-handler-style -----
-type VueVOnHandlerStyle = []|[(("inline" | "inline-function") | ["method", ("inline" | "inline-function")])]|[(("inline" | "inline-function") | ["method", ("inline" | "inline-function")]), {
+type VueVOnHandlerStyle = []|[(("inline" | "inline-function") | [("method" | "inline"), ("inline" | "inline-function")])]|[(("inline" | "inline-function") | [("method" | "inline"), ("inline" | "inline-function")]), {
   ignoreIncludesComment?: boolean
 }]
 // ----- vue/v-on-style -----

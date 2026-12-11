@@ -545,20 +545,20 @@ describe('buildDependencies', () => {
     expect(dependencies).not.toHaveProperty('react-native-reanimated');
   });
 
-  it('pins react to what Expo SDK 57 ships, on React Native alone', () => {
+  it('pins react to what Expo SDK 58 ships, on React Native alone', () => {
     const native = answersFor({ target: 'react-native' });
 
     const dependencies = buildDependencies(native);
     const expected = {
-      'react': '19.2.3',
-      'react-dom': '19.2.3',
+      'react': '19.3.0',
+      'react-dom': '19.3.0',
     };
     expect(dependencies).toMatchObject(expected);
 
     const nativeDevDependencies = buildDevDependencies(native);
     const webDependencies = buildDependencies(answersFor({}));
-    expect(nativeDevDependencies['@types/react']).toBe('~19.2.2');
-    expect(nativeDevDependencies['@types/react-dom']).toBe('~19.2.3');
+    expect(nativeDevDependencies['@types/react']).toBe('~19.3.0');
+    expect(nativeDevDependencies['@types/react-dom']).toBe('~19.3.0');
     expect(webDependencies['react']).toBe(VERSIONS['react']);
   });
 
@@ -591,8 +591,8 @@ describe('buildDependencies', () => {
     });
 
     const dependencies = buildDependencies(native);
-    expect(dependencies['nativewind']).toBe('5.0.0-rc.1');
-    expect(dependencies['react-native-css']).toBe('3.1.0-rc.1');
+    expect(dependencies['nativewind']).toBe('5.0.0-rc.2');
+    expect(dependencies['react-native-css']).toBe('4.0.0-rc.1');
   });
 });
 
@@ -775,10 +775,10 @@ describe('buildDevDependencies', () => {
     const devDependencies = buildDevDependencies(answersFor({ target: 'react-native' }));
     const expected = {
       '@react-native/jest-preset': VERSIONS['react-native'],
-      '@types/jest': '^29.5.14',
-      'eslint-plugin-jest': '^29.17.1',
-      'jest': '^29.7.0',
-      'jest-expo': '~57.0.5',
+      '@types/jest': '^30.0.0',
+      'eslint-plugin-jest': '^29.17.4',
+      'jest': '^30.5.2',
+      'jest-expo': '~58.0.16',
     };
     expect(devDependencies).toMatchObject(expected);
     const names = Object.keys(devDependencies);
@@ -1038,7 +1038,6 @@ const PINNED_TIGHTER: Record<string, string> = {
   'react-native-worklets': '',
   'rolldown': '~',
   'rxjs': '~',
-  'test-renderer': '~',
   'typescript': '~',
 };
 

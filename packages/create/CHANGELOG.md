@@ -290,13 +290,15 @@ when a version's change lives in a sibling it is described there instead:
 - Node `>=22.18.0`, down from `>=26.8.1`, for both the CLI and the project it writes: the first 22.x release that
   strips types by default, so the project's TypeScript scripts and hooks run with plain `node`.
 - Dependencies move to current releases, and a project carries only the peer overrides still refused upstream.
-  React Native follows Expo SDK 57's own pins (expo 57.0.27, expo-router 57.0.25, react-native 0.86.3) and declares
-  `@react-native/metro-config`. A web extension takes `@crxjs/vite-plugin` 3, which ships ESM only; the
+  React Native follows Expo SDK 58's own pins (expo 58.1.2, expo-router 58.0.35, react-native 0.88.2, React 19.3.0),
+  declares `@react-native/metro-config` and tests on Jest 30. A web extension takes `@crxjs/vite-plugin` 3, which ships ESM only; the
   `crx({ manifest })` call is unchanged. Angular's `pnpm-workspace.yaml` loses its `peerDependencyRules` block,
-  since `@angular/build` 22.2 admits vitest 5, and no target discards a peer warning any more. Patch and minor
-  releases at least two days old as of 2026-10-05 are taken too: Angular 22.2.1, `@analogjs/vite-plugin-angular`
-  2.8.0, Next 16.3.8, Vite 8.3.2, Vitest 5.0.3, ESLint 10.12.0, Stylelint 17.16.0, TanStack Query 5.104.1,
-  `@eslint-react/eslint-plugin` 5.23.5, `vue-tsc` 3.3.12 and `next-intl` 4.14.9.
+  since `@angular/build` 22.2 admits vitest 5, and no target discards a peer warning any more. Every release at
+  least two days old as of 2026-12-11 is taken, majors included: Angular 22.3.2, `@analogjs/vite-plugin-angular`
+  3.0.1, Next 16.5.1, Vite 8.4.2, Vitest 5.1.2, ESLint 10.16.0, Stylelint 18.2.0, MSW 3.0.10, i18next 27.2.11,
+  Paraglide 3.5.0, happy-dom 21.0.4, `@hookform/resolvers` 7.0.12, `@sveltejs/adapter-auto` 10.0.0, TanStack Query
+  5.108.7, `@eslint-react/eslint-plugin` 5.30.8, `vue-tsc` 3.4.1 and `next-intl` 4.17.1. TypeScript stays on 6.0,
+  the newest `typescript-eslint` admits.
 - An Angular project installs clean under every manager. `@angular/build`, `@angular/cli` and
   `@angular/compiler-cli` sit on 22.3 together, so one `@angular-devkit/core` and one chokidar peer remain. Scoped
   overrides pin `@emnapi/core` and `@emnapi/runtime` to 2.0.0-beta.3 under `@oxc-parser/binding-wasm32-wasi`,
