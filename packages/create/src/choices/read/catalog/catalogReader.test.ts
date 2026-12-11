@@ -10,11 +10,14 @@ import { dirname, join } from 'node:path';
 import {
   afterEach,
   beforeEach,
+  describe,
   expect,
   it,
 } from 'vitest';
 
-import { manifestReader } from '../manifest/manifestReader';
+import { TEMPLATES_ROOT } from '@disk';
+
+import { manifestReader, type Question } from '../manifest/manifestReader';
 
 import { catalogReader } from './catalogReader';
 
@@ -33,12 +36,47 @@ const TREE: Record<string, string> = {
   'shells/demo/libraries/zod-off/': '',
   'shells/bare/base/': '',
   'shells/no-value/testing/mocha/': '',
-  'shells/no-group-value/styling/share.json': '{ "groups": { "sheets": ["css", "tailwind"] } }',
+  'shells/no-group-value/styling/share.json': '{ "groups": { "sheets": ["plain", "tailwind"] } }',
   'shells/no-group-value/styling/sheets/': '',
   'shells/no-off-value/libraries/lodash-off/': '',
   'shells/not-object/testing/share.json': '[]',
   'shells/not-object/testing/vitest/': '',
   'shells/bad-default/share.json': '{ "defaults": { "libraries": [1] } }',
+};
+
+const FIXTURE_SHELLS = [
+  'demo',
+  'bare',
+  'no-value',
+  'no-group-value',
+  'no-off-value',
+  'not-object',
+  'bad-default',
+];
+
+// The manifest with one target per fixture shell, named after it.
+const fixtureQuestions = async (): Promise<Question[]> => {
+  const questions = await manifestReader();
+  const entries = FIXTURE_SHELLS
+    .map((shell) => {
+      const entry: [string, Question['values'][string]] = [shell, {
+        label: shell,
+        shell,
+      }];
+
+      return entry;
+    });
+
+  return questions
+    .map((question) => {
+      const values = question.key === 'target' ? Object.fromEntries(entries) : question.values;
+      const mapped: Question = {
+        ...question,
+        values,
+      };
+
+      return mapped;
+    });
 };
 
 let root = '';
@@ -69,7 +107,7 @@ afterEach(async () => {
 });
 
 it('offers what each question folder covers at its top level, with the languages and shell defaults', async () => {
-  const questions = await manifestReader();
+  const questions = await fixtureQuestions();
   const catalog = await catalogReader(questions, root, 'demo');
 
   expect(catalog).toEqual({
@@ -88,7 +126,7 @@ it('offers what each question folder covers at its top level, with the languages
 });
 
 it('reads a shell with no question folder and no share.json as offering nothing', async () => {
-  const questions = await manifestReader();
+  const questions = await fixtureQuestions();
   const catalog = await catalogReader(questions, root, 'bare');
 
   expect([catalog.values, catalog.defaults]).toEqual([{}, {}]);
@@ -96,14 +134,132 @@ it('reads a shell with no question folder and no share.json as offering nothing'
 
 it.each([
   ['no-value', 'shells/no-value/testing/mocha names no value of testing: mocha'],
-  ['no-group-value', 'shells/no-group-value/styling/sheets names no value of styling: css'],
+  ['no-group-value', 'shells/no-group-value/styling/sheets names no value of styling: plain'],
   ['no-off-value', 'shells/no-off-value/libraries/lodash-off names no value of libraries: lodash'],
   ['not-object', 'shells/not-object/testing/share.json is not an object'],
   ['bad-default', 'share key libraries must be a list of strings'],
 ])('refuses the %s shell', async (shell, message) => {
-  const questions = await manifestReader();
+  const questions = await fixtureQuestions();
 
   const reading = catalogReader(questions, root, shell);
 
   await expect(reading).rejects.toThrow(message);
+});
+
+it.each([
+  ['an unknown target', 'gone'],
+  ['a target without a shell', 'demo'],
+])('refuses %s', async (_case, target) => {
+  const manifest = await manifestReader();
+  const questions = target === 'demo'
+    ? manifest
+        .map((question) => {
+          const values = question.key === 'target' ? { demo: { label: 'Demo' } } : question.values;
+          const mapped: Question = {
+            ...question,
+            values,
+          };
+
+          return mapped;
+        })
+    : manifest;
+
+  const reading = catalogReader(questions, root, target);
+
+  await expect(reading).rejects.toThrow(`target ${target} names no shell`);
+});
+
+it('refuses a manifest with no target question', async () => {
+  const reading = catalogReader([], root, 'react');
+
+  await expect(reading).rejects.toThrow('target react names no shell');
+});
+
+it('reads the shell of every real target', async () => {
+  const questions = await manifestReader();
+  const targets = questions
+    .filter((question) => {
+      return question.key === 'target';
+    })
+    .flatMap((question) => {
+      return Object.keys(question.values);
+    });
+  const reads = targets
+    .map(async (target) => {
+      return await catalogReader(questions, TEMPLATES_ROOT, target);
+    });
+  const catalogs = await Promise.all(reads);
+  const asked = catalogs
+    .filter((catalog) => {
+      return Object.keys(catalog.values).length > 0;
+    });
+
+  expect(asked).toHaveLength(11);
+});
+
+describe('the react target on vite-react', () => {
+  let offered: Partial<Record<string, string[]>> = {};
+
+  beforeEach(async () => {
+    const questions = await manifestReader();
+    const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'react');
+    const entries = Object.entries(catalog.values)
+      .map(([key, values]) => {
+        const unique = [...new Set(values)]
+          .toSorted((left, right) => {
+            return left.localeCompare(right);
+          });
+        const entry: [string, string[]] = [key, unique];
+
+        return entry;
+      });
+
+    offered = Object.fromEntries(entries);
+  });
+
+  it.each([
+    ['data', [
+      'fetch',
+      'rtk-query',
+      'tanstack-query',
+    ]],
+    ['e2e', ['none', 'playwright']],
+    ['form', [
+      'react-actions',
+      'react-hook-form',
+      'tanstack-form',
+    ]],
+    ['libraries', [
+      'es-toolkit',
+      't3-env',
+      'ts-pattern',
+      'zod',
+    ]],
+    ['mocking', ['local', 'msw']],
+    ['router', [
+      'react-router',
+      'react-router-framework',
+      'single-page',
+      'tanstack-router',
+    ]],
+    ['store', [
+      'react-state',
+      'redux-toolkit',
+      'tanstack-store',
+      'zustand',
+    ]],
+    ['stories', ['none', 'storybook']],
+    ['styling', [
+      'css',
+      'stylex',
+      'tailwind',
+    ]],
+    ['testing', ['none', 'vitest']],
+  ])('offers %s', (key, values) => {
+    const keys = Object.keys(offered);
+
+    expect(keys).toHaveLength(10);
+
+    expect(offered[key]).toEqual(values);
+  });
 });

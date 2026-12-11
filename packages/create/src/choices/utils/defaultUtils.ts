@@ -1,6 +1,17 @@
 import { intersection } from 'es-toolkit';
 
+import { type Catalog } from '../read/catalog/catalogReader';
 import { type Question } from '../read/manifest/manifestReader';
+
+// The shell's default wins for its keys; the question's own fills the rest.
+export const shellDefaulted = (question: Question, catalog: Catalog): Question => {
+  const defaulted: Question = {
+    ...question,
+    default: catalog.defaults[question.key] ?? question.default,
+  };
+
+  return defaulted;
+};
 
 // What is left of the default once the offers are known.
 export const multiDefaultOf = (question: Question, offers: readonly string[]): string[] => {

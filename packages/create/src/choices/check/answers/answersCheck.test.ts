@@ -14,11 +14,15 @@ const catalogOf = (): Catalog => {
   const catalog: Catalog = {
     values: {
       testing: ['vitest'],
-      form: ['react-hook-form'],
-      data: ['rtk-query', 'tanstack-query'],
-      mocking: ['msw'],
-      store: ['redux-toolkit'],
-      styling: ['tailwind'],
+      form: ['react-hook-form', 'react-actions'],
+      data: [
+        'rtk-query',
+        'tanstack-query',
+        'fetch',
+      ],
+      mocking: ['msw', 'local'],
+      store: ['redux-toolkit', 'react-state'],
+      styling: ['tailwind', 'css'],
     },
     languages: ['en'],
     defaults: {},
@@ -41,10 +45,11 @@ it('fills each asked question with its offered default and skips the unasked', a
     target: 'react',
     layout: 'single',
     testing: 'vitest',
-    styling: 'none',
-    form: 'none',
-    store: 'none',
-    data: 'none',
+    styling: 'css',
+    form: 'react-actions',
+    store: 'react-state',
+    data: 'fetch',
+    mocking: 'local',
     languages: [],
     agents: ['claude-code'],
     plugins: [
@@ -70,7 +75,7 @@ it('takes the shell default over the question default where the shell names one'
   expect(actual).toMatchObject({
     testing: 'none',
     styling: 'tailwind',
-    form: 'none',
+    form: 'react-actions',
   });
 });
 

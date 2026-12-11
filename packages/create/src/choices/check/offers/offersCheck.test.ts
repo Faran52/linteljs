@@ -33,11 +33,15 @@ const catalogOf = (): Catalog => {
   const catalog: Catalog = {
     values: {
       testing: ['vitest'],
-      form: ['react-hook-form'],
-      data: ['rtk-query', 'tanstack-query'],
-      mocking: ['msw'],
-      store: ['redux-toolkit'],
-      styling: ['tailwind'],
+      form: ['react-hook-form', 'react-actions'],
+      data: [
+        'rtk-query',
+        'tanstack-query',
+        'fetch',
+      ],
+      mocking: ['msw', 'local'],
+      store: ['redux-toolkit', 'react-state'],
+      styling: ['tailwind', 'css'],
     },
     languages: ['en'],
     defaults: {},
@@ -63,7 +67,7 @@ describe('offersCheck', () => {
     [
       'form',
       {},
-      ['react-hook-form', 'none'],
+      ['react-hook-form', 'react-actions'],
     ],
     [
       'stories',
@@ -73,7 +77,7 @@ describe('offersCheck', () => {
     [
       'data',
       {},
-      ['tanstack-query', 'none'],
+      ['tanstack-query', 'fetch'],
     ],
     [
       'data',
@@ -81,23 +85,23 @@ describe('offersCheck', () => {
       [
         'tanstack-query',
         'rtk-query',
-        'none',
+        'fetch',
       ],
     ],
     [
       'mocking',
       {},
-      [],
+      ['local'],
     ],
     [
       'mocking',
       { data: 'none' },
-      [],
+      ['local'],
     ],
     [
       'mocking',
       { data: 'tanstack-query' },
-      ['msw', 'none'],
+      ['msw', 'local'],
     ],
     [
       'languages',

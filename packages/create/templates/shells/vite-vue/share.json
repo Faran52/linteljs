@@ -10,8 +10,8 @@
   ],
   "defaults": {
     "testing": "vitest",
-    "e2e": "off",
-    "stories": "off",
+    "e2e": "none",
+    "stories": "none",
     "libraries": [
       "es-toolkit"
     ],

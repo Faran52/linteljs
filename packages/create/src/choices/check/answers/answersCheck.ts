@@ -1,7 +1,11 @@
 import { Refused } from '../../errors/refused/refusedError';
 import { type Catalog } from '../../read/catalog/catalogReader';
 import { type Answered, type Question } from '../../read/manifest/manifestReader';
-import { choiceDefaultOf, multiDefaultOf } from '../../utils/defaultUtils';
+import {
+  choiceDefaultOf,
+  multiDefaultOf,
+  shellDefaulted,
+} from '../../utils/defaultUtils';
 import { offersCheck, unmetOf } from '../offers/offersCheck';
 
 const checkedValue = (question: Question, offers: string[], answered: Answered, value: string): void => {
@@ -33,10 +37,7 @@ export const answersCheck = (questions: readonly Question[], catalog: Catalog, g
         return answered;
       }
 
-      const defaulted: Question = {
-        ...question,
-        default: catalog.defaults[question.key] ?? question.default,
-      };
+      const defaulted = shellDefaulted(question, catalog);
       const fallback = question.kind === 'multi'
         ? multiDefaultOf(defaulted, offers)
         : choiceDefaultOf(defaulted, offers, first);

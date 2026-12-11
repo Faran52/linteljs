@@ -17,6 +17,8 @@ export interface Label {
 export interface Value extends Label {
   // A literal, or `*` for any answer but none.
   requires?: Partial<Record<AnswerKey, string>>;
+  // A target's folder under templates/shells/.
+  shell?: string;
 }
 
 export type Answered = Partial<Record<AnswerKey, string | string[]>>;

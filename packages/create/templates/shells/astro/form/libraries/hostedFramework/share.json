@@ -8,7 +8,7 @@
       "vue"
     ],
     "non-react": [
-      "off",
+      "none",
       "solid",
       "svelte",
       "vue"

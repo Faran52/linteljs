@@ -80,9 +80,9 @@ const SHELLS = join(TEMPLATES, 'shells');
 const SHELL = 'vite-react';
 
 const EVERY_VALUE: Given = {
-  testing: ['off', 'vitest'],
-  e2e: ['off', 'playwright'],
-  stories: ['off', 'storybook'],
+  testing: ['none', 'vitest'],
+  e2e: ['none', 'playwright'],
+  stories: ['none', 'storybook'],
   libraries: [
     'es-toolkit',
     't3-env',

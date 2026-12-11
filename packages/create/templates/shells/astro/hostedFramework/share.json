@@ -2,7 +2,7 @@
   "$schema": "../../../schemas/share.schema.json",
   "groups": {
     "non-react": [
-      "off",
+      "none",
       "solid",
       "svelte",
       "vue"

@@ -4,9 +4,14 @@ import {
   it,
 } from 'vitest';
 
+import { type Catalog } from '../read/catalog/catalogReader';
 import { type Question } from '../read/manifest/manifestReader';
 
-import { choiceDefaultOf, multiDefaultOf } from './defaultUtils';
+import {
+  choiceDefaultOf,
+  multiDefaultOf,
+  shellDefaulted,
+} from './defaultUtils';
 
 const question = (fallback: string | string[]): Question => {
   const built: Question = {
@@ -44,5 +49,31 @@ describe('choiceDefaultOf', () => {
     const kept = choiceDefaultOf(asked, ['en', 'ar'], 'en');
 
     expect(kept).toBe('en');
+  });
+});
+
+describe('shellDefaulted', () => {
+  const catalogWith = (defaults: Catalog['defaults']): Catalog => {
+    const catalog: Catalog = {
+      values: {},
+      languages: [],
+      defaults,
+    };
+
+    return catalog;
+  };
+
+  it('takes the shell default for its key', () => {
+    const catalog = catalogWith({ languages: ['ja'] });
+    const defaulted = shellDefaulted(question(['en']), catalog);
+
+    expect(defaulted.default).toEqual(['ja']);
+  });
+
+  it('keeps the question default where the shell names none', () => {
+    const catalog = catalogWith({ testing: 'vitest' });
+    const defaulted = shellDefaulted(question(['en']), catalog);
+
+    expect(defaulted.default).toEqual(['en']);
   });
 });

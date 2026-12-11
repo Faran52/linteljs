@@ -3,7 +3,11 @@ import { pick } from 'es-toolkit';
 import { offersCheck } from '@choices/check/offers/offersCheck';
 import { type Catalog } from '@choices/read/catalog/catalogReader';
 import { type Answered, type Question } from '@choices/read/manifest/manifestReader';
-import { choiceDefaultOf, multiDefaultOf } from '@choices/utils/defaultUtils';
+import {
+  choiceDefaultOf,
+  multiDefaultOf,
+  shellDefaulted,
+} from '@choices/utils/defaultUtils';
 import { type Prompter } from '@terminal';
 
 import { Cancelled } from '../../errors/cancelled/cancelledError';
@@ -73,7 +77,9 @@ export const questionsAsk = async (
     const [first] = offers;
 
     if (first !== undefined) {
-      answered[question.key] = await answerOf(prompter, question, offers, first);
+      const defaulted = shellDefaulted(question, catalog);
+
+      answered[question.key] = await answerOf(prompter, defaulted, offers, first);
     }
   }
 

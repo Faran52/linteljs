@@ -5,9 +5,9 @@
   ],
   "defaults": {
     "browser": "chrome",
-    "hostedFramework": "off",
+    "hostedFramework": "none",
     "testing": "vitest",
-    "e2e": "off",
+    "e2e": "none",
     "libraries": [
       "es-toolkit"
     ],

@@ -211,6 +211,31 @@ describe('questionsAsk', () => {
     expect(messages).toStrictEqual(['Testing']);
   });
 
+  it('starts from the shell defaults where the shell names one', async () => {
+    const { prompter, multiselects } = askedWith();
+    const catalog: Catalog = {
+      ...CATALOG,
+      defaults: {
+        testing: 'vitest',
+        languages: ['de'],
+      },
+    };
+
+    const answered = await questionsAsk(prompter, QUESTIONS, catalog, {});
+    const initialValues = multiselects
+      .map((request) => {
+        return request.initialValues;
+      });
+
+    expect(answered).toStrictEqual({
+      target: 'react',
+      testing: 'vitest',
+      languages: ['de'],
+    });
+
+    expect(initialValues).toStrictEqual([['de']]);
+  });
+
   it.each(['Framework', 'Languages'])('throws Cancelled when %s is cancelled', async (message) => {
     const { prompter } = askedWith(message);
 

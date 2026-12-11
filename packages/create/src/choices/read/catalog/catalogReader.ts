@@ -81,13 +81,28 @@ const defaultsOf = (share: Share): Answered => {
   return Object.fromEntries(entries);
 };
 
-// `root` holds `shells/<shell>/<question key>/<value or group>/` and `common/languages/`.
+const shellOf = (questions: readonly Question[], target: string): string => {
+  const shell = questions
+    .find((question) => {
+      return question.key === 'target';
+    })
+    ?.values[target]
+    ?.shell;
+
+  if (shell === undefined) {
+    throw new Error(`target ${target} names no shell`);
+  }
+
+  return shell;
+};
+
+// `root` holds `shells/<shell>/<question key>/<value or group>/` and `common/languages/`; the target names the shell.
 export const catalogReader = async (
   questions: readonly Question[],
   root: string,
-  shell: string,
+  target: string,
 ): Promise<Catalog> => {
-  const shellFolder = join('shells', shell);
+  const shellFolder = join('shells', shellOf(questions, target));
   const folders = await directoriesIn(join(root, shellFolder));
   const asked = questions
     .filter((question) => {
