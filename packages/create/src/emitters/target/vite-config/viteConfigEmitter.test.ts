@@ -110,7 +110,13 @@ describe('emitViteConfig', () => {
         "import solid from '@solidjs/vite-plugin';",
         "import { defineConfig } from 'vite';",
       ],
-      '    solid({ refresh: process.env.VITEST === undefined }),',
+      [
+        '    solid({',
+        '      refresh: process.env.VITEST === undefined,',
+        "      // happy-dom reads the compiler's unquoted `<a href=/>` as an empty href.",
+        '      solid: { omitQuotes: process.env.VITEST === undefined },',
+        '    }),',
+      ].join('\n'),
     ],
     [
       'webextension',
@@ -257,7 +263,13 @@ describe('emitViteConfig', () => {
     [
       'solid',
       "import solid from '@solidjs/vite-plugin';",
-      'solid({ refresh: process.env.VITEST === undefined })',
+      [
+        'solid({',
+        '      refresh: process.env.VITEST === undefined,',
+        "      // happy-dom reads the compiler's unquoted `<a href=/>` as an empty href.",
+        '      solid: { omitQuotes: process.env.VITEST === undefined },',
+        '    })',
+      ].join('\n'),
     ],
   ])('builds an extension hosting %s through its framework plugin', (hostedFramework, line, call) => {
     const config = configFor({

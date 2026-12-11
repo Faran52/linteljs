@@ -330,7 +330,14 @@ describe('the hosted framework axis', () => {
   });
 
   it('runs the framework plugin ahead of crx', () => {
-    const expected = ['solid({ refresh: process.env.VITEST === undefined })', 'crx({ manifest })'];
+    const solid = [
+      'solid({',
+      '      refresh: process.env.VITEST === undefined,',
+      "      // happy-dom reads the compiler's unquoted `<a href=/>` as an empty href.",
+      '      solid: { omitQuotes: process.env.VITEST === undefined },',
+      '    })',
+    ].join('\n');
+    const expected = [solid, 'crx({ manifest })'];
 
     expect(recordFor({ hostedFramework: 'solid' }).vitePlugin?.calls)
       .toEqual(expected);

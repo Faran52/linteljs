@@ -1,8 +1,8 @@
 import {
   FOLDER_ROUTED,
-  OUTSIDE_TESTS,
   PARTS,
   ROUTER_MOCK,
+  SOLID_VITE_PLUGIN,
   STATUS_UTILS_TEST,
   VITE_GITIGNORE,
   VITE_WORKER_START,
@@ -86,10 +86,7 @@ export const solidTarget: TargetBuilder = () => {
       },
     ],
     tailwindTheme: './styles/theme.css',
-    vitePlugin: {
-      imports: ["import solid from '@solidjs/vite-plugin';"],
-      calls: [`solid({ refresh: ${OUTSIDE_TESTS} })`],
-    },
+    vitePlugin: SOLID_VITE_PLUGIN,
     tsconfig: {
       jsx: 'preserve',
       jsxImportSource: '@solidjs/web',

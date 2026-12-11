@@ -44,6 +44,15 @@ export const REACT_VITE_PLUGIN: PluginSpec = {
   calls: [`react({ compiler: ${OUTSIDE_TESTS} })`],
 };
 
+export const SOLID_VITE_PLUGIN: PluginSpec = {
+  imports: ["import solid from '@solidjs/vite-plugin';"],
+  calls: [`solid({
+      refresh: ${OUTSIDE_TESTS},
+      // happy-dom reads the compiler's unquoted \`<a href=/>\` as an empty href.
+      solid: { omitQuotes: ${OUTSIDE_TESTS} },
+    })`],
+};
+
 export const PARTS: Record<HostedFramework, FrameworkParts> = {
   react: {
     framework: 'react',
@@ -108,10 +117,7 @@ export const PARTS: Record<HostedFramework, FrameworkParts> = {
     framework: 'solid',
     jsx: 'preserve',
     componentGlob: 'src/**/*.tsx',
-    vitePlugin: {
-      imports: ["import solid from '@solidjs/vite-plugin';"],
-      calls: [`solid({ refresh: ${OUTSIDE_TESTS} })`],
-    },
+    vitePlugin: SOLID_VITE_PLUGIN,
     dependencies: ['@solidjs/web', 'solid-js'],
     jsxImportSource: '@solidjs/web',
     devDependencies: [
