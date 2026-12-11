@@ -178,7 +178,8 @@ owner, one threshold: `member-newline` (objects, patterns, interfaces, type lite
 
 The plugin owns objects and arrays because `@stylistic` cannot count: `object-property-newline` splits at two and
 misses `{ a: 1,\n  b: 2 }`, and `array-bracket-newline` either joins past `max-len` or accepts a hanging bracket.
-So `base` turns `object-property-newline` off and keeps `object-curly-newline` at `consistent` only.
+So `base` turns `object-property-newline` off and leaves the braces of a one-member list to `list-style`
+at its defaults.
 
 JSX props use `jsx-max-props-per-line` `{ maximum: { single: 2, multi: 1 } }`: two props on a line is one idea, a
 third is where a reader starts scanning.

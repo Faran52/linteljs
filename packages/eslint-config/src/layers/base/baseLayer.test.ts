@@ -99,7 +99,7 @@ describe('base: stylistic', () => {
     [
       'reports a brace left hanging on a single property',
       'export const value = { a: 1\n};\n',
-      '@stylistic/object-curly-newline',
+      '@stylistic/list-style',
     ],
     [
       'reports a same-line else',
@@ -157,7 +157,7 @@ describe('base: stylistic', () => {
     const reported = await ruleIdsFor(base(), code, TS_FILE);
 
     expect(reported).not.toContain('@stylistic/object-property-newline');
-    expect(reported).not.toContain('@stylistic/object-curly-newline');
+    expect(reported).not.toContain('@stylistic/list-style');
   });
 
   it('exempts a line whose length is a URL', async () => {
@@ -178,15 +178,29 @@ describe('base: stylistic', () => {
     const ruleIds = ruleIdsFor(base(), 'export const value = {\n  a: 1,\n};\n', TS_FILE);
 
     await expect(ruleIds)
-      .resolves.not.toContain('@stylistic/object-curly-newline');
+      .resolves.not.toContain('@stylistic/list-style');
   });
 
   it('lets one member sit between braces on their own lines in a type literal and an interface', async () => {
     const literal = await ruleIdsFor(base(), 'export type Value = {\n  a: number;\n};\n', TS_FILE);
     const body = await ruleIdsFor(base(), 'export interface Value {\n  a: number;\n}\n', TS_FILE);
 
-    expect(literal).not.toContain('@stylistic/object-curly-newline');
-    expect(body).not.toContain('@stylistic/object-curly-newline');
+    expect(literal).not.toContain('@stylistic/list-style');
+    expect(body).not.toContain('@stylistic/list-style');
+  });
+
+  it('splits call arguments one per line once the list opens on its own line', async () => {
+    const code = 'export const value = Math.max(\n  1, 2, 3,\n);\n';
+    const fixed = await fixedTextFor(base(), code, TS_FILE);
+
+    expect(fixed).toBe('export const value = Math.max(\n  1,\n  2,\n  3,\n);\n');
+  });
+
+  it('joins call arguments onto one line when the list opens on the paren line', async () => {
+    const code = 'export const value = Math.max(1, 2,\n  3);\n';
+    const fixed = await fixedTextFor(base(), code, TS_FILE);
+
+    expect(fixed).toBe('export const value = Math.max(1, 2, 3);\n');
   });
 
   it('ends every member of a multiline type with a semicolon, the last one included', async () => {
@@ -216,16 +230,6 @@ describe('base: stylistic', () => {
     [
       '@stylistic/semi-style',
       'export const a = 1\n;[1].forEach(String);\n',
-      TS_FILE,
-    ],
-    [
-      '@stylistic/function-call-argument-newline',
-      'export const a = Math.max(1,\n  2, 3);\n',
-      TS_FILE,
-    ],
-    [
-      '@stylistic/function-paren-newline',
-      'export const a = Math.max(1,\n  2);\n',
       TS_FILE,
     ],
     [

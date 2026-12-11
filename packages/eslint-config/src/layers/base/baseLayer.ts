@@ -220,8 +220,6 @@ export const base = (options: BaseOptions = {}): Layer => {
         '@stylistic/semi': ['error', 'always'],
         '@stylistic/brace-style': ['error', 'stroustrup'],
         'curly': ['error', 'all'],
-        '@stylistic/function-call-argument-newline': ['error', 'consistent'],
-        '@stylistic/function-paren-newline': ['error', 'multiline-arguments'],
         '@stylistic/padding-line-between-statements': [
           'error',
           {
@@ -258,12 +256,6 @@ export const base = (options: BaseOptions = {}): Layer => {
         ],
         // `@linteljs/member-newline` owns a list of two or more members; `object-property-newline` splits at two.
         '@stylistic/object-property-newline': 'off',
-        // Braces only, for the one-member list `member-newline` leaves alone. `multiline` would split a pair.
-        '@stylistic/object-curly-newline': ['error', {
-          ObjectExpression: { consistent: true },
-          TSTypeLiteral: { consistent: true },
-          TSInterfaceBody: { consistent: true },
-        }],
 
         'import-x/no-unresolved': 'error',
         'import-x/no-duplicates': ['error', { 'prefer-inline': true }],

@@ -87,7 +87,7 @@ interface Wide {
 
 ## Why not `@stylistic`
 
-`@stylistic/object-curly-newline` at `{ minProperties: 3, consistent: true }` on all four node types,
+`@stylistic/object-curly-newline` (deprecated in 6.1 for `list-style`) at `{ minProperties: 3, consistent: true }` on all four node types,
 with `object-property-newline` at `allowAllPropertiesOnSameLine: true`, gives this rule's output
 over the workspace and every starter (1,086 files): no file differs. The cases differ: with `@stylistic/indent` at 2
 beside it, it matches this rule's fixed output on 41 of the 88 suite cases that set no options. It passes a half-split pair (`{ alpha,\n  bravo }`), `{\n  alpha, bravo, charlie }`, and an
