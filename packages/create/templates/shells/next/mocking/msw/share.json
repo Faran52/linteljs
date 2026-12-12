@@ -6,6 +6,9 @@
   "devDependencies": [
     "msw"
   ],
+  "allowBuilds": [
+    "msw"
+  ],
   "tsconfig": {
     "compilerOptions": {
       "paths": {
