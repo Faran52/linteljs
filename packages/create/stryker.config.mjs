@@ -26,16 +26,6 @@ for (const sibling of SIBLINGS) {
 
 // A cold run outlasts a hosted runner's six hours.
 const PARTS = {
-  'targets-a': ['src/targets/{react,next}/**/*.ts'],
-  'targets-b': ['src/targets/{svelte,vue}/**/*.ts'],
-  'targets-c': ['src/targets/{solid,webextension}/**/*.ts'],
-  'targets-d': ['src/targets/{react-native,astro,angular}/**/*.ts'],
-  // Every target suite reads the shared target utils: in one part they ran 1h54m, and every other part under an hour.
-  'targets-utils-a': ['src/targets/utils/{mockUtils,starterUtils}.ts'],
-  'targets-utils-b': ['src/targets/utils/*.ts'],
-  'targets-e': ['src/targets/**/*.ts'],
-  'emitters-a': ['src/emitters/{always,agents}/**/*.ts'],
-  'emitters-b': ['src/emitters/**/*.ts'],
   'terminal-answers': ['src/{terminal,answers}/**/*.ts'],
   'config-utils-rings': ['src/{config/**/*,utils/**/*,rings}.ts'],
   'rest': ['src/**/*.ts'],

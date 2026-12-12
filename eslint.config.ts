@@ -27,7 +27,7 @@ const ring = (name: string): string => {
   return `packages/create/src/${name}`;
 };
 
-// `base` exempts every `e2e/` as a suite; this one is the create harness, so only its suites keep the exemption.
+// `base` exempts every `e2e/` as a suite; here one is the e2e answer's subject, so only its suites keep the exemption.
 // docs/DESIGN.md: `@linteljs/workspace/e2e-source`
 const E2E_GLOB = '**/e2e/**';
 
@@ -109,29 +109,17 @@ const config = [
       '**/reports/**',
       '**/__mocks__/fixtures/**',
       'packages/eslint-config/src/typegen.d.ts',
-      'packages/create/templates/fragments/test-setup/setupTests.angular.ts',
-      'packages/create/templates/fragments/test-setup/setupTests.reactNative.ts',
-      'packages/create/templates/fragments/test-setup/setupTests.msw.ts',
-      'packages/create/templates/fragments/test-setup/setupTests.i18n.ts',
-      'packages/create/templates/fragments/test-setup/setupTests.reactNativeI18n.ts',
-      'packages/create/templates/fragments/test-setup/setupTests.reactNativeQuery.ts',
-      'packages/create/templates/fragments/test-setup/setupTests.vueI18n.ts',
-      'packages/create/templates/fragments/test-setup/setupTests.nuxtI18n.ts',
-      'packages/create/templates/fragments/test-setup/setupTests.nuxtMsw.ts',
-      'packages/create/templates/starter-source/**',
       'packages/create/templates/{app,bindings,codegen,kit,shared,ui,shells}/**',
       ...UNTYPED_MODS,
     ],
     naming: {
       'packages/*/src/**/*.ts': 'CAMEL_CASE',
-      'packages/create/e2e/**/*.ts': 'CAMEL_CASE',
       'packages/create/templates/project/{scripts,plugins}/**/*.ts': 'CAMEL_CASE',
       // docs/DESIGN.md: `'**/utils/*.ts': '*Utils'`
       '**/utils/*.ts': '*Utils',
     },
     folderNaming: {
       'packages/*/src/**/': 'KEBAB_CASE',
-      'packages/create/e2e/**/': 'KEBAB_CASE',
     },
     // docs/DESIGN.md: `resolver: { project: 'packages/*/tsconfig.json' }`
     resolver: {
@@ -234,7 +222,6 @@ const config = [
               'node:fs/*',
               'node:child_process',
               'node:process',
-              '@inquirer/*',
             ],
             message: 'The engine maps text to text; the gate step reads and writes the files.',
           },
@@ -300,13 +287,6 @@ const config = [
     rules: {
       'sonarjs/no-empty-test-file': 'off',
     },
-  },
-
-  // `runE2eCase` is passed by reference, out of the rule's reach. docs/DESIGN.md: `@linteljs/workspace/e2e-test`
-  {
-    name: '@linteljs/workspace/e2e-test',
-    files: ['packages/create/e2e/targets/*.e2e.test.ts'],
-    rules: { 'vitest/expect-expect': 'off' },
   },
 
   // Plugin state is read from an inline shape. docs/DESIGN.md: `@linteljs/workspace/band-types`

@@ -31,11 +31,9 @@ For a rule, layer or target designer:
 For work on this workspace itself:
 
 - [One shape for every ring](#one-shape-for-every-ring)
-- [The shipped starter source, and the gate that reads it](#the-shipped-starter-source-and-the-gate-that-reads-it)
 - [Composed template files, written at build time](#composed-template-files-written-at-build-time)
 - [How `check` runs](#how-check-runs)
 - [One version per shared dependency](#one-version-per-shared-dependency)
-- [The end-to-end matrix](#the-end-to-end-matrix)
 - [Releasing](#releasing)
 - [Workspace lint exemptions](#workspace-lint-exemptions)
 - [Still open](#still-open)
@@ -1089,9 +1087,8 @@ the export (`baseLayer.ts` exports `base`): renaming an export would be a breaki
 `meta.test.ts` holds the tsdown entries to `exports` one to one, since a subpath with no entry builds, typechecks
 and publishes.
 
-**`templates/` is laid out as the destination.** `project/` is what a project receives, `starter-source/` the
-starters, `fragments/` pieces joined into one file, `schemas/` the published mirror. `copied(target)` derives the
-source from where the file lands, so a shipped file is spelled once.
+**`templates/` is laid out as the destination.** `project/` is what a project receives, `fragments/` pieces joined
+into one file, `schemas/` the published mirror.
 
 ### One code file, one test file
 
@@ -1099,42 +1096,6 @@ source from where the file lands, so a shipped file is spelled once.
 another file's test. A file with no suite is either a `constants.ts` that is data only (a table asserted equal to
 itself proves nothing) or a pure re-export barrel, told by its source. Anything else without a suite fails. The
 package-wide suites are named in `.claude/rules/repo-structure.md`.
-
-## The shipped starter source, and the gate that reads it
-
-`templates/starter-source/**`, like the rewrite's converted layers in `templates/{app,bindings,kit,shared,ui,shells}/**`, is outside every typechecked tsconfig, the root ESLint config and vitest: it imports ten targets'
-runtimes, which this workspace does not install, and outside a project the type-aware rules have no program
-(6,261 findings, almost all `no-unsafe-*`).
-
-So `pnpm lint:starters` lints each starter where it will run: in a generated, installed project, under its own
-`eslint . --max-warnings 0`, with the packages packed from this checkout. `STARTER_CASES` names the cases that
-between them write every distinct starter text (the harness is repo tooling, so no suite holds that); what emitters write is left to the end-to-end matrix. Each case also runs `test:coverage` (a Solid island once
-passed `test` at 95% branches), and the StyleX cases run `build`, since StyleX resolves theme imports only when it
-compiles.
-
-A case whose generated tree hashes as it did at its last clean lint is skipped; `check` runs that changed mode and
-CI runs `--all`, as does `LINTELJS_GATE_NO_CACHE=1`. The tree is the key, since it holds exactly what the case
-reads: the template files it copies, the versions it pins, the node and pnpm versions it records, and the packed
-config and plugin, whose paths are named by their hash. So a changed starter file reruns only the cases writing it
-(one TypeScript starter file: 3 of 99 cases, 57s), and a change to either package reruns every case. With nothing
-changed the run generates and hashes all 99 and skips them in about 30s. What the registry resolves past the pins is
-no part of it, so CI's `--all` is what catches a drifted transitive dependency. A missing cache runs cold rather
-than skip. Every checkout and worktree shares the one cache, so a second run waits on `typed.lock` beside it: a
-cache each would cost a cold run (about 600s) per worktree, and two runs at once only split the cores lint is bound
-by. `lint:starters:fix` writes a fix back only to a template copied whole and only when every case writing it fixed
-it the same way.
-
-A changed case installs, runs `prepare` and its typecheck in turn (a typecheck regenerates the framework types the
-others read), then lint, `test:coverage` and a monorepo's root lint at once, then a StyleX build alone, since Next's
-build rewrites `.next/types`. Cases start slowest first, by the seconds each last took. With every case changed
-(95, 10 cores) that took the run from 722s to about 600s; lint is most of it (1,877 of 3,500 case-seconds, and
-CPU-bound, so 3 cases at once took 806s and 7 took 576s against 5's 600s). Before the first install the registry
-gets one 10s probe, so an unreachable one fails every changed case at once instead of a silent half-hour of retries.
-`pnpm_config_package_import_method=hardlink` in the environment changed nothing measurable (599s), so no default
-sets it.
-
-`children?: React.ReactNode` with no React import is legal TypeScript; this standard's style is
-`@linteljs/react-no-global-namespace`, in the React layer. The gate carries no copy of a rule.
 
 ## Composed template files, written at build time
 
@@ -1170,8 +1131,7 @@ failed step prints a short excerpt, so a failure reads in about fifteen lines; u
 The steps are independent only because none writes what another reads. `typegen`, `compose`, `tailwind-styles`
 and `css-markup` each own their files (no file has two writers, and none reads a file another writes; the vite-react
 `AppHeader` and `HomePage` copies are `compose`'s alone), and each writes only when the text differs, so on a
-current tree nothing is written beside the steps that read it. The gate sets `LINTELJS_GATE_BUILT=1` so
-`lint:starters` packs with `--ignore-scripts` instead of rebuilding `dist` under `typecheck`.
+current tree nothing is written beside the steps that read it.
 
 Under `CI` they run in series: a 4-core runner is saturated by `test:coverage` alone.
 
@@ -1193,9 +1153,8 @@ file `git ls-files -co --exclude-standard` lists (so the whole program, every co
 gitignored inputs read all the same (both mods' `.claude-plugin/types/`, `node_modules/.pnpm/lock.yaml`), the node
 and pnpm versions, and the `LINTELJS_*`, `NODE_*`, locale and `TZ` env; `test:band`'s adds `claude --version`. Only `lint` and `typecheck` leave out
 `*.md`, which neither reads. Never per file, unlike ESLint `--cache`: a type changed in one file reruns the step
-that fails in another. Only a pass is stored, and only when no input moved while the step ran. `lint:starters` is
-no gate step: CI runs it on its own, and it keeps a cache per case (above). `CI` neither reads nor writes the gate's, and runs
-every case; `LINTELJS_GATE_NO_CACHE=1` reruns every step and every case. The commit gate still holds: a skipped step
+that fails in another. Only a pass is stored, and only when no input moved while the step ran. `CI` neither reads nor writes the gate's
+cache; `LINTELJS_GATE_NO_CACHE=1` reruns every step. The commit gate still holds: a skipped step
 passed on inputs identical to this tree's.
 
 ### Coverage runs in shards in CI
@@ -1220,67 +1179,6 @@ so releases go through pnpm; a bare `npm publish` would ship `catalog:` verbatim
 project. `packageJsonUtils.test.ts` gates the one coupling, that a project is never handed something older than its
 layers were built against.
 
-## The end-to-end matrix
-
-Every answer that changes emitted code is covered by a matrix of cases, not the whole product. `matrix.ts`
-enumerates them; nothing is listed by hand. Per target, the legal combinations of the varying axes are enumerated
-under pnpm and a greedy cover keeps enough that every *pair* of answer values appears once. `agents`, `plugins` and
-`surfaces` are always full and `typeSafety` always `strict`: neither changes what is installed. `languages` is none
-or all six.
-
-On top of the pairs: per target, the widest case runs once on each other manager (npm, Yarn 4, bun), holding each
-manager's config files, its husky lifecycle and `INSTALL_NOISE` at pnpm's strictness. React's widest case also runs
-with `--skip fix`, with `--no-install`, and as a monorepo on all four managers (committing through the hooks), and
-the pnpm monorepo once more with `sync --add lib`. Every served target runs a browser pass, plus React Router
-framework mode on npm.
-
-An install is around 60% of a case, so the full product is days of machine time, and installing once per
-dependency set would save about 30%, not worth a tree-cloning mechanism.
-
-### Every pair of answers, not every combination
-
-Every defect the suite has found was a two-way interaction (Vue host with TanStack Query, Angular with
-`testing: none`, and so on). The greedy cover picks only from the legal enumeration, so the pair universe is the
-reachable one, and it is deterministic, so a failed label names the same case under `-t`. Three-way interactions
-are given up.
-
-The manager is not an axis: the widest case holds every dependency a target can emit, so one smoke per manager and
-target installs them all. A manager resolving differently but still installing is the accepted risk under
-[Non-goals](#non-goals).
-
-### The browser pass
-
-The built project is served by its own `preview` script and loaded in the system Chrome through `playwright-core`,
-following every same-origin link. A console error, a page error, a non-200 or a page without an `h1` fails.
-`channel: 'chrome'`, since the CDN playwright downloads from can be blocked where npm is not. No pass for the
-extension (pages are loaded from `dist/`, not served), React Native (its web build is not what ships) or a package.
-Server-rendered targets with `languages` check the next route's raw HTML already carries `lang` and `dir`.
-
-### One registry on a fixed port
-
-One Verdaccio per run on port 48730: Yarn's metadata cache stores tarball URLs with the port, so a fixed
-port keeps it valid. One process publishes once, so there is no publish lock.
-
-### Cloud CI only
-
-The suite runs only in `e2e.yml`, on a push to `main` or a `v*` branch, daily, and on `gh workflow run e2e.yml`.
-`globalSetup` throws when `CI` is unset, before the registry starts, and there is no opt-out. pnpm alone is 154
-cases in 82 minutes on one runner, and the runners carry every manager at the version `e2e.yml` pins.
-
-### The split is by package manager, not vitest's `--shard`
-
-One file holds every target, so a file split balances nothing, and a machine carries one yarn. So `E2E_PM` names
-one manager, run on whatever binary of it is on PATH; a mismatched yarn major fails once, before any case.
-`e2e.yml` runs one job per manager; uneven jobs are fine.
-
-### Concurrency is real, and caches are shared carefully
-
-Cases are `it.concurrent`, so `run` collects from `spawn`, joining stdout and stderr at the end as `spawnSync`
-would, since `INSTALL_NOISE` is line-anchored. `createProject` holds one install per manager at a time, pnpm
-excepted, whose store takes concurrent writers. bun's cache is pruned of `@linteljs/*` only, since bun caches
-version lists with bytes; `verifyLintOutput` asserts the resolved version is this run's. npm's cache lives in
-`.e2e/npm-cache` and is removed at teardown, since npm never evicts.
-
 ## Releasing
 
 Push a branch named for the version. That is the whole ritual:
@@ -1290,7 +1188,7 @@ bump the three package versions, and the two constants that mirror them
 git switch -c v1.2.0 && git push -u origin v1.2.0
 ```
 
-`ci`, `e2e` and `release` start from that push. `release` waits for the first two, runs the gates too slow for
+`ci` and `release` start from that push. `release` waits for `ci`, runs the gates too slow for
 `ci`, publishes all three, then writes the tag and the GitHub release. Nothing releases off `main`.
 
 - **One version across three packages.** One product with a one-way dependency; independent versions would be a
@@ -1301,7 +1199,7 @@ git switch -c v1.2.0 && git push -u origin v1.2.0
   branch is refused early.
 - **The branch deletes itself once the tag holds the commit**, naming `refs/heads/` in full, since a same-named tag
   makes the short form ambiguous and delete neither.
-- **`release` waits for `ci` and `e2e` rather than reading their conclusions**: an in-progress run has none, so
+- **`release` waits for `ci` rather than reading its conclusion**: an in-progress run has none, so
   reading would pass vacuously.
 - **No `NPM_TOKEN`.** Trusted publishers name this repo, `release.yml` and the `npm` environment; renaming the
   workflow breaks publishing until all three are re-registered.
@@ -1327,13 +1225,10 @@ an SFC pair that cannot parse without the composed layers); linting it reports t
 committed") and rewritten on every gate run, so a fix to it is overwritten. Linted, its 22,579 lines report 21,921 errors, 19,320 of them fixable style (mostly
 `@stylistic/member-delimiter-style` and `quotes`) and 2,279 `@linteljs/no-inline-object-types`.
 
-The shipped `templates/fragments/test-setup/setupTests.*.ts` files listed in the config,
-`templates/starter-source/**` and the rewrite's converted layers under
-`templates/{app,bindings,kit,shared,ui,shells}/**` are shipped source, never imported here. Each imports a framework this workspace does
-not install, or a path or alias (`./msw/node`, `@i18n`) only the generated project has, so every import is
-unresolvable. A generated project's own `eslint .` judges them, proven by `pnpm lint:starters` and the end-to-end
-suite. Measured on `setupTests.msw.ts` without its entry: 8 errors, 7 `no-unsafe-*` and 1 `no-unresolved`.
-On `templates/{app,bindings,kit,shared,ui,shells}/**`: 8,961 findings in 638 of 731 linted files, 8,377 of them `no-unsafe-*` or
+The template trees under `templates/{app,bindings,kit,shared,ui,shells}/**` are shipped source, never imported
+here. Each imports a framework this workspace does not install, or a path or alias (`@i18n`) only the generated
+project has, so every import is unresolvable. A generated project's own `eslint .` judges them. Measured on
+`templates/{app,bindings,kit,shared,ui,shells}/**`: 8,961 findings in 638 of 731 linted files, 8,377 of them `no-unsafe-*` or
 unresolved. `templates/codegen/**` holds the `tailwind-styles` and `css-markup` input tables, whose class strings are
 copied verbatim into the generated files: linted, 13 findings in 5 of 22 files, all `@stylistic/max-len`.
 
@@ -1376,11 +1271,9 @@ Root `tsconfig.json` is a solution (`files: []`) referencing every typechecked c
 holds the options each extends. Every linted file is owned by its nearest `tsconfig.json`, since that is the only
 one the tsgo project service opens for it (and the references of a solution). Each mod's `hooks/tsconfig.json` is a
 solution over the mod config (`..`) and `tsconfig.node.json`, which holds the Node hook commands, so both kinds in
-one folder resolve with no composite or emit; the test-setup fragments and `customTypes.d.ts` each have a config
-extending `create`'s. `pnpm typecheck` is `tsc -b` over the root, then `typecheck:mods`; the root `tsc` bin is
+one folder resolve with no composite or emit; `customTypes.d.ts` has a config extending `create`'s. `pnpm typecheck` is `tsc -b` over the root, then `typecheck:mods`; the root `tsc` bin is
 `@typescript/native`'s, so that is tsgo 7.1.1-rc. The
-ESLint-ignored template trees get an editor-only config each, referenced by nothing and kept out of the tarball;
-`templates/starter-source/` has none, since it stays a pure asset tree the registry test reads whole. The solution
+ESLint-ignored template trees get an editor-only config each, referenced by nothing and kept out of the tarball. The solution
 extends `tsconfig.root.json` for its options only (`include: []` keeps it owning no file), so a plain `tsx` resolves
 the `@` aliases from it; a `tsx --tsconfig` flag would leak `TSX_TSCONFIG_PATH` into package scripts the root spawns
 and resolve there. It sets `incremental: false`, since it compiles nothing and the inherited buildinfo path is
@@ -1394,26 +1287,23 @@ notice that carries no finding and advises a layout this workspace deliberately 
 
 ### `@linteljs/workspace/create-rings`
 
-The inner rings reach nothing outward; `emitters/` may read the inner rings but not `disk/`, `pipeline/`, `spawns/`
-or `terminal/`. Among the inner four the direction follows `INNER_RINGS` order. The zones are built from the ring
+The inner rings reach nothing outward. Among the inner three the direction follows `INNER_RINGS` order. The zones are built from the ring
 lists in `packages/create/src/rings.ts`, so a new ring is a line there. A route through the package barrel is a
 cycle `import-x/no-cycle` already reports. It lives here, not in a layer, because the ring names are this
-package's. Scoped to source; the suites keep the inner order through `create-rings-tests`, with one exemption: a
-`targets/` suite may take `DEFAULT_ANSWERS` and `ANSWERS` from the `answers/` barrel (eleven suites do), since a
-copy in `__mocks__/` would be a second spelling.
+package's. Scoped to source; the suites keep the inner order through `create-rings-tests`.
 
 ### `@linteljs/workspace/create-worlds`
 
 A module's world is read off its imports: `node:fs` means `disk/`, `node:child_process` `spawns/`, `node:process`
-and `@inquirer/*` `terminal/`. Nothing else may reach a world, so every disk access can be substituted and
-`answers/`, `targets/` and `emitters/` are provably pure. Built from `WORLDS` in `rings.ts`. `node:path`, `node:os`
+`terminal/`. Nothing else may reach a world, so every disk access can be substituted and the other rings are
+provably pure. Built from `WORLDS` in `rings.ts`. `node:path`, `node:os`
 and `node:url` are free. `spawns/` reaches `disk/` for `isExecutableFile` alone, sync because it feeds a
-`spawnSync`. The e2e harness lives outside `src/`, so the block never reaches it.
+`spawnSync`.
 
 ### `@linteljs/workspace/compose-pure`
 
 The compose engine in `packages/compose/src/` takes text and answers text: the gate step reads the sources and
-writes the files. The block bans `node:fs`, `node:child_process`, `node:process` and `@inquirer/*` there, the bans
+writes the files. The block bans `node:fs`, `node:child_process` and `node:process` there, the bans
 it had as a ring of `create` under `create-worlds`, and repeats the compat pattern for the reason below. Its suites
 read their fixtures and stay outside it.
 
@@ -1471,13 +1361,10 @@ one by one so a new site is added on purpose.
 ### `@linteljs/workspace/e2e-source`
 
 An inclusion. `base` treats every `e2e/` as a suite, right for a generated project. This workspace's
-`packages/create/e2e/` is source that drives a suite, so the root config drops `**/e2e/**` from every block; its
-`*.test.ts` stay suites. Measured: the source-only blocks found five `no-magic-numbers` there and nothing else.
-
-### `@linteljs/workspace/e2e-test`
-
-`targets.e2e.test.ts` passes `runE2eCase` by reference, so `vitest/expect-expect` finds no body to read.
-`assertFunctionNames: ['runE2eCase']` does not help: there is no call. Off for that directory.
+`packages/create/src/answers/testing/e2e/` is the e2e answer's source, so the root config drops `**/e2e/**` from
+every block; its `*.test.ts` stay suites. Measured on `e2eAnswer.ts` with `eslint --print-config`: without the
+inclusion, five rules stop reaching it (`max-lines`, `max-lines-per-function`, `no-magic-numbers`,
+`@typescript-eslint/no-magic-numbers`, `sonarjs/expression-complexity`).
 
 ### `@linteljs/workspace/band-types`
 
@@ -1532,11 +1419,9 @@ The root config gates; a package's own coverage block is ignored under `projects
 than a key per package, since a glob key takes its files out of the global thresholds and leaves an unnamed folder
 ungated.
 
-The e2e harness is outside every `src/`, so it is not included: it spawns and publishes, and would land at 0%. Its
-pure suites still run. Beyond `src/`, the include takes package scripts' `utils/` and every `utils/` under
+Beyond `src/`, the include takes package scripts' `utils/` and every `utils/` under
 `packages/create/templates/project/`: shipped hook and gate logic is security code. Entries stay out, since their
-suites spawn them under `node`, where v8 sees nothing; every decision is in the `utils/`. Nothing else is excluded:
-`main` is a function from argv to an exit code that `cli.test.ts` calls directly.
+suites spawn them under `node`, where v8 sees nothing; every decision is in the `utils/`. Nothing else is excluded.
 
 ## Still open
 

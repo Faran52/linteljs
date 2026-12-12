@@ -60,12 +60,12 @@ jobs:
             exit 1
           fi
 
-      # `ci` and `e2e` start from the same push, so reading their conclusions without waiting passes them mid-run.
-      - name: Wait for ci and e2e to pass on this commit
+      # `ci` starts from the same push, so reading its conclusion without waiting passes it mid-run.
+      - name: Wait for ci to pass on this commit
         uses: actions/github-script@v9
         with:
           script: |
-            const wanted = ['ci', 'e2e'];
+            const wanted = ['ci'];
             const deadline = Date.now() + 40 * 60 * 1000;
 
             while (Date.now() < deadline) {
@@ -86,7 +86,7 @@ jobs:
               }
 
               if (runs.every((run) => run?.conclusion === 'success')) {
-                core.info('ci and e2e are green.');
+                core.info('ci is green.');
                 return;
               }
 
@@ -94,7 +94,7 @@ jobs:
               await new Promise((resolve) => setTimeout(resolve, 30_000));
             }
 
-            throw new Error('ci and e2e did not finish within 40 minutes.');
+            throw new Error('ci did not finish within 40 minutes.');
 
       - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
 
@@ -115,7 +115,6 @@ jobs:
 
       - run: pnpm --filter @linteljs/eslint-plugin smoke
       - run: pnpm --filter @linteljs/eslint-config smoke
-      - run: pnpm --filter @linteljs/create smoke
 
       # Written here, so the gates above run without an .npmrc naming a token that does not exist.
       - uses: actions/setup-node@v7

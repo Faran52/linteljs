@@ -23,15 +23,6 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
 
-      # Every starter case, warm or not: too slow for `check`, whose leg then lints only what changed.
-      - uses: actions/cache@v4
-        with:
-          path: ~/.cache/linteljs/typed
-          key: typed-${{ hashFiles('packages/create/templates/**', 'packages/create/src/**') }}
-          restore-keys: typed-
-
-      - run: pnpm lint:starters --all
-
       # The mods' types, so `typecheck:mods` and their lint run here too. docs/DESIGN.md: Ignores
       - run: pnpm mod-types
 
@@ -151,7 +142,6 @@ jobs:
       # Unit tests cannot catch a broken `exports` map or a missing `files` entry.
       - run: pnpm --filter @linteljs/eslint-plugin smoke
       - run: pnpm --filter @linteljs/eslint-config smoke
-      - run: pnpm --filter @linteljs/create smoke
 
   oldest-runtime:
     name: artifact runs on node ${{ matrix.node }} (eslint ${{ matrix.eslint }})

@@ -8,6 +8,8 @@
 Create a TypeScript project that starts with a passing gate: a starter app with its tests, ESLint flat config,
 Stylelint, TypeScript settings, git hooks, and coding-agent rules and hooks.
 
+This 2.0 tree ships no runnable CLI yet: the commands below are unwired until the new pipeline lands.
+
 <details open>
 <summary>npm</summary>
 

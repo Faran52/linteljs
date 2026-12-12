@@ -16,9 +16,6 @@ export const STEPS = [
 // A step whose cache key carries the version of the binary it runs.
 export const ENGINES = new Map([['test:band', 'node_modules/.bin/claude']]);
 
-// Set for the steps, so `pnpm pack` skips the `prepack` build the gate has already run.
-export const BUILT_ENV = 'LINTELJS_GATE_BUILT';
-
 export const LOG_DIR = 'node_modules/.cache/linteljs-gate';
 
 // Lines of a failed step's log shown from each end.

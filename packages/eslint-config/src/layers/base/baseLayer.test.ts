@@ -1225,7 +1225,7 @@ describe('base: size', () => {
     'e2e/checkout.ts',
     'src/checkout.e2e.ts',
     'src/__tests__/format.ts',
-    'packages/create/e2e/runner/runner.ts',
+    'packages/web/e2e/runner/runner.ts',
   ])('holds neither limit on the test file %s', async (path) => {
     const code = `${codeLines(900)}${functionOf(400)}`;
     const ruleIds = await ruleIdsFor(base(), code, path);

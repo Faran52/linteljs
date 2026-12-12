@@ -62,8 +62,8 @@ variant count, and hold each group table equal to `eslint-config`'s `buildGroups
 
 Each script is `scripts/<group>/<kebab>/<camel><Group>.ts` with its own `utils/*Utils.ts` and `constants.ts`
 (`packages/eslint-plugin/scripts/audit/real-code/realCodeAudit.ts`). A `scripts/` with no groups suffixes
-`Script` (`scripts/lint-starters/lintStartersScript.ts`). Repo tooling carries no suites, root or package `scripts/` and the e2e harness alike (`lint:starters` reads its
-cases from `packages/create/e2e/starter-cover/`).
+`Script` (`scripts/verify-shells/verifyShellsScript.ts`). Repo tooling carries no suites, root or package `scripts/`
+alike.
 Helpers several scripts read go in the nearest shared `utils/`, the root `scripts/utils/` for all packages.
 Every script reports through the shipped `packages/create/templates/project/scripts/utils/loggerUtils.ts`
 (`@linteljs/workspace/scripts-logger`) and runs as `tsx <path>`, which resolves the `@` aliases from the tsconfig
@@ -87,8 +87,7 @@ what the three share.
 
 ## `packages/create/templates/`
 
-Outside `src/`, laid out as the destination: `project/` is the tree a project receives, `starter-source/` the
-per-target starters, `common/` the manifest and the locale namespaces,
+Outside `src/`, laid out as the destination: `project/` is the tree a project receives, `common/` the manifest and the locale namespaces,
 `shells/`, `shared/`, `bindings/`, `app/`, `kit/` and `ui/` the question/value trees (a folder serving several values of one question takes a
 group name, listed under `groups` in that question folder's `share.json`),
 `fragments/` the pieces joined into one file (kept as an explicit list, since they have no
@@ -138,9 +137,9 @@ tsconfig checks, and ignores them where the types are missing.
   files beside the band, held equal by the same `hooks.test.ts`; change the shipped file, then copy it. Its suite,
   `contextCeiling.test.tsx`, lives only beside the shipped file, and the manifest carries the same three
   `userConfig` fields (`context_warn_tokens`, `context_ceiling_tokens`, `context_wrap_up_calls`) for `options`.
-- **CI band** (`ciBand.tsx`): main's latest `ci`, `e2e` and `audit` runs from `gh run list` and the GitHub
+- **CI band** (`ciBand.tsx`): main's latest `ci` and `audit` runs from `gh run list` and the GitHub
   Actions component from githubstatus, refreshed on `classic.SessionStart` and `classic.Stop` at most every 3
-  minutes. One line, `◐ check stale  │  main  ci ✓  e2e ✗  audit ✗  │  actions ✓`: each glyph coloured (✓ green,
+  minutes. One line, `◐ check stale  │  main  ci ✓  audit ✗  │  actions ✓`: each glyph coloured (✓ green,
   ✗ red, ◐ yellow, ○ gray) from the shipped band's `MARKS`, a segment with nothing read left out.
 - **Repo guards** (`repoGuards.ts`, deciding through `utils/guardUtils.ts` and `utils/shellUtils.ts`):
   - read guard: a `Read` or shell read of a file too large or noisy to take whole is denied with the targeted tool;

@@ -32,4 +32,3 @@ workspace differs.
   reading the config object back.
 - `packages/eslint-plugin/__mocks__/fixerSamples.ts` runs against every rule. A fixer defect goes there as well
   as in the rule's own suite.
-- The end-to-end suite has its own rule, `e2e.md`.

@@ -1,6 +1,7 @@
 import {
   mkdir,
   mkdtemp,
+  readFile,
   rm,
   writeFile,
 } from 'node:fs/promises';
@@ -16,6 +17,9 @@ import {
   vi,
 } from 'vitest';
 
+import { isJsonObject, parsedAs } from '@utils/objectUtils';
+import { rankOf } from '@utils/versionUtils';
+
 import { answersCheck } from '@choices/check/answers/answersCheck';
 import { catalogReader } from '@choices/read/catalog/catalogReader';
 import { manifestReader, type Question } from '@choices/read/manifest/manifestReader';
@@ -23,11 +27,18 @@ import { TEMPLATES_ROOT } from '@disk';
 
 import { DISK, type DiskPort } from '../../read/drawer/drawerReader';
 
+import { VERSIONS } from './constants';
 import {
   selectionBuild,
   selectionOf,
   treeBuild,
 } from './treeBuild';
+
+interface Manifest {
+  name: string;
+  version: string;
+  devDependencies: Record<string, string>;
+}
 
 const vanished = new Set<string>();
 
@@ -513,4 +524,152 @@ it('lists the same selection for answers that differ only in layout and type saf
   expect(varied).not.toEqual(defaults);
 
   expect(variedSelection).toEqual(defaultSelection);
+});
+
+const PACKAGES_DIR = join(import.meta.dirname, '..', '..', '..', '..', '..');
+
+const PINNED_TIGHTER: Record<string, string> = {
+  '@angular/build': '~',
+  '@emnapi/core': '',
+  '@emnapi/runtime': '',
+  '@react-native-async-storage/async-storage': '',
+  '@react-native/jest-preset': '',
+  '@react-native/metro-config': '',
+  '@solidjs/testing-library': '',
+  '@tanstack/solid-query': '',
+  'expo': '~',
+  'expo-constants': '~',
+  'expo-linking': '~',
+  'expo-localization': '~',
+  'expo-router': '~',
+  'expo-splash-screen': '~',
+  'expo-status-bar': '~',
+  'jest-expo': '~',
+  'lightningcss': '',
+  'nativewind': '',
+  'oxc-parser': '',
+  'oxc-transform-react': '~',
+  'react-native': '',
+  'react-native-css': '',
+  'react-native-gesture-handler': '~',
+  'react-native-reanimated': '',
+  'react-native-safe-area-context': '~',
+  'react-native-screens': '~',
+  'react-native-web': '~',
+  'react-native-worklets': '',
+  'rolldown': '~',
+  'rxjs': '~',
+  'typescript': '~',
+};
+
+const isManifest = (value: unknown): value is Manifest => {
+  return isJsonObject(value)
+    && 'name' in value
+    && typeof value.name === 'string'
+    && 'version' in value
+    && typeof value.version === 'string'
+    && 'devDependencies' in value
+    && isJsonObject(value.devDependencies)
+    && Object.values(value.devDependencies)
+      .every((range) => {
+        return typeof range === 'string';
+      });
+};
+
+const eslintConfigManifest = async (): Promise<Manifest> => {
+  const path = join(PACKAGES_DIR, 'eslint-config', 'package.json');
+  const text = await readFile(path, 'utf8');
+  const manifest = parsedAs(text, isManifest);
+
+  if (manifest === null) {
+    throw new Error(`${path} declares no name, version or devDependencies`);
+  }
+
+  return manifest;
+};
+
+const catalogEntries = async (): Promise<[string, string][]> => {
+  const yaml = await readFile(join(PACKAGES_DIR, '..', 'pnpm-workspace.yaml'), 'utf8');
+  const lines = yaml.split('\n');
+  const start = lines.indexOf('catalog:');
+  const entries: [string, string][] = [];
+
+  for (const line of lines.slice(start + 1)) {
+    if (!line.startsWith(' ')) {
+      break;
+    }
+
+    const trimmed = line.trim();
+    const separator = trimmed.indexOf(':');
+
+    const name = trimmed
+      .slice(0, separator)
+      .replaceAll("'", '');
+
+    const range = trimmed
+      .slice(separator + 1)
+      .trim();
+
+    entries.push([name, range]);
+  }
+
+  return entries;
+};
+
+const floorOf = (range: string): number => {
+  const version = range.replace(/^[\^~]/u, '');
+
+  return rankOf(version);
+};
+
+const staleAgainst = (entries: [string, string][], source: string): string[] => {
+  return entries
+    .filter(([name, range]) => {
+      const shipped = VERSIONS[name];
+
+      return shipped !== undefined && floorOf(shipped) < floorOf(range);
+    })
+    .map(([name, range]) => {
+      return `${name}: VERSIONS has ${String(VERSIONS[name])}, ${source} has ${range}`;
+    });
+};
+
+describe('VERSIONS', () => {
+  it('holds every range to a caret, save the entries pinned tighter for a stated reason', () => {
+    for (const [name, range] of Object.entries(VERSIONS)) {
+      const operator = PINNED_TIGHTER[name] ?? '^';
+      const leading = range.slice(0, operator.length);
+      const version = range.slice(operator.length);
+
+      expect(leading, name).toBe(operator);
+      expect(version, name).toMatch(/^\d+\.\d+\.\d+(?:-[\da-z.]+)?$/u);
+    }
+  });
+
+  it('pins the one package a generated project depends on to the version this workspace carries', async () => {
+    const { name, version } = await eslintConfigManifest();
+    const pinned = VERSIONS[name];
+
+    expect(pinned).toBe(`^${version}`);
+  });
+
+  it('ships nothing older than the version the layers were built against', async () => {
+    const { devDependencies } = await eslintConfigManifest();
+    const dependencies = Object.entries(devDependencies)
+      .filter(([, range]) => {
+        return range !== 'catalog:';
+      });
+    const stale = staleAgainst(dependencies, 'eslint-config');
+
+    expect(dependencies.length).toBeGreaterThan(0);
+    expect(stale).toEqual([]);
+  });
+
+  it('ships nothing older than the version this workspace installs', async () => {
+    const entries = await catalogEntries();
+    const stale = staleAgainst(entries, 'catalog');
+
+    expect(entries.length).toBeGreaterThan(0);
+    expect(stale).toEqual([]);
+  });
 });

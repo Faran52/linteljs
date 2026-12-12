@@ -1,4 +1,4 @@
-// One line above the prompt: the check state, main's latest ci, e2e and audit runs, and whether GitHub Actions is up.
+// One line above the prompt: the check state, main's latest ci and audit runs, and whether GitHub Actions is up.
 import {
   atom,
   type EngineInterface,
@@ -40,7 +40,6 @@ const ci = atom({
 
 const WORKFLOWS = [
   'ci',
-  'e2e',
   'audit',
 ];
 const REFRESH_MS = 180_000;

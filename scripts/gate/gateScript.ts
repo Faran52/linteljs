@@ -18,7 +18,6 @@ import {
 import { log, logError } from '../../packages/create/templates/project/scripts/utils/loggerUtils.ts';
 
 import {
-  BUILT_ENV,
   ENGINES,
   HEAD_LINES,
   IGNORED_INPUTS,
@@ -108,10 +107,6 @@ const runStep = async (step: string): Promise<Result> => {
   const out = openSync(path, 'w');
   const started = performance.now();
   const child = spawn(manager, ['run', step], {
-    env: {
-      ...env,
-      [BUILT_ENV]: '1',
-    },
     stdio: [
       'ignore',
       out,
