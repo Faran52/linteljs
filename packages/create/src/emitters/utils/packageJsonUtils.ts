@@ -17,6 +17,7 @@ import {
 import { isJsonObject } from '@utils/objectUtils';
 import { rankOf } from '@utils/versionUtils';
 
+import { VERSIONS } from '@assemble/build/tree/constants';
 import {
   type ScopedOverride,
   targetFor,
@@ -36,7 +37,6 @@ import {
   TANSTACK_FORM_BINDINGS,
   TANSTACK_QUERY_BINDINGS,
   TEST_RUNNERS,
-  VERSIONS,
 } from '../constants';
 
 import { testRunnerOf } from './runnerUtils';
@@ -185,7 +185,7 @@ export const versioned = (names: string[], pins: Record<string, string> = {}): R
     const version = pins[name] ?? VERSIONS[name];
 
     if (version === undefined) {
-      throw new Error(`No version in VERSIONS for ${name}; add one to src/emitters/constants.ts`);
+      throw new Error(`No version in VERSIONS for ${name}; add one to src/assemble/build/tree/constants.ts`);
     }
 
     result[name] = version;
@@ -445,10 +445,6 @@ export const dependencyDrift = (existing: PackageJson, answers: Answers): Depend
   };
 
   return drift;
-};
-
-export const serializedPackageJson = (packageJson: object): string => {
-  return `${JSON.stringify(packageJson, null, 2)}\n`;
 };
 
 // Before the first name that sorts after it, so a sorted list stays sorted and an unsorted one keeps its order.

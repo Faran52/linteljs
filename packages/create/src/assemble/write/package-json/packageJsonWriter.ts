@@ -3,9 +3,8 @@ import { isString } from 'es-toolkit';
 import { RUN_PREFIX } from '@config/constants';
 import { type PackageManager } from '@config/types';
 
-import { serializedPackageJson } from '@emitters';
-
 import { NAME_TOKEN } from '../../../verify/constants';
+import { serializedPackageJson } from '../../utils/packageJsonUtils';
 import {
   type Share,
   shareOf,

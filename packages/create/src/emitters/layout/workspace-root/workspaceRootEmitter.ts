@@ -7,6 +7,7 @@ import {
 } from '@config/types';
 
 import { DEFAULT_ANSWERS } from '@answers';
+import { serializedPackageJson } from '@assemble/utils/packageJsonUtils';
 
 import { eslintConfigEmitter } from '../../always/eslint-config/eslintConfigEmitter';
 import { gitignoreEmitter } from '../../always/gitignore/gitignoreEmitter';
@@ -23,7 +24,6 @@ import { rootCheckOf, rootNameOf } from '../../utils/layoutUtils';
 import {
   buildDevDependencies,
   type PackageJson,
-  serializedPackageJson,
 } from '../../utils/packageJsonUtils';
 
 type RootFiles = [Artifact, ...Artifact[]];

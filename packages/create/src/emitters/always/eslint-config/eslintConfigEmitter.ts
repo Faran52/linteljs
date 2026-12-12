@@ -5,64 +5,31 @@ import {
   type LinteljsOptions,
 } from '@config/types';
 
+import { quote } from '@assemble/utils/quoteUtils';
+import {
+  arrayLiteral,
+  configSource,
+  indentOf,
+  objectLiteral,
+} from '@assemble/utils/sourceUtils';
 import { targetFor } from '@targets';
 
-import { MAX_LINE } from '../../constants';
 import { emitted } from '../../utils/artifactUtils';
-import { quote } from '../../utils/quoteUtils';
 import { testRunnerOf } from '../../utils/runnerUtils';
 
 import {
   BASE_IGNORES,
   FRAMEWORK_KEYS,
   HOST_FRAMEWORKS,
-  IDENTIFIER,
 } from './constants';
 
 // A renamed option fails to compile here rather than in a project.
 type OptionRow = [keyof LinteljsOptions, string];
 
-const indentOf = (level: number): string => {
-  return '  '.repeat(level);
-};
-
-export const arrayLiteral = (key: string, values: string[], level = 1): string => {
-  const inline = `[${values
-    .map(quote)
-    .join(', ')}]`;
-
-  // Three or more break, as `@linteljs/array-newline` has them.
-  if (values.length <= 2 && `${indentOf(level)}${key}: ${inline},`.length <= MAX_LINE) {
-    return inline;
-  }
-
-  const entries = values
-    .map((value) => {
-      return `${indentOf(level + 1)}${quote(value)},`;
-    });
-
-  return `[\n${entries.join('\n')}\n${indentOf(level)}]`;
-};
-
 const arrayRow = (key: OptionRow[0], values: string[]): OptionRow => {
   const row: OptionRow = [key, arrayLiteral(key, values)];
 
   return row;
-};
-
-// Keys are quoted all or none, as `quote-props` has them.
-export const objectLiteral = (entries: [string, string][], level: number): string => {
-  const bare = entries
-    .every(([key]) => {
-      return IDENTIFIER.test(key);
-    });
-  const inner = entries
-    .map(([key, value]) => {
-      return `${indentOf(level + 1)}${bare ? key : quote(key)}: ${quote(value)},`;
-    })
-    .join('\n');
-
-  return `{\n${inner}\n${indentOf(level)}}`;
 };
 
 const optionRows = (answers: Answers): OptionRow[] => {
@@ -154,27 +121,6 @@ const optionRows = (answers: Answers): OptionRow[] => {
   rows.push(['folderNaming', objectLiteral(folderNamingEntries, 1)]);
 
   return rows;
-};
-
-// Each row is an option name and its value as source text.
-export const configSource = (rows: readonly (readonly [string, string])[]): string => {
-  const options = rows
-    .map(([key, value]) => {
-      return `${indentOf(1)}${key}: ${value},`;
-    })
-    .join('\n');
-
-  // import/no-anonymous-default-export reports a bare array.
-  const source = [
-    "import { linteljs } from '@linteljs/eslint-config';",
-    '',
-    `const config = await linteljs({\n${options}\n});`,
-    '',
-    'export default config;',
-    '',
-  ].join('\n');
-
-  return source;
 };
 
 export const emitEslintConfig = (answers: Answers): string => {

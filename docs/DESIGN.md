@@ -72,7 +72,7 @@ Decisions, not omissions. Re-adding any of them needs an argument.
 - **No drift gate against upstream generators.** The templates follow this repo's principles, not a generator's.
   The end-to-end suite catches a framework change that breaks a project; a framework newly *recommending*
   something is not tracked (a trial run reported 90 paths, almost all demo assets).
-- **Latest version of each framework only.** No version matrix. `VERSIONS` in `emitters/constants.ts` says what
+- **Latest version of each framework only.** No version matrix. `VERSIONS` in `assemble/build/tree/constants.ts` says what
   latest means; nothing comes from a generator's `package.json`.
 - **A project supports the package-manager version it declares, and no other.** After generation, another major
   on PATH, a global config or a mirror is the user's to reconcile. Two managers resolving different versions for
@@ -1308,7 +1308,7 @@ git switch -c v1.2.0 && git push -u origin v1.2.0
 - **Publish order is plugin, then config, then CLI**, so a mid-release install resolves a complete tree.
 - **A version bump touches five files**: the three `package.json`s, `meta.version` in
   `packages/eslint-plugin/src/plugin.ts` (ESLint reads it off the object), and the `@linteljs/eslint-config` range
-  in `packages/create/src/emitters/constants.ts`. Tests hold both to `package.json`. Changelogs change by hand.
+  in `packages/create/src/assemble/build/tree/constants.ts`. Tests hold both to `package.json`. Changelogs change by hand.
 
 ## Workspace lint exemptions
 

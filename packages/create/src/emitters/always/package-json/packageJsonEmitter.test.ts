@@ -12,8 +12,8 @@ import {
 } from '@config/constants';
 
 import { DEFAULT_ANSWERS } from '@answers';
+import { VERSIONS } from '@assemble/build/tree/constants';
 
-import { VERSIONS } from '../../constants';
 import { type PackageJson, parsePackageJson } from '../../utils/packageJsonUtils';
 
 import {

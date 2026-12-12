@@ -17,6 +17,7 @@ import { projectDirectoryOf } from '@utils/answerUtils';
 import { keysOf } from '@utils/objectUtils';
 
 import { CONFIG_PATH, WORKSPACE_KEYS } from '@answers';
+import { serializedPackageJson } from '@assemble/utils/packageJsonUtils';
 import {
   artifactWriter,
   entryExists,
@@ -43,7 +44,6 @@ import {
   pnpmWorkspaceEmitter,
   projectArtifacts,
   rootAnswersOf,
-  serializedPackageJson,
   TEST_RUNNERS,
   testRunnerOf,
   type Upgrade,

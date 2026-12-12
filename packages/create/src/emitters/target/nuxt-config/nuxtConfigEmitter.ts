@@ -8,12 +8,12 @@ import {
 
 import { unscopedName } from '@utils/nameUtils';
 
+import { quote } from '@assemble/utils/quoteUtils';
 import { targetFor } from '@targets';
 
 import { buildAliases } from '../../utils/aliasUtils';
 import { emitted } from '../../utils/artifactUtils';
 import { sortedImports } from '../../utils/importUtils';
-import { quote } from '../../utils/quoteUtils';
 import { stylingPlugin } from '../../utils/stylingUtils';
 
 import { STYLEX_DEV_HEAD } from './constants';

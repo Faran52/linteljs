@@ -3,7 +3,6 @@ import { zipWith } from 'es-toolkit';
 import { type Answered, type Question } from '@choices/read/manifest/manifestReader';
 import { shellOf } from '@choices/utils/shellUtils';
 import { readIfPresent } from '@disk';
-import { VERSIONS } from '@emitters/constants';
 
 import {
   NAME_TOKEN,
@@ -30,7 +29,11 @@ import { gitignoreWriter } from '../../write/gitignore/gitignoreWriter';
 import { packageJsonWriter } from '../../write/package-json/packageJsonWriter';
 import { pnpmWorkspaceWriter } from '../../write/pnpm-workspace/pnpmWorkspaceWriter';
 
-import { FACTS, PACKAGE_MANAGER } from './constants';
+import {
+  FACTS,
+  PACKAGE_MANAGER,
+  VERSIONS,
+} from './constants';
 
 export type TextReader = (path: string) => Promise<string | null>;
 

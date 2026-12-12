@@ -8,9 +8,9 @@ import {
 import { unscopedName } from '@utils/nameUtils';
 
 import { ANSWERS } from '@answers';
+import { VERSIONS } from '@assemble/build/tree/constants';
 import { targetFor } from '@targets';
 
-import { VERSIONS } from '../../constants';
 import { emitted } from '../../utils/artifactUtils';
 
 import {

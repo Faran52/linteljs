@@ -13,9 +13,10 @@ import { MANAGER_FLOORS } from '@config/constants';
 import { keysOf } from '@utils/objectUtils';
 
 import { ANSWERS, DEFAULT_ANSWERS } from '@answers';
+import { VERSIONS } from '@assemble/build/tree/constants';
 import { targetFor } from '@targets';
 
-import { ESLINT_CONFIG_PEERS, VERSIONS } from '../constants';
+import { ESLINT_CONFIG_PEERS } from '../constants';
 
 import {
   allowedBuildNames,
@@ -26,7 +27,6 @@ import {
   earlyReleases,
   parsePackageJson,
   pinned,
-  serializedPackageJson,
   upgradedPackageJson,
   versioned,
 } from './packageJsonUtils';
@@ -1440,13 +1440,5 @@ describe('upgradedPackageJson', () => {
     ];
     expect(names).toEqual(expected);
     expect(devDependencies).toHaveProperty('vitest', '^6.0.0');
-  });
-});
-
-describe('serializedPackageJson', () => {
-  it('writes two-space JSON with a final newline', () => {
-    const text = serializedPackageJson({ name: 'demo' });
-
-    expect(text).toBe('{\n  "name": "demo"\n}\n');
   });
 });

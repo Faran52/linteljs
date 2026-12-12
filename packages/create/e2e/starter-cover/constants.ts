@@ -113,9 +113,3 @@ export const STARTER_MIXES: readonly (readonly [string, readonly (readonly [stri
     ['utils', 'typescript pnpm vitest zod+es-toolkit+ts-pattern+t3-env'],
   ]],
 ];
-
-// Lines of each stream a failed step prints: enough for an ESLint report, not a whole install log.
-export const OUTPUT_TAIL_LINES = 40;
-
-// A shell or pnpm killed by a signal exits with this plus its number.
-export const SIGNAL_EXIT_BASE = 128;

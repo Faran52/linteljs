@@ -10,8 +10,6 @@ import {
 import { resolve } from 'node:path';
 import process, { env } from 'node:process';
 
-import { signalOf } from '@e2e/starter-cover/utils/failureUtils';
-
 import {
   isCached,
   recordPass,
@@ -32,6 +30,7 @@ import {
   TAIL_LINES,
   UNREAD,
 } from './constants.ts';
+import { signalOf } from './utils/failureUtils.ts';
 
 interface Result {
   step: string;

@@ -31,8 +31,9 @@ choices/    the question manifest, the shell catalog, what each question offers,
             recorded config. Reads @answers and @disk.
 prompt/     asking the questions; throws Cancelled.
 assemble/   reads layers, builds the Tree and places layer files; its writers emit package.json, eslint.config.ts,
-            locales, routes and the CSS entry from the merged share. Reads @disk and @emitters; a suite reads
-            @choices. No entry runs it yet.
+            locales, routes and the CSS entry from the merged share. `build/tree/constants.ts` holds `VERSIONS`;
+            `utils/` holds `quoteUtils.ts`, `sourceUtils.ts` (source literals) and `packageJsonUtils.ts`. Reads
+            @choices and @disk; @emitters reads its helpers until it goes. No entry runs it yet.
 verify/     pure checks over a composed Tree (`constants.ts`: every write with its source, every share read),
             each `check/<subject>/<subject>Check.ts` answering every Finding: path-collision, name-token,
             missing-file, unresolved-import, share-clash. Reads @assemble's shareUtils. No entry runs it yet.
@@ -84,7 +85,7 @@ in `src/` imports it.
   over `registry.ts`. `meta.test.ts` reads its source to hold that, and holds the registry's `<group>/<subject>`
   keys against the directory listing both ways.
 - The root holds only `registry.ts` (the two lists), `index.ts` and `constants.ts` (tables several subjects
-  read, `VERSIONS` among them). A module that writes no file is not an emitter.
+  read). A module that writes no file is not an emitter.
 - `buildArtifacts` is what `create` writes. `sync` writes only its agent files, for every project in config
   order: `plugins/linteljs/`, the rule copies in each agent's rule directory, each project's `CLAUDE.md`,
   `AGENTS.md` and `copilot-instructions.md`, and a root adapter only when it carries the projects markers. It deletes only from `plugins/linteljs/`,
@@ -93,8 +94,7 @@ in `src/` imports it.
   through `artifactWriter`; `pipeline/passes/` is the one exception, editing source already written.
 - `emitters/utils/`: `artifactUtils.ts` (the content shapes), `managedUtils.ts` (the managed record),
   `shapeUtils.ts` (a project's own spelling of a file), `importUtils.ts` (import order), `stylingUtils.ts`,
-  `aliasUtils.ts`, `layoutUtils.ts` (`inProject`, a monorepo's move of every non-root artifact under its project directory, `apps/<name>/` or `packages/<name>/` for a package), `frontmatterUtils.ts` (a rule's `paths:` frontmatter), `quoteUtils.ts` (a string as a source
-  literal), `packageJsonUtils.ts` (dependencies, read by `package-json/`, `yarnrc/` and `pnpm-workspace/`),
+  `aliasUtils.ts`, `layoutUtils.ts` (`inProject`, a monorepo's move of every non-root artifact under its project directory, `apps/<name>/` or `packages/<name>/` for a package), `frontmatterUtils.ts` (a rule's `paths:` frontmatter), `packageJsonUtils.ts` (dependencies, read by `package-json/`, `yarnrc/` and `pnpm-workspace/`),
   `runnerUtils.ts` (`testRunnerOf`, the runner a project's suites run on, from the record's `testRunner`, read by
   every subject that writes a runner's config, scripts, types or lint layer, and by `sync`'s runner-switch guard).
   What only `package-json/` reads, `SUPERSEDED`, stays in that subject's `constants.ts`.

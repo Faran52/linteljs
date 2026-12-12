@@ -1,6 +1,6 @@
 import { constants } from 'node:os';
 
-import { OUTPUT_TAIL_LINES, SIGNAL_EXIT_BASE } from '../constants';
+import { OUTPUT_TAIL_LINES, SIGNAL_EXIT_BASE } from '../constants.ts';
 
 export interface Exit {
   code: number | string | null;

@@ -10,6 +10,7 @@ import {
   type ProjectShape,
 } from '@config/types';
 
+import { serializedPackageJson } from '@assemble/utils/packageJsonUtils';
 import { targetFor } from '@targets';
 
 import {
@@ -25,7 +26,6 @@ import {
   buildOverrides,
   type PackageJson,
   parsePackageJson,
-  serializedPackageJson,
 } from '../../utils/packageJsonUtils';
 import { buildScripts } from '../utils/scriptUtils';
 

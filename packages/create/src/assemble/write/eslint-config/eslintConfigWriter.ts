@@ -1,10 +1,4 @@
-import {
-  arrayLiteral,
-  configSource,
-  objectLiteral,
-} from '@emitters';
-import { quote } from '@emitters/utils/quoteUtils';
-
+import { quote } from '../../utils/quoteUtils';
 import {
   isShare,
   type Share,
@@ -12,6 +6,11 @@ import {
   stringRecordOf,
   stringsOf,
 } from '../../utils/shareUtils';
+import {
+  arrayLiteral,
+  configSource,
+  objectLiteral,
+} from '../../utils/sourceUtils';
 
 const sourceOf = (options: Share, key: string, value: ShareValue): string => {
   if (typeof value === 'string') {

@@ -14,7 +14,6 @@ import { FOLDER_ROUTED } from '@targets';
 import {
   emitEslintConfig,
   eslintConfigEmitter,
-  objectLiteral,
 } from './eslintConfigEmitter';
 
 import type {
@@ -734,20 +733,6 @@ describe('the naming policy', () => {
 
     const sliced = config.slice(config.indexOf('  naming: {'), config.indexOf('\n});'));
     expect(sliced).toBe(block);
-  });
-});
-
-describe('objectLiteral', () => {
-  it('leaves identifier keys bare', () => {
-    const literal = objectLiteral([['entryPoint', './a.css']], 0);
-
-    expect(literal).toBe("{\n  entryPoint: './a.css',\n}");
-  });
-
-  it('quotes every key once one is not an identifier', () => {
-    const literal = objectLiteral([['entryPoint', 'a'], ['src/**', 'b']], 0);
-
-    expect(literal).toBe("{\n  'entryPoint': 'a',\n  'src/**': 'b',\n}");
   });
 });
 

@@ -22,8 +22,6 @@ export const HOST_FRAMEWORKS: Partial<Record<TargetId, LinteljsFramework>> = {
   webextension: 'wxt',
 };
 
-export const IDENTIFIER = /^[$A-Z_a-z][\w$]*$/u;
-
 // `.agents/` is the codex half of `.claude/`, so both are ignored.
 export const BASE_IGNORES = [
   'dist/**',
