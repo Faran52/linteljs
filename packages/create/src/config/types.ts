@@ -1,5 +1,6 @@
 // Here because `targets/` and `answers/` read each other's vocabulary; both take it from below.
 import type {
+  Agent,
   Browser,
   E2e,
   HostedFramework,
@@ -48,8 +49,6 @@ export type Store
 export type Data = 'tanstack-query' | 'rtk-query';
 
 export type Mocking = 'msw';
-
-export type Agent = 'antigravity' | 'claude-code' | 'codex' | 'copilot' | 'cursor' | 'gemini-cli';
 
 // A record's value reads `Answers` (`rtk-query`'s `only`), so this is written out, not derived.
 export interface Answers {
@@ -269,6 +268,7 @@ interface LinteljsWxtOptions {
 export type LinteljsOptions = LinteljsAnswerOptions & (LinteljsFrameworkOptions | LinteljsWxtOptions);
 
 export type {
+  Agent,
   Browser,
   E2e,
   HostedFramework,

@@ -26,7 +26,7 @@ import config from '../../vitest.config.ts';
 
 import {
   COVERED_BY_SHOWN,
-  DATA_FILE,
+  DATA_FILES,
   DOCUMENTED_SUITES,
   MS_PER_SECOND,
   REPORTS_PREFIX,
@@ -252,8 +252,9 @@ const mapsByFile = [...maps]
 for (const [file, coverage] of mapsByFile) {
   const test = paired.get(file);
   const path = relative(root, file);
+  const isDataFile = DATA_FILES.has(basename(file));
 
-  if (basename(file) === DATA_FILE && !isData(coverage)) {
+  if (isDataFile && !isData(coverage)) {
     const functionAndBranchKeys = entriesOf(coverage)
       .filter((key) => {
         return !key.startsWith('s:');
@@ -265,7 +266,7 @@ for (const [file, coverage] of mapsByFile) {
   }
 
   if (test === undefined) {
-    if (basename(file) === DATA_FILE) {
+    if (isDataFile) {
       data.push(path);
       continue;
     }
@@ -312,12 +313,12 @@ const relativeTo = (test: string): string => {
 
 listed('Short of full coverage from their own test file', short);
 listed('Sources with no test file beside them', untested);
-listed(`${DATA_FILE} must hold data only, and these hold a function or a branch`, impure);
+listed('Data files must hold data only, and these hold a function or a branch', impure);
 listed('Sources more than one test file claims by name', claimedTwice);
 listed('Test files with no source beside them', orphaned.map(relativeTo));
 listed('Runs that wrote no coverage report', failed.map(relativeTo));
 listed(`Runs killed at the ${String(timeoutSeconds)}s deadline`, timedOut.map(relativeTo));
-listed(`Data, a ${DATA_FILE}, so no suite of its own`, data);
+listed('Data files, so no suite of their own', data);
 
 listed(
   'Skipped: the documented exceptions in .claude/rules/repo-structure.md, suites of a package rather than one file',
@@ -327,7 +328,7 @@ listed(
 listed('Out of scope, their source is outside the coverage include set', outOfScope.map(relativeTo));
 
 log(`${String(paired.size)} pairs, ${String(short.length)} short, ${String(untested.length)} untested, `
-  + `${String(impure.length)} impure ${DATA_FILE}, ${String(claimedTwice.length)} claimed twice, `
+  + `${String(impure.length)} impure data files, ${String(claimedTwice.length)} claimed twice, `
   + `${String(orphaned.length)} orphaned, ${String(data.length)} data, ${String(barrels)} barrels, `
   + `${String(timedOut.length)} timed out, `
   + `${String(documented.length)} documented exceptions, ${String(outOfScope.length)} out of scope; `

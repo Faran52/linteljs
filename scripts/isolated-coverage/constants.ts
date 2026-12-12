@@ -6,7 +6,8 @@ export const TEST_SUFFIX = '.test.ts';
 
 export const SOURCE_SUFFIX = '.ts';
 
-export const DATA_FILE = 'constants.ts';
+// vocabulary.ts is generated data, held to questions.json by vocabularyUtils.test.ts.
+export const DATA_FILES = new Set(['constants.ts', 'vocabulary.ts']);
 
 // Each named in .claude/rules/repo-structure.md.
 export const DOCUMENTED_SUITES = [
