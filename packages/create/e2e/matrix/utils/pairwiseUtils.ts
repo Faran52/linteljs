@@ -1,39 +1,6 @@
-import { LIBRARIES } from '../constants';
-
-import type { Answers } from '@config/types';
-
-interface PairwiseCase {
-  answers: Answers;
-}
-
-// A constant axis costs a pair any case covers, so all are listed rather than filtered per target.
-const axesOf = (answers: Answers): string[] => {
-  const axes = [
-    `pm:${answers.packageManager}`,
-    `host:${answers.hostedFramework ?? 'none'}`,
-    `browser:${answers.browser}`,
-    `styling:${answers.styling ?? 'none'}`,
-    `form:${answers.form ?? 'none'}`,
-    `router:${answers.router ?? 'none'}`,
-    `store:${answers.store ?? 'none'}`,
-    `data:${answers.data ?? 'none'}`,
-    `mocking:${answers.mocking ?? 'none'}`,
-    `languages:${answers.languages?.join(',') ?? 'none'}`,
-    `testing:${answers.testing}`,
-    `safety:${answers.typeSafety}`,
-    ...LIBRARIES
-      .map((library) => {
-        const isChosen = answers.libraries.includes(library);
-
-        return `${library}:${String(isChosen)}`;
-      }),
-  ];
-
-  return axes;
-};
-
-export const coveringSubset = <T extends PairwiseCase>(cases: T[]): T[] => {
-  // Each axis value as a small integer and each pair as left * count + right, so a case costs twenty lookups
+// Each axis is a key and its value; a key a case lacks gives it no pairs on that axis.
+export const coveringSubset = <T>(cases: T[], axesOf: (item: T) => Record<string, string>): T[] => {
+  // Each axis value as a small integer and each pair as left * count + right, so a case costs one lookup per axis
   // rather than a string per pair, and a round scores a candidate by array reads.
   const valueIds = new Map<string, number>();
 
@@ -47,8 +14,11 @@ export const coveringSubset = <T extends PairwiseCase>(cases: T[]): T[] => {
 
   const interned = cases
     .map((item) => {
-      const axes = axesOf(item.answers)
-        .map(idOf);
+      const named = axesOf(item);
+      const axes = Object.entries(named)
+        .map(([axis, value]) => {
+          return idOf(`${axis}:${value}`);
+        });
       const internedCase = {
         item,
         axes,

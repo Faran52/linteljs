@@ -487,10 +487,39 @@ const fullCases = (target: TargetId, widest: E2eCase): E2eCase[] => {
   return extra;
 };
 
+// A constant axis costs a pair any case covers, so all are listed rather than filtered per target.
+const axesOf = (item: E2eCase): Record<string, string> => {
+  const { answers } = item;
+  const chosen = LIBRARIES
+    .map((library) => {
+      const isChosen = answers.libraries.includes(library);
+      const entry: [string, string] = [library, String(isChosen)];
+
+      return entry;
+    });
+  const axes: Record<string, string> = {
+    pm: answers.packageManager,
+    host: answers.hostedFramework ?? 'none',
+    browser: answers.browser,
+    styling: answers.styling ?? 'none',
+    form: answers.form ?? 'none',
+    router: answers.router ?? 'none',
+    store: answers.store ?? 'none',
+    data: answers.data ?? 'none',
+    mocking: answers.mocking ?? 'none',
+    languages: answers.languages?.join(',') ?? 'none',
+    testing: answers.testing,
+    safety: answers.typeSafety,
+    ...Object.fromEntries(chosen),
+  };
+
+  return axes;
+};
+
 export const targetCases = (target: TargetId): E2eCase[] => {
   const every = everyCase(target);
 
-  const paired = coveringSubset(every);
+  const paired = coveringSubset(every, axesOf);
 
   const widest = widestOf(every);
   const extra = widest
