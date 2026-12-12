@@ -16,21 +16,6 @@ import type {
   TypeSafety,
 } from './vocabulary';
 
-// The target decides the runner; `testing` records it, or `none`.
-export type TestRunner = Exclude<Testing, 'none'>;
-
-export interface TestRunnerParts {
-  devDependencies: string[];
-  // Yarn installs no peers.
-  yarnPeers: string[];
-  // Left out of a library, whose suites run in node.
-  domDevDependencies: string[];
-  test: string;
-  coverage: string;
-  // The tsconfig `types` entry that declares the globals.
-  types: string;
-}
-
 export type Styling = 'tailwind' | 'stylex';
 
 export type Form = 'tanstack-form' | 'react-hook-form';
@@ -112,21 +97,6 @@ export interface Host {
 
 // `create` records the host's Node and `sync` fills it, so it is always there by write time.
 export type HostedAnswers = Answers & Required<Pick<Answers, 'nodeVersion'>>;
-
-export type Stage
-  = 'lint'
-    | 'package'
-    | 'standard'
-    | 'install'
-    | 'fix';
-
-export type RunOutput = 'capture' | 'inherit';
-
-// One record, so `sync` and `create --existing` discover the same files.
-export interface ProjectShape {
-  setupTests: readonly string[];
-  styleEntries: readonly string[];
-}
 
 type NamingConvention
   = 'PASCAL_CASE'

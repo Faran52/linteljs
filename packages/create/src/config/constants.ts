@@ -2,8 +2,6 @@ import {
   type Framework,
   type Language,
   type PackageManager,
-  type ProjectShape,
-  type Stage,
 } from './types';
 
 // Refused below rather than installed, so a downstream tool does not fail three stages later.
@@ -23,43 +21,6 @@ export const RUN_PREFIX: Record<PackageManager, string> = {
   npm: 'npm run',
   yarn: 'yarn',
   bun: 'bun run',
-};
-
-// A project binary through its own manager, never `npx` outside npm, for the same `devEngines` refusal.
-export const EXEC_PREFIX: Record<PackageManager, string> = {
-  pnpm: 'pnpm exec',
-  npm: 'npx',
-  yarn: 'yarn',
-  bun: 'bunx',
-};
-
-// Each through its own manager: npm refuses `npx` in a project whose `devEngines` names another.
-export const SYNC_COMMAND: Record<PackageManager, string> = {
-  pnpm: 'pnpm dlx @linteljs/create sync',
-  npm: 'npx @linteljs/create sync',
-  yarn: 'yarn dlx @linteljs/create sync',
-  bun: 'bunx @linteljs/create sync',
-};
-
-export const ESLINT_CONFIG_PATH = 'eslint.config.ts';
-
-// The one tree `sync` owns whole, and so the one it may delete in.
-export const PLUGIN_ROOT = 'plugins/linteljs/';
-
-// `sync` removes what is in here and no longer expected; a hand edit to the config leaves no trace.
-export const MANAGED_PATH = `${PLUGIN_ROOT}managed.json`;
-
-export const STAGES: Stage[] = [
-  'lint',
-  'package',
-  'standard',
-  'install',
-  'fix',
-];
-
-export const EMPTY_PROJECT: ProjectShape = {
-  setupTests: [],
-  styleEntries: [],
 };
 
 // The order a project lists them in.
