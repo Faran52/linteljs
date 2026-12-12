@@ -23,3 +23,6 @@ export const DEPENDENCY_KEYS = [
   'devDependencies',
   'peerDependencies',
 ];
+
+// Modules the host that loads a file provides at run time, with no package to install.
+export const HOST_MODULES = ['claude-code'];

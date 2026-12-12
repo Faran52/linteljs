@@ -43,6 +43,7 @@ const resolvingSource = [
   'import { debounce } from \'lodash/debounce\';',
   'import { readFile } from \'node:fs/promises\';',
   'import path from \'path\';',
+  'import { type Tool } from \'claude-code\';',
   'import { Button } from \'@ui/button\';',
   'import { config } from \'@config\';',
   'import { handlers } from \'#mocks/handlers\';',
@@ -72,7 +73,7 @@ const files = {
   'index.html': '<script type="module" src="/src/missing.ts"></script>',
 };
 
-it('resolves relative, root, builtin, alias, package import and declared dependency specifiers', () => {
+it('resolves relative, root, builtin, host, alias, package import and declared dependency specifiers', () => {
   const tree = {
     writes: written(files),
     shares: [],

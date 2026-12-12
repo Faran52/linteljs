@@ -19,6 +19,7 @@ import {
   CODE_FILE,
   DEPENDENCY_KEYS,
   EXTENSIONS,
+  HOST_MODULES,
   SPECIFIER,
 } from './constants';
 
@@ -183,7 +184,7 @@ const resolves = (files: Files, path: string, specifier: string): boolean => {
 
   const name = packageNameOf(specifier);
 
-  if (specifier.startsWith('node:') || builtinModules.includes(name)) {
+  if (specifier.startsWith('node:') || builtinModules.includes(name) || HOST_MODULES.includes(name)) {
     return true;
   }
 
