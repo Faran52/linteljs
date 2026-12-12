@@ -6,7 +6,7 @@ import {
 } from 'vue';
 import { mount } from '@vue/test-utils';
 
-import { dataProvider } from '@lib/providers/data/dataProvider';
+import { installProviders } from '@lib/providers/installProviders';
 
 import { useSubmitContact } from './contactApi';
 
@@ -42,7 +42,7 @@ const probeFor = (values: ContactValues): ReturnType<typeof defineComponent> => 
 };
 
 const press = async (values: ContactValues): Promise<string> => {
-  const probe = mount(probeFor(values), { global: { plugins: [dataProvider] } });
+  const probe = mount(probeFor(values), { global: { plugins: [installProviders] } });
 
   await probe
     .get('button')

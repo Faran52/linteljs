@@ -1,7 +1,7 @@
 import { defineComponent } from 'vue';
 import { mount } from '@vue/test-utils';
 
-import { dataProvider } from '@lib/providers/data/dataProvider';
+import { installProviders } from '@lib/providers/installProviders';
 import { type ContactKey } from '@services/contact-form/contactFormService';
 
 import { type ContactForm, useContactForm } from './useContactForm';
@@ -23,7 +23,7 @@ const mountForm = (): ContactForm => {
     },
   });
 
-  mount(host, { global: { plugins: [dataProvider] } });
+  mount(host, { global: { plugins: [installProviders] } });
 
   if (captured === undefined) {
     throw new Error('The composable did not run.');
