@@ -1,6 +1,10 @@
+import questions from '../../../templates/common/questions.json' with { type: 'json' };
+
 import {
   isAnswerKey,
   isOptional,
+  isQuestionData,
+  isQuestionList,
   questionOf,
   readAnswer,
   readValue,
@@ -142,6 +146,85 @@ describe('isAnswerKey', () => {
     const unknown = isAnswerKey('colour');
 
     expect([known, unknown]).toEqual([true, false]);
+  });
+});
+
+const CHOICE = {
+  key: 'router',
+  kind: 'choice',
+  default: 'single-page',
+  values: { 'single-page': { label: 'Single page', requires: { target: 'react' } } },
+};
+
+const MULTI = {
+  key: 'languages',
+  kind: 'multi',
+  default: [],
+  minimum: 0,
+  values: { en: { label: 'English' } },
+};
+
+describe('isQuestionList', () => {
+  it('accepts the shipped questions.json', () => {
+    const fits = isQuestionList(questions);
+
+    expect(fits).toBe(true);
+  });
+
+  it('refuses a list holding a question that does not fit, and a non-list', () => {
+    const lists = [[CHOICE, { ...CHOICE, kind: 'slider' }], CHOICE]
+      .map((list) => {
+        return isQuestionList(list);
+      });
+
+    expect(lists).toEqual([false, false]);
+  });
+});
+
+describe('isQuestionData', () => {
+  it('accepts a choice, a multi and a text question', () => {
+    const fits = [
+      CHOICE,
+      MULTI,
+      {
+        key: 'nodeVersion',
+        kind: 'text',
+        pattern: '^\\d+$',
+        description: 'Node',
+      },
+    ]
+      .map((question) => {
+        return isQuestionData(question);
+      });
+
+    expect(fits).toEqual([
+      true,
+      true,
+      true,
+    ]);
+  });
+
+  it.each([
+    ['not an object', 'router'],
+    ['no key', { ...CHOICE, key: undefined }],
+    ['a key no question has', { ...CHOICE, key: 'colour' }],
+    ['a description that is no string', { ...CHOICE, description: 1 }],
+    ['no kind', { key: 'router' }],
+    ['a kind no question has', { ...CHOICE, kind: 'slider' }],
+    ['a text without a pattern', { key: 'nodeVersion', kind: 'text' }],
+    ['values that are no object', { ...CHOICE, values: [] }],
+    ['a value without a label', { ...CHOICE, values: { a: {} } }],
+    ['a requires naming no question', { ...CHOICE, values: { a: { label: 'A', requires: { colour: 'red' } } } }],
+    ['a requires that is no object', { ...CHOICE, values: { a: { label: 'A', requires: 'react' } } }],
+    ['a choice default that is no string', { ...CHOICE, default: ['single-page'] }],
+    ['a none that is no object', { ...CHOICE, none: 'none' }],
+    ['a multi default that is no list', { ...MULTI, default: 'en' }],
+    ['a multi default holding no string', { ...MULTI, default: [1] }],
+    ['a minimum that is no number', { ...MULTI, minimum: '1' }],
+  ])('refuses %s', (_case, question) => {
+    const fits = isQuestionData(question);
+
+    expect(fits).toBe(false);
   });
 });
 

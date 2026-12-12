@@ -1,8 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { QUESTIONS } from '@config/vocabulary';
-
+import { isQuestionList } from '@answers/utils/readUtils';
 import { schemaFor } from '@answers/utils/schemaUtils';
 import { vocabularyFor } from '@answers/utils/vocabularyUtils';
 
@@ -11,7 +10,12 @@ import questions from '../../templates/common/questions.json' with { type: 'json
 
 const ROOT = join(import.meta.dirname, '../../../..');
 const FILE = `linteljs.config.v${String(CURRENT_SCHEMA_VERSION)}.schema.json`;
-const schema = schemaFor(QUESTIONS);
+
+if (!isQuestionList(questions)) {
+  throw new Error('questions.json does not fit QuestionData');
+}
+
+const schema = schemaFor(questions);
 const vocabulary = vocabularyFor(questions);
 
 const SCHEMA_DIRS = ['schemas', 'packages/create/templates/schemas'];

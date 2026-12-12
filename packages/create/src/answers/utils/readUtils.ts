@@ -1,6 +1,7 @@
 import { type AnswerKey, QUESTIONS } from '@config/vocabulary';
 
 import {
+  isJsonObject,
   isValueOf,
   keysOf,
 } from '@utils/objectUtils';
@@ -8,7 +9,12 @@ import {
 import { OPTIONAL_ANSWERS } from '../constants';
 
 import type { Answers } from '@config/types';
-import type { QuestionData } from '../types';
+import type {
+  QuestionData,
+  Requires,
+  ValueData,
+  ValuesData,
+} from '../types';
 
 export type JsonValue = null | boolean | number | string | object;
 
@@ -20,6 +26,96 @@ export const isAnswerKey = (key: string): key is AnswerKey => {
   return QUESTIONS
     .some((question) => {
       return question.key === key;
+    });
+};
+
+const isRequires = (value: unknown): value is Requires => {
+  return isJsonObject(value) && Object.entries(value)
+    .every(([key, literal]) => {
+      return isAnswerKey(key) && typeof literal === 'string';
+    });
+};
+
+const isValueData = (value: unknown): value is ValueData => {
+  if (!isJsonObject(value) || !('label' in value) || typeof value.label !== 'string') {
+    return false;
+  }
+
+  return !('requires' in value) || isRequires(value.requires);
+};
+
+const isValuesData = (value: unknown): value is ValuesData => {
+  return isJsonObject(value) && Object.values(value)
+    .every((data) => {
+      return isValueData(data);
+    });
+};
+
+const isStringList = (value: unknown): value is readonly string[] => {
+  return Array.isArray(value) && value
+    .every((item) => {
+      return typeof item === 'string';
+    });
+};
+
+const fitsChoice = (question: object): boolean => {
+  if (!('default' in question) || typeof question.default !== 'string') {
+    return false;
+  }
+
+  return !('none' in question) || isJsonObject(question.none);
+};
+
+const fitsMulti = (question: object): boolean => {
+  if (!('default' in question) || !isStringList(question.default)) {
+    return false;
+  }
+
+  return !('minimum' in question) || typeof question.minimum === 'number';
+};
+
+const fitsKind = (question: object): boolean => {
+  if (!('kind' in question)) {
+    return false;
+  }
+
+  const values = 'values' in question && isValuesData(question.values);
+
+  switch (question.kind) {
+    case 'text': {
+      return 'pattern' in question && typeof question.pattern === 'string';
+    }
+
+    case 'choice': {
+      return values && fitsChoice(question);
+    }
+
+    case 'multi': {
+      return values && fitsMulti(question);
+    }
+
+    default: {
+      return false;
+    }
+  }
+};
+
+export const isQuestionData = (value: unknown): value is QuestionData => {
+  if (!isJsonObject(value) || !('key' in value) || typeof value.key !== 'string') {
+    return false;
+  }
+
+  if ('description' in value && typeof value.description !== 'string') {
+    return false;
+  }
+
+  return isAnswerKey(value.key) && fitsKind(value);
+};
+
+export const isQuestionList = (value: unknown): value is readonly QuestionData[] => {
+  return Array.isArray(value) && value
+    .every((question) => {
+      return isQuestionData(question);
     });
 };
 
