@@ -15,11 +15,24 @@
     "husky",
     "jiti",
     "lint-staged",
-    "stylelint",
-    "stylelint-config-recess-order",
-    "stylelint-config-standard",
-    "stylelint-order",
     "tsdown",
     "typescript"
+  ],
+  "scripts": {
+    "lint": "eslint . --concurrency auto",
+    "lint:fix": "eslint . --fix --concurrency auto",
+    "lint:types": "node scripts/checkBannedPatterns.ts src",
+    "prepare": [
+      "husky"
+    ],
+    "typecheck": "tsc --noEmit",
+    "build": "tsdown"
+  },
+  "gate": [
+    "lint",
+    "lint:types",
+    "typecheck",
+    "test:coverage",
+    "build"
   ]
 }

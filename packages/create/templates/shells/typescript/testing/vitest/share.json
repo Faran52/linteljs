@@ -7,5 +7,9 @@
     "@vitest/coverage-v8",
     "@vitest/eslint-plugin",
     "vitest"
-  ]
+  ],
+  "scripts": {
+    "test": "vitest run --passWithNoTests",
+    "test:coverage": "vitest run --coverage"
+  }
 }

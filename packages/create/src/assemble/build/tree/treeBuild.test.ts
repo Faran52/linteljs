@@ -556,6 +556,22 @@ it('builds the vite-react tree from its defaults', async () => {
   expect(paths).not.toContain('tsconfig.json');
 });
 
+it('builds the typescript tree with its build and test configs', async () => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'typescript');
+  const answers = answersCheck(questions, catalog, { target: 'typescript' });
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-lib');
+  const paths = tree.writes
+    .map(({ path }) => {
+      return path;
+    });
+
+  expect(paths).toEqual(expect.arrayContaining([
+    'tsdown.config.ts',
+    'vitest.config.ts',
+  ]));
+});
+
 it('allows the builds the angular-cli shell carries in its pnpm-workspace.yaml', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'angular-cli');
