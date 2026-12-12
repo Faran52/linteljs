@@ -23,6 +23,16 @@ import { packageJsonWriter } from '../../write/package-json/packageJsonWriter';
 
 import { FACTS, PACKAGE_MANAGER } from './constants';
 
+export type TextReader = (path: string) => Promise<string | null>;
+
+// Every folder the answers pick, layers then the shell in read order, and the share folded over them.
+export interface Selection {
+  target: string;
+  layers: Drawn[];
+  shell: Drawn[];
+  share: Share;
+}
+
 // A clash stays for verify's share-clash check to report, so the left value is kept.
 const foldedShare = (drawn: readonly Drawn[]): Share => {
   return drawn
@@ -63,21 +73,21 @@ const factsOf = (share: Share): Given => {
   return Object.fromEntries(entries);
 };
 
-const textFilesOf = async (files: readonly DrawnFile[]): Promise<TextFile[]> => {
+const textFilesOf = async (files: readonly DrawnFile[], read: TextReader): Promise<TextFile[]> => {
   const reads = files
     .map(async (file) => {
-      const text = await readIfPresent(file.source);
+      const text = await read(file.source);
 
       if (text === null) {
         throw new Error(`${file.source} is gone`);
       }
 
-      const read: TextFile = {
+      const textFile: TextFile = {
         ...file,
         text,
       };
 
-      return read;
+      return textFile;
     });
 
   return await Promise.all(reads);
@@ -121,14 +131,12 @@ const writeOf = (path: string, content: string, source: string): TreeWrite => {
   return write;
 };
 
-// The shell's shares name its layers and facts; the layers then the shell are read, and only layer files are placed,
-// since a shell file already sits at its destination. The project name then replaces the token in every write.
-export const treeBuild = async (
+// The shell's shares name its layers and facts; the layers then the shell are listed, in read order.
+export const selectionOf = async (
   root: string,
   questions: readonly Question[],
   answers: Answered,
-  projectName: string,
-): Promise<Tree> => {
+): Promise<Selection> => {
   const { target } = answers;
 
   if (typeof target !== 'string') {
@@ -149,17 +157,37 @@ export const treeBuild = async (
       return await layerRead(root, layer, given, withTests);
     });
   const perLayer = await Promise.all(layerReads);
-  const layerDrawn = perLayer.flat();
+  const layers = perLayer.flat();
   const shellDrawn = await layerReader(root, shell, given, withTests);
-  const drawn = [...layerDrawn, ...shellDrawn];
-  const merged = foldedShare(drawn);
-  const layerTexts = await textFilesOf(filesOf(layerDrawn));
+  const selection: Selection = {
+    target,
+    layers,
+    shell: shellDrawn,
+    share: foldedShare([...layers, ...shellDrawn]),
+  };
+
+  return selection;
+};
+
+// Only layer files are placed, since a shell file already sits at its destination. The project name then replaces
+// the token in every write.
+export const selectionBuild = async (
+  selection: Selection,
+  projectName: string,
+  read: TextReader = readIfPresent,
+): Promise<Tree> => {
+  const {
+    layers,
+    shell,
+    share,
+  } = selection;
+  const layerTexts = await textFilesOf(filesOf(layers), read);
   // A shell without layer files may carry no place to parse.
-  const placedFiles = layerTexts.length === 0 ? [] : filesPlace(layerTexts, merged);
+  const placedFiles = layerTexts.length === 0 ? [] : filesPlace(layerTexts, share);
   const placed = zipWith(placedFiles, layerTexts, (file, { text }) => {
     return writeOf(file.path, file.text ?? text, file.source);
   });
-  const shellTexts = await textFilesOf(filesOf(shellDrawn));
+  const shellTexts = await textFilesOf(filesOf(shell), read);
   const unplaced = shellTexts
     .map(({
       path,
@@ -170,7 +198,7 @@ export const treeBuild = async (
     });
   const packageJson = writeOf(
     'package.json',
-    packageJsonWriter(merged, VERSIONS, PACKAGE_MANAGER),
+    packageJsonWriter(share, VERSIONS, PACKAGE_MANAGER),
     'assemble/write/package-json',
   );
   const writes = [
@@ -183,14 +211,14 @@ export const treeBuild = async (
 
       return writeOf(write.path, content, write.source);
     });
-  const shares = drawn
-    .map(({ name, share }) => {
-      const read = {
+  const shares = [...layers, ...shell]
+    .map(({ name, share: folderShare }) => {
+      const folderRead = {
         source: name,
-        share,
+        share: folderShare,
       };
 
-      return read;
+      return folderRead;
     });
   const tree: Tree = {
     writes,
@@ -198,4 +226,15 @@ export const treeBuild = async (
   };
 
   return tree;
+};
+
+export const treeBuild = async (
+  root: string,
+  questions: readonly Question[],
+  answers: Answered,
+  projectName: string,
+): Promise<Tree> => {
+  const selection = await selectionOf(root, questions, answers);
+
+  return await selectionBuild(selection, projectName);
 };

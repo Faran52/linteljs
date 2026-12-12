@@ -10,6 +10,7 @@ export const STEPS = [
   'tailwind-styles',
   'css-markup',
   'test:band',
+  'verify:shells',
 ];
 
 // A step whose cache key carries the version of the binary it runs.

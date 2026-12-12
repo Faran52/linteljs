@@ -29,6 +29,7 @@
     "compose": "tsx scripts/compose/composeScript.ts",
     "tailwind-styles": "tsx scripts/tailwind-styles/tailwindStylesScript.ts",
     "css-markup": "tsx scripts/css-markup/cssMarkupScript.ts",
+    "verify:shells": "tsx scripts/verify-shells/verifyShellsScript.ts",
     "check": "pnpm build && tsx scripts/gate/gateScript.ts",
     "prepare": "husky"
   },

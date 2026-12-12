@@ -21,7 +21,11 @@ import { catalogReader } from '@choices/read/catalog/catalogReader';
 import { manifestReader, type Question } from '@choices/read/manifest/manifestReader';
 import { TEMPLATES_ROOT } from '@disk';
 
-import { treeBuild } from './treeBuild';
+import {
+  selectionBuild,
+  selectionOf,
+  treeBuild,
+} from './treeBuild';
 
 const vanished = new Set<string>();
 
@@ -296,6 +300,58 @@ describe('treeBuild on a crafted shell', () => {
     ]);
   });
 
+  it('lists a different selection when a picked folder changes', async () => {
+    const extra = await selectionOf(root, QUESTIONS, {
+      target: 'demo',
+      styling: 'extra',
+      testing: 'none',
+    });
+    const plain = await selectionOf(root, QUESTIONS, {
+      target: 'demo',
+      styling: 'plain',
+      testing: 'none',
+    });
+
+    expect(extra).not.toEqual(plain);
+  });
+
+  it('builds from a selection the tree treeBuild builds', async () => {
+    const answers = {
+      target: 'demo',
+      styling: 'extra',
+      testing: 'vitest',
+    };
+    const selection = await selectionOf(root, QUESTIONS, answers);
+    const built = await selectionBuild(selection, 'demo-app');
+    const tree = await treeBuild(root, QUESTIONS, answers, 'demo-app');
+
+    expect(built).toEqual(tree);
+  });
+
+  it('reads every file through the reader it is given', async () => {
+    const selection = await selectionOf(root, QUESTIONS, {
+      target: 'bare',
+      testing: 'none',
+    });
+
+    const read = async (path: string): Promise<string> => {
+      const relative = path.replace(`${root}/`, '');
+
+      return await Promise.resolve(`read ${relative}`);
+    };
+
+    const tree = await selectionBuild(selection, 'demo-app', read);
+    const contents = tree.writes
+      .map(({ content }) => {
+        return content;
+      });
+
+    expect(contents).toEqual([
+      'read shells/bare/base/index.html',
+      `${JSON.stringify({ name: 'demo-app' }, null, 2)}\n`,
+    ]);
+  });
+
   it('refuses answers with no target', async () => {
     const building = treeBuild(root, QUESTIONS, { target: ['demo'] }, 'demo-app');
 
@@ -335,4 +391,21 @@ it('builds the vite-react tree from its defaults', async () => {
   ]));
 
   expect(paths).not.toContain('tsconfig.json');
+});
+
+it('lists the same selection for answers that differ only in layout and type safety', async () => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'react');
+  const defaults = answersCheck(questions, catalog, { target: 'react' });
+  const varied = answersCheck(questions, catalog, {
+    target: 'react',
+    layout: 'monorepo',
+    typeSafety: 'relaxed',
+  });
+  const defaultSelection = await selectionOf(TEMPLATES_ROOT, questions, defaults);
+  const variedSelection = await selectionOf(TEMPLATES_ROOT, questions, varied);
+
+  expect(varied).not.toEqual(defaults);
+
+  expect(variedSelection).toEqual(defaultSelection);
 });
