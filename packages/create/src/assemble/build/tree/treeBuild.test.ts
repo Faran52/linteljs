@@ -72,7 +72,7 @@ const TREE: Record<string, string> = {
   'forms/libraries/zod/lib/zod.ts': 'export const zod = 1;\n',
   'forms/libraries/zod-off/lib/unchecked.ts': 'export const unchecked = 1;\n',
   'shells/bare/share.json': '{}',
-  'shells/bare/base/index.html': '<html></html>\n',
+  'shells/bare/base/index.html': '<title>linteljs-project-name</title>\n',
 };
 
 const QUESTIONS: Question[] = [
@@ -132,10 +132,10 @@ describe('treeBuild on a crafted shell', () => {
       target: 'demo',
       styling: 'extra',
       testing: 'vitest',
-    });
+    }, 'demo-app');
     const writes = tree.writes
       .map(({ path, source }) => {
-        const write = [path, source.slice(root.length + 1)];
+        const write = [path, source.replace(`${root}/`, '')];
 
         return write;
       });
@@ -149,6 +149,7 @@ describe('treeBuild on a crafted shell', () => {
       ['src/lib/dup.ts', 'extra/lib/dup.ts'],
       ['index.html', 'shells/demo/base/index.html'],
       ['src/main.ts', 'shells/demo/base/src/main.ts'],
+      ['package.json', 'assemble/write/package-json'],
     ]);
   });
 
@@ -157,7 +158,7 @@ describe('treeBuild on a crafted shell', () => {
       target: 'demo',
       styling: 'extra',
       testing: 'vitest',
-    });
+    }, 'demo-app');
     const contents = tree.writes
       .map(({ content }) => {
         return content;
@@ -172,6 +173,7 @@ describe('treeBuild on a crafted shell', () => {
       TREE['extra/lib/dup.ts'],
       TREE['shells/demo/base/index.html'],
       TREE['shells/demo/base/src/main.ts'],
+      `${JSON.stringify({ name: 'demo-app' }, null, 2)}\n`,
     ]);
   });
 
@@ -180,7 +182,7 @@ describe('treeBuild on a crafted shell', () => {
       target: 'demo',
       styling: 'extra',
       testing: 'vitest',
-    });
+    }, 'demo-app');
 
     expect(tree.shares).toEqual([
       {
@@ -219,7 +221,7 @@ describe('treeBuild on a crafted shell', () => {
       target: 'demo',
       styling: 'plain',
       testing: 'none',
-    });
+    }, 'demo-app');
     const paths = tree.writes
       .map(({ path }) => {
         return path;
@@ -233,6 +235,7 @@ describe('treeBuild on a crafted shell', () => {
       'src/lib/plain.ts',
       'index.html',
       'src/main.ts',
+      'package.json',
     ]);
   });
 
@@ -241,10 +244,10 @@ describe('treeBuild on a crafted shell', () => {
       target: 'demo',
       styling: 'forms',
       testing: 'none',
-    });
+    }, 'demo-app');
     const sources = tree.writes
       .map(({ source }) => {
-        return source.slice(root.length + 1);
+        return source.replace(`${root}/`, '');
       });
 
     expect(sources).toContain('forms/libraries/zod-off/lib/unchecked.ts');
@@ -255,10 +258,10 @@ describe('treeBuild on a crafted shell', () => {
       target: 'demo',
       styling: 'forms',
       testing: 'none',
-    });
+    }, 'demo-app');
     const sources = tree.writes
       .map(({ source }) => {
-        return source.slice(root.length + 1);
+        return source.replace(`${root}/`, '');
       });
 
     expect(sources).not.toContain('forms/libraries/zod/lib/zod.ts');
@@ -268,17 +271,33 @@ describe('treeBuild on a crafted shell', () => {
     const tree = await treeBuild(root, QUESTIONS, {
       target: 'bare',
       testing: 'none',
-    });
+    }, 'demo-app');
     const paths = tree.writes
       .map(({ path }) => {
         return path;
       });
 
-    expect(paths).toEqual(['index.html']);
+    expect(paths).toEqual(['index.html', 'package.json']);
+  });
+
+  it('replaces the name token in every write with the project name', async () => {
+    const tree = await treeBuild(root, QUESTIONS, {
+      target: 'bare',
+      testing: 'none',
+    }, 'demo-app');
+    const contents = tree.writes
+      .map(({ content }) => {
+        return content;
+      });
+
+    expect(contents).toEqual([
+      '<title>demo-app</title>\n',
+      `${JSON.stringify({ name: 'demo-app' }, null, 2)}\n`,
+    ]);
   });
 
   it('refuses answers with no target', async () => {
-    const building = treeBuild(root, QUESTIONS, { target: ['demo'] });
+    const building = treeBuild(root, QUESTIONS, { target: ['demo'] }, 'demo-app');
 
     await expect(building).rejects.toThrow('the answers name no target');
   });
@@ -292,7 +311,7 @@ describe('treeBuild on a crafted shell', () => {
       target: 'demo',
       styling: 'plain',
       testing: 'none',
-    });
+    }, 'demo-app');
 
     await expect(building).rejects.toThrow(`${gone} is gone`);
   });
@@ -302,7 +321,7 @@ it('builds the vite-react tree from its defaults', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'react');
   const answers = answersCheck(questions, catalog, { target: 'react' });
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers);
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-app');
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -312,6 +331,7 @@ it('builds the vite-react tree from its defaults', async () => {
     'src/i18n/i18n.ts',
     'src/lib/utils/statusUtils.ts',
     'index.html',
+    'package.json',
   ]));
 
   expect(paths).not.toContain('tsconfig.json');

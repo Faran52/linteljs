@@ -1,37 +1,103 @@
-import { omit } from 'es-toolkit';
+import { isString } from 'es-toolkit';
+
+import { RUN_PREFIX } from '@config/constants';
+import { type PackageManager } from '@config/types';
 
 import { serializedPackageJson } from '@emitters';
 
-import { type Share, stringRecordOf } from '../../utils/shareUtils';
+import { NAME_TOKEN } from '../../../verify/constants';
+import {
+  type Share,
+  shareOf,
+  stringsOf,
+} from '../../utils/shareUtils';
 
-const sortedRecordOf = (manifest: Share, key: string): Record<string, string> => {
-  const record = stringRecordOf(manifest, key);
-  const entries = Object.entries(record)
-    .toSorted(([left], [right]) => {
-      return left.localeCompare(right);
+// A list holds one script's commands from several folders, already in folder order.
+const scriptsOf = (share: Share): Record<string, string> => {
+  const scripts = shareOf(share, 'scripts');
+  const entries = Object.entries(scripts)
+    .map(([name, value]) => {
+      if (isString(value)) {
+        const entry: [string, string] = [name, value];
+
+        return entry;
+      }
+
+      if (!Array.isArray(value) || !value.every(isString)) {
+        throw new Error(`script ${name} must be a string or a list of strings`);
+      }
+
+      const entry: [string, string] = [name, value.join(' && ')];
+
+      return entry;
     });
 
   return Object.fromEntries(entries);
 };
 
-// Scripts keep the drawers' order; dependencies sort by name; an empty section is left out.
-export const packageJsonWriter = (manifest: Share): string => {
+// The gate names the project defines, each run through the manager.
+const checkOf = (share: Share, scripts: Record<string, string>, manager: PackageManager): Record<string, string> => {
+  const gates = stringsOf(share, 'gate')
+    .filter((name) => {
+      return Object.hasOwn(scripts, name);
+    });
+
+  if (gates.length === 0) {
+    return {};
+  }
+
+  const check = gates
+    .map((name) => {
+      return `${RUN_PREFIX[manager]} ${name}`;
+    })
+    .join(' && ');
+  const written = { check };
+
+  return written;
+};
+
+const rangesOf = (share: Share, key: string, versions: Readonly<Record<string, string>>): Record<string, string> => {
+  const entries = stringsOf(share, key)
+    .toSorted((left, right) => {
+      return left.localeCompare(right);
+    })
+    .map((name) => {
+      const version = versions[name];
+
+      if (version === undefined) {
+        throw new Error(`${name} has no version`);
+      }
+
+      const entry: [string, string] = [name, version];
+
+      return entry;
+    });
+
+  return Object.fromEntries(entries);
+};
+
+// The name is the token the tree's name step replaces; an empty section is left out.
+export const packageJsonWriter = (
+  share: Share,
+  versions: Readonly<Record<string, string>>,
+  manager: PackageManager,
+): string => {
+  const scripts = scriptsOf(share);
   const sections = Object.entries({
-    scripts: stringRecordOf(manifest, 'scripts'),
-    dependencies: sortedRecordOf(manifest, 'dependencies'),
-    devDependencies: sortedRecordOf(manifest, 'devDependencies'),
+    scripts: {
+      ...scripts,
+      ...checkOf(share, scripts, manager),
+    },
+    dependencies: rangesOf(share, 'dependencies', versions),
+    devDependencies: rangesOf(share, 'devDependencies', versions),
   })
     .filter(([, section]) => {
       return Object.keys(section).length > 0;
     });
-  const rest = omit(manifest, [
-    'scripts',
-    'dependencies',
-    'devDependencies',
-  ]);
 
   return serializedPackageJson({
-    ...rest,
+    name: NAME_TOKEN,
+    ...shareOf(share, 'package'),
     ...Object.fromEntries(sections),
   });
 };

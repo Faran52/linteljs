@@ -26,3 +26,6 @@ export interface Finding {
   readonly path: string;
   readonly detail: string;
 }
+
+// A plain file's stand-in for the project name, replaced in every write.
+export const NAME_TOKEN = 'linteljs-project-name';

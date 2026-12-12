@@ -1,9 +1,8 @@
 import {
   type Finding,
+  NAME_TOKEN,
   type Tree,
 } from '../../constants';
-
-const NAME_TOKEN = 'linteljs-project-name';
 
 export const nameTokenCheck = (tree: Tree): Finding[] => {
   return tree.writes

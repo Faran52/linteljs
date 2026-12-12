@@ -1,32 +1,142 @@
 import { expect, it } from 'vitest';
 
+import { type Share } from '../../utils/shareUtils';
+
 import { packageJsonWriter } from './packageJsonWriter';
 
-it('keeps the fields, scripts in order, dependencies sorted and empty sections out', () => {
-  const text = packageJsonWriter({
-    name: 'demo',
-    scripts: {
-      dev: 'vite',
-      build: 'vite build',
+const VERSIONS = {
+  react: '^19.0.0',
+  vite: '^8.0.0',
+  zod: '^4.0.0',
+};
+
+const textOf = (share: Share): string => {
+  return packageJsonWriter(share, VERSIONS, 'npm');
+};
+
+const serializedOf = (manifest: Share): string => {
+  return `${JSON.stringify(manifest, null, 2)}\n`;
+};
+
+it('writes the token as the name, the package fields unfolded and empty sections out', () => {
+  const text = textOf({
+    package: {
+      type: 'module',
+      private: true,
     },
-    dependencies: {
-      zod: '^4.0.0',
-      react: '^19.0.0',
-    },
-    devDependencies: {},
+    devDependencies: [],
   });
+
+  const expected = serializedOf({
+    name: 'linteljs-project-name',
+    type: 'module',
+    private: true,
+  });
+
+  expect(text).toBe(expected);
+});
+
+it('gives each dependency its version, sorted by name', () => {
+  const text = packageJsonWriter({
+    dependencies: ['zod', 'react'],
+    devDependencies: ['vite'],
+  }, VERSIONS, 'pnpm');
   const manifest = {
-    name: 'demo',
-    scripts: {
-      dev: 'vite',
-      build: 'vite build',
-    },
+    name: 'linteljs-project-name',
     dependencies: {
       react: '^19.0.0',
       zod: '^4.0.0',
     },
+    devDependencies: { vite: '^8.0.0' },
   };
-  const expected = `${JSON.stringify(manifest, null, 2)}\n`;
+  const expected = serializedOf(manifest);
+
+  expect(text).toBe(expected);
+});
+
+it('throws naming a dependency with no version', () => {
+  const writing = (): string => {
+    return packageJsonWriter({ devDependencies: ['vite', 'qs'] }, VERSIONS, 'pnpm');
+  };
+
+  expect(writing).toThrow('qs has no version');
+});
+
+it('writes a string script whole and joins a list script\'s commands in order', () => {
+  const text = textOf({
+    scripts: {
+      dev: 'vite',
+      prepare: ['husky', 'msw init'],
+    },
+  });
+
+  const expected = serializedOf({
+    name: 'linteljs-project-name',
+    scripts: {
+      dev: 'vite',
+      prepare: 'husky && msw init',
+    },
+  });
+
+  expect(text).toBe(expected);
+});
+
+it('refuses a script that is neither a string nor a list of strings', () => {
+  const writing = (): string => {
+    return packageJsonWriter({ scripts: { dev: 1 } }, VERSIONS, 'pnpm');
+  };
+
+  expect(writing).toThrow('script dev must be a string or a list of strings');
+});
+
+it('writes check from the gate through the manager, skipping a gate name the project lacks', () => {
+  const text = textOf({
+    scripts: {
+      typecheck: 'tsc --noEmit',
+      lint: 'eslint .',
+    },
+    gate: [
+      'lint',
+      'lint:css',
+      'typecheck',
+    ],
+  });
+
+  const expected = serializedOf({
+    name: 'linteljs-project-name',
+    scripts: {
+      typecheck: 'tsc --noEmit',
+      lint: 'eslint .',
+      check: 'npm run lint && npm run typecheck',
+    },
+  });
+
+  expect(text).toBe(expected);
+});
+
+it('writes no check when the project has none of the gate', () => {
+  const text = textOf({
+    scripts: { dev: 'vite' },
+    gate: ['lint'],
+  });
+
+  const expected = serializedOf({
+    name: 'linteljs-project-name',
+    scripts: { dev: 'vite' },
+  });
+
+  expect(text).toBe(expected);
+});
+
+it('leaves every other share key out', () => {
+  const text = textOf({
+    $schema: '../share.schema.json',
+    layers: ['shared'],
+    place: { lib: 'src/lib' },
+    allowBuilds: ['sharp'],
+  });
+
+  const expected = serializedOf({ name: 'linteljs-project-name' });
 
   expect(text).toBe(expected);
 });

@@ -3,8 +3,13 @@ import { zipWith } from 'es-toolkit';
 import { type Answered, type Question } from '@choices/read/manifest/manifestReader';
 import { shellOf } from '@choices/utils/shellUtils';
 import { readIfPresent } from '@disk';
+import { VERSIONS } from '@emitters/constants';
 
-import { type Tree, type TreeWrite } from '../../../verify/constants';
+import {
+  NAME_TOKEN,
+  type Tree,
+  type TreeWrite,
+} from '../../../verify/constants';
 import { filesPlace, type TextFile } from '../../place/files/filesPlace';
 import { type Drawn, type DrawnFile } from '../../read/drawer/drawerReader';
 import { type Given, layerReader } from '../../read/layer/layerReader';
@@ -14,8 +19,9 @@ import {
   stringOf,
   stringsOf,
 } from '../../utils/shareUtils';
+import { packageJsonWriter } from '../../write/package-json/packageJsonWriter';
 
-import { FACTS } from './constants';
+import { FACTS, PACKAGE_MANAGER } from './constants';
 
 // A clash stays for verify's share-clash check to report, so the left value is kept.
 const foldedShare = (drawn: readonly Drawn[]): Share => {
@@ -116,8 +122,13 @@ const writeOf = (path: string, content: string, source: string): TreeWrite => {
 };
 
 // The shell's shares name its layers and facts; the layers then the shell are read, and only layer files are placed,
-// since a shell file already sits at its destination.
-export const treeBuild = async (root: string, questions: readonly Question[], answers: Answered): Promise<Tree> => {
+// since a shell file already sits at its destination. The project name then replaces the token in every write.
+export const treeBuild = async (
+  root: string,
+  questions: readonly Question[],
+  answers: Answered,
+  projectName: string,
+): Promise<Tree> => {
   const { target } = answers;
 
   if (typeof target !== 'string') {
@@ -141,9 +152,10 @@ export const treeBuild = async (root: string, questions: readonly Question[], an
   const layerDrawn = perLayer.flat();
   const shellDrawn = await layerReader(root, shell, given, withTests);
   const drawn = [...layerDrawn, ...shellDrawn];
+  const merged = foldedShare(drawn);
   const layerTexts = await textFilesOf(filesOf(layerDrawn));
   // A shell without layer files may carry no place to parse.
-  const placedFiles = layerTexts.length === 0 ? [] : filesPlace(layerTexts, foldedShare(drawn));
+  const placedFiles = layerTexts.length === 0 ? [] : filesPlace(layerTexts, merged);
   const placed = zipWith(placedFiles, layerTexts, (file, { text }) => {
     return writeOf(file.path, file.text ?? text, file.source);
   });
@@ -156,6 +168,21 @@ export const treeBuild = async (root: string, questions: readonly Question[], an
     }) => {
       return writeOf(path, text, source);
     });
+  const packageJson = writeOf(
+    'package.json',
+    packageJsonWriter(merged, VERSIONS, PACKAGE_MANAGER),
+    'assemble/write/package-json',
+  );
+  const writes = [
+    ...placed,
+    ...unplaced,
+    packageJson,
+  ]
+    .map((write) => {
+      const content = write.content.replaceAll(NAME_TOKEN, projectName);
+
+      return writeOf(write.path, content, write.source);
+    });
   const shares = drawn
     .map(({ name, share }) => {
       const read = {
@@ -166,7 +193,7 @@ export const treeBuild = async (root: string, questions: readonly Question[], an
       return read;
     });
   const tree: Tree = {
-    writes: [...placed, ...unplaced],
+    writes,
     shares,
   };
 
