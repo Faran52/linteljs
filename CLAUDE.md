@@ -22,7 +22,6 @@ so everything in it is outward-facing.
 | every suite alone | `pnpm test:isolated` |
 | build | `pnpm build` |
 | full gate | `pnpm check` |
-| end to end | cloud CI only: `gh workflow run e2e.yml`, or a push to main (rule: `.claude/rules/e2e.md`) |
 
 - `pnpm test` inside a package runs that package's suite alone (every package declares `test`, since pnpm's
   shorthand exits 0 where the script is missing). Coverage is a root-only gate:
@@ -54,7 +53,7 @@ Claim nothing that has not been run.
 - New or touched code carries zero loose types, TypeScript errors and ESLint findings before it is declared done.
 - One code file has exactly one test file beside it; a data-only `constants.ts`, a pure re-export barrel and the
   repo tooling have none. Tests cover only shipped code: `packages/*/src/` and the templates. Root `scripts/`,
-  `packages/*/scripts/`, the e2e harness and the repo mod carry no suites. `pnpm test:isolated` holds each source to its own suite.
+  `packages/*/scripts/` and the repo mod carry no suites. `pnpm test:isolated` holds each source to its own suite.
 - Prove a new test can fail: break the code, watch it go red, revert. A test that passes with the fix reverted
   has pinned nothing.
 - A fix to a rule or a fixer needs a case in the rule's own suite *and*, when it is about what a fixer emits, an
@@ -86,8 +85,8 @@ Detail per package is in `.claude/rules/`; these hold everywhere.
 ## Where the rest lives
 
 - Structure, path-scoped under `.claude/rules/`: `repo-structure.md` (the whole workspace, scripts, templates,
-  `__mocks__`, docs and root config), `create-structure.md` (the nine rings), `eslint-config-structure.md` (the
-  layers), `e2e.md` (the end-to-end harness). The plugin's own rules are `packages/eslint-plugin/CLAUDE.md`, and
+  `__mocks__`, docs and root config), `create-structure.md` (the rings), `eslint-config-structure.md` (the
+  layers). The plugin's own rules are `packages/eslint-plugin/CLAUDE.md`, and
   adding a rule is the `add-eslint-rule` skill.
 - The published standard is `packages/create/templates/fragments/claude-rules/`. `.claude/rules/type-standards.md`,
   `testing.md` and `repo-structure.md` adopt the three that apply to a workspace of libraries and record where this
