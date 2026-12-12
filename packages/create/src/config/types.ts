@@ -1,29 +1,21 @@
 // Here because `targets/` and `answers/` read each other's vocabulary; both take it from below.
-export type TargetId
-  = 'react'
-    | 'next'
-    | 'vue'
-    | 'nuxt'
-    | 'svelte'
-    | 'solid'
-    | 'angular'
-    | 'astro'
-    | 'webextension'
-    | 'react-native'
-    | 'typescript';
-
-export type Browser = 'chrome' | 'firefox';
-
-export type Surface = 'popup' | 'background' | 'devtools-panel';
-
-export type HostedFramework = 'react' | 'vue' | 'svelte' | 'solid';
-
-export type Layout = 'single' | 'monorepo';
+import type {
+  Browser,
+  E2e,
+  HostedFramework,
+  Language,
+  Layout,
+  Library,
+  Plugin,
+  Stories,
+  Surface,
+  TargetId,
+  Testing,
+  TypeSafety,
+} from './vocabulary';
 
 // The target decides the runner; `testing` records it, or `none`.
-export type TestRunner = 'vitest' | 'jest';
-
-export type Testing = TestRunner | 'none';
+export type TestRunner = Exclude<Testing, 'none'>;
 
 export interface TestRunnerParts {
   devDependencies: string[];
@@ -38,8 +30,6 @@ export interface TestRunnerParts {
 }
 
 export type PackageManager = 'pnpm' | 'npm' | 'yarn' | 'bun';
-
-export type Library = 'zod' | 'es-toolkit' | 'ts-pattern' | 't3-env';
 
 export type Styling = 'tailwind' | 'stylex';
 
@@ -59,17 +49,7 @@ export type Data = 'tanstack-query' | 'rtk-query';
 
 export type Mocking = 'msw';
 
-export type E2e = 'playwright' | 'maestro';
-
-export type Stories = 'storybook';
-
-export type Language = 'en' | 'ar' | 'ja' | 'ko' | 'zh-CN' | 'zh-TW';
-
-export type TypeSafety = 'strict' | 'relaxed';
-
 export type Agent = 'antigravity' | 'claude-code' | 'codex' | 'copilot' | 'cursor' | 'gemini-cli';
-
-export type Plugin = 'ponytail' | 'context7' | 'frontend-design';
 
 // A record's value reads `Answers` (`rtk-query`'s `only`), so this is written out, not derived.
 export interface Answers {
@@ -287,5 +267,20 @@ interface LinteljsWxtOptions {
 }
 
 export type LinteljsOptions = LinteljsAnswerOptions & (LinteljsFrameworkOptions | LinteljsWxtOptions);
+
+export type {
+  Browser,
+  E2e,
+  HostedFramework,
+  Language,
+  Layout,
+  Library,
+  Plugin,
+  Stories,
+  Surface,
+  TargetId,
+  Testing,
+  TypeSafety,
+} from './vocabulary';
 
 // Redeclared, not imported: this package installs before eslint-config publishes. `src/types.test.ts` pins them equal.

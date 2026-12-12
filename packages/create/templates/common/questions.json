@@ -1,6 +1,7 @@
 [
   {
     "key": "target",
+    "type": "TargetId",
     "flag": "target",
     "prompt": "Framework",
     "kind": "choice",
@@ -55,6 +56,7 @@
   },
   {
     "key": "browser",
+    "type": "Browser",
     "flag": "browser",
     "prompt": "Browser",
     "kind": "choice",
@@ -73,6 +75,7 @@
   },
   {
     "key": "browsers",
+    "type": "Browser",
     "flag": "browsers",
     "kind": "multi",
     "scope": "project",
@@ -90,6 +93,7 @@
   },
   {
     "key": "surfaces",
+    "type": "Surface",
     "flag": "surfaces",
     "prompt": "Surfaces",
     "kind": "multi",
@@ -112,6 +116,7 @@
   },
   {
     "key": "hostedFramework",
+    "type": "HostedFramework",
     "flag": "hosted",
     "prompt": "UI framework",
     "kind": "choice",
@@ -142,6 +147,7 @@
   },
   {
     "key": "layout",
+    "type": "Layout",
     "flag": "layout",
     "prompt": "Repository layout",
     "kind": "choice",
@@ -160,6 +166,7 @@
   },
   {
     "key": "testing",
+    "type": "Testing",
     "flag": "testing",
     "prompt": "Testing",
     "kind": "choice",
@@ -182,6 +189,7 @@
   },
   {
     "key": "e2e",
+    "type": "E2e",
     "flag": "e2e",
     "kind": "choice",
     "scope": "project",
@@ -203,6 +211,7 @@
   },
   {
     "key": "stories",
+    "type": "Stories",
     "flag": "stories",
     "prompt": "Component stories",
     "kind": "choice",
@@ -221,6 +230,7 @@
   },
   {
     "key": "libraries",
+    "type": "Library",
     "flag": "libraries",
     "prompt": "Libraries",
     "kind": "multi",
@@ -249,6 +259,7 @@
   },
   {
     "key": "styling",
+    "type": "Styling",
     "flag": "styling",
     "prompt": "Styling",
     "kind": "choice",
@@ -271,6 +282,7 @@
   },
   {
     "key": "form",
+    "type": "Form",
     "flag": "form",
     "prompt": "Form library",
     "kind": "choice",
@@ -317,6 +329,7 @@
   },
   {
     "key": "router",
+    "type": "Router",
     "flag": "router",
     "prompt": "Router",
     "kind": "choice",
@@ -343,6 +356,7 @@
   },
   {
     "key": "store",
+    "type": "Store",
     "flag": "store",
     "prompt": "State store",
     "kind": "choice",
@@ -397,6 +411,7 @@
   },
   {
     "key": "data",
+    "type": "Data",
     "flag": "data",
     "prompt": "Data fetching",
     "kind": "choice",
@@ -422,6 +437,7 @@
   },
   {
     "key": "mocking",
+    "type": "Mocking",
     "flag": "mocking",
     "prompt": "API mocking",
     "kind": "choice",
@@ -443,6 +459,7 @@
   },
   {
     "key": "languages",
+    "type": "Language",
     "flag": "languages",
     "prompt": "Languages",
     "kind": "multi",
@@ -472,6 +489,7 @@
   },
   {
     "key": "typeSafety",
+    "type": "TypeSafety",
     "flag": "type-safety",
     "prompt": "Type safety",
     "kind": "choice",
@@ -490,6 +508,7 @@
   },
   {
     "key": "agents",
+    "type": "Agent",
     "flag": "agents",
     "prompt": "AI agents",
     "kind": "multi",
@@ -526,6 +545,7 @@
   },
   {
     "key": "plugins",
+    "type": "Plugin",
     "flag": "plugins",
     "prompt": "AI plugins",
     "kind": "multi",
