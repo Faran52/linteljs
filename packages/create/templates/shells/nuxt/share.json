@@ -117,6 +117,7 @@
     "pages": "{dir}/{Page}View"
   },
   "platform": "web",
+  "providers": [],
   "pageKind": "routes",
   "framework": "vue"
 }

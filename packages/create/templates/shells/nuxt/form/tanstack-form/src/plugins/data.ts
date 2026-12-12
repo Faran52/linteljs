@@ -1,5 +1,5 @@
-import { dataProvider } from '@lib/providers/data/dataProvider';
+import { installProviders } from '@lib/providers/installProviders';
 
 export default defineNuxtPlugin((nuxtApp) => {
-  dataProvider(nuxtApp.vueApp);
+  installProviders(nuxtApp.vueApp);
 });

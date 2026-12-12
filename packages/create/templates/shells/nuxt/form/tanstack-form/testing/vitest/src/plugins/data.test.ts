@@ -1,21 +1,21 @@
 import { useNuxtApp } from 'nuxt/app';
 
-import { dataProvider } from '@lib/providers/data/dataProvider';
+import { installProviders } from '@lib/providers/installProviders';
 
 import plugin from './data';
 
-vi.mock('@lib/providers/data/dataProvider', () => {
-  const provider = { dataProvider: vi.fn() };
+vi.mock('@lib/providers/installProviders', () => {
+  const providers = { installProviders: vi.fn() };
 
-  return provider;
+  return providers;
 });
 
 describe('the data plugin', () => {
-  it('installs the data provider on the Nuxt app', async () => {
+  it('installs the providers on the Nuxt app', async () => {
     const nuxtApp = useNuxtApp();
 
     await plugin(nuxtApp);
 
-    expect(dataProvider).toHaveBeenCalledWith(nuxtApp.vueApp);
+    expect(installProviders).toHaveBeenCalledWith(nuxtApp.vueApp);
   });
 });
