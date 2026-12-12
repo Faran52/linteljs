@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../../../../schemas/share.schema.json",
+  "$schema": "../../../../schemas/share.schema.json",
   "providers": [
     {
       "from": "@lib/providers/data/dataProvider",
