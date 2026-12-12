@@ -1,7 +1,6 @@
 import { createApp } from 'vue';
 
-import { dataProvider } from '@lib/providers/data/dataProvider';
-import { storeProvider } from '@lib/providers/store/storeProvider';
+import { installProviders } from '@lib/providers/installProviders';
 import {
   applyLanguage,
   detectLanguage,
@@ -18,8 +17,7 @@ const app = createApp(App);
 
 // Before the mount, so the first paint is already in the reader's language and direction.
 applyLanguage(detectLanguage());
-storeProvider(app);
-dataProvider(app);
+installProviders(app);
 
 app
   .use(i18n)

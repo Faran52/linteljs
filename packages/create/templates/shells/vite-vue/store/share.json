@@ -4,10 +4,6 @@
     "libraries": [
       "pinia",
       "tanstack-store"
-    ],
-    "providerless": [
-      "tanstack-store",
-      "vue-reactivity"
     ]
   }
 }

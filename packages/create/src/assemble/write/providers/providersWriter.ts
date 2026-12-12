@@ -9,9 +9,12 @@ import {
 } from '../../utils/shareUtils';
 
 import {
+  ANGULAR_PATH,
   CLIENT_DIRECTIVE,
+  JSX_PATH,
   REACT,
   SOLID,
+  VUE_PATH,
 } from './constants';
 
 interface Provider {
@@ -110,13 +113,7 @@ const bodyOf = (names: readonly string[], children: string, empty: string): stri
   return nested;
 };
 
-// The share's providers nested by order, outermost first, around the app; with none it renders its children.
-export const providersWriter = (share: Share): string => {
-  const providers = providersOf(share);
-  const flavor = share['framework'] === 'solid' ? SOLID : REACT;
-  const underNext = stringsOf(share, 'dependencies')
-    .includes('next');
-  const directive = underNext ? CLIENT_DIRECTIVE : [];
+const importsOf = (providers: readonly Provider[]): string[] => {
   const imports = providers
     .toSorted((left, right) => {
       return left.from.localeCompare(right.from);
@@ -124,7 +121,66 @@ export const providersWriter = (share: Share): string => {
     .map(({ from, name }) => {
       return `import { ${name} } from ${quote(from)};`;
     });
-  const importBlock = imports.length === 0 ? [] : [...imports, ''];
+
+  const block = imports.length === 0 ? [] : [...imports, ''];
+
+  return block;
+};
+
+// Vue installs each provider as a plugin on the app, outermost first.
+const vueText = (providers: readonly Provider[]): string => {
+  const calls = providers
+    .map(({ name }) => {
+      return `  ${name}(app);`;
+    });
+  const body = calls.length === 0
+    ? ['export const installProviders: InstallProviders = () => {', '  // Nothing to install.']
+    : ['export const installProviders: InstallProviders = (app) => {', ...calls];
+  const lines = [
+    ...importsOf(providers),
+    "import type { App } from 'vue';",
+    '',
+    'export type InstallProviders = (app: App) => void;',
+    '',
+    ...body,
+    '};',
+    '',
+  ];
+
+  return lines.join('\n');
+};
+
+const angularText = (providers: readonly Provider[]): string => {
+  const entries = providers
+    .map(({ name }) => {
+      return `  ${name}(),`;
+    });
+  const declaration = 'export const appProviders: (EnvironmentProviders | Provider)[] =';
+  const list = entries.length === 0
+    ? [`${declaration} [];`]
+    : [
+        `${declaration} [`,
+        ...entries,
+        '];',
+      ];
+  const lines = [
+    ...importsOf(providers),
+    "import type { EnvironmentProviders, Provider } from '@angular/core';",
+    '',
+    ...list,
+    '',
+  ];
+
+  return lines.join('\n');
+};
+
+// Nested by order, outermost first, around the app; with none it renders its children.
+const jsxText = (share: Share, providers: readonly Provider[]): string => {
+  const flavor = share['framework'] === 'solid' ? SOLID : REACT;
+  const underNext = stringsOf(share, 'dependencies')
+    .includes('next');
+  const directive = underNext ? CLIENT_DIRECTIVE : [];
+  const importBlock = importsOf(providers);
   const names = providers
     .map(({ name }) => {
       return name;
@@ -145,4 +201,31 @@ export const providersWriter = (share: Share): string => {
   ];
 
   return lines.join('\n');
+};
+
+// The share's providers in order, written in the tree's framework: a Vue install function, an Angular providers
+// list, else a JSX component nesting them around the app.
+export const providersWriter = (share: Share): string => {
+  const providers = providersOf(share);
+  const { framework } = share;
+
+  if (framework === 'vue') {
+    return vueText(providers);
+  }
+
+  if (framework === 'angular') {
+    return angularText(providers);
+  }
+
+  return jsxText(share, providers);
+};
+
+export const providersPathOf = (share: Share): string => {
+  const { framework } = share;
+
+  if (framework === 'vue') {
+    return VUE_PATH;
+  }
+
+  return framework === 'angular' ? ANGULAR_PATH : JSX_PATH;
 };

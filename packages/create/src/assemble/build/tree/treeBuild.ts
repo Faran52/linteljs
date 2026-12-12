@@ -1,4 +1,4 @@
-import { zipWith } from 'es-toolkit';
+import { isString, zipWith } from 'es-toolkit';
 
 import { type Answered, type Question } from '@choices/read/manifest/manifestReader';
 import { shellOf } from '@choices/utils/shellUtils';
@@ -29,7 +29,7 @@ import { eslintConfigWriter } from '../../write/eslint-config/eslintConfigWriter
 import { gitignoreWriter } from '../../write/gitignore/gitignoreWriter';
 import { packageJsonWriter } from '../../write/package-json/packageJsonWriter';
 import { pnpmWorkspaceWriter } from '../../write/pnpm-workspace/pnpmWorkspaceWriter';
-import { providersWriter } from '../../write/providers/providersWriter';
+import { providersPathOf, providersWriter } from '../../write/providers/providersWriter';
 
 import {
   COMMON_ROOT,
@@ -54,7 +54,8 @@ export interface Selection {
 
 interface KeyedWriter {
   keys: string[];
-  path: string;
+  path: string
+    | ((share: Share) => string);
   source: string;
   writer: (share: Share) => string;
 }
@@ -202,7 +203,7 @@ const KEYED_WRITERS: KeyedWriter[] = [
   },
   {
     keys: ['providers'],
-    path: 'src/lib/providers/AppProviders.tsx',
+    path: providersPathOf,
     source: 'assemble/write/providers',
     writer: providersWriter,
   },
@@ -226,8 +227,9 @@ const generatedOf = (share: Share): TreeWrite[] => {
       writer,
     }) => {
       const content = writer(share);
+      const target = isString(path) ? path : path(share);
 
-      return writeOf(path, content, source);
+      return writeOf(target, content, source);
     });
   const generated = [
     packageJson,

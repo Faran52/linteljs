@@ -4,7 +4,7 @@ import {
   it,
 } from 'vitest';
 
-import { providersWriter } from './providersWriter';
+import { providersPathOf, providersWriter } from './providersWriter';
 
 const DATA = {
   from: '@lib/providers/data/DataProvider',
@@ -15,6 +15,30 @@ const DATA = {
 const STORE = {
   from: '@lib/providers/store/StoreProvider',
   name: 'StoreProvider',
+  order: 200,
+};
+
+const VUE_DATA = {
+  from: '@lib/providers/data/dataProvider',
+  name: 'dataProvider',
+  order: 300,
+};
+
+const VUE_STORE = {
+  from: '@lib/providers/store/storeProvider',
+  name: 'storeProvider',
+  order: 200,
+};
+
+const PROVIDE_DATA = {
+  from: '@lib/providers/data/data-provider',
+  name: 'provideData',
+  order: 300,
+};
+
+const PROVIDE_STORE = {
+  from: '@lib/providers/store/store-provider',
+  name: 'provideStore',
   order: 200,
 };
 
@@ -167,5 +191,97 @@ describe('providersWriter', () => {
     expect(() => {
       return providersWriter({ providers: 'DataProvider' });
     }).toThrow('share key providers must be a list');
+  });
+
+  it('installs nothing on a vue app with no providers', () => {
+    const text = providersWriter({
+      framework: 'vue',
+      providers: [],
+    });
+    const expected = [
+      "import type { App } from 'vue';",
+      '',
+      'export type InstallProviders = (app: App) => void;',
+      '',
+      'export const installProviders: InstallProviders = () => {',
+      '  // Nothing to install.',
+      '};',
+      '',
+    ].join('\n');
+
+    expect(text).toBe(expected);
+  });
+
+  it('installs the vue providers on the app by order, outermost first', () => {
+    const text = providersWriter({
+      framework: 'vue',
+      providers: [VUE_DATA, VUE_STORE],
+    });
+    const expected = [
+      "import { dataProvider } from '@lib/providers/data/dataProvider';",
+      "import { storeProvider } from '@lib/providers/store/storeProvider';",
+      '',
+      "import type { App } from 'vue';",
+      '',
+      'export type InstallProviders = (app: App) => void;',
+      '',
+      'export const installProviders: InstallProviders = (app) => {',
+      '  storeProvider(app);',
+      '  dataProvider(app);',
+      '};',
+      '',
+    ].join('\n');
+
+    expect(text).toBe(expected);
+  });
+
+  it('writes an empty angular providers list with no providers', () => {
+    const text = providersWriter({
+      framework: 'angular',
+      providers: [],
+    });
+    const expected = [
+      "import type { EnvironmentProviders, Provider } from '@angular/core';",
+      '',
+      'export const appProviders: (EnvironmentProviders | Provider)[] = [];',
+      '',
+    ].join('\n');
+
+    expect(text).toBe(expected);
+  });
+
+  it('lists the angular providers as calls by order', () => {
+    const text = providersWriter({
+      framework: 'angular',
+      providers: [PROVIDE_DATA, PROVIDE_STORE],
+    });
+    const expected = [
+      "import { provideData } from '@lib/providers/data/data-provider';",
+      "import { provideStore } from '@lib/providers/store/store-provider';",
+      '',
+      "import type { EnvironmentProviders, Provider } from '@angular/core';",
+      '',
+      'export const appProviders: (EnvironmentProviders | Provider)[] = [',
+      '  provideStore(),',
+      '  provideData(),',
+      '];',
+      '',
+    ].join('\n');
+
+    expect(text).toBe(expected);
+  });
+});
+
+describe('providersPathOf', () => {
+  it('places the providers by framework', () => {
+    const vue = providersPathOf({ framework: 'vue' });
+    const angular = providersPathOf({ framework: 'angular' });
+    const solid = providersPathOf({ framework: 'solid' });
+    const react = providersPathOf({});
+
+    expect(vue).toBe('src/lib/providers/installProviders.ts');
+    expect(angular).toBe('src/app/app.providers.ts');
+    expect(solid).toBe('src/lib/providers/AppProviders.tsx');
+    expect(react).toBe('src/lib/providers/AppProviders.tsx');
   });
 });

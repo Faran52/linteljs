@@ -5,7 +5,7 @@ import {
 } from 'vue';
 import { mount } from '@vue/test-utils';
 
-import { storeProvider } from '@lib/providers/store/storeProvider';
+import { installProviders } from '@lib/providers/installProviders';
 
 import { useCounter } from './counterStore';
 
@@ -33,7 +33,7 @@ const Probe = defineComponent({
 
 describe('useCounter', () => {
   it('counts up, and every reader sees the same count', async () => {
-    const app = mount(Probe, { global: { plugins: [storeProvider] } });
+    const app = mount(Probe, { global: { plugins: [installProviders] } });
     const [first, second] = app.findAll('button');
 
     const actual = first?.text();

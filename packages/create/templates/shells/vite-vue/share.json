@@ -24,6 +24,7 @@
     "vue-i18n",
     "vue-router"
   ],
+  "providers": [],
   "devDependencies": [
     "@commitlint/cli",
     "@commitlint/config-conventional",

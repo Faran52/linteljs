@@ -2,13 +2,13 @@ import { mount } from '@vue/test-utils';
 
 import { NAME } from '@config/linteljs';
 
-import { storeProvider } from '@lib/providers/store/storeProvider';
+import { installProviders } from '@lib/providers/installProviders';
 
 import HomeView from './HomeView.vue';
 
 describe('HomeView', () => {
   it('carries the project name as its heading', () => {
-    const title = mount(HomeView, { global: { plugins: [storeProvider] } })
+    const title = mount(HomeView, { global: { plugins: [installProviders] } })
       .find('h1')
       .text();
 
@@ -16,7 +16,7 @@ describe('HomeView', () => {
   });
 
   it('adds one to the stored count on each press', async () => {
-    const home = mount(HomeView, { global: { plugins: [storeProvider] } });
+    const home = mount(HomeView, { global: { plugins: [installProviders] } });
     const count = home.find('[aria-live]');
     const before = Number(count.text());
 

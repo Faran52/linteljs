@@ -1,8 +1,7 @@
 import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 
-import { dataProvider } from '@lib/providers/data/dataProvider';
-import { storeProvider } from '@lib/providers/store/storeProvider';
+import { installProviders } from '@lib/providers/installProviders';
 import {
   languages,
   languageStorageKey,
@@ -29,8 +28,7 @@ const open = async (path: string): Promise<ReturnType<typeof mount>> => {
 
   return mount(App, { global: { plugins: [
     router,
-    storeProvider,
-    dataProvider,
+    installProviders,
   ] } });
 };
 

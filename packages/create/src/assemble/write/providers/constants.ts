@@ -24,3 +24,9 @@ export const REACT: Flavor = {
 
 // Next renders the root layout on the server, so the providers become the client boundary.
 export const CLIENT_DIRECTIVE = ["'use client';", ''];
+
+export const VUE_PATH = 'src/lib/providers/installProviders.ts';
+
+export const ANGULAR_PATH = 'src/app/app.providers.ts';
+
+export const JSX_PATH = 'src/lib/providers/AppProviders.tsx';
