@@ -46,7 +46,7 @@ export interface Selection {
 }
 
 interface KeyedWriter {
-  key: string;
+  keys: string[];
   path: string;
   source: string;
   writer: (share: Share) => string;
@@ -162,25 +162,29 @@ const eslintConfigOf = (share: Share): string => {
   return eslintConfigWriter(options);
 };
 
-// Each generated file past package.json is written only when a folder shares its key.
+const pnpmWorkspaceOf = (share: Share): string => {
+  return pnpmWorkspaceWriter(share, VERSIONS);
+};
+
+// Each generated file past package.json is written only when a folder shares one of its keys.
 const KEYED_WRITERS: KeyedWriter[] = [
   {
-    key: 'eslint',
+    keys: ['eslint'],
     path: 'eslint.config.ts',
     source: 'assemble/write/eslint-config',
     writer: eslintConfigOf,
   },
   {
-    key: 'gitignore',
+    keys: ['gitignore'],
     path: '.gitignore',
     source: 'assemble/write/gitignore',
     writer: gitignoreWriter,
   },
   {
-    key: 'allowBuilds',
+    keys: ['allowBuilds', 'overrides'],
     path: 'pnpm-workspace.yaml',
     source: 'assemble/write/pnpm-workspace',
-    writer: pnpmWorkspaceWriter,
+    writer: pnpmWorkspaceOf,
   },
 ];
 
@@ -188,8 +192,11 @@ const generatedOf = (share: Share): TreeWrite[] => {
   const packageJsonText = packageJsonWriter(share, VERSIONS, PACKAGE_MANAGER);
   const packageJson = writeOf('package.json', packageJsonText, 'assemble/write/package-json');
   const keyed = KEYED_WRITERS
-    .filter(({ key }) => {
-      return Object.hasOwn(share, key);
+    .filter(({ keys }) => {
+      return keys
+        .some((key) => {
+          return Object.hasOwn(share, key);
+        });
     })
     .map(({
       path,

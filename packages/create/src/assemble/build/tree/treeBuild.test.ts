@@ -95,6 +95,12 @@ const TREE: Record<string, string> = {
     gitignore: ['dist', '.env'],
     allowBuilds: ['msw'],
   }),
+  'shells/pinned/share.json': JSON.stringify({ overrides: [
+    {
+      parent: 'react-native-css',
+      name: 'lightningcss',
+    },
+  ] }),
   'shells/keyed/styling/extra/share.json': JSON.stringify({
     gitignore: ['.env', 'coverage/'],
     allowBuilds: ['@swc/core'],
@@ -113,6 +119,7 @@ const QUESTIONS: Question[] = [
       demo: { label: 'Demo' },
       bare: { label: 'Bare' },
       keyed: { label: 'Keyed' },
+      pinned: { label: 'Pinned' },
     },
   },
   {
@@ -376,6 +383,19 @@ describe('treeBuild on a crafted shell', () => {
         'assemble/write/pnpm-workspace',
       ],
     ]);
+  });
+
+  it('writes pnpm-workspace.yaml for a share with overrides and no builds', async () => {
+    const tree = await treeBuild(root, QUESTIONS, {
+      target: 'pinned',
+      testing: 'none',
+    }, 'demo-app');
+    const workspace = tree.writes
+      .find(({ path }) => {
+        return path === 'pnpm-workspace.yaml';
+      });
+
+    expect(workspace?.content).toMatch(/^overrides:\n {2}'react-native-css>lightningcss': '\d[^']*'\n$/u);
   });
 
   it('lists a different selection when a picked folder changes', async () => {

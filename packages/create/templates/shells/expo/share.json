@@ -5,10 +5,6 @@
     "bindings/react",
     "app/react"
   ],
-  "ui": [
-    "react",
-    "react-native"
-  ],
   "defaults": {
     "testing": "jest",
     "e2e": "none",

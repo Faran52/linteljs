@@ -5,9 +5,6 @@
     "bindings/vue",
     "app/vue"
   ],
-  "ui": [
-    "vue"
-  ],
   "defaults": {
     "testing": "vitest",
     "e2e": "none",

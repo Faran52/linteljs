@@ -4,9 +4,6 @@
     "shared",
     "bindings/solid"
   ],
-  "ui": [
-    "solid"
-  ],
   "defaults": {
     "testing": "vitest",
     "e2e": "none",

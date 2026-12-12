@@ -4,9 +4,6 @@
     "shared",
     "bindings/svelte"
   ],
-  "ui": [
-    "svelte"
-  ],
   "virtualModules": [
     "$app/"
   ],

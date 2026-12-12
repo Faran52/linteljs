@@ -3,9 +3,6 @@
   "layers": [
     "shared"
   ],
-  "ui": [
-    "angular"
-  ],
   "defaults": {
     "testing": "vitest",
     "e2e": "none",
@@ -50,6 +47,20 @@
     "stylelint-order",
     "typescript",
     "vite"
+  ],
+  "overrides": [
+    {
+      "parent": "@oxc-parser/binding-wasm32-wasi",
+      "name": "@emnapi/core"
+    },
+    {
+      "parent": "@oxc-parser/binding-wasm32-wasi",
+      "name": "@emnapi/runtime"
+    },
+    {
+      "parent": "@analogjs/vite-plugin-angular",
+      "name": "oxc-parser"
+    }
   ],
   "pages": {
     "home": "src/app/home",

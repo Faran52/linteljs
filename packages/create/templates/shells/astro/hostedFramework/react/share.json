@@ -4,10 +4,6 @@
     "bindings/react",
     "kit/react"
   ],
-  "ui": [
-    "react",
-    "react-dom"
-  ],
   "dependencies": [
     "es-toolkit",
     "react",

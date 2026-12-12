@@ -6,10 +6,6 @@
     "app/react",
     "kit/react"
   ],
-  "ui": [
-    "react",
-    "react-dom"
-  ],
   "defaults": {
     "testing": "vitest",
     "e2e": "none",
