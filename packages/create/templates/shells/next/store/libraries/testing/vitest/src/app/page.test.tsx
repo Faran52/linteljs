@@ -7,8 +7,8 @@ import {
 
 import { CHECK, NAME } from '@config/linteljs';
 
+import { AppProviders } from '@lib/providers/AppProviders';
 import { I18nProvider } from '@lib/providers/i18n/I18nProvider';
-import { StoreProvider } from '@lib/providers/store/StoreProvider';
 import {
   languages,
   languageStorageKey,
@@ -23,9 +23,9 @@ const last = languages.at(-1)?.id ?? 'en';
 const open = (): void => {
   render(
     <I18nProvider>
-      <StoreProvider>
+      <AppProviders>
         <HomePage />
-      </StoreProvider>
+      </AppProviders>
     </I18nProvider>,
   );
 };

@@ -6,9 +6,8 @@ import {
   waitFor,
 } from '@testing-library/react';
 
-import { DataProvider } from '@lib/providers/data/DataProvider';
+import { AppProviders } from '@lib/providers/AppProviders';
 import { I18nProvider } from '@lib/providers/i18n/I18nProvider';
-import { StoreProvider } from '@lib/providers/store/StoreProvider';
 import {
   languages,
   languageStorageKey,
@@ -22,11 +21,9 @@ const last = languages.at(-1)?.id ?? 'en';
 
 const open = (): void => {
   render(
-    <StoreProvider>
-      <DataProvider>
-        <ContactPage />
-      </DataProvider>
-    </StoreProvider>,
+    <AppProviders>
+      <ContactPage />
+    </AppProviders>,
     { wrapper: I18nProvider },
   );
 };

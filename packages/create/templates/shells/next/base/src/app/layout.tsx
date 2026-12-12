@@ -2,9 +2,8 @@ import { headers } from 'next/headers';
 
 import { NAME } from '@config/linteljs';
 
-import { DataProvider } from '@lib/providers/data/DataProvider';
+import { AppProviders } from '@lib/providers/AppProviders';
 import { I18nProvider } from '@lib/providers/i18n/I18nProvider';
-import { StoreProvider } from '@lib/providers/store/StoreProvider';
 import { detectLanguage, directionOf } from '@i18n/i18n';
 import { acceptedTags } from '@i18n/utils/cookieUtils';
 
@@ -25,7 +24,7 @@ export const metadata: Metadata = {
 };
 
 // The server renders the reader's language from the request, so the first byte is already in it.
-// The three providers below are the client boundary, and everything under them inherits it.
+// AppProviders is the client boundary, and everything under it inherits it.
 const RootLayout = async ({ children }: RootLayoutProps): Promise<ReactNode> => {
   const request = await headers();
   const cookies = request.get('cookie') ?? '';
@@ -36,12 +35,10 @@ const RootLayout = async ({ children }: RootLayoutProps): Promise<ReactNode> => 
     <html lang={language} dir={directionOf(language)}>
       <body>
         <I18nProvider language={language}>
-          <StoreProvider>
-            <DataProvider>
-              <AppHeader name={NAME} />
-              {children}
-            </DataProvider>
-          </StoreProvider>
+          <AppProviders>
+            <AppHeader name={NAME} />
+            {children}
+          </AppProviders>
         </I18nProvider>
       </body>
     </html>

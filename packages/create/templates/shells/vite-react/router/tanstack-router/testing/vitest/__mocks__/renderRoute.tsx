@@ -5,8 +5,7 @@ import {
 } from '@tanstack/react-router';
 import { render } from '@testing-library/react';
 
-import { DataProvider } from '@lib/providers/data/DataProvider';
-import { StoreProvider } from '@lib/providers/store/StoreProvider';
+import { AppProviders } from '@lib/providers/AppProviders';
 
 import { routeTree } from '../src/routeTree.gen';
 
@@ -17,10 +16,8 @@ export const renderRoute = (path: string): void => {
   });
 
   render(
-    <StoreProvider>
-      <DataProvider>
-        <RouterProvider router={router} />
-      </DataProvider>
-    </StoreProvider>,
+    <AppProviders>
+      <RouterProvider router={router} />
+    </AppProviders>,
   );
 };

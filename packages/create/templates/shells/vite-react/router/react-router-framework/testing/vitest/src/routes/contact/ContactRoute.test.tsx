@@ -1,18 +1,15 @@
 import { render, screen } from '@testing-library/react';
 
-import { DataProvider } from '@lib/providers/data/DataProvider';
-import { StoreProvider } from '@lib/providers/store/StoreProvider';
+import { AppProviders } from '@lib/providers/AppProviders';
 
 import Contact from './ContactRoute';
 
 describe('Contact route', () => {
   it('renders the contact page', () => {
     render(
-      <StoreProvider>
-        <DataProvider>
-          <Contact />
-        </DataProvider>
-      </StoreProvider>,
+      <AppProviders>
+        <Contact />
+      </AppProviders>,
     );
 
     const element = screen.getByRole('heading', { name: 'Contact' });

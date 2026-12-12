@@ -44,6 +44,7 @@
     "typescript",
     "vite"
   ],
+  "providers": [],
   "pages": {
     "home": "src/pages/home",
     "about": "src/pages/about",

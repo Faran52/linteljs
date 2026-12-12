@@ -1,6 +1,6 @@
 import { renderHook } from '@solidjs/testing-library';
 
-import { StoreProvider } from '@lib/providers/store/StoreProvider';
+import { AppProviders } from '@lib/providers/AppProviders';
 
 import { createCounter } from './counterStore';
 
@@ -13,7 +13,7 @@ describe('createCounter', () => {
       };
 
       return readers;
-    }, { wrapper: StoreProvider });
+    }, { wrapper: AppProviders });
 
     result.one.add();
 

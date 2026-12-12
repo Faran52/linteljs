@@ -7,7 +7,7 @@ import {
 
 import { CHECK } from '@config/linteljs';
 
-import { StoreProvider } from '@lib/providers/store/StoreProvider';
+import { AppProviders } from '@lib/providers/AppProviders';
 import { languages, resources } from '@i18n/config';
 import { applyLanguage } from '@i18n/i18n';
 
@@ -19,9 +19,9 @@ describe('HomePage', () => {
   const open = (): void => {
     render(() => {
       return (
-        <StoreProvider>
+        <AppProviders>
           <HomePage name="my-app" />
-        </StoreProvider>
+        </AppProviders>
       );
     });
   };

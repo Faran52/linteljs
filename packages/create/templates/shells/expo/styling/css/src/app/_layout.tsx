@@ -3,8 +3,7 @@ import { type ReactNode, useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
-import { DataProvider } from '@lib/providers/data/DataProvider';
-import { StoreProvider } from '@lib/providers/store/StoreProvider';
+import { AppProviders } from '@lib/providers/AppProviders';
 import { initI18n, restoreLanguage } from '@i18n/i18n';
 
 import { DocumentHead } from '@features/document-head/DocumentHead';
@@ -20,14 +19,12 @@ const RootLayout = (): ReactNode => {
   }, []);
 
   return (
-    <StoreProvider>
-      <DataProvider>
-        <DocumentHead />
-        {/* `auto` draws dark icons on a light scheme; Android otherwise keeps them light on the light header. */}
-        <StatusBar style="auto" />
-        <Stack screenOptions={STACK_OPTIONS} />
-      </DataProvider>
-    </StoreProvider>
+    <AppProviders>
+      <DocumentHead />
+      {/* `auto` draws dark icons on a light scheme; Android otherwise keeps them light on the light header. */}
+      <StatusBar style="auto" />
+      <Stack screenOptions={STACK_OPTIONS} />
+    </AppProviders>
   );
 };
 

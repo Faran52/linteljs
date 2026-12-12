@@ -96,6 +96,7 @@
     "coverage/",
     "*.tsbuildinfo"
   ],
+  "providers": [],
   "pages": {
     "home": "src/pages/home",
     "about": "src/pages/about",

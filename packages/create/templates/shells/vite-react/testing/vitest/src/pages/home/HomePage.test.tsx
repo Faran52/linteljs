@@ -6,8 +6,7 @@ import {
 
 import { CHECK } from '@config/linteljs';
 
-import { DataProvider } from '@lib/providers/data/DataProvider';
-import { StoreProvider } from '@lib/providers/store/StoreProvider';
+import { AppProviders } from '@lib/providers/AppProviders';
 import { languages, resources } from '@i18n/config';
 import { initI18n } from '@i18n/i18n';
 
@@ -18,11 +17,9 @@ const last = languages.at(-1)?.id ?? 'en';
 
 const renderPage = (): void => {
   render(
-    <StoreProvider>
-      <DataProvider>
-        <HomePage name="my-app" />
-      </DataProvider>
-    </StoreProvider>,
+    <AppProviders>
+      <HomePage name="my-app" />
+    </AppProviders>,
   );
 };
 

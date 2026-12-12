@@ -51,6 +51,7 @@
   "allowBuilds": [
     "@parcel/watcher"
   ],
+  "providers": [],
   "pages": {
     "home": "src/app",
     "about": "src/app/about",

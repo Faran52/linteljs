@@ -6,5 +6,12 @@
   ],
   "devDependencies": [
     "@tanstack/eslint-plugin-query"
+  ],
+  "providers": [
+    {
+      "from": "@lib/providers/data/DataProvider",
+      "name": "DataProvider",
+      "order": 300
+    }
   ]
 }

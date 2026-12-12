@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../schemas/share.schema.json",
+  "providers": [
+    {
+      "from": "@lib/providers/store/StoreProvider",
+      "name": "StoreProvider",
+      "order": 200
+    }
+  ]
+}

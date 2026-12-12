@@ -12,8 +12,7 @@ import {
 
 import { NAME } from '@config/linteljs';
 
-import { DataProvider } from '@lib/providers/data/DataProvider';
-import { StoreProvider } from '@lib/providers/store/StoreProvider';
+import { AppProviders } from '@lib/providers/AppProviders';
 import { fallbackLanguage } from '@i18n/config';
 import {
   detectLanguage,
@@ -81,12 +80,10 @@ export const Layout = ({ children }: LayoutProps): ReactNode => {
             : null}
         </head>
         <body>
-          <StoreProvider>
-            <DataProvider>
-              <AppHeader name={NAME} />
-              {children}
-            </DataProvider>
-          </StoreProvider>
+          <AppProviders>
+            <AppHeader name={NAME} />
+            {children}
+          </AppProviders>
           <ScrollRestoration />
           <Scripts />
         </body>

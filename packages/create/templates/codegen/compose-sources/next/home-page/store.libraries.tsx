@@ -4,8 +4,8 @@ import {
   screen,
 } from '@testing-library/react';
 
+import { AppProviders } from '@lib/providers/AppProviders';
 import { I18nProvider } from '@lib/providers/i18n/I18nProvider';
-import { StoreProvider } from '@lib/providers/store/StoreProvider';
 import { type resources } from '@i18n/config';
 
 import HomePage from './page';
@@ -16,9 +16,9 @@ export const storeHelpers = (): void => {
   const open = (): void => {
     render(
       <I18nProvider>
-        <StoreProvider>
+        <AppProviders>
           <HomePage />
-        </StoreProvider>
+        </AppProviders>
       </I18nProvider>,
     );
   };

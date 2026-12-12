@@ -7,8 +7,7 @@ import {
 
 import { CHECK } from '@config/linteljs';
 
-import { DataProvider } from '@lib/providers/data/DataProvider';
-import { StoreProvider } from '@lib/providers/store/StoreProvider';
+import { AppProviders } from '@lib/providers/AppProviders';
 
 import { ROUTES } from '@router/router';
 
@@ -19,9 +18,7 @@ import type { JSX } from '@solidjs/web';
 const open = (ui: () => JSX.Element): void => {
   render(() => {
     return (
-      <StoreProvider>
-        <DataProvider>{ui()}</DataProvider>
-      </StoreProvider>
+      <AppProviders>{ui()}</AppProviders>
     );
   });
 };

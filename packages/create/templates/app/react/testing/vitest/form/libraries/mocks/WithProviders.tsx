@@ -1,5 +1,4 @@
-import { DataProvider } from '@lib/providers/data/DataProvider';
-import { StoreProvider } from '@lib/providers/store/StoreProvider';
+import { AppProviders } from '@lib/providers/AppProviders';
 
 import type { FC, ReactNode } from 'react';
 
@@ -9,10 +8,8 @@ export interface WithProvidersProps {
 
 export const WithProviders: FC<WithProvidersProps> = ({ children }) => {
   return (
-    <StoreProvider>
-      <DataProvider>
-        {children}
-      </DataProvider>
-    </StoreProvider>
+    <AppProviders>
+      {children}
+    </AppProviders>
   );
 };

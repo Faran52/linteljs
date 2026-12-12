@@ -1,7 +1,6 @@
 import { render } from '@solidjs/web';
 
-import { DataProvider } from '@lib/providers/data/DataProvider';
-import { StoreProvider } from '@lib/providers/store/StoreProvider';
+import { AppProviders } from '@lib/providers/AppProviders';
 import { applyLanguage, detectLanguage } from '@i18n/i18n';
 
 import { App } from './App';
@@ -19,10 +18,8 @@ applyLanguage(detectLanguage());
 
 render(() => {
   return (
-    <StoreProvider>
-      <DataProvider>
-        <App />
-      </DataProvider>
-    </StoreProvider>
+    <AppProviders>
+      <App />
+    </AppProviders>
   );
 }, root);

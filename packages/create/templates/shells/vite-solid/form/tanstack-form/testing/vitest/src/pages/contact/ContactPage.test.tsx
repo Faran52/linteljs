@@ -5,7 +5,7 @@ import {
   waitFor,
 } from '@solidjs/testing-library';
 
-import { DataProvider } from '@lib/providers/data/DataProvider';
+import { AppProviders } from '@lib/providers/AppProviders';
 import { CONTACT_COPY } from '@services/contact-form/constants';
 
 import { ContactPage } from './ContactPage';
@@ -13,9 +13,9 @@ import { ContactPage } from './ContactPage';
 const renderPage = (): void => {
   render(() => {
     return (
-      <DataProvider>
+      <AppProviders>
         <ContactPage />
-      </DataProvider>
+      </AppProviders>
     );
   });
 };

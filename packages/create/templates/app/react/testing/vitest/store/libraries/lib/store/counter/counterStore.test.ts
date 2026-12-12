@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 
-import { StoreProvider } from '@lib/providers/store/StoreProvider';
+import { AppProviders } from '@lib/providers/AppProviders';
 
 import { useCounter } from './counterStore';
 
@@ -13,7 +13,7 @@ describe('useCounter', () => {
       };
 
       return readers;
-    }, { wrapper: StoreProvider });
+    }, { wrapper: AppProviders });
 
     act(() => {
       result.current.one.add();

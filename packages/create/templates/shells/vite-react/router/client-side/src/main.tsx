@@ -1,8 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { DataProvider } from '@lib/providers/data/DataProvider';
-import { StoreProvider } from '@lib/providers/store/StoreProvider';
+import { AppProviders } from '@lib/providers/AppProviders';
 import { applyDocumentDirection, initI18n } from '@i18n/i18n';
 
 import { App } from './App';
@@ -20,10 +19,8 @@ applyDocumentDirection(initI18n().language);
 
 createRoot(root).render(
   <StrictMode>
-    <StoreProvider>
-      <DataProvider>
-        <App />
-      </DataProvider>
-    </StoreProvider>
+    <AppProviders>
+      <App />
+    </AppProviders>
   </StrictMode>,
 );
