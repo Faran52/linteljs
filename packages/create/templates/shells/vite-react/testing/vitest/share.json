@@ -28,6 +28,9 @@
     "testing": "vitest"
   },
   "setupFiles": [
-    "setupI18n.ts"
+    {
+      "file": "setupI18n.ts",
+      "order": 300
+    }
   ]
 }

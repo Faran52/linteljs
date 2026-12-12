@@ -1,6 +1,9 @@
 {
   "$schema": "../../../../../../schemas/share.schema.json",
   "setupFiles": [
-    "setupRouter.ts"
+    {
+      "file": "setupRouter.ts",
+      "order": 200
+    }
   ]
 }

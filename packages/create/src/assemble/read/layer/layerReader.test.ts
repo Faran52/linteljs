@@ -38,6 +38,7 @@ import {
   stringOf,
   stringsOf,
 } from '../../utils/shareUtils';
+import { setupFilesOf } from '../../write/setup-tests/setupTestsWriter';
 import {
   DISK,
   type DiskPort,
@@ -495,8 +496,8 @@ describe('layerReader, on the vite-react shell', () => {
   it('places each setup file a share names in the same folder', () => {
     const named = drawn
       .flatMap(({ name, share }) => {
-        return stringsOf(share, 'setupFiles')
-          .map((file) => {
+        return setupFilesOf(share)
+          .map(({ file }) => {
             return `${name}/__mocks__/${file}`;
           });
       });

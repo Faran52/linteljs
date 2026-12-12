@@ -84,9 +84,17 @@
       "uniqueItems": true
     },
     "setupFiles": {
-      "description": "Test setup files the folder places under `__mocks__/`, which the generated setup imports in folder order.",
+      "description": "Test setup files the folder places under `__mocks__/`, which the generated setup imports in `order`.",
       "type": "array",
-      "items": { "type": "string", "pattern": "^setup[A-Z][A-Za-z0-9]*\\.tsx?$" },
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "order"],
+        "properties": {
+          "file": { "description": "Setup file name under `__mocks__/`.", "type": "string", "pattern": "^setup[A-Z][A-Za-z0-9]*\\.tsx?$" },
+          "order": { "description": "Import order, lowest first: environment 100, module mocks 200, i18n 300, msw 900.", "type": "integer", "minimum": 0 }
+        }
+      },
       "uniqueItems": true
     },
     "virtualModules": {

@@ -6,7 +6,16 @@ import {
 import { missingFileCheck } from './missingFileCheck';
 
 const share = {
-  setupFiles: ['setupMsw.ts', 'setupI18n.ts'],
+  setupFiles: [
+    {
+      file: 'setupMsw.ts',
+      order: 900,
+    },
+    {
+      file: 'setupI18n.ts',
+      order: 300,
+    },
+  ],
   tsconfig: {
     compilerOptions: {
       paths: {

@@ -7,6 +7,7 @@ import {
   stringRecordOf,
   stringsOf,
 } from '@assemble/utils/shareUtils';
+import { setupFilesOf } from '@assemble/write/setup-tests/setupTestsWriter';
 
 import {
   type Finding,
@@ -29,8 +30,8 @@ const PLACE_SETTINGS = new Set([
 // A `setupFiles` entry names a file under `__mocks__/`; a tsconfig `paths` target names a file, or with `*` a
 // directory that must hold one; a `place` root and a `pages` entry each name a directory that must hold one.
 const namedBy = ({ source, share }: TreeShare): Named[] => {
-  const setupFiles = stringsOf(share, 'setupFiles')
-    .map((file) => {
+  const setupFiles = setupFilesOf(share)
+    .map(({ file }) => {
       const named: Named = {
         path: `__mocks__/${file}`,
         by: `${source} setupFiles`,

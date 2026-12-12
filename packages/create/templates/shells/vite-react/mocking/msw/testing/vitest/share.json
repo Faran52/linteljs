@@ -1,6 +1,9 @@
 {
   "$schema": "../../../../../../schemas/share.schema.json",
   "setupFiles": [
-    "setupMsw.ts"
+    {
+      "file": "setupMsw.ts",
+      "order": 900
+    }
   ]
 }
