@@ -62,10 +62,7 @@ const fixtureQuestions = async (): Promise<Question[]> => {
   const questions = await manifestReader();
   const entries = FIXTURE_SHELLS
     .map((shell) => {
-      const entry: [string, Question['values'][string]] = [shell, {
-        label: shell,
-        shell,
-      }];
+      const entry: [string, Question['values'][string]] = [shell, { label: shell }];
 
       return entry;
     });
@@ -161,33 +158,17 @@ it.each([
   await expect(reading).rejects.toThrow(message);
 });
 
-it.each([
-  ['an unknown target', 'gone'],
-  ['a target without a shell', 'demo'],
-])('refuses %s', async (_case, target) => {
-  const manifest = await manifestReader();
-  const questions = target === 'demo'
-    ? manifest
-        .map((question) => {
-          const values = question.key === 'target' ? { demo: { label: 'Demo' } } : question.values;
-          const mapped: Question = {
-            ...question,
-            values,
-          };
+it('refuses an unknown target', async () => {
+  const questions = await manifestReader();
+  const reading = catalogReader(questions, root, 'gone');
 
-          return mapped;
-        })
-    : manifest;
-
-  const reading = catalogReader(questions, root, target);
-
-  await expect(reading).rejects.toThrow(`target ${target} names no shell`);
+  await expect(reading).rejects.toThrow('target gone has no folder under templates/shells/');
 });
 
 it('refuses a manifest with no target question', async () => {
-  const reading = catalogReader([], root, 'react');
+  const reading = catalogReader([], root, 'vite-react');
 
-  await expect(reading).rejects.toThrow('target react names no shell');
+  await expect(reading).rejects.toThrow('target vite-react has no folder under templates/shells/');
 });
 
 it('reads the shell of every real target', async () => {
@@ -212,12 +193,12 @@ it('reads the shell of every real target', async () => {
   expect(asked).toHaveLength(11);
 });
 
-describe('the react target on vite-react', () => {
+describe('the vite-react target', () => {
   let offered: Partial<Record<string, string[]>> = {};
 
   beforeEach(async () => {
     const questions = await manifestReader();
-    const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'react');
+    const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
     const entries = Object.entries(catalog.values)
       .map(([key, values]) => {
         const sorted = values

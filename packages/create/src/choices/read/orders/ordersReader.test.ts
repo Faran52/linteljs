@@ -20,7 +20,7 @@ beforeAll(async () => {
 it('reads one order per project, a single layout\'s named for the repository', () => {
   const text = configRecord([{
     name: 'app',
-    answers: { target: 'vue' },
+    answers: { target: 'vite-vue' },
   }], offersOf);
   const orders = ordersReader(text, 'repo', offersOf);
 
@@ -28,7 +28,7 @@ it('reads one order per project, a single layout\'s named for the repository', (
     name: 'repo',
     answers: {
       ...DEFAULT_ANSWERS,
-      target: 'vue',
+      target: 'vite-vue',
     },
   }]);
 });
@@ -37,7 +37,7 @@ it('keeps a monorepo project\'s own name', () => {
   const text = configRecord([{
     name: 'web',
     answers: {
-      target: 'react',
+      target: 'vite-react',
       layout: 'monorepo',
     },
   }], offersOf);

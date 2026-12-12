@@ -43,7 +43,7 @@ const v2 = (fields: object): object => {
 
 // What each shell offers, as far as the cases below need; a target missing here is held to nothing.
 const OFFERS: Partial<Record<TargetId, ShellOffers>> = {
-  'react': {
+  'vite-react': {
     offered: {
       testing: ['none', 'vitest'],
       e2e: ['none', 'playwright'],
@@ -52,18 +52,18 @@ const OFFERS: Partial<Record<TargetId, ShellOffers>> = {
     },
     defaults: { store: 'zustand' },
   },
-  'react-native': {
+  'expo': {
     offered: {
       testing: ['jest', 'none'],
       e2e: ['maestro', 'none'],
     },
     defaults: {},
   },
-  'angular': {
+  'angular-cli': {
     offered: { styling: ['css', 'tailwind'] },
     defaults: { store: 'ngrx-signals' },
   },
-  'vue': {
+  'vite-vue': {
     offered: { router: [] },
     defaults: { store: 'pinia' },
   },
@@ -112,7 +112,7 @@ describe('parseLinteljsConfig', () => {
 
   it('defaults the extension axes when a config predates them', () => {
     const withoutAxes = JSON.stringify(v2({
-      target: 'webextension',
+      target: 'wxt',
       testing: 'vitest',
       packageManager: 'pnpm',
       libraries: [],
@@ -132,7 +132,7 @@ describe('parseLinteljsConfig', () => {
   it('round-trips all three extension axes', () => {
     const answers: Answers = {
       ...DEFAULT_ANSWERS,
-      target: 'webextension',
+      target: 'wxt',
       browser: 'firefox',
       hostedFramework: 'solid',
       surfaces: ['devtools-panel'],
@@ -181,7 +181,7 @@ describe('parseLinteljsConfig', () => {
   it('round-trips the stores a project packages for', () => {
     const answers: Answers = {
       ...DEFAULT_ANSWERS,
-      target: 'webextension',
+      target: 'wxt',
       browsers: ['chrome', 'firefox'],
     };
 
@@ -272,17 +272,17 @@ describe('parseLinteljsConfig', () => {
     [
       'a missing target',
       config({ target: undefined }),
-      /target must be one of: react, next, vue, nuxt, svelte, solid, angular, astro, webextension, react-native/,
+      /target must be one of: vite-react, next, vite-vue, nuxt, sveltekit, vite-solid, angular-cli, astro, wxt, expo/,
     ],
     [
       'an unknown target',
       config({ target: 'ember' }),
-      /target must be one of: react, next, vue, nuxt, svelte, solid, angular, astro, webextension, react-native/,
+      /target must be one of: vite-react, next, vite-vue, nuxt, sveltekit, vite-solid, angular-cli, astro, wxt, expo/,
     ],
     [
       'a target named for an inherited property',
       config({ target: 'toString' }),
-      /target must be one of: react, next, vue, nuxt, svelte, solid, angular, astro, webextension, react-native/,
+      /target must be one of: vite-react, next, vite-vue, nuxt, sveltekit, vite-solid, angular-cli, astro, wxt, expo/,
     ],
     [
       'an unknown testing choice',
@@ -454,34 +454,34 @@ describe('the router and the form libraries', () => {
         data: 'rtk-query',
       });
       return answersOf(configText);
-    }).toThrow(/rtk-query is not an answer for react/);
+    }).toThrow(/rtk-query is not an answer for vite-react/);
   });
 
   it('refuses a value the shell does not offer', () => {
     expect(() => {
       const configText = config({
-        target: 'angular',
+        target: 'angular-cli',
         styling: 'stylex',
       });
       return answersOf(configText);
-    }).toThrow(/stylex is not an answer for angular/);
+    }).toThrow(/stylex is not an answer for angular-cli/);
   });
 
   it.each([
     [{
-      target: 'react',
+      target: 'vite-react',
       e2e: 'maestro',
-    }, 'maestro is not an answer for react'],
+    }, 'maestro is not an answer for vite-react'],
     [{
-      target: 'react-native',
+      target: 'expo',
       testing: 'jest',
       e2e: 'playwright',
-    }, 'playwright is not an answer for react-native'],
+    }, 'playwright is not an answer for expo'],
     [{
-      target: 'react-native',
+      target: 'expo',
       testing: 'vitest',
-    }, 'vitest is not an answer for react-native'],
-    [{ testing: 'jest' }, 'jest is not an answer for react'],
+    }, 'vitest is not an answer for expo'],
+    [{ testing: 'jest' }, 'jest is not an answer for vite-react'],
   ] as const)('refuses %o', (overrides, message) => {
     const configText = config(overrides);
 
@@ -493,9 +493,9 @@ describe('the router and the form libraries', () => {
   it.each([
     ['jest', 'jest'],
     ['none', 'none'],
-  ])('reads testing %s on react-native as %s', (testing, expected) => {
+  ])('reads testing %s on expo as %s', (testing, expected) => {
     const configText = config({
-      target: 'react-native',
+      target: 'expo',
       testing,
       e2e: 'maestro',
     });
@@ -556,18 +556,18 @@ describe('answers a shell never asks for', () => {
     [
       'a router on Vue, whose shell has no router',
       {
-        target: 'vue',
+        target: 'vite-vue',
         router: 'react-router',
       },
-      'router is not an answer for vue',
+      'router is not an answer for vite-vue',
     ],
     [
       'surfaces on React',
       {
-        target: 'react',
+        target: 'vite-react',
         surfaces: ['popup'],
       },
-      'surfaces is not an answer for react',
+      'surfaces is not an answer for vite-react',
     ],
   ])('refuses %s', (_case, overrides, message) => {
     expect(() => {
@@ -578,7 +578,7 @@ describe('answers a shell never asks for', () => {
 
   it('accepts an answer the shell offers, and one it does not ask left at its unasked value', () => {
     const { router, surfaces } = answersOf(config({
-      target: 'react',
+      target: 'vite-react',
       router: 'tanstack-router',
     }));
 
@@ -590,7 +590,7 @@ describe('answers a shell never asks for', () => {
 describe('the mocking answer', () => {
   it('round-trips through a config rather than being dropped', () => {
     const body = v2({
-      target: 'react',
+      target: 'vite-react',
       testing: 'vitest',
       packageManager: 'pnpm',
       libraries: [],
@@ -607,7 +607,7 @@ describe('the mocking answer', () => {
 
   it('refuses msw without a data layer, as its requires names', () => {
     const body = v2({
-      target: 'react',
+      target: 'vite-react',
       testing: 'vitest',
       packageManager: 'pnpm',
       libraries: [],
@@ -621,12 +621,12 @@ describe('the mocking answer', () => {
 
     expect(() => {
       return answersOf(text);
-    }).toThrow('msw is not an answer for react');
+    }).toThrow('msw is not an answer for vite-react');
   });
 
   it('refuses a listed value whose requires the answers leave unmet', () => {
     const body = v2({
-      target: 'react',
+      target: 'vite-react',
       testing: 'vitest',
       packageManager: 'pnpm',
       libraries: [],
@@ -639,7 +639,7 @@ describe('the mocking answer', () => {
 
     expect(() => {
       return answersOf(text);
-    }).toThrow('context7 is not an answer for react');
+    }).toThrow('context7 is not an answer for vite-react');
   });
 });
 
@@ -669,7 +669,7 @@ describe('the languages answer', () => {
   };
 
   it('round-trips through a config rather than being dropped', () => {
-    const config = answersOf(configWith('react'));
+    const config = answersOf(configWith('vite-react'));
 
     const expected = ['ar', 'ja'];
     expect(config.languages).toEqual(expected);
@@ -801,7 +801,7 @@ describe('a version-three config', () => {
   });
 
   it('refuses an unexpected top-level property', () => {
-    const configText = monorepo([{ name: 'web', ...project }], { target: 'react' });
+    const configText = monorepo([{ name: 'web', ...project }], { target: 'vite-react' });
 
     expect(() => {
       return parseLinteljsConfig(configText, offersOf);

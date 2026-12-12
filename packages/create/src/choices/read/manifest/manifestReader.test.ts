@@ -104,12 +104,14 @@ describe('a manifest on disk', () => {
     });
   });
 
-  it('reads target values that each name a shell', async () => {
+  it('reads target values that each name a folder under shells/', async () => {
+    await mkdir(join(root, 'shells', 'vite-react'), { recursive: true });
+
     const body = [{
       key: 'target',
       flag: 'target',
       kind: 'choice',
-      values: { react: { label: 'React', shell: 'vite-react' } },
+      values: { 'vite-react': { label: 'React' } },
     }, {
       key: 'testing',
       flag: 'testing',
@@ -212,23 +214,23 @@ describe('a manifest on disk', () => {
     await expect(reading).rejects.toThrow(/is not a list of questions/u);
   });
 
-  it.each([
-    ['no shell', { label: 'React' }],
-    ['a shell that is no string', { label: 'React', shell: 1 }],
-    ['no object', 'vite-react'],
-  ])('throws on a target value with %s', async (_name, value) => {
+  it('throws on a target with no folder under shells/', async () => {
     const body = [{
       key: 'target',
       flag: 'target',
       kind: 'choice',
-      values: { react: value },
+      values: {
+        demo: { label: 'Demo' },
+        gone: { label: 'Gone' },
+      },
     }];
     const text = JSON.stringify(body);
 
+    await mkdir(join(root, 'shells', 'demo'), { recursive: true });
     await writeFile(join(root, 'common', 'questions.json'), text, 'utf8');
 
     const reading = manifestReader(root);
 
-    await expect(reading).rejects.toThrow('target react names no shell');
+    await expect(reading).rejects.toThrow('target gone has no folder under templates/shells/');
   });
 });

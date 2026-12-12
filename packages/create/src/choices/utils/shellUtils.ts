@@ -12,20 +12,19 @@ export const ALWAYS_OFFERED: ReadonlySet<AnswerKey> = new Set<AnswerKey>([
   'agents',
 ]);
 
-// A target's folder under templates/shells/.
+// A target is named for its folder under templates/shells/.
 export const shellOf = (questions: readonly Question[], target: string): string => {
-  const shell = questions
+  const known = questions
     .find((question) => {
       return question.key === 'target';
     })
-    ?.values[target]
-    ?.shell;
+    ?.values[target];
 
-  if (shell === undefined) {
-    throw new Error(`target ${target} names no shell`);
+  if (known === undefined) {
+    throw new Error(`target ${target} has no folder under templates/shells/`);
   }
 
-  return shell;
+  return target;
 };
 
 // What the shell offers per question, empty where it has no folder for one, for the config reader to hold a record to.

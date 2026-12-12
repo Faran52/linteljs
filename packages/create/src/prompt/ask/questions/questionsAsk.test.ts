@@ -31,10 +31,10 @@ const QUESTIONS: Question[] = [
     prompt: 'Framework',
     kind: 'choice',
     scope: 'project',
-    default: 'react',
+    default: 'vite-react',
     values: {
-      react: { label: 'React' },
-      vue: {
+      'vite-react': { label: 'React' },
+      'vite-vue': {
         label: 'Vue',
         hint: 'progressive',
       },
@@ -52,7 +52,7 @@ const QUESTIONS: Question[] = [
       vitest: { label: 'Vitest' },
       jest: {
         label: 'Jest',
-        requires: { target: 'react' },
+        requires: { target: 'vite-react' },
       },
     },
   },
@@ -130,7 +130,7 @@ describe('questionsAsk', () => {
     const answered = await questionsAsk(prompter, QUESTIONS, CATALOG, {});
 
     expect(answered).toStrictEqual({
-      target: 'react',
+      target: 'vite-react',
       testing: 'jest',
       languages: ['en'],
     });
@@ -138,14 +138,14 @@ describe('questionsAsk', () => {
     expect(selects).toStrictEqual([
       {
         message: 'Framework',
-        initialValue: 'react',
+        initialValue: 'vite-react',
         options: [
           {
-            value: 'react',
+            value: 'vite-react',
             label: 'React',
           },
           {
-            value: 'vue',
+            value: 'vite-vue',
             label: 'Vue',
             hint: 'progressive',
           },
@@ -194,7 +194,7 @@ describe('questionsAsk', () => {
     const { prompter, selects } = askedWith();
 
     const answered = await questionsAsk(prompter, QUESTIONS, CATALOG, {
-      target: 'vue',
+      target: 'vite-vue',
       languages: [],
     });
     const messages = selects
@@ -203,7 +203,7 @@ describe('questionsAsk', () => {
       });
 
     expect(answered).toStrictEqual({
-      target: 'vue',
+      target: 'vite-vue',
       testing: 'vitest',
       languages: [],
     });
@@ -228,7 +228,7 @@ describe('questionsAsk', () => {
       });
 
     expect(answered).toStrictEqual({
-      target: 'react',
+      target: 'vite-react',
       testing: 'vitest',
       languages: ['de'],
     });

@@ -41,10 +41,10 @@ const checkedFor = async (given: Answered): Promise<Answered> => {
 };
 
 it('fills each asked question with its offered default and skips the unasked', async () => {
-  const actual = await checkedFor({ target: 'react' });
+  const actual = await checkedFor({ target: 'vite-react' });
 
   expect(actual).toEqual({
-    target: 'react',
+    target: 'vite-react',
     layout: 'single',
     testing: 'vitest',
     styling: 'css',
@@ -72,7 +72,7 @@ it('takes the shell default over the question default where the shell names one'
       styling: 'tailwind',
     },
   };
-  const actual = answersCheck(questions, catalog, { target: 'react' });
+  const actual = answersCheck(questions, catalog, { target: 'vite-react' });
 
   expect(actual).toMatchObject({
     testing: 'none',
@@ -119,7 +119,7 @@ it('keeps what is given and offered', async () => {
   expect(actual).not.toHaveProperty('plugins');
 });
 
-it.each(['vue', 'nuxt'])('accepts v-model form and local mocking on the %s target', async (target) => {
+it.each(['vite-vue', 'nuxt'])('accepts v-model form and local mocking on the %s target', async (target) => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, target);
   const actual = answersCheck(questions, catalog, {

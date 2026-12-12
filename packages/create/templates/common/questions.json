@@ -6,51 +6,40 @@
     "prompt": "Framework",
     "kind": "choice",
     "scope": "project",
-    "default": "react",
+    "default": "vite-react",
     "values": {
-      "react": {
-        "label": "React (Vite)",
-        "shell": "vite-react"
+      "vite-react": {
+        "label": "React (Vite)"
       },
       "next": {
-        "label": "Next.js",
-        "shell": "next"
+        "label": "Next.js"
       },
-      "vue": {
-        "label": "Vue",
-        "shell": "vite-vue"
+      "vite-vue": {
+        "label": "Vue"
       },
       "nuxt": {
-        "label": "Nuxt",
-        "shell": "nuxt"
+        "label": "Nuxt"
       },
-      "svelte": {
-        "label": "Svelte",
-        "shell": "sveltekit"
+      "sveltekit": {
+        "label": "Svelte"
       },
-      "solid": {
-        "label": "Solid",
-        "shell": "vite-solid"
+      "vite-solid": {
+        "label": "Solid"
       },
-      "angular": {
-        "label": "Angular",
-        "shell": "angular-cli"
+      "angular-cli": {
+        "label": "Angular"
       },
       "astro": {
-        "label": "Astro",
-        "shell": "astro"
+        "label": "Astro"
       },
-      "webextension": {
-        "label": "Web Extension (MV3)",
-        "shell": "wxt"
+      "wxt": {
+        "label": "Web Extension (MV3)"
       },
-      "react-native": {
-        "label": "React Native (Expo)",
-        "shell": "expo"
+      "expo": {
+        "label": "React Native (Expo)"
       },
       "typescript": {
-        "label": "TypeScript package, no framework",
-        "shell": "typescript"
+        "label": "TypeScript package, no framework"
       }
     }
   },

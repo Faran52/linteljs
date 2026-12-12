@@ -18,13 +18,7 @@ export const targetsOf = (questions: readonly Question[]): string[] => {
       return key === 'target';
     })
     .flatMap(({ values }) => {
-      return Object.entries(values);
-    })
-    .filter(([, value]) => {
-      return value.shell !== undefined;
-    })
-    .map(([target]) => {
-      return target;
+      return Object.keys(values);
     });
 
   return uniq(targets);

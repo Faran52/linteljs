@@ -47,16 +47,16 @@ jobs:
       fail-fast: false
       matrix:
         shell:
-          - react
+          - vite-react
           - next
-          - vue
+          - vite-vue
           - nuxt
-          - svelte
-          - solid
-          - angular
+          - sveltekit
+          - vite-solid
+          - angular-cli
           - astro
-          - webextension
-          - react-native
+          - wxt
+          - expo
           - typescript
     steps:
       - uses: actions/checkout@v7

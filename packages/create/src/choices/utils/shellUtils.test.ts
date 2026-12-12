@@ -12,33 +12,33 @@ const target = (values: Question['values']): Question => {
     prompt: 'Target',
     kind: 'choice',
     scope: 'project',
-    default: 'react',
+    default: 'vite-react',
     values,
   };
 
   return question;
 };
 
-it('names the shell a target value carries', () => {
-  const questions = [target({ react: { label: 'React', shell: 'vite-react' } })];
-  const shell = shellOf(questions, 'react');
+it('names a target value its own shell folder', () => {
+  const questions = [target({ 'vite-react': { label: 'React' } })];
+  const shell = shellOf(questions, 'vite-react');
 
   expect(shell).toBe('vite-react');
 });
 
-it('refuses a target with no shell, or no target question', () => {
-  const questions = [target({ react: { label: 'React' } })];
+it('refuses a target that is no value, or no target question', () => {
+  const questions = [target({ 'vite-react': { label: 'React' } })];
 
-  const bare = () => {
-    return shellOf(questions, 'react');
+  const unknown = () => {
+    return shellOf(questions, 'gone');
   };
 
   const none = () => {
-    return shellOf([], 'react');
+    return shellOf([], 'vite-react');
   };
 
-  expect(bare).toThrow('target react names no shell');
-  expect(none).toThrow('target react names no shell');
+  expect(unknown).toThrow('target gone has no folder under templates/shells/');
+  expect(none).toThrow('target vite-react has no folder under templates/shells/');
 });
 
 it('offers per question what the shell covers, nothing where it has no folder, and leaves the always-asked out', () => {

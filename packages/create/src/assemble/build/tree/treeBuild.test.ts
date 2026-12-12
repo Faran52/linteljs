@@ -110,9 +110,9 @@ const QUESTIONS: Question[] = [
     scope: 'project',
     default: 'demo',
     values: {
-      demo: { label: 'Demo', shell: 'demo' },
-      bare: { label: 'Bare', shell: 'bare' },
-      keyed: { label: 'Keyed', shell: 'keyed' },
+      demo: { label: 'Demo' },
+      bare: { label: 'Bare' },
+      keyed: { label: 'Keyed' },
     },
   },
   {
@@ -488,8 +488,8 @@ describe('treeBuild on a crafted shell', () => {
 
 it('builds the vite-react tree from its defaults', async () => {
   const questions = await manifestReader();
-  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'react');
-  const answers = answersCheck(questions, catalog, { target: 'react' });
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
+  const answers = answersCheck(questions, catalog, { target: 'vite-react' });
   const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-app');
   const paths = tree.writes
     .map(({ path }) => {
@@ -511,10 +511,10 @@ it('builds the vite-react tree from its defaults', async () => {
 
 it('lists the same selection for answers that differ only in layout and type safety', async () => {
   const questions = await manifestReader();
-  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'react');
-  const defaults = answersCheck(questions, catalog, { target: 'react' });
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
+  const defaults = answersCheck(questions, catalog, { target: 'vite-react' });
   const varied = answersCheck(questions, catalog, {
-    target: 'react',
+    target: 'vite-react',
     layout: 'monorepo',
     typeSafety: 'relaxed',
   });

@@ -153,7 +153,7 @@ const CHOICE = {
   key: 'router',
   kind: 'choice',
   default: 'single-page',
-  values: { 'single-page': { label: 'Single page', requires: { target: 'react' } } },
+  values: { 'single-page': { label: 'Single page', requires: { target: 'vite-react' } } },
 };
 
 const MULTI = {

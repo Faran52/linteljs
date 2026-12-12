@@ -23,7 +23,7 @@ it('records the workspace answers once and each project under projects, defaults
     {
       name: 'web',
       answers: {
-        target: 'react',
+        target: 'vite-react',
         layout: 'monorepo',
         agents: ['claude-code'],
       },
@@ -50,7 +50,7 @@ it('records the workspace answers once and each project under projects, defaults
     projects: [
       {
         name: 'web',
-        target: 'react',
+        target: 'vite-react',
       },
       {
         name: 'lib',
@@ -65,7 +65,7 @@ it('records a question\'s own none, and a choice whose value is none', () => {
   const text = configRecord([{
     name: 'app',
     answers: {
-      target: 'react',
+      target: 'vite-react',
       e2e: 'none',
       testing: 'none',
     },
@@ -89,7 +89,7 @@ it('reads a recorded none back as absent', () => {
   const text = configRecord([{
     name: 'app',
     answers: {
-      target: 'react',
+      target: 'vite-react',
       e2e: 'none',
     },
   }], offersOf);

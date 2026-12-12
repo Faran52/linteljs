@@ -7,7 +7,11 @@ import {
   isAnswerKey,
   type JsonValue,
 } from '@answers';
-import { readIfPresent, TEMPLATES_ROOT } from '@disk';
+import {
+  entryExists,
+  readIfPresent,
+  TEMPLATES_ROOT,
+} from '@disk';
 
 export interface Label {
   label: string;
@@ -17,8 +21,6 @@ export interface Label {
 export interface Value extends Label {
   // A literal, or `*` for any answer but none.
   requires?: Partial<Record<AnswerKey, string>>;
-  // A target's folder under templates/shells/.
-  shell?: string;
 }
 
 export type Answered = Partial<Record<AnswerKey, string | string[]>>;
@@ -38,10 +40,6 @@ const isKind = (value: unknown): value is Question['kind'] => {
   return value === 'choice' || value === 'multi';
 };
 
-const namesAShell = (value: unknown): value is Pick<Required<Value>, 'shell'> => {
-  return isJsonObject(value) && 'shell' in value && typeof value.shell === 'string';
-};
-
 const isQuestion = (value: unknown): value is Question => {
   if (!isJsonObject(value) || !('key' in value) || !('kind' in value) || !('values' in value)) {
     return false;
@@ -51,20 +49,30 @@ const isQuestion = (value: unknown): value is Question => {
     && isJsonObject(value.values);
 };
 
-// Every target value names its shell, which the catalog reads.
-const assertShells = (questions: readonly Question[]): void => {
+// Every target value is the name of its shell folder, which the catalog reads.
+const assertShells = async (questions: readonly Question[], root: string): Promise<void> => {
   const targets = questions
     .filter((question) => {
       return question.key === 'target';
     })
     .flatMap((question) => {
-      return Object.entries(question.values);
+      return Object.keys(question.values);
+    });
+  const checks = targets
+    .map(async (target) => {
+      const found = await entryExists(join(root, 'shells', target));
+      const check = { target, found };
+
+      return check;
+    });
+  const checked = await Promise.all(checks);
+  const missing = checked
+    .find(({ found }) => {
+      return !found;
     });
 
-  for (const [name, value] of targets) {
-    if (!namesAShell(value)) {
-      throw new Error(`target ${name} names no shell`);
-    }
+  if (missing !== undefined) {
+    throw new Error(`target ${missing.target} has no folder under templates/shells/`);
   }
 };
 
@@ -91,7 +99,7 @@ export const manifestReader = async (root = TEMPLATES_ROOT): Promise<Question[]>
     throw new Error(`${path} is not a list of questions`);
   }
 
-  assertShells(questions);
+  await assertShells(questions, root);
 
   return questions;
 };

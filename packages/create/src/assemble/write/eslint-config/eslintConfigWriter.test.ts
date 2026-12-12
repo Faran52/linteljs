@@ -4,7 +4,7 @@ import { eslintConfigWriter } from './eslintConfigWriter';
 
 it('writes each option as source', () => {
   const text = eslintConfigWriter({
-    target: 'react',
+    target: 'vite-react',
     strict: true,
     width: 120,
     ignores: ['dist'],
@@ -14,7 +14,7 @@ it('writes each option as source', () => {
     "import { linteljs } from '@linteljs/eslint-config';",
     '',
     'const config = await linteljs({',
-    "  target: 'react',",
+    "  target: 'vite-react',",
     '  strict: true,',
     '  width: 120,',
     "  ignores: ['dist'],",

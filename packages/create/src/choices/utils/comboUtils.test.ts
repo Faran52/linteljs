@@ -49,21 +49,21 @@ describe('combosOf', () => {
       store: ['redux-toolkit', 'react-state'],
       data: ['rtk-query', 'fetch'],
     });
-    const actual = combosOf(questions, catalog, 'react');
+    const actual = combosOf(questions, catalog, 'vite-react');
 
     expect(actual).toEqual([
       {
-        target: 'react',
+        target: 'vite-react',
         store: 'redux-toolkit',
         data: 'rtk-query',
       },
       {
-        target: 'react',
+        target: 'vite-react',
         store: 'redux-toolkit',
         data: 'fetch',
       },
       {
-        target: 'react',
+        target: 'vite-react',
         store: 'react-state',
         data: 'fetch',
       },
@@ -73,23 +73,23 @@ describe('combosOf', () => {
   it('takes every subset of a multi question offers', async () => {
     const questions = await questionsOf(['target', 'libraries']);
     const catalog = catalogOf({ libraries: ['zod', 'es-toolkit'] });
-    const actual = combosOf(questions, catalog, 'react');
+    const actual = combosOf(questions, catalog, 'vite-react');
 
     expect(actual).toEqual([
       {
-        target: 'react',
+        target: 'vite-react',
         libraries: [],
       },
       {
-        target: 'react',
+        target: 'vite-react',
         libraries: ['es-toolkit'],
       },
       {
-        target: 'react',
+        target: 'vite-react',
         libraries: ['zod'],
       },
       {
-        target: 'react',
+        target: 'vite-react',
         libraries: ['zod', 'es-toolkit'],
       },
     ]);
@@ -103,11 +103,11 @@ describe('combosOf', () => {
       'plugins',
     ]);
     const catalog = catalogOf({});
-    const actual = combosOf(questions, catalog, 'react');
+    const actual = combosOf(questions, catalog, 'vite-react');
 
     expect(actual).toEqual([
       {
-        target: 'react',
+        target: 'vite-react',
         languages: [],
         agents: ['claude-code'],
         plugins: [
@@ -119,7 +119,7 @@ describe('combosOf', () => {
     ]);
   });
 
-  it.each(['vue', 'nuxt'])('gives only combos answersCheck keeps unchanged on the %s target', async (target) => {
+  it.each(['vite-vue', 'nuxt'])('gives only combos answersCheck keeps unchanged on the %s target', async (target) => {
     const questions = await manifestReader();
     const catalog = await catalogReader(questions, TEMPLATES_ROOT, target);
     const combos = combosOf(questions, catalog, target);
@@ -146,9 +146,9 @@ describe('pinnedPassOf', () => {
       ...catalogOf({ store: ['react-state'] }),
       languages: ['en'],
     };
-    const actual = pinnedPassOf(questions, catalog, 'react');
+    const actual = pinnedPassOf(questions, catalog, 'vite-react');
     const base = {
-      target: 'react',
+      target: 'vite-react',
       store: 'react-state',
       languages: [],
       agents: ['claude-code'],
@@ -211,13 +211,13 @@ describe('answeredAxesOf', () => {
       libraries: ['zod', 'es-toolkit'],
     });
     const actual = answeredAxesOf(questions, catalog, {
-      target: 'react',
+      target: 'vite-react',
       store: 'react-state',
       libraries: ['zod'],
     });
 
     expect(actual).toEqual({
-      'target': 'react',
+      'target': 'vite-react',
       'store': 'react-state',
       'libraries:zod': 'yes',
       'libraries:es-toolkit': 'no',
