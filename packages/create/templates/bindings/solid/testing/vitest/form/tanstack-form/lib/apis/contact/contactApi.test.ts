@@ -1,13 +1,13 @@
 import { renderHook } from '@solidjs/testing-library';
 
-import { DataProvider } from '@lib/providers/data/DataProvider';
+import { AppProviders } from '@lib/providers/AppProviders';
 
 import { createSubmitContact } from './contactApi';
 
 import type { ContactValues } from '@services/contact-form/contactFormService';
 
 const outcomeOf = async (values: ContactValues): Promise<string> => {
-  const { result } = renderHook(createSubmitContact, { wrapper: DataProvider });
+  const { result } = renderHook(createSubmitContact, { wrapper: AppProviders });
 
   try {
     const { status } = await result(values);

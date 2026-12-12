@@ -1,7 +1,7 @@
 import { createComponent } from 'solid-js';
 import { render, waitFor } from '@solidjs/testing-library';
 
-import { DataProvider } from '@lib/providers/data/DataProvider';
+import { AppProviders } from '@lib/providers/AppProviders';
 import { type ContactKey } from '@services/contact-form/contactFormService';
 
 import { type ContactForm, createContactForm } from './createContactForm';
@@ -22,7 +22,7 @@ const renderForm = (): ContactForm => {
   };
 
   render(() => {
-    return createComponent(DataProvider, {
+    return createComponent(AppProviders, {
       get children() {
         return createComponent(host, {});
       },
