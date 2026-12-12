@@ -21,10 +21,14 @@ import { type Given, layerReader } from '../../read/layer/layerReader';
 import {
   type Share,
   shareMergeOf,
+  shareOf,
   stringOf,
   stringsOf,
 } from '../../utils/shareUtils';
+import { eslintConfigWriter } from '../../write/eslint-config/eslintConfigWriter';
+import { gitignoreWriter } from '../../write/gitignore/gitignoreWriter';
 import { packageJsonWriter } from '../../write/package-json/packageJsonWriter';
+import { pnpmWorkspaceWriter } from '../../write/pnpm-workspace/pnpmWorkspaceWriter';
 
 import { FACTS, PACKAGE_MANAGER } from './constants';
 
@@ -36,6 +40,13 @@ export interface Selection {
   layers: Drawn[];
   shell: Drawn[];
   share: Share;
+}
+
+interface KeyedWriter {
+  key: string;
+  path: string;
+  source: string;
+  writer: (share: Share) => string;
 }
 
 // A clash stays for verify's share-clash check to report, so the left value is kept.
@@ -142,6 +153,55 @@ const writeOf = (path: string, content: string, source: string): TreeWrite => {
   return write;
 };
 
+const eslintConfigOf = (share: Share): string => {
+  const options = shareOf(share, 'eslint');
+
+  return eslintConfigWriter(options);
+};
+
+// Each generated file past package.json is written only when a folder shares its key.
+const KEYED_WRITERS: KeyedWriter[] = [
+  {
+    key: 'eslint',
+    path: 'eslint.config.ts',
+    source: 'assemble/write/eslint-config',
+    writer: eslintConfigOf,
+  },
+  {
+    key: 'gitignore',
+    path: '.gitignore',
+    source: 'assemble/write/gitignore',
+    writer: gitignoreWriter,
+  },
+  {
+    key: 'allowBuilds',
+    path: 'pnpm-workspace.yaml',
+    source: 'assemble/write/pnpm-workspace',
+    writer: pnpmWorkspaceWriter,
+  },
+];
+
+const generatedOf = (share: Share): TreeWrite[] => {
+  const packageJsonText = packageJsonWriter(share, VERSIONS, PACKAGE_MANAGER);
+  const packageJson = writeOf('package.json', packageJsonText, 'assemble/write/package-json');
+  const keyed = KEYED_WRITERS
+    .filter(({ key }) => {
+      return Object.hasOwn(share, key);
+    })
+    .map(({
+      path,
+      source,
+      writer,
+    }) => {
+      const content = writer(share);
+
+      return writeOf(path, content, source);
+    });
+  const generated = [packageJson, ...keyed];
+
+  return generated;
+};
+
 // The shell's shares name its layers and facts; the layers then the shell are listed, in read order.
 export const selectionOf = async (
   root: string,
@@ -208,15 +268,10 @@ export const selectionBuild = async (
     }) => {
       return writeOf(path, text, source);
     });
-  const packageJson = writeOf(
-    'package.json',
-    packageJsonWriter(share, VERSIONS, PACKAGE_MANAGER),
-    'assemble/write/package-json',
-  );
   const writes = [
     ...placed,
     ...unplaced,
-    packageJson,
+    ...generatedOf(share),
   ]
     .map((write) => {
       const content = write.content.replaceAll(NAME_TOKEN, projectName);

@@ -79,6 +79,15 @@ const TREE: Record<string, string> = {
   'forms/libraries/zod-off/lib/unchecked.ts': 'export const unchecked = 1;\n',
   'shells/bare/share.json': '{}',
   'shells/bare/base/index.html': '<title>linteljs-project-name</title>\n',
+  'shells/keyed/share.json': JSON.stringify({
+    eslint: { framework: 'react' },
+    gitignore: ['dist', '.env'],
+    allowBuilds: ['msw'],
+  }),
+  'shells/keyed/styling/extra/share.json': JSON.stringify({
+    gitignore: ['.env', 'coverage/'],
+    allowBuilds: ['@swc/core'],
+  }),
 };
 
 const QUESTIONS: Question[] = [
@@ -92,6 +101,7 @@ const QUESTIONS: Question[] = [
     values: {
       demo: { label: 'Demo', shell: 'demo' },
       bare: { label: 'Bare', shell: 'bare' },
+      keyed: { label: 'Keyed', shell: 'keyed' },
     },
   },
   {
@@ -302,6 +312,61 @@ describe('treeBuild on a crafted shell', () => {
     ]);
   });
 
+  it('writes each keyed generated file from the folded share, in folder order without repeats', async () => {
+    const tree = await treeBuild(root, QUESTIONS, {
+      target: 'keyed',
+      styling: 'extra',
+      testing: 'none',
+    }, 'demo-app');
+    const generated = tree.writes
+      .map(({
+        path,
+        content,
+        source,
+      }) => {
+        const write = [
+          path,
+          content,
+          source,
+        ];
+
+        return write;
+      });
+    const eslintConfig = [
+      "import { linteljs } from '@linteljs/eslint-config';",
+      '',
+      'const config = await linteljs({',
+      "  framework: 'react',",
+      '});',
+      '',
+      'export default config;',
+      '',
+    ].join('\n');
+
+    expect(generated).toEqual([
+      [
+        'package.json',
+        `${JSON.stringify({ name: 'demo-app' }, null, 2)}\n`,
+        'assemble/write/package-json',
+      ],
+      [
+        'eslint.config.ts',
+        eslintConfig,
+        'assemble/write/eslint-config',
+      ],
+      [
+        '.gitignore',
+        'dist\n.env\ncoverage/\n',
+        'assemble/write/gitignore',
+      ],
+      [
+        'pnpm-workspace.yaml',
+        "allowBuilds:\n  '@swc/core': true\n  'msw': true\n",
+        'assemble/write/pnpm-workspace',
+      ],
+    ]);
+  });
+
   it('lists a different selection when a picked folder changes', async () => {
     const extra = await selectionOf(root, QUESTIONS, {
       target: 'demo',
@@ -425,6 +490,9 @@ it('builds the vite-react tree from its defaults', async () => {
     'src/lib/utils/statusUtils.ts',
     'index.html',
     'package.json',
+    'eslint.config.ts',
+    '.gitignore',
+    'pnpm-workspace.yaml',
   ]));
 
   expect(paths).not.toContain('tsconfig.json');
