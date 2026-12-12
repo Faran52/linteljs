@@ -4,7 +4,7 @@ import {
   OPTION_NAMES,
   OPTION_VALUES,
   SUGGESTION_DISTANCE,
-  WXT_ISLANDS,
+  VITE_CRX_ISLANDS,
 } from '../constants';
 
 import type { LinteljsOptions } from '../../types';
@@ -101,18 +101,18 @@ export const checkOptions = (options: LinteljsOptions): void => {
   } = options;
 
   if (islands !== undefined && (framework === undefined || !HOSTS.includes(framework))) {
-    throw new Error(`${ERROR_PREFIX} islands needs framework 'astro' or 'wxt', not ${JSON.stringify(framework)}.`);
+    throw new Error(`${ERROR_PREFIX} islands needs framework 'astro' or 'vite-crx', not ${JSON.stringify(framework)}.`);
   }
 
-  if (framework === 'wxt' && islands !== undefined) {
+  if (framework === 'vite-crx' && islands !== undefined) {
     if (islands.length > 1) {
       const count = String(islands.length);
 
-      throw new Error(`${ERROR_PREFIX} framework 'wxt' hosts one island, not ${count}.`);
+      throw new Error(`${ERROR_PREFIX} framework 'vite-crx' hosts one island, not ${count}.`);
     }
 
     for (const island of islands) {
-      checkValue('wxt islands', island, WXT_ISLANDS);
+      checkValue('vite-crx islands', island, VITE_CRX_ISLANDS);
     }
   }
 

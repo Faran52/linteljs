@@ -8,7 +8,7 @@ export type TargetId
     | 'vite-solid'
     | 'angular-cli'
     | 'astro'
-    | 'wxt'
+    | 'vite-crx'
     | 'expo'
     | 'typescript';
 
@@ -113,7 +113,7 @@ export const QUESTIONS = [
       'vite-solid': { label: 'Solid' },
       'angular-cli': { label: 'Angular' },
       'astro': { label: 'Astro' },
-      'wxt': { label: 'Web Extension (MV3)' },
+      'vite-crx': { label: 'Web Extension (MV3)' },
       'expo': { label: 'React Native (Expo)' },
       'typescript': { label: 'TypeScript package, no framework' },
     },

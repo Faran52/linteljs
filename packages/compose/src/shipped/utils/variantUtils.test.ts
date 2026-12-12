@@ -69,9 +69,9 @@ const COUNTS = {
   'next src/app/page.tsx styling atomic': 2,
   'expo src/app-layout.test.tsx': 2,
   'expo src/app/_layout.tsx': 2,
-  'wxt src/background/onInstalled.test.ts': 2,
-  'wxt src/devtools/devtools.ts': 2,
-  'wxt src/background/onInstalled.ts': 2,
+  'vite-crx src/background/onInstalled.test.ts': 2,
+  'vite-crx src/devtools/devtools.ts': 2,
+  'vite-crx src/background/onInstalled.ts': 2,
 };
 
 describe('subjectVariants, on the shipped table', () => {

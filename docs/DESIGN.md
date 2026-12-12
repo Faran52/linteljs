@@ -113,7 +113,7 @@ ESLint started from, so one config ignored different files per run. The import-s
 
 `linteljs()` takes the answers `@linteljs/create` asks (`framework`, `islands`, `testing`, `e2e`, `stories`,
 `router`, `data`, `styling`), so `@linteljs/create` writes what a standalone user would type and one `framework`
-brings the UI rules it runs on (`next` the React layer, `nuxt` the Vue layer). Only `astro` and `wxt` host other
+brings the UI rules it runs on (`next` the React layer, `nuxt` the Vue layer). Only `astro` and `vite-crx` host other
 frameworks, through `islands`, so no layer is composed twice. A config written in JavaScript has no types to
 refuse a misspelling, so every option and enumerated value is checked at runtime and the error names the closest
 match. Every load goes through `withPeer`: when Node reports `Cannot find package`, the error names the option,

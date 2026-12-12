@@ -117,7 +117,7 @@ export type LinteljsFramework
     | 'analog'
     | 'expo'
     | 'astro'
-    | 'wxt';
+    | 'vite-crx';
 
 export type LinteljsIsland = 'react' | 'vue' | 'solid' | 'svelte' | 'angular';
 
@@ -131,7 +131,7 @@ interface TailwindOptions {
   entryPoint?: string;
 }
 
-type LinteljsWxtIsland = Exclude<LinteljsIsland, 'angular'>;
+type LinteljsViteCrxIsland = Exclude<LinteljsIsland, 'angular'>;
 
 interface LinteljsAnswerOptions {
   root?: string;
@@ -155,16 +155,16 @@ interface LinteljsAnswerOptions {
 }
 
 interface LinteljsFrameworkOptions {
-  framework?: Exclude<LinteljsFramework, 'wxt'>;
+  framework?: Exclude<LinteljsFramework, 'vite-crx'>;
   islands?: LinteljsIsland[];
 }
 
-interface LinteljsWxtOptions {
-  framework: 'wxt';
-  islands?: LinteljsWxtIsland[];
+interface LinteljsViteCrxOptions {
+  framework: 'vite-crx';
+  islands?: LinteljsViteCrxIsland[];
 }
 
-export type LinteljsOptions = LinteljsAnswerOptions & (LinteljsFrameworkOptions | LinteljsWxtOptions);
+export type LinteljsOptions = LinteljsAnswerOptions & (LinteljsFrameworkOptions | LinteljsViteCrxOptions);
 
 export type {
   Agent,

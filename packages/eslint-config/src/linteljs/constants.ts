@@ -3,7 +3,7 @@ import type {
   Layer,
   LayerKey,
   LinteljsOptions,
-  WxtIsland,
+  ViteCrxIsland,
 } from '../types';
 
 // Each layer, the option that asks for it and the value that does; composed in this order, after the frameworks.
@@ -59,13 +59,13 @@ export const LAYER_OPTIONS: [LayerKey, keyof LinteljsOptions, string | boolean][
     'astro',
   ],
   [
-    'wxt',
+    'vite-crx',
     'framework',
-    'wxt',
+    'vite-crx',
   ],
 ];
 
-export const HOSTS: Framework[] = ['astro', 'wxt'];
+export const HOSTS: Framework[] = ['astro', 'vite-crx'];
 
 // Expo's web export; a bare React Native app has no `dist`.
 export const EXPO_LAYER: Layer = [
@@ -76,9 +76,9 @@ export const EXPO_LAYER: Layer = [
 ];
 
 // WXT's build output and generated types.
-export const WXT_LAYER: Layer = [
+export const VITE_CRX_LAYER: Layer = [
   {
-    name: 'linteljs/wxt/ignores',
+    name: 'linteljs/vite-crx/ignores',
     ignores: ['.output/**', '.wxt/**'],
   },
 ];
@@ -121,7 +121,7 @@ export const OPTION_VALUES: Partial<Record<keyof LinteljsOptions, string[]>> = {
     'analog',
     'expo',
     'astro',
-    'wxt',
+    'vite-crx',
   ],
   islands: [
     'react',
@@ -138,7 +138,7 @@ export const OPTION_VALUES: Partial<Record<keyof LinteljsOptions, string[]>> = {
   styling: ['tailwind', 'stylex'],
 };
 
-export const WXT_ISLANDS: WxtIsland[] = [
+export const VITE_CRX_ISLANDS: ViteCrxIsland[] = [
   'react',
   'vue',
   'solid',

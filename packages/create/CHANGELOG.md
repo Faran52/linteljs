@@ -30,7 +30,7 @@ when a version's change lives in a sibling it is described there instead:
   `jiti` is a new dev dependency, which ESLint loads a TypeScript config through. `sync` offers to move the old
   `eslint.config.js` to `.bak` and write the new file, and offers `jiti` with the `@linteljs/eslint-config`
   peers. It passes the answers as `linteljs` options: `framework` (`expo` on React Native, `sveltekit` on Svelte,
-  `astro` and `wxt` with the hosted framework as `islands`), `testing`, `e2e` and `stories`, with
+  `astro` and `vite-crx` with the hosted framework as `islands`), `testing`, `e2e` and `stories`, with
   `eslint-plugin-playwright` or `eslint-plugin-storybook` as a dev dependency, `router`, `data`, `styling` and
   `tailwind: { entryPoint }` where the target has a stylesheet. Next and Nuxt no longer list their build
   output in `ignores`: their layers ignore it.

@@ -55,7 +55,7 @@ jobs:
           - vite-solid
           - angular-cli
           - astro
-          - wxt
+          - vite-crx
           - expo
           - typescript
     steps:

@@ -101,22 +101,22 @@ the target offers it. Passing any answer flag makes the run non-interactive, wit
 | Question | Flag | Choices | Default |
 | --- | --- | --- | --- |
 | Project name | positional | a valid npm package name, scoped or not; the directory drops the scope | the name `package.json` records, else the directory's |
-| Framework | `--target` | `vite-react`, `next`, `vite-vue`, `nuxt`, `sveltekit`, `vite-solid`, `angular-cli`, `astro`, `wxt`, `expo`, `typescript` | `vite-react` |
-| Browser | `--browser` | `chrome`, `firefox` (wxt) | `chrome` |
-| Surfaces | `--surfaces` | `popup`, `background`, `devtools-panel` (wxt) | `popup,background` |
-| UI framework | `--hosted` | `react`, `vue`, `svelte`, `solid` (wxt, astro) | none |
+| Framework | `--target` | `vite-react`, `next`, `vite-vue`, `nuxt`, `sveltekit`, `vite-solid`, `angular-cli`, `astro`, `vite-crx`, `expo`, `typescript` | `vite-react` |
+| Browser | `--browser` | `chrome`, `firefox` (vite-crx) | `chrome` |
+| Surfaces | `--surfaces` | `popup`, `background`, `devtools-panel` (vite-crx) | `popup,background` |
+| UI framework | `--hosted` | `react`, `vue`, `svelte`, `solid` (vite-crx, astro) | none |
 | Repository layout | `--layout` | `single`, `monorepo` (1 to 20 projects under `apps/` and `packages/`; not with `--existing`) | `single` |
 | Testing | `--testing` | `vitest`, `jest` (expo only, through `jest-expo`; `vitest` reads as `jest` there), `none` | `vitest`, `jest` on expo |
 | E2E testing | `--e2e` | `playwright`, `maestro` (expo only; not on typescript); recorded, the suite arrives in a later release | none |
-| Component stories | `--stories` | `storybook` (not on vite-solid, expo, wxt, typescript or a plain or Solid astro); recorded, the stories arrive in a later release | none |
+| Component stories | `--stories` | `storybook` (not on vite-solid, expo, vite-crx, typescript or a plain or Solid astro); recorded, the stories arrive in a later release | none |
 | Libraries | `--libraries` | `zod`, `es-toolkit`, `ts-pattern`, `t3-env` | `es-toolkit` |
 | Styling | `--styling` | `tailwind`, `stylex` (StyleX not on angular-cli or expo; not on typescript) | none |
-| Form library | `--form` | `tanstack-form`, `react-hook-form` (React Hook Form on React renderers only; not on typescript, wxt or vite-solid) | none |
+| Form library | `--form` | `tanstack-form`, `react-hook-form` (React Hook Form on React renderers only; not on typescript, vite-crx or vite-solid) | none |
 | Router | `--router` | `react-router`, `react-router-framework`, `tanstack-router` (vite-react) | none |
 | State store | `--store` | the stores the target offers | none |
-| Data fetching | `--data` | `tanstack-query`, `rtk-query` (with `redux-toolkit`; not on typescript or wxt) | none |
-| API mocking | `--mocking` | `msw` (not on typescript, wxt or expo) | none |
-| Languages | `--languages` | `en`, `ar`, `ja`, `ko`, `zh-CN`, `zh-TW`, with English always shipped (a wxt target needs a popup) | none |
+| Data fetching | `--data` | `tanstack-query`, `rtk-query` (with `redux-toolkit`; not on typescript or vite-crx) | none |
+| API mocking | `--mocking` | `msw` (not on typescript, vite-crx or expo) | none |
+| Languages | `--languages` | `en`, `ar`, `ja`, `ko`, `zh-CN`, `zh-TW`, with English always shipped (a vite-crx target needs a popup) | none |
 | Type safety | `--type-safety` | `strict`, `relaxed` | `strict` |
 | AI agents | `--agents` | `claude-code`, `codex`, `copilot`, `cursor`, `gemini-cli`, `antigravity` | `claude-code` |
 | AI plugins | `--plugins` | `ponytail`, `context7`, `frontend-design` | all three; a package leaves out `frontend-design` |

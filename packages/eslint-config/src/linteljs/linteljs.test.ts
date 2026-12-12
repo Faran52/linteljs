@@ -561,20 +561,20 @@ describe('linteljs', () => {
     expect(hasSolid).toBe(true);
   });
 
-  it('composes the one island wxt hosts and its ignores, and no framework without one', async () => {
+  it('composes the one island vite-crx hosts and its ignores, and no framework without one', async () => {
     const wxtIgnores = {
-      name: 'linteljs/wxt/ignores',
+      name: 'linteljs/vite-crx/ignores',
       ignores: ['.output/**', '.wxt/**'],
     };
     const hosted = await linteljs({
-      framework: 'wxt',
+      framework: 'vite-crx',
       islands: ['solid'],
       typescript: false,
     });
     const solidAlone = await linteljs({ framework: 'solid', typescript: false });
     expect(hosted).toEqual([...solidAlone, wxtIgnores]);
 
-    const bare = await linteljs({ framework: 'wxt', typescript: false });
+    const bare = await linteljs({ framework: 'vite-crx', typescript: false });
     const plain = await linteljs({ typescript: false });
     expect(bare).toEqual([...plain, wxtIgnores]);
   });
@@ -582,7 +582,7 @@ describe('linteljs', () => {
   it('checks its options before it loads anything', async () => {
     const loading = linteljs({ framework: 'next', islands: ['react'] });
 
-    await expect(loading).rejects.toThrow("islands needs framework 'astro' or 'wxt'");
+    await expect(loading).rejects.toThrow("islands needs framework 'astro' or 'vite-crx'");
   });
 
   it('passes the base options through under the names base already uses', async () => {

@@ -32,7 +32,7 @@
       "astro": {
         "label": "Astro"
       },
-      "wxt": {
+      "vite-crx": {
         "label": "Web Extension (MV3)"
       },
       "expo": {

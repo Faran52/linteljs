@@ -9,7 +9,7 @@ import {
   LOCKFILES,
   MISSING_PACKAGE,
   NPM_INSTALL,
-  WXT_LAYER,
+  VITE_CRX_LAYER,
 } from '../constants';
 
 import type {
@@ -127,58 +127,58 @@ export const FRAMEWORKS: Record<UiFramework, () => Promise<FrameworkParts>> = {
 };
 
 export const LAYERS: Record<LayerKey, (options: LinteljsOptions) => Promise<Layer>> = {
-  tanstackQuery: async () => {
+  'tanstackQuery': async () => {
     const { tanstackQuery } = await import('../../libraries/tanstack-query/tanstackQueryLibrary');
 
     return tanstackQuery();
   },
-  tanstackRouter: async () => {
+  'tanstackRouter': async () => {
     const { tanstackRouter } = await import('../../libraries/tanstack-router/tanstackRouterLibrary');
 
     return tanstackRouter();
   },
-  tailwind: async (options) => {
+  'tailwind': async (options) => {
     const { tailwind } = await import('../../libraries/tailwind/tailwindLibrary');
 
     return tailwind(options.tailwind?.entryPoint);
   },
-  stylex: async () => {
+  'stylex': async () => {
     const { stylex } = await import('../../libraries/stylex/stylexLibrary');
 
     return stylex();
   },
-  vitest: async () => {
+  'vitest': async () => {
     const { vitest } = await import('../../layers/vitest/vitestLayer');
 
     return vitest();
   },
-  jest: async () => {
+  'jest': async () => {
     const { jest } = await import('../../layers/jest/jestLayer');
 
     return jest();
   },
-  playwright: async () => {
+  'playwright': async () => {
     const { playwright } = await import('../../layers/playwright/playwrightLayer');
 
     return playwright();
   },
-  storybook: async () => {
+  'storybook': async () => {
     const { storybook } = await import('../../layers/storybook/storybookLayer');
 
     return storybook();
   },
-  html: async () => {
+  'html': async () => {
     const { html } = await import('../../layers/html/htmlLayer');
 
     return html();
   },
-  astro: async () => {
+  'astro': async () => {
     const { astro } = await import('../../frameworks/astro/astroFramework');
 
     return astro();
   },
-  wxt: () => {
-    return Promise.resolve(WXT_LAYER);
+  'vite-crx': () => {
+    return Promise.resolve(VITE_CRX_LAYER);
   },
 };
 

@@ -81,8 +81,8 @@ names, else the one whose lockfile sits in `root`, else the one that ran ESLint,
 
 | Option | Effect |
 | --- | --- |
-| `framework` | `react`, `vue`, `solid`, `angular`, `svelte`, `next`, `nuxt`, `sveltekit`, `analog`, `expo`, `astro` or `wxt`, with its UI rules. `next` brings the React layer and `nuxt` the Vue layer under their own; `sveltekit` is the Svelte layer and `analog` the Angular one. `expo` is the React Native layer alone: React without the web accessibility preset. `astro` adds Astro rules for `.astro` templates and widens `base` to them. |
-| `islands` | The UI frameworks an `astro` project hosts (any of `react`, `vue`, `solid`, `svelte`, `angular`) or the one a `wxt` extension uses. Each adds its framework layer. Any other `framework` throws, as does a second `wxt` island or an `angular` one, since WXT has no Angular module. |
+| `framework` | `react`, `vue`, `solid`, `angular`, `svelte`, `next`, `nuxt`, `sveltekit`, `analog`, `expo`, `astro` or `vite-crx`, with its UI rules. `next` brings the React layer and `nuxt` the Vue layer under their own; `sveltekit` is the Svelte layer and `analog` the Angular one. `expo` is the React Native layer alone: React without the web accessibility preset. `astro` adds Astro rules for `.astro` templates and widens `base` to them. |
+| `islands` | The UI frameworks an `astro` project hosts (any of `react`, `vue`, `solid`, `svelte`, `angular`) or the one a `vite-crx` extension uses. Each adds its framework layer. Any other `framework` throws, as does a second `vite-crx` island or an `angular` one, since WXT has no Angular module. |
 | `typescript` | The TypeScript layer, on by default. `false` turns it off for a JavaScript project. |
 | `testing` | `vitest` or `jest`: rules for `*.test.*` and `*.spec.*` files from the runner's plugin (React Native on `jest-expo`). |
 | `e2e` | `playwright`: Playwright rules for `*.e2e.*` files and anything under `e2e/`. |
@@ -159,7 +159,7 @@ layer, so importing it loads no optional peer.
 A framework layer ignores the build output its framework's own config ignores: `next()` `.next/**`, `out/**`,
 `build/**` and `next-env.d.ts`; `nuxt()` `.nuxt/**`, `.output/**` and `dist/**`; `reactNative()`
 `android/app/build/**`, and `linteljs({ framework: 'expo' })` `dist/*` on top; `react()`, `vue()` and `solid()`
-`dist/**`. `linteljs({ framework: 'wxt' })` ignores `.output/**` and `.wxt/**`.
+`dist/**`. `linteljs({ framework: 'vite-crx' })` ignores `.output/**` and `.wxt/**`.
 
 ## Base options
 

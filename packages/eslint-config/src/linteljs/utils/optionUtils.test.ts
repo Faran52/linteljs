@@ -9,8 +9,8 @@ import { checkOptions, editDistance } from './optionUtils';
 
 import type { Island, LinteljsOptions } from '../../types';
 
-interface WxtAngular {
-  framework: 'wxt';
+interface ViteCrxAngular {
+  framework: 'vite-crx';
   islands: Island[];
 }
 
@@ -134,34 +134,36 @@ describe('checkOptions', () => {
   it.each<[LinteljsOptions, string]>([
     [{ islands: ['react'] }, 'undefined'],
     [{ framework: 'next', islands: ['react'] }, '"next"'],
-  ])('refuses islands outside astro and wxt: %j', (options, framework) => {
+  ])('refuses islands outside astro and vite-crx: %j', (options, framework) => {
     expect(() => {
       checkOptions(options);
-    }).toThrow(`@linteljs/eslint-config: islands needs framework 'astro' or 'wxt', not ${framework}.`);
+    }).toThrow(`@linteljs/eslint-config: islands needs framework 'astro' or 'vite-crx', not ${framework}.`);
   });
 
-  it('gives wxt one island and astro several', () => {
+  it('gives vite-crx one island and astro several', () => {
     expect(() => {
-      checkOptions({ framework: 'wxt', islands: ['react', 'vue'] });
-    }).toThrow("@linteljs/eslint-config: framework 'wxt' hosts one island, not 2.");
+      checkOptions({ framework: 'vite-crx', islands: ['react', 'vue'] });
+    }).toThrow("@linteljs/eslint-config: framework 'vite-crx' hosts one island, not 2.");
 
     expect(() => {
-      checkOptions({ framework: 'wxt', islands: ['react'] });
+      checkOptions({ framework: 'vite-crx', islands: ['react'] });
     }).not.toThrow();
   });
 
-  it('refuses an angular island under wxt alone', () => {
+  it('refuses an angular island under vite-crx alone', () => {
+    const angularIsland = '@linteljs/eslint-config: vite-crx islands cannot be "angular".';
+
     expect(() => {
-      checkOptions(loose('{"framework":"wxt","islands":["angular"]}'));
-    }).toThrow('@linteljs/eslint-config: wxt islands cannot be "angular". Expected one of: react, vue, solid, svelte.');
+      checkOptions(loose('{"framework":"vite-crx","islands":["angular"]}'));
+    }).toThrow(`${angularIsland} Expected one of: react, vue, solid, svelte.`);
 
     expect(() => {
       checkOptions({ framework: 'astro', islands: ['angular'] });
     }).not.toThrow();
   });
 
-  it('types an angular island under wxt alone as an error', () => {
-    expectTypeOf<WxtAngular>().not.toExtend<LinteljsOptions>();
+  it('types an angular island under vite-crx alone as an error', () => {
+    expectTypeOf<ViteCrxAngular>().not.toExtend<LinteljsOptions>();
     expectTypeOf<AstroAngular>().toExtend<LinteljsOptions>();
   });
 

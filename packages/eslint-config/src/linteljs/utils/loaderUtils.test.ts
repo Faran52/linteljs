@@ -52,9 +52,9 @@ const EXPO_IGNORES: Layer = [
   },
 ];
 
-const WXT_IGNORES: Layer = [
+const VITE_CRX_IGNORES: Layer = [
   {
-    name: 'linteljs/wxt/ignores',
+    name: 'linteljs/vite-crx/ignores',
     ignores: ['.output/**', '.wxt/**'],
   },
 ];
@@ -129,9 +129,9 @@ const LAYER_BUILDERS: [LayerKey, () => Layer][] = [
   ['html', html],
   ['astro', astro],
   [
-    'wxt',
+    'vite-crx',
     () => {
-      return WXT_IGNORES;
+      return VITE_CRX_IGNORES;
     },
   ],
 ];

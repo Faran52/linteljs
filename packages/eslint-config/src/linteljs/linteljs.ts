@@ -21,7 +21,7 @@ const uiFrameworksOf = (options: LinteljsOptions): [string, UiFramework][] => {
   const { framework, islands } = options;
   const named: [string, UiFramework][] = [];
 
-  if (framework !== undefined && framework !== 'astro' && framework !== 'wxt') {
+  if (framework !== undefined && framework !== 'astro' && framework !== 'vite-crx') {
     named.push([`framework: ${JSON.stringify(framework)}`, framework]);
   }
 

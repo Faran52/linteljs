@@ -40,7 +40,7 @@ when a version's change lives in a sibling it is described there instead:
   `solid()` each add a `linteljs/<layer>/ignores` block with what the framework's own config ignores (README,
   Layers), so a config that linted `dist/` or `.next/` under one of them no longer does. Expo's `dist/*` is a
   `linteljs/expo/ignores` block the `expo` framework adds; `reactNative()` alone ignores `android/app/build/**`.
-  `framework: 'wxt'` adds a `linteljs/wxt/ignores` block with `.output/**` and `.wxt/**`.
+  `framework: 'vite-crx'` adds a `linteljs/vite-crx/ignores` block with `.output/**` and `.wxt/**`.
 - **`base` lays out lists at three or more.** `@linteljs/member-newline` owns object literals, object patterns,
   interfaces and type literals, and `@linteljs/array-newline` arrays: three or more items go one per line, two or
   fewer stay as written unless half split. `@stylistic/object-property-newline`, which split at two, is off, and
@@ -97,9 +97,9 @@ when a version's change lives in a sibling it is described there instead:
   unless `resolver.project` is set, and one given without `root` throws.
 - **`linteljs(options?, ...configs)` on the root export**, with named options beside `base`'s:
   - `framework`: `react`, `vue`, `solid`, `angular`, `svelte`, `next`, `nuxt`, `sveltekit`, `analog`, `expo`, `astro`
-    or `wxt`, each with its UI rules: `next` brings `react`'s, `nuxt` `vue`'s, `sveltekit` `svelte`'s, `analog`
+    or `vite-crx`, each with its UI rules: `next` brings `react`'s, `nuxt` `vue`'s, `sveltekit` `svelte`'s, `analog`
     `angular`'s, and `expo` `reactNative()` alone.
-  - `islands`: the UI frameworks an `astro` project hosts (several) or a `wxt` one (one, not `angular`); any other
+  - `islands`: the UI frameworks an `astro` project hosts (several) or a `vite-crx` one (one, not `angular`); any other
     `framework` throws.
   - `testing` (`vitest` | `jest`), `e2e` (`playwright`), `stories` (`storybook`), `router` (`tanstack-router`),
     `data` (`tanstack-query`), `styling` (`tailwind` | `stylex`), and `tailwind: { entryPoint }` beside

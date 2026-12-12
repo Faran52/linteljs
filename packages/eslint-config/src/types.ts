@@ -56,13 +56,13 @@ export type Framework
     | 'analog'
     | 'expo'
     | 'astro'
-    | 'wxt';
+    | 'vite-crx';
 
-// The UI frameworks an `astro` or `wxt` project hosts.
+// The UI frameworks an `astro` or `vite-crx` project hosts.
 export type Island = 'react' | 'vue' | 'solid' | 'svelte' | 'angular';
 
-// The frameworks with UI rules of their own; `astro` and `wxt` bring theirs through `islands`.
-export type UiFramework = Exclude<Framework, 'astro' | 'wxt'>;
+// The frameworks with UI rules of their own; `astro` and `vite-crx` bring theirs through `islands`.
+export type UiFramework = Exclude<Framework, 'astro' | 'vite-crx'>;
 
 export type LayerKey
   = 'tanstackQuery'
@@ -75,14 +75,14 @@ export type LayerKey
     | 'storybook'
     | 'html'
     | 'astro'
-    | 'wxt';
+    | 'vite-crx';
 
 export interface TailwindOptions {
   entryPoint?: string;
 }
 
 // WXT has no angular module.
-export type WxtIsland = Exclude<Island, 'angular'>;
+export type ViteCrxIsland = Exclude<Island, 'angular'>;
 
 interface AnswerOptions
   extends Omit<BaseOptions, 'frameworkGroup' | 'astro'>,
@@ -99,16 +99,16 @@ interface AnswerOptions
 }
 
 interface FrameworkOptions {
-  framework?: Exclude<Framework, 'wxt'>;
-  // Several under `astro`; any framework but `astro` and `wxt` throws.
+  framework?: Exclude<Framework, 'vite-crx'>;
+  // Several under `astro`; any framework but `astro` and `vite-crx` throws.
   islands?: Island[];
 }
 
-interface WxtOptions {
-  framework: 'wxt';
+interface ViteCrxOptions {
+  framework: 'vite-crx';
   // One at most.
-  islands?: WxtIsland[];
+  islands?: ViteCrxIsland[];
 }
 
 // Named after the answers `@linteljs/create` asks.
-export type LinteljsOptions = AnswerOptions & (FrameworkOptions | WxtOptions);
+export type LinteljsOptions = AnswerOptions & (FrameworkOptions | ViteCrxOptions);

@@ -37,6 +37,11 @@ interface ConfigOverrides {
   typescript?: boolean;
 }
 
+const TARGET_CHOICES = [
+  'target must be one of: vite-react, next, vite-vue, nuxt, sveltekit,',
+  'vite-solid, angular-cli, astro, vite-crx, expo',
+].join(' ');
+
 const v2 = (fields: object): object => {
   return configOf({ ...fields }, 'app');
 };
@@ -112,7 +117,7 @@ describe('parseLinteljsConfig', () => {
 
   it('defaults the extension axes when a config predates them', () => {
     const withoutAxes = JSON.stringify(v2({
-      target: 'wxt',
+      target: 'vite-crx',
       testing: 'vitest',
       packageManager: 'pnpm',
       libraries: [],
@@ -132,7 +137,7 @@ describe('parseLinteljsConfig', () => {
   it('round-trips all three extension axes', () => {
     const answers: Answers = {
       ...DEFAULT_ANSWERS,
-      target: 'wxt',
+      target: 'vite-crx',
       browser: 'firefox',
       hostedFramework: 'solid',
       surfaces: ['devtools-panel'],
@@ -181,7 +186,7 @@ describe('parseLinteljsConfig', () => {
   it('round-trips the stores a project packages for', () => {
     const answers: Answers = {
       ...DEFAULT_ANSWERS,
-      target: 'wxt',
+      target: 'vite-crx',
       browsers: ['chrome', 'firefox'],
     };
 
@@ -272,17 +277,17 @@ describe('parseLinteljsConfig', () => {
     [
       'a missing target',
       config({ target: undefined }),
-      /target must be one of: vite-react, next, vite-vue, nuxt, sveltekit, vite-solid, angular-cli, astro, wxt, expo/,
+      TARGET_CHOICES,
     ],
     [
       'an unknown target',
       config({ target: 'ember' }),
-      /target must be one of: vite-react, next, vite-vue, nuxt, sveltekit, vite-solid, angular-cli, astro, wxt, expo/,
+      TARGET_CHOICES,
     ],
     [
       'a target named for an inherited property',
       config({ target: 'toString' }),
-      /target must be one of: vite-react, next, vite-vue, nuxt, sveltekit, vite-solid, angular-cli, astro, wxt, expo/,
+      TARGET_CHOICES,
     ],
     [
       'an unknown testing choice',
