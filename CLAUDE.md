@@ -31,7 +31,8 @@ so everything in it is outward-facing.
   `compose` (rewrites each composed template file from `templates/codegen/compose-sources/`, failing when that changed one),
   `tailwind-styles` (rewrites each shell's tailwind `X.styles.ts` from the shared tables, failing when that changed one),
   `css-markup` (rewrites each shell's css markup from the shared markup and class maps, failing when that changed one) and
-  `test:band` (`claude plugin test` on the shipped check band, with the `@anthropic-ai/claude-code` devDependency) at once (in series under `CI`), each logged to `node_modules/.cache/linteljs-gate/<step>.log`;
+  `test:band` (`claude plugin test` on the shipped check band, with the `@anthropic-ai/claude-code` devDependency) and
+  `verify:shells` (every shell's Tree through the verify checks, report-only) at once (in series under `CI`), each logged to `node_modules/.cache/linteljs-gate/<step>.log`;
   a failed step prints a short excerpt and its log's path, so read that, not the whole run. `build` goes first
   because the packages typecheck against each other's built declarations. `lint:css` passes on an empty glob:
   this workspace has no CSS, and it ships the gate to every target. Outside `CI` a step whose every input matches
