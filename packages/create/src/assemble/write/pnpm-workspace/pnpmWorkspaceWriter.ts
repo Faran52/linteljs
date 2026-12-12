@@ -47,17 +47,52 @@ const overridesOf = (share: Share, versions: Readonly<Record<string, string>>): 
     .toSorted(byName);
 };
 
+// Exclusions take exact versions only, so a single caret, tilde or exact pin gives its lowest version.
+const SINGLE_VERSION = /^[~^]?(?<version>\d+\.\d+\.\d+(?:-[\w.]+)?)$/u;
+
+const releaseAgeOf = (share: Share, versions: Readonly<Record<string, string>>): string[] => {
+  const excluded = stringsOf(share, 'releaseAgeExclude')
+    .toSorted(byName)
+    .map((name) => {
+      const range = versions[name];
+
+      if (range === undefined) {
+        throw new Error(`${name} has no version`);
+      }
+
+      const version = SINGLE_VERSION.exec(range)?.groups?.['version'];
+
+      if (version === undefined) {
+        throw new Error(`${name} pins ${range}, not a single version`);
+      }
+
+      return `${name}@${version}`;
+    });
+  const entries = ['@linteljs/*', ...excluded];
+
+  return entries
+    .map((entry) => {
+      return `  - '${entry}'\n`;
+    });
+};
+
+const blockOf = (key: string, entries: readonly string[]): string => {
+  return `${key}:\n${entries.join('')}`;
+};
+
 // No `packages:` key: a single project's file exists for its install settings; an empty block is left out.
 export const pnpmWorkspaceWriter = (share: Share, versions: Readonly<Record<string, string>>): string => {
-  return Object.entries({
-    allowBuilds: allowBuildsOf(share),
-    overrides: overridesOf(share, versions),
-  })
-    .filter(([, entries]) => {
-      return entries.length > 0;
-    })
-    .map(([key, entries]) => {
-      return `${key}:\n${entries.join('')}`;
-    })
-    .join('\n');
+  const allowBuilds = allowBuildsOf(share);
+  const overrides = overridesOf(share, versions);
+  const excluded = blockOf('minimumReleaseAgeExclude', releaseAgeOf(share, versions));
+  const releaseAge = `minimumReleaseAge: 2880\n${excluded}`;
+  const builds = allowBuilds.length === 0 ? [] : [blockOf('allowBuilds', allowBuilds)];
+  const pins = overrides.length === 0 ? [] : [blockOf('overrides', overrides)];
+  const blocks = [
+    ...builds,
+    releaseAge,
+    ...pins,
+  ];
+
+  return blocks.join('\n');
 };

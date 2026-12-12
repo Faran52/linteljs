@@ -10,5 +10,8 @@
     "@vue/test-utils",
     "happy-dom",
     "vitest"
+  ],
+  "releaseAgeExclude": [
+    "@nuxt/test-utils"
   ]
 }

@@ -133,6 +133,8 @@ const QUESTIONS: Question[] = [
   },
 ];
 
+const RELEASE_AGE = "minimumReleaseAge: 2880\nminimumReleaseAgeExclude:\n  - '@linteljs/*'\n";
+
 describe('treeBuild on a crafted shell', () => {
   let root = '';
 
@@ -184,6 +186,7 @@ describe('treeBuild on a crafted shell', () => {
       ['index.html', 'shells/demo/base/index.html'],
       ['src/main.ts', 'shells/demo/base/src/main.ts'],
       ['package.json', 'assemble/write/package-json'],
+      ['pnpm-workspace.yaml', 'assemble/write/pnpm-workspace'],
     ]);
   });
 
@@ -208,6 +211,7 @@ describe('treeBuild on a crafted shell', () => {
       TREE['shells/demo/base/index.html'],
       TREE['shells/demo/base/src/main.ts'],
       `${JSON.stringify({ name: 'demo-app' }, null, 2)}\n`,
+      RELEASE_AGE,
     ]);
   });
 
@@ -270,6 +274,7 @@ describe('treeBuild on a crafted shell', () => {
       'index.html',
       'src/main.ts',
       'package.json',
+      'pnpm-workspace.yaml',
     ]);
   });
 
@@ -311,7 +316,11 @@ describe('treeBuild on a crafted shell', () => {
         return path;
       });
 
-    expect(paths).toEqual(['index.html', 'package.json']);
+    expect(paths).toEqual([
+      'index.html',
+      'package.json',
+      'pnpm-workspace.yaml',
+    ]);
   });
 
   it('replaces the name token in every write with the project name', async () => {
@@ -327,6 +336,7 @@ describe('treeBuild on a crafted shell', () => {
     expect(contents).toEqual([
       '<title>demo-app</title>\n',
       `${JSON.stringify({ name: 'demo-app' }, null, 2)}\n`,
+      RELEASE_AGE,
     ]);
   });
 
@@ -368,6 +378,11 @@ describe('treeBuild on a crafted shell', () => {
         'assemble/write/package-json',
       ],
       [
+        'pnpm-workspace.yaml',
+        `allowBuilds:\n  '@swc/core': true\n  'msw': true\n\n${RELEASE_AGE}`,
+        'assemble/write/pnpm-workspace',
+      ],
+      [
         'eslint.config.ts',
         eslintConfig,
         'assemble/write/eslint-config',
@@ -377,15 +392,10 @@ describe('treeBuild on a crafted shell', () => {
         'dist\n.env\ncoverage/\n',
         'assemble/write/gitignore',
       ],
-      [
-        'pnpm-workspace.yaml',
-        "allowBuilds:\n  '@swc/core': true\n  'msw': true\n",
-        'assemble/write/pnpm-workspace',
-      ],
     ]);
   });
 
-  it('writes pnpm-workspace.yaml for a share with overrides and no builds', async () => {
+  it('writes the release age policy then the overrides for a share with no builds', async () => {
     const tree = await treeBuild(root, QUESTIONS, {
       target: 'pinned',
       testing: 'none',
@@ -395,7 +405,10 @@ describe('treeBuild on a crafted shell', () => {
         return path === 'pnpm-workspace.yaml';
       });
 
-    expect(workspace?.content).toMatch(/^overrides:\n {2}'react-native-css>lightningcss': '\d[^']*'\n$/u);
+    const pin = String(VERSIONS['lightningcss']);
+    const expected = `${RELEASE_AGE}\noverrides:\n  'react-native-css>lightningcss': '${pin}'\n`;
+
+    expect(workspace?.content).toBe(expected);
   });
 
   it('lists a different selection when a picked folder changes', async () => {
@@ -447,6 +460,7 @@ describe('treeBuild on a crafted shell', () => {
     expect(contents).toEqual([
       'read shells/bare/base/index.html',
       `${JSON.stringify({ name: 'demo-app' }, null, 2)}\n`,
+      RELEASE_AGE,
     ]);
   });
 

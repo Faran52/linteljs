@@ -162,11 +162,7 @@ const eslintConfigOf = (share: Share): string => {
   return eslintConfigWriter(options);
 };
 
-const pnpmWorkspaceOf = (share: Share): string => {
-  return pnpmWorkspaceWriter(share, VERSIONS);
-};
-
-// Each generated file past package.json is written only when a folder shares one of its keys.
+// Each generated file past package.json and pnpm-workspace.yaml is written only when a folder shares one of its keys.
 const KEYED_WRITERS: KeyedWriter[] = [
   {
     keys: ['eslint'],
@@ -180,17 +176,13 @@ const KEYED_WRITERS: KeyedWriter[] = [
     source: 'assemble/write/gitignore',
     writer: gitignoreWriter,
   },
-  {
-    keys: ['allowBuilds', 'overrides'],
-    path: 'pnpm-workspace.yaml',
-    source: 'assemble/write/pnpm-workspace',
-    writer: pnpmWorkspaceOf,
-  },
 ];
 
 const generatedOf = (share: Share): TreeWrite[] => {
   const packageJsonText = packageJsonWriter(share, VERSIONS, PACKAGE_MANAGER);
   const packageJson = writeOf('package.json', packageJsonText, 'assemble/write/package-json');
+  const pnpmWorkspaceText = pnpmWorkspaceWriter(share, VERSIONS);
+  const pnpmWorkspace = writeOf('pnpm-workspace.yaml', pnpmWorkspaceText, 'assemble/write/pnpm-workspace');
   const keyed = KEYED_WRITERS
     .filter(({ keys }) => {
       return keys
@@ -207,7 +199,11 @@ const generatedOf = (share: Share): TreeWrite[] => {
 
       return writeOf(path, content, source);
     });
-  const generated = [packageJson, ...keyed];
+  const generated = [
+    packageJson,
+    pnpmWorkspace,
+    ...keyed,
+  ];
 
   return generated;
 };

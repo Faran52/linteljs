@@ -46,6 +46,10 @@
       },
       "uniqueItems": true
     },
+    "releaseAgeExclude": {
+      "description": "Packages installed before the release age gate clears them, each at its catalog version, unioned.",
+      "$ref": "#/$defs/packageNames"
+    },
     "package": {
       "description": "Other package.json fields, as written there.",
       "type": "object"

@@ -3,9 +3,56 @@ import { expect, it } from 'vitest';
 import { pnpmWorkspaceWriter } from './pnpmWorkspaceWriter';
 
 const VERSIONS = {
+  '@nuxt/test-utils': '^4.5.0',
   'lightningcss': '1.30.1',
   'oxc-parser': '0.158.0',
+  'typescript': '~6.0.3',
+  'wide': '>=1.0.0',
 };
+
+const RELEASE_AGE = "minimumReleaseAge: 2880\nminimumReleaseAgeExclude:\n  - '@linteljs/*'\n";
+
+it('writes the release age policy alone for an empty share', () => {
+  const text = pnpmWorkspaceWriter({}, VERSIONS);
+
+  expect(text).toBe(RELEASE_AGE);
+});
+
+it('excludes linteljs then each named package at the lowest version of its range, sorted', () => {
+  const text = pnpmWorkspaceWriter({ releaseAgeExclude: [
+    'typescript',
+    'lightningcss',
+    '@nuxt/test-utils',
+  ] }, VERSIONS);
+
+  const expected = [
+    'minimumReleaseAge: 2880',
+    'minimumReleaseAgeExclude:',
+    "  - '@linteljs/*'",
+    "  - '@nuxt/test-utils@4.5.0'",
+    "  - 'lightningcss@1.30.1'",
+    "  - 'typescript@6.0.3'",
+    '',
+  ].join('\n');
+
+  expect(text).toBe(expected);
+});
+
+it('throws on a release age exclusion with no catalog version, naming it', () => {
+  const write = (): string => {
+    return pnpmWorkspaceWriter({ releaseAgeExclude: ['unpinned'] }, VERSIONS);
+  };
+
+  expect(write).toThrow('unpinned has no version');
+});
+
+it('throws on a release age exclusion whose range is not a single version', () => {
+  const write = (): string => {
+    return pnpmWorkspaceWriter({ releaseAgeExclude: ['wide'] }, VERSIONS);
+  };
+
+  expect(write).toThrow('wide pins >=1.0.0, not a single version');
+});
 
 it('allows each build sorted, every name quoted', () => {
   const text = pnpmWorkspaceWriter({ allowBuilds: [
@@ -14,10 +61,10 @@ it('allows each build sorted, every name quoted', () => {
     '@swc/core',
   ] }, VERSIONS);
 
-  expect(text).toBe("allowBuilds:\n  '@swc/core': true\n  'msw': true\n  'unrs-resolver': true\n");
+  expect(text).toBe(`allowBuilds:\n  '@swc/core': true\n  'msw': true\n  'unrs-resolver': true\n\n${RELEASE_AGE}`);
 });
 
-it('pins each override under its parent at the catalog version, sorted, after the builds', () => {
+it('pins each override under its parent at the catalog version, sorted, after the builds and release age', () => {
   const text = pnpmWorkspaceWriter({
     allowBuilds: ['msw'],
     overrides: [
@@ -35,6 +82,10 @@ it('pins each override under its parent at the catalog version, sorted, after th
   const expected = [
     'allowBuilds:',
     "  'msw': true",
+    '',
+    'minimumReleaseAge: 2880',
+    'minimumReleaseAgeExclude:',
+    "  - '@linteljs/*'",
     '',
     'overrides:',
     "  '@expo/metro-config>lightningcss': '1.30.1'",
@@ -56,7 +107,7 @@ it('leaves an empty block out', () => {
     ],
   }, VERSIONS);
 
-  expect(text).toBe("overrides:\n  '@analogjs/vite-plugin-angular>oxc-parser': '0.158.0'\n");
+  expect(text).toBe(`${RELEASE_AGE}\noverrides:\n  '@analogjs/vite-plugin-angular>oxc-parser': '0.158.0'\n`);
 });
 
 it('throws on an override with no catalog version, naming it', () => {
