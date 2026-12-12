@@ -5,10 +5,6 @@ export const browserAnswer = {
   key: 'browser',
   flag: 'browser',
   prompt: 'Browser',
-  note: 'webextension only',
-  slot: (target) => {
-    return target.hostsBrowser === true;
-  },
   kind: 'choice',
   values: {
     chrome: {

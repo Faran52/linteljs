@@ -3,8 +3,7 @@
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.cache/tsconfig.tsbuildinfo",
     /**
-     * The repository root, so a script can import the shared `scripts/utils/`. Nothing is emitted from here and
-     * tsdown ignores it: the build is byte-identical either way.
+     * The repository root, so a script can import the shared `scripts/utils/`. Nothing is emitted from here.
      */
     "rootDir": "../..",
 
@@ -13,7 +12,6 @@
 
     "paths": {
       "@mocks/*": ["./__mocks__/*"],
-      "@e2e/*": ["./e2e/*"],
       "@answers": ["./src/answers/index.ts"],
       "@answers/*": ["./src/answers/*"],
       "@assemble/*": ["./src/assemble/*"],
@@ -21,29 +19,19 @@
       "@config/*": ["./src/config/*"],
       "@disk": ["./src/disk/index.ts"],
       "@disk/*": ["./src/disk/*"],
-      "@emitters": ["./src/emitters/index.ts"],
-      "@emitters/*": ["./src/emitters/*"],
-      "@pipeline": ["./src/pipeline/index.ts"],
-      "@pipeline/*": ["./src/pipeline/*"],
       "@prompt/*": ["./src/prompt/*"],
       "@spawns": ["./src/spawns/index.ts"],
       "@spawns/*": ["./src/spawns/*"],
-      "@targets": ["./src/targets/index.ts"],
-      "@targets/*": ["./src/targets/*"],
       "@terminal": ["./src/terminal/index.ts"],
       "@terminal/*": ["./src/terminal/*"],
       "@utils/*": ["./src/utils/*"]
     }
   },
   "include": [
-    "bin/**/*.ts",
     "src/**/*.ts",
     "__mocks__/**/*.ts",
-    "e2e/**/*.ts",
     "scripts/**/*.ts",
     "templates/project/scripts/**/*.ts",
-    "tsdown.config.ts",
-    "vitest.config.ts",
-    "vitest.e2e.config.ts"
+    "vitest.config.ts"
   ]
 }

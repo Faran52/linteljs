@@ -26,7 +26,14 @@ describe('DEFAULT_ANSWERS', () => {
   it('is a config the parser accepts as it stands', () => {
     const config = configOf({ ...DEFAULT_ANSWERS }, 'app');
 
-    const actual = parseLinteljsConfig(JSON.stringify(config));
+    const unchecked = {
+      offered: {},
+      defaults: {},
+    };
+
+    const actual = parseLinteljsConfig(JSON.stringify(config), () => {
+      return unchecked;
+    });
     expect(actual).toEqual(config);
   });
 });

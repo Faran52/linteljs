@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import {
   basename,
   join,
@@ -26,13 +26,6 @@ import { MANAGER_FLOORS } from '@config/constants';
 import { keysOf } from '@utils/objectUtils';
 
 import { type AnswerRecord, ANSWERS } from '@answers';
-import {
-  BUILD_EMITTERS,
-  ROOT_EMITTERS,
-  ROOT_SEED_EMITTERS,
-  SEED_EMITTERS,
-} from '@emitters/registry';
-import { TARGETS } from '@targets';
 
 import { type Ring, RINGS } from './rings';
 
@@ -111,39 +104,8 @@ const SHAPES: RingShape[] = [
   },
   {
     name: 'disk',
-    suffixes: {
-      read: 'Reader',
-      write: 'Writer',
-    },
-  },
-  {
-    name: 'emitters',
-    suffixes: {
-      agents: 'Emitter',
-      always: 'Emitter',
-      layout: 'Emitter',
-      libraries: 'Emitter',
-      manager: 'Emitter',
-      target: 'Emitter',
-      testing: 'Emitter',
-      typesafety: 'Emitter',
-    },
-    registry: () => {
-      const emitterKeys = [
-        ...Object.keys(BUILD_EMITTERS),
-        ...Object.keys(SEED_EMITTERS),
-        ...Object.keys(ROOT_EMITTERS),
-        ...Object.keys(ROOT_SEED_EMITTERS),
-      ];
-      return emitterKeys;
-    },
-  },
-  {
-    name: 'pipeline',
-    suffixes: {
-      runs: 'Run',
-      passes: 'Pass',
-    },
+    suffixes: {},
+    files: true,
   },
   {
     name: 'prompt',
@@ -155,13 +117,6 @@ const SHAPES: RingShape[] = [
   {
     name: 'spawns',
     suffixes: { '': 'Spawn' },
-  },
-  {
-    name: 'targets',
-    suffixes: { '': 'Target' },
-    registry: () => {
-      return Object.keys(TARGETS);
-    },
   },
   {
     name: 'terminal',
@@ -243,8 +198,12 @@ const fileRings = SHAPES
 
 describe.each(fileRings)('$name', (ring) => {
   it('holds no subject', () => {
-    const directories = directoriesIn(join(srcDir, ring.name));
-    expect(directories).toEqual([]);
+    const ringDir = join(srcDir, ring.name);
+    const subjects = directoriesIn(ringDir)
+      .filter((name) => {
+        return !SHARED.has(name);
+      });
+    expect(subjects).toEqual([]);
   });
 });
 
@@ -254,9 +213,12 @@ describe.each(RINGED)('$name', (ring) => {
   });
 });
 
-const barrelRings = RINGED
+// A ring of files has a barrel only when it reaches a world, as disk/ does.
+const barrelRings = SHAPES
   .filter((ring) => {
-    return !BARRELLESS.has(ring.name);
+    const hasBarrel = ring.files === undefined || existsSync(join(srcDir, ring.name, 'index.ts'));
+
+    return !BARRELLESS.has(ring.name) && hasBarrel;
   });
 
 describe.each(barrelRings)('$name barrel', (ring) => {
@@ -414,8 +376,6 @@ it('keeps every module to two constants, so a third is a constants.ts', () => {
   ]);
   const registries = new Set([
     'answers/registry.ts',
-    'emitters/registry.ts',
-    'targets/registry.ts',
   ]);
 
   const carrying = sourcesUnder(srcDir)
@@ -446,13 +406,6 @@ it('keeps every module to two constants, so a third is a constants.ts', () => {
     });
 
   expect(carrying).toEqual([]);
-});
-
-const instrumented = process.env['STRYKER_MUTATOR_WORKER'] !== undefined;
-
-it.skipIf(instrumented)('leaves the emitter assembler nothing to branch on', () => {
-  const file = readFileSync(join(srcDir, 'emitters/registry.ts'), 'utf8');
-  expect(file).not.toMatch(/\bif\s*\(/u);
 });
 
 describe('answers records', () => {

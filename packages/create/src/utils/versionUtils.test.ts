@@ -1,4 +1,4 @@
-import { majorOf, rankOf } from './versionUtils';
+import { rankOf } from './versionUtils';
 
 describe('rankOf', () => {
   it('orders two versions by major, then minor, then patch', () => {
@@ -17,16 +17,5 @@ describe('rankOf', () => {
     expect(majorOnly).toBe(rankOf('22.0.0'));
     const noPatch = rankOf('22.6');
     expect(noPatch).toBe(rankOf('22.6.0'));
-  });
-});
-
-describe('majorOf', () => {
-  it('reads the first field, whatever follows it', () => {
-    const oneDigitMajor = majorOf('1.22.22');
-    expect(oneDigitMajor).toBe(1);
-    const twoDigitMajor = majorOf('12.5.1');
-    expect(twoDigitMajor).toBe(12);
-    const bareMajor = majorOf('26');
-    expect(bareMajor).toBe(26);
   });
 });

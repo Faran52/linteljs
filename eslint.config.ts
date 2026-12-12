@@ -6,7 +6,6 @@ import ts from 'typescript';
 
 import {
   INNER_RINGS,
-  MIDDLE_RINGS,
   OUTER_RINGS,
   WORLDS,
 } from './packages/create/src/rings';
@@ -77,7 +76,7 @@ const UNTYPED_MODS = MOD_DIRS
   })
   .flatMap(modModules);
 
-const innerZones = (exceptBarrel: boolean): Zone[] => {
+const innerZones = (): Zone[] => {
   return INNER_RINGS
     .slice(1)
     .map((name, index) => {
@@ -86,8 +85,7 @@ const innerZones = (exceptBarrel: boolean): Zone[] => {
       const zone = {
         target: ring(name),
         from: before.map(ring),
-        ...(exceptBarrel && name === 'targets' ? { except: ['./index.ts'] } : {}),
-        message: `The inner rings point answers/, targets/, utils/, config/. ${name}/ reads only those after it.`,
+        message: `The inner rings point answers/, utils/, config/. ${name}/ reads only those after it.`,
       };
 
       return zone;
@@ -177,15 +175,10 @@ const config = [
         zones: [
           {
             target: INNER_RINGS.map(ring),
-            from: [...MIDDLE_RINGS, ...OUTER_RINGS].map(ring),
-            message: 'answers/, config/, targets/ and utils/ are the innermost rings. None reaches outward.',
-          },
-          {
-            target: MIDDLE_RINGS.map(ring),
             from: OUTER_RINGS.map(ring),
-            message: 'emitters/ turns answers into text. Disk, argv and terminals live outside it.',
+            message: 'answers/, config/ and utils/ are the innermost rings. None reaches outward.',
           },
-          ...innerZones(false),
+          ...innerZones(),
         ],
       }],
     },
@@ -195,7 +188,7 @@ const config = [
   {
     name: '@linteljs/workspace/create-rings-tests',
     files: ['packages/create/src/**/*.test.ts'],
-    rules: { 'import-x/no-restricted-paths': ['error', { zones: innerZones(true) }] },
+    rules: { 'import-x/no-restricted-paths': ['error', { zones: innerZones() }] },
   },
 
   // `es-toolkit/compat` restated: two config objects naming one rule do not merge their options.

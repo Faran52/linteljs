@@ -5,14 +5,7 @@ import { type AnswerKey, ANSWERS } from '@answers';
 import { type Catalog } from '../../read/catalog/catalogReader';
 import { type Answered, type Question } from '../../read/manifest/manifestReader';
 import { answeredValues } from '../../utils/drawerUtils';
-
-const ALWAYS_OFFERED = new Set<AnswerKey>([
-  'target',
-  'layout',
-  'plugins',
-  'typeSafety',
-  'agents',
-]);
+import { ALWAYS_OFFERED } from '../../utils/shellUtils';
 
 // The first required key the answers so far leave unmet; `*` wants any answer but none.
 export const unmetOf = (question: Question, value: string, answered: Answered): AnswerKey | undefined => {

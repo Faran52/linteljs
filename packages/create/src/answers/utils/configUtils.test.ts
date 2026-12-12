@@ -1,9 +1,5 @@
 import { omit, pick } from 'es-toolkit';
 
-import { surfacesOf } from '@utils/answerUtils';
-
-import { emitLinteljsConfig } from '@emitters/always/linteljs-config/linteljsConfigEmitter';
-
 import {
   CONFIG_SCHEMA_URL,
   CONFIG_SCHEMA_URL_V1,
@@ -15,7 +11,8 @@ import { DEFAULT_ANSWERS } from '../registry';
 import { parseLinteljsConfig } from './configUtils';
 import { configOf, projectAnswersOf } from './projectUtils';
 
-import type { Answers } from '@config/types';
+import type { Answers, TargetId } from '@config/types';
+import type { ShellOffers } from '../types';
 
 interface ConfigOverrides {
   $schema?: string;
@@ -44,14 +41,53 @@ const v2 = (fields: object): object => {
   return configOf({ ...fields }, 'app');
 };
 
+// What each shell offers, as far as the cases below need; a target missing here is held to nothing.
+const OFFERS: Partial<Record<TargetId, ShellOffers>> = {
+  'react': {
+    offered: {
+      testing: ['none', 'vitest'],
+      e2e: ['none', 'playwright'],
+      router: ['react-router', 'tanstack-router'],
+      surfaces: [],
+    },
+    defaults: { store: 'zustand' },
+  },
+  'react-native': {
+    offered: {
+      testing: ['jest', 'none'],
+      e2e: ['maestro', 'none'],
+    },
+    defaults: {},
+  },
+  'angular': {
+    offered: { styling: ['css', 'tailwind'] },
+    defaults: { store: 'ngrx-signals' },
+  },
+  'vue': {
+    offered: { router: [] },
+    defaults: { store: 'pinia' },
+  },
+};
+
+const UNCHECKED: ShellOffers = {
+  offered: {},
+  defaults: {},
+};
+
+const offersOf = (target: TargetId): ShellOffers => {
+  return OFFERS[target] ?? UNCHECKED;
+};
+
 const answersOf = (text: string): Answers => {
-  const parsed = parseLinteljsConfig(text);
+  const parsed = parseLinteljsConfig(text, offersOf);
 
   return projectAnswersOf(parsed, parsed.projects[0]);
 };
 
 const emit = (answers: Answers): string => {
-  return emitLinteljsConfig(answers, 'app');
+  const body = v2(answers);
+
+  return JSON.stringify(body);
 };
 
 const config = (overrides: ConfigOverrides = {}): string => {
@@ -91,9 +127,6 @@ describe('parseLinteljsConfig', () => {
     expect(config.layout).toBe('single');
     expect(config.hostedFramework).toBeUndefined();
     expect(config.surfaces).toBeUndefined();
-    const configSurfaces = surfacesOf(config);
-    const expected = ['popup', 'background'];
-    expect(configSurfaces).toEqual(expected);
   });
 
   it('round-trips all three extension axes', () => {
@@ -508,7 +541,7 @@ describe('the router and the form libraries', () => {
     }).toThrow(/rtk-query is not an answer for react/);
   });
 
-  it('refuses stylex on a target with no spread site for it', () => {
+  it('refuses a value the shell does not offer', () => {
     expect(() => {
       const configText = config({
         target: 'angular',
@@ -529,22 +562,10 @@ describe('the router and the form libraries', () => {
       e2e: 'playwright',
     }, 'playwright is not an answer for react-native'],
     [{
-      target: 'typescript',
-      e2e: 'playwright',
-    }, 'e2e is not an answer for typescript'],
-    [{
-      target: 'solid',
-      stories: 'storybook',
-    }, 'stories is not an answer for solid'],
-    [{
-      target: 'webextension',
-      hostedFramework: 'react',
-      stories: 'storybook',
-    }, 'stories is not an answer for webextension'],
-    [{
-      target: 'astro',
-      stories: 'storybook',
-    }, 'stories is not an answer for astro'],
+      target: 'react-native',
+      testing: 'vitest',
+    }, 'vitest is not an answer for react-native'],
+    [{ testing: 'jest' }, 'jest is not an answer for react'],
   ] as const)('refuses %o', (overrides, message) => {
     const configText = config(overrides);
 
@@ -554,57 +575,17 @@ describe('the router and the form libraries', () => {
   });
 
   it.each([
-    {
-      target: 'react-native',
-      testing: 'jest',
-      e2e: 'maestro',
-    },
-    {
-      target: 'astro',
-      hostedFramework: 'svelte',
-      e2e: 'playwright',
-      stories: 'storybook',
-    },
-  ] as const)('reads e2e and stories where the target takes them: %o', (overrides) => {
-    const answers = answersOf(config(overrides));
-
-    expect(answers).toMatchObject(overrides);
-  });
-
-  it.each([
     ['jest', 'jest'],
     ['none', 'none'],
   ])('reads testing %s on react-native as %s', (testing, expected) => {
     const configText = config({
       target: 'react-native',
       testing,
+      e2e: 'maestro',
     });
     const parsed = answersOf(configText);
     expect(parsed.testing).toBe(expected);
-  });
-
-  it('refuses vitest on react-native', () => {
-    expect(() => {
-      const configText = config({
-        target: 'react-native',
-        testing: 'vitest',
-      });
-      return answersOf(configText);
-    }).toThrow(/vitest is not an answer for react-native/);
-  });
-
-  it('refuses jest on a target that runs vitest', () => {
-    expect(() => {
-      const configText = config({ testing: 'jest' });
-      return answersOf(configText);
-    }).toThrow(/jest is not an answer for react/);
-  });
-
-  it('refuses a form library listed among the libraries', () => {
-    expect(() => {
-      const configText = config({ libraries: ['zod', 'react-hook-form'] });
-      return answersOf(configText);
-    }).toThrow(/react-hook-form is a form library: name it in "form" rather than in "libraries"/);
+    expect(parsed.e2e).toBe('maestro');
   });
 
   it('rejects an unknown form', () => {
@@ -625,70 +606,14 @@ describe('a version-one config', () => {
     });
   };
 
-  it('lifts the vitest a 1.x react-native record wrote to jest', () => {
-    const configText = versionOne({
-      target: 'react-native',
-      testing: 'vitest',
-    });
-    const { testing } = answersOf(configText);
-    expect(testing).toBe('jest');
-  });
-
-  it.each([
-    ['react', 'zustand'],
-    ['angular', 'ngrx-signals'],
-    ['vue', 'pinia'],
-  ])('lands a yes on the first store %s offers', (target, store) => {
-    const configText = versionOne({
-      target,
-      store: true,
-    });
-    const { store: landed } = answersOf(configText);
-
-    expect(landed).toBe(store);
-  });
-
-  it('carries no store where the config said no', () => {
-    const actual = answersOf(versionOne({ store: false }));
-    expect(actual).not.toHaveProperty('store');
-  });
-
-  it('carries no store where the target no longer offers one', () => {
-    const parsed = answersOf(versionOne({
-      target: 'webextension',
-      store: true,
-    }));
-
-    expect(parsed).not.toHaveProperty('store');
-  });
-
   it('keeps a store a version-one file already names', () => {
     const configText = versionOne({ store: 'redux-toolkit' });
     const { store } = answersOf(configText);
     expect(store).toBe('redux-toolkit');
   });
 
-  it.each([
-    ['tanstack-form', 'vue'],
-    ['react-hook-form', 'react'],
-  ])('lifts %s out of libraries, and tailwind and tanstack-query with it', (form, target) => {
-    const parsed = answersOf(versionOne({
-      target,
-      libraries: [
-        form,
-        'tailwind',
-        'tanstack-query',
-      ],
-    }));
-
-    expect(parsed.form).toBe(form);
-    expect(parsed.styling).toBe('tailwind');
-    expect(parsed.data).toBe('tanstack-query');
-    expect(parsed.libraries).toEqual([]);
-  });
-
   it('reports the current version and schema', () => {
-    const config = parseLinteljsConfig(versionOne({ libraries: ['tanstack-form'] }));
+    const config = parseLinteljsConfig(versionOne(), offersOf);
 
     expect(config.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
     expect(config.$schema).toBe(CONFIG_SCHEMA_URL);
@@ -696,20 +621,6 @@ describe('a version-one config', () => {
     const emitted: unknown = JSON.parse(emit(project));
 
     expect(emitted).toMatchObject({ schemaVersion: CURRENT_SCHEMA_VERSION });
-  });
-
-  it('leaves a config naming no form library alone', () => {
-    const parsed = answersOf(versionOne());
-
-    expect(parsed).not.toHaveProperty('form');
-    expect(parsed.libraries).toEqual(DEFAULT_ANSWERS.libraries);
-  });
-
-  it('still rejects both form libraries at once', () => {
-    expect(() => {
-      const configText = versionOne({ libraries: ['tanstack-form', 'react-hook-form'] });
-      return answersOf(configText);
-    }).toThrow(/libraries must contain at most one of: tanstack-form, react-hook-form/);
   });
 
   it('holds a version-one file to the version-one schema url', () => {
@@ -724,10 +635,10 @@ describe('a version-one config', () => {
   });
 });
 
-describe('answers a target never asks for', () => {
+describe('answers a shell never asks for', () => {
   it.each([
     [
-      'a router on Vue',
+      'a router on Vue, whose shell has no router',
       {
         target: 'vue',
         router: 'react-router',
@@ -735,86 +646,12 @@ describe('answers a target never asks for', () => {
       'router is not an answer for vue',
     ],
     [
-      'a hosted framework on React',
+      'surfaces on React',
       {
         target: 'react',
-        hostedFramework: 'vue',
-      },
-      'hostedFramework is not an answer for react',
-    ],
-    [
-      'a browser on Svelte',
-      {
-        target: 'svelte',
-        browser: 'firefox',
-      },
-      'browser is not an answer for svelte',
-    ],
-    [
-      'surfaces on Next',
-      {
-        target: 'next',
         surfaces: ['popup'],
       },
-      'surfaces is not an answer for next',
-    ],
-    [
-      'zustand on Svelte',
-      {
-        target: 'svelte',
-        store: 'zustand',
-      },
-      'zustand is not an answer for svelte',
-    ],
-    [
-      'a store on the extension, which has none',
-      {
-        target: 'webextension',
-        store: 'zustand',
-      },
-      'store is not an answer for webextension',
-    ],
-    [
-      'react-hook-form on Vue',
-      {
-        target: 'vue',
-        form: 'react-hook-form',
-      },
-      'react-hook-form is not an answer for vue',
-    ],
-    [
-      'a form on Solid',
-      {
-        target: 'solid',
-        form: 'tanstack-form',
-      },
-      'form is not an answer for solid',
-    ],
-    [
-      'a form on Astro hosting Solid',
-      {
-        target: 'astro',
-        hostedFramework: 'solid',
-        form: 'tanstack-form',
-      },
-      'form is not an answer for astro',
-    ],
-    [
-      'a store on Astro hosting Solid',
-      {
-        target: 'astro',
-        hostedFramework: 'solid',
-        store: 'nanostores',
-      },
-      'store is not an answer for astro',
-    ],
-    [
-      'mocking on React Native',
-      {
-        target: 'react-native',
-        mocking: 'msw',
-      },
-      'mocking is not an answer for react-native',
+      'surfaces is not an answer for react',
     ],
   ])('refuses %s', (_case, overrides, message) => {
     expect(() => {
@@ -823,46 +660,14 @@ describe('answers a target never asks for', () => {
     }).toThrow(message);
   });
 
-  it.each(['next', 'react-native'])('accepts react-hook-form on %s', (target) => {
-    const { form } = answersOf(config({
-      target,
-      testing: 'none',
-      form: 'react-hook-form',
-    }));
-
-    expect(form).toBe('react-hook-form');
-  });
-
-  it.each([
-    'vue',
-    'svelte',
-    'angular',
-  ])('still refuses react-hook-form on %s', (target) => {
-    expect(() => {
-      const configText = config({
-        target,
-        form: 'react-hook-form',
-      });
-      return answersOf(configText);
-    }).toThrow(`react-hook-form is not an answer for ${target}`);
-  });
-
-  it('accepts the same answers where the target asks for them', () => {
-    const { form } = answersOf(config({
-      target: 'astro',
-      hostedFramework: 'react',
-      form: 'react-hook-form',
-    }));
-
-    expect(form).toBe('react-hook-form');
-
-    const { router } = answersOf(config({
+  it('accepts an answer the shell offers, and one it does not ask left at its unasked value', () => {
+    const { router, surfaces } = answersOf(config({
       target: 'react',
       router: 'tanstack-router',
-      store: 'redux-toolkit',
     }));
 
     expect(router).toBe('tanstack-router');
+    expect(surfaces).toBeUndefined();
   });
 });
 
@@ -884,11 +689,19 @@ describe('the mocking answer', () => {
   });
 });
 
+describe('the stories answer', () => {
+  it('round-trips through a config rather than being dropped', () => {
+    const configText = config({ stories: 'storybook' });
+    const { stories } = answersOf(configText);
+
+    expect(stories).toBe('storybook');
+  });
+});
+
 describe('the languages answer', () => {
-  const configWith = (target: string, extra: Record<string, string[]> = {}): string => {
+  const configWith = (target: string): string => {
     const body = v2({
       target,
-      ...extra,
       testing: 'vitest',
       packageManager: 'pnpm',
       libraries: [],
@@ -906,18 +719,6 @@ describe('the languages answer', () => {
 
     const expected = ['ar', 'ja'];
     expect(config.languages).toEqual(expected);
-  });
-
-  it('is taken by an extension with a popup and refused by one with no page to translate', () => {
-    const popup = answersOf(configWith('webextension', { surfaces: ['popup'] }));
-
-    const expected = ['ar', 'ja'];
-    expect(popup.languages).toEqual(expected);
-
-    expect(() => {
-      const configText = configWith('webextension', { surfaces: ['background'] });
-      return answersOf(configText);
-    }).toThrow('languages is not an answer for webextension');
   });
 });
 
@@ -943,7 +744,7 @@ describe('a version-three config', () => {
     });
 
     expect(() => {
-      return parseLinteljsConfig(configText);
+      return parseLinteljsConfig(configText, offersOf);
     }).toThrow(/unexpected property: target/);
   });
 
@@ -958,7 +759,7 @@ describe('a version-three config', () => {
         ...project,
         target: 'astro',
       },
-    ]));
+    ]), offersOf);
     const names = actual.projects
       .map(({ name }) => {
         return name;
@@ -1033,7 +834,7 @@ describe('a version-three config', () => {
     expect(() => {
       const configText = monorepo(projects);
 
-      return parseLinteljsConfig(configText);
+      return parseLinteljsConfig(configText, offersOf);
     }).toThrow(error);
   });
 
@@ -1041,7 +842,7 @@ describe('a version-three config', () => {
     const configText = monorepo([project, project], { layout: 'single' });
 
     expect(() => {
-      return parseLinteljsConfig(configText);
+      return parseLinteljsConfig(configText, offersOf);
     }).toThrow(/a single layout holds one project/);
   });
 
@@ -1049,7 +850,7 @@ describe('a version-three config', () => {
     const configText = monorepo([{ name: 'web', ...project }], { target: 'react' });
 
     expect(() => {
-      return parseLinteljsConfig(configText);
+      return parseLinteljsConfig(configText, offersOf);
     }).toThrow(/unexpected property: target/);
   });
 });

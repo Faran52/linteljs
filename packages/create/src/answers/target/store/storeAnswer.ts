@@ -5,9 +5,6 @@ export const storeAnswer = {
   key: 'store',
   flag: 'store',
   prompt: 'State store',
-  slot: (target) => {
-    return target.stores !== undefined;
-  },
   kind: 'optionalChoice',
   none: {
     label: 'None',
@@ -17,44 +14,26 @@ export const storeAnswer = {
     'zustand': {
       label: 'Zustand',
       hint: 'A hook and a store, with no provider',
-      only: (target) => {
-        return target.stores?.includes('zustand') === true;
-      },
     },
     'redux-toolkit': {
       label: 'Redux Toolkit',
       hint: 'Slices, and RTK Query for data fetching',
-      only: (target) => {
-        return target.stores?.includes('redux-toolkit') === true;
-      },
     },
     'tanstack-store': {
       label: 'TanStack Store',
       hint: 'Framework-agnostic signals, bound to yours',
-      only: (target) => {
-        return target.stores?.includes('tanstack-store') === true;
-      },
     },
     'pinia': {
       label: 'Pinia',
       hint: "Vue's own store",
-      only: (target) => {
-        return target.stores?.includes('pinia') === true;
-      },
     },
     'ngrx-signals': {
       label: 'NgRx SignalStore',
       hint: 'Signal-based state, no reducers',
-      only: (target) => {
-        return target.stores?.includes('ngrx-signals') === true;
-      },
     },
     'nanostores': {
       label: 'Nano Stores',
       hint: 'Atoms shared across islands',
-      only: (target) => {
-        return target.stores?.includes('nanostores') === true;
-      },
     },
   },
 } as const satisfies OptionalChoiceRecord<Store>;

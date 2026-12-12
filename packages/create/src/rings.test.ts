@@ -17,14 +17,10 @@ it('names every ring once', () => {
   expect(actual).toStrictEqual(expected);
 });
 
-it('gives every outer ring but the pipeline a world', () => {
-  const owningRings = OUTER_RINGS
-    .filter((ring) => {
-      return ring !== 'pipeline';
-    });
-
+it('gives every outer ring a world', () => {
   const actual = Object.keys(WORLDS);
-  expect(actual).toStrictEqual(owningRings);
+  const expected = [...OUTER_RINGS];
+  expect(actual).toStrictEqual(expected);
 });
 
 const importsBySource = (): [string, string[]][] => {

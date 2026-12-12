@@ -16,7 +16,3 @@ export const rankOf = (version: string): number => {
 
   return major * MAJOR_WEIGHT + minor * MINOR_WEIGHT + patch;
 };
-
-export const majorOf = (version: string): number => {
-  return Number.parseInt(version, 10);
-};

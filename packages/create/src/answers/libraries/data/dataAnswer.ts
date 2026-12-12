@@ -6,10 +6,6 @@ export const dataAnswer = {
   key: 'data',
   flag: 'data',
   prompt: 'Data fetching',
-  note: 'not on typescript or webextension',
-  slot: (target) => {
-    return target.noContactPage !== true;
-  },
   kind: 'optionalChoice',
   none: {
     label: 'None',
@@ -24,7 +20,7 @@ export const dataAnswer = {
       label: 'RTK Query',
       hint: 'Redux Toolkit only, since it ships inside it',
       // `rtk-query` is `@reduxjs/toolkit`, and needs that store's reducer and middleware.
-      only: (_target, answered) => {
+      only: (answered) => {
         return answered.store === 'redux-toolkit';
       },
     },

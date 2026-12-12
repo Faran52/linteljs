@@ -1,25 +1,19 @@
 import type { Answers } from '@config/types';
-import type { TargetRecord } from '@targets';
+import type { AnswerKey } from './registry';
 
 export interface ValueRecord {
   label: string;
   hint?: string;
   // One value's legality can depend on another answer: `rtk-query` needs its store.
-  only?: (target: TargetRecord, answered: Answers) => boolean;
+  only?: (answered: Answers) => boolean;
 }
 
 interface Base {
   key: string;
   flag?: string;
-  // Absent means never asked; a function when the wording names the target's own tool.
-  prompt?: string
-    | ((target: TargetRecord) => string);
-  // In `--help` after the choices: 'react only', 'webextension only'.
-  note?: string;
+  // Absent means never asked.
+  prompt?: string;
   description?: string;
-  // Absent means every target.
-  slot?: (target: TargetRecord) => boolean;
-  askedWhen?: (answered: Answers) => boolean;
 }
 
 export interface ChoiceRecord<V extends string = string> extends Base {
@@ -39,8 +33,6 @@ export interface MultiRecord<V extends string = string> extends Base {
   kind: 'multi';
   values: Record<V, Omit<ValueRecord, 'only'>>;
   default: V[];
-  // The schema records `default`; a target may preselect fewer.
-  targetDefault?: (targets: readonly TargetRecord[]) => V[] | undefined;
   minimum?: number;
 }
 
@@ -73,3 +65,10 @@ export type AnswerRecord
     | OptionalChoiceRecord
     | OptionalMultiRecord
     | TextRecord;
+
+// What a target's shell offers per answer, read from its catalog by the caller, since this ring cannot reach it.
+export interface ShellOffers {
+  // An empty list is an answer the shell does not ask; a key absent goes unchecked.
+  offered: Partial<Record<AnswerKey, readonly string[]>>;
+  defaults: Partial<Record<AnswerKey, string | readonly string[]>>;
+}

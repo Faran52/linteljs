@@ -1,5 +1,4 @@
 import type { Answers, WorkspaceKey } from '@config/types';
-import type { AnswerKey } from './registry';
 
 export type SchemaVersion = 1 | typeof CURRENT_SCHEMA_VERSION;
 
@@ -70,6 +69,3 @@ export const TOP_KEYS: readonly string[] = [
 
 // A monorepo project's name and its directory under apps/ or packages/: kebab-case only.
 export const PROJECT_NAME_PATTERN = '^[a-z0-9]+(-[a-z0-9]+)*$';
-
-// The answers whose offer turns on the target alone, so the schema can carry the refusals `configUtils` makes.
-export const TARGET_BOUND_KEYS = ['e2e', 'stories'] as const satisfies readonly AnswerKey[];

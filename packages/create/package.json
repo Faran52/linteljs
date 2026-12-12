@@ -28,24 +28,13 @@
     "vue"
   ],
   "type": "module",
-  "bin": {
-    "create-linteljs": "./dist/create-linteljs.mjs",
-    "create": "./dist/create-linteljs.mjs"
-  },
   "exports": {
-    ".": {
-      "import": {
-        "types": "./dist/index.d.mts",
-        "default": "./dist/index.mjs"
-      }
-    },
     "./package.json": "./package.json"
   },
   "publishConfig": {
     "access": "public"
   },
   "files": [
-    "dist",
     "templates",
     "!templates/project/scripts/**/*.test.ts",
     "!templates/project/plugins/**/*.test.ts",
@@ -54,7 +43,6 @@
     "!templates/project/plugins/linteljs/hooks/tsconfig.json",
     "!templates/project/plugins/linteljs/hooks/tsconfig.node.json",
     "!templates/project/src/typings/tsconfig.json",
-    "!templates/fragments/test-setup/tsconfig.json",
     "!templates/*/tsconfig.json",
     "!templates/project/plugins/linteljs/.claude-plugin/types",
     "!templates/**/node_modules",
@@ -67,18 +55,11 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "build": "tsdown",
-    "collect:builds": "tsx scripts/collect-builds/collectBuildsScript.ts",
-    "prepack": "pnpm run build",
     "schema": "tsx scripts/write-schemas/writeSchemasScript.ts",
-    "smoke": "tsx scripts/smoke/smokeScript.ts",
     "test": "vitest run",
-    "test:e2e": "vitest run --config vitest.e2e.config.ts",
-    "mutation": "stryker run",
-    "prepare": "pnpm run build"
+    "mutation": "stryker run"
   },
   "dependencies": {
-    "@inquirer/prompts": "^9.0.0",
     "es-toolkit": "catalog:"
   },
   "devDependencies": {
@@ -86,7 +67,6 @@
     "@stryker-mutator/core": "catalog:",
     "@stryker-mutator/vitest-runner": "catalog:",
     "ajv": "catalog:",
-    "playwright-core": "^1.65.2",
     "tsx": "catalog:",
     "typescript": "catalog:"
   }

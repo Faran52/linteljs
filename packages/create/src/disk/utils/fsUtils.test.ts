@@ -18,17 +18,13 @@ import {
 } from 'vitest';
 
 import {
-  allPresent,
   directoriesIn,
   entryExists,
   exists,
   filesUnder,
-  globPaths,
-  globSnapshot,
   hasCode,
   isExecutableFile,
   readIfPresent,
-  rmdirIfEmpty,
 } from './fsUtils';
 
 let cwd = '';
@@ -133,86 +129,6 @@ describe('readIfPresent', () => {
   it('rethrows a failure that is not absence', async () => {
     const reading = readIfPresent(cwd);
     await expect(reading).rejects.toThrow();
-  });
-});
-
-describe('rmdirIfEmpty', () => {
-  it('removes an empty directory', async () => {
-    await mkdir(join(cwd, 'empty'));
-
-    await rmdirIfEmpty(join(cwd, 'empty'));
-
-    const emptyExists = await exists(join(cwd, 'empty'));
-    expect(emptyExists).toBe(false);
-  });
-
-  it('keeps a directory that still holds something', async () => {
-    await mkdir(join(cwd, 'full'));
-    await writeFile(join(cwd, 'full/kept.txt'), '', 'utf8');
-
-    await rmdirIfEmpty(join(cwd, 'full'));
-
-    const fullKeptTxtExists = await exists(join(cwd, 'full/kept.txt'));
-    expect(fullKeptTxtExists).toBe(true);
-  });
-
-  it('rethrows a failure that is not a directory in use, absence included', async () => {
-    const promise = rmdirIfEmpty(join(cwd, 'absent'));
-    await expect(promise).rejects.toThrow('ENOENT');
-  });
-});
-
-describe('allPresent', () => {
-  const CANDIDATES = ['a.tsx', 'a.ts'];
-
-  it('answers nothing when none of them is there', async () => {
-    const actual = await allPresent(cwd, CANDIDATES);
-    expect(actual).toEqual([]);
-  });
-
-  it('answers every candidate that exists, in the order given', async () => {
-    await writeFile(join(cwd, 'a.ts'), '', 'utf8');
-
-    const presentBefore = await allPresent(cwd, CANDIDATES);
-    const expectedBefore = ['a.ts'];
-    expect(presentBefore).toEqual(expectedBefore);
-
-    await writeFile(join(cwd, 'a.tsx'), '', 'utf8');
-
-    const presentAfter = await allPresent(cwd, CANDIDATES);
-    const expectedAfter = ['a.tsx', 'a.ts'];
-    expect(presentAfter).toEqual(expectedAfter);
-  });
-});
-
-describe('globPaths', () => {
-  it('answers every match, sorted, and skips what does not match', async () => {
-    await mkdir(join(cwd, 'apps', 'b'), { recursive: true });
-    await mkdir(join(cwd, 'apps', 'a'), { recursive: true });
-    await mkdir(join(cwd, 'apps', 'c'), { recursive: true });
-    await writeFile(join(cwd, 'apps', 'b', 'package.json'), '{}', 'utf8');
-    await writeFile(join(cwd, 'apps', 'a', 'package.json'), '{}', 'utf8');
-
-    const actual = globPaths(cwd, 'apps/*/package.json');
-
-    expect(actual).toEqual(['apps/a/package.json', 'apps/b/package.json']);
-  });
-});
-
-describe('globSnapshot', () => {
-  it('answers nothing when nothing matches', async () => {
-    const actual = await globSnapshot(cwd, 'src/**/*.css');
-    expect(actual).toEqual([]);
-  });
-
-  it('pairs every match under the directory with its content, and skips what does not match', async () => {
-    await mkdir(join(cwd, 'src', 'nested'), { recursive: true });
-    await writeFile(join(cwd, 'src', 'nested', 'a.css'), 'a {}', 'utf8');
-    await writeFile(join(cwd, 'src', 'b.ts'), 'b', 'utf8');
-
-    const actual = await globSnapshot(cwd, 'src/**/*.css');
-    const expected = [`${join('src', 'nested', 'a.css')}\0a {}`];
-    expect(actual).toEqual(expected);
   });
 });
 

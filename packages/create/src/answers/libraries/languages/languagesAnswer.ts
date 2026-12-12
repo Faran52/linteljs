@@ -6,9 +6,6 @@ export const languagesAnswer = {
   flag: 'languages',
   prompt: 'Languages',
   description: 'Translates the starter and adds a language switcher; English ships with any choice.',
-  slot: (target) => {
-    return target.i18n !== undefined;
-  },
   kind: 'optionalMulti',
   skippable: true,
   values: {

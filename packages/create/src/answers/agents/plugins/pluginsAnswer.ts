@@ -5,9 +5,6 @@ export const pluginsAnswer = {
   key: 'plugins',
   flag: 'plugins',
   prompt: 'AI plugins',
-  askedWhen: (answered) => {
-    return answered.agents.length > 0;
-  },
   kind: 'multi',
   values: {
     'ponytail': {
@@ -28,13 +25,4 @@ export const pluginsAnswer = {
     'context7',
     'frontend-design',
   ],
-  targetDefault: (targets) => {
-    const withoutDesign: Plugin[] = ['ponytail', 'context7'];
-    const allPackages = targets
-      .every((target) => {
-        return target.packageProject === true;
-      });
-
-    return allPackages ? withoutDesign : undefined;
-  },
 } as const satisfies MultiRecord<Plugin>;

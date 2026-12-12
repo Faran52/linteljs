@@ -72,6 +72,23 @@
     }
   },
   {
+    "key": "browsers",
+    "flag": "browsers",
+    "kind": "multi",
+    "scope": "project",
+    "default": [],
+    "values": {
+      "chrome": {
+        "label": "Chrome",
+        "hint": "MV3 service worker"
+      },
+      "firefox": {
+        "label": "Firefox",
+        "hint": "MV3 event page, loaded from about:debugging"
+      }
+    }
+  },
+  {
     "key": "surfaces",
     "flag": "surfaces",
     "prompt": "Surfaces",

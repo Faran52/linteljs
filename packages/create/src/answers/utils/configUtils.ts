@@ -6,8 +6,6 @@ import {
 
 import { isJsonObject, keysOf } from '@utils/objectUtils';
 
-import { targetFor, type TargetRecord } from '@targets';
-
 import {
   CONFIG_SCHEMA_URL,
   CURRENT_SCHEMA_VERSION,
@@ -18,13 +16,8 @@ import {
   TOP_KEYS,
   WORKSPACE_KEYS,
 } from '../constants';
-import {
-  ANSWERS,
-  DEFAULT_ANSWERS,
-  type LinteljsConfig,
-} from '../registry';
+import { ANSWERS, type LinteljsConfig } from '../registry';
 
-import { migratedStore, migrateLifted } from './migrationUtils';
 import { isWorkspaceKey } from './projectUtils';
 import {
   isJsonArray,
@@ -35,15 +28,14 @@ import {
 } from './readUtils';
 import { refusedValue } from './recordUtils';
 
-import type {
-  Answers,
-  Library,
-} from '@config/types';
-import type { AnswerRecord } from '../types';
+import type { Answers } from '@config/types';
+import type { AnswerRecord, ShellOffers } from '../types';
 
 type ConfigObject = Partial<Record<keyof typeof EXPECTED, JsonValue>>;
 
 type RawConfig = Record<string, JsonValue>;
+
+type OffersOf = (target: Answers['target']) => ShellOffers;
 
 interface NamedAnswers extends Answers {
   name?: string;
@@ -72,55 +64,47 @@ const schemaVersionOf = (value: JsonValue | undefined): SchemaVersion => {
   return value;
 };
 
-const storeAnswerOf = (parsed: ConfigObject, schemaVersion: number): JsonValue | undefined => {
-  const raw = parsed.store;
-  const wasYesOrNo = schemaVersion === 1 && typeof raw === 'boolean';
-  // Answers nothing but for a `true`, so it is safe to read before knowing whether it applies.
-  const migrated: JsonValue | undefined = migratedStore(raw, () => {
-    return targetFor({
-      ...DEFAULT_ANSWERS,
-      target: readAnswer(ANSWERS.target, parsed.target),
-    }).stores?.[0];
-  });
-
-  return wasYesOrNo ? migrated : raw;
-};
-
-const isFormValue = (item: JsonValue): item is string => {
-  return typeof item === 'string' && item in ANSWERS.form.values;
-};
-
-// The v1 spelling, still reached by a `--libraries react-hook-form` flag.
-const libraryChoices = (value: JsonValue | undefined): Library[] => {
-  const named = isJsonArray(value) ? value.find(isFormValue) : undefined;
-
-  if (named !== undefined) {
-    throw new Error(`${named} is a form library: name it in "form" rather than in "libraries"`);
-  }
-
-  return readAnswer(ANSWERS.libraries, value);
-};
-
 // Read as its own `Record`, so every key it yields is already `AnswerKey`.
 const ANSWER_KEYS = keysOf(ANSWERS);
 
-const refuseMisfit = (answers: Answers, record: TargetRecord): void => {
-  for (const key of ANSWER_KEYS) {
-    const candidate: AnswerRecord = ANSWERS[key];
+const unofferedPickOf = (offered: readonly string[], chosen: JsonValue | undefined): string | undefined => {
+  const picks = isJsonArray(chosen) ? chosen : [chosen];
 
-    if (candidate.slot === undefined || candidate.slot(record)) {
+  return picks
+    .filter((pick) => {
+      return typeof pick === 'string';
+    })
+    .find((pick) => {
+      return !offered.includes(pick);
+    });
+};
+
+// An answer the shell does not ask must sit at its unasked value; one it asks must pick what it offers.
+const refuseMisfit = (answers: Answers, offers: ShellOffers): void => {
+  for (const key of ANSWER_KEYS) {
+    const offered = offers.offered[key];
+
+    if (offered === undefined) {
       continue;
     }
 
+    const candidate: AnswerRecord = ANSWERS[key];
+
     const unasked = unaskedValueOf(candidate);
 
-    if (!isEqual(answers[key], unasked)) {
+    if (offered.length === 0 && !isEqual(answers[key], unasked)) {
       throw new Error(`${key} is not an answer for ${answers.target}`);
+    }
+
+    const unoffered = offered.length > 0 ? unofferedPickOf(offered, answers[key]) : undefined;
+
+    if (unoffered !== undefined) {
+      throw new Error(`${unoffered} is not an answer for ${answers.target}`);
     }
   }
 
   for (const key of ANSWER_KEYS) {
-    const refused = refusedValue(ANSWERS[key], answers[key], record, answers);
+    const refused = refusedValue(ANSWERS[key], answers[key], answers);
 
     if (refused !== undefined) {
       throw new Error(`${refused} is not an answer for ${answers.target}`);
@@ -128,21 +112,12 @@ const refuseMisfit = (answers: Answers, record: TargetRecord): void => {
   }
 };
 
-const lifted = (raw: ConfigObject, schemaVersion: SchemaVersion): ConfigObject => {
-  const fromV1 = schemaVersion === 1;
-
-  const withForm = migrateLifted(raw, fromV1, 'form', ANSWERS.form.values);
-  const withStyling = migrateLifted(withForm, fromV1, 'styling', ANSWERS.styling.values);
-
-  return migrateLifted(withStyling, fromV1, 'data', ANSWERS.data.values);
-};
-
 // The library answers, apart so neither half outgrows its complexity budget.
-const libraryAnswersFrom = (parsed: ConfigObject, schemaVersion: SchemaVersion): Partial<Answers> => {
+const libraryAnswersFrom = (parsed: ConfigObject): Partial<Answers> => {
   const stylingValue = readAnswer(ANSWERS.styling, parsed.styling);
   const formValue = readAnswer(ANSWERS.form, parsed.form);
   const routerValue = readAnswer(ANSWERS.router, parsed.router);
-  const storeValue = readAnswer(ANSWERS.store, storeAnswerOf(parsed, schemaVersion));
+  const storeValue = readAnswer(ANSWERS.store, parsed.store);
   const dataValue = readAnswer(ANSWERS.data, parsed.data);
   const mockingValue = readAnswer(ANSWERS.mocking, parsed.mocking);
   const languagesValue = readAnswer(ANSWERS.languages, parsed.languages);
@@ -164,7 +139,7 @@ const libraryAnswersFrom = (parsed: ConfigObject, schemaVersion: SchemaVersion):
 };
 
 // `exactOptionalPropertyTypes` refuses a key written `undefined`, so each optional answer is a conditional spread.
-const answersFrom = (parsed: ConfigObject, schemaVersion: SchemaVersion): Answers => {
+const answersFrom = (parsed: ConfigObject): Answers => {
   const surfacesValue = readAnswer(ANSWERS.surfaces, parsed.surfaces);
   const hostedFrameworkValue = readAnswer(ANSWERS.hostedFramework, parsed.hostedFramework);
   const managerVersionValue = readAnswer(ANSWERS.packageManagerVersion, parsed.packageManagerVersion);
@@ -184,8 +159,8 @@ const answersFrom = (parsed: ConfigObject, schemaVersion: SchemaVersion): Answer
     packageManager: readAnswer(ANSWERS.packageManager, parsed.packageManager),
     ...(managerVersionValue === undefined ? {} : { packageManagerVersion: managerVersionValue }),
     ...(nodeVersionValue === undefined ? {} : { nodeVersion: nodeVersionValue }),
-    libraries: libraryChoices(parsed.libraries),
-    ...libraryAnswersFrom(parsed, schemaVersion),
+    libraries: readAnswer(ANSWERS.libraries, parsed.libraries),
+    ...libraryAnswersFrom(parsed),
     typeSafety: readAnswer(ANSWERS.typeSafety, parsed.typeSafety),
     agents: readAnswer(ANSWERS.agents, parsed.agents),
     ...(resolveConditionsValue === undefined ? {} : { resolveConditions: resolveConditionsValue }),
@@ -199,9 +174,8 @@ const answersFrom = (parsed: ConfigObject, schemaVersion: SchemaVersion): Answer
   return config;
 };
 
-const projectFrom = (raw: ConfigObject): Answers => {
-  const schemaVersion = schemaVersionOf(raw.schemaVersion);
-  const parsed = lifted(raw, schemaVersion);
+const projectFrom = (parsed: ConfigObject, offersOf: OffersOf): Answers => {
+  const schemaVersion = schemaVersionOf(parsed.schemaVersion);
 
   const unexpected = Object.keys(parsed)
     .find((key) => {
@@ -218,17 +192,10 @@ const projectFrom = (raw: ConfigObject): Answers => {
     throw new Error(`$schema must be ${expectedSchema}`);
   }
 
-  const read = answersFrom(parsed, schemaVersion);
-  const record = targetFor(read);
-  // 1.x had no `jest`, so its React Native record wrote `vitest`.
-  const answers: Answers = schemaVersion === 1 && read.testing === 'vitest' && record.testRunner === 'jest'
-    ? {
-        ...read,
-        testing: 'jest',
-      }
-    : read;
+  const answers = answersFrom(parsed);
+  const offers = offersOf(answers.target);
 
-  refuseMisfit(answers, record);
+  refuseMisfit(answers, offers);
 
   return answers;
 };
@@ -320,21 +287,24 @@ const refuseProjectNames = (layout: Answers['layout'], names: (string | undefine
     }), 'project names');
 };
 
-const readProject = ({ flat, name }: FlatProject): NamedAnswers => {
+const readProject = ({ flat, name }: FlatProject, offersOf: OffersOf): NamedAnswers => {
   const project: NamedAnswers = {
     ...(name === undefined ? {} : { name }),
-    ...projectFrom(flat),
+    ...projectFrom(flat, offersOf),
   };
 
   return project;
 };
 
-const configFrom = (raw: RawConfig): LinteljsConfig => {
+const configFrom = (raw: RawConfig, offersOf: OffersOf): LinteljsConfig => {
   const [first, ...others] = flatProjectsOf(raw);
-  const head = readProject(first);
-  const tail = others.map(readProject);
+  const head = readProject(first, offersOf);
+  const tail = others
+    .map((project) => {
+      return readProject(project, offersOf);
+    });
   const read = [head, ...tail];
-  const workspace = pick(projectFrom(first.flat), WORKSPACE_KEYS);
+  const workspace = pick(head, WORKSPACE_KEYS);
 
   // A v1 config is one unnamed project, so only v2 has names to check.
   if (raw['schemaVersion'] === CURRENT_SCHEMA_VERSION) {
@@ -360,7 +330,8 @@ const configFrom = (raw: RawConfig): LinteljsConfig => {
   return config;
 };
 
-export const parseLinteljsConfig = (text: string): LinteljsConfig => {
+// The caller reads each target's shell offers, since the catalog lives in a ring this one may not import.
+export const parseLinteljsConfig = (text: string, offersOf: OffersOf): LinteljsConfig => {
   try {
     const parsed: unknown = JSON.parse(text);
 
@@ -368,7 +339,7 @@ export const parseLinteljsConfig = (text: string): LinteljsConfig => {
       throw new Error('linteljs.config.json must be a JSON object');
     }
 
-    return configFrom(parsed);
+    return configFrom(parsed, offersOf);
   }
   catch (error) {
     if (error instanceof SyntaxError) {

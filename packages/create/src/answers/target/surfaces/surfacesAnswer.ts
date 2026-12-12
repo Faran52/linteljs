@@ -6,10 +6,6 @@ export const surfacesAnswer = {
   key: 'surfaces',
   flag: 'surfaces',
   prompt: 'Surfaces',
-  note: 'webextension only',
-  slot: (target) => {
-    return target.hostsBrowser === true;
-  },
   kind: 'optionalMulti',
   values: {
     'popup': {

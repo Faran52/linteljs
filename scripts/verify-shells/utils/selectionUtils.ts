@@ -9,7 +9,8 @@ import {
   combosOf,
   pinnedPassOf,
 } from '@choices/utils/comboUtils';
-import { coveringSubset } from '@e2e/matrix/utils/pairwiseUtils';
+
+import { coveringSubset } from './pairwiseUtils';
 
 export const targetsOf = (questions: readonly Question[]): string[] => {
   const targets = questions

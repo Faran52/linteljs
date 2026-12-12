@@ -27,7 +27,6 @@ const TREE: Record<string, string> = {
   'common/languages/ja/': '',
   'shells/demo/share.json': '{ "defaults": { "testing": "vitest", "libraries": ["zod"] } }',
   'shells/demo/base/src/': '',
-  'shells/demo/browsers/chrome/': '',
   'shells/demo/testing/vitest/': '',
   'shells/demo/mocking/msw/testing/vitest/': '',
   'shells/demo/styling/share.json': '{ "groups": { "atomic": ["stylex", "tailwind"] } }',

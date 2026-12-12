@@ -5,10 +5,6 @@ export const hostedFrameworkAnswer = {
   key: 'hostedFramework',
   flag: 'hosted',
   prompt: 'UI framework',
-  note: 'webextension and astro only',
-  slot: (target) => {
-    return target.hostsFramework === true;
-  },
   kind: 'optionalChoice',
   none: {
     label: 'None',

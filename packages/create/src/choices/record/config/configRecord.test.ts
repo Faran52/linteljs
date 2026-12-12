@@ -1,8 +1,19 @@
-import { expect, it } from 'vitest';
+import { type OffersOf, shippedOffers } from '@mocks/shippedOffers';
+import {
+  beforeAll,
+  expect,
+  it,
+} from 'vitest';
 
 import { CONFIG_SCHEMA_URL } from '@answers';
 
 import { configRecord } from './configRecord';
+
+let offersOf: OffersOf;
+
+beforeAll(async () => {
+  offersOf = await shippedOffers();
+});
 
 it('records the workspace answers once and each project under projects, defaults filled', () => {
   const text = configRecord([
@@ -21,7 +32,7 @@ it('records the workspace answers once and each project under projects, defaults
         layout: 'monorepo',
       },
     },
-  ]);
+  ], offersOf);
   const parsed: unknown = JSON.parse(text);
 
   const closed = text.endsWith('}\n');
@@ -55,7 +66,7 @@ it('leaves an optional choice answered none unrecorded, and keeps a choice whose
       form: 'none',
       testing: 'none',
     },
-  }]);
+  }], offersOf);
   const parsed: unknown = JSON.parse(text);
 
   expect(parsed).not.toHaveProperty([
@@ -76,7 +87,7 @@ it('throws on a record the config reader refuses', () => {
     return configRecord([{
       name: 'app',
       answers: { target: 'cobol' },
-    }]);
+    }], offersOf);
   };
 
   expect(recording).toThrow(/target/u);

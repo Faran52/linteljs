@@ -71,7 +71,7 @@ export type Agent = 'antigravity' | 'claude-code' | 'codex' | 'copilot' | 'curso
 
 export type Plugin = 'ponytail' | 'context7' | 'frontend-design';
 
-// A record's value reads `Answers` (`plugins.askedWhen`), so this is written out, not derived.
+// A record's value reads `Answers` (`rtk-query`'s `only`), so this is written out, not derived.
 export interface Answers {
   target: TargetId;
   browser: Browser;

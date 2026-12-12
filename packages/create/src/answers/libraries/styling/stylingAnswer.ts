@@ -5,10 +5,6 @@ export const stylingAnswer = {
   key: 'styling',
   flag: 'styling',
   prompt: 'Styling',
-  note: 'not on typescript',
-  slot: (target) => {
-    return target.packageProject !== true;
-  },
   kind: 'optionalChoice',
   none: {
     label: 'None',
@@ -23,9 +19,6 @@ export const stylingAnswer = {
       label: 'StyleX',
       hint: 'Compile-time atomic CSS with typed tokens',
       // Angular templates have no spread site for `stylex.props`; React Native would need `react-strict-dom`.
-      only: (target) => {
-        return target.id !== 'angular' && target.id !== 'react-native';
-      },
     },
   },
 } as const satisfies OptionalChoiceRecord<Styling>;

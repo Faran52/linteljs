@@ -1,79 +1,42 @@
-import {
-  mkdir,
-  mkdtemp,
-  rm,
-  symlink,
-} from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { join, parse } from 'node:path';
 
 import {
-  afterEach,
-  beforeEach,
   describe,
   expect,
   it,
+  vi,
 } from 'vitest';
 
-import { safeProjectPath } from './pathUtils';
+import { TEMPLATES_ROOT } from './pathUtils';
 
-let cwd = '';
+const SKILL = 'project/plugins/linteljs/skills/linteljs/SKILL.md';
 
-beforeEach(async () => {
-  const prefix = join(tmpdir(), 'linteljs-path-');
-  cwd = await mkdtemp(prefix);
-});
+describe('TEMPLATES_ROOT', () => {
+  it('points at the assets directory the shipped files actually live in', async () => {
+    const skill = await readFile(join(TEMPLATES_ROOT, SKILL), 'utf8');
 
-afterEach(async () => {
-  await rm(cwd, {
-    recursive: true,
-    force: true,
-  });
-});
-
-describe('safeProjectPath', () => {
-  it('resolves a relative target against the project root', async () => {
-    const actual = await safeProjectPath(cwd, 'src/main.tsx');
-    expect(actual).toBe(join(cwd, 'src', 'main.tsx'));
+    expect(skill).toContain('name: linteljs');
   });
 
-  it('resolves a target under a parent directory that already exists', async () => {
-    await mkdir(join(cwd, 'src'));
+  it('stops at the filesystem root when no templates directory sits above it', async () => {
+    vi.resetModules();
 
-    const actual = await safeProjectPath(cwd, 'src/main.tsx');
-    expect(actual).toBe(join(cwd, 'src', 'main.tsx'));
-  });
+    vi.doMock('node:fs', async (importOriginal) => {
+      const actual = await importOriginal<typeof import('node:fs')>();
+      const fs = {
+        ...actual,
+        existsSync: () => {
+          return false;
+        },
+      };
+      return fs;
+    });
 
-  it('resolves a target at the root of a project that is itself a symbolic link', async () => {
-    await mkdir(join(cwd, 'real'));
-    await symlink(join(cwd, 'real'), join(cwd, 'linked'));
+    const { TEMPLATES_ROOT: root } = await import('./pathUtils');
 
-    const actual = await safeProjectPath(join(cwd, 'linked'), 'package.json');
-    expect(actual).toBe(join(cwd, 'linked', 'package.json'));
-  });
+    vi.doUnmock('node:fs');
 
-  it('refuses an absolute target', async () => {
-    const promise = safeProjectPath(cwd, join(cwd, 'src/main.tsx'));
-    await expect(promise).rejects.toThrow('must be a relative path');
-  });
-
-  it('refuses a target that climbs out of the project', async () => {
-    const promise = safeProjectPath(cwd, '../x');
-    await expect(promise).rejects.toThrow('must be a relative path');
-    const escaping = safeProjectPath(cwd, '..');
-    await expect(escaping).rejects.toThrow('must be a relative path');
-  });
-
-  it.each(['', '.'])('refuses %j, which names the project root', async (target) => {
-    const promise = safeProjectPath(cwd, target);
-    await expect(promise).rejects.toThrow('must be a relative path');
-  });
-
-  it('refuses a target reached through a symbolic link', async () => {
-    await mkdir(join(cwd, 'real'));
-    await symlink(join(cwd, 'real'), join(cwd, 'linked'));
-
-    const promise = safeProjectPath(cwd, 'linked/a.txt');
-    await expect(promise).rejects.toThrow('symbolic link');
+    expect(root).toBe(join(parse(root).root, 'templates'));
   });
 });

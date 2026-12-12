@@ -1,7 +1,6 @@
 import {
   accessSync,
   constants,
-  globSync,
   statSync,
 } from 'node:fs';
 import {
@@ -9,16 +8,12 @@ import {
   lstat,
   readdir,
   readFile,
-  rmdir,
 } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 
 interface CodedError extends Error {
   code: string;
 }
-
-// `node:fs` is importable from `disk/` alone, so this is the one place to substitute.
-export { rename, rm } from 'node:fs/promises';
 
 // Sync because its answer feeds a `spawnSync`: `spawns/` resolves a binary with no asynchronous point to wait at.
 export const isExecutableFile = (path: string): boolean => {
@@ -76,55 +71,6 @@ export const readIfPresent = async (path: string): Promise<string | null> => {
 
     throw error;
   }
-};
-
-// A directory still holding something stays; any other failure, absence included, is an error.
-export const rmdirIfEmpty = async (path: string): Promise<void> => {
-  try {
-    await rmdir(path);
-  }
-  catch (error) {
-    if (hasCode(error, 'ENOTEMPTY')) {
-      return;
-    }
-
-    throw error;
-  }
-};
-
-export const allPresent = async (cwd: string, candidates: string[]): Promise<string[]> => {
-  const checked = candidates
-    .map(async (candidate) => {
-      const isPresent = await entryExists(join(cwd, candidate));
-
-      return isPresent ? candidate : undefined;
-    });
-
-  const found = await Promise.all(checked);
-
-  return found
-    .filter((candidate) => {
-      return candidate !== undefined;
-    });
-};
-
-// Path and content per match, so two snapshots differ exactly where a file was rewritten.
-export const globPaths = (cwd: string, pattern: string): string[] => {
-  return globSync(pattern, { cwd })
-    .toSorted((left, right) => {
-      return left.localeCompare(right);
-    });
-};
-
-export const globSnapshot = async (cwd: string, pattern: string): Promise<string[]> => {
-  const reads = globSync(pattern, { cwd })
-    .map(async (path) => {
-      const content = await readFile(join(cwd, path));
-
-      return `${path}\0${content.toString()}`;
-    });
-
-  return await Promise.all(reads);
 };
 
 // A missing directory holds nothing, so a framework without a styling's drawers reads as none.
