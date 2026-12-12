@@ -40,7 +40,7 @@ when a version's change lives in a sibling it is described there instead:
   `solid()` each add a `linteljs/<layer>/ignores` block with what the framework's own config ignores (README,
   Layers), so a config that linted `dist/` or `.next/` under one of them no longer does. Expo's `dist/*` is a
   `linteljs/expo/ignores` block the `expo` framework adds; `reactNative()` alone ignores `android/app/build/**`.
-  `framework: 'vite-crx'` adds a `linteljs/vite-crx/ignores` block with `.output/**` and `.wxt/**`.
+  `framework: 'vite-crx'` adds a `linteljs/vite-crx/ignores` block with `dist/**`.
 - **`base` lays out lists at three or more.** `@linteljs/member-newline` owns object literals, object patterns,
   interfaces and type literals, and `@linteljs/array-newline` arrays: three or more items go one per line, two or
   fewer stay as written unless half split. `@stylistic/object-property-newline`, which split at two, is off, and

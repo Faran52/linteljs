@@ -81,7 +81,6 @@ export interface TailwindOptions {
   entryPoint?: string;
 }
 
-// WXT has no angular module.
 export type ViteCrxIsland = Exclude<Island, 'angular'>;
 
 interface AnswerOptions

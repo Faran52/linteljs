@@ -55,7 +55,7 @@ const EXPO_IGNORES: Layer = [
 const VITE_CRX_IGNORES: Layer = [
   {
     name: 'linteljs/vite-crx/ignores',
-    ignores: ['.output/**', '.wxt/**'],
+    ignores: ['dist/**'],
   },
 ];
 

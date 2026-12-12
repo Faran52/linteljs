@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import {
   enabledRuleIdsFor,
   frameworkRuleIdsFor,
+  isIgnored,
   messagesForFile,
   NEXT_PROJECT,
   ruleIdsFor,
@@ -562,9 +563,9 @@ describe('linteljs', () => {
   });
 
   it('composes the one island vite-crx hosts and its ignores, and no framework without one', async () => {
-    const wxtIgnores = {
+    const viteCrxIgnores = {
       name: 'linteljs/vite-crx/ignores',
-      ignores: ['.output/**', '.wxt/**'],
+      ignores: ['dist/**'],
     };
     const hosted = await linteljs({
       framework: 'vite-crx',
@@ -572,11 +573,18 @@ describe('linteljs', () => {
       typescript: false,
     });
     const solidAlone = await linteljs({ framework: 'solid', typescript: false });
-    expect(hosted).toEqual([...solidAlone, wxtIgnores]);
+    expect(hosted).toEqual([...solidAlone, viteCrxIgnores]);
 
     const bare = await linteljs({ framework: 'vite-crx', typescript: false });
     const plain = await linteljs({ typescript: false });
-    expect(bare).toEqual([...plain, wxtIgnores]);
+    expect(bare).toEqual([...plain, viteCrxIgnores]);
+  });
+
+  it('ignores the crxjs build output for vite-crx', async () => {
+    const config = await linteljs({ framework: 'vite-crx', typescript: false });
+    const ignored = await isIgnored(config, 'dist/assets/background.js');
+
+    expect(ignored).toBe(true);
   });
 
   it('checks its options before it loads anything', async () => {

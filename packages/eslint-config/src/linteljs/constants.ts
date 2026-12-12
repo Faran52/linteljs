@@ -75,11 +75,11 @@ export const EXPO_LAYER: Layer = [
   },
 ];
 
-// WXT's build output and generated types.
+// crxjs builds to dist.
 export const VITE_CRX_LAYER: Layer = [
   {
     name: 'linteljs/vite-crx/ignores',
-    ignores: ['.output/**', '.wxt/**'],
+    ignores: ['dist/**'],
   },
 ];
 
