@@ -6,7 +6,7 @@ import {
   ref,
 } from 'vue';
 
-import { dataProvider } from '@lib/providers/data/dataProvider';
+import { installProviders } from '@lib/providers/installProviders';
 import { fallbackLanguage } from '@i18n/config';
 
 import ContactPage from './ContactPage.vue';
@@ -19,8 +19,8 @@ interface Props {
 
 const props = defineProps<Props>();
 
-// An island is its own Vue app, so it installs the provider its page reads.
-getCurrentInstance()?.appContext.app.use(dataProvider);
+// An island is its own Vue app, so it installs the providers its page reads.
+getCurrentInstance()?.appContext.app.use(installProviders);
 
 // The build language until mounted, so hydration matches; then `<html lang>`, which the switcher sets.
 const language = ref<string>(fallbackLanguage);

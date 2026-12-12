@@ -5,7 +5,7 @@ import {
   waitFor,
 } from '@testing-library/react';
 
-import { DataProvider } from '@lib/providers/data/DataProvider';
+import { AppProviders } from '@lib/providers/AppProviders';
 
 import { ContactPage } from './ContactPage';
 
@@ -21,9 +21,9 @@ export const testing = {
 
 export const mountPage = (inEnglish: (key: ContactCopyKey) => string): void => {
   render(
-    <DataProvider>
+    <AppProviders>
       <ContactPage translate={inEnglish} />
-    </DataProvider>,
+    </AppProviders>,
   );
 };
 

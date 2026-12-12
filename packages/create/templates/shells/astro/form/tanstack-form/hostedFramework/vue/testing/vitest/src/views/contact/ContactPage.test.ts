@@ -1,12 +1,12 @@
 import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 
-import { dataProvider } from '@lib/providers/data/dataProvider';
+import { installProviders } from '@lib/providers/installProviders';
 
 import ContactPage from './ContactPage.vue';
 
 const mounted = {
-  global: { plugins: [dataProvider] },
+  global: { plugins: [installProviders] },
   props: {
     phrase: (key: string): string => {
       return `t:${key}`;

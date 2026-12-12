@@ -1,6 +1,6 @@
 import { type FC, useSyncExternalStore } from 'react';
 
-import { DataProvider } from '@lib/providers/data/DataProvider';
+import { AppProviders } from '@lib/providers/AppProviders';
 import { fallbackLanguage } from '@i18n/config';
 
 import { ContactPage } from './ContactPage';
@@ -29,7 +29,7 @@ const builtLanguage = (): string => {
   return fallbackLanguage;
 };
 
-// An island is its own React root, so it brings its provider.
+// An island is its own React root, so it brings its providers.
 export const ContactIsland: FC<ContactIslandProps> = ({ copy }) => {
   const language = useSyncExternalStore(onLanguage, pageLanguage, builtLanguage);
 
@@ -38,8 +38,8 @@ export const ContactIsland: FC<ContactIslandProps> = ({ copy }) => {
   };
 
   return (
-    <DataProvider>
+    <AppProviders>
       <ContactPage translate={translate} />
-    </DataProvider>
+    </AppProviders>
   );
 };

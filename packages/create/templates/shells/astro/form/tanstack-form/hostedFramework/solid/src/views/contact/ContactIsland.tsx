@@ -1,6 +1,6 @@
 import { createSignal, onSettled } from 'solid-js';
 
-import { DataProvider } from '@lib/providers/data/DataProvider';
+import { AppProviders } from '@lib/providers/AppProviders';
 import { fallbackLanguage } from '@i18n/config';
 
 import { ContactPage } from './ContactPage';
@@ -12,7 +12,7 @@ interface ContactIslandProps {
   readonly copy: ContactCopy;
 }
 
-// An island is its own Solid root, so it brings its provider.
+// An island is its own Solid root, so it brings its providers.
 export const ContactIsland = (props: ContactIslandProps): JSX.Element => {
   // The build language until mounted, so hydration matches; then `<html lang>`, which the switcher sets.
   const [language, setLanguage] = createSignal<string>(fallbackLanguage);
@@ -38,8 +38,8 @@ export const ContactIsland = (props: ContactIslandProps): JSX.Element => {
   };
 
   return (
-    <DataProvider>
+    <AppProviders>
       <ContactPage translate={translate} />
-    </DataProvider>
+    </AppProviders>
   );
 };
