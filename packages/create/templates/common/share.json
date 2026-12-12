@@ -14,5 +14,11 @@
     "languages": [
       "en"
     ]
-  }
+  },
+  "allowBuilds": [
+    "@swc/core",
+    "fsevents",
+    "sharp",
+    "unrs-resolver"
+  ]
 }

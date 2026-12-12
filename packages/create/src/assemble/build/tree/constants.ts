@@ -10,6 +10,9 @@ export const FACTS = [
 // Pinned until the package manager question reaches the assembler.
 export const PACKAGE_MANAGER: PackageManager = 'pnpm';
 
+// Its share folds into every tree.
+export const COMMON_ROOT = 'common';
+
 // Every project gets this folder whatever the answers; its suites are always left out.
 export const PROJECT_ROOT = 'project';
 

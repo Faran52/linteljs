@@ -560,9 +560,38 @@ it('allows the builds the angular-cli shell carries in its pnpm-workspace.yaml',
   const expected = [
     'allowBuilds:',
     '  \'@parcel/watcher\': true',
+    '  \'@swc/core\': true',
     '  \'esbuild\': true',
+    '  \'fsevents\': true',
     '  \'lmdb\': true',
     '  \'msgpackr-extract\': true',
+    '  \'sharp\': true',
+    '  \'unrs-resolver\': true',
+  ].join('\n');
+
+  expect(allowBuilds).toBe(expected);
+});
+
+it('allows the builds the common share carries in a shell that names none', async () => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'typescript');
+  const answers = answersCheck(questions, catalog, { target: 'typescript' });
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-app');
+  const workspace = tree.writes
+    .find(({ path }) => {
+      return path === 'pnpm-workspace.yaml';
+    });
+  const allowBuilds = workspace?.content
+    .split('\n\n')
+    .find((block) => {
+      return block.startsWith('allowBuilds:');
+    });
+  const expected = [
+    'allowBuilds:',
+    '  \'@swc/core\': true',
+    '  \'fsevents\': true',
+    '  \'sharp\': true',
+    '  \'unrs-resolver\': true',
   ].join('\n');
 
   expect(allowBuilds).toBe(expected);

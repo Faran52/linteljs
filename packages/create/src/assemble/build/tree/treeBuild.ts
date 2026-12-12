@@ -31,6 +31,7 @@ import { packageJsonWriter } from '../../write/package-json/packageJsonWriter';
 import { pnpmWorkspaceWriter } from '../../write/pnpm-workspace/pnpmWorkspaceWriter';
 
 import {
+  COMMON_ROOT,
   FACTS,
   PACKAGE_MANAGER,
   PROJECT_LEFT_OUT,
@@ -230,7 +231,8 @@ const generatedOf = (share: Share): TreeWrite[] => {
   return generated;
 };
 
-// The shell's shares name its layers and facts; the layers then the shell are listed, in read order.
+// The shell's shares name its layers and facts; the layers then the shell are listed, in read order. The common share
+// lies under every tree: a layer or the shell keeps its own scalar, and lists union.
 export const selectionOf = async (
   root: string,
   questions: readonly Question[],
@@ -260,12 +262,15 @@ export const selectionOf = async (
   const layers = perLayer.flat();
   const shellDrawn = await layerReader(root, shell, given, withTests, disk);
   const project = await projectRead(root, disk);
+  const common = await drawerReader(root, COMMON_ROOT, false, disk);
+  const folded = foldedShare([...layers, ...shellDrawn]);
+  const share = shareMergeOf(folded, common.share).merged;
   const selection: Selection = {
     target,
     project,
     layers,
     shell: shellDrawn,
-    share: foldedShare([...layers, ...shellDrawn]),
+    share,
   };
 
   return selection;
