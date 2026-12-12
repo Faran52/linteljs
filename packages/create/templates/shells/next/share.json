@@ -48,6 +48,9 @@
     "stylelint-order",
     "typescript"
   ],
+  "allowBuilds": [
+    "@parcel/watcher"
+  ],
   "pages": {
     "home": "src/app",
     "about": "src/app/about",

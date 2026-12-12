@@ -17,5 +17,8 @@
     "vue-eslint-parser",
     "vue-tsc"
   ],
+  "allowBuilds": [
+    "vue-demi"
+  ],
   "framework": "vue"
 }

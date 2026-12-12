@@ -39,6 +39,9 @@
     "stylelint-order",
     "typescript"
   ],
+  "allowBuilds": [
+    "esbuild"
+  ],
   "pages": {
     "home": "src/views/home",
     "about": "src/views/about",

@@ -543,6 +543,31 @@ it('builds the vite-react tree from its defaults', async () => {
   expect(paths).not.toContain('tsconfig.json');
 });
 
+it('allows the builds the angular-cli shell carries in its pnpm-workspace.yaml', async () => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'angular-cli');
+  const answers = answersCheck(questions, catalog, { target: 'angular-cli' });
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-app');
+  const workspace = tree.writes
+    .find(({ path }) => {
+      return path === 'pnpm-workspace.yaml';
+    });
+  const allowBuilds = workspace?.content
+    .split('\n\n')
+    .find((block) => {
+      return block.startsWith('allowBuilds:');
+    });
+  const expected = [
+    'allowBuilds:',
+    '  \'@parcel/watcher\': true',
+    '  \'esbuild\': true',
+    '  \'lmdb\': true',
+    '  \'msgpackr-extract\': true',
+  ].join('\n');
+
+  expect(allowBuilds).toBe(expected);
+});
+
 it('places the project folder in every tree, its suites and what the tarball leaves out kept out', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');

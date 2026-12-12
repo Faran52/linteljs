@@ -50,6 +50,9 @@
     "vue-eslint-parser",
     "vue-tsc"
   ],
+  "allowBuilds": [
+    "vue-demi"
+  ],
   "pages": {
     "home": "src/views/home",
     "about": "src/views/about",

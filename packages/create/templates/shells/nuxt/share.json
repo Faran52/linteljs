@@ -49,6 +49,11 @@
     "vue-eslint-parser",
     "vue-tsc"
   ],
+  "allowBuilds": [
+    "better-sqlite3",
+    "esbuild",
+    "vue-demi"
+  ],
   "pages": {
     "home": "src/views/home",
     "about": "src/views/about",

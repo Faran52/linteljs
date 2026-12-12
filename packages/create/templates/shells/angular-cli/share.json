@@ -48,6 +48,12 @@
     "typescript",
     "vite"
   ],
+  "allowBuilds": [
+    "@parcel/watcher",
+    "esbuild",
+    "lmdb",
+    "msgpackr-extract"
+  ],
   "overrides": [
     {
       "parent": "@oxc-parser/binding-wasm32-wasi",
