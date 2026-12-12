@@ -29,6 +29,7 @@ import { eslintConfigWriter } from '../../write/eslint-config/eslintConfigWriter
 import { gitignoreWriter } from '../../write/gitignore/gitignoreWriter';
 import { packageJsonWriter } from '../../write/package-json/packageJsonWriter';
 import { pnpmWorkspaceWriter } from '../../write/pnpm-workspace/pnpmWorkspaceWriter';
+import { providersWriter } from '../../write/providers/providersWriter';
 
 import {
   COMMON_ROOT,
@@ -198,6 +199,12 @@ const KEYED_WRITERS: KeyedWriter[] = [
     path: '.gitignore',
     source: 'assemble/write/gitignore',
     writer: gitignoreWriter,
+  },
+  {
+    keys: ['providers'],
+    path: 'src/lib/providers/AppProviders.tsx',
+    source: 'assemble/write/providers',
+    writer: providersWriter,
   },
 ];
 

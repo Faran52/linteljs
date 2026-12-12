@@ -94,6 +94,7 @@ const TREE: Record<string, string> = {
     eslint: { framework: 'react' },
     gitignore: ['dist', '.env'],
     allowBuilds: ['msw'],
+    providers: [],
   }),
   'shells/pinned/share.json': JSON.stringify({ overrides: [
     {
@@ -104,6 +105,13 @@ const TREE: Record<string, string> = {
   'shells/keyed/styling/extra/share.json': JSON.stringify({
     gitignore: ['.env', 'coverage/'],
     allowBuilds: ['@swc/core'],
+    providers: [
+      {
+        from: '@lib/providers/data/DataProvider',
+        name: 'DataProvider',
+        order: 300,
+      },
+    ],
   }),
 };
 
@@ -391,6 +399,11 @@ describe('treeBuild on a crafted shell', () => {
         '.gitignore',
         'dist\n.env\ncoverage/\n',
         'assemble/write/gitignore',
+      ],
+      [
+        'src/lib/providers/AppProviders.tsx',
+        expect.stringContaining('  return <DataProvider>{children}</DataProvider>;'),
+        'assemble/write/providers',
       ],
     ]);
   });
