@@ -1,8 +1,5 @@
 {
   "$schema": "../../../../schemas/share.schema.json",
-  "allowBuilds": [
-    "msw"
-  ],
   "tsconfig": {
     "compilerOptions": {
       "paths": {
