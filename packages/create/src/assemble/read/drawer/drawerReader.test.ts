@@ -16,7 +16,11 @@ import {
   it,
 } from 'vitest';
 
-import { drawerReader } from './drawerReader';
+import {
+  DISK,
+  type DiskPort,
+  drawerReader,
+} from './drawerReader';
 
 const BASE = 'frameworks/react/any/base';
 
@@ -86,5 +90,29 @@ describe('drawerReader', () => {
     const reading = drawerReader(root, 'bad', true);
 
     await expect(reading).rejects.toThrow('bad/share.json is not an object');
+  });
+
+  it('reads through the disk port it is given', async () => {
+    const asked: string[] = [];
+    const disk: DiskPort = {
+      ...DISK,
+      filesUnder: async (path) => {
+        asked.push(path);
+
+        return await DISK.filesUnder(path);
+      },
+      readIfPresent: async (path) => {
+        asked.push(path);
+
+        return await DISK.readIfPresent(path);
+      },
+    };
+
+    const drawn = await drawerReader(DRAWERS_ROOT, BASE, true, disk);
+    const plain = await drawerReader(DRAWERS_ROOT, BASE, true);
+    const directory = join(DRAWERS_ROOT, BASE);
+
+    expect(drawn).toEqual(plain);
+    expect(asked).toEqual([directory, join(directory, 'share.json')]);
   });
 });

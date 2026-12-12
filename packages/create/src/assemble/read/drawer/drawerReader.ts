@@ -4,7 +4,11 @@ import { omit } from 'es-toolkit';
 
 import { parsedAs } from '@utils/objectUtils';
 
-import { filesUnder, readIfPresent } from '@disk';
+import {
+  directoriesIn,
+  filesUnder,
+  readIfPresent,
+} from '@disk';
 
 import { isShare, type Share } from '../../utils/shareUtils';
 
@@ -19,13 +23,31 @@ export interface Drawn {
   share: Share;
 }
 
+// The disk reads a selection makes, so a caller can serve them from memory.
+export interface DiskPort {
+  directoriesIn: (path: string) => Promise<string[]>;
+  filesUnder: (path: string) => Promise<string[]>;
+  readIfPresent: (path: string) => Promise<string | null>;
+}
+
+export const DISK: DiskPort = {
+  directoriesIn,
+  filesUnder,
+  readIfPresent,
+};
+
 const SHARE_FILE = 'share.json';
 
 // `drawer` is a path under `root`; a drawer may hold files only, a share only, or both.
-export const drawerReader = async (root: string, drawer: string, withTests: boolean): Promise<Drawn> => {
+export const drawerReader = async (
+  root: string,
+  drawer: string,
+  withTests: boolean,
+  disk: DiskPort = DISK,
+): Promise<Drawn> => {
   const directory = join(root, drawer);
-  const paths = await filesUnder(directory);
-  const text = await readIfPresent(join(directory, SHARE_FILE));
+  const paths = await disk.filesUnder(directory);
+  const text = await disk.readIfPresent(join(directory, SHARE_FILE));
   const parsed = text === null ? {} : parsedAs(text, isShare);
 
   if (parsed === null) {

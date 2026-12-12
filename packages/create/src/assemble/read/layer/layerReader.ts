@@ -2,21 +2,24 @@ import { join } from 'node:path';
 
 import { parsedAs } from '@utils/objectUtils';
 
-import { directoriesIn, readIfPresent } from '@disk';
-
 import {
   isShare,
   type Share,
   shareOf,
   stringsOf,
 } from '../../utils/shareUtils';
-import { drawerReader, type Drawn } from '../drawer/drawerReader';
+import {
+  DISK,
+  type DiskPort,
+  drawerReader,
+  type Drawn,
+} from '../drawer/drawerReader';
 
 // Question key or fact -> the values given; a key with none still marks its folder as a question.
 export type Given = Record<string, string[]>;
 
-const groupsOf = async (root: string, question: string): Promise<Share> => {
-  const text = await readIfPresent(join(root, question, 'share.json'));
+const groupsOf = async (root: string, question: string, disk: DiskPort): Promise<Share> => {
+  const text = await disk.readIfPresent(join(root, question, 'share.json'));
   const share = text === null ? {} : parsedAs(text, isShare);
 
   if (share === null) {
@@ -38,14 +41,14 @@ const isPicked = (option: string, values: string[], groups: Share): boolean => {
 };
 
 // `folder` itself, its `base`, and each value folder its questions pick, at any depth.
-const foldersUnder = async (root: string, folder: string, given: Given): Promise<string[]> => {
-  const names = await directoriesIn(join(root, folder));
+const foldersUnder = async (root: string, folder: string, given: Given, disk: DiskPort): Promise<string[]> => {
+  const names = await disk.directoriesIn(join(root, folder));
   const perName = names
     .map(async (name) => {
       const path = `${folder}/${name}`;
 
       if (name === 'base') {
-        return await foldersUnder(root, path, given);
+        return await foldersUnder(root, path, given, disk);
       }
 
       const values = given[name];
@@ -54,14 +57,14 @@ const foldersUnder = async (root: string, folder: string, given: Given): Promise
         return [];
       }
 
-      const groups = await groupsOf(root, path);
-      const options = await directoriesIn(join(root, path));
+      const groups = await groupsOf(root, path, disk);
+      const options = await disk.directoriesIn(join(root, path));
       const picked = options
         .filter((option) => {
           return isPicked(option, values, groups);
         })
         .map(async (option) => {
-          return await foldersUnder(root, `${path}/${option}`, given);
+          return await foldersUnder(root, `${path}/${option}`, given, disk);
         });
       const nested = await Promise.all(picked);
 
@@ -75,15 +78,21 @@ const foldersUnder = async (root: string, folder: string, given: Given): Promise
 };
 
 // `layer` is a path under `root` (`kit/react`); each picked folder reads as a drawer, less its nested folders.
-export const layerReader = async (root: string, layer: string, given: Given, withTests: boolean): Promise<Drawn[]> => {
-  const folders = await foldersUnder(root, layer, given);
+export const layerReader = async (
+  root: string,
+  layer: string,
+  given: Given,
+  withTests: boolean,
+  disk: DiskPort = DISK,
+): Promise<Drawn[]> => {
+  const folders = await foldersUnder(root, layer, given, disk);
   const nestedRoots = ['base', ...Object.keys(given)]
     .map((name) => {
       return `${name}/`;
     });
   const reads = folders
     .map(async (folder) => {
-      const drawn = await drawerReader(root, folder, withTests);
+      const drawn = await drawerReader(root, folder, withTests, disk);
       const files = drawn.files
         .filter(({ path }) => {
           return !nestedRoots

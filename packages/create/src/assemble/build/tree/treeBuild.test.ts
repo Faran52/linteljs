@@ -21,6 +21,8 @@ import { catalogReader } from '@choices/read/catalog/catalogReader';
 import { manifestReader, type Question } from '@choices/read/manifest/manifestReader';
 import { TEMPLATES_ROOT } from '@disk';
 
+import { DISK, type DiskPort } from '../../read/drawer/drawerReader';
+
 import {
   selectionBuild,
   selectionOf,
@@ -350,6 +352,41 @@ describe('treeBuild on a crafted shell', () => {
       'read shells/bare/base/index.html',
       `${JSON.stringify({ name: 'demo-app' }, null, 2)}\n`,
     ]);
+  });
+
+  it('lists every folder through the disk port it is given', async () => {
+    const asked = new Set<string>();
+    const disk: DiskPort = {
+      directoriesIn: async (path) => {
+        asked.add(path);
+
+        return await DISK.directoriesIn(path);
+      },
+      filesUnder: async (path) => {
+        asked.add(path);
+
+        return await DISK.filesUnder(path);
+      },
+      readIfPresent: async (path) => {
+        asked.add(path);
+
+        return await DISK.readIfPresent(path);
+      },
+    };
+    const answers = {
+      target: 'demo',
+      styling: 'extra',
+      testing: 'vitest',
+    };
+
+    const selection = await selectionOf(root, QUESTIONS, answers, disk);
+    const plain = await selectionOf(root, QUESTIONS, answers);
+    const shell = join(root, 'shells/demo');
+    const layer = join(root, 'kit');
+
+    expect(selection).toEqual(plain);
+    expect(asked).toContain(shell);
+    expect(asked).toContain(layer);
   });
 
   it('refuses answers with no target', async () => {

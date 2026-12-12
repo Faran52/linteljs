@@ -1,4 +1,5 @@
-import { type Selection, type TextReader } from '@assemble/build/tree/treeBuild';
+import { type Selection } from '@assemble/build/tree/treeBuild';
+import { type DiskPort } from '@assemble/read/drawer/drawerReader';
 import { type Catalog } from '@choices/read/catalog/catalogReader';
 import { type Answered, type Question } from '@choices/read/manifest/manifestReader';
 import {
@@ -58,9 +59,8 @@ export const selectionKeyOf = (selection: Selection): string => {
   return parts.join('\n');
 };
 
-// A file shared by many selections is read once per run.
-export const cachedReader = (read: TextReader): TextReader => {
-  const reads = new Map<string, Promise<string | null>>();
+const cachedByPath = <T>(read: (path: string) => Promise<T>): ((path: string) => Promise<T>) => {
+  const reads = new Map<string, Promise<T>>();
 
   return async (path) => {
     const known = reads.get(path) ?? read(path);
@@ -69,4 +69,15 @@ export const cachedReader = (read: TextReader): TextReader => {
 
     return await known;
   };
+};
+
+// A folder or file shared by many selections is listed or read once per run.
+export const cachedDisk = (disk: DiskPort): DiskPort => {
+  const cached: DiskPort = {
+    directoriesIn: cachedByPath(disk.directoriesIn),
+    filesUnder: cachedByPath(disk.filesUnder),
+    readIfPresent: cachedByPath(disk.readIfPresent),
+  };
+
+  return cached;
 };

@@ -5,9 +5,10 @@ import process from 'node:process';
 import { parseArgs } from 'node:util';
 
 import { selectionBuild, selectionOf } from '@assemble/build/tree/treeBuild';
+import { DISK } from '@assemble/read/drawer/drawerReader';
 import { catalogReader } from '@choices/read/catalog/catalogReader';
 import { manifestReader } from '@choices/read/manifest/manifestReader';
-import { readIfPresent, TEMPLATES_ROOT } from '@disk';
+import { TEMPLATES_ROOT } from '@disk';
 
 import { checksRun } from '../../packages/create/src/verify/run/checks/checksRun.ts';
 import { log, logError } from '../../packages/create/templates/project/scripts/utils/loggerUtils.ts';
@@ -20,7 +21,7 @@ import {
 import { failsOn, summaryOf } from './utils/reportUtils.ts';
 import {
   answerSetsOf,
-  cachedReader,
+  cachedDisk,
   selectionKeyOf,
   targetsOf,
 } from './utils/selectionUtils.ts';
@@ -46,7 +47,7 @@ if (targets.length === 0) {
   process.exitCode = 1;
 }
 
-const read = cachedReader(readIfPresent);
+const disk = cachedDisk(DISK);
 const found: Finding[] = [];
 
 mkdirSync(REPORT_DIR, { recursive: true });
@@ -57,11 +58,11 @@ for (const target of targets) {
   const built = new Map<string, Finding[]>();
 
   for (const answers of answerSets) {
-    const selection = await selectionOf(TEMPLATES_ROOT, questions, answers);
+    const selection = await selectionOf(TEMPLATES_ROOT, questions, answers, disk);
     const key = selectionKeyOf(selection);
 
     if (!built.has(key)) {
-      const tree = await selectionBuild(selection, PROJECT_NAME, read);
+      const tree = await selectionBuild(selection, PROJECT_NAME, disk.readIfPresent);
 
       built.set(key, checksRun(tree));
     }

@@ -38,10 +38,13 @@ import {
   stringOf,
   stringsOf,
 } from '../../utils/shareUtils';
+import {
+  DISK,
+  type DiskPort,
+  type Drawn,
+} from '../drawer/drawerReader';
 
 import { type Given, layerReader } from './layerReader';
-
-import type { Drawn } from '../drawer/drawerReader';
 
 interface Setting {
   key: string;
@@ -200,6 +203,37 @@ describe('layerReader', () => {
     const reading = layerReader(root, 'kit/react', GIVEN, true);
 
     await expect(reading).rejects.toThrow('kit/react/form/share.json is not an object');
+  });
+
+  it('reads through the disk port it is given', async () => {
+    const asked = new Set<string>();
+    const disk: DiskPort = {
+      directoriesIn: async (path) => {
+        asked.add(path);
+
+        return await DISK.directoriesIn(path);
+      },
+      filesUnder: async (path) => {
+        asked.add(path);
+
+        return await DISK.filesUnder(path);
+      },
+      readIfPresent: async (path) => {
+        asked.add(path);
+
+        return await DISK.readIfPresent(path);
+      },
+    };
+
+    const drawn = await layerReader(root, 'kit/react', GIVEN, true, disk);
+    const plain = await layerReader(root, 'kit/react', GIVEN, true);
+    const groups = join(root, 'kit/react/form/share.json');
+    const fetchShare = join(root, 'kit/react/data/fetch/share.json');
+
+    expect(drawn).toEqual(plain);
+    expect(asked).toContain(join(root, 'kit/react'));
+    expect(asked).toContain(groups);
+    expect(asked).toContain(fetchShare);
   });
 });
 

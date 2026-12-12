@@ -47,6 +47,38 @@ jobs:
           path: packages/eslint-plugin/dist
           retention-days: 1
 
+  # Every legal answer combo per shell, report-only until verify blocks.
+  verify-shells:
+    name: verify shells, ${{ matrix.shell }}
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        shell:
+          - react
+          - next
+          - vue
+          - nuxt
+          - svelte
+          - solid
+          - angular
+          - astro
+          - webextension
+          - react-native
+          - typescript
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm build
+      - run: pnpm verify:shells --all --shell ${{ matrix.shell }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: verify-shells-${{ matrix.shell }}
+          path: node_modules/.cache/linteljs-verify/
+          include-hidden-files: true
+          retention-days: 7
+
   test:
     name: tests, shard ${{ matrix.shard }} of 4
     runs-on: ubuntu-latest

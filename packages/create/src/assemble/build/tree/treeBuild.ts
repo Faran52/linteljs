@@ -11,7 +11,12 @@ import {
   type TreeWrite,
 } from '../../../verify/constants';
 import { filesPlace, type TextFile } from '../../place/files/filesPlace';
-import { type Drawn, type DrawnFile } from '../../read/drawer/drawerReader';
+import {
+  DISK,
+  type DiskPort,
+  type Drawn,
+  type DrawnFile,
+} from '../../read/drawer/drawerReader';
 import { type Given, layerReader } from '../../read/layer/layerReader';
 import {
   type Share,
@@ -94,8 +99,14 @@ const textFilesOf = async (files: readonly DrawnFile[], read: TextReader): Promi
 };
 
 // A layer root's tsconfig.json configures the authoring editor, not a project.
-const layerRead = async (root: string, layer: string, given: Given, withTests: boolean): Promise<Drawn[]> => {
-  const drawn = await layerReader(root, layer, given, withTests);
+const layerRead = async (
+  root: string,
+  layer: string,
+  given: Given,
+  withTests: boolean,
+  disk: DiskPort,
+): Promise<Drawn[]> => {
+  const drawn = await layerReader(root, layer, given, withTests, disk);
 
   return drawn
     .map((drawer) => {
@@ -136,6 +147,7 @@ export const selectionOf = async (
   root: string,
   questions: readonly Question[],
   answers: Answered,
+  disk: DiskPort = DISK,
 ): Promise<Selection> => {
   const { target } = answers;
 
@@ -146,7 +158,7 @@ export const selectionOf = async (
   const shell = `shells/${shellOf(questions, target)}`;
   const withTests = answers.testing !== 'none';
   const answered = givenOf(questions, answers);
-  const walked = await layerReader(root, shell, answered, withTests);
+  const walked = await layerReader(root, shell, answered, withTests, disk);
   const shellShare = foldedShare(walked);
   const given: Given = {
     ...answered,
@@ -154,11 +166,11 @@ export const selectionOf = async (
   };
   const layerReads = stringsOf(shellShare, 'layers')
     .map(async (layer) => {
-      return await layerRead(root, layer, given, withTests);
+      return await layerRead(root, layer, given, withTests, disk);
     });
   const perLayer = await Promise.all(layerReads);
   const layers = perLayer.flat();
-  const shellDrawn = await layerReader(root, shell, given, withTests);
+  const shellDrawn = await layerReader(root, shell, given, withTests, disk);
   const selection: Selection = {
     target,
     layers,
