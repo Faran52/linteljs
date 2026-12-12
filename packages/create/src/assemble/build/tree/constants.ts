@@ -10,6 +10,16 @@ export const FACTS = [
 // Pinned until the package manager question reaches the assembler.
 export const PACKAGE_MANAGER: PackageManager = 'pnpm';
 
+// Every project gets this folder whatever the answers; its suites are always left out.
+export const PROJECT_ROOT = 'project';
+
+// What package.json `files` keeps out of the tarball under the project folder.
+export const PROJECT_LEFT_OUT = [
+  /(?:^|\/)node_modules\//u,
+  /(?:^|\/)\.claude-plugin\/types\//u,
+  /(?:^|\/)tsconfig(?:\.\w+)?\.json$/u,
+];
+
 // Caret ranges; an entry this workspace also installs must be at least its `catalog:` version.
 export const VERSIONS: Record<string, string> = {
   // Angular's only route onto vitest.

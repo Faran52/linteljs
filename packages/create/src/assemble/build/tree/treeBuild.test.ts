@@ -543,6 +543,35 @@ it('builds the vite-react tree from its defaults', async () => {
   expect(paths).not.toContain('tsconfig.json');
 });
 
+it('places the project folder in every tree, its suites and what the tarball leaves out kept out', async () => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
+  const answers = answersCheck(questions, catalog, { target: 'vite-react' });
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-app');
+  const projectRoot = join(TEMPLATES_ROOT, 'project');
+  const projectPaths = tree.writes
+    .filter(({ source }) => {
+      return source.startsWith(projectRoot);
+    })
+    .map(({ path }) => {
+      return path;
+    });
+  const keptOut = /\.test\.tsx?$|node_modules\/|\.claude-plugin\/types\/|tsconfig[.\w]*\.json$/u;
+  const leftOut = projectPaths
+    .filter((path) => {
+      return keptOut.test(path);
+    });
+
+  expect(projectPaths).toEqual(expect.arrayContaining([
+    'commitlint.config.js',
+    'lint-staged.config.js',
+    'plugins/linteljs/hooks/hooks.json',
+    'scripts/checkBannedPatterns.ts',
+  ]));
+
+  expect(leftOut).toEqual([]);
+});
+
 it('lists the same selection for answers that differ only in layout and type safety', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');

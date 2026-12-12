@@ -13,6 +13,7 @@ import { filesPlace, type TextFile } from '../../place/files/filesPlace';
 import {
   DISK,
   type DiskPort,
+  drawerReader,
   type Drawn,
   type DrawnFile,
 } from '../../read/drawer/drawerReader';
@@ -32,14 +33,18 @@ import { pnpmWorkspaceWriter } from '../../write/pnpm-workspace/pnpmWorkspaceWri
 import {
   FACTS,
   PACKAGE_MANAGER,
+  PROJECT_LEFT_OUT,
+  PROJECT_ROOT,
   VERSIONS,
 } from './constants';
 
 export type TextReader = (path: string) => Promise<string | null>;
 
-// Every folder the answers pick, layers then the shell in read order, and the share folded over them.
+// The project folder, then every folder the answers pick, layers then the shell in read order, and the share folded
+// over those.
 export interface Selection {
   target: string;
+  project: Drawn;
   layers: Drawn[];
   shell: Drawn[];
   share: Share;
@@ -137,6 +142,23 @@ const layerRead = async (
 
       return read;
     });
+};
+
+const projectRead = async (root: string, disk: DiskPort): Promise<Drawn> => {
+  const drawn = await drawerReader(root, PROJECT_ROOT, false, disk);
+  const files = drawn.files
+    .filter(({ path }) => {
+      return !PROJECT_LEFT_OUT
+        .some((pattern) => {
+          return pattern.test(path);
+        });
+    });
+  const project: Drawn = {
+    ...drawn,
+    files,
+  };
+
+  return project;
 };
 
 const filesOf = (drawn: readonly Drawn[]): DrawnFile[] => {
@@ -237,8 +259,10 @@ export const selectionOf = async (
   const perLayer = await Promise.all(layerReads);
   const layers = perLayer.flat();
   const shellDrawn = await layerReader(root, shell, given, withTests, disk);
+  const project = await projectRead(root, disk);
   const selection: Selection = {
     target,
+    project,
     layers,
     shell: shellDrawn,
     share: foldedShare([...layers, ...shellDrawn]),
@@ -247,14 +271,15 @@ export const selectionOf = async (
   return selection;
 };
 
-// Only layer files are placed, since a shell file already sits at its destination. The project name then replaces
-// the token in every write.
+// Only layer files are placed, since a project or shell file already sits at its destination. The project name then
+// replaces the token in every write.
 export const selectionBuild = async (
   selection: Selection,
   projectName: string,
   read: TextReader = readIfPresent,
 ): Promise<Tree> => {
   const {
+    project,
     layers,
     shell,
     share,
@@ -265,7 +290,7 @@ export const selectionBuild = async (
   const placed = zipWith(placedFiles, layerTexts, (file, { text }) => {
     return writeOf(file.path, file.text ?? text, file.source);
   });
-  const shellTexts = await textFilesOf(filesOf(shell), read);
+  const shellTexts = await textFilesOf(filesOf([project, ...shell]), read);
   const unplaced = shellTexts
     .map(({
       path,
