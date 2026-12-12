@@ -1,10 +1,7 @@
-import { omitBy } from 'es-toolkit';
-
 import {
   type ConfigEntry,
   DEFAULT_ANSWERS,
   parseLinteljsConfig,
-  questionOf,
   type ShellOffers,
   workspaceConfigOf,
 } from '@answers';
@@ -18,14 +15,10 @@ interface AnsweredProject {
   answers: Answered;
 }
 
-// A question's own none is left out as the reader spells it.
 const entryOf = ({ name, answers }: AnsweredProject): ConfigEntry => {
-  const recorded = omitBy(answers, (value, key) => {
-    return value === 'none' && 'none' in questionOf(key);
-  });
   const flat = {
     ...DEFAULT_ANSWERS,
-    ...recorded,
+    ...answers,
   };
 
   const entry: ConfigEntry = [flat, name];

@@ -33,10 +33,16 @@ describe('readAnswer', () => {
     }).toThrow('mocking must be one of: msw, local');
   });
 
-  it('refuses none on a question that offers it, since none is never written', () => {
+  it('reads none as absent where the question has its own none', () => {
+    const answer = readAnswer('e2e', 'none');
+
+    expect(answer).toBeUndefined();
+  });
+
+  it('refuses none where the question has none of its own', () => {
     expect(() => {
-      return readAnswer('e2e', 'none');
-    }).toThrow('e2e must be one of: playwright, maestro');
+      return readAnswer('store', 'none');
+    }).toThrow(/^store must be one of: /u);
   });
 
   it('reads a multi', () => {

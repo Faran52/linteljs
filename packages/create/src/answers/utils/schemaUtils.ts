@@ -51,7 +51,7 @@ const withDescription = (record: QuestionData): Partial<SchemaProperty> => {
 const enumProperty = (record: Question<'choice'>): SchemaProperty => {
   const property: SchemaProperty = {
     ...withDescription(record),
-    enum: Object.keys(record.values),
+    enum: record.none === undefined ? Object.keys(record.values) : ['none', ...Object.keys(record.values)],
   };
 
   return property;

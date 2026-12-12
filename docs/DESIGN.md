@@ -609,10 +609,11 @@ use `injectEndpoints`, because two `createApi` calls are two caches with invisib
 
 ### The store answer
 
-A store is an `optionalChoice` whose values read the target's own `stores` list. It installs a dependency and
-nothing else. Absent means the framework's own state. The extension is not asked: an MV3 service worker dies
-between events, so state belongs in `chrome.storage`. Angular offers SignalStore only: it is NgRx's signal-first
-API, and its Events plugin covers the Flux style, so classic `@ngrx/store` would be a second vocabulary.
+A store is a `choice` in `questions.json` whose values the target's shell replaces with its own `stores` list. It
+installs a dependency and nothing else. Absent means the framework's own state. The extension is not asked: an MV3
+service worker dies between events, so state belongs in `chrome.storage`. Angular offers SignalStore only: it is
+NgRx's signal-first API, and its Events plugin covers the Flux style, so classic `@ngrx/store` would be a second
+vocabulary.
 
 ### The router answer
 

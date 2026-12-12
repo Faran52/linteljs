@@ -139,6 +139,7 @@
           },
           "hostedFramework": {
             "enum": [
+              "none",
               "react",
               "vue",
               "svelte",
@@ -154,12 +155,14 @@
           },
           "e2e": {
             "enum": [
+              "none",
               "playwright",
               "maestro"
             ]
           },
           "stories": {
             "enum": [
+              "none",
               "storybook"
             ]
           },

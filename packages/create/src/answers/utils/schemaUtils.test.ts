@@ -21,6 +21,14 @@ interface SchemaProperties {
   projects: ProjectsSchema;
 }
 
+interface EnumProperty {
+  enum?: string[];
+}
+
+interface ProjectEnums {
+  properties: Record<'projects', Record<'items', Record<'properties', Record<string, EnumProperty>>>>;
+}
+
 interface GeneratedSchema extends RequiredKeys {
   properties: SchemaProperties;
 }
@@ -74,6 +82,25 @@ describe('schemaFor', () => {
       'libraries',
     ];
     expect(projectRequired).toEqual(expectedProject);
+  });
+});
+
+describe('schemaFor, on none', () => {
+  it('offers none in the enums of the questions with their own none, and where none is a value', () => {
+    const schema = JSON.parse(schemaFor(QUESTIONS)) as ProjectEnums;
+    const { properties } = schema.properties.projects.items;
+    const withNone = Object.keys(properties)
+      .filter((key) => {
+        return properties[key]?.enum?.includes('none') === true;
+      });
+    const expected = [
+      'hostedFramework',
+      'testing',
+      'e2e',
+      'stories',
+    ];
+
+    expect(withNone).toEqual(expected);
   });
 });
 

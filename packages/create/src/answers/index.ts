@@ -14,7 +14,6 @@ export {
 export {
   isAnswerKey,
   type JsonValue,
-  questionOf,
 } from './utils/readUtils';
 export { unmetOf } from './utils/recordUtils';
 export type { AnswerKey } from '@config/vocabulary';

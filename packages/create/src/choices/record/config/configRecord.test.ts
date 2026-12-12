@@ -5,7 +5,10 @@ import {
   it,
 } from 'vitest';
 
-import { CONFIG_SCHEMA_URL } from '@answers';
+import {
+  CONFIG_SCHEMA_URL,
+  parseLinteljsConfig,
+} from '@answers';
 
 import { configRecord } from './configRecord';
 
@@ -58,7 +61,7 @@ it('records the workspace answers once and each project under projects, defaults
   });
 });
 
-it('leaves a question\'s own none unrecorded, and keeps a choice whose value is none', () => {
+it('records a question\'s own none, and a choice whose value is none', () => {
   const text = configRecord([{
     name: 'app',
     answers: {
@@ -69,17 +72,31 @@ it('leaves a question\'s own none unrecorded, and keeps a choice whose value is 
   }], offersOf);
   const parsed: unknown = JSON.parse(text);
 
-  expect(parsed).not.toHaveProperty([
+  expect(parsed).toHaveProperty([
     'projects',
     0,
     'e2e',
-  ]);
+  ], 'none');
 
   expect(parsed).toHaveProperty([
     'projects',
     0,
     'testing',
   ], 'none');
+});
+
+it('reads a recorded none back as absent', () => {
+  const text = configRecord([{
+    name: 'app',
+    answers: {
+      target: 'react',
+      e2e: 'none',
+    },
+  }], offersOf);
+  const config = parseLinteljsConfig(text, offersOf);
+  const [project] = config.projects;
+
+  expect(project).not.toHaveProperty('e2e');
 });
 
 it('throws on a record the config reader refuses', () => {

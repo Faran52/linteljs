@@ -117,6 +117,10 @@ export const readValue = (question: QuestionData, value: JsonValue | undefined):
     }
 
     case 'choice': {
+      if (value === 'none' && question.none !== undefined) {
+        return undefined;
+      }
+
       return choiceValue(value, question.key, question.values);
     }
   }
