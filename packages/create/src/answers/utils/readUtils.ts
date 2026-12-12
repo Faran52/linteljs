@@ -1,17 +1,11 @@
-import { mapValues } from 'es-toolkit';
-
 import {
-  isJsonObject,
   isValueOf,
   keysOf,
 } from '@utils/objectUtils';
 
-import type { AliasMap } from '@config/types';
 import type {
   AnswerRecord,
   ChoiceRecord,
-  ListRecord,
-  MapRecord,
   MultiRecord,
   OptionalChoiceRecord,
   OptionalMultiRecord,
@@ -21,9 +15,7 @@ import type {
 export type JsonValue = null | boolean | number | string | object;
 
 type ReadResult<R extends AnswerRecord>
-  = R extends ListRecord ? string[] | undefined
-    : R extends MapRecord ? AliasMap | undefined
-    : R extends TextRecord ? string | undefined
+  = R extends TextRecord ? string | undefined
     : R extends MultiRecord<infer V> ? V[]
     : R extends OptionalMultiRecord<infer V> ? V[] | undefined
     : R extends ChoiceRecord<infer V> ? V
@@ -82,25 +74,6 @@ const arrayOfChoices = <V extends string>(
   return choices;
 };
 
-const stringList = (value: JsonValue | undefined, key: string): string[] => {
-  if (!isJsonArray(value) || value.length === 0) {
-    throw new Error(`${key} must be a non-empty array`);
-  }
-
-  const names = value
-    .map((item) => {
-      if (typeof item !== 'string' || item === '') {
-        throw new Error(`${key} must contain only non-empty strings`);
-      }
-
-      return item;
-    });
-
-  refuseDuplicates(names, key);
-
-  return names;
-};
-
 const textValue = (value: JsonValue | undefined, key: string, pattern: string): string => {
   if (typeof value !== 'string') {
     throw new Error(`${key} must be a string`);
@@ -111,25 +84,6 @@ const textValue = (value: JsonValue | undefined, key: string, pattern: string): 
   }
 
   return value;
-};
-
-// The sigil is checked because `simple-import-sort` groups on it and a bare key sorts as a package.
-const aliasMap = (value: JsonValue | undefined, key: string): AliasMap => {
-  if (!isJsonObject(value)) {
-    throw new Error(`${key} must be an object`);
-  }
-
-  for (const [alias, directory] of Object.entries(value)) {
-    if (!alias.startsWith('@') && !alias.startsWith('$')) {
-      throw new Error(`${key} key must start with @ or $: ${alias}`);
-    }
-
-    if (typeof directory !== 'string' || directory === '') {
-      throw new Error(`${key}.${alias} must be a non-empty string`);
-    }
-  }
-
-  return mapValues(value, String);
 };
 
 export const readAnswer = <R extends AnswerRecord>(record: R, value: JsonValue | undefined): ReadResult<R> => {
@@ -150,14 +104,6 @@ export const readAnswer = <R extends AnswerRecord>(record: R, value: JsonValue |
       return (value === undefined
         ? undefined
         : arrayOfChoices(value, record.key, record.values, record.minimum ?? 0)) as ReadResult<R>;
-    }
-
-    case 'list': {
-      return (value === undefined ? undefined : stringList(value, record.key)) as ReadResult<R>;
-    }
-
-    case 'map': {
-      return (value === undefined ? undefined : aliasMap(value, record.key)) as ReadResult<R>;
     }
 
     case 'text': {

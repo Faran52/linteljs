@@ -7,6 +7,7 @@ import type {
   Language,
   Layout,
   Library,
+  PackageManager,
   Plugin,
   Stories,
   Surface,
@@ -29,8 +30,6 @@ export interface TestRunnerParts {
   // The tsconfig `types` entry that declares the globals.
   types: string;
 }
-
-export type PackageManager = 'pnpm' | 'npm' | 'yarn' | 'bun';
 
 export type Styling = 'tailwind' | 'stylex';
 
@@ -84,13 +83,8 @@ export interface Answers {
   agents: Agent[];
   plugins: Plugin[];
   layout: Layout;
-  resolveConditions?: string[];
-  // A value ending in `/*` names a directory, otherwise a barrel.
-  aliases?: AliasMap;
   // One manifest each: Chrome rejects `browser_specific_settings` and AMO requires it.
   browsers?: Browser[];
-  // For a generated file the project commits; build outputs are in `.gitignore`.
-  ignores?: string[];
 }
 
 // Asked or recorded once for the whole repository; every other answer is a project's own.
@@ -128,63 +122,11 @@ export type Stage
 
 export type RunOutput = 'capture' | 'inherit';
 
-interface EmittedText {
-  text: string;
-}
-
-interface CopiedAssets {
-  sources: string[];
-  transform?: (source: string, current: string | null) => string;
-}
-
-interface MergedText {
-  merge: (current: string | null) => string;
-}
-
-// One template, written byte for byte.
-interface CopiedBytes {
-  bytes: string;
-}
-
-export type ArtifactContent = CopiedAssets | CopiedBytes | EmittedText | MergedText;
-
-export interface Artifact {
-  stage: Stage;
-  target: string;
-  content: ArtifactContent;
-  executable?: boolean;
-  // Installed when missing, never overwritten.
-  preserve?: true;
-  // Planted only when a project is born; the project owns it from then on.
-  seed?: true;
-  // A starter test covering source the scaffolder may not have written.
-  requires?: string[];
-}
-
 // One record, so `sync` and `create --existing` discover the same files.
 export interface ProjectShape {
   setupTests: readonly string[];
   styleEntries: readonly string[];
 }
-
-// Every emitter answers a list, so `buildArtifacts` holds no branch.
-export type Emitter = (answers: HostedAnswers, project: ProjectShape, name: string) => Artifact[];
-
-// `name` is the project's package name; a single layout's one project carries the repository's.
-export interface WorkspaceProject {
-  name: string;
-  answers: HostedAnswers;
-}
-
-// Every project holds the same workspace answers, so the first one's stand for the root.
-export interface Workspace {
-  name: string;
-  projects: [WorkspaceProject, ...WorkspaceProject[]];
-}
-
-export type RootEmitter = (workspace: Workspace) => Artifact[];
-
-export type AliasMap = Record<string, string>;
 
 type NamingConvention
   = 'PASCAL_CASE'
@@ -275,6 +217,7 @@ export type {
   Language,
   Layout,
   Library,
+  PackageManager,
   Plugin,
   Stories,
   Surface,

@@ -6,7 +6,11 @@ import {
   parsedAs,
 } from '@utils/objectUtils';
 
-import { type AnswerKey, ANSWERS } from '@answers';
+import {
+  type AnswerKey,
+  ANSWERS,
+  type JsonValue,
+} from '@answers';
 import { readIfPresent, TEMPLATES_ROOT } from '@disk';
 
 export interface Label {
@@ -68,16 +72,26 @@ const assertShells = (questions: readonly Question[]): void => {
   }
 };
 
-const isManifest = (value: unknown): value is Question[] => {
-  return Array.isArray(value) && value.every(isQuestion);
+const isList = (value: unknown): value is JsonValue[] => {
+  return Array.isArray(value);
+};
+
+// A question with no flag is recorded, never asked or offered.
+const isAsked = (value: JsonValue): boolean => {
+  return !isJsonObject(value) || ('flag' in value && typeof value.flag === 'string');
+};
+
+const isManifest = (value: JsonValue[]): value is Question[] => {
+  return value.every(isQuestion);
 };
 
 export const manifestReader = async (root = TEMPLATES_ROOT): Promise<Question[]> => {
   const path = join(root, 'common', 'questions.json');
   const text = await readIfPresent(path);
-  const questions = parsedAs(text, isManifest);
+  const questions = parsedAs(text, isList)
+    ?.filter(isAsked);
 
-  if (questions === null) {
+  if (questions === undefined || !isManifest(questions)) {
     throw new Error(`${path} is not a list of questions`);
   }
 

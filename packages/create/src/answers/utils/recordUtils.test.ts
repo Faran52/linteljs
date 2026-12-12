@@ -22,7 +22,7 @@ describe('refusedValue', () => {
   it('refuses nothing that carries no predicate or is not a string', () => {
     const unbound = refusedValue(formAnswer, 'react-hook-form', DEFAULT_ANSWERS);
     expect(unbound).toBeUndefined();
-    const listed = refusedValue(dataAnswer, ['rtk-query'], DEFAULT_ANSWERS);
+    const listed = refusedValue(dataAnswer, ['popup'], DEFAULT_ANSWERS);
     expect(listed).toBeUndefined();
   });
 });

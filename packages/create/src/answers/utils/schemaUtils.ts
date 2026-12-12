@@ -62,21 +62,6 @@ const enumProperty = (record: ChoiceRecord | OptionalChoiceRecord): SchemaProper
   return property;
 };
 
-const stringListProperty = (record: AnswerRecord): SchemaProperty => {
-  const property: SchemaProperty = {
-    type: 'array',
-    ...withDescription(record),
-    items: {
-      type: 'string',
-      minLength: 1,
-    },
-    minItems: 1,
-    uniqueItems: true,
-  };
-
-  return property;
-};
-
 const enumListProperty = (record: MultiRecord | OptionalMultiRecord): SchemaProperty => {
   const property: SchemaProperty = {
     type: 'array',
@@ -84,20 +69,6 @@ const enumListProperty = (record: MultiRecord | OptionalMultiRecord): SchemaProp
     items: { enum: keysOf(record.values) },
     minItems: record.minimum,
     uniqueItems: true,
-  };
-
-  return property;
-};
-
-const mapProperty = (record: AnswerRecord): SchemaProperty => {
-  const property: SchemaProperty = {
-    type: 'object',
-    ...withDescription(record),
-    propertyNames: { pattern: '^[@$]' },
-    additionalProperties: {
-      type: 'string',
-      minLength: 1,
-    },
   };
 
   return property;
@@ -117,14 +88,6 @@ const propertyFor = (record: AnswerRecord): SchemaProperty => {
   switch (record.kind) {
     case 'text': {
       return textProperty(record);
-    }
-
-    case 'list': {
-      return stringListProperty(record);
-    }
-
-    case 'map': {
-      return mapProperty(record);
     }
 
     case 'multi':

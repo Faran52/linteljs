@@ -107,10 +107,12 @@ describe('a manifest on disk', () => {
   it('reads target values that each name a shell', async () => {
     const body = [{
       key: 'target',
+      flag: 'target',
       kind: 'choice',
       values: { react: { label: 'React', shell: 'vite-react' } },
     }, {
       key: 'testing',
+      flag: 'testing',
       kind: 'choice',
       values: { vitest: { label: 'Vitest' } },
     }];
@@ -123,6 +125,35 @@ describe('a manifest on disk', () => {
     expect(questions).toEqual(body);
   });
 
+  it('leaves out a recorded question, which has no flag', async () => {
+    const asked = {
+      key: 'testing',
+      flag: 'testing',
+      kind: 'choice',
+      values: { vitest: { label: 'Vitest' } },
+    };
+    const body = [
+      {
+        key: 'packageManager',
+        kind: 'choice',
+        values: { pnpm: { label: 'pnpm' } },
+      },
+      asked,
+      {
+        key: 'nodeVersion',
+        kind: 'text',
+        pattern: String.raw`^\d+`,
+      },
+    ];
+    const text = JSON.stringify(body);
+
+    await writeFile(join(root, 'common', 'questions.json'), text, 'utf8');
+
+    const questions = await manifestReader(root);
+
+    expect(questions).toEqual([asked]);
+  });
+
   it('throws when the file is missing', async () => {
     const reading = manifestReader(join(root, 'nowhere'));
 
@@ -132,26 +163,42 @@ describe('a manifest on disk', () => {
   it.each([
     ['not a list', {}],
     ['not an object', [1]],
-    ['no key', [{ kind: 'choice', values: {} }]],
+    ['no key', [{
+      flag: 'target',
+      kind: 'choice',
+      values: {},
+    }]],
     ['a key that is no answer', [{
       key: 'colour',
+      flag: 'colour',
       kind: 'choice',
       values: {},
     }]],
     ['a key that is no string', [{
       key: 1,
+      flag: 'target',
       kind: 'choice',
       values: {},
     }]],
-    ['no kind', [{ key: 'target', values: {} }]],
+    ['no kind', [{
+      key: 'target',
+      flag: 'target',
+      values: {},
+    }]],
     ['a list kind', [{
       key: 'target',
+      flag: 'target',
       kind: 'list',
       values: {},
     }]],
-    ['no values', [{ key: 'target', kind: 'multi' }]],
+    ['no values', [{
+      key: 'target',
+      flag: 'target',
+      kind: 'multi',
+    }]],
     ['values that are no object', [{
       key: 'target',
+      flag: 'target',
       kind: 'choice',
       values: [],
     }]],
@@ -172,6 +219,7 @@ describe('a manifest on disk', () => {
   ])('throws on a target value with %s', async (_name, value) => {
     const body = [{
       key: 'target',
+      flag: 'target',
       kind: 'choice',
       values: { react: value },
     }];

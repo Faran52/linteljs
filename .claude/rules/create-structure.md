@@ -76,10 +76,9 @@ in `src/` imports it.
 ## `answers/`
 
 - An answer is `<group>/<kebab>/<key>Answer.ts` with its suite. The groups are `agents`, `layout`, `libraries`,
-  `target` (`browsers`, `router` and `store` sit under it), `testing` and `typesafety`; `recorded/` holds the six
-  no prompt asks (`resolveConditions`, `aliases`, `ignores`, `packageManager`, `packageManagerVersion`,
-  `nodeVersion`).
-- A record is one of seven kinds: `choice`, `optionalChoice`, `multi`, `optionalMulti`, `list`, `map`, `text`.
+  `target` (`browsers`, `router` and `store` sit under it), `testing` and `typesafety`; `recorded/` holds the three
+  no prompt asks (`packageManager`, `packageManagerVersion`, `nodeVersion`).
+- A record is one of five kinds: `choice`, `optionalChoice`, `multi`, `optionalMulti`, `text`.
   Legality lives on a value's `only` (do the answers so far offer it). Labels live in `values`.
 - `registry.ts` holds `ANSWERS` in ask order and what derives from it (`AnswerKey`, `LinteljsConfig`,
   `DEFAULT_ANSWERS`). `meta.test.ts` holds one file per key, exporting a const named for itself, whose `key`

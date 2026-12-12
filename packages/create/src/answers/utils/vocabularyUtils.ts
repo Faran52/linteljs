@@ -20,14 +20,18 @@ const hasKey = (value: JsonValue): value is Record<'key', string> => {
   return isJsonObject(value) && 'key' in value && typeof value.key === 'string';
 };
 
-const typedOf = (question: Record<'key', string>): TypedQuestion => {
-  if ('type' in question && typeof question.type === 'string' && 'values' in question
-    && isJsonObject(question.values)) {
-    const typed = {
+// A text question carries a pattern and no values, so it names no union.
+const typedOf = (question: Record<'key', string>): TypedQuestion[] => {
+  if (!('values' in question)) {
+    return [];
+  }
+
+  if ('type' in question && typeof question.type === 'string' && isJsonObject(question.values)) {
+    const typed: TypedQuestion[] = [{
       key: question.key,
       type: question.type,
       names: Object.keys(question.values),
-    };
+    }];
 
     return typed;
   }
@@ -41,6 +45,37 @@ const quoted = (text: string): string => {
     .replaceAll('\'', String.raw`\'`);
 
   return `'${escaped}'`;
+};
+
+// `max-len` reaches strings too, so a long one continues on `+` lines.
+const stringOf = (text: string, depth: number, lead: number): string => {
+  const whole = quoted(text);
+
+  if (lead + whole.length < MAX_LINE) {
+    return whole;
+  }
+
+  const indent = `${INDENT.repeat(depth + 1)}+ `;
+  const chunks: string[] = [];
+  let current = '';
+
+  for (const word of text.split(/(?<= )/u)) {
+    const start = chunks.length === 0 ? lead : indent.length;
+
+    if (current !== '' && start + quoted(current + word).length >= MAX_LINE) {
+      chunks.push(current);
+      current = word;
+    }
+    else {
+      current += word;
+    }
+  }
+
+  chunks.push(current);
+
+  return chunks
+    .map(quoted)
+    .join(`\n${indent}`);
 };
 
 const isRecord = (value: JsonValue): value is Record<string, JsonValue> => {
@@ -71,7 +106,7 @@ const keysFor = (value: Record<string, JsonValue>): [string, JsonValue][] => {
 
 const literalOf = (value: JsonValue, depth: number, lead: number): string => {
   if (typeof value === 'string') {
-    return quoted(value);
+    return stringOf(value, depth, lead);
   }
 
   if (!isJsonArray(value) && !isRecord(value)) {
@@ -153,7 +188,7 @@ export const vocabularyFor = (questions: JsonValue): string => {
     throw new Error('questions.json: not an array of keyed questions');
   }
 
-  const unions = unionsOf(questions.map(typedOf));
+  const unions = unionsOf(questions.flatMap(typedOf));
   const literal = literalOf(questions, 0, 'export const QUESTIONS = '.length);
 
   return `${VOCABULARY_HEADER}\n${unions.join('\n')}\nexport const QUESTIONS = ${literal} as const;\n`;

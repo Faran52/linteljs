@@ -144,10 +144,7 @@ const answersFrom = (parsed: ConfigObject): Answers => {
   const hostedFrameworkValue = readAnswer(ANSWERS.hostedFramework, parsed.hostedFramework);
   const managerVersionValue = readAnswer(ANSWERS.packageManagerVersion, parsed.packageManagerVersion);
   const nodeVersionValue = readAnswer(ANSWERS.nodeVersion, parsed.nodeVersion);
-  const resolveConditionsValue = readAnswer(ANSWERS.resolveConditions, parsed.resolveConditions);
-  const aliasesValue = readAnswer(ANSWERS.aliases, parsed.aliases);
   const browsersValue = readAnswer(ANSWERS.browsers, parsed.browsers);
-  const ignoresValue = readAnswer(ANSWERS.ignores, parsed.ignores);
 
   const config: Answers = {
     target: readAnswer(ANSWERS.target, parsed.target),
@@ -163,10 +160,7 @@ const answersFrom = (parsed: ConfigObject): Answers => {
     ...libraryAnswersFrom(parsed),
     typeSafety: readAnswer(ANSWERS.typeSafety, parsed.typeSafety),
     agents: readAnswer(ANSWERS.agents, parsed.agents),
-    ...(resolveConditionsValue === undefined ? {} : { resolveConditions: resolveConditionsValue }),
-    ...(aliasesValue === undefined ? {} : { aliases: aliasesValue }),
     ...(browsersValue === undefined ? {} : { browsers: browsersValue }),
-    ...(ignoresValue === undefined ? {} : { ignores: ignoresValue }),
     plugins: readAnswer(ANSWERS.plugins, parsed.plugins),
     layout: parsed.layout === undefined ? ANSWERS.layout.default : readAnswer(ANSWERS.layout, parsed.layout),
   };

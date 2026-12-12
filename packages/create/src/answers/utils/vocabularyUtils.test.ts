@@ -47,6 +47,41 @@ describe('vocabularyFor', () => {
     }).toThrow('target has no string type');
   });
 
+  it('emits no union for a text question', () => {
+    const text = [questionOf('layout', 'Layout', ['single']), {
+      key: 'nodeVersion',
+      kind: 'text',
+      pattern: String.raw`^\d+`,
+    }];
+    const vocabulary = vocabularyFor(text);
+    const unions = vocabulary.match(/export type /gu);
+
+    expect(unions).toHaveLength(1);
+    expect(vocabulary).toContain('nodeVersion');
+  });
+
+  it('continues a string past the line limit on + lines', () => {
+    const description = 'word '
+      .repeat(60)
+      .trim();
+    const long = [{ key: 'nodeVersion', description }];
+    const lines = vocabularyFor(long)
+      .split('\n');
+    const longest = Math.max(...lines
+      .map((line) => {
+        return line.length;
+      }));
+    const continued = lines
+      .filter((line) => {
+        return line
+          .trimStart()
+          .startsWith('+ \'');
+      });
+
+    expect(longest).toBeLessThanOrEqual(120);
+    expect(continued).toHaveLength(2);
+  });
+
   it('throws naming both questions when a shared type lists different values', () => {
     const differing = [questionOf('browser', 'Browser', ['chrome']), questionOf('browsers', 'Browser', ['firefox'])];
 

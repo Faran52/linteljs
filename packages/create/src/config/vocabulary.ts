@@ -20,6 +20,8 @@ export type HostedFramework = 'react' | 'vue' | 'svelte' | 'solid';
 
 export type Layout = 'single' | 'monorepo';
 
+export type PackageManager = 'pnpm' | 'npm' | 'yarn' | 'bun';
+
 export type Testing = 'vitest' | 'jest' | 'none';
 
 export type E2e = 'playwright' | 'maestro';
@@ -158,6 +160,35 @@ export const QUESTIONS = [
       single: { label: 'Single repo', hint: 'One package at the root' },
       monorepo: { label: 'Monorepo', hint: 'Workspaces: the apps in apps/, packages in packages/' },
     },
+  },
+  {
+    key: 'packageManager',
+    type: 'PackageManager',
+    description: 'The package manager that ran create, recorded so sync names the same one in the install it prints.',
+    kind: 'choice',
+    scope: 'workspace',
+    default: 'pnpm',
+    values: {
+      pnpm: { label: 'pnpm' },
+      npm: { label: 'npm' },
+      yarn: { label: 'Yarn' },
+      bun: { label: 'Bun' },
+    },
+  },
+  {
+    key: 'packageManagerVersion',
+    description: 'The exact version of the package manager that ran create, written into the packageManager field of '
+      + 'the generated package.json.',
+    kind: 'text',
+    scope: 'workspace',
+    pattern: '^\\d+\\.\\d+\\.\\d+',
+  },
+  {
+    key: 'nodeVersion',
+    description: 'The Node that ran create, whose major pins the version the CI workflow sets up.',
+    kind: 'text',
+    scope: 'workspace',
+    pattern: '^\\d+\\.\\d+\\.\\d+',
   },
   {
     key: 'testing',

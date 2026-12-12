@@ -178,63 +178,6 @@ describe('parseLinteljsConfig', () => {
     expect(actual).toEqual(expected);
   });
 
-  it('round-trips the resolver conditions', () => {
-    const answers: Answers = {
-      ...DEFAULT_ANSWERS,
-      resolveConditions: ['import', 'default'],
-    };
-
-    const actual = answersOf(emit(answers));
-    const expected = {
-      ...answers,
-    };
-    expect(actual).toEqual(expected);
-  });
-
-  it.each([
-    [[], 'must be a non-empty array'],
-    [['import', 'import'], 'must not contain duplicate values'],
-    ['import', 'must be a non-empty array'],
-  ])('rejects resolveConditions of %j', (resolveConditions, message) => {
-    expect(() => {
-      const configText = JSON.stringify(v2({
-        ...DEFAULT_ANSWERS,
-        resolveConditions,
-      }));
-      return answersOf(configText);
-    }).toThrow(new RegExp(message));
-  });
-
-  it('round-trips a project\'s own aliases, in both shapes', () => {
-    const answers: Answers = {
-      ...DEFAULT_ANSWERS,
-      aliases: {
-        '@engine': './src/lib/engine/index.ts',
-        '@workers/*': './src/workers/*',
-        '$lib': './src/lib',
-      },
-    };
-
-    const actual = answersOf(emit(answers));
-    const expected = {
-      ...answers,
-    };
-    expect(actual).toEqual(expected);
-  });
-
-  it.each([
-    [{ engine: './src/lib/engine' }, 'must start with @ or \\$'],
-    ['@engine', 'aliases must be an object'],
-  ])('rejects aliases of %j', (aliases, message) => {
-    expect(() => {
-      const configText = JSON.stringify(v2({
-        ...DEFAULT_ANSWERS,
-        aliases,
-      }));
-      return answersOf(configText);
-    }).toThrow(new RegExp(message));
-  });
-
   it('round-trips the stores a project packages for', () => {
     const answers: Answers = {
       ...DEFAULT_ANSWERS,
@@ -257,33 +200,6 @@ describe('parseLinteljsConfig', () => {
       const configText = JSON.stringify(v2({
         ...DEFAULT_ANSWERS,
         browsers,
-      }));
-      return answersOf(configText);
-    }).toThrow(new RegExp(message));
-  });
-
-  it("round-trips a project's own ignores", () => {
-    const answers: Answers = {
-      ...DEFAULT_ANSWERS,
-      ignores: ['src/lib/compat-data/generatedRegistry.ts'],
-    };
-
-    const actual = answersOf(emit(answers));
-    const expected = {
-      ...answers,
-    };
-    expect(actual).toEqual(expected);
-  });
-
-  it.each([
-    [[], 'must be a non-empty array'],
-    [['a', 'a'], 'must not contain duplicate values'],
-    ['a', 'must be a non-empty array'],
-  ])('rejects ignores of %j', (ignores, message) => {
-    expect(() => {
-      const configText = JSON.stringify(v2({
-        ...DEFAULT_ANSWERS,
-        ignores,
       }));
       return answersOf(configText);
     }).toThrow(new RegExp(message));

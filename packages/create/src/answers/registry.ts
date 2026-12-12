@@ -8,12 +8,9 @@ import { languagesAnswer } from './libraries/languages/languagesAnswer';
 import { librariesAnswer } from './libraries/libraries/librariesAnswer';
 import { mockingAnswer } from './libraries/mocking/mockingAnswer';
 import { stylingAnswer } from './libraries/styling/stylingAnswer';
-import { aliasesAnswer } from './recorded/aliases/aliasesAnswer';
-import { ignoresAnswer } from './recorded/ignores/ignoresAnswer';
 import { nodeVersionAnswer } from './recorded/node-version/nodeVersionAnswer';
 import { packageManagerAnswer } from './recorded/package-manager/packageManagerAnswer';
 import { packageManagerVersionAnswer } from './recorded/package-manager-version/packageManagerVersionAnswer';
-import { resolveConditionsAnswer } from './recorded/resolve-conditions/resolveConditionsAnswer';
 import { browserAnswer } from './target/browser/browserAnswer';
 import { browsersAnswer } from './target/browsers/browsersAnswer';
 import { hostedFrameworkAnswer } from './target/hosted-framework/hostedFrameworkAnswer';
@@ -64,10 +61,7 @@ export const ANSWERS = {
   typeSafety: typeSafetyAnswer,
   agents: agentsAnswer,
   plugins: pluginsAnswer,
-  resolveConditions: resolveConditionsAnswer,
-  aliases: aliasesAnswer,
   browsers: browsersAnswer,
-  ignores: ignoresAnswer,
 } as const;
 
 export const DEFAULT_ANSWERS: Answers = {

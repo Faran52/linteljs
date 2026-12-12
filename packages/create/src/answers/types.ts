@@ -44,14 +44,6 @@ export interface OptionalMultiRecord<V extends string = string> extends Base {
   minimum?: number;
 }
 
-export interface ListRecord extends Base {
-  kind: 'list';
-}
-
-export interface MapRecord extends Base {
-  kind: 'map';
-}
-
 export interface TextRecord extends Base {
   kind: 'text';
   pattern: string;
@@ -59,8 +51,6 @@ export interface TextRecord extends Base {
 
 export type AnswerRecord
   = ChoiceRecord
-    | ListRecord
-    | MapRecord
     | MultiRecord
     | OptionalChoiceRecord
     | OptionalMultiRecord

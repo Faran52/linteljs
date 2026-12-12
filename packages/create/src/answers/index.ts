@@ -18,3 +18,4 @@ export {
   projectAnswersOf,
   workspaceConfigOf,
 } from './utils/projectUtils';
+export type { JsonValue } from './utils/readUtils';

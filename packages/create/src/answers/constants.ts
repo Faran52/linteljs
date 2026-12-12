@@ -44,10 +44,7 @@ export const EXPECTED: Record<keyof Answers | '$schema' | 'schemaVersion', null>
   agents: null,
   plugins: null,
   layout: null,
-  resolveConditions: null,
-  aliases: null,
   browsers: null,
-  ignores: null,
 };
 
 // In ask order, which is the order a config writes them above `projects`.

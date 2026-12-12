@@ -59,26 +59,6 @@ describe('readAnswer', () => {
     }).toThrow('browsers must contain at least 1 value');
   });
 
-  it('reads a list', () => {
-    const answer = readAnswer(ANSWERS.ignores, ['generated/api.ts']);
-    const expected = ['generated/api.ts'];
-    expect(answer).toEqual(expected);
-    const missing = readAnswer(ANSWERS.ignores, undefined);
-    expect(missing).toBeUndefined();
-
-    expect(() => {
-      return readAnswer(ANSWERS.ignores, []);
-    }).toThrow('ignores must be a non-empty array');
-
-    expect(() => {
-      return readAnswer(ANSWERS.ignores, ['a', '']);
-    }).toThrow('ignores must contain only non-empty strings');
-
-    expect(() => {
-      return readAnswer(ANSWERS.ignores, ['a', 2]);
-    }).toThrow('ignores must contain only non-empty strings');
-  });
-
   it('reads a text', () => {
     const answer = readAnswer(ANSWERS.packageManagerVersion, '12.5.1');
     expect(answer).toBe('12.5.1');
@@ -100,30 +80,6 @@ describe('readAnswer', () => {
     expect(() => {
       return readAnswer(ANSWERS.nodeVersion, '26');
     }).toThrow(`nodeVersion must match ${pattern}`);
-  });
-
-  it('reads a map', () => {
-    const answer = readAnswer(ANSWERS.aliases, { '@app/*': 'src/*' });
-    const expected = { '@app/*': 'src/*' };
-    expect(answer).toEqual(expected);
-    const missing = readAnswer(ANSWERS.aliases, undefined);
-    expect(missing).toBeUndefined();
-
-    expect(() => {
-      return readAnswer(ANSWERS.aliases, { 'app/*': 'src/*' });
-    }).toThrow('aliases key must start with @ or $: app/*');
-
-    expect(() => {
-      return readAnswer(ANSWERS.aliases, ['@app/*']);
-    }).toThrow('aliases must be an object');
-
-    expect(() => {
-      return readAnswer(ANSWERS.aliases, { '@app/*': '' });
-    }).toThrow('aliases.@app/* must be a non-empty string');
-
-    expect(() => {
-      return readAnswer(ANSWERS.aliases, { '@app/*': 3 });
-    }).toThrow('aliases.@app/* must be a non-empty string');
   });
 });
 
@@ -179,15 +135,11 @@ describe('unaskedValueOf', () => {
     expect(agents).toEqual(expected);
   });
 
-  it('answers undefined for the five kinds optional in Answers', () => {
+  it('answers undefined for the three kinds optional in Answers', () => {
     const form = unaskedValueOf(ANSWERS.form);
     expect(form).toBeUndefined();
     const surfaces = unaskedValueOf(ANSWERS.surfaces);
     expect(surfaces).toBeUndefined();
-    const ignores = unaskedValueOf(ANSWERS.ignores);
-    expect(ignores).toBeUndefined();
-    const aliases = unaskedValueOf(ANSWERS.aliases);
-    expect(aliases).toBeUndefined();
     const nodeVersion = unaskedValueOf(ANSWERS.nodeVersion);
     expect(nodeVersion).toBeUndefined();
   });
@@ -196,11 +148,11 @@ describe('unaskedValueOf', () => {
 describe('refuseDuplicates', () => {
   it('names the field a repeated value came from and passes distinct ones', () => {
     expect(() => {
-      refuseDuplicates(['esm', 'esm'], 'resolveConditions');
-    }).toThrow('resolveConditions must not contain duplicate values');
+      refuseDuplicates(['esm', 'esm'], 'conditions');
+    }).toThrow('conditions must not contain duplicate values');
 
     expect(() => {
-      refuseDuplicates(['esm', 'cjs'], 'resolveConditions');
+      refuseDuplicates(['esm', 'cjs'], 'conditions');
     }).not.toThrow();
   });
 });
