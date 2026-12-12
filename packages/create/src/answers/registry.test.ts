@@ -1,23 +1,24 @@
 import { expectTypeOf } from 'vitest';
 
-import {
-  type AnswerKey,
-  ANSWERS,
-  DEFAULT_ANSWERS,
-} from './registry';
+import { type AnswerKey, QUESTIONS } from '@config/vocabulary';
+
+import { ANSWER_KEYS, DEFAULT_ANSWERS } from './registry';
 import { parseLinteljsConfig } from './utils/configUtils';
 import { configOf } from './utils/projectUtils';
 
 import type { Answers } from '@config/types';
 
-const ANSWER_ENTRIES = Object.entries(ANSWERS);
+describe('ANSWER_KEYS', () => {
+  it('lists every question key in ask order', () => {
+    const keys = QUESTIONS
+      .map(({ key }) => {
+        return key;
+      });
 
-describe('ANSWERS', () => {
-  it.each(ANSWER_ENTRIES)('files %s under its own key', (key, record) => {
-    expect(record.key).toBe(key);
+    expect(ANSWER_KEYS).toEqual(keys);
   });
 
-  it('names one field of Answers per record', () => {
+  it('names one field of Answers per question', () => {
     expectTypeOf<keyof Answers>().toEqualTypeOf<AnswerKey>();
   });
 });

@@ -189,7 +189,15 @@ export const vocabularyFor = (questions: JsonValue): string => {
   }
 
   const unions = unionsOf(questions.flatMap(typedOf));
+  const keys = unionOf({
+    key: 'AnswerKey',
+    type: 'AnswerKey',
+    names: questions
+      .map(({ key }) => {
+        return key;
+      }),
+  });
   const literal = literalOf(questions, 0, 'export const QUESTIONS = '.length);
 
-  return `${VOCABULARY_HEADER}\n${unions.join('\n')}\nexport const QUESTIONS = ${literal} as const;\n`;
+  return `${VOCABULARY_HEADER}\n${unions.join('\n')}\n${keys}\nexport const QUESTIONS = ${literal} as const;\n`;
 };

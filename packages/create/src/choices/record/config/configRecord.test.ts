@@ -58,12 +58,12 @@ it('records the workspace answers once and each project under projects, defaults
   });
 });
 
-it('leaves an optional choice answered none unrecorded, and keeps a choice whose value is none', () => {
+it('leaves a question\'s own none unrecorded, and keeps a choice whose value is none', () => {
   const text = configRecord([{
     name: 'app',
     answers: {
       target: 'react',
-      form: 'none',
+      e2e: 'none',
       testing: 'none',
     },
   }], offersOf);
@@ -72,7 +72,7 @@ it('leaves an optional choice answered none unrecorded, and keeps a choice whose
   expect(parsed).not.toHaveProperty([
     'projects',
     0,
-    'form',
+    'e2e',
   ]);
 
   expect(parsed).toHaveProperty([

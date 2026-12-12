@@ -597,11 +597,49 @@ describe('the mocking answer', () => {
       typeSafety: 'strict',
       agents: [],
       plugins: [],
+      data: 'tanstack-query',
       mocking: 'msw',
     });
     const config = answersOf(JSON.stringify(body));
 
     expect(config.mocking).toBe('msw');
+  });
+
+  it('refuses msw without a data layer, as its requires names', () => {
+    const body = v2({
+      target: 'react',
+      testing: 'vitest',
+      packageManager: 'pnpm',
+      libraries: [],
+      typeSafety: 'strict',
+      agents: [],
+      plugins: [],
+      mocking: 'msw',
+    });
+
+    const text = JSON.stringify(body);
+
+    expect(() => {
+      return answersOf(text);
+    }).toThrow('msw is not an answer for react');
+  });
+
+  it('refuses a listed value whose requires the answers leave unmet', () => {
+    const body = v2({
+      target: 'react',
+      testing: 'vitest',
+      packageManager: 'pnpm',
+      libraries: [],
+      typeSafety: 'strict',
+      agents: [],
+      plugins: ['context7'],
+    });
+
+    const text = JSON.stringify(body);
+
+    expect(() => {
+      return answersOf(text);
+    }).toThrow('context7 is not an answer for react');
   });
 });
 

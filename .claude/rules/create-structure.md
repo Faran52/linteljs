@@ -75,15 +75,17 @@ in `src/` imports it.
 
 ## `answers/`
 
-- An answer is `<group>/<kebab>/<key>Answer.ts` with its suite. The groups are `agents`, `layout`, `libraries`,
-  `target` (`browsers`, `router` and `store` sit under it), `testing` and `typesafety`; `recorded/` holds the three
-  no prompt asks (`packageManager`, `packageManagerVersion`, `nodeVersion`).
-- A record is one of five kinds: `choice`, `optionalChoice`, `multi`, `optionalMulti`, `text`.
-  Legality lives on a value's `only` (do the answers so far offer it). Labels live in `values`.
-- `registry.ts` holds `ANSWERS` in ask order and what derives from it (`AnswerKey`, `LinteljsConfig`,
-  `DEFAULT_ANSWERS`). `meta.test.ts` holds one file per key, exporting a const named for itself, whose `key`
-  names the same file.
-- `answers/utils/`: `readUtils.ts` (parsed JSON to typed, per kind), `recordUtils.ts` (`onlyFor`,
-  `refusedValue`), `configUtils.ts` (`parseLinteljsConfig`, v1 read as one unnamed project), `projectUtils.ts`
-  (`configOf`, flat answers to the v2 shape, and `projectAnswersOf`, one project's flat answers), `schemaUtils.ts`
-  (the published JSON schema, generated from the records).
+- The answers are `templates/common/questions.json`, generated into `src/config/vocabulary.ts`: one union per
+  question `type`, `AnswerKey` over every key, and `QUESTIONS`, each question as data (kind `choice`, `multi` or
+  `text`). There is no record file per answer.
+- Legality lives on a value's `requires` in `questions.json` (a literal, or `*` for any answer but none), checked in
+  one place, `unmetOf` in `recordUtils.ts`, by both the config reader and `choices/`.
+- `types.ts` holds the question shape the readers take, `OptionalKey` (the keys `Answers` may leave out) and
+  `ShellOffers`; `constants.ts` holds `OPTIONAL_ANSWERS`, keyed by `OptionalKey`.
+- `registry.ts` holds what derives from `QUESTIONS`: `ANSWER_KEYS` in ask order, `DEFAULT_ANSWERS` and
+  `LinteljsConfig`.
+- `answers/utils/`: `readUtils.ts` (parsed JSON read against its question, `questionOf`, `isAnswerKey`),
+  `recordUtils.ts` (`unmetOf`), `configUtils.ts` (`parseLinteljsConfig`, v1 read as one unnamed project),
+  `projectUtils.ts` (`configOf`, flat answers to the v2 shape, and `projectAnswersOf`, one project's flat answers),
+  `schemaUtils.ts` (the published JSON schema, generated from `QUESTIONS`), `vocabularyUtils.ts` (writes
+  `vocabulary.ts`).

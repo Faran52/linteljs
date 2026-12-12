@@ -1,15 +1,17 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { QUESTIONS } from '@config/vocabulary';
+
 import { schemaFor } from '@answers/utils/schemaUtils';
 import { vocabularyFor } from '@answers/utils/vocabularyUtils';
 
-import { ANSWERS, CURRENT_SCHEMA_VERSION } from '../../src/answers';
+import { CURRENT_SCHEMA_VERSION } from '../../src/answers';
 import questions from '../../templates/common/questions.json' with { type: 'json' };
 
 const ROOT = join(import.meta.dirname, '../../../..');
 const FILE = `linteljs.config.v${String(CURRENT_SCHEMA_VERSION)}.schema.json`;
-const schema = schemaFor(ANSWERS);
+const schema = schemaFor(QUESTIONS);
 const vocabulary = vocabularyFor(questions);
 
 const SCHEMA_DIRS = ['schemas', 'packages/create/templates/schemas'];

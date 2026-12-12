@@ -1,10 +1,10 @@
 import { omitBy } from 'es-toolkit';
 
 import {
-  ANSWERS,
   type ConfigEntry,
   DEFAULT_ANSWERS,
   parseLinteljsConfig,
+  questionOf,
   type ShellOffers,
   workspaceConfigOf,
 } from '@answers';
@@ -18,10 +18,10 @@ interface AnsweredProject {
   answers: Answered;
 }
 
-// An optional choice answered none is left out as the reader spells it.
+// A question's own none is left out as the reader spells it.
 const entryOf = ({ name, answers }: AnsweredProject): ConfigEntry => {
   const recorded = omitBy(answers, (value, key) => {
-    return value === 'none' && ANSWERS[key].kind === 'optionalChoice';
+    return value === 'none' && 'none' in questionOf(key);
   });
   const flat = {
     ...DEFAULT_ANSWERS,

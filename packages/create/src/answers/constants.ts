@@ -1,4 +1,5 @@
 import type { Answers, WorkspaceKey } from '@config/types';
+import type { OptionalKey } from './types';
 
 export type SchemaVersion = 1 | typeof CURRENT_SCHEMA_VERSION;
 
@@ -44,6 +45,24 @@ export const EXPECTED: Record<keyof Answers | '$schema' | 'schemaVersion', null>
   agents: null,
   plugins: null,
   layout: null,
+  browsers: null,
+};
+
+// Keyed by `OptionalKey`, so it names exactly the answers `Answers` may leave out.
+export const OPTIONAL_ANSWERS: Record<OptionalKey, null> = {
+  surfaces: null,
+  hostedFramework: null,
+  e2e: null,
+  stories: null,
+  packageManagerVersion: null,
+  nodeVersion: null,
+  styling: null,
+  form: null,
+  router: null,
+  store: null,
+  data: null,
+  mocking: null,
+  languages: null,
   browsers: null,
 };
 

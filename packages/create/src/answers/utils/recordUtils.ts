@@ -1,31 +1,47 @@
-import type { Answers } from '@config/types';
-import type { AnswerRecord, ValueRecord } from '../types';
+import { ANSWER_KEYS } from '../registry';
 
-// A closed key union is a legal source for a wider index signature of the same value type.
-export const onlyFor = (
-  record: AnswerRecord,
-  chosen: string,
-): ((answered: Answers) => boolean)
-  | undefined => {
-  if (!('values' in record)) {
-    return undefined;
+import type { AnswerKey } from '@config/vocabulary';
+import type { QuestionData, ValuesData } from '../types';
+
+type Given = Partial<Record<AnswerKey, string | readonly string[]>>;
+
+interface Valued {
+  values: ValuesData;
+}
+
+const givenOf = (answered: Given, key: AnswerKey): string[] => {
+  const answer = answered[key];
+
+  if (answer === undefined) {
+    return [];
   }
 
-  const values: Record<string, ValueRecord> = record.values;
+  const values = [answer].flat();
 
-  return values[chosen]?.only;
+  return values
+    .filter((value) => {
+      return value !== 'none';
+    });
 };
 
-export const refusedValue = (
-  record: AnswerRecord,
-  chosen: Answers[keyof Answers],
-  answered: Answers,
-): string | undefined => {
-  if (typeof chosen !== 'string') {
+// The first required key the answers leave unmet; `*` wants any answer but none.
+export const unmetOf = (question: QuestionData | Valued, value: string, answered: Given): AnswerKey | undefined => {
+  const requires = 'values' in question ? question.values[value]?.requires : undefined;
+
+  if (requires === undefined) {
     return undefined;
   }
 
-  const only = onlyFor(record, chosen);
+  return ANSWER_KEYS
+    .find((key) => {
+      const wanted = requires[key];
 
-  return only === undefined || only(answered) ? undefined : chosen;
+      if (wanted === undefined) {
+        return false;
+      }
+
+      const given = givenOf(answered, key);
+
+      return wanted === '*' ? given.length === 0 : !given.includes(wanted);
+    });
 };

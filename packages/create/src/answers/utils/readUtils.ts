@@ -1,35 +1,51 @@
+import { type AnswerKey, QUESTIONS } from '@config/vocabulary';
+
 import {
   isValueOf,
   keysOf,
 } from '@utils/objectUtils';
 
-import type {
-  AnswerRecord,
-  ChoiceRecord,
-  MultiRecord,
-  OptionalChoiceRecord,
-  OptionalMultiRecord,
-  TextRecord,
-} from '../types';
+import { OPTIONAL_ANSWERS } from '../constants';
+
+import type { Answers } from '@config/types';
+import type { QuestionData } from '../types';
 
 export type JsonValue = null | boolean | number | string | object;
-
-type ReadResult<R extends AnswerRecord>
-  = R extends TextRecord ? string | undefined
-    : R extends MultiRecord<infer V> ? V[]
-    : R extends OptionalMultiRecord<infer V> ? V[] | undefined
-    : R extends ChoiceRecord<infer V> ? V
-    : R extends OptionalChoiceRecord<infer V> ? V | undefined
-    : never;
 
 export const isJsonArray = (value: JsonValue | undefined): value is JsonValue[] => {
   return Array.isArray(value);
 };
 
-export const unaskedValueOf = (record: AnswerRecord): JsonValue | undefined => {
-  const isRequired = record.kind === 'choice' || record.kind === 'multi';
+export const isAnswerKey = (key: string): key is AnswerKey => {
+  return QUESTIONS
+    .some((question) => {
+      return question.key === key;
+    });
+};
 
-  return isRequired ? record.default : undefined;
+export const questionOf = (key: string): QuestionData => {
+  const question: QuestionData | undefined = QUESTIONS
+    .find((candidate) => {
+      return candidate.key === key;
+    });
+
+  if (question === undefined) {
+    throw new Error(`${key} is not an answer`);
+  }
+
+  return question;
+};
+
+export const isOptional = (key: AnswerKey): boolean => {
+  return Object.hasOwn(OPTIONAL_ANSWERS, key);
+};
+
+export const unaskedValueOf = (question: QuestionData): JsonValue | undefined => {
+  if (question.kind === 'text' || isOptional(question.key)) {
+    return undefined;
+  }
+
+  return question.default;
 };
 
 export const refuseDuplicates = (values: string[], field: string): void => {
@@ -86,30 +102,29 @@ const textValue = (value: JsonValue | undefined, key: string, pattern: string): 
   return value;
 };
 
-export const readAnswer = <R extends AnswerRecord>(record: R, value: JsonValue | undefined): ReadResult<R> => {
-  switch (record.kind) {
-    case 'choice': {
-      return choiceValue(value, record.key, record.values) as ReadResult<R>;
-    }
+export const readValue = (question: QuestionData, value: JsonValue | undefined): string | string[] | undefined => {
+  if (value === undefined && isOptional(question.key)) {
+    return undefined;
+  }
 
-    case 'optionalChoice': {
-      return (value === undefined ? undefined : choiceValue(value, record.key, record.values)) as ReadResult<R>;
+  switch (question.kind) {
+    case 'text': {
+      return textValue(value, question.key, question.pattern);
     }
 
     case 'multi': {
-      return arrayOfChoices(value, record.key, record.values, record.minimum ?? 0) as ReadResult<R>;
+      return arrayOfChoices(value, question.key, question.values, question.minimum ?? 0);
     }
 
-    case 'optionalMulti': {
-      return (value === undefined
-        ? undefined
-        : arrayOfChoices(value, record.key, record.values, record.minimum ?? 0)) as ReadResult<R>;
-    }
-
-    case 'text': {
-      return (value === undefined
-        ? undefined
-        : textValue(value, record.key, record.pattern)) as ReadResult<R>;
+    case 'choice': {
+      return choiceValue(value, question.key, question.values);
     }
   }
+};
+
+// The vocabulary checks each value against its question, which is what `Answers` narrows.
+export const readAnswer = <K extends AnswerKey>(key: K, value: JsonValue | undefined): Answers[K] => {
+  const question = questionOf(key);
+
+  return readValue(question, value) as Answers[K];
 };

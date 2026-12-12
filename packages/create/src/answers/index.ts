@@ -3,19 +3,18 @@ export {
   CURRENT_SCHEMA_VERSION,
   WORKSPACE_KEYS,
 } from './constants';
-export {
-  type AnswerKey,
-  ANSWERS,
-  DEFAULT_ANSWERS,
-} from './registry';
-export type {
-  AnswerRecord,
-  ShellOffers,
-} from './types';
+export { DEFAULT_ANSWERS } from './registry';
+export type { ShellOffers } from './types';
 export { parseLinteljsConfig } from './utils/configUtils';
 export {
   type ConfigEntry,
   projectAnswersOf,
   workspaceConfigOf,
 } from './utils/projectUtils';
-export type { JsonValue } from './utils/readUtils';
+export {
+  isAnswerKey,
+  type JsonValue,
+  questionOf,
+} from './utils/readUtils';
+export { unmetOf } from './utils/recordUtils';
+export type { AnswerKey } from '@config/vocabulary';

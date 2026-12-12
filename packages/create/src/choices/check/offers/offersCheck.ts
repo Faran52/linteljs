@@ -1,33 +1,10 @@
 import { keysOf } from '@utils/objectUtils';
 
-import { type AnswerKey, ANSWERS } from '@answers';
+import { unmetOf } from '@answers';
 
 import { type Catalog } from '../../read/catalog/catalogReader';
 import { type Answered, type Question } from '../../read/manifest/manifestReader';
-import { answeredValues } from '../../utils/drawerUtils';
 import { ALWAYS_OFFERED } from '../../utils/shellUtils';
-
-// The first required key the answers so far leave unmet; `*` wants any answer but none.
-export const unmetOf = (question: Question, value: string, answered: Answered): AnswerKey | undefined => {
-  const requires = question.values[value]?.requires;
-
-  if (requires === undefined) {
-    return undefined;
-  }
-
-  return keysOf(ANSWERS)
-    .find((key) => {
-      const wanted = requires[key];
-
-      if (wanted === undefined) {
-        return false;
-      }
-
-      const given = answeredValues(answered, key);
-
-      return wanted === '*' ? given.length === 0 : !given.includes(wanted);
-    });
-};
 
 // The values a question offers after the answers so far; empty when it goes unasked, with nothing but none to pick.
 export const offersCheck = (catalog: Catalog, question: Question, answered: Answered): string[] => {
@@ -59,3 +36,5 @@ export const offersCheck = (catalog: Catalog, question: Question, answered: Answ
     ? offers
     : [];
 };
+
+export { unmetOf } from '@answers';

@@ -3,9 +3,9 @@ import { join } from 'node:path';
 
 import { Ajv2020 } from 'ajv/dist/2020';
 
-import { filesUnder } from '@disk';
+import { QUESTIONS } from '@config/vocabulary';
 
-import { ANSWERS } from '../registry';
+import { filesUnder } from '@disk';
 
 import { schemaFor } from './schemaUtils';
 
@@ -38,7 +38,7 @@ const copiesOf = async (file: string): Promise<string[]> => {
 describe('schemaFor', () => {
   it('matches both checked-in copies of the v2 schema', async () => {
     const [canonical, packaged] = await copiesOf('linteljs.config.v2.schema.json');
-    const generated = schemaFor(ANSWERS);
+    const generated = schemaFor(QUESTIONS);
 
     expect(canonical).toBe(generated);
     expect(packaged).toBe(generated);
@@ -52,7 +52,7 @@ describe('schemaFor', () => {
   });
 
   it('excuses only browser and layout from the required list a choice or multi answer otherwise joins', () => {
-    const schema = JSON.parse(schemaFor(ANSWERS)) as GeneratedSchema;
+    const schema = JSON.parse(schemaFor(QUESTIONS)) as GeneratedSchema;
 
     expect(schema.required).not.toContain('browser');
     expect(schema.required).not.toContain('layout');

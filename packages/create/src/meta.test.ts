@@ -22,17 +22,13 @@ import {
 } from 'vitest';
 
 import { MANAGER_FLOORS } from '@config/constants';
-
-import { keysOf } from '@utils/objectUtils';
-
-import { type AnswerRecord, ANSWERS } from '@answers';
+import { QUESTIONS } from '@config/vocabulary';
 
 import { type Ring, RINGS } from './rings';
 
 interface RingShape {
   name: Ring;
   suffixes: Record<string, string>;
-  registry?: () => string[];
   files?: true;
 }
 
@@ -42,7 +38,6 @@ interface Subject {
   name: string;
   path: string;
   entry: string;
-  registered: boolean;
 }
 
 const srcDir = join(import.meta.dirname);
@@ -57,28 +52,11 @@ const BARRELLESS = new Set<Ring>([
   'verify',
 ]);
 
-const kebab = (key: string): string => {
-  return key
-    .replace(/([a-z])([A-Z])/gu, '$1-$2')
-    .toLowerCase();
-};
-
 const SHAPES: RingShape[] = [
   {
     name: 'answers',
-    suffixes: {
-      agents: 'Answer',
-      layout: 'Answer',
-      libraries: 'Answer',
-      recorded: 'Answer',
-      target: 'Answer',
-      testing: 'Answer',
-      typesafety: 'Answer',
-    },
-    registry: () => {
-      return Object.keys(ANSWERS)
-        .map(kebab);
-    },
+    suffixes: {},
+    files: true,
   },
   {
     name: 'assemble',
@@ -154,20 +132,10 @@ const subjectsIn = (ring: RingShape): Subject[] => {
             name,
             path: join(groupDir, name),
             entry: entryNameOf(name, suffix),
-            registered: ring.registry !== undefined,
           };
           return subject;
         });
     });
-};
-
-const keyOf = (subject: Subject, registered: string[]): string => {
-  return registered
-    .some((key) => {
-      return key.includes('/');
-    })
-    ? `${subject.group}/${subject.name}`
-    : subject.name;
 };
 
 const RINGED = SHAPES
@@ -252,55 +220,6 @@ describe.each(barrelRings)('$name barrel', (ring) => {
   });
 });
 
-const registeredRings = RINGED
-  .flatMap((ring) => {
-    if (ring.registry === undefined) {
-      return [];
-    }
-
-    const rows = [{
-      ...ring,
-      registered: ring.registry(),
-    }];
-
-    return rows;
-  });
-
-describe.each(registeredRings)('$name registry', (ring) => {
-  const { registered } = ring;
-  const keys = subjectsIn(ring)
-    .map((subject) => {
-      return keyOf(subject, registered);
-    });
-
-  it('names every subject directory', () => {
-    const unregistered = keys
-      .filter((key) => {
-        return !registered.includes(key);
-      });
-
-    expect(unregistered).toEqual([]);
-  });
-
-  it('names nothing that is not a subject directory', () => {
-    const orphaned = registered
-      .filter((key) => {
-        return !keys.includes(key);
-      });
-
-    expect(orphaned).toEqual([]);
-  });
-
-  it('holds exactly one subject per key', () => {
-    const duplicates = keys
-      .filter((key, index) => {
-        return keys.indexOf(key) !== index;
-      });
-
-    expect(duplicates).toEqual([]);
-  });
-});
-
 const SUBJECTS = RINGED.flatMap(subjectsIn);
 
 describe.each(SUBJECTS)('$ring/$name', ({ path, entry }) => {
@@ -354,19 +273,6 @@ describe.each(SUBJECTS)('$ring/$name', ({ path, entry }) => {
   });
 });
 
-const registeredSubjects = RINGED
-  .flatMap(subjectsIn)
-  .filter((subject) => {
-    return subject.registered;
-  });
-
-describe.each(registeredSubjects)('$ring/$name', ({ path, entry }) => {
-  it('exports that entry under the same name', () => {
-    const file = readFileSync(join(path, `${entry}.ts`), 'utf8');
-    expect(file).toMatch(new RegExp(`export const ${entry}[ :]`, 'u'));
-  });
-});
-
 it('keeps every module to two constants, so a third is a constants.ts', () => {
   const exempt = new Set([
     'constants.ts',
@@ -374,17 +280,12 @@ it('keeps every module to two constants, so a third is a constants.ts', () => {
     'index.ts',
     'rings.ts',
   ]);
-  const registries = new Set([
-    'answers/registry.ts',
-  ]);
 
   const carrying = sourcesUnder(srcDir)
     .filter((path) => {
       const fileName = basename(path);
-      const fromSrc = relative(srcDir, path);
       return !path.endsWith('.test.ts')
-        && !exempt.has(fileName)
-        && !registries.has(fromSrc);
+        && !exempt.has(fileName);
     })
     .filter((path) => {
       const source = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true);
@@ -408,45 +309,33 @@ it('keeps every module to two constants, so a third is a constants.ts', () => {
   expect(carrying).toEqual([]);
 });
 
-describe('answers records', () => {
-  const keys = keysOf(ANSWERS);
-  const records: readonly AnswerRecord[] = keys
-    .map((key) => {
-      return ANSWERS[key];
+it('names each question flag once', () => {
+  const flags = QUESTIONS
+    .flatMap((question) => {
+      const named = 'flag' in question ? [question.flag] : [];
+
+      return named;
     });
 
-  it('carries the registry key on the record itself', () => {
-    const misfiled = keys
-      .filter((key) => {
-        return ANSWERS[key].key !== key;
-      });
+  const duplicates = flags
+    .filter((flag, index) => {
+      return flags.indexOf(flag) !== index;
+    });
 
-    expect(misfiled).toEqual([]);
-  });
-
-  it('names each flag once', () => {
-    const flags = records
-      .map((record) => {
-        return record.flag;
-      })
-      .filter((flag): flag is string => {
-        return flag !== undefined;
-      });
-
-    const duplicates = flags
-      .filter((flag, index) => {
-        return flags.indexOf(flag) !== index;
-      });
-
-    expect(duplicates).toEqual([]);
-  });
+  expect(duplicates).toEqual([]);
 });
 
 it('gives every package manager a floor', () => {
   const floored = Object.keys(MANAGER_FLOORS)
     .toSorted(byName);
 
-  const managers = keysOf(ANSWERS.packageManager.values)
+  const managers = QUESTIONS
+    .filter((question) => {
+      return question.key === 'packageManager';
+    })
+    .flatMap((question) => {
+      return 'values' in question ? Object.keys(question.values) : [];
+    })
     .toSorted(byName);
 
   expect(floored).toEqual(managers);

@@ -1,60 +1,45 @@
 import type { Answers } from '@config/types';
-import type { AnswerKey } from './registry';
+import type { AnswerKey } from '@config/vocabulary';
 
-export interface ValueRecord {
+// A literal, or `*` for any answer but none.
+export type Requires = Partial<Record<AnswerKey, string>>;
+
+export interface ValueData {
   label: string;
-  hint?: string;
-  // One value's legality can depend on another answer: `rtk-query` needs its store.
-  only?: (answered: Answers) => boolean;
+  requires?: Requires;
 }
 
-interface Base {
-  key: string;
-  flag?: string;
-  // Absent means never asked.
-  prompt?: string;
+export type ValuesData = Readonly<Record<string, ValueData>>;
+
+interface QuestionBase {
+  key: AnswerKey;
   description?: string;
 }
 
-export interface ChoiceRecord<V extends string = string> extends Base {
+interface ChoiceQuestion extends QuestionBase {
   kind: 'choice';
-  values: Record<V, ValueRecord>;
-  default: V;
+  values: ValuesData;
+  default: string;
+  none?: object;
 }
 
-export interface OptionalChoiceRecord<V extends string = string> extends Base {
-  kind: 'optionalChoice';
-  values: Record<V, ValueRecord>;
-  // `only` would have nothing to narrow: this value is not in `values`.
-  none: Omit<ValueRecord, 'only'>;
-}
-
-export interface MultiRecord<V extends string = string> extends Base {
+interface MultiQuestion extends QuestionBase {
   kind: 'multi';
-  values: Record<V, Omit<ValueRecord, 'only'>>;
-  default: V[];
+  values: ValuesData;
+  default: readonly string[];
   minimum?: number;
 }
 
-export interface OptionalMultiRecord<V extends string = string> extends Base {
-  kind: 'optionalMulti';
-  values: Record<V, Omit<ValueRecord, 'only'>>;
-  // The prompt takes no pick, which records nothing.
-  skippable?: true;
-  minimum?: number;
-}
-
-export interface TextRecord extends Base {
+interface TextQuestion extends QuestionBase {
   kind: 'text';
   pattern: string;
 }
 
-export type AnswerRecord
-  = ChoiceRecord
-    | MultiRecord
-    | OptionalChoiceRecord
-    | OptionalMultiRecord
-    | TextRecord;
+export type QuestionData = ChoiceQuestion | MultiQuestion | TextQuestion;
+
+export type OptionalKey = {
+  [K in keyof Answers]-?: Pick<Answers, K> extends Required<Pick<Answers, K>> ? never : K;
+}[keyof Answers];
 
 // What a target's shell offers per answer, read from its catalog by the caller, since this ring cannot reach it.
 export interface ShellOffers {

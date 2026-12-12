@@ -14,12 +14,3 @@ export const givenValues = (answered: Answered, key: AnswerKey): string[] => {
 
   return values;
 };
-
-export const answeredValues = (answered: Answered, key: AnswerKey): string[] => {
-  const values = givenValues(answered, key);
-
-  return values
-    .filter((value) => {
-      return value !== 'none';
-    });
-};

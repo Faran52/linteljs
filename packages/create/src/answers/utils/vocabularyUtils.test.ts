@@ -54,7 +54,7 @@ describe('vocabularyFor', () => {
       pattern: String.raw`^\d+`,
     }];
     const vocabulary = vocabularyFor(text);
-    const unions = vocabulary.match(/export type /gu);
+    const unions = vocabulary.match(/export type (?!AnswerKey)/gu);
 
     expect(unions).toHaveLength(1);
     expect(vocabulary).toContain('nodeVersion');
@@ -120,5 +120,12 @@ describe('vocabularyFor', () => {
 
     expect(text).toContain('order: 1,');
     expect(text).toContain('hidden: false,');
+  });
+
+  it('names every question key in AnswerKey, in order', () => {
+    const keyed = [questionOf('browser', 'Browser', ['chrome']), questionOf('e2e', 'E2e', ['playwright'])];
+    const text = vocabularyFor(keyed);
+
+    expect(text).toContain('export type AnswerKey = \'browser\' | \'e2e\';');
   });
 });

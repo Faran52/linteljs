@@ -2,39 +2,26 @@
 import type {
   Agent,
   Browser,
+  Data,
   E2e,
+  Form,
   HostedFramework,
   Language,
   Layout,
   Library,
+  Mocking,
   PackageManager,
   Plugin,
+  Router,
+  Store,
   Stories,
+  Styling,
   Surface,
   TargetId,
   Testing,
   TypeSafety,
 } from './vocabulary';
 
-export type Styling = 'tailwind' | 'stylex';
-
-export type Form = 'tanstack-form' | 'react-hook-form';
-
-export type Router = 'react-router' | 'react-router-framework' | 'tanstack-router';
-
-export type Store
-  = 'zustand'
-    | 'redux-toolkit'
-    | 'tanstack-store'
-    | 'pinia'
-    | 'ngrx-signals'
-    | 'nanostores';
-
-export type Data = 'tanstack-query' | 'rtk-query';
-
-export type Mocking = 'msw';
-
-// A record's value reads `Answers` (`rtk-query`'s `only`), so this is written out, not derived.
 export interface Answers {
   target: TargetId;
   browser: Browser;
@@ -182,14 +169,20 @@ export type LinteljsOptions = LinteljsAnswerOptions & (LinteljsFrameworkOptions 
 export type {
   Agent,
   Browser,
+  Data,
   E2e,
+  Form,
   HostedFramework,
   Language,
   Layout,
   Library,
+  Mocking,
   PackageManager,
   Plugin,
+  Router,
+  Store,
   Stories,
+  Styling,
   Surface,
   TargetId,
   Testing,

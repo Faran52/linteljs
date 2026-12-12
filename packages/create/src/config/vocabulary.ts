@@ -70,6 +70,31 @@ export type Agent = 'claude-code' | 'codex' | 'copilot' | 'cursor' | 'gemini-cli
 
 export type Plugin = 'ponytail' | 'context7' | 'frontend-design';
 
+export type AnswerKey
+  = 'target'
+    | 'browser'
+    | 'browsers'
+    | 'surfaces'
+    | 'hostedFramework'
+    | 'layout'
+    | 'packageManager'
+    | 'packageManagerVersion'
+    | 'nodeVersion'
+    | 'testing'
+    | 'e2e'
+    | 'stories'
+    | 'libraries'
+    | 'styling'
+    | 'form'
+    | 'router'
+    | 'store'
+    | 'data'
+    | 'mocking'
+    | 'languages'
+    | 'typeSafety'
+    | 'agents'
+    | 'plugins';
+
 export const QUESTIONS = [
   {
     key: 'target',
@@ -110,9 +135,13 @@ export const QUESTIONS = [
     key: 'browsers',
     type: 'Browser',
     flag: 'browsers',
+    description: 'The browsers this extension is packaged for, where that is more than the one its code targets. '
+      + 'Absent means just `browser`. A second manifest is emitted per extra browser, because Chrome rejects '
+      + 'browser_specific_settings and AMO requires it.',
     kind: 'multi',
     scope: 'project',
     default: [],
+    minimum: 1,
     values: {
       chrome: { label: 'Chrome', hint: 'MV3 service worker' },
       firefox: { label: 'Firefox', hint: 'MV3 event page, loaded from about:debugging' },
@@ -359,6 +388,7 @@ export const QUESTIONS = [
     type: 'Language',
     flag: 'languages',
     prompt: 'Languages',
+    description: 'Translates the starter and adds a language switcher; English ships with any choice.',
     kind: 'multi',
     scope: 'project',
     default: [],

@@ -1,22 +1,14 @@
-import { keysOf } from '@utils/objectUtils';
-
 import {
   CONFIG_SCHEMA_URL,
   CURRENT_SCHEMA_VERSION,
   PROJECT_NAME_PATTERN,
 } from '../constants';
-import { type AnswerKey } from '../registry';
 
 import { isWorkspaceKey } from './projectUtils';
+import { isOptional } from './readUtils';
 
-import type {
-  AnswerRecord,
-  ChoiceRecord,
-  MultiRecord,
-  OptionalChoiceRecord,
-  OptionalMultiRecord,
-  TextRecord,
-} from '../types';
+import type { AnswerKey } from '@config/vocabulary';
+import type { QuestionData } from '../types';
 
 interface SchemaPropertyNames {
   pattern: string;
@@ -37,36 +29,39 @@ interface SchemaProperty {
   additionalProperties?: SchemaProperty;
 }
 
-type SchemaAnswers = Record<AnswerKey, AnswerRecord>;
+interface Kinded<K extends QuestionData['kind']> {
+  kind: K;
+}
+
+type Question<K extends QuestionData['kind']> = Extract<QuestionData, Kinded<K>>;
 
 // `browser` and `layout` stay out of `required`: `configFrom` defaults them for configs that predate them.
-const REQUIRED_KINDS = new Set(['choice', 'multi']);
 const DEFAULTED = new Set<AnswerKey>(['browser', 'layout']);
 
-const isRequired = (key: AnswerKey, record: AnswerRecord): boolean => {
-  return !DEFAULTED.has(key) && REQUIRED_KINDS.has(record.kind);
+const isRequired = (key: AnswerKey): boolean => {
+  return !DEFAULTED.has(key) && !isOptional(key);
 };
 
-const withDescription = (record: AnswerRecord): Partial<SchemaProperty> => {
+const withDescription = (record: QuestionData): Partial<SchemaProperty> => {
   const descriptionPart: Partial<SchemaProperty> = { description: record.description };
 
   return descriptionPart;
 };
 
-const enumProperty = (record: ChoiceRecord | OptionalChoiceRecord): SchemaProperty => {
+const enumProperty = (record: Question<'choice'>): SchemaProperty => {
   const property: SchemaProperty = {
     ...withDescription(record),
-    enum: keysOf(record.values),
+    enum: Object.keys(record.values),
   };
 
   return property;
 };
 
-const enumListProperty = (record: MultiRecord | OptionalMultiRecord): SchemaProperty => {
+const enumListProperty = (record: Question<'multi'>): SchemaProperty => {
   const property: SchemaProperty = {
     type: 'array',
     ...withDescription(record),
-    items: { enum: keysOf(record.values) },
+    items: { enum: Object.keys(record.values) },
     minItems: record.minimum,
     uniqueItems: true,
   };
@@ -74,7 +69,7 @@ const enumListProperty = (record: MultiRecord | OptionalMultiRecord): SchemaProp
   return property;
 };
 
-const textProperty = (record: TextRecord): SchemaProperty => {
+const textProperty = (record: Question<'text'>): SchemaProperty => {
   const property: SchemaProperty = {
     type: 'string',
     ...withDescription(record),
@@ -84,49 +79,48 @@ const textProperty = (record: TextRecord): SchemaProperty => {
   return property;
 };
 
-const propertyFor = (record: AnswerRecord): SchemaProperty => {
+const propertyFor = (record: QuestionData): SchemaProperty => {
   switch (record.kind) {
     case 'text': {
       return textProperty(record);
     }
 
-    case 'multi':
-
-    case 'optionalMulti': {
+    case 'multi': {
       return enumListProperty(record);
     }
 
-    case 'choice':
-
-    case 'optionalChoice': {
+    case 'choice': {
       return enumProperty(record);
     }
   }
 };
 
-const requiredOf = (answers: Record<AnswerKey, AnswerRecord>, keys: AnswerKey[]): AnswerKey[] => {
-  return keys
-    .filter((key) => {
-      return isRequired(key, answers[key]);
-    });
+const requiredOf = (questions: readonly QuestionData[]): AnswerKey[] => {
+  return questions
+    .map(({ key }) => {
+      return key;
+    })
+    .filter(isRequired);
 };
 
-const propertiesOf = (answers: Record<AnswerKey, AnswerRecord>, keys: AnswerKey[]): Record<string, SchemaProperty> => {
+const propertiesOf = (questions: readonly QuestionData[]): Record<string, SchemaProperty> => {
   const properties: Record<string, SchemaProperty> = {};
 
-  for (const key of keys) {
-    properties[key] = propertyFor(answers[key]);
+  for (const question of questions) {
+    properties[question.key] = propertyFor(question);
   }
 
   return properties;
 };
 
-// Generated from the records; `schemaUtils.test.ts` pins both checked-in copies against it.
-export const schemaFor = (answers: SchemaAnswers): string => {
-  const keys = keysOf(answers);
-  const workspaceKeys = keys.filter(isWorkspaceKey);
-  const projectKeys = keys
-    .filter((key) => {
+// Generated from the questions; `schemaUtils.test.ts` pins both checked-in copies against it.
+export const schemaFor = (questions: readonly QuestionData[]): string => {
+  const workspace = questions
+    .filter(({ key }) => {
+      return isWorkspaceKey(key);
+    });
+  const project = questions
+    .filter(({ key }) => {
       return !isWorkspaceKey(key);
     });
 
@@ -139,27 +133,27 @@ export const schemaFor = (answers: SchemaAnswers): string => {
     required: [
       '$schema',
       'schemaVersion',
-      ...requiredOf(answers, workspaceKeys),
+      ...requiredOf(workspace),
       'projects',
     ],
     properties: {
       $schema: { const: CONFIG_SCHEMA_URL },
       schemaVersion: { const: CURRENT_SCHEMA_VERSION },
-      ...propertiesOf(answers, workspaceKeys),
+      ...propertiesOf(workspace),
       projects: {
         type: 'array',
         minItems: 1,
         items: {
           type: 'object',
           additionalProperties: false,
-          required: requiredOf(answers, projectKeys),
+          required: requiredOf(project),
           properties: {
             name: {
               description: 'The project\'s directory under apps/ or packages/; required in a monorepo.',
               type: 'string',
               pattern: PROJECT_NAME_PATTERN,
             },
-            ...propertiesOf(answers, projectKeys),
+            ...propertiesOf(project),
           },
         },
       },

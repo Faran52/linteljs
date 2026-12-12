@@ -1,14 +1,10 @@
 import { join } from 'node:path';
 
-import {
-  isJsonObject,
-  isValueOf,
-  parsedAs,
-} from '@utils/objectUtils';
+import { isJsonObject, parsedAs } from '@utils/objectUtils';
 
 import {
   type AnswerKey,
-  ANSWERS,
+  isAnswerKey,
   type JsonValue,
 } from '@answers';
 import { readIfPresent, TEMPLATES_ROOT } from '@disk';
@@ -51,7 +47,7 @@ const isQuestion = (value: unknown): value is Question => {
     return false;
   }
 
-  return typeof value.key === 'string' && isValueOf(value.key, ANSWERS) && isKind(value.kind)
+  return typeof value.key === 'string' && isAnswerKey(value.key) && isKind(value.kind)
     && isJsonObject(value.values);
 };
 

@@ -4,7 +4,7 @@ import {
   pick,
 } from 'es-toolkit';
 
-import { isJsonObject, keysOf } from '@utils/objectUtils';
+import { isJsonObject } from '@utils/objectUtils';
 
 import {
   CONFIG_SCHEMA_URL,
@@ -16,20 +16,25 @@ import {
   TOP_KEYS,
   WORKSPACE_KEYS,
 } from '../constants';
-import { ANSWERS, type LinteljsConfig } from '../registry';
+import {
+  ANSWER_KEYS,
+  DEFAULT_ANSWERS,
+  type LinteljsConfig,
+} from '../registry';
 
 import { isWorkspaceKey } from './projectUtils';
 import {
   isJsonArray,
   type JsonValue,
+  questionOf,
   readAnswer,
   refuseDuplicates,
   unaskedValueOf,
 } from './readUtils';
-import { refusedValue } from './recordUtils';
+import { unmetOf } from './recordUtils';
 
 import type { Answers } from '@config/types';
-import type { AnswerRecord, ShellOffers } from '../types';
+import type { ShellOffers } from '../types';
 
 type ConfigObject = Partial<Record<keyof typeof EXPECTED, JsonValue>>;
 
@@ -64,9 +69,6 @@ const schemaVersionOf = (value: JsonValue | undefined): SchemaVersion => {
   return value;
 };
 
-// Read as its own `Record`, so every key it yields is already `AnswerKey`.
-const ANSWER_KEYS = keysOf(ANSWERS);
-
 const unofferedPickOf = (offered: readonly string[], chosen: JsonValue | undefined): string | undefined => {
   const picks = isJsonArray(chosen) ? chosen : [chosen];
 
@@ -88,9 +90,7 @@ const refuseMisfit = (answers: Answers, offers: ShellOffers): void => {
       continue;
     }
 
-    const candidate: AnswerRecord = ANSWERS[key];
-
-    const unasked = unaskedValueOf(candidate);
+    const unasked = unaskedValueOf(questionOf(key));
 
     if (offered.length === 0 && !isEqual(answers[key], unasked)) {
       throw new Error(`${key} is not an answer for ${answers.target}`);
@@ -104,7 +104,18 @@ const refuseMisfit = (answers: Answers, offers: ShellOffers): void => {
   }
 
   for (const key of ANSWER_KEYS) {
-    const refused = refusedValue(ANSWERS[key], answers[key], answers);
+    const chosen = answers[key];
+
+    if (chosen === undefined) {
+      continue;
+    }
+
+    const question = questionOf(key);
+    const values = [chosen].flat();
+    const refused = values
+      .find((value) => {
+        return unmetOf(question, value, answers) !== undefined;
+      });
 
     if (refused !== undefined) {
       throw new Error(`${refused} is not an answer for ${answers.target}`);
@@ -114,15 +125,15 @@ const refuseMisfit = (answers: Answers, offers: ShellOffers): void => {
 
 // The library answers, apart so neither half outgrows its complexity budget.
 const libraryAnswersFrom = (parsed: ConfigObject): Partial<Answers> => {
-  const stylingValue = readAnswer(ANSWERS.styling, parsed.styling);
-  const formValue = readAnswer(ANSWERS.form, parsed.form);
-  const routerValue = readAnswer(ANSWERS.router, parsed.router);
-  const storeValue = readAnswer(ANSWERS.store, parsed.store);
-  const dataValue = readAnswer(ANSWERS.data, parsed.data);
-  const mockingValue = readAnswer(ANSWERS.mocking, parsed.mocking);
-  const languagesValue = readAnswer(ANSWERS.languages, parsed.languages);
-  const e2eValue = readAnswer(ANSWERS.e2e, parsed.e2e);
-  const storiesValue = readAnswer(ANSWERS.stories, parsed.stories);
+  const stylingValue = readAnswer('styling', parsed.styling);
+  const formValue = readAnswer('form', parsed.form);
+  const routerValue = readAnswer('router', parsed.router);
+  const storeValue = readAnswer('store', parsed.store);
+  const dataValue = readAnswer('data', parsed.data);
+  const mockingValue = readAnswer('mocking', parsed.mocking);
+  const languagesValue = readAnswer('languages', parsed.languages);
+  const e2eValue = readAnswer('e2e', parsed.e2e);
+  const storiesValue = readAnswer('stories', parsed.stories);
   const libraryAnswers: Partial<Answers> = {
     ...(stylingValue === undefined ? {} : { styling: stylingValue }),
     ...(formValue === undefined ? {} : { form: formValue }),
@@ -140,29 +151,29 @@ const libraryAnswersFrom = (parsed: ConfigObject): Partial<Answers> => {
 
 // `exactOptionalPropertyTypes` refuses a key written `undefined`, so each optional answer is a conditional spread.
 const answersFrom = (parsed: ConfigObject): Answers => {
-  const surfacesValue = readAnswer(ANSWERS.surfaces, parsed.surfaces);
-  const hostedFrameworkValue = readAnswer(ANSWERS.hostedFramework, parsed.hostedFramework);
-  const managerVersionValue = readAnswer(ANSWERS.packageManagerVersion, parsed.packageManagerVersion);
-  const nodeVersionValue = readAnswer(ANSWERS.nodeVersion, parsed.nodeVersion);
-  const browsersValue = readAnswer(ANSWERS.browsers, parsed.browsers);
+  const surfacesValue = readAnswer('surfaces', parsed.surfaces);
+  const hostedFrameworkValue = readAnswer('hostedFramework', parsed.hostedFramework);
+  const managerVersionValue = readAnswer('packageManagerVersion', parsed.packageManagerVersion);
+  const nodeVersionValue = readAnswer('nodeVersion', parsed.nodeVersion);
+  const browsersValue = readAnswer('browsers', parsed.browsers);
 
   const config: Answers = {
-    target: readAnswer(ANSWERS.target, parsed.target),
+    target: readAnswer('target', parsed.target),
     // Defaults, so a config without the extension axes still parses.
-    browser: parsed.browser === undefined ? ANSWERS.browser.default : readAnswer(ANSWERS.browser, parsed.browser),
+    browser: parsed.browser === undefined ? DEFAULT_ANSWERS.browser : readAnswer('browser', parsed.browser),
     ...(surfacesValue === undefined ? {} : { surfaces: surfacesValue }),
     ...(hostedFrameworkValue === undefined ? {} : { hostedFramework: hostedFrameworkValue }),
-    testing: readAnswer(ANSWERS.testing, parsed.testing),
-    packageManager: readAnswer(ANSWERS.packageManager, parsed.packageManager),
+    testing: readAnswer('testing', parsed.testing),
+    packageManager: readAnswer('packageManager', parsed.packageManager),
     ...(managerVersionValue === undefined ? {} : { packageManagerVersion: managerVersionValue }),
     ...(nodeVersionValue === undefined ? {} : { nodeVersion: nodeVersionValue }),
-    libraries: readAnswer(ANSWERS.libraries, parsed.libraries),
+    libraries: readAnswer('libraries', parsed.libraries),
     ...libraryAnswersFrom(parsed),
-    typeSafety: readAnswer(ANSWERS.typeSafety, parsed.typeSafety),
-    agents: readAnswer(ANSWERS.agents, parsed.agents),
+    typeSafety: readAnswer('typeSafety', parsed.typeSafety),
+    agents: readAnswer('agents', parsed.agents),
     ...(browsersValue === undefined ? {} : { browsers: browsersValue }),
-    plugins: readAnswer(ANSWERS.plugins, parsed.plugins),
-    layout: parsed.layout === undefined ? ANSWERS.layout.default : readAnswer(ANSWERS.layout, parsed.layout),
+    plugins: readAnswer('plugins', parsed.plugins),
+    layout: parsed.layout === undefined ? DEFAULT_ANSWERS.layout : readAnswer('layout', parsed.layout),
   };
 
   return config;
