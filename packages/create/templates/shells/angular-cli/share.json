@@ -27,6 +27,7 @@
     "rxjs",
     "tslib"
   ],
+  "providers": [],
   "devDependencies": [
     "@angular/build",
     "@angular/cli",

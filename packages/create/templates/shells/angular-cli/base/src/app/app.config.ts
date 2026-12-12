@@ -7,6 +7,7 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 
 import { CrashHandler } from '@lib/providers/crash-handler/crash-handler-provider';
 
+import { appProviders } from './app.providers';
 import { routes } from './app.routes';
 
 const routing = provideRouter(routes, withComponentInputBinding());
@@ -20,5 +21,6 @@ export const appConfig: ApplicationConfig = {
       provide: ErrorHandler,
       useExisting: CrashHandler,
     },
+    ...appProviders,
   ],
 };
