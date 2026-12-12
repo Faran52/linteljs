@@ -1,3 +1,5 @@
+import { uniq } from 'es-toolkit';
+
 import { type Selection } from '@assemble/build/tree/treeBuild';
 import { type DiskPort } from '@assemble/read/drawer/drawerReader';
 import { type Catalog } from '@choices/read/catalog/catalogReader';
@@ -10,7 +12,7 @@ import {
 import { coveringSubset } from '@e2e/matrix/utils/pairwiseUtils';
 
 export const targetsOf = (questions: readonly Question[]): string[] => {
-  return questions
+  const targets = questions
     .filter(({ key }) => {
       return key === 'target';
     })
@@ -23,6 +25,8 @@ export const targetsOf = (questions: readonly Question[]): string[] => {
     .map(([target]) => {
       return target;
     });
+
+  return uniq(targets);
 };
 
 // Locally the pairwise cover plus each pinned value alone; `every` takes each legal combo.

@@ -15,18 +15,22 @@ import { log, logError } from '../../packages/create/templates/project/scripts/u
 
 import {
   BLOCKING,
+  type Gap,
   PROJECT_NAME,
   REPORT_DIR,
 } from './constants.ts';
-import { failsOn, summaryOf } from './utils/reportUtils.ts';
+import {
+  failsOn,
+  gapsAdd,
+  occurrencesOf,
+  summaryOf,
+} from './utils/reportUtils.ts';
 import {
   answerSetsOf,
   cachedDisk,
   selectionKeyOf,
   targetsOf,
 } from './utils/selectionUtils.ts';
-
-import type { Finding } from '../../packages/create/src/verify/constants.ts';
 
 const { values } = parseArgs({
   options: {
@@ -48,14 +52,15 @@ if (targets.length === 0) {
 }
 
 const disk = cachedDisk(DISK);
-const found: Finding[] = [];
+const found: Gap[] = [];
 
 mkdirSync(REPORT_DIR, { recursive: true });
 
 for (const target of targets) {
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, target);
   const answerSets = answerSetsOf(questions, catalog, target, every);
-  const built = new Map<string, Finding[]>();
+  const built = new Set<string>();
+  const gaps = new Map<string, Gap>();
 
   for (const answers of answerSets) {
     const selection = await selectionOf(TEMPLATES_ROOT, questions, answers, disk);
@@ -64,35 +69,30 @@ for (const target of targets) {
     if (!built.has(key)) {
       const tree = await selectionBuild(selection, PROJECT_NAME, disk.readIfPresent);
 
-      built.set(key, checksRun(tree));
+      built.add(key);
+      gapsAdd(gaps, key.split('\n'), checksRun(tree));
     }
   }
 
-  const findings = [...built.values()].flat();
-  const report = [...built]
-    .map(([key, keyFindings]) => {
-      const entry = {
-        folders: key.split('\n'),
-        findings: keyFindings,
-      };
-
-      return entry;
-    });
+  const report = [...gaps.values()];
 
   writeFileSync(join(REPORT_DIR, `${target}.json`), `${JSON.stringify(report, null, 2)}\n`);
   log(`${target}: ${String(built.size)} distinct selections of ${String(answerSets.length)} answer sets`);
 
-  for (const line of summaryOf(findings)) {
+  for (const line of summaryOf(report)) {
     log(line);
   }
 
-  found.push(...findings);
+  found.push(...report);
 }
 
+const occurrences = occurrencesOf(found);
+const totals = `${String(found.length)} distinct findings in ${String(occurrences)} occurrences`;
+
 if (failsOn(BLOCKING, found)) {
-  logError(`${String(found.length)} findings, full lists in ${REPORT_DIR}`);
+  logError(`${totals}, full lists in ${REPORT_DIR}`);
   process.exitCode = 1;
 }
 else {
-  log(`${String(found.length)} findings, report-only, full lists in ${REPORT_DIR}`);
+  log(`${totals}, report-only, full lists in ${REPORT_DIR}`);
 }
