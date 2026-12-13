@@ -961,6 +961,93 @@ it.each([
   expect(packageJson).toContain(prepare);
 });
 
+it.each([
+  {
+    styling: 'css',
+    mocking: 'local',
+    sheets: true,
+    stylex: false,
+    setup: [
+      'export * from \'./setupRouter\';',
+      '',
+    ],
+    prepare: '"prepare": "husky && svelte-kit sync"',
+  },
+  {
+    styling: 'stylex',
+    mocking: 'msw',
+    sheets: false,
+    stylex: true,
+    setup: [
+      'export * from \'./setupRouter\';',
+      'export * from \'./setupMsw\';',
+      '',
+    ],
+    prepare: '"prepare": "husky && svelte-kit sync && msw init"',
+  },
+])('builds the sveltekit tree with its configs and setup under $styling and $mocking', async ({
+  styling,
+  mocking,
+  sheets,
+  stylex,
+  setup,
+  prepare,
+}) => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'sveltekit');
+  const answers = answersCheck(questions, catalog, {
+    target: 'sveltekit',
+    styling,
+    mocking,
+  });
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-app');
+  const paths = tree.writes
+    .map(({ path }) => {
+      return path;
+    });
+
+  expect(paths).toEqual(expect.arrayContaining([
+    'vite.config.ts',
+    'vitest.config.ts',
+    '__mocks__/setupTests.ts',
+    'eslint.config.ts',
+    '.gitignore',
+  ]));
+
+  const viteConfig = contentOf(tree, 'vite.config.ts');
+  const stylexPlugin = viteConfig?.includes('stylex({');
+  const vitestConfig = contentOf(tree, 'vitest.config.ts');
+  const teardown = vitestConfig?.includes('teardownTimeout: 2000');
+  const setupTests = contentOf(tree, '__mocks__/setupTests.ts');
+  const linted = paths.includes('stylelint.config.js');
+  const eslintConfig = contentOf(tree, 'eslint.config.ts');
+  const gitignore = contentOf(tree, '.gitignore');
+  const packageJson = contentOf(tree, 'package.json');
+  const svelteIgnores = [
+    '*.tsbuildinfo',
+    '.output',
+    '.vercel',
+    '.netlify',
+    '.wrangler',
+    '/.svelte-kit',
+    '/build',
+    '!.env.test',
+    'vite.config.js.timestamp-*',
+    'vite.config.ts.timestamp-*',
+    '',
+  ].join('\n');
+
+  expect(viteConfig).toContain('paraglideVitePlugin({');
+  expect(stylexPlugin).toBe(stylex);
+  expect(vitestConfig).toContain('resolve: { conditions: [\'browser\'] }');
+  expect(teardown).toBe(stylex);
+  expect(setupTests).toBe(setup.join('\n'));
+  expect(linted).toBe(sheets);
+  expect(eslintConfig).toContain('framework: \'svelte\'');
+  expect(gitignore).toContain(svelteIgnores);
+  expect(packageJson).toContain(prepare);
+});
+
 it('allows the builds the angular-cli shell carries in its pnpm-workspace.yaml', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'angular-cli');

@@ -42,16 +42,63 @@
     "husky",
     "jiti",
     "lint-staged",
-    "postcss",
-    "postcss-html",
-    "stylelint",
-    "stylelint-config-recess-order",
-    "stylelint-config-standard",
-    "stylelint-order",
     "svelte-check",
     "svelte-eslint-parser",
     "typescript",
     "vite"
+  ],
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "prepare": [
+      "svelte-kit sync"
+    ]
+  },
+  "gate": [
+    "lint",
+    "lint:types",
+    "lint:css",
+    "typecheck",
+    "test:coverage",
+    "build"
+  ],
+  "eslint": {
+    "framework": "svelte",
+    "typescript": true,
+    "html": true,
+    "naming": {
+      "src/**/*.svelte": "!([a-z]*[A-Z]*)",
+      "src/!(*.d|*.test|*.spec|*.styles).ts": "CAMEL_CASE",
+      "src/!(routes)/**/!(*.d|*.test|*.spec|*.styles).ts": "CAMEL_CASE",
+      "src/**/*.styles.ts": "!([a-z]*[A-Z]*)",
+      "**/utils/*.ts": "*Utils",
+      "src/**/*.d.ts": "@(+([a-z0-9])*(-+([a-z0-9]))|+([a-z])*([a-zA-Z0-9]))"
+    },
+    "folderNaming": {
+      "src/**/": "@(+([a-z0-9])*(-+([a-z0-9]))|__tests__|\\[*\\]|\\(*\\)|{*})"
+    },
+    "ignores": [
+      "dist/**",
+      "coverage/**",
+      ".claude/**",
+      ".agents/**",
+      "plugins/linteljs/**",
+      ".svelte-kit/**",
+      "src/app.html"
+    ]
+  },
+  "gitignore": [
+    ".output",
+    ".vercel",
+    ".netlify",
+    ".wrangler",
+    "/.svelte-kit",
+    "/build",
+    "!.env.test",
+    "vite.config.js.timestamp-*",
+    "vite.config.ts.timestamp-*"
   ],
   "pages": {
     "home": "src/routes",

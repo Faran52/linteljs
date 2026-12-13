@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../schemas/share.schema.json",
+  "devDependencies": [
+    "postcss",
+    "postcss-html",
+    "stylelint",
+    "stylelint-config-recess-order",
+    "stylelint-config-standard",
+    "stylelint-order"
+  ],
+  "scripts": {
+    "lint:css": "stylelint \"src/**/*.{css,svelte}\" --allow-empty-input",
+    "lint:css:fix": "stylelint \"src/**/*.{css,svelte}\" --fix --allow-empty-input"
+  }
+}

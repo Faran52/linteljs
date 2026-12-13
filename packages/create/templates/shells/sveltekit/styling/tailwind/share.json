@@ -8,5 +8,11 @@
     "eslint-plugin-better-tailwindcss",
     "stylelint-config-tailwindcss",
     "tailwindcss"
-  ]
+  ],
+  "eslint": {
+    "styling": "tailwind",
+    "tailwind": {
+      "entryPoint": "./src/app.css"
+    }
+  }
 }

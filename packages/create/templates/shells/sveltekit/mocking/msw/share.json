@@ -17,5 +17,17 @@
         ]
       }
     }
+  },
+  "package": {
+    "msw": {
+      "workerDirectory": [
+        "static"
+      ]
+    }
+  },
+  "scripts": {
+    "prepare": [
+      "msw init"
+    ]
   }
 }
