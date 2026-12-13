@@ -8,5 +8,8 @@
     "@stylexjs/eslint-plugin",
     "@stylexjs/unplugin",
     "unplugin"
-  ]
+  ],
+  "eslint": {
+    "styling": "stylex"
+  }
 }
