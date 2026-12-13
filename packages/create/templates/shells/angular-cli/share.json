@@ -42,10 +42,6 @@
     "husky",
     "jiti",
     "lint-staged",
-    "stylelint",
-    "stylelint-config-recess-order",
-    "stylelint-config-standard",
-    "stylelint-order",
     "typescript",
     "vite"
   ],
@@ -68,6 +64,47 @@
       "parent": "@analogjs/vite-plugin-angular",
       "name": "oxc-parser"
     }
+  ],
+  "scripts": {
+    "dev": "ng serve",
+    "build": "ng build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "gate": [
+    "lint",
+    "lint:types",
+    "lint:css",
+    "typecheck",
+    "test:coverage",
+    "build"
+  ],
+  "eslint": {
+    "framework": "angular",
+    "typescript": true,
+    "naming": {
+      "src/**/!(*.d).ts": "KEBAB_CASE",
+      "src/**/utils/*.ts": "*-utils",
+      "src/**/*.d.ts": "@(+([a-z0-9])*(-+([a-z0-9]))|+([a-z])*([a-zA-Z0-9]))"
+    },
+    "folderNaming": {
+      "src/**/": "@(+([a-z0-9])*(-+([a-z0-9]))|__tests__)"
+    },
+    "ignores": [
+      "dist/**",
+      "coverage/**",
+      ".claude/**",
+      ".agents/**",
+      "plugins/linteljs/**",
+      ".angular/**"
+    ]
+  },
+  "gitignore": [
+    "/dist",
+    "/tmp",
+    "/out-tsc",
+    "/bazel-out",
+    "/.angular/cache"
   ],
   "pages": {
     "home": "src/app/home",

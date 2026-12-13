@@ -802,6 +802,80 @@ it.each([
   expect(mswInit).toBe(msw);
 });
 
+it.each([
+  {
+    styling: 'css',
+    mocking: 'local',
+    msw: false,
+  },
+  {
+    styling: 'tailwind',
+    mocking: 'msw',
+    msw: true,
+  },
+])('builds the angular-cli tree with its configs and setup under $styling and $mocking', async ({
+  styling,
+  mocking,
+  msw,
+}) => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'angular-cli');
+  const answers = answersCheck(questions, catalog, {
+    target: 'angular-cli',
+    styling,
+    mocking,
+  });
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-app');
+  const paths = tree.writes
+    .map(({ path }) => {
+      return path;
+    });
+
+  expect(paths).toEqual(expect.arrayContaining([
+    'angular.json',
+    'vitest.config.ts',
+    '__mocks__/setupTests.ts',
+    'stylelint.config.js',
+    'eslint.config.ts',
+    '.gitignore',
+  ]));
+
+  const contentOf = (path: string): string | undefined => {
+    return tree.writes
+      .find((write) => {
+        return write.path === path;
+      })
+      ?.content;
+  };
+
+  const angularJson = contentOf('angular.json');
+  const vitestConfig = contentOf('vitest.config.ts');
+  const setupTests = contentOf('__mocks__/setupTests.ts');
+  const firstSetup = setupTests
+    ?.split('\n')
+    .at(0);
+  const eslintConfig = contentOf('eslint.config.ts');
+  const gitignore = contentOf('.gitignore');
+  const mswInit = contentOf('package.json')?.includes('msw init');
+  const angularIgnores = [
+    'coverage/',
+    '*.tsbuildinfo',
+    '/dist',
+    '/tmp',
+    '/out-tsc',
+    '/bazel-out',
+    '/.angular/cache',
+    '',
+  ].join('\n');
+
+  expect(angularJson).toContain('"buildTarget": "demo-app:build:production"');
+  expect(vitestConfig).toContain('pool: \'forks\'');
+  expect(firstSetup).toBe('export * from \'./setupAngular\';');
+  expect(eslintConfig).toContain('framework: \'angular\'');
+  expect(gitignore).toContain(angularIgnores);
+  expect(mswInit).toBe(msw);
+});
+
 it('allows the builds the angular-cli shell carries in its pnpm-workspace.yaml', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'angular-cli');
