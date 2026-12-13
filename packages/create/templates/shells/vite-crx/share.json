@@ -27,12 +27,45 @@
     "husky",
     "jiti",
     "lint-staged",
-    "stylelint",
-    "stylelint-config-recess-order",
-    "stylelint-config-standard",
-    "stylelint-order",
     "typescript",
     "vite"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "gate": [
+    "lint",
+    "lint:types",
+    "lint:css",
+    "typecheck",
+    "test:coverage",
+    "build"
+  ],
+  "eslint": {
+    "typescript": true,
+    "naming": {
+      "src/**/*.styles.ts": "!([a-z]*[A-Z]*)",
+      "**/utils/*.ts": "*Utils",
+      "src/**/*.d.ts": "@(+([a-z0-9])*(-+([a-z0-9]))|+([a-z])*([a-zA-Z0-9]))"
+    },
+    "folderNaming": {
+      "src/**/": "@(+([a-z0-9])*(-+([a-z0-9]))|__tests__)"
+    },
+    "ignores": [
+      "dist/**",
+      "coverage/**",
+      ".claude/**",
+      ".agents/**",
+      "plugins/linteljs/**"
+    ]
+  },
+  "gitignore": [
+    "dist",
+    "dist-ssr",
+    "*.local"
   ],
   "pages": {
     "surface:popup": "src/popup",

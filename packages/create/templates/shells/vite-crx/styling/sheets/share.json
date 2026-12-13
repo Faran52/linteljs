@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../schemas/share.schema.json",
+  "devDependencies": [
+    "stylelint",
+    "stylelint-config-recess-order",
+    "stylelint-config-standard",
+    "stylelint-order"
+  ]
+}

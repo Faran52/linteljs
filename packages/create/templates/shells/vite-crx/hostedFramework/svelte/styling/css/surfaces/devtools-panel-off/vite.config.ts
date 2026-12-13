@@ -1,0 +1,14 @@
+import { crx } from '@crxjs/vite-plugin';
+import { svelte } from '@sveltejs/vite-plugin-svelte';
+import { defineConfig } from 'vite';
+
+import manifest from './manifest.json' with { type: 'json' };
+
+export default defineConfig({
+  plugins: [
+    svelte(),
+    crx({ manifest }),
+  ],
+  resolve: { tsconfigPaths: true },
+  server: { port: 3000, ws: { port: 3000 } },
+});

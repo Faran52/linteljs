@@ -1,0 +1,14 @@
+import { crx } from '@crxjs/vite-plugin';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+
+import manifest from './manifest.json' with { type: 'json' };
+
+export default defineConfig({
+  plugins: [
+    react({ compiler: process.env.VITEST === undefined }),
+    crx({ manifest }),
+  ],
+  resolve: { tsconfigPaths: true },
+  server: { port: 3000, ws: { port: 3000 } },
+});

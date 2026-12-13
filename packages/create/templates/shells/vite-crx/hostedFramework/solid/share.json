@@ -19,5 +19,12 @@
     "eslint-plugin-jsx-a11y-x",
     "eslint-plugin-solid"
   ],
-  "framework": "solid"
+  "framework": "solid",
+  "eslint": {
+    "framework": "solid",
+    "naming": {
+      "src/**/*.tsx": "!([a-z]*[A-Z]*)",
+      "src/**/!(*.d|*.test|*.spec|*.styles).ts": "CAMEL_CASE"
+    }
+  }
 }

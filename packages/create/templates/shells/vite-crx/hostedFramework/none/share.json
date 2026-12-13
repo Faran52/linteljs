@@ -9,5 +9,12 @@
     "@html-eslint/parser",
     "@types/chrome"
   ],
-  "framework": "none"
+  "framework": "none",
+  "eslint": {
+    "naming": {
+      "src/components/**/!(*.d|*.test|*.spec).ts": "PASCAL_CASE",
+      "src/!(*.d|*.test|*.spec|*.styles).ts": "CAMEL_CASE",
+      "src/!(components)/**/!(*.d|*.test|*.spec|*.styles).ts": "CAMEL_CASE"
+    }
+  }
 }

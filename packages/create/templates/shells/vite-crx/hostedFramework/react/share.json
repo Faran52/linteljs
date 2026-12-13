@@ -24,5 +24,12 @@
     "eslint-plugin-react-hooks",
     "oxc-transform-react"
   ],
-  "framework": "react"
+  "framework": "react",
+  "eslint": {
+    "framework": "react",
+    "naming": {
+      "src/**/*.tsx": "!([a-z]*[A-Z]*)",
+      "src/**/!(*.d|*.test|*.spec|*.styles).ts": "CAMEL_CASE"
+    }
+  }
 }

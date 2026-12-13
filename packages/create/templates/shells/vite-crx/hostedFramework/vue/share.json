@@ -25,5 +25,12 @@
   "allowBuilds": [
     "vue-demi"
   ],
-  "framework": "vue"
+  "framework": "vue",
+  "eslint": {
+    "framework": "vue",
+    "naming": {
+      "src/**/*.vue": "!([a-z]*[A-Z]*)",
+      "src/**/!(*.d|*.test|*.spec|*.styles).ts": "CAMEL_CASE"
+    }
+  }
 }

@@ -1159,6 +1159,104 @@ it.each([
   expect(lintCssScript).toBe(lintCss);
 });
 
+it.each([
+  {
+    hostedFramework: 'none',
+    styling: 'css',
+    surfaces: ['popup'],
+    panelInput: false,
+    configExcluded: false,
+    popupPage: true,
+    sheets: true,
+    framework: undefined,
+    html: true,
+    lintCss: String.raw`stylelint \"src/**/*.css\" --allow-empty-input`,
+  },
+  {
+    hostedFramework: 'react',
+    styling: 'tailwind',
+    surfaces: ['popup', 'devtools-panel'],
+    panelInput: true,
+    configExcluded: false,
+    popupPage: true,
+    sheets: true,
+    framework: 'react',
+    html: true,
+    lintCss: String.raw`stylelint \"src/**/*.css\" --allow-empty-input`,
+  },
+  {
+    hostedFramework: 'svelte',
+    styling: 'stylex',
+    surfaces: ['background'],
+    panelInput: false,
+    configExcluded: true,
+    popupPage: false,
+    sheets: false,
+    framework: 'svelte',
+    html: false,
+    lintCss: undefined,
+  },
+])('builds the vite-crx tree with its configs and popup page under $hostedFramework, $styling and $surfaces', async ({
+  hostedFramework,
+  styling,
+  surfaces,
+  panelInput,
+  configExcluded,
+  popupPage,
+  sheets,
+  framework,
+  html,
+  lintCss,
+}) => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-crx');
+  const answers = answersCheck(questions, catalog, {
+    target: 'vite-crx',
+    hostedFramework,
+    styling,
+    surfaces,
+  });
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-app');
+  const paths = tree.writes
+    .map(({ path }) => {
+      return path;
+    });
+
+  expect(paths).toEqual(expect.arrayContaining([
+    'vite.config.ts',
+    'vitest.config.ts',
+    'eslint.config.ts',
+    '.gitignore',
+  ]));
+
+  const viteConfig = contentOf(tree, 'vite.config.ts');
+  const vitestConfig = contentOf(tree, 'vitest.config.ts');
+  const eslintConfig = contentOf(tree, 'eslint.config.ts');
+  const gitignore = contentOf(tree, '.gitignore');
+  const packageJson = contentOf(tree, 'package.json');
+  const hasPanelInput = viteConfig?.includes('input: { panel: \'panel.html\' }');
+  const hasConfigExclude = vitestConfig?.includes('\'src/config/linteljs.ts\',');
+  const hasPopupPage = paths.includes('index.html');
+  const linted = paths.includes('stylelint.config.js');
+  const hasFramework = eslintConfig?.includes(`framework: '${String(framework)}'`);
+  const hasHtml = eslintConfig?.includes('html: true');
+  const lintCssScript = packageJson
+    ?.match(/"lint:css": "(.*)",?$/mu)
+    ?.at(1);
+
+  expect(viteConfig).toContain('crx({ manifest }),');
+  expect(hasPanelInput).toBe(panelInput);
+  expect(vitestConfig).toContain('\'src/panel/main.ts\',');
+  expect(hasConfigExclude).toBe(configExcluded);
+  expect(hasPopupPage).toBe(popupPage);
+  expect(linted).toBe(sheets);
+  expect(hasFramework).toBe(framework !== undefined);
+  expect(hasHtml).toBe(html);
+  expect(gitignore).toContain('dist\ndist-ssr\n*.local\n');
+  expect(packageJson).toContain('"preview": "vite preview"');
+  expect(lintCssScript).toBe(lintCss);
+});
+
 it('allows the builds the angular-cli shell carries in its pnpm-workspace.yaml', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'angular-cli');

@@ -77,6 +77,11 @@ const COUNTS = {
   'vite-crx src/background/onInstalled.test.ts': 2,
   'vite-crx src/devtools/devtools.ts': 2,
   'vite-crx src/background/onInstalled.ts': 2,
+  'vite-crx vite.config.ts styling css': 10,
+  'vite-crx vite.config.ts styling tailwind': 10,
+  'vite-crx vite.config.ts styling stylex': 10,
+  'vite-crx vitest.config.ts': 20,
+  'vite-crx stylelint.config.js': 10,
 };
 
 describe('subjectVariants, on the shipped table', () => {

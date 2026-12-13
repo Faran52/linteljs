@@ -1,0 +1,18 @@
+import { crx } from '@crxjs/vite-plugin';
+import solid from '@solidjs/vite-plugin';
+import { defineConfig } from 'vite';
+
+import manifest from './manifest.json' with { type: 'json' };
+
+export default defineConfig({
+  plugins: [
+    solid({
+      refresh: process.env.VITEST === undefined,
+      // happy-dom reads the compiler's unquoted `<a href=/>` as an empty href.
+      solid: { omitQuotes: process.env.VITEST === undefined },
+    }),
+    crx({ manifest }),
+  ],
+  resolve: { tsconfigPaths: true },
+  server: { port: 3000, ws: { port: 3000 } },
+});

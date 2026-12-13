@@ -21,5 +21,12 @@
     "svelte-check",
     "svelte-eslint-parser"
   ],
-  "framework": "svelte"
+  "framework": "svelte",
+  "eslint": {
+    "framework": "svelte",
+    "naming": {
+      "src/**/*.svelte": "!([a-z]*[A-Z]*)",
+      "src/**/!(*.d|*.test|*.spec|*.styles).ts": "CAMEL_CASE"
+    }
+  }
 }

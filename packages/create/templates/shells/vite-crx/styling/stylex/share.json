@@ -11,5 +11,8 @@
     "@stylexjs/unplugin",
     "@types/chrome",
     "unplugin"
-  ]
+  ],
+  "eslint": {
+    "styling": "stylex"
+  }
 }
