@@ -37,13 +37,7 @@
     "husky",
     "jiti",
     "lint-staged",
-    "postcss",
-    "postcss-html",
     "rolldown",
-    "stylelint",
-    "stylelint-config-recess-order",
-    "stylelint-config-standard",
-    "stylelint-order",
     "typescript",
     "vite",
     "vue-eslint-parser",
@@ -53,6 +47,53 @@
     "better-sqlite3",
     "esbuild",
     "vue-demi"
+  ],
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "preview": "nuxt preview",
+    "generate": "nuxt generate",
+    "typecheck": "nuxt typecheck",
+    "prepare": [
+      "nuxt prepare"
+    ]
+  },
+  "gate": [
+    "lint",
+    "lint:types",
+    "lint:css",
+    "typecheck",
+    "test:coverage",
+    "build"
+  ],
+  "eslint": {
+    "framework": "nuxt",
+    "typescript": true,
+    "naming": {
+      "src/**/*.vue": "!([a-z]*[A-Z]*)",
+      "src/**/!(*.d|*.test|*.spec|*.styles).ts": "CAMEL_CASE",
+      "src/**/*.styles.ts": "!([a-z]*[A-Z]*)",
+      "**/utils/*.ts": "*Utils",
+      "src/**/*.d.ts": "@(+([a-z0-9])*(-+([a-z0-9]))|+([a-z])*([a-zA-Z0-9]))"
+    },
+    "folderNaming": {
+      "src/**/": "@(+([a-z0-9])*(-+([a-z0-9]))|__tests__|\\[*\\]|\\(*\\)|{*})"
+    },
+    "ignores": [
+      "dist/**",
+      "coverage/**",
+      ".claude/**",
+      ".agents/**",
+      "plugins/linteljs/**"
+    ]
+  },
+  "gitignore": [
+    ".output",
+    ".data",
+    ".nuxt",
+    ".nitro",
+    ".cache",
+    "dist"
   ],
   "pages": {
     "home": "src/views/home",

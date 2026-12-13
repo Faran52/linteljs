@@ -1,5 +1,8 @@
 {
   "$schema": "../../../../schemas/share.schema.json",
+  "devDependencies": [
+    "msw"
+  ],
   "tsconfig": {
     "compilerOptions": {
       "paths": {
@@ -8,5 +11,20 @@
         ]
       }
     }
+  },
+  "allowBuilds": [
+    "msw"
+  ],
+  "package": {
+    "msw": {
+      "workerDirectory": [
+        "public"
+      ]
+    }
+  },
+  "scripts": {
+    "prepare": [
+      "msw init"
+    ]
   }
 }

@@ -25,6 +25,7 @@ import { catalogReader } from '@choices/read/catalog/catalogReader';
 import { manifestReader, type Question } from '@choices/read/manifest/manifestReader';
 import { TEMPLATES_ROOT } from '@disk';
 
+import { type Tree } from '../../../verify/constants';
 import { DISK, type DiskPort } from '../../read/drawer/drawerReader';
 
 import { VERSIONS } from './constants';
@@ -41,6 +42,14 @@ interface Manifest {
 }
 
 const vanished = new Set<string>();
+
+const contentOf = (tree: Tree, path: string): string | undefined => {
+  return tree.writes
+    .find((write) => {
+      return write.path === path;
+    })
+    ?.content;
+};
 
 vi.mock('@disk', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@disk')>();
@@ -840,23 +849,15 @@ it.each([
     '.gitignore',
   ]));
 
-  const contentOf = (path: string): string | undefined => {
-    return tree.writes
-      .find((write) => {
-        return write.path === path;
-      })
-      ?.content;
-  };
-
-  const angularJson = contentOf('angular.json');
-  const vitestConfig = contentOf('vitest.config.ts');
-  const setupTests = contentOf('__mocks__/setupTests.ts');
+  const angularJson = contentOf(tree, 'angular.json');
+  const vitestConfig = contentOf(tree, 'vitest.config.ts');
+  const setupTests = contentOf(tree, '__mocks__/setupTests.ts');
   const firstSetup = setupTests
     ?.split('\n')
     .at(0);
-  const eslintConfig = contentOf('eslint.config.ts');
-  const gitignore = contentOf('.gitignore');
-  const mswInit = contentOf('package.json')?.includes('msw init');
+  const eslintConfig = contentOf(tree, 'eslint.config.ts');
+  const gitignore = contentOf(tree, '.gitignore');
+  const mswInit = contentOf(tree, 'package.json')?.includes('msw init');
   const angularIgnores = [
     'coverage/',
     '*.tsbuildinfo',
@@ -874,6 +875,90 @@ it.each([
   expect(eslintConfig).toContain('framework: \'angular\'');
   expect(gitignore).toContain(angularIgnores);
   expect(mswInit).toBe(msw);
+});
+
+it.each([
+  {
+    styling: 'css',
+    mocking: 'local',
+    sheets: true,
+    stylex: false,
+    setup: [
+      'export * from \'./setupI18n\';',
+      '',
+    ],
+    prepare: '"prepare": "husky && nuxt prepare"',
+  },
+  {
+    styling: 'stylex',
+    mocking: 'msw',
+    sheets: false,
+    stylex: true,
+    setup: [
+      'export * from \'./setupI18n\';',
+      'export * from \'./setupMsw\';',
+      '',
+    ],
+    prepare: '"prepare": "husky && nuxt prepare && msw init"',
+  },
+])('builds the nuxt tree with its configs and setup under $styling and $mocking', async ({
+  styling,
+  mocking,
+  sheets,
+  stylex,
+  setup,
+  prepare,
+}) => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'nuxt');
+  const answers = answersCheck(questions, catalog, {
+    target: 'nuxt',
+    styling,
+    mocking,
+  });
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-app');
+  const paths = tree.writes
+    .map(({ path }) => {
+      return path;
+    });
+
+  expect(paths).toEqual(expect.arrayContaining([
+    'nuxt.config.ts',
+    'vitest.config.ts',
+    '__mocks__/setupTests.ts',
+    'eslint.config.ts',
+    '.gitignore',
+  ]));
+
+  const nuxtConfig = contentOf(tree, 'nuxt.config.ts');
+  const stylexHead = nuxtConfig?.includes('virtual:stylex:runtime');
+  const vitestConfig = contentOf(tree, 'vitest.config.ts');
+  const teardown = vitestConfig?.includes('teardownTimeout: 2000');
+  const setupTests = contentOf(tree, '__mocks__/setupTests.ts');
+  const linted = paths.includes('stylelint.config.js');
+  const eslintConfig = contentOf(tree, 'eslint.config.ts');
+  const gitignore = contentOf(tree, '.gitignore');
+  const packageJson = contentOf(tree, 'package.json');
+  const nuxtIgnores = [
+    '*.tsbuildinfo',
+    '.output',
+    '.data',
+    '.nuxt',
+    '.nitro',
+    '.cache',
+    'dist',
+    '',
+  ].join('\n');
+
+  expect(nuxtConfig).toContain('title: \'demo-app\'');
+  expect(stylexHead).toBe(stylex);
+  expect(vitestConfig).toContain('environment: \'nuxt\'');
+  expect(teardown).toBe(stylex);
+  expect(setupTests).toBe(setup.join('\n'));
+  expect(linted).toBe(sheets);
+  expect(eslintConfig).toContain('framework: \'nuxt\'');
+  expect(gitignore).toContain(nuxtIgnores);
+  expect(packageJson).toContain(prepare);
 });
 
 it('allows the builds the angular-cli shell carries in its pnpm-workspace.yaml', async () => {
