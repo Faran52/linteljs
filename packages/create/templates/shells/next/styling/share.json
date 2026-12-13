@@ -4,6 +4,10 @@
     "atomic": [
       "stylex",
       "tailwind"
+    ],
+    "sheets": [
+      "css",
+      "tailwind"
     ]
   }
 }

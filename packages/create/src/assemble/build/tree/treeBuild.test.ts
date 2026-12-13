@@ -725,6 +725,83 @@ it.each([
   expect(mswInit).toBe(msw);
 });
 
+it.each([
+  {
+    styling: 'css',
+    mocking: 'local',
+    sheets: true,
+    stylex: false,
+    msw: false,
+  },
+  {
+    styling: 'stylex',
+    mocking: 'msw',
+    sheets: false,
+    stylex: true,
+    msw: true,
+  },
+])('builds the next tree with its configs and setup under $styling and $mocking', async ({
+  styling,
+  mocking,
+  sheets,
+  stylex,
+  msw,
+}) => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'next');
+  const answers = answersCheck(questions, catalog, {
+    target: 'next',
+    styling,
+    mocking,
+  });
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-app');
+  const paths = tree.writes
+    .map(({ path }) => {
+      return path;
+    });
+
+  expect(paths).toEqual(expect.arrayContaining([
+    'vitest.config.ts',
+    '__mocks__/setupTests.ts',
+    'eslint.config.ts',
+    '.gitignore',
+  ]));
+
+  const gitignore = tree.writes
+    .find(({ path }) => {
+      return path === '.gitignore';
+    });
+  const eslintConfig = tree.writes
+    .find(({ path }) => {
+      return path === 'eslint.config.ts';
+    });
+  const packageJson = tree.writes
+    .find(({ path }) => {
+      return path === 'package.json';
+    });
+  const linted = paths.includes('stylelint.config.js');
+  const stylexPlugin = packageJson?.content.includes('"@stylexjs/unplugin"');
+  const mswInit = packageJson?.content.includes('msw init');
+
+  expect(eslintConfig?.content).toContain('framework: \'next\'');
+  const nextIgnores = [
+    'coverage/',
+    '*.tsbuildinfo',
+    '/.next/',
+    '/out/',
+    '/build',
+    '*.pem',
+    '.vercel',
+    'next-env.d.ts',
+    '',
+  ].join('\n');
+
+  expect(gitignore?.content).toContain(nextIgnores);
+  expect(linted).toBe(sheets);
+  expect(stylexPlugin).toBe(stylex);
+  expect(mswInit).toBe(msw);
+});
+
 it('allows the builds the angular-cli shell carries in its pnpm-workspace.yaml', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'angular-cli');

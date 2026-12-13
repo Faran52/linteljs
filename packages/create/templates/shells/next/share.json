@@ -42,16 +42,56 @@
     "husky",
     "jiti",
     "lint-staged",
-    "stylelint",
-    "stylelint-config-recess-order",
-    "stylelint-config-standard",
-    "stylelint-order",
     "typescript"
   ],
   "allowBuilds": [
     "@parcel/watcher"
   ],
   "providers": [],
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "gate": [
+    "lint",
+    "lint:types",
+    "lint:css",
+    "typecheck",
+    "test:coverage",
+    "build"
+  ],
+  "eslint": {
+    "framework": "next",
+    "typescript": true,
+    "naming": {
+      "src/**/*.tsx": "!([a-z]*[A-Z]*)",
+      "src/!(*.d|*.test|*.spec|*.styles).ts": "CAMEL_CASE",
+      "src/!(app)/**/!(*.d|*.test|*.spec|*.styles).ts": "CAMEL_CASE",
+      "src/**/*.styles.ts": "!([a-z]*[A-Z]*)",
+      "**/utils/*.ts": "*Utils",
+      "src/**/*.d.ts": "@(+([a-z0-9])*(-+([a-z0-9]))|+([a-z])*([a-zA-Z0-9]))"
+    },
+    "folderNaming": {
+      "src/**/": "@(+([a-z0-9])*(-+([a-z0-9]))|__tests__|\\[*\\]|\\(*\\)|{*})"
+    },
+    "ignores": [
+      "dist/**",
+      "coverage/**",
+      ".claude/**",
+      ".agents/**",
+      "plugins/linteljs/**"
+    ]
+  },
+  "gitignore": [
+    "/.next/",
+    "/out/",
+    "/build",
+    "*.pem",
+    ".vercel",
+    "next-env.d.ts"
+  ],
   "pages": {
     "home": "src/app",
     "about": "src/app/about",

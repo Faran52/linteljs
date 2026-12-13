@@ -11,5 +11,8 @@
     "@stylexjs/unplugin",
     "postcss",
     "unplugin"
-  ]
+  ],
+  "eslint": {
+    "styling": "stylex"
+  }
 }

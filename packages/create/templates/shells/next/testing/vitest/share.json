@@ -13,11 +13,27 @@
   ],
   "tsconfig": {
     "compilerOptions": {
+      "types": [
+        "vitest/globals"
+      ],
       "paths": {
         "@mocks/*": [
           "./__mocks__/*"
         ]
       }
     }
-  }
+  },
+  "scripts": {
+    "test": "vitest run --passWithNoTests",
+    "test:coverage": "vitest run --coverage"
+  },
+  "eslint": {
+    "testing": "vitest"
+  },
+  "setupFiles": [
+    {
+      "file": "setupRouter.ts",
+      "order": 200
+    }
+  ]
 }
