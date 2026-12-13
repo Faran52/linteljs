@@ -20,5 +20,22 @@
     "fsevents",
     "sharp",
     "unrs-resolver"
+  ],
+  "scripts": {
+    "lint": "eslint . --concurrency auto",
+    "lint:fix": "eslint . --fix --concurrency auto",
+    "lint:types": "node scripts/checkBannedPatterns.ts src",
+    "prepare": [
+      "husky"
+    ]
+  },
+  "gitignore": [
+    "node_modules/",
+    ".env",
+    ".env.*",
+    "!.env.example",
+    ".DS_Store",
+    "coverage/",
+    "*.tsbuildinfo"
   ]
 }

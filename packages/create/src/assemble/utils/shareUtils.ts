@@ -19,8 +19,9 @@ export const isShare = (value: unknown): value is Share => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 };
 
-// Objects merge deep and lists join without repeats; one key at two different values is a clash, the left kept.
-export const shareMergeOf = (left: Share, right: Share, at = ''): ShareMerge => {
+// Objects merge deep and lists join without repeats, the left's keys and items first; one key at two different
+// values is a clash, the left kept, unless the right overrides.
+const mergeOf = (left: Share, right: Share, at: string, rightOverrides: boolean): ShareMerge => {
   const merged: Share = { ...left };
   const clashes: string[] = [];
 
@@ -35,9 +36,12 @@ export const shareMergeOf = (left: Share, right: Share, at = ''): ShareMerge => 
       merged[key] = uniqWith([...current, ...value], isEqual);
     }
     else if (isShare(current) && isShare(value)) {
-      const inner = shareMergeOf(current, value, path);
+      const inner = mergeOf(current, value, path, rightOverrides);
       merged[key] = inner.merged;
       clashes.push(...inner.clashes);
+    }
+    else if (rightOverrides) {
+      merged[key] = value;
     }
     else {
       clashes.push(`${path} is ${JSON.stringify(current)} in one drawer and ${JSON.stringify(value)} in another`);
@@ -50,6 +54,15 @@ export const shareMergeOf = (left: Share, right: Share, at = ''): ShareMerge => 
   };
 
   return result;
+};
+
+export const shareMergeOf = (left: Share, right: Share, at = ''): ShareMerge => {
+  return mergeOf(left, right, at, false);
+};
+
+// The outermost folder: its keys and list items lead, and a value the folded share sets beats its own.
+export const underlaidShare = (under: Share, over: Share): Share => {
+  return mergeOf(under, over, '', true).merged;
 };
 
 // A clash is an authoring error.

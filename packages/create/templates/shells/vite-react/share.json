@@ -50,14 +50,6 @@
     "type": "module",
     "private": true
   },
-  "scripts": {
-    "lint": "eslint . --concurrency auto",
-    "lint:fix": "eslint . --fix --concurrency auto",
-    "lint:types": "node scripts/checkBannedPatterns.ts src",
-    "prepare": [
-      "husky"
-    ]
-  },
   "gate": [
     "lint",
     "lint:types",
@@ -87,15 +79,6 @@
       "plugins/linteljs/**"
     ]
   },
-  "gitignore": [
-    "node_modules/",
-    ".env",
-    ".env.*",
-    "!.env.example",
-    ".DS_Store",
-    "coverage/",
-    "*.tsbuildinfo"
-  ],
   "providers": [],
   "pages": {
     "home": "src/pages/home",

@@ -24,6 +24,7 @@ import {
   shareOf,
   stringOf,
   stringsOf,
+  underlaidShare,
 } from '../../utils/shareUtils';
 import { eslintConfigWriter } from '../../write/eslint-config/eslintConfigWriter';
 import { gitignoreWriter } from '../../write/gitignore/gitignoreWriter';
@@ -248,7 +249,7 @@ const generatedOf = (share: Share): TreeWrite[] => {
 };
 
 // The shell's shares name its layers and facts; the layers then the shell are listed, in read order. The common share
-// lies under every tree: a layer or the shell keeps its own scalar, and lists union.
+// lies under every tree: its keys and list items lead, a layer or the shell keeps its own scalar, and lists union.
 export const selectionOf = async (
   root: string,
   questions: readonly Question[],
@@ -280,7 +281,7 @@ export const selectionOf = async (
   const project = await projectRead(root, disk);
   const common = await drawerReader(root, COMMON_ROOT, false, disk);
   const folded = foldedShare([...layers, ...shellDrawn]);
-  const share = shareMergeOf(folded, common.share).merged;
+  const share = underlaidShare(common.share, folded);
   const selection: Selection = {
     target,
     project,

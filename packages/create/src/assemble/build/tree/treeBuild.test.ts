@@ -566,10 +566,29 @@ it('builds the typescript tree with its build and test configs', async () => {
       return path;
     });
 
+  const gitignore = tree.writes
+    .find(({ path }) => {
+      return path === '.gitignore';
+    });
+  const expectedGitignore = [
+    'node_modules/',
+    '.env',
+    '.env.*',
+    '!.env.example',
+    '.DS_Store',
+    'coverage/',
+    '*.tsbuildinfo',
+    'dist',
+    '',
+  ].join('\n');
+
   expect(paths).toEqual(expect.arrayContaining([
     'tsdown.config.ts',
     'vitest.config.ts',
+    'eslint.config.ts',
   ]));
+
+  expect(gitignore?.content).toBe(expectedGitignore);
 });
 
 it('allows the builds the angular-cli shell carries in its pnpm-workspace.yaml', async () => {

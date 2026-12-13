@@ -13,7 +13,6 @@ export default defineConfig({
         '**/*.d.ts',
         'src/typings/**',
         'src/{main,index}.{ts,tsx}',
-        '**/*.stylex.{ts,tsx}',
       ],
       thresholds: {
         lines: 100,

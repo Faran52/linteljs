@@ -11,5 +11,8 @@
   "scripts": {
     "test": "vitest run --passWithNoTests",
     "test:coverage": "vitest run --coverage"
+  },
+  "eslint": {
+    "testing": "vitest"
   }
 }

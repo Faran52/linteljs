@@ -12,6 +12,7 @@ import {
   stringOf,
   stringRecordOf,
   stringsOf,
+  underlaidShare,
 } from './shareUtils';
 
 describe('isShare', () => {
@@ -96,6 +97,50 @@ describe('shareMergeOf', () => {
         lint: 'eslint',
       },
       flag: true,
+    });
+  });
+});
+
+describe('underlaidShare', () => {
+  it('leads with the under keys and list items, the over value kept where the two differ', () => {
+    const under = {
+      scripts: { lint: 'eslint', prepare: ['husky'] },
+      gitignore: ['node_modules/'],
+      defaults: { layout: 'single', agents: ['claude-code'] },
+    };
+    const over = {
+      gate: ['lint'],
+      scripts: { build: 'tsdown', prepare: ['msw init'] },
+      gitignore: ['dist', 'node_modules/'],
+      defaults: { layout: 'monorepo' },
+    };
+
+    const merged = underlaidShare(under, over);
+    const keys = Object.keys(merged);
+    const scriptKeys = Object.keys(shareOf(merged, 'scripts'));
+
+    expect(keys).toEqual([
+      'scripts',
+      'gitignore',
+      'defaults',
+      'gate',
+    ]);
+
+    expect(scriptKeys).toEqual([
+      'lint',
+      'prepare',
+      'build',
+    ]);
+
+    expect(merged).toEqual({
+      scripts: {
+        lint: 'eslint',
+        prepare: ['husky', 'msw init'],
+        build: 'tsdown',
+      },
+      gitignore: ['node_modules/', 'dist'],
+      defaults: { layout: 'monorepo', agents: ['claude-code'] },
+      gate: ['lint'],
     });
   });
 });

@@ -241,6 +241,7 @@ describe('layerReader', () => {
 describe('layerReader, on the vite-react shell', () => {
   let drawn: Drawn[] = [];
   let root: Share = {};
+  let common: Share = {};
   let groups = new Map<string, Share>();
 
   const readShare = async (path: string): Promise<Share> => {
@@ -392,6 +393,7 @@ describe('layerReader, on the vite-react shell', () => {
   beforeEach(async () => {
     drawn = await layerReader(SHELLS, SHELL, EVERY_VALUE, true);
     root = await readShare(`shells/${SHELL}/share.json`);
+    common = await readShare('common/share.json');
 
     const paths = await filesUnder(join(SHELLS, SHELL));
     const reads = paths
@@ -485,8 +487,10 @@ describe('layerReader, on the vite-react shell', () => {
   it('defines each script the gate names', () => {
     const gate = stringsOf(root, 'gate');
     const scriptNames = keysUnder('scripts');
-    const defined = settingsOf(scriptNames)
+    const shellDefined = settingsOf(scriptNames)
       .map(keyOf);
+    const commonDefined = scriptNames(common);
+    const defined = [...commonDefined, ...shellDefined];
     const missing = difference(gate, defined);
 
     expect(gate).not.toEqual([]);
