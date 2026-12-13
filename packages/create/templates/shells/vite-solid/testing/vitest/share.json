@@ -29,10 +29,5 @@
   "eslint": {
     "testing": "vitest"
   },
-  "setupFiles": [
-    {
-      "file": "setupRouter.ts",
-      "order": 200
-    }
-  ]
+  "setupFiles": []
 }
