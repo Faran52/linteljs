@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../../schemas/share.schema.json",
+  "dependencies": [
+    "@stylexjs/stylex"
+  ],
+  "devDependencies": [
+    "@stylexjs/eslint-plugin",
+    "@stylexjs/unplugin",
+    "unplugin"
+  ],
+  "eslint": {
+    "styling": "stylex"
+  }
+}

@@ -40,7 +40,6 @@
     "husky",
     "jiti",
     "lint-staged",
-    "postcss",
     "typescript",
     "vite",
     "vue-eslint-parser",

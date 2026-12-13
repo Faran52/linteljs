@@ -594,16 +594,32 @@ it('builds the typescript tree with its build and test configs', async () => {
 it.each([
   {
     styling: 'css',
+    mocking: 'local',
     sheets: true,
+    stylex: false,
+    msw: false,
   },
   {
     styling: 'stylex',
+    mocking: 'msw',
     sheets: false,
+    stylex: true,
+    msw: true,
   },
-])('builds the vite-vue tree with its configs and setup under $styling', async ({ styling, sheets }) => {
+])('builds the vite-vue tree with its configs and setup under $styling and $mocking', async ({
+  styling,
+  mocking,
+  sheets,
+  stylex,
+  msw,
+}) => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-vue');
-  const answers = answersCheck(questions, catalog, { target: 'vite-vue', styling });
+  const answers = answersCheck(questions, catalog, {
+    target: 'vite-vue',
+    styling,
+    mocking,
+  });
   const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-app');
   const paths = tree.writes
     .map(({ path }) => {
@@ -627,11 +643,19 @@ it.each([
     .find(({ path }) => {
       return path === 'eslint.config.ts';
     });
+  const packageJson = tree.writes
+    .find(({ path }) => {
+      return path === 'package.json';
+    });
   const linted = paths.includes('stylelint.config.js');
+  const stylexPlugin = packageJson?.content.includes('"@stylexjs/unplugin"');
+  const mswInit = packageJson?.content.includes('msw init');
 
   expect(eslintConfig?.content).toContain('framework: \'vue\'');
   expect(gitignore?.content).toContain('coverage/\n*.tsbuildinfo\ndist\ndist-ssr\n*.local\n');
   expect(linted).toBe(sheets);
+  expect(stylexPlugin).toBe(stylex);
+  expect(mswInit).toBe(msw);
 });
 
 it('allows the builds the angular-cli shell carries in its pnpm-workspace.yaml', async () => {

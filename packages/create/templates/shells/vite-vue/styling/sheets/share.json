@@ -1,6 +1,7 @@
 {
   "$schema": "../../../../schemas/share.schema.json",
   "devDependencies": [
+    "postcss",
     "postcss-html",
     "stylelint",
     "stylelint-config-recess-order",
