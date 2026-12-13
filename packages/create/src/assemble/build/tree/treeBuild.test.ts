@@ -591,6 +591,49 @@ it('builds the typescript tree with its build and test configs', async () => {
   expect(gitignore?.content).toBe(expectedGitignore);
 });
 
+it.each([
+  {
+    styling: 'css',
+    sheets: true,
+  },
+  {
+    styling: 'stylex',
+    sheets: false,
+  },
+])('builds the vite-vue tree with its configs and setup under $styling', async ({ styling, sheets }) => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-vue');
+  const answers = answersCheck(questions, catalog, { target: 'vite-vue', styling });
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-app');
+  const paths = tree.writes
+    .map(({ path }) => {
+      return path;
+    });
+
+  expect(paths).toEqual(expect.arrayContaining([
+    'vite.config.ts',
+    'vitest.config.ts',
+    'index.html',
+    '__mocks__/setupTests.ts',
+    'eslint.config.ts',
+    '.gitignore',
+  ]));
+
+  const gitignore = tree.writes
+    .find(({ path }) => {
+      return path === '.gitignore';
+    });
+  const eslintConfig = tree.writes
+    .find(({ path }) => {
+      return path === 'eslint.config.ts';
+    });
+  const linted = paths.includes('stylelint.config.js');
+
+  expect(eslintConfig?.content).toContain('framework: \'vue\'');
+  expect(gitignore?.content).toContain('coverage/\n*.tsbuildinfo\ndist\ndist-ssr\n*.local\n');
+  expect(linted).toBe(sheets);
+});
+
 it('allows the builds the angular-cli shell carries in its pnpm-workspace.yaml', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'angular-cli');

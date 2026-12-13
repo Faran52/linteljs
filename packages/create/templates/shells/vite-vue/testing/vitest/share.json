@@ -9,5 +9,18 @@
     "@vue/test-utils",
     "happy-dom",
     "vitest"
+  ],
+  "scripts": {
+    "test": "vitest run --passWithNoTests",
+    "test:coverage": "vitest run --coverage"
+  },
+  "eslint": {
+    "testing": "vitest"
+  },
+  "setupFiles": [
+    {
+      "file": "setupI18n.ts",
+      "order": 300
+    }
   ]
 }
