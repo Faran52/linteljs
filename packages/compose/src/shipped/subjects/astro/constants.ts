@@ -5,7 +5,11 @@ import {
   REACT_GROUPS,
 } from '../constants';
 
-import type { Subject } from '../../utils/variantUtils';
+import type { Parameter, Subject } from '../../utils/variantUtils';
+
+const HOSTED_PARAMETERS: Readonly<Record<string, Parameter>> = {
+  './hostedFramework': { question: 'hostedFramework', default: 'none' },
+};
 
 export const ASTRO_SUBJECTS: readonly Subject[] = [
   {
@@ -34,6 +38,74 @@ export const ASTRO_SUBJECTS: readonly Subject[] = [
     base: 'astro/contact-island/ContactIsland.test.tsx',
     parameters: { './hostedFramework': { question: 'hostedFramework' } },
     groups: REACT_GROUPS,
+    plainData: [],
+    pureCalls: [],
+    modules: {},
+  },
+  {
+    shell: 'astro',
+    path: 'astro.config.mjs',
+    where: { styling: 'css' },
+    base: 'astro/astro-config/astro.config.mjs',
+    parameters: HOSTED_PARAMETERS,
+    groups: PLAIN_GROUPS,
+    plainData: [],
+    pureCalls: [],
+    modules: {},
+  },
+  {
+    shell: 'astro',
+    path: 'astro.config.mjs',
+    where: { styling: 'tailwind' },
+    base: 'astro/astro-config/astro.config.tailwind.mjs',
+    parameters: HOSTED_PARAMETERS,
+    groups: PLAIN_GROUPS,
+    plainData: [],
+    pureCalls: [],
+    modules: {},
+  },
+  {
+    shell: 'astro',
+    path: 'astro.config.mjs',
+    where: { styling: 'stylex' },
+    base: 'astro/astro-config/astro.config.stylex.mjs',
+    parameters: HOSTED_PARAMETERS,
+    groups: PLAIN_GROUPS,
+    plainData: [],
+    pureCalls: [],
+    modules: {},
+  },
+  {
+    shell: 'astro',
+    path: 'vitest.config.ts',
+    base: 'astro/vitest-config/vitest.config.ts',
+    parameters: {
+      ...HOSTED_PARAMETERS,
+      './styling': { question: 'styling', default: 'classes' },
+    },
+    groups: PLAIN_GROUPS,
+    plainData: [],
+    pureCalls: [],
+    modules: {},
+  },
+  {
+    shell: 'astro',
+    path: 'stylelint.config.js',
+    base: 'astro/stylelint-config/stylelint.config.js',
+    parameters: {
+      './hostedFramework': {
+        question: 'hostedFramework',
+        files: {
+          none: 'hostedFramework.js',
+          react: 'hostedFramework.js',
+          solid: 'hostedFramework.js',
+          svelte: 'hostedFramework.svelte.js',
+          vue: 'hostedFramework.vue.js',
+        },
+      },
+      './styling': { question: 'styling', default: 'css' },
+    },
+    groups: PLAIN_GROUPS,
     plainData: [],
     pureCalls: [],
     modules: {},

@@ -16,5 +16,13 @@
     "svelte-check",
     "svelte-eslint-parser"
   ],
-  "framework": "svelte"
+  "framework": "svelte",
+  "eslint": {
+    "islands": [
+      "svelte"
+    ],
+    "naming": {
+      "src/**/*.svelte": "!([a-z]*[A-Z]*)"
+    }
+  }
 }

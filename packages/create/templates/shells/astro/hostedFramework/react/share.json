@@ -18,5 +18,13 @@
     "eslint-plugin-react-hooks",
     "oxc-transform-react"
   ],
-  "framework": "react"
+  "framework": "react",
+  "eslint": {
+    "islands": [
+      "react"
+    ],
+    "naming": {
+      "src/**/*.tsx": "!([a-z]*[A-Z]*)"
+    }
+  }
 }

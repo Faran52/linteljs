@@ -921,6 +921,16 @@ describe('fittingOf', () => {
       '4',
     ],
     [
+      'export default A;',
+      'b(c)',
+      'b(c)',
+    ],
+    [
+      'export default A;',
+      'b, c',
+      '(b, c)',
+    ],
+    [
       'x = A ? 1 : 2;',
       'b ?? c',
       'b ?? c',

@@ -8,5 +8,25 @@
     "@vitest/eslint-plugin",
     "happy-dom",
     "vitest"
-  ]
+  ],
+  "tsconfig": {
+    "compilerOptions": {
+      "types": [
+        "vitest/globals"
+      ],
+      "paths": {
+        "@mocks/*": [
+          "./__mocks__/*"
+        ]
+      }
+    }
+  },
+  "scripts": {
+    "test": "vitest run --passWithNoTests",
+    "test:coverage": "vitest run --coverage"
+  },
+  "eslint": {
+    "testing": "vitest"
+  },
+  "setupFiles": []
 }

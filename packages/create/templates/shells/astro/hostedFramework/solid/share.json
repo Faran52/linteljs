@@ -14,5 +14,13 @@
     "eslint-plugin-jsx-a11y-x",
     "eslint-plugin-solid"
   ],
-  "framework": "solid"
+  "framework": "solid",
+  "eslint": {
+    "islands": [
+      "solid"
+    ],
+    "naming": {
+      "src/**/*.tsx": "!([a-z]*[A-Z]*)"
+    }
+  }
 }

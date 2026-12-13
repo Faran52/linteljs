@@ -126,6 +126,7 @@ export const PURE_KEYWORDS = new Set([
 // The positions that take any expression but a comma without parentheses.
 export const WHOLE_EXPRESSION = new Set([
   ts.SyntaxKind.ReturnStatement,
+  ts.SyntaxKind.ExportAssignment,
   ts.SyntaxKind.VariableDeclaration,
   ts.SyntaxKind.JsxExpression,
   ts.SyntaxKind.JsxSpreadAttribute,

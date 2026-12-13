@@ -1048,6 +1048,97 @@ it.each([
   expect(packageJson).toContain(prepare);
 });
 
+it.each([
+  {
+    hostedFramework: 'none',
+    styling: 'css',
+    mocking: 'local',
+    integration: 'export default defineConfig({});',
+    vitestShape: 'export default factoryConfig;',
+    setup: 'export {};\n',
+    sheets: true,
+    islands: 'framework: \'astro\',',
+    prepare: '"prepare": "husky && astro sync"',
+  },
+  {
+    hostedFramework: 'react',
+    styling: 'tailwind',
+    mocking: 'msw',
+    integration: [
+      'integrations: [react({ compiler: process.env.VITEST === undefined })],',
+      '  // `@astrojs/tailwind` is for Tailwind 3.',
+      '  vite: { plugins: [tailwindcss()] },',
+    ].join('\n'),
+    vitestShape: 'export default factoryConfig;',
+    setup: 'export * from \'./setupMsw\';\n',
+    sheets: true,
+    islands: 'islands: [\'react\'],',
+    prepare: '"prepare": "husky && astro sync && msw init"',
+  },
+  {
+    hostedFramework: 'solid',
+    styling: 'stylex',
+    mocking: 'local',
+    integration: 'integrations: [solid()],\n  // StyleX ships no Astro integration.\n  vite: { plugins: [stylex({',
+    vitestShape: 'teardownTimeout: 2000,',
+    setup: 'export {};\n',
+    sheets: false,
+    islands: 'islands: [\'solid\'],',
+    prepare: '"prepare": "husky && astro sync"',
+  },
+])('builds the astro tree with its configs and setup under $hostedFramework, $styling and $mocking', async ({
+  hostedFramework,
+  styling,
+  mocking,
+  integration,
+  vitestShape,
+  setup,
+  sheets,
+  islands,
+  prepare,
+}) => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'astro');
+  const answers = answersCheck(questions, catalog, {
+    target: 'astro',
+    hostedFramework,
+    styling,
+    mocking,
+  });
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-app');
+  const paths = tree.writes
+    .map(({ path }) => {
+      return path;
+    });
+
+  expect(paths).toEqual(expect.arrayContaining([
+    'astro.config.mjs',
+    'vitest.config.ts',
+    '__mocks__/setupTests.ts',
+    'eslint.config.ts',
+    '.gitignore',
+  ]));
+
+  const astroConfig = contentOf(tree, 'astro.config.mjs');
+  const vitestConfig = contentOf(tree, 'vitest.config.ts');
+  const setupTests = contentOf(tree, '__mocks__/setupTests.ts');
+  const linted = paths.includes('stylelint.config.js');
+  const eslintConfig = contentOf(tree, 'eslint.config.ts');
+  const gitignore = contentOf(tree, '.gitignore');
+  const packageJson = contentOf(tree, 'package.json');
+
+  expect(astroConfig).toContain(integration);
+  expect(vitestConfig).toContain('getViteConfig({');
+  expect(vitestConfig).toContain(vitestShape);
+  expect(setupTests).toBe(setup);
+  expect(linted).toBe(sheets);
+  expect(eslintConfig).toContain('framework: \'astro\',');
+  expect(eslintConfig).toContain(islands);
+  expect(eslintConfig).toContain('\'.astro/**\'');
+  expect(gitignore).toContain('dist/\n.astro/\n');
+  expect(packageJson).toContain(prepare);
+});
+
 it('allows the builds the angular-cli shell carries in its pnpm-workspace.yaml', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'angular-cli');

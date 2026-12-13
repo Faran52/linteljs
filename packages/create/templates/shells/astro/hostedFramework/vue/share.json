@@ -20,5 +20,13 @@
   "allowBuilds": [
     "vue-demi"
   ],
-  "framework": "vue"
+  "framework": "vue",
+  "eslint": {
+    "islands": [
+      "vue"
+    ],
+    "naming": {
+      "src/**/*.vue": "!([a-z]*[A-Z]*)"
+    }
+  }
 }
