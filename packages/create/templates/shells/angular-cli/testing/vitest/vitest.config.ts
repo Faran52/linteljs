@@ -16,10 +16,10 @@ export default defineConfig({
       include: ['src/**/*.{ts,tsx,mts,js,jsx,mjs}'],
       exclude: [
         '**/*.test.*',
+        '**/*.spec.*',
         '**/*.d.ts',
         'src/typings/**',
         'src/{main,index}.{ts,tsx}',
-        '**/*.stylex.{ts,tsx}',
         'src/app/app.config.ts',
         'src/app/app.routes.ts',
       ],
