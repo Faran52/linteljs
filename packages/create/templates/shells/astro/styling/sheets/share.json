@@ -5,9 +5,5 @@
     "stylelint-config-recess-order",
     "stylelint-config-standard",
     "stylelint-order"
-  ],
-  "scripts": {
-    "lint:css": "stylelint \"src/**/*.css\" --allow-empty-input",
-    "lint:css:fix": "stylelint \"src/**/*.css\" --fix --allow-empty-input"
-  }
+  ]
 }

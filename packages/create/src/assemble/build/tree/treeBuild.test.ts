@@ -1059,6 +1059,7 @@ it.each([
     sheets: true,
     islands: 'framework: \'astro\',',
     prepare: '"prepare": "husky && astro sync"',
+    lintCss: String.raw`stylelint \"src/**/*.css\" --allow-empty-input`,
   },
   {
     hostedFramework: 'react',
@@ -1074,6 +1075,7 @@ it.each([
     sheets: true,
     islands: 'islands: [\'react\'],',
     prepare: '"prepare": "husky && astro sync && msw init"',
+    lintCss: String.raw`stylelint \"src/**/*.css\" --allow-empty-input`,
   },
   {
     hostedFramework: 'solid',
@@ -1085,6 +1087,19 @@ it.each([
     sheets: false,
     islands: 'islands: [\'solid\'],',
     prepare: '"prepare": "husky && astro sync"',
+    lintCss: undefined,
+  },
+  {
+    hostedFramework: 'vue',
+    styling: 'css',
+    mocking: 'local',
+    integration: 'integrations: [vue()],',
+    vitestShape: 'export default factoryConfig;',
+    setup: 'export {};\n',
+    sheets: true,
+    islands: 'islands: [\'vue\'],',
+    prepare: '"prepare": "husky && astro sync"',
+    lintCss: String.raw`stylelint \"src/**/*.{css,vue}\" --allow-empty-input`,
   },
 ])('builds the astro tree with its configs and setup under $hostedFramework, $styling and $mocking', async ({
   hostedFramework,
@@ -1096,6 +1111,7 @@ it.each([
   sheets,
   islands,
   prepare,
+  lintCss,
 }) => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'astro');
@@ -1126,6 +1142,9 @@ it.each([
   const eslintConfig = contentOf(tree, 'eslint.config.ts');
   const gitignore = contentOf(tree, '.gitignore');
   const packageJson = contentOf(tree, 'package.json');
+  const lintCssScript = packageJson
+    ?.match(/"lint:css": "(.*)",?$/mu)
+    ?.at(1);
 
   expect(astroConfig).toContain(integration);
   expect(vitestConfig).toContain('getViteConfig({');
@@ -1137,6 +1156,7 @@ it.each([
   expect(eslintConfig).toContain('\'.astro/**\'');
   expect(gitignore).toContain('dist/\n.astro/\n');
   expect(packageJson).toContain(prepare);
+  expect(lintCssScript).toBe(lintCss);
 });
 
 it('allows the builds the angular-cli shell carries in its pnpm-workspace.yaml', async () => {

@@ -1,0 +1,7 @@
+{
+  "$schema": "../../../../../../schemas/share.schema.json",
+  "scripts": {
+    "lint:css": "stylelint \"src/**/*.{css,vue}\" --allow-empty-input",
+    "lint:css:fix": "stylelint \"src/**/*.{css,vue}\" --fix --allow-empty-input"
+  }
+}
