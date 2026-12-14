@@ -220,21 +220,15 @@ const KEYED_WRITERS: KeyedWriter[] = [
   },
 ];
 
-// The answered browser comes first, then each further one the answers name.
+// The recorded browsers are the full list, the answered browser first.
 const browsersOf = (answers: Answered): string[] => {
-  const { browser, browsers } = answers;
+  const { browsers } = answers;
 
-  if (!isString(browser)) {
-    throw new TypeError('the answers name no browser');
+  if (browsers === undefined) {
+    throw new TypeError('the answers name no browsers');
   }
 
-  const further = browsers === undefined ? [] : [browsers].flat();
-  const others = further
-    .filter((name) => {
-      return name !== browser;
-    });
-
-  const listed = [browser, ...others];
+  const listed = [browsers].flat();
 
   return listed;
 };

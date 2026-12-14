@@ -5,7 +5,7 @@ import {
   CURRENT_SCHEMA_VERSION,
   WORKSPACE_KEYS,
 } from '../constants';
-import { DEFAULT_ANSWERS, type LinteljsConfig } from '../registry';
+import { type LinteljsConfig } from '../registry';
 
 import {
   configOf,
@@ -13,6 +13,21 @@ import {
   projectAnswersOf,
   workspaceConfigOf,
 } from './projectUtils';
+
+import type { Answers } from '@config/types';
+
+const ANSWERS: Answers = {
+  target: 'typescript',
+  layout: 'single',
+  testing: 'vitest',
+  packageManager: 'pnpm',
+  packageManagerVersion: '12.9.0',
+  nodeVersion: '26.0.0',
+  libraries: [],
+  typeSafety: 'strict',
+  agents: [],
+  plugins: [],
+};
 
 describe('isWorkspaceKey', () => {
   it('answers whether a key is recorded once for the workspace', () => {
@@ -26,12 +41,12 @@ describe('isWorkspaceKey', () => {
 
 describe('configOf', () => {
   it('lifts the workspace answers above one unnamed project in a single layout', () => {
-    const actual = configOf({ ...DEFAULT_ANSWERS }, '@acme/web');
+    const actual = configOf({ ...ANSWERS }, '@acme/web');
     const expected = {
       $schema: CONFIG_SCHEMA_URL,
       schemaVersion: CURRENT_SCHEMA_VERSION,
-      ...pick(DEFAULT_ANSWERS, WORKSPACE_KEYS),
-      projects: [omit(DEFAULT_ANSWERS, WORKSPACE_KEYS)],
+      ...pick(ANSWERS, WORKSPACE_KEYS),
+      projects: [omit(ANSWERS, WORKSPACE_KEYS)],
     };
 
     expect(actual).toStrictEqual(expected);
@@ -39,7 +54,7 @@ describe('configOf', () => {
 
   it('names a monorepo project for its directory, without the scope', () => {
     const actual = configOf({
-      ...DEFAULT_ANSWERS,
+      ...ANSWERS,
       layout: 'monorepo',
     }, '@acme/web');
 
@@ -48,7 +63,7 @@ describe('configOf', () => {
 
   it('kebab-cases a monorepo project name', () => {
     const actual = configOf({
-      ...DEFAULT_ANSWERS,
+      ...ANSWERS,
       layout: 'monorepo',
     }, '@acme/my_app');
 
@@ -59,7 +74,7 @@ describe('configOf', () => {
 describe('workspaceConfigOf', () => {
   it('lists every project in order under the first one\'s workspace answers', () => {
     const monorepo = {
-      ...DEFAULT_ANSWERS,
+      ...ANSWERS,
       layout: 'monorepo',
     };
     const actual = workspaceConfigOf([[monorepo, 'web'], [{
@@ -80,17 +95,17 @@ describe('projectAnswersOf', () => {
     const config: LinteljsConfig = {
       $schema: CONFIG_SCHEMA_URL,
       schemaVersion: CURRENT_SCHEMA_VERSION,
-      ...pick(DEFAULT_ANSWERS, WORKSPACE_KEYS),
+      ...pick(ANSWERS, WORKSPACE_KEYS),
       layout: 'monorepo',
       projects: [{
         name: 'web',
-        ...omit(DEFAULT_ANSWERS, WORKSPACE_KEYS),
+        ...omit(ANSWERS, WORKSPACE_KEYS),
       }],
     };
 
     const actual = projectAnswersOf(config, config.projects[0]);
     const expected = {
-      ...DEFAULT_ANSWERS,
+      ...ANSWERS,
       layout: 'monorepo',
     };
 

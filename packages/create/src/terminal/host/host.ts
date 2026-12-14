@@ -15,11 +15,7 @@ import {
   unversionedRefusal,
 } from './utils/hostUtils';
 
-import type {
-  Answers,
-  Host,
-  HostedAnswers,
-} from '@config/types';
+import type { Answers, Host } from '@config/types';
 
 // The user agent, else the lockfile, else npm, which is what a bare `node .../create` is.
 const detectedManager = async (cwd: string): Promise<DetectedManager> => {
@@ -51,8 +47,8 @@ const detectedManager = async (cwd: string): Promise<DetectedManager> => {
   return detected;
 };
 
-export const hosted = (answers: Answers, host: Host): HostedAnswers => {
-  const withHost: HostedAnswers = {
+export const hosted = (answers: Answers, host: Host): Answers => {
+  const withHost: Answers = {
     ...answers,
     packageManager: host.packageManager,
     packageManagerVersion: host.packageManagerVersion,
@@ -60,21 +56,6 @@ export const hosted = (answers: Answers, host: Host): HostedAnswers => {
   };
 
   return withHost;
-};
-
-// The version fills only where the two agree on the manager.
-export const filled = (answers: Answers, host: Host): HostedAnswers => {
-  const sameManager = answers.packageManager === host.packageManager;
-
-  const completed: HostedAnswers = {
-    ...answers,
-    ...answers.packageManagerVersion === undefined && sameManager
-      ? { packageManagerVersion: host.packageManagerVersion }
-      : {},
-    nodeVersion: answers.nodeVersion ?? host.nodeVersion,
-  };
-
-  return completed;
 };
 
 // Answered rather than thrown, and asked before the questionnaire.

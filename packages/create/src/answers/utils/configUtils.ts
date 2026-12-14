@@ -11,16 +11,10 @@ import {
   CURRENT_SCHEMA_VERSION,
   EXPECTED,
   PROJECT_NAME_PATTERN,
-  SCHEMA_URLS,
-  type SchemaVersion,
   TOP_KEYS,
   WORKSPACE_KEYS,
 } from '../constants';
-import {
-  ANSWER_KEYS,
-  DEFAULT_ANSWERS,
-  type LinteljsConfig,
-} from '../registry';
+import { ANSWER_KEYS, type LinteljsConfig } from '../registry';
 
 import { isWorkspaceKey } from './projectUtils';
 import {
@@ -57,16 +51,29 @@ const isConfigObject = (value: unknown): value is RawConfig => {
   return isJsonObject(value);
 };
 
-const schemaVersionOf = (value: JsonValue | undefined): SchemaVersion => {
+const refuseSchemaVersion = (value: JsonValue | undefined): void => {
   if (typeof value !== 'number') {
-    throw new Error('schemaVersion must be 1 or 2');
+    throw new Error(`schemaVersion must be ${String(CURRENT_SCHEMA_VERSION)}`);
   }
 
-  if (value !== 1 && value !== CURRENT_SCHEMA_VERSION) {
+  if (value === 1) {
+    throw new Error('linteljs.config.json schema version 1 is no longer read; run linteljs-core migrate');
+  }
+
+  if (value !== CURRENT_SCHEMA_VERSION) {
     throw new Error(`linteljs.config.json schema version ${String(value)} is unsupported; update @linteljs/create`);
   }
+};
 
-  return value;
+const refuseMissing = (parsed: ConfigObject, offers: ShellOffers, target: Answers['target']): void => {
+  const missing = offers.required
+    .find((key) => {
+      return parsed[key] === undefined;
+    });
+
+  if (missing !== undefined) {
+    throw new Error(`linteljs.config.json is missing ${missing} for ${target}`);
+  }
 };
 
 const unofferedPickOf = (offered: readonly string[], chosen: JsonValue | undefined): string | undefined => {
@@ -153,35 +160,32 @@ const libraryAnswersFrom = (parsed: ConfigObject): Partial<Answers> => {
 const answersFrom = (parsed: ConfigObject): Answers => {
   const surfacesValue = readAnswer('surfaces', parsed.surfaces);
   const hostedFrameworkValue = readAnswer('hostedFramework', parsed.hostedFramework);
-  const managerVersionValue = readAnswer('packageManagerVersion', parsed.packageManagerVersion);
-  const nodeVersionValue = readAnswer('nodeVersion', parsed.nodeVersion);
   const browsersValue = readAnswer('browsers', parsed.browsers);
+  const browserValue = readAnswer('browser', parsed.browser);
+  const librariesValue = readAnswer('libraries', parsed.libraries);
 
   const config: Answers = {
     target: readAnswer('target', parsed.target),
-    // Defaults, so a config without the extension axes still parses.
-    browser: parsed.browser === undefined ? DEFAULT_ANSWERS.browser : readAnswer('browser', parsed.browser),
+    ...(browserValue === undefined ? {} : { browser: browserValue }),
     ...(surfacesValue === undefined ? {} : { surfaces: surfacesValue }),
     ...(hostedFrameworkValue === undefined ? {} : { hostedFramework: hostedFrameworkValue }),
     testing: readAnswer('testing', parsed.testing),
     packageManager: readAnswer('packageManager', parsed.packageManager),
-    ...(managerVersionValue === undefined ? {} : { packageManagerVersion: managerVersionValue }),
-    ...(nodeVersionValue === undefined ? {} : { nodeVersion: nodeVersionValue }),
-    libraries: readAnswer('libraries', parsed.libraries),
+    packageManagerVersion: readAnswer('packageManagerVersion', parsed.packageManagerVersion),
+    nodeVersion: readAnswer('nodeVersion', parsed.nodeVersion),
+    ...(librariesValue === undefined ? {} : { libraries: librariesValue }),
     ...libraryAnswersFrom(parsed),
     typeSafety: readAnswer('typeSafety', parsed.typeSafety),
     agents: readAnswer('agents', parsed.agents),
     ...(browsersValue === undefined ? {} : { browsers: browsersValue }),
     plugins: readAnswer('plugins', parsed.plugins),
-    layout: parsed.layout === undefined ? DEFAULT_ANSWERS.layout : readAnswer('layout', parsed.layout),
+    layout: readAnswer('layout', parsed.layout),
   };
 
   return config;
 };
 
 const projectFrom = (parsed: ConfigObject, offersOf: OffersOf): Answers => {
-  const schemaVersion = schemaVersionOf(parsed.schemaVersion);
-
   const unexpected = Object.keys(parsed)
     .find((key) => {
       return !expectedKeys.includes(key);
@@ -191,21 +195,23 @@ const projectFrom = (parsed: ConfigObject, offersOf: OffersOf): Answers => {
     throw new Error(`linteljs.config.json has unexpected property: ${unexpected}`);
   }
 
-  const expectedSchema = SCHEMA_URLS[schemaVersion];
-
-  if (parsed.$schema !== expectedSchema) {
-    throw new Error(`$schema must be ${expectedSchema}`);
+  if (parsed.$schema !== CONFIG_SCHEMA_URL) {
+    throw new Error(`$schema must be ${CONFIG_SCHEMA_URL}`);
   }
 
+  const target = readAnswer('target', parsed.target);
+  const offers = offersOf(target);
+
+  refuseMissing(parsed, offers, target);
+
   const answers = answersFrom(parsed);
-  const offers = offersOf(answers.target);
 
   refuseMisfit(answers, offers);
 
   return answers;
 };
 
-// Each project read flat, its workspace answers copied in, so one reader serves v1 and v2.
+// Each project read flat, its workspace answers copied in.
 const flatProjectOf = (top: RawConfig, item: JsonValue): FlatProject => {
   if (!isConfigObject(item)) {
     throw new Error('each of projects must be an object');
@@ -237,12 +243,6 @@ const flatProjectOf = (top: RawConfig, item: JsonValue): FlatProject => {
 };
 
 const flatProjectsOf = (raw: RawConfig): [FlatProject, ...FlatProject[]] => {
-  if (raw['schemaVersion'] !== CURRENT_SCHEMA_VERSION) {
-    const legacy: [FlatProject] = [{ flat: raw }];
-
-    return legacy;
-  }
-
   const { projects, ...top } = raw;
   const unexpected = Object.keys(top)
     .find((key) => {
@@ -302,6 +302,8 @@ const readProject = ({ flat, name }: FlatProject, offersOf: OffersOf): NamedAnsw
 };
 
 const configFrom = (raw: RawConfig, offersOf: OffersOf): LinteljsConfig => {
+  refuseSchemaVersion(raw['schemaVersion']);
+
   const [first, ...others] = flatProjectsOf(raw);
   const head = readProject(first, offersOf);
   const tail = others
@@ -311,13 +313,10 @@ const configFrom = (raw: RawConfig, offersOf: OffersOf): LinteljsConfig => {
   const read = [head, ...tail];
   const workspace = pick(head, WORKSPACE_KEYS);
 
-  // A v1 config is one unnamed project, so only v2 has names to check.
-  if (raw['schemaVersion'] === CURRENT_SCHEMA_VERSION) {
-    refuseProjectNames(workspace.layout, read
-      .map(({ name }) => {
-        return name;
-      }));
-  }
+  refuseProjectNames(workspace.layout, read
+    .map(({ name }) => {
+      return name;
+    }));
 
   const config: LinteljsConfig = {
     $schema: CONFIG_SCHEMA_URL,

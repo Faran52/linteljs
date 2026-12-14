@@ -21,15 +21,9 @@ import {
 
 import { NODE_FLOOR } from '@config/constants';
 
-import { DEFAULT_ANSWERS } from '@answers';
+import { hosted, hostOf } from './host';
 
-import {
-  filled,
-  hosted,
-  hostOf,
-} from './host';
-
-import type { Host } from '@config/types';
+import type { Answers, Host } from '@config/types';
 
 const HOST: Host = {
   packageManager: 'pnpm',
@@ -201,47 +195,20 @@ describe('hostOf: the Node a project records', () => {
 
 describe('hosted', () => {
   it('records the host over whatever manager the answers carried', () => {
-    const recorded = hosted({
-      ...DEFAULT_ANSWERS,
+    const answers: Answers = {
+      target: 'typescript',
+      layout: 'single',
+      testing: 'vitest',
       packageManager: 'npm',
-    }, HOST);
+      packageManagerVersion: '10.30.0',
+      nodeVersion: '24.11.0',
+      libraries: [],
+      typeSafety: 'strict',
+      agents: [],
+      plugins: [],
+    };
+    const recorded = hosted(answers, HOST);
 
     expect(recorded).toMatchObject(HOST);
-  });
-});
-
-describe('filled', () => {
-  it('keeps the manager a config recorded and fills only what it lacks', () => {
-    const actual = filled(DEFAULT_ANSWERS, HOST);
-    expect(actual).toMatchObject(HOST);
-  });
-
-  it('fills no version where the machine runs a different manager than the config records', () => {
-    const answers = filled({
-      ...DEFAULT_ANSWERS,
-      packageManager: 'npm',
-    }, HOST);
-
-    const expected = {
-      packageManager: 'npm',
-      nodeVersion: HOST.nodeVersion,
-    };
-    expect(answers).toMatchObject(expected);
-
-    expect(answers).not.toHaveProperty('packageManagerVersion');
-  });
-
-  it("keeps the versions a config already recorded rather than the machine's", () => {
-    const completed = filled({
-      ...DEFAULT_ANSWERS,
-      packageManagerVersion: '10.30.0',
-      nodeVersion: '24.11.0',
-    }, HOST);
-
-    const expected = {
-      packageManagerVersion: '10.30.0',
-      nodeVersion: '24.11.0',
-    };
-    expect(completed).toMatchObject(expected);
   });
 });

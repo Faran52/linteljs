@@ -1,10 +1,18 @@
 import { keysOf } from '@utils/objectUtils';
 
-import { unmetOf } from '@answers';
+import { type AnswerKey, unmetOf } from '@answers';
 
 import { type Catalog } from '../../read/catalog/catalogReader';
 import { type Answered, type Question } from '../../read/manifest/manifestReader';
-import { ALWAYS_OFFERED } from '../../utils/shellUtils';
+
+// Asked of every shell, so no folder of one names their values.
+export const ALWAYS_OFFERED: ReadonlySet<AnswerKey> = new Set<AnswerKey>([
+  'target',
+  'layout',
+  'plugins',
+  'typeSafety',
+  'agents',
+]);
 
 // The values a question offers after the answers so far; empty when it goes unasked, with nothing but none to pick.
 export const offersCheck = (catalog: Catalog, question: Question, answered: Answered): string[] => {

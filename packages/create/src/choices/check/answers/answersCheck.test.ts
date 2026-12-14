@@ -115,8 +115,26 @@ it('keeps what is given and offered', async () => {
     mocking: 'msw',
     agents: [],
   });
+});
 
-  expect(actual).not.toHaveProperty('plugins');
+it('records plugins as an empty list when no agent is picked', async () => {
+  const actual = await checkedFor({ agents: [] });
+
+  expect(actual).toHaveProperty('plugins', []);
+});
+
+it.each([
+  [{}, ['chrome']],
+  [{ browser: 'firefox', browsers: ['chrome'] }, ['firefox', 'chrome']],
+])('records vite-crx browsers as the full list, the answered browser first, from %o', async (given, expected) => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-crx');
+  const actual = answersCheck(questions, catalog, {
+    target: 'vite-crx',
+    ...given,
+  });
+
+  expect(actual).toHaveProperty('browsers', expected);
 });
 
 it.each(['vite-vue', 'nuxt'])('accepts v-model form and local mocking on the %s target', async (target) => {

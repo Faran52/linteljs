@@ -24,7 +24,7 @@ import type {
 
 export interface Answers {
   target: TargetId;
-  browser: Browser;
+  browser?: Browser;
   // Absent means `popup` and `background`, what a config without the answer describes.
   surfaces?: Surface[];
   // Absent means the host's own plain-TypeScript shape.
@@ -35,10 +35,9 @@ export interface Answers {
   // Absent is no component workshop.
   stories?: Stories;
   packageManager: PackageManager;
-  // Absent in a config that does not record them.
-  packageManagerVersion?: string;
-  nodeVersion?: string;
-  libraries: Library[];
+  packageManagerVersion: string;
+  nodeVersion: string;
+  libraries?: Library[];
   // Absent is plain CSS.
   styling?: Styling;
   form?: Form;
@@ -71,7 +70,7 @@ export type WorkspaceKey
 
 export type WorkspaceAnswers = Pick<Answers, WorkspaceKey>;
 
-// `name` is required in a monorepo's v2 config; a v1 config lifts to one unnamed project.
+// `name` is required in a monorepo's config.
 export interface ProjectConfig extends Omit<Answers, WorkspaceKey> {
   name?: string;
 }
@@ -81,9 +80,6 @@ export interface Host {
   packageManagerVersion: string;
   nodeVersion: string;
 }
-
-// `create` records the host's Node and `sync` fills it, so it is always there by write time.
-export type HostedAnswers = Answers & Required<Pick<Answers, 'nodeVersion'>>;
 
 type NamingConvention
   = 'PASCAL_CASE'

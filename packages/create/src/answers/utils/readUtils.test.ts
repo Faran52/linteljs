@@ -82,8 +82,10 @@ describe('readAnswer', () => {
   it('reads a text', () => {
     const answer = readAnswer('packageManagerVersion', '12.5.1');
     expect(answer).toBe('12.5.1');
-    const missing = readAnswer('packageManagerVersion', undefined);
-    expect(missing).toBeUndefined();
+
+    expect(() => {
+      return readAnswer('packageManagerVersion', undefined);
+    }).toThrow('packageManagerVersion must be a string');
 
     expect(() => {
       return readAnswer('packageManagerVersion', 12);

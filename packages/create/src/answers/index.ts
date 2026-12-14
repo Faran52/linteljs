@@ -3,7 +3,6 @@ export {
   CURRENT_SCHEMA_VERSION,
   WORKSPACE_KEYS,
 } from './constants';
-export { DEFAULT_ANSWERS } from './registry';
 export type { ShellOffers } from './types';
 export { parseLinteljsConfig } from './utils/configUtils';
 export {

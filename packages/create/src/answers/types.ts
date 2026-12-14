@@ -46,4 +46,6 @@ export interface ShellOffers {
   // An empty list is an answer the shell does not ask; a key absent goes unchecked.
   offered: Partial<Record<AnswerKey, readonly string[]>>;
   defaults: Partial<Record<AnswerKey, string | readonly string[]>>;
+  // The answers a record for the shell must carry.
+  required: readonly AnswerKey[];
 }

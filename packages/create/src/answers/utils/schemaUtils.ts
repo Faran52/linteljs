@@ -35,8 +35,8 @@ interface Kinded<K extends QuestionData['kind']> {
 
 type Question<K extends QuestionData['kind']> = Extract<QuestionData, Kinded<K>>;
 
-// `browser` and `layout` stay out of `required`: `configFrom` defaults them for configs that predate them.
-const DEFAULTED = new Set<AnswerKey>(['browser', 'layout']);
+// `browser` stays out of `required`: only some shells ask it.
+const DEFAULTED = new Set<AnswerKey>(['browser']);
 
 const isRequired = (key: AnswerKey): boolean => {
   return !DEFAULTED.has(key) && !isOptional(key);

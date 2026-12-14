@@ -1,16 +1,14 @@
-import { type AnswerKey, type ShellOffers } from '@answers';
+import {
+  type AnswerKey,
+  isAnswerKey,
+  type ShellOffers,
+  WORKSPACE_KEYS,
+} from '@answers';
 
+import { answersCheck } from '../check/answers/answersCheck';
+import { ALWAYS_OFFERED } from '../check/offers/offersCheck';
 import { type Catalog } from '../read/catalog/catalogReader';
 import { type Question } from '../read/manifest/manifestReader';
-
-// Asked of every shell, so no folder of one names their values.
-export const ALWAYS_OFFERED: ReadonlySet<AnswerKey> = new Set<AnswerKey>([
-  'target',
-  'layout',
-  'plugins',
-  'typeSafety',
-  'agents',
-]);
 
 // A target is named for its folder under templates/shells/.
 export const shellOf = (questions: readonly Question[], target: string): string => {
@@ -39,9 +37,15 @@ export const shellOffersOf = (questions: readonly Question[], catalog: Catalog):
 
       return entry;
     });
+  // The keys a default record keeps, by answersCheck's own rule, and the workspace answers every record carries.
+  const defaults = answersCheck(questions, catalog, {});
+  const kept = Object.keys(defaults)
+    .filter(isAnswerKey);
+  const required = [...new Set([...kept, ...WORKSPACE_KEYS])];
   const offers: ShellOffers = {
     offered: Object.fromEntries(entries),
     defaults: catalog.defaults,
+    required,
   };
 
   return offers;

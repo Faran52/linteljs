@@ -1411,22 +1411,7 @@ it.each([
   expect(writtenManifests).toEqual(manifests);
 });
 
-it('throws building a vite-crx manifest from answers that name no browser', async () => {
-  const questions = await manifestReader();
-  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-crx');
-  const project = plannedOf(questions, catalog, { target: 'vite-crx' }, 'demo-app');
-  const selection = await selectionOf(TEMPLATES_ROOT, questions, project);
-  const browserless = {
-    ...selection,
-    answers: omit(project.answers, ['browser']),
-  };
-
-  const building = selectionBuild(browserless);
-
-  await expect(building).rejects.toThrow('the answers name no browser');
-});
-
-it('writes the one vite-crx manifest when the answers leave further browsers out', async () => {
+it('throws building a vite-crx manifest from answers that name no browsers', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-crx');
   const project = plannedOf(questions, catalog, { target: 'vite-crx' }, 'demo-app');
@@ -1435,16 +1420,10 @@ it('writes the one vite-crx manifest when the answers leave further browsers out
     ...selection,
     answers: omit(project.answers, ['browsers']),
   };
-  const tree = await selectionBuild(unlisted);
-  const manifests = tree.writes
-    .filter(({ path }) => {
-      return path.startsWith('manifest.');
-    })
-    .map(({ path }) => {
-      return path;
-    });
 
-  expect(manifests).toEqual(['manifest.json']);
+  const building = selectionBuild(unlisted);
+
+  await expect(building).rejects.toThrow('the answers name no browsers');
 });
 
 it('allows the builds the angular-cli shell carries in its pnpm-workspace.yaml', async () => {

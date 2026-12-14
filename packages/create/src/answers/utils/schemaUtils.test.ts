@@ -59,16 +59,18 @@ describe('schemaFor', () => {
     expect(packaged).toBe(canonical);
   });
 
-  it('excuses only browser and layout from the required list a choice or multi answer otherwise joins', () => {
+  it('excuses only browser from the required list a choice or multi answer otherwise joins', () => {
     const schema = JSON.parse(schemaFor(QUESTIONS)) as GeneratedSchema;
 
     expect(schema.required).not.toContain('browser');
-    expect(schema.required).not.toContain('layout');
 
     const expected = [
       '$schema',
       'schemaVersion',
+      'layout',
       'packageManager',
+      'packageManagerVersion',
+      'nodeVersion',
       'typeSafety',
       'agents',
       'plugins',
@@ -79,7 +81,6 @@ describe('schemaFor', () => {
     const expectedProject = [
       'target',
       'testing',
-      'libraries',
     ];
     expect(projectRequired).toEqual(expectedProject);
   });

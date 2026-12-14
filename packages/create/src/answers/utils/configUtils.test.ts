@@ -2,16 +2,15 @@ import { omit, pick } from 'es-toolkit';
 
 import {
   CONFIG_SCHEMA_URL,
-  CONFIG_SCHEMA_URL_V1,
   CURRENT_SCHEMA_VERSION,
   WORKSPACE_KEYS,
 } from '../constants';
-import { DEFAULT_ANSWERS } from '../registry';
 
 import { parseLinteljsConfig } from './configUtils';
 import { configOf, projectAnswersOf } from './projectUtils';
 
 import type { Answers, TargetId } from '@config/types';
+import type { AnswerKey } from '@config/vocabulary';
 import type { ShellOffers } from '../types';
 
 interface ConfigOverrides {
@@ -35,12 +34,26 @@ interface ConfigOverrides {
   plugins?: string | (string | number)[];
   unexpected?: boolean | object;
   typescript?: boolean;
+  nodeVersion?: string | undefined;
 }
 
 const TARGET_CHOICES = [
   'target must be one of: vite-react, next, vite-vue, nuxt, sveltekit,',
   'vite-solid, angular-cli, astro, vite-crx, expo',
 ].join(' ');
+
+const ANSWERS: Answers = {
+  target: 'vite-react',
+  layout: 'single',
+  testing: 'vitest',
+  packageManager: 'pnpm',
+  packageManagerVersion: '12.9.0',
+  nodeVersion: '26.0.0',
+  libraries: [],
+  typeSafety: 'strict',
+  agents: [],
+  plugins: [],
+};
 
 const v2 = (fields: object): object => {
   return configOf({ ...fields }, 'app');
@@ -56,6 +69,7 @@ const OFFERS: Partial<Record<TargetId, ShellOffers>> = {
       surfaces: [],
     },
     defaults: { store: 'zustand' },
+    required: [],
   },
   'expo': {
     offered: {
@@ -63,20 +77,24 @@ const OFFERS: Partial<Record<TargetId, ShellOffers>> = {
       e2e: ['maestro', 'none'],
     },
     defaults: {},
+    required: [],
   },
   'angular-cli': {
     offered: { styling: ['css', 'tailwind'] },
     defaults: { store: 'ngrx-signals' },
+    required: [],
   },
   'vite-vue': {
     offered: { router: [] },
     defaults: { store: 'pinia' },
+    required: [],
   },
 };
 
 const UNCHECKED: ShellOffers = {
   offered: {},
   defaults: {},
+  required: [],
 };
 
 const offersOf = (target: TargetId): ShellOffers => {
@@ -97,7 +115,7 @@ const emit = (answers: Answers): string => {
 
 const config = (overrides: ConfigOverrides = {}): string => {
   const body = v2({
-    ...DEFAULT_ANSWERS,
+    ...ANSWERS,
     ...overrides,
   });
 
@@ -106,37 +124,31 @@ const config = (overrides: ConfigOverrides = {}): string => {
 
 describe('parseLinteljsConfig', () => {
   it('reads the current envelope and every answer', () => {
-    const actual = answersOf(emit(DEFAULT_ANSWERS));
+    const actual = answersOf(emit(ANSWERS));
     const expected = {
-      ...DEFAULT_ANSWERS,
+      ...ANSWERS,
     };
 
     expect(actual)
       .toStrictEqual(expected);
   });
 
-  it('defaults the extension axes when a config predates them', () => {
+  it('fills no extension axis a config leaves out', () => {
     const withoutAxes = JSON.stringify(v2({
+      ...ANSWERS,
       target: 'vite-crx',
-      testing: 'vitest',
-      packageManager: 'pnpm',
-      libraries: [],
-      typeSafety: 'strict',
-      agents: ['claude-code'],
-      plugins: [],
     }));
 
     const config = answersOf(withoutAxes);
 
-    expect(config.browser).toBe('chrome');
-    expect(config.layout).toBe('single');
+    expect(config.browser).toBeUndefined();
     expect(config.hostedFramework).toBeUndefined();
     expect(config.surfaces).toBeUndefined();
   });
 
   it('round-trips all three extension axes', () => {
     const answers: Answers = {
-      ...DEFAULT_ANSWERS,
+      ...ANSWERS,
       target: 'vite-crx',
       browser: 'firefox',
       hostedFramework: 'solid',
@@ -159,7 +171,7 @@ describe('parseLinteljsConfig', () => {
     ['layout', 'polyrepo'],
   ])('rejects an unknown %s', (field, value) => {
     const config = v2({
-      ...DEFAULT_ANSWERS,
+      ...ANSWERS,
       [field]: value,
     });
 
@@ -171,7 +183,7 @@ describe('parseLinteljsConfig', () => {
 
   it('round-trips the recorded manager and node versions', () => {
     const answers: Answers = {
-      ...DEFAULT_ANSWERS,
+      ...ANSWERS,
       packageManagerVersion: '10.2.0',
       nodeVersion: '26.1.0',
     };
@@ -185,7 +197,7 @@ describe('parseLinteljsConfig', () => {
 
   it('round-trips the stores a project packages for', () => {
     const answers: Answers = {
-      ...DEFAULT_ANSWERS,
+      ...ANSWERS,
       target: 'vite-crx',
       browsers: ['chrome', 'firefox'],
     };
@@ -203,7 +215,7 @@ describe('parseLinteljsConfig', () => {
   ])('rejects browsers of %j', (browsers, message) => {
     expect(() => {
       const configText = JSON.stringify(v2({
-        ...DEFAULT_ANSWERS,
+        ...ANSWERS,
         browsers,
       }));
       return answersOf(configText);
@@ -229,7 +241,37 @@ describe('parseLinteljsConfig', () => {
         schemaVersion: '1',
       });
       return answersOf(configText);
-    }).toThrow(/schemaVersion must be 1 or 2/);
+    }).toThrow(/schemaVersion must be 2/);
+  });
+
+  it('refuses a version-one config with the migrate command', () => {
+    const configText = JSON.stringify({
+      $schema: CONFIG_SCHEMA_URL,
+      schemaVersion: 1,
+    });
+
+    expect(() => {
+      return answersOf(configText);
+    }).toThrow('linteljs.config.json schema version 1 is no longer read; run linteljs-core migrate');
+  });
+
+  const MISSING: [AnswerKey, ConfigOverrides][] = [
+    ['e2e', {}],
+    ['nodeVersion', { nodeVersion: undefined }],
+  ];
+
+  it.each(MISSING)('refuses a config missing %s when its shell requires it, naming the key', (key, without) => {
+    const configText = config(without);
+    const requiring: ShellOffers = {
+      ...UNCHECKED,
+      required: ['target', key],
+    };
+
+    expect(() => {
+      return parseLinteljsConfig(configText, () => {
+        return requiring;
+      });
+    }).toThrow(`linteljs.config.json is missing ${key} for vite-react`);
   });
 
   it('rejects a future schema version before the fields it carries', () => {
@@ -384,14 +426,14 @@ describe('parseLinteljsConfig', () => {
 describe('the router and the form libraries', () => {
   it('round-trips a router', () => {
     const answers = {
-      ...DEFAULT_ANSWERS,
+      ...ANSWERS,
       router: 'tanstack-router' as const,
     };
 
     const actual = answersOf(emit(answers));
     const expected = { router: 'tanstack-router' };
     expect(actual).toMatchObject(expected);
-    const routerless = answersOf(emit(DEFAULT_ANSWERS));
+    const routerless = answersOf(emit(ANSWERS));
     expect(routerless).not.toHaveProperty('router');
   });
 
@@ -404,7 +446,7 @@ describe('the router and the form libraries', () => {
 
   it('round-trips a form library, and keeps it out of libraries', () => {
     const answers = {
-      ...DEFAULT_ANSWERS,
+      ...ANSWERS,
       form: 'tanstack-form' as const,
     };
     const parsed = answersOf(emit(answers));
@@ -412,39 +454,39 @@ describe('the router and the form libraries', () => {
     const expected = { form: 'tanstack-form' };
     expect(parsed).toMatchObject(expected);
     expect(parsed.libraries).not.toContain('tanstack-form');
-    const actual = answersOf(emit(DEFAULT_ANSWERS));
+    const actual = answersOf(emit(ANSWERS));
     expect(actual).not.toHaveProperty('form');
   });
 
   it('round-trips a styling system, and keeps it out of libraries', () => {
     const parsed = answersOf(emit({
-      ...DEFAULT_ANSWERS,
+      ...ANSWERS,
       styling: 'tailwind',
     }));
 
     const expected = { styling: 'tailwind' };
     expect(parsed).toMatchObject(expected);
     expect(parsed.libraries).not.toContain('tailwind');
-    const actual = answersOf(emit(DEFAULT_ANSWERS));
+    const actual = answersOf(emit(ANSWERS));
     expect(actual).not.toHaveProperty('styling');
   });
 
   it('round-trips a data layer, and keeps it out of libraries', () => {
     const parsed = answersOf(emit({
-      ...DEFAULT_ANSWERS,
+      ...ANSWERS,
       data: 'tanstack-query',
     }));
 
     const expected = { data: 'tanstack-query' };
     expect(parsed).toMatchObject(expected);
     expect(parsed.libraries).not.toContain('tanstack-query');
-    const actual = answersOf(emit(DEFAULT_ANSWERS));
+    const actual = answersOf(emit(ANSWERS));
     expect(actual).not.toHaveProperty('data');
   });
 
   it('refuses rtk-query without the Redux store that ships it', () => {
     const parsed = answersOf(emit({
-      ...DEFAULT_ANSWERS,
+      ...ANSWERS,
       store: 'redux-toolkit',
       data: 'rtk-query',
     }));
@@ -454,7 +496,7 @@ describe('the router and the form libraries', () => {
 
     expect(() => {
       const configText = emit({
-        ...DEFAULT_ANSWERS,
+        ...ANSWERS,
         store: 'zustand',
         data: 'rtk-query',
       });
@@ -517,45 +559,6 @@ describe('the router and the form libraries', () => {
   });
 });
 
-describe('a version-one config', () => {
-  const versionOne = (overrides: ConfigOverrides = {}): string => {
-    return JSON.stringify({
-      $schema: CONFIG_SCHEMA_URL_V1,
-      ...DEFAULT_ANSWERS,
-      ...overrides,
-      schemaVersion: 1,
-    });
-  };
-
-  it('keeps a store a version-one file already names', () => {
-    const configText = versionOne({ store: 'redux-toolkit' });
-    const { store } = answersOf(configText);
-    expect(store).toBe('redux-toolkit');
-  });
-
-  it('reports the current version and schema', () => {
-    const config = parseLinteljsConfig(versionOne(), offersOf);
-
-    expect(config.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
-    expect(config.$schema).toBe(CONFIG_SCHEMA_URL);
-    const project = projectAnswersOf(config, config.projects[0]);
-    const emitted: unknown = JSON.parse(emit(project));
-
-    expect(emitted).toMatchObject({ schemaVersion: CURRENT_SCHEMA_VERSION });
-  });
-
-  it('holds a version-one file to the version-one schema url', () => {
-    expect(() => {
-      const configText = JSON.stringify({
-        $schema: CONFIG_SCHEMA_URL,
-        ...DEFAULT_ANSWERS,
-        schemaVersion: 1,
-      });
-      return answersOf(configText);
-    }).toThrow(/\$schema must be .*v1\.schema\.json/);
-  });
-});
-
 describe('answers a shell never asks for', () => {
   it.each([
     [
@@ -595,13 +598,7 @@ describe('answers a shell never asks for', () => {
 describe('the mocking answer', () => {
   it('round-trips through a config rather than being dropped', () => {
     const body = v2({
-      target: 'vite-react',
-      testing: 'vitest',
-      packageManager: 'pnpm',
-      libraries: [],
-      typeSafety: 'strict',
-      agents: [],
-      plugins: [],
+      ...ANSWERS,
       data: 'tanstack-query',
       mocking: 'msw',
     });
@@ -612,13 +609,7 @@ describe('the mocking answer', () => {
 
   it('refuses msw without a data layer, as its requires names', () => {
     const body = v2({
-      target: 'vite-react',
-      testing: 'vitest',
-      packageManager: 'pnpm',
-      libraries: [],
-      typeSafety: 'strict',
-      agents: [],
-      plugins: [],
+      ...ANSWERS,
       mocking: 'msw',
     });
 
@@ -631,12 +622,7 @@ describe('the mocking answer', () => {
 
   it('refuses a listed value whose requires the answers leave unmet', () => {
     const body = v2({
-      target: 'vite-react',
-      testing: 'vitest',
-      packageManager: 'pnpm',
-      libraries: [],
-      typeSafety: 'strict',
-      agents: [],
+      ...ANSWERS,
       plugins: ['context7'],
     });
 
@@ -660,13 +646,8 @@ describe('the stories answer', () => {
 describe('the languages answer', () => {
   const configWith = (target: string): string => {
     const body = v2({
+      ...ANSWERS,
       target,
-      testing: 'vitest',
-      packageManager: 'pnpm',
-      libraries: [],
-      typeSafety: 'strict',
-      agents: [],
-      plugins: [],
       languages: ['ar', 'ja'],
     });
 
@@ -686,20 +667,20 @@ describe('a version-three config', () => {
     return JSON.stringify({
       $schema: CONFIG_SCHEMA_URL,
       schemaVersion: CURRENT_SCHEMA_VERSION,
-      ...pick(DEFAULT_ANSWERS, WORKSPACE_KEYS),
+      ...pick(ANSWERS, WORKSPACE_KEYS),
       layout: 'monorepo',
       projects,
       ...top,
     });
   };
 
-  const project = omit(DEFAULT_ANSWERS, WORKSPACE_KEYS);
+  const project = omit(ANSWERS, WORKSPACE_KEYS);
 
   it('refuses a v2 config written flat, without projects', () => {
     const configText = JSON.stringify({
       $schema: CONFIG_SCHEMA_URL,
       schemaVersion: 2,
-      ...DEFAULT_ANSWERS,
+      ...ANSWERS,
     });
 
     expect(() => {

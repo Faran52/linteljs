@@ -11,7 +11,7 @@ export interface Order {
   answers: Answers;
 }
 
-// One order per recorded project, a version-one config migrated on the way; a single layout's project takes `name`.
+// One order per recorded project; a single layout's project takes `name`.
 export const ordersReader = (
   text: string,
   name: string,

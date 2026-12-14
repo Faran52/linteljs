@@ -1,7 +1,11 @@
 import { expect, it } from 'vitest';
 
-import { type Catalog } from '../read/catalog/catalogReader';
-import { type Question } from '../read/manifest/manifestReader';
+import { WORKSPACE_KEYS } from '@answers';
+import { TEMPLATES_ROOT } from '@disk';
+import { planResolve } from '@resolve/plan/planResolve';
+
+import { type Catalog, catalogReader } from '../read/catalog/catalogReader';
+import { manifestReader, type Question } from '../read/manifest/manifestReader';
 
 import { shellOf, shellOffersOf } from './shellUtils';
 
@@ -77,5 +81,43 @@ it('offers per question what the shell covers, nothing where it has no folder, a
       languages: ['en'],
     },
     defaults: { store: 'zustand' },
+    required: [
+      'target',
+      'layout',
+      'packageManager',
+      'packageManagerVersion',
+      'nodeVersion',
+      'typeSafety',
+      'agents',
+      'plugins',
+    ],
   });
+});
+
+it.each([
+  'vite-react',
+  'vite-crx',
+  'expo',
+])('requires of %s the keys of its default plan\'s answers and the workspace keys', async (shell) => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, shell);
+  const plan = planResolve({
+    directory: '/work/app',
+    answered: { target: shell },
+    host: {
+      packageManager: 'pnpm',
+      packageManagerVersion: '12.9.0',
+      nodeVersion: '26.0.0',
+    },
+    install: true,
+  }, questions, catalog);
+  const [project] = plan.projects;
+  const expected = new Set([...Object.keys(project.answers), ...WORKSPACE_KEYS]);
+
+  const { required } = shellOffersOf(questions, catalog);
+
+  const requiredSet = new Set(required);
+
+  expect(requiredSet).toEqual(expected);
+  expect(required).toHaveLength(expected.size);
 });

@@ -1,3 +1,5 @@
+import { isString, uniq } from 'es-toolkit';
+
 import { Refused } from '../../errors/refused/refusedError';
 import { type Catalog } from '../../read/catalog/catalogReader';
 import { type Answered, type Question } from '../../read/manifest/manifestReader';
@@ -6,7 +8,11 @@ import {
   multiDefaultOf,
   shellDefaulted,
 } from '../../utils/defaultUtils';
-import { offersCheck, unmetOf } from '../offers/offersCheck';
+import {
+  ALWAYS_OFFERED,
+  offersCheck,
+  unmetOf,
+} from '../offers/offersCheck';
 
 const checkedValue = (question: Question, offers: string[], answered: Answered, value: string): void => {
   const unmet = unmetOf(question, value, answered);
@@ -34,7 +40,17 @@ export const answersCheck = (questions: readonly Question[], catalog: Catalog, g
           throw new Refused(`--${question.flag} is not asked here`);
         }
 
-        return answered;
+        if (!ALWAYS_OFFERED.has(question.key)) {
+          return answered;
+        }
+
+        // An answer every shell asks is recorded even with nothing to pick, so a record's keys are fixed per shell.
+        const recorded: Answered = {
+          ...answered,
+          [question.key]: [],
+        };
+
+        return recorded;
       }
 
       const defaulted = shellDefaulted(question, catalog);
@@ -53,9 +69,14 @@ export const answersCheck = (questions: readonly Question[], catalog: Catalog, g
         checkedValue(question, offers, answered, each);
       }
 
+      // browsers is recorded as the full list, the answered browser first.
+      const leading = [answered.browser]
+        .flat()
+        .filter(isString);
+      const listed = question.key === 'browsers' ? uniq([...leading, ...values]) : picked;
       const next: Answered = {
         ...answered,
-        [question.key]: picked,
+        [question.key]: listed,
       };
 
       return next;
