@@ -62,6 +62,7 @@
       "@disk": ["./packages/create/src/disk/index.ts"],
       "@disk/*": ["./packages/create/src/disk/*"],
       "@prompt/*": ["./packages/create/src/prompt/*"],
+      "@resolve/*": ["./packages/create/src/resolve/*"],
       "@spawns": ["./packages/create/src/spawns/index.ts"],
       "@spawns/*": ["./packages/create/src/spawns/*"],
       "@terminal": ["./packages/create/src/terminal/index.ts"],

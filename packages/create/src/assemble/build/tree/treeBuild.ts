@@ -1,8 +1,8 @@
 import { isString, zipWith } from 'es-toolkit';
 
 import { type Answered, type Question } from '@choices/read/manifest/manifestReader';
-import { shellOf } from '@choices/utils/shellUtils';
 import { readIfPresent } from '@disk';
+import { type PlannedProject } from '@resolve/types';
 
 import {
   NAME_TOKEN,
@@ -48,6 +48,7 @@ export type TextReader = (path: string) => Promise<string | null>;
 // The project folder, then every folder the answers pick, layers then the shell in read order, and the share folded
 // over those.
 export interface Selection {
+  name: string;
   target: string;
   project: Drawn;
   layers: Drawn[];
@@ -290,16 +291,17 @@ const generatedOf = (share: Share, answers: Answered): TreeWrite[] => {
 export const selectionOf = async (
   root: string,
   questions: readonly Question[],
-  answers: Answered,
+  project: PlannedProject,
   disk: DiskPort = DISK,
 ): Promise<Selection> => {
+  const { answers } = project;
   const { target } = answers;
 
   if (typeof target !== 'string') {
     throw new TypeError('the answers name no target');
   }
 
-  const shell = `shells/${shellOf(questions, target)}`;
+  const shell = `shells/${project.shell}`;
   const withTests = answers.testing !== 'none';
   const answered = givenOf(questions, answers);
   const walked = await layerReader(root, shell, answered, withTests, disk);
@@ -315,13 +317,14 @@ export const selectionOf = async (
   const perLayer = await Promise.all(layerReads);
   const layers = perLayer.flat();
   const shellDrawn = await layerReader(root, shell, given, withTests, disk);
-  const project = await projectRead(root, disk);
+  const projectDrawn = await projectRead(root, disk);
   const common = await drawerReader(root, COMMON_ROOT, false, disk);
   const folded = foldedShare([...layers, ...shellDrawn]);
   const share = underlaidShare(common.share, folded);
   const selection: Selection = {
+    name: project.name,
     target,
-    project,
+    project: projectDrawn,
     layers,
     shell: shellDrawn,
     share,
@@ -335,10 +338,10 @@ export const selectionOf = async (
 // replaces the token in every write.
 export const selectionBuild = async (
   selection: Selection,
-  projectName: string,
   read: TextReader = readIfPresent,
 ): Promise<Tree> => {
   const {
+    name,
     project,
     layers,
     shell,
@@ -366,7 +369,7 @@ export const selectionBuild = async (
     ...generatedOf(share, answers),
   ]
     .map((write) => {
-      const content = write.content.replaceAll(NAME_TOKEN, projectName);
+      const content = write.content.replaceAll(NAME_TOKEN, name);
 
       return writeOf(write.path, content, write.source);
     });
@@ -390,10 +393,9 @@ export const selectionBuild = async (
 export const treeBuild = async (
   root: string,
   questions: readonly Question[],
-  answers: Answered,
-  projectName: string,
+  project: PlannedProject,
 ): Promise<Tree> => {
-  const selection = await selectionOf(root, questions, answers);
+  const selection = await selectionOf(root, questions, project);
 
-  return await selectionBuild(selection, projectName);
+  return await selectionBuild(selection);
 };

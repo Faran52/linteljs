@@ -22,9 +22,15 @@ import { isJsonObject, parsedAs } from '@utils/objectUtils';
 import { rankOf } from '@utils/versionUtils';
 
 import { answersCheck } from '@choices/check/answers/answersCheck';
-import { catalogReader } from '@choices/read/catalog/catalogReader';
-import { manifestReader, type Question } from '@choices/read/manifest/manifestReader';
+import { type Catalog, catalogReader } from '@choices/read/catalog/catalogReader';
+import {
+  type Answered,
+  manifestReader,
+  type Question,
+} from '@choices/read/manifest/manifestReader';
 import { TEMPLATES_ROOT } from '@disk';
+import { planResolve } from '@resolve/plan/planResolve';
+import { type PlannedProject, type RawAnswers } from '@resolve/types';
 
 import { type Tree } from '../../../verify/constants';
 import { DISK, type DiskPort } from '../../read/drawer/drawerReader';
@@ -151,6 +157,40 @@ const QUESTIONS: Question[] = [
   },
 ];
 
+const HOST: RawAnswers['host'] = {
+  packageManager: 'pnpm',
+  packageManagerVersion: '12.9.0',
+  nodeVersion: '26.0.0',
+};
+
+const craftedOf = (shell: string, answers: Answered): PlannedProject => {
+  const project: PlannedProject = {
+    name: 'demo-app',
+    dir: '.',
+    shell,
+    answers,
+  };
+
+  return project;
+};
+
+const plannedOf = (
+  questions: readonly Question[],
+  catalog: Catalog,
+  answered: Answered,
+  directory: string,
+): PlannedProject => {
+  const raw: RawAnswers = {
+    directory,
+    answered,
+    host: HOST,
+    install: true,
+  };
+  const [project] = planResolve(raw, questions, catalog).projects;
+
+  return project;
+};
+
 const RELEASE_AGE = "minimumReleaseAge: 2880\nminimumReleaseAgeExclude:\n  - '@linteljs/*'\n";
 
 describe('treeBuild on a crafted shell', () => {
@@ -182,11 +222,11 @@ describe('treeBuild on a crafted shell', () => {
   });
 
   it('writes the layers in order, the value-set layer last, then the shell files unplaced', async () => {
-    const tree = await treeBuild(root, QUESTIONS, {
+    const tree = await treeBuild(root, QUESTIONS, craftedOf('demo', {
       target: 'demo',
       styling: 'extra',
       testing: 'vitest',
-    }, 'demo-app');
+    }));
     const writes = tree.writes
       .map(({ path, source }) => {
         const write = [path, source.replace(`${root}/`, '')];
@@ -209,11 +249,11 @@ describe('treeBuild on a crafted shell', () => {
   });
 
   it('writes the rewritten text where a specifier moved, and the read text elsewhere', async () => {
-    const tree = await treeBuild(root, QUESTIONS, {
+    const tree = await treeBuild(root, QUESTIONS, craftedOf('demo', {
       target: 'demo',
       styling: 'extra',
       testing: 'vitest',
-    }, 'demo-app');
+    }));
     const contents = tree.writes
       .map(({ content }) => {
         return content;
@@ -234,11 +274,11 @@ describe('treeBuild on a crafted shell', () => {
   });
 
   it('keeps one share per folder read, a clash among them unthrown', async () => {
-    const tree = await treeBuild(root, QUESTIONS, {
+    const tree = await treeBuild(root, QUESTIONS, craftedOf('demo', {
       target: 'demo',
       styling: 'extra',
       testing: 'vitest',
-    }, 'demo-app');
+    }));
 
     expect(tree.shares).toEqual([
       {
@@ -273,11 +313,11 @@ describe('treeBuild on a crafted shell', () => {
   });
 
   it('leaves the suites out when testing is none', async () => {
-    const tree = await treeBuild(root, QUESTIONS, {
+    const tree = await treeBuild(root, QUESTIONS, craftedOf('demo', {
       target: 'demo',
       styling: 'plain',
       testing: 'none',
-    }, 'demo-app');
+    }));
     const paths = tree.writes
       .map(({ path }) => {
         return path;
@@ -297,11 +337,11 @@ describe('treeBuild on a crafted shell', () => {
   });
 
   it('reads an unanswered question\'s off folder', async () => {
-    const tree = await treeBuild(root, QUESTIONS, {
+    const tree = await treeBuild(root, QUESTIONS, craftedOf('demo', {
       target: 'demo',
       styling: 'forms',
       testing: 'none',
-    }, 'demo-app');
+    }));
     const sources = tree.writes
       .map(({ source }) => {
         return source.replace(`${root}/`, '');
@@ -311,11 +351,11 @@ describe('treeBuild on a crafted shell', () => {
   });
 
   it('reads no other folder of an unanswered question, as a value or as plain paths', async () => {
-    const tree = await treeBuild(root, QUESTIONS, {
+    const tree = await treeBuild(root, QUESTIONS, craftedOf('demo', {
       target: 'demo',
       styling: 'forms',
       testing: 'none',
-    }, 'demo-app');
+    }));
     const sources = tree.writes
       .map(({ source }) => {
         return source.replace(`${root}/`, '');
@@ -325,10 +365,10 @@ describe('treeBuild on a crafted shell', () => {
   });
 
   it('writes a shell with no layers and no place as it stands', async () => {
-    const tree = await treeBuild(root, QUESTIONS, {
+    const tree = await treeBuild(root, QUESTIONS, craftedOf('bare', {
       target: 'bare',
       testing: 'none',
-    }, 'demo-app');
+    }));
     const paths = tree.writes
       .map(({ path }) => {
         return path;
@@ -342,10 +382,10 @@ describe('treeBuild on a crafted shell', () => {
   });
 
   it('replaces the name token in every write with the project name', async () => {
-    const tree = await treeBuild(root, QUESTIONS, {
+    const tree = await treeBuild(root, QUESTIONS, craftedOf('bare', {
       target: 'bare',
       testing: 'none',
-    }, 'demo-app');
+    }));
     const contents = tree.writes
       .map(({ content }) => {
         return content;
@@ -359,11 +399,11 @@ describe('treeBuild on a crafted shell', () => {
   });
 
   it('writes each keyed generated file from the folded share, in folder order without repeats', async () => {
-    const tree = await treeBuild(root, QUESTIONS, {
+    const tree = await treeBuild(root, QUESTIONS, craftedOf('keyed', {
       target: 'keyed',
       styling: 'extra',
       testing: 'none',
-    }, 'demo-app');
+    }));
     const generated = tree.writes
       .map(({
         path,
@@ -419,10 +459,10 @@ describe('treeBuild on a crafted shell', () => {
   });
 
   it('writes the release age policy then the overrides for a share with no builds', async () => {
-    const tree = await treeBuild(root, QUESTIONS, {
+    const tree = await treeBuild(root, QUESTIONS, craftedOf('pinned', {
       target: 'pinned',
       testing: 'none',
-    }, 'demo-app');
+    }));
     const workspace = tree.writes
       .find(({ path }) => {
         return path === 'pnpm-workspace.yaml';
@@ -435,38 +475,38 @@ describe('treeBuild on a crafted shell', () => {
   });
 
   it('lists a different selection when a picked folder changes', async () => {
-    const extra = await selectionOf(root, QUESTIONS, {
+    const extra = await selectionOf(root, QUESTIONS, craftedOf('demo', {
       target: 'demo',
       styling: 'extra',
       testing: 'none',
-    });
-    const plain = await selectionOf(root, QUESTIONS, {
+    }));
+    const plain = await selectionOf(root, QUESTIONS, craftedOf('demo', {
       target: 'demo',
       styling: 'plain',
       testing: 'none',
-    });
+    }));
 
     expect(extra).not.toEqual(plain);
   });
 
   it('builds from a selection the tree treeBuild builds', async () => {
-    const answers = {
+    const project = craftedOf('demo', {
       target: 'demo',
       styling: 'extra',
       testing: 'vitest',
-    };
-    const selection = await selectionOf(root, QUESTIONS, answers);
-    const built = await selectionBuild(selection, 'demo-app');
-    const tree = await treeBuild(root, QUESTIONS, answers, 'demo-app');
+    });
+    const selection = await selectionOf(root, QUESTIONS, project);
+    const built = await selectionBuild(selection);
+    const tree = await treeBuild(root, QUESTIONS, project);
 
     expect(built).toEqual(tree);
   });
 
   it('reads every file through the reader it is given', async () => {
-    const selection = await selectionOf(root, QUESTIONS, {
+    const selection = await selectionOf(root, QUESTIONS, craftedOf('bare', {
       target: 'bare',
       testing: 'none',
-    });
+    }));
 
     const read = async (path: string): Promise<string> => {
       const relative = path.replace(`${root}/`, '');
@@ -474,7 +514,7 @@ describe('treeBuild on a crafted shell', () => {
       return await Promise.resolve(`read ${relative}`);
     };
 
-    const tree = await selectionBuild(selection, 'demo-app', read);
+    const tree = await selectionBuild(selection, read);
     const contents = tree.writes
       .map(({ content }) => {
         return content;
@@ -506,14 +546,14 @@ describe('treeBuild on a crafted shell', () => {
         return await DISK.readIfPresent(path);
       },
     };
-    const answers = {
+    const project = craftedOf('demo', {
       target: 'demo',
       styling: 'extra',
       testing: 'vitest',
-    };
+    });
 
-    const selection = await selectionOf(root, QUESTIONS, answers, disk);
-    const plain = await selectionOf(root, QUESTIONS, answers);
+    const selection = await selectionOf(root, QUESTIONS, project, disk);
+    const plain = await selectionOf(root, QUESTIONS, project);
     const shell = join(root, 'shells/demo');
     const layer = join(root, 'kit');
 
@@ -523,7 +563,7 @@ describe('treeBuild on a crafted shell', () => {
   });
 
   it('refuses answers with no target', async () => {
-    const building = treeBuild(root, QUESTIONS, { target: ['demo'] }, 'demo-app');
+    const building = treeBuild(root, QUESTIONS, craftedOf('demo', { target: ['demo'] }));
 
     await expect(building).rejects.toThrow('the answers name no target');
   });
@@ -533,11 +573,11 @@ describe('treeBuild on a crafted shell', () => {
 
     vanished.add(gone);
 
-    const building = treeBuild(root, QUESTIONS, {
+    const building = treeBuild(root, QUESTIONS, craftedOf('demo', {
       target: 'demo',
       styling: 'plain',
       testing: 'none',
-    }, 'demo-app');
+    }));
 
     await expect(building).rejects.toThrow(`${gone} is gone`);
   });
@@ -546,8 +586,8 @@ describe('treeBuild on a crafted shell', () => {
 it('builds the vite-react tree from its defaults', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
-  const answers = answersCheck(questions, catalog, { target: 'vite-react' });
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-app');
+  const project = plannedOf(questions, catalog, { target: 'vite-react' }, 'demo-app');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, project);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -569,8 +609,8 @@ it('builds the vite-react tree from its defaults', async () => {
 it('builds the typescript tree with its build and test configs', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'typescript');
-  const answers = answersCheck(questions, catalog, { target: 'typescript' });
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-lib');
+  const project = plannedOf(questions, catalog, { target: 'typescript' }, 'demo-lib');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, project);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -625,12 +665,12 @@ it.each([
 }) => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-vue');
-  const answers = answersCheck(questions, catalog, {
+  const project = plannedOf(questions, catalog, {
     target: 'vite-vue',
     styling,
     mocking,
-  });
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-app');
+  }, 'demo-app');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, project);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -692,12 +732,12 @@ it.each([
 }) => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-solid');
-  const answers = answersCheck(questions, catalog, {
+  const project = plannedOf(questions, catalog, {
     target: 'vite-solid',
     styling,
     mocking,
-  });
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-app');
+  }, 'demo-app');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, project);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -759,12 +799,12 @@ it.each([
 }) => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'next');
-  const answers = answersCheck(questions, catalog, {
+  const project = plannedOf(questions, catalog, {
     target: 'next',
     styling,
     mocking,
-  });
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-app');
+  }, 'demo-app');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, project);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -830,12 +870,12 @@ it.each([
 }) => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'angular-cli');
-  const answers = answersCheck(questions, catalog, {
+  const project = plannedOf(questions, catalog, {
     target: 'angular-cli',
     styling,
     mocking,
-  });
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-app');
+  }, 'demo-app');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, project);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -912,12 +952,12 @@ it.each([
 }) => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'nuxt');
-  const answers = answersCheck(questions, catalog, {
+  const project = plannedOf(questions, catalog, {
     target: 'nuxt',
     styling,
     mocking,
-  });
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-app');
+  }, 'demo-app');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, project);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -996,12 +1036,12 @@ it.each([
 }) => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'sveltekit');
-  const answers = answersCheck(questions, catalog, {
+  const project = plannedOf(questions, catalog, {
     target: 'sveltekit',
     styling,
     mocking,
-  });
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-app');
+  }, 'demo-app');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, project);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -1116,13 +1156,13 @@ it.each([
 }) => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'astro');
-  const answers = answersCheck(questions, catalog, {
+  const project = plannedOf(questions, catalog, {
     target: 'astro',
     hostedFramework,
     styling,
     mocking,
-  });
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-app');
+  }, 'demo-app');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, project);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -1211,13 +1251,13 @@ it.each([
 }) => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-crx');
-  const answers = answersCheck(questions, catalog, {
+  const project = plannedOf(questions, catalog, {
     target: 'vite-crx',
     hostedFramework,
     styling,
     surfaces,
-  });
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-app');
+  }, 'demo-app');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, project);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -1350,13 +1390,13 @@ it.each([
 }) => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-crx');
-  const answers = answersCheck(questions, catalog, {
+  const project = plannedOf(questions, catalog, {
     target: 'vite-crx',
     browser,
     browsers,
     surfaces,
-  });
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-app');
+  }, 'demo-app');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, project);
   const written = tree.writes
     .filter(({ path }) => {
       return path.startsWith('manifest.');
@@ -1374,14 +1414,14 @@ it.each([
 it('throws building a vite-crx manifest from answers that name no browser', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-crx');
-  const answers = answersCheck(questions, catalog, { target: 'vite-crx' });
-  const selection = await selectionOf(TEMPLATES_ROOT, questions, answers);
+  const project = plannedOf(questions, catalog, { target: 'vite-crx' }, 'demo-app');
+  const selection = await selectionOf(TEMPLATES_ROOT, questions, project);
   const browserless = {
     ...selection,
-    answers: omit(answers, ['browser']),
+    answers: omit(project.answers, ['browser']),
   };
 
-  const building = selectionBuild(browserless, 'demo-app');
+  const building = selectionBuild(browserless);
 
   await expect(building).rejects.toThrow('the answers name no browser');
 });
@@ -1389,13 +1429,13 @@ it('throws building a vite-crx manifest from answers that name no browser', asyn
 it('writes the one vite-crx manifest when the answers leave further browsers out', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-crx');
-  const answers = answersCheck(questions, catalog, { target: 'vite-crx' });
-  const selection = await selectionOf(TEMPLATES_ROOT, questions, answers);
+  const project = plannedOf(questions, catalog, { target: 'vite-crx' }, 'demo-app');
+  const selection = await selectionOf(TEMPLATES_ROOT, questions, project);
   const unlisted = {
     ...selection,
-    answers: omit(answers, ['browsers']),
+    answers: omit(project.answers, ['browsers']),
   };
-  const tree = await selectionBuild(unlisted, 'demo-app');
+  const tree = await selectionBuild(unlisted);
   const manifests = tree.writes
     .filter(({ path }) => {
       return path.startsWith('manifest.');
@@ -1410,8 +1450,8 @@ it('writes the one vite-crx manifest when the answers leave further browsers out
 it('allows the builds the angular-cli shell carries in its pnpm-workspace.yaml', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'angular-cli');
-  const answers = answersCheck(questions, catalog, { target: 'angular-cli' });
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-app');
+  const project = plannedOf(questions, catalog, { target: 'angular-cli' }, 'demo-app');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, project);
   const workspace = tree.writes
     .find(({ path }) => {
       return path === 'pnpm-workspace.yaml';
@@ -1439,8 +1479,8 @@ it('allows the builds the angular-cli shell carries in its pnpm-workspace.yaml',
 it('allows the builds the common share carries in a shell that names none', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'typescript');
-  const answers = answersCheck(questions, catalog, { target: 'typescript' });
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-app');
+  const project = plannedOf(questions, catalog, { target: 'typescript' }, 'demo-app');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, project);
   const workspace = tree.writes
     .find(({ path }) => {
       return path === 'pnpm-workspace.yaml';
@@ -1464,8 +1504,8 @@ it('allows the builds the common share carries in a shell that names none', asyn
 it('places the project folder in every tree, its suites and what the tarball leaves out kept out', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
-  const answers = answersCheck(questions, catalog, { target: 'vite-react' });
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-app');
+  const project = plannedOf(questions, catalog, { target: 'vite-react' }, 'demo-app');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, project);
   const projectRoot = join(TEMPLATES_ROOT, 'project');
   const projectPaths = tree.writes
     .filter(({ source }) => {
@@ -1493,12 +1533,16 @@ it('places the project folder in every tree, its suites and what the tarball lea
 it('lists the same folders and share for answers that differ only in layout and type safety', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
-  const defaults = answersCheck(questions, catalog, { target: 'vite-react' });
-  const varied = answersCheck(questions, catalog, {
-    target: 'vite-react',
-    layout: 'monorepo',
-    typeSafety: 'relaxed',
-  });
+  const defaults = plannedOf(questions, catalog, { target: 'vite-react' }, 'demo-app');
+  // planResolve refuses a monorepo layout until slice 5.
+  const varied: PlannedProject = {
+    ...defaults,
+    answers: answersCheck(questions, catalog, {
+      target: 'vite-react',
+      layout: 'monorepo',
+      typeSafety: 'relaxed',
+    }),
+  };
   const defaultSelection = await selectionOf(TEMPLATES_ROOT, questions, defaults);
   const variedSelection = await selectionOf(TEMPLATES_ROOT, questions, varied);
   const defaultPicked = omit(defaultSelection, ['answers']);
@@ -1706,13 +1750,13 @@ it.each([
 }) => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'expo');
-  const answers = answersCheck(questions, catalog, {
+  const project = plannedOf(questions, catalog, {
     target: 'expo',
     store,
     styling,
     data,
-  });
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-app');
+  }, 'demo-app');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, project);
   const paths = tree.writes
     .map(({ path }) => {
       return path;

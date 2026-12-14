@@ -9,6 +9,8 @@ import { DISK } from '@assemble/read/drawer/drawerReader';
 import { catalogReader } from '@choices/read/catalog/catalogReader';
 import { manifestReader } from '@choices/read/manifest/manifestReader';
 import { TEMPLATES_ROOT } from '@disk';
+import { planResolve } from '@resolve/plan/planResolve.ts';
+import { hostOf } from '@terminal/host/host.ts';
 
 import { checksRun } from '../../packages/create/src/verify/run/checks/checksRun.ts';
 import { log, logError } from '../../packages/create/templates/project/scripts/utils/loggerUtils.ts';
@@ -57,17 +59,34 @@ const found: Gap[] = [];
 mkdirSync(REPORT_DIR, { recursive: true });
 
 for (const target of targets) {
+  const host = await hostOf(process.cwd());
+
+  if (typeof host === 'string') {
+    throw new Error(host);
+  }
+
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, target);
-  const answerSets = answerSetsOf(questions, catalog, target, every);
+  // planResolve refuses every other layout until slice 5.
+  const answerSets = answerSetsOf(questions, catalog, target, every)
+    .filter(({ layout }) => {
+      return layout === 'single';
+    });
   const built = new Set<string>();
   const gaps = new Map<string, Gap>();
 
   for (const answers of answerSets) {
-    const selection = await selectionOf(TEMPLATES_ROOT, questions, answers, disk);
+    const raw = {
+      directory: PROJECT_NAME,
+      answered: answers,
+      host,
+      install: true,
+    };
+    const [project] = planResolve(raw, questions, catalog).projects;
+    const selection = await selectionOf(TEMPLATES_ROOT, questions, project, disk);
     const key = selectionKeyOf(selection);
 
     if (!built.has(key)) {
-      const tree = await selectionBuild(selection, PROJECT_NAME, disk.readIfPresent);
+      const tree = await selectionBuild(selection, disk.readIfPresent);
 
       built.add(key);
       gapsAdd(gaps, key.split('\n'), checksRun(tree));
