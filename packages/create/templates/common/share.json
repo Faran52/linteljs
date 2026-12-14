@@ -11,9 +11,7 @@
       "context7",
       "frontend-design"
     ],
-    "languages": [
-      "en"
-    ]
+    "languages": []
   },
   "allowBuilds": [
     "@swc/core",
