@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { keysOf, parsedAs } from '@utils/objectUtils';
 
 import { type AnswerKey } from '@answers';
+import { COMMON_ROOT } from '@assemble/build/tree/constants';
 import {
   isShare,
   type Share,
@@ -107,11 +108,15 @@ export const catalogReader = async (
     });
   const values = await Promise.all(asked);
   const languages = await directoriesIn(join(root, 'common', 'languages'));
+  const common = await shareAt(join(root, COMMON_ROOT, 'share.json'));
   const share = await shareAt(join(root, shellFolder, 'share.json'));
   const found: Catalog = {
     values: Object.fromEntries(values),
     languages,
-    defaults: defaultsOf(share),
+    defaults: {
+      ...defaultsOf(common),
+      ...defaultsOf(share),
+    },
   };
 
   return found;

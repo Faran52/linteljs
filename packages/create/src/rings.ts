@@ -24,6 +24,7 @@ export const OUTER_RINGS = [
 // The pipeline, each ring read by file.
 export const REWRITE_RINGS = [
   'choices',
+  'resolve',
   'prompt',
   'assemble',
   'verify',

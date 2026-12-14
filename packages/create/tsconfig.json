@@ -20,6 +20,7 @@
       "@disk": ["./src/disk/index.ts"],
       "@disk/*": ["./src/disk/*"],
       "@prompt/*": ["./src/prompt/*"],
+      "@resolve/*": ["./src/resolve/*"],
       "@spawns": ["./src/spawns/index.ts"],
       "@spawns/*": ["./src/spawns/*"],
       "@terminal": ["./src/terminal/index.ts"],

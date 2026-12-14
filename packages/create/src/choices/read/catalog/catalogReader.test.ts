@@ -137,6 +137,21 @@ it('offers a value that overlapping groups both serve once, in first-seen order'
   expect(catalog.values.styling).toEqual(expected);
 });
 
+it('lays the shell defaults over the common ones, key by key', async () => {
+  const questions = await fixtureQuestions();
+  const common = '{ "defaults": { "typeSafety": "strict", "testing": "jest" } }';
+
+  await writeFile(join(root, 'common', 'share.json'), common);
+
+  const catalog = await catalogReader(questions, root, 'demo');
+
+  expect(catalog.defaults).toEqual({
+    typeSafety: 'strict',
+    testing: 'vitest',
+    libraries: ['zod'],
+  });
+});
+
 it('reads a shell with no question folder and no share.json as offering nothing', async () => {
   const questions = await fixtureQuestions();
   const catalog = await catalogReader(questions, root, 'bare');
