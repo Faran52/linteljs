@@ -1,4 +1,4 @@
-import { uniq } from 'es-toolkit';
+import { pick, uniq } from 'es-toolkit';
 
 import { type Selection } from '@assemble/build/tree/treeBuild';
 import { type DiskPort } from '@assemble/read/drawer/drawerReader';
@@ -24,13 +24,31 @@ export const targetsOf = (questions: readonly Question[]): string[] => {
   return uniq(targets);
 };
 
+// planResolve refuses every layout but single until slice 5.
+const singleLayoutOf = (questions: readonly Question[]): Question[] => {
+  return questions
+    .map((question) => {
+      if (question.key !== 'layout') {
+        return question;
+      }
+
+      const narrowed: Question = {
+        ...question,
+        values: pick(question.values, ['single']),
+      };
+
+      return narrowed;
+    });
+};
+
 // Locally the pairwise cover plus each pinned value alone; `every` takes each legal combo.
 export const answerSetsOf = (
-  questions: readonly Question[],
+  manifest: readonly Question[],
   catalog: Catalog,
   target: string,
   every: boolean,
 ): Answered[] => {
+  const questions = singleLayoutOf(manifest);
   const combos = combosOf(questions, catalog, target);
 
   if (every) {

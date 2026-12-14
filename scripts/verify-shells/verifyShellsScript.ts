@@ -66,11 +66,7 @@ for (const target of targets) {
   }
 
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, target);
-  // planResolve refuses every other layout until slice 5.
-  const answerSets = answerSetsOf(questions, catalog, target, every)
-    .filter(({ layout }) => {
-      return layout === 'single';
-    });
+  const answerSets = answerSetsOf(questions, catalog, target, every);
   const built = new Set<string>();
   const gaps = new Map<string, Gap>();
 
