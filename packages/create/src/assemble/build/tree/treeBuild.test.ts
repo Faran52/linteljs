@@ -1656,3 +1656,115 @@ describe('VERSIONS', () => {
     expect(stale).toEqual([]);
   });
 });
+
+it.each([
+  {
+    store: 'react-state',
+    styling: 'css',
+    data: 'fetch',
+    unignore: false,
+    tailwind: false,
+    setup: [
+      'export * from \'./setupReactNative\';',
+      'export * from \'./setupI18n\';',
+      '',
+    ],
+  },
+  {
+    store: 'redux-toolkit',
+    styling: 'tailwind',
+    data: 'tanstack-query',
+    unignore: true,
+    tailwind: true,
+    setup: [
+      'export * from \'./setupReactNative\';',
+      'export * from \'./setupI18n\';',
+      'export * from \'./setupQuery\';',
+      '',
+    ],
+  },
+  {
+    store: 'zustand',
+    styling: 'css',
+    data: 'tanstack-query',
+    unignore: false,
+    tailwind: false,
+    setup: [
+      'export * from \'./setupReactNative\';',
+      'export * from \'./setupI18n\';',
+      'export * from \'./setupQuery\';',
+      '',
+    ],
+  },
+])('builds the expo tree with its configs and setup under $store, $styling and $data', async ({
+  store,
+  styling,
+  data,
+  unignore,
+  tailwind,
+  setup,
+}) => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'expo');
+  const answers = answersCheck(questions, catalog, {
+    target: 'expo',
+    store,
+    styling,
+    data,
+  });
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-app');
+  const paths = tree.writes
+    .map(({ path }) => {
+      return path;
+    });
+
+  expect(paths).toEqual(expect.arrayContaining([
+    'jest.config.js',
+    'app.config.ts',
+    'stylelint.config.js',
+    '__mocks__/setupTests.ts',
+    'eslint.config.ts',
+    '.gitignore',
+  ]));
+
+  const jestConfig = contentOf(tree, 'jest.config.js');
+  const unignored = jestConfig?.includes('transformIgnorePatterns: [modules.replace(');
+  const setupTests = contentOf(tree, '__mocks__/setupTests.ts');
+  const appConfig = contentOf(tree, 'app.config.ts');
+  const stylelintTailwind = contentOf(tree, 'stylelint.config.js')?.includes('\'stylelint-config-tailwindcss\'');
+  const eslintConfig = contentOf(tree, 'eslint.config.ts');
+  const tailwindEntry = eslintConfig?.includes('entryPoint: \'./src/global.css\'');
+  const gitignore = contentOf(tree, '.gitignore');
+  const packageJson = contentOf(tree, 'package.json');
+  const expoIgnores = [
+    '.expo/',
+    'dist/',
+    'web-build/',
+    '.kotlin/',
+    '*.orig.*',
+    '*.jks',
+    '*.p8',
+    '*.p12',
+    '*.key',
+    '*.mobileprovision',
+    '.metro-health-check*',
+    '*.pem',
+    '/ios',
+    '/android',
+    '',
+  ].join('\n');
+
+  expect(jestConfig).toContain('setupFilesAfterEnv: [\'<rootDir>/__mocks__/setupTests.ts\'],');
+  expect(unignored).toBe(unignore);
+  expect(setupTests).toBe(setup.join('\n'));
+  expect(appConfig).toContain('const name = \'demo-app\';');
+  expect(stylelintTailwind).toBe(tailwind);
+  expect(eslintConfig).toContain('framework: \'react-native\'');
+  expect(eslintConfig).toContain('\'expo-env.d.ts\'');
+  expect(eslintConfig).toContain('testing: \'jest\'');
+  expect(tailwindEntry).toBe(tailwind);
+  expect(gitignore).toContain(expoIgnores);
+  expect(packageJson).toContain('"android": "expo start --android"');
+  expect(packageJson).toContain('"test:coverage": "jest --coverage"');
+  expect(packageJson).toContain('"lint:css": "stylelint \\"src/**/*.css\\" --allow-empty-input"');
+});

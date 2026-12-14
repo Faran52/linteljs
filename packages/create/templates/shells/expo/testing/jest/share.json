@@ -15,11 +15,31 @@
   ],
   "tsconfig": {
     "compilerOptions": {
+      "types": [
+        "jest"
+      ],
       "paths": {
         "@mocks/*": [
           "./__mocks__/*"
         ]
       }
     }
-  }
+  },
+  "scripts": {
+    "test": "jest --passWithNoTests",
+    "test:coverage": "jest --coverage"
+  },
+  "eslint": {
+    "testing": "jest"
+  },
+  "setupFiles": [
+    {
+      "file": "setupReactNative.ts",
+      "order": 100
+    },
+    {
+      "file": "setupI18n.ts",
+      "order": 200
+    }
+  ]
 }
