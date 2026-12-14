@@ -28,6 +28,7 @@ export const REWRITE_RINGS = [
   'prompt',
   'assemble',
   'verify',
+  'apply',
 ] as const;
 
 export const RINGS = [

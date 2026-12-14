@@ -46,6 +46,7 @@ const SHARED = new Set(['utils']);
 
 // Only the rewrite reads these, by file, so they hold no barrel.
 const BARRELLESS = new Set<Ring>([
+  'apply',
   'assemble',
   'choices',
   'prompt',
@@ -58,6 +59,13 @@ const SHAPES: RingShape[] = [
     name: 'answers',
     suffixes: {},
     files: true,
+  },
+  {
+    name: 'apply',
+    suffixes: {
+      run: 'Run',
+      step: 'Step',
+    },
   },
   {
     name: 'assemble',

@@ -14,6 +14,7 @@
       "@mocks/*": ["./__mocks__/*"],
       "@answers": ["./src/answers/index.ts"],
       "@answers/*": ["./src/answers/*"],
+      "@apply/*": ["./src/apply/*"],
       "@assemble/*": ["./src/assemble/*"],
       "@choices/*": ["./src/choices/*"],
       "@config/*": ["./src/config/*"],

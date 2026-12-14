@@ -27,47 +27,46 @@ afterEach(async () => {
 });
 
 describe('runSpawn', () => {
-  it('settles once the command has exited cleanly', async () => {
-    const cleanExit = runSpawn('node', ['-e', 'process.exit(0)'], cwd);
+  it('resolves a clean exit with status 0', async () => {
+    const result = await runSpawn('node', ['-e', 'process.exit(0)'], cwd);
 
-    await expect(cleanExit).resolves.toBeUndefined();
+    expect(result).toStrictEqual({
+      status: 0,
+      output: '',
+    });
   });
 
-  it('rejects with the command and the status it failed on', async () => {
-    const failing = runSpawn('node', ['-e', 'process.exit(2)'], cwd);
+  it('resolves the status a command failed on instead of rejecting', async () => {
+    const result = await runSpawn('node', ['-e', 'process.exit(2)'], cwd);
 
-    await expect(failing)
-      .rejects.toThrow(/^node -e process\.exit\(2\) exited with 2$/u);
+    expect(result.status).toBe(2);
   });
 
-  it('leaves what an inherited command printed out of the failure', async () => {
-    const failing = runSpawn('node', ['-e', 'console.log("in" + "herited"); process.exit(1)'], cwd);
+  it('leaves what an inherited command printed out of the output', async () => {
+    const result = await runSpawn('node', ['-e', 'console.log("in" + "herited"); process.exit(1)'], cwd);
 
-    await expect(failing)
-      .rejects.toThrow(/exited with 1$/u);
+    expect(result).toStrictEqual({
+      status: 1,
+      output: '',
+    });
   });
 
-  it("tells Angular's CLI to skip its analytics prompt", async () => {
-    const script = 'process.exit(process.env.NG_CLI_ANALYTICS === "false" ? 0 : 1)';
-    const analyticsSkipped = runSpawn('node', ['-e', script], cwd);
+  it('rejects when the command cannot be spawned', async () => {
+    const missing = runSpawn('linteljs-no-such-binary', [], cwd);
 
-    await expect(analyticsSkipped).resolves.toBeUndefined();
+    await expect(missing).rejects.toThrow(/ENOENT/u);
   });
 
-  it('lets yarn write the lockfile a first install creates, even under CI', async () => {
-    const script = 'process.exit(process.env.YARN_ENABLE_IMMUTABLE_INSTALLS === "false" ? 0 : 1)';
+  it.each([
+    ['tells Angular\'s CLI to skip its analytics prompt', 'NG_CLI_ANALYTICS'],
+    ['lets yarn write the lockfile a first install creates, even under CI', 'YARN_ENABLE_IMMUTABLE_INSTALLS'],
+    ['lets pnpm add an importer to an existing lockfile, even under CI', 'pnpm_config_frozen_lockfile'],
+  ])('%s', async (_title, variable) => {
+    const script = `process.exit(process.env.${variable} === "false" ? 0 : 1)`;
 
-    const lockfileAllowed = runSpawn('node', ['-e', script], cwd);
+    const result = await runSpawn('node', ['-e', script], cwd);
 
-    await expect(lockfileAllowed).resolves.toBeUndefined();
-  });
-
-  it('lets pnpm add an importer to an existing lockfile, even under CI', async () => {
-    const script = 'process.exit(process.env.pnpm_config_frozen_lockfile === "false" ? 0 : 1)';
-
-    const lockfileAllowed = runSpawn('node', ['-e', script], cwd);
-
-    await expect(lockfileAllowed).resolves.toBeUndefined();
+    expect(result.status).toBe(0);
   });
 
   it("keeps the caller's repository from the install, so husky's prepare finds this one", async () => {
@@ -77,37 +76,32 @@ describe('runSpawn', () => {
     try {
       const script = 'process.exit(process.env.GIT_DIR === undefined && process.env.LINTELJS_KEPT === "yes" ? 0 : 1)';
 
-      const repositoryKept = runSpawn('node', ['-e', script], cwd);
+      const result = await runSpawn('node', ['-e', script], cwd);
 
-      await expect(repositoryKept).resolves.toBeUndefined();
+      expect(result.status).toBe(0);
     }
     finally {
       vi.unstubAllEnvs();
     }
   });
 
-  it('settles on a clean exit with its output captured, saying nothing itself', async () => {
-    const capturedExit = runSpawn('node', ['-e', 'console.log("scaffolded")'], cwd, 'capture');
-
-    await expect(capturedExit).resolves.toBeUndefined();
-  });
-
-  it('carries what a captured command printed on both streams into the failure', async () => {
-    const failing = runSpawn(
+  it('captures what a command printed on both streams', async () => {
+    const result = await runSpawn(
       'node',
       ['-e', 'console.log("resol" + "ving"); console.error("ERR_" + "NO_MATCH"); process.exit(1)'],
       cwd,
       'capture',
     );
 
-    await expect(failing).rejects.toThrow(/exited with 1\n(?:resolving\nERR_NO_MATCH|ERR_NO_MATCH\nresolving)\n$/u);
+    expect(result.status).toBe(1);
+    expect(result.output).toMatch(/^(?:resolving\nERR_NO_MATCH|ERR_NO_MATCH\nresolving)\n$/u);
   });
 
   it("closes a captured command's input, so nothing can stop to ask", async () => {
     const waiting = 'process.stdin.resume(); process.stdin.on("end", () => process.exit(0))';
 
-    const inputClosed = runSpawn('node', ['-e', waiting], cwd, 'capture');
+    const result = await runSpawn('node', ['-e', waiting], cwd, 'capture');
 
-    await expect(inputClosed).resolves.toBeUndefined();
+    expect(result.status).toBe(0);
   });
 });

@@ -4,14 +4,19 @@ import { repositoryFreeEnv } from '../utils/envUtils';
 
 import type { RunOutput } from '@config/types';
 
+export interface RunResult {
+  status: number | null;
+  output: string;
+}
+
 // Async: a `spawnSync` install blocks the event loop. Stdin closed, so nothing stops to ask unseen.
 export const runSpawn = async (
   command: string,
   args: string[],
   cwd: string,
   output?: RunOutput,
-): Promise<void> => {
-  await new Promise<void>((settle, fail) => {
+): Promise<RunResult> => {
+  return await new Promise<RunResult>((settle, fail) => {
     const captured: string[] = [];
     const child = spawn(command, args, {
       cwd,
@@ -43,16 +48,13 @@ export const runSpawn = async (
     child.on('error', fail);
 
     child
-      .on('close', (code) => {
-        if (code === 0) {
-          settle();
-          return;
-        }
+      .on('close', (status) => {
+        const result: RunResult = {
+          status,
+          output: captured.join(''),
+        };
 
-        // On a terminal nobody has seen what it printed yet.
-        const said = captured.length === 0 ? '' : `\n${captured.join('')}`;
-
-        fail(new Error(`${command} ${args.join(' ')} exited with ${String(code)}${said}`));
+        settle(result);
       });
   });
 };
