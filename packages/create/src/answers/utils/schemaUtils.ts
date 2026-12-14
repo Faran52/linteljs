@@ -2,10 +2,10 @@ import {
   CONFIG_SCHEMA_URL,
   CURRENT_SCHEMA_VERSION,
   PROJECT_NAME_PATTERN,
+  WORKSPACE_KEYS,
 } from '../constants';
 
 import { isWorkspaceKey } from './projectUtils';
-import { isOptional } from './readUtils';
 
 import type { AnswerKey } from '@config/vocabulary';
 import type { QuestionData } from '../types';
@@ -35,12 +35,27 @@ interface Kinded<K extends QuestionData['kind']> {
 
 type Question<K extends QuestionData['kind']> = Extract<QuestionData, Kinded<K>>;
 
-// `browser` stays out of `required`: only some shells ask it.
-const DEFAULTED = new Set<AnswerKey>(['browser']);
+interface TargetConst {
+  const: string;
+}
 
-const isRequired = (key: AnswerKey): boolean => {
-  return !DEFAULTED.has(key) && !isOptional(key);
-};
+interface TargetProperty {
+  target: TargetConst;
+}
+
+interface TargetCondition {
+  properties: TargetProperty;
+  required: string[];
+}
+
+interface RequiredAnswers {
+  required: AnswerKey[];
+}
+
+interface TargetBranch {
+  if: TargetCondition;
+  then: RequiredAnswers;
+}
 
 const withDescription = (record: QuestionData): Partial<SchemaProperty> => {
   const descriptionPart: Partial<SchemaProperty> = { description: record.description };
@@ -95,12 +110,41 @@ const propertyFor = (record: QuestionData): SchemaProperty => {
   }
 };
 
-const requiredOf = (questions: readonly QuestionData[]): AnswerKey[] => {
-  return questions
+// One branch per target, requiring the project keys that shell offers, in ask order.
+const branchesOf = (
+  project: readonly QuestionData[],
+  requiredByTarget: Readonly<Record<string, readonly AnswerKey[]>>,
+): TargetBranch[] => {
+  const targets = project
+    .filter((question): question is Question<'choice'> => {
+      return question.key === 'target' && question.kind === 'choice';
+    })
+    .flatMap(({ values }) => {
+      return Object.keys(values);
+    });
+
+  const projectKeys = project
     .map(({ key }) => {
       return key;
-    })
-    .filter(isRequired);
+    });
+
+  return targets
+    .map((target) => {
+      const required = new Set(requiredByTarget[target]);
+      const keys = projectKeys
+        .filter((key) => {
+          return required.has(key);
+        });
+      const branch: TargetBranch = {
+        if: {
+          properties: { target: { const: target } },
+          required: ['target'],
+        },
+        then: { required: keys },
+      };
+
+      return branch;
+    });
 };
 
 const propertiesOf = (questions: readonly QuestionData[]): Record<string, SchemaProperty> => {
@@ -113,8 +157,11 @@ const propertiesOf = (questions: readonly QuestionData[]): Record<string, Schema
   return properties;
 };
 
-// Generated from the questions; `schemaUtils.test.ts` pins both checked-in copies against it.
-export const schemaFor = (questions: readonly QuestionData[]): string => {
+// Generated from the questions and each shell's offers; `catalogReader.test.ts` pins both checked-in copies against it.
+export const schemaFor = (
+  questions: readonly QuestionData[],
+  requiredByTarget: Readonly<Record<string, readonly AnswerKey[]>>,
+): string => {
   const workspace = questions
     .filter(({ key }) => {
       return isWorkspaceKey(key);
@@ -133,7 +180,7 @@ export const schemaFor = (questions: readonly QuestionData[]): string => {
     required: [
       '$schema',
       'schemaVersion',
-      ...requiredOf(workspace),
+      ...WORKSPACE_KEYS,
       'projects',
     ],
     properties: {
@@ -146,7 +193,7 @@ export const schemaFor = (questions: readonly QuestionData[]): string => {
         items: {
           type: 'object',
           additionalProperties: false,
-          required: requiredOf(project),
+          required: ['target'],
           properties: {
             name: {
               description: 'The project\'s directory under apps/ or packages/; required in a monorepo.',
@@ -155,6 +202,7 @@ export const schemaFor = (questions: readonly QuestionData[]): string => {
             },
             ...propertiesOf(project),
           },
+          allOf: branchesOf(project, requiredByTarget),
         },
       },
     },

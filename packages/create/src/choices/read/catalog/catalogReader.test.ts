@@ -1,12 +1,14 @@
 import {
   mkdir,
   mkdtemp,
+  readFile,
   rm,
   writeFile,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
+import { Ajv2020 } from 'ajv/dist/2020';
 import {
   afterEach,
   beforeEach,
@@ -15,11 +17,41 @@ import {
   it,
 } from 'vitest';
 
-import { TEMPLATES_ROOT } from '@disk';
+import { QUESTIONS } from '@config/vocabulary';
 
+import { schemaFor } from '@answers/utils/schemaUtils';
+import { TEMPLATES_ROOT } from '@disk';
+import { planResolve } from '@resolve/plan/planResolve';
+import { type Plan } from '@resolve/types';
+
+import { configRecord } from '../../record/config/configRecord';
+import { shellOffersOf } from '../../utils/shellUtils';
 import { manifestReader, type Question } from '../manifest/manifestReader';
 
-import { catalogReader } from './catalogReader';
+import {
+  type Catalog,
+  catalogReader,
+  requiredByTargetOf,
+} from './catalogReader';
+
+const packageRoot = join(import.meta.dirname, '../../../..');
+const workspaceRoot = join(packageRoot, '../..');
+const SCHEMA_FILE = 'linteljs.config.v2.schema.json';
+
+const defaultPlanOf = (shell: string, questions: readonly Question[], catalog: Catalog): Plan => {
+  const plan = planResolve({
+    directory: '/work/app',
+    answered: { target: shell },
+    host: {
+      packageManager: 'pnpm',
+      packageManagerVersion: '12.9.0',
+      nodeVersion: '26.0.0',
+    },
+    install: true,
+  }, questions, catalog);
+
+  return plan;
+};
 
 // A path ending in `/` is a folder, any other a file with that text.
 const TREE: Record<string, string> = {
@@ -273,4 +305,70 @@ describe('the vite-react target', () => {
 
     expect(offered[key]).toEqual(values);
   });
+});
+
+it('maps every target to the keys its shell requires', async () => {
+  const questions = await manifestReader();
+  const requiredByTarget = await requiredByTargetOf(questions, TEMPLATES_ROOT);
+  const reads = Object.keys(requiredByTarget)
+    .map(async (shell) => {
+      const catalog = await catalogReader(questions, TEMPLATES_ROOT, shell);
+      const entry: [string, readonly string[]] = [shell, shellOffersOf(questions, catalog).required];
+
+      return entry;
+    });
+  const entries = await Promise.all(reads);
+  const expected = Object.fromEntries(entries);
+  const targets = questions
+    .filter((question) => {
+      return question.key === 'target';
+    })
+    .flatMap((question) => {
+      return Object.keys(question.values);
+    });
+
+  const mapped = Object.keys(requiredByTarget);
+
+  expect(mapped).toEqual(targets);
+  expect(requiredByTarget).toEqual(expected);
+});
+
+it('generates the v2 schema both checked-in copies hold', async () => {
+  const questions = await manifestReader();
+  const requiredByTarget = await requiredByTargetOf(questions, TEMPLATES_ROOT);
+  const generated = schemaFor(QUESTIONS, requiredByTarget);
+  const canonical = await readFile(join(workspaceRoot, 'schemas', SCHEMA_FILE), 'utf8');
+  const packaged = await readFile(join(packageRoot, 'templates/schemas', SCHEMA_FILE), 'utf8');
+
+  expect(canonical).toBe(generated);
+  expect(packaged).toBe(generated);
+});
+
+it.each([
+  ['vite-react', 'testing'],
+  ['vite-crx', 'browsers'],
+])('validates the default %s record against the schema, and refuses it without %s', async (shell, offered) => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, shell);
+  const requiredByTarget = await requiredByTargetOf(questions, TEMPLATES_ROOT);
+  const schema = schemaFor(QUESTIONS, requiredByTarget);
+  const validate = new Ajv2020({ allowUnionTypes: true })
+    .compile(JSON.parse(schema));
+  const plan = defaultPlanOf(shell, questions, catalog);
+  const text = configRecord(plan, () => {
+    return shellOffersOf(questions, catalog);
+  });
+  const record: unknown = JSON.parse(text);
+  // A reviver returning undefined drops the key; only the project carries it.
+  const without: unknown = JSON.parse(text, (key: string, value: unknown) => {
+    return key === offered ? undefined : value;
+  });
+
+  const valid = validate(record);
+  const validWithout = validate(without);
+  const offeredKey = `"${offered}":`;
+
+  expect(text).toContain(offeredKey);
+  expect(valid).toBe(true);
+  expect(validWithout).toBe(false);
 });

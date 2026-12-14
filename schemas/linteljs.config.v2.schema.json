@@ -86,8 +86,7 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "target",
-          "testing"
+          "target"
         ],
         "properties": {
           "name": {
@@ -251,7 +250,291 @@
             },
             "uniqueItems": true
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "target": {
+                  "const": "vite-react"
+                }
+              },
+              "required": [
+                "target"
+              ]
+            },
+            "then": {
+              "required": [
+                "target",
+                "testing",
+                "e2e",
+                "stories",
+                "libraries",
+                "styling",
+                "form",
+                "router",
+                "store",
+                "data",
+                "mocking",
+                "languages"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "target": {
+                  "const": "next"
+                }
+              },
+              "required": [
+                "target"
+              ]
+            },
+            "then": {
+              "required": [
+                "target",
+                "testing",
+                "e2e",
+                "stories",
+                "libraries",
+                "styling",
+                "form",
+                "store",
+                "data",
+                "mocking",
+                "languages"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "target": {
+                  "const": "vite-vue"
+                }
+              },
+              "required": [
+                "target"
+              ]
+            },
+            "then": {
+              "required": [
+                "target",
+                "testing",
+                "styling",
+                "form",
+                "store",
+                "data",
+                "mocking",
+                "languages"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "target": {
+                  "const": "nuxt"
+                }
+              },
+              "required": [
+                "target"
+              ]
+            },
+            "then": {
+              "required": [
+                "target",
+                "testing",
+                "styling",
+                "form",
+                "store",
+                "data",
+                "mocking",
+                "languages"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "target": {
+                  "const": "sveltekit"
+                }
+              },
+              "required": [
+                "target"
+              ]
+            },
+            "then": {
+              "required": [
+                "target",
+                "testing",
+                "e2e",
+                "stories",
+                "libraries",
+                "styling",
+                "form",
+                "store",
+                "data",
+                "mocking",
+                "languages"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "target": {
+                  "const": "vite-solid"
+                }
+              },
+              "required": [
+                "target"
+              ]
+            },
+            "then": {
+              "required": [
+                "target",
+                "testing",
+                "e2e",
+                "libraries",
+                "styling",
+                "form",
+                "store",
+                "data",
+                "mocking",
+                "languages"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "target": {
+                  "const": "angular-cli"
+                }
+              },
+              "required": [
+                "target"
+              ]
+            },
+            "then": {
+              "required": [
+                "target",
+                "testing",
+                "e2e",
+                "stories",
+                "libraries",
+                "styling",
+                "form",
+                "store",
+                "data",
+                "mocking",
+                "languages"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "target": {
+                  "const": "astro"
+                }
+              },
+              "required": [
+                "target"
+              ]
+            },
+            "then": {
+              "required": [
+                "target",
+                "hostedFramework",
+                "testing",
+                "e2e",
+                "libraries",
+                "styling",
+                "form",
+                "store",
+                "data",
+                "mocking",
+                "languages"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "target": {
+                  "const": "vite-crx"
+                }
+              },
+              "required": [
+                "target"
+              ]
+            },
+            "then": {
+              "required": [
+                "target",
+                "browser",
+                "browsers",
+                "surfaces",
+                "hostedFramework",
+                "testing",
+                "e2e",
+                "libraries",
+                "styling",
+                "languages"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "target": {
+                  "const": "expo"
+                }
+              },
+              "required": [
+                "target"
+              ]
+            },
+            "then": {
+              "required": [
+                "target",
+                "testing",
+                "e2e",
+                "libraries",
+                "styling",
+                "form",
+                "store",
+                "data",
+                "mocking",
+                "languages"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "target": {
+                  "const": "typescript"
+                }
+              },
+              "required": [
+                "target"
+              ]
+            },
+            "then": {
+              "required": [
+                "target",
+                "testing",
+                "libraries",
+                "languages"
+              ]
+            }
+          }
+        ]
       }
     }
   },

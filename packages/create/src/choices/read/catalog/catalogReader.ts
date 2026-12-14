@@ -12,7 +12,7 @@ import {
 } from '@assemble/utils/shareUtils';
 import { directoriesIn, readIfPresent } from '@disk';
 
-import { shellOf } from '../../utils/shellUtils';
+import { shellOf, shellOffersOf } from '../../utils/shellUtils';
 import { type Answered, type Question } from '../manifest/manifestReader';
 
 export interface Catalog {
@@ -120,4 +120,28 @@ export const catalogReader = async (
   };
 
   return found;
+};
+
+// Each target's required keys, for the config schema to hold the same record the reader does.
+export const requiredByTargetOf = async (
+  questions: readonly Question[],
+  root: string,
+): Promise<Record<string, readonly AnswerKey[]>> => {
+  const targets = questions
+    .filter((question) => {
+      return question.key === 'target';
+    })
+    .flatMap((question) => {
+      return Object.keys(question.values);
+    });
+  const entries = targets
+    .map(async (target) => {
+      const catalog = await catalogReader(questions, root, target);
+      const entry: [string, readonly AnswerKey[]] = [target, shellOffersOf(questions, catalog).required];
+
+      return entry;
+    });
+  const resolved = await Promise.all(entries);
+
+  return Object.fromEntries(resolved);
 };
