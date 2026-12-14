@@ -162,6 +162,8 @@ interface LinteljsViteCrxOptions {
 
 export type LinteljsOptions = LinteljsAnswerOptions & (LinteljsFrameworkOptions | LinteljsViteCrxOptions);
 
+export type RunOutput = 'capture' | 'inherit';
+
 export type {
   Agent,
   Browser,
