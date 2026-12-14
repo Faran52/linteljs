@@ -8,6 +8,7 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
+import { omit } from 'es-toolkit';
 import {
   afterEach,
   beforeEach,
@@ -1257,6 +1258,155 @@ it.each([
   expect(lintCssScript).toBe(lintCss);
 });
 
+const CRX_ICONS = {
+  16: 'icons/icon-16.png',
+  32: 'icons/icon-32.png',
+  48: 'icons/icon-48.png',
+  128: 'icons/icon-128.png',
+};
+
+const CRX_FIREFOX = {
+  browser_specific_settings: {
+    gecko: {
+      id: 'demo-app@example.com',
+      strict_min_version: '140.0',
+    },
+  },
+};
+
+const CRX_ACTION = {
+  action: {
+    default_popup: 'index.html',
+    default_icon: CRX_ICONS,
+  },
+};
+
+const crxManifestOf = (pieces: object): string => {
+  const manifest = {
+    manifest_version: 3,
+    name: 'demo-app',
+    version: '0.1.0',
+    description: 'demo-app, a browser extension.',
+    ...pieces,
+    permissions: [],
+    host_permissions: [],
+  };
+
+  return `${JSON.stringify(manifest, null, 2)}\n`;
+};
+
+it.each([
+  {
+    browser: 'chrome',
+    browsers: [],
+    surfaces: ['popup'],
+    manifests: { 'manifest.json': crxManifestOf({ icons: CRX_ICONS, ...CRX_ACTION }) },
+  },
+  {
+    browser: 'firefox',
+    browsers: [],
+    surfaces: ['background', 'devtools-panel'],
+    manifests: {
+      'manifest.json': crxManifestOf({
+        ...CRX_FIREFOX,
+        icons: CRX_ICONS,
+        background: { scripts: ['src/background/background.ts'] },
+        devtools_page: 'devtools.html',
+      }),
+    },
+  },
+  {
+    browser: 'chrome',
+    browsers: ['chrome', 'firefox'],
+    surfaces: [
+      'popup',
+      'background',
+      'devtools-panel',
+    ],
+    manifests: {
+      'manifest.json': crxManifestOf({
+        icons: CRX_ICONS,
+        ...CRX_ACTION,
+        background: {
+          service_worker: 'src/background/background.ts',
+          type: 'module',
+        },
+        devtools_page: 'devtools.html',
+      }),
+      'manifest.firefox.json': crxManifestOf({
+        ...CRX_FIREFOX,
+        icons: CRX_ICONS,
+        ...CRX_ACTION,
+        background: { scripts: ['src/background/background.ts'] },
+        devtools_page: 'devtools.html',
+      }),
+    },
+  },
+])('writes a vite-crx manifest per browser for $browser, $browsers and $surfaces', async ({
+  browser,
+  browsers,
+  surfaces,
+  manifests,
+}) => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-crx');
+  const answers = answersCheck(questions, catalog, {
+    target: 'vite-crx',
+    browser,
+    browsers,
+    surfaces,
+  });
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, answers, 'demo-app');
+  const written = tree.writes
+    .filter(({ path }) => {
+      return path.startsWith('manifest.');
+    })
+    .map(({ path, content }) => {
+      const entry: [string, string] = [path, content];
+
+      return entry;
+    });
+  const writtenManifests = Object.fromEntries(written);
+
+  expect(writtenManifests).toEqual(manifests);
+});
+
+it('throws building a vite-crx manifest from answers that name no browser', async () => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-crx');
+  const answers = answersCheck(questions, catalog, { target: 'vite-crx' });
+  const selection = await selectionOf(TEMPLATES_ROOT, questions, answers);
+  const browserless = {
+    ...selection,
+    answers: omit(answers, ['browser']),
+  };
+
+  const building = selectionBuild(browserless, 'demo-app');
+
+  await expect(building).rejects.toThrow('the answers name no browser');
+});
+
+it('writes the one vite-crx manifest when the answers leave further browsers out', async () => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-crx');
+  const answers = answersCheck(questions, catalog, { target: 'vite-crx' });
+  const selection = await selectionOf(TEMPLATES_ROOT, questions, answers);
+  const unlisted = {
+    ...selection,
+    answers: omit(answers, ['browsers']),
+  };
+  const tree = await selectionBuild(unlisted, 'demo-app');
+  const manifests = tree.writes
+    .filter(({ path }) => {
+      return path.startsWith('manifest.');
+    })
+    .map(({ path }) => {
+      return path;
+    });
+
+  expect(manifests).toEqual(['manifest.json']);
+});
+
 it('allows the builds the angular-cli shell carries in its pnpm-workspace.yaml', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'angular-cli');
@@ -1340,7 +1490,7 @@ it('places the project folder in every tree, its suites and what the tarball lea
   expect(leftOut).toEqual([]);
 });
 
-it('lists the same selection for answers that differ only in layout and type safety', async () => {
+it('lists the same folders and share for answers that differ only in layout and type safety', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
   const defaults = answersCheck(questions, catalog, { target: 'vite-react' });
@@ -1351,10 +1501,12 @@ it('lists the same selection for answers that differ only in layout and type saf
   });
   const defaultSelection = await selectionOf(TEMPLATES_ROOT, questions, defaults);
   const variedSelection = await selectionOf(TEMPLATES_ROOT, questions, varied);
+  const defaultPicked = omit(defaultSelection, ['answers']);
+  const variedPicked = omit(variedSelection, ['answers']);
 
   expect(varied).not.toEqual(defaults);
 
-  expect(variedSelection).toEqual(defaultSelection);
+  expect(variedPicked).toEqual(defaultPicked);
 });
 
 const PACKAGES_DIR = join(import.meta.dirname, '..', '..', '..', '..', '..');

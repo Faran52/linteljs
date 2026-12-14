@@ -123,5 +123,29 @@
     "mocks": "__mocks__"
   },
   "platform": "web",
-  "pageKind": "surfaces"
+  "pageKind": "surfaces",
+  "manifest": {
+    "manifest_version": 3,
+    "name": "linteljs-project-name",
+    "version": "0.1.0",
+    "description": "linteljs-project-name, a browser extension.",
+    "icons": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    },
+    "permissions": [],
+    "host_permissions": []
+  },
+  "manifestByBrowser": {
+    "firefox": {
+      "browser_specific_settings": {
+        "gecko": {
+          "id": "linteljs-project-name@example.com",
+          "strict_min_version": "140.0"
+        }
+      }
+    }
+  }
 }

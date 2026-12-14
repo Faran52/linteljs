@@ -28,6 +28,7 @@ import {
 } from '../../utils/shareUtils';
 import { eslintConfigWriter } from '../../write/eslint-config/eslintConfigWriter';
 import { gitignoreWriter } from '../../write/gitignore/gitignoreWriter';
+import { manifestWriter } from '../../write/manifest/manifestWriter';
 import { packageJsonWriter } from '../../write/package-json/packageJsonWriter';
 import { pnpmWorkspaceWriter } from '../../write/pnpm-workspace/pnpmWorkspaceWriter';
 import { providersPathOf, providersWriter } from '../../write/providers/providersWriter';
@@ -52,6 +53,7 @@ export interface Selection {
   layers: Drawn[];
   shell: Drawn[];
   share: Share;
+  answers: Answered;
 }
 
 interface KeyedWriter {
@@ -217,7 +219,41 @@ const KEYED_WRITERS: KeyedWriter[] = [
   },
 ];
 
-const generatedOf = (share: Share): TreeWrite[] => {
+// The answered browser comes first, then each further one the answers name.
+const browsersOf = (answers: Answered): string[] => {
+  const { browser, browsers } = answers;
+
+  if (!isString(browser)) {
+    throw new TypeError('the answers name no browser');
+  }
+
+  const further = browsers === undefined ? [] : [browsers].flat();
+  const others = further
+    .filter((name) => {
+      return name !== browser;
+    });
+
+  const listed = [browser, ...others];
+
+  return listed;
+};
+
+const manifestsOf = (share: Share, answers: Answered): TreeWrite[] => {
+  if (!Object.hasOwn(share, 'manifest')) {
+    const none: TreeWrite[] = [];
+
+    return none;
+  }
+
+  const browsers = browsersOf(answers);
+
+  return manifestWriter(share, browsers)
+    .map(({ path, content }) => {
+      return writeOf(path, content, 'assemble/write/manifest');
+    });
+};
+
+const generatedOf = (share: Share, answers: Answered): TreeWrite[] => {
   const packageJsonText = packageJsonWriter(share, VERSIONS, PACKAGE_MANAGER);
   const packageJson = writeOf('package.json', packageJsonText, 'assemble/write/package-json');
   const pnpmWorkspaceText = pnpmWorkspaceWriter(share, VERSIONS);
@@ -243,6 +279,7 @@ const generatedOf = (share: Share): TreeWrite[] => {
     packageJson,
     pnpmWorkspace,
     ...keyed,
+    ...manifestsOf(share, answers),
   ];
 
   return generated;
@@ -288,6 +325,7 @@ export const selectionOf = async (
     layers,
     shell: shellDrawn,
     share,
+    answers,
   };
 
   return selection;
@@ -305,6 +343,7 @@ export const selectionBuild = async (
     layers,
     shell,
     share,
+    answers,
   } = selection;
   const layerTexts = await textFilesOf(filesOf(layers), read);
   // A shell without layer files may carry no place to parse.
@@ -324,7 +363,7 @@ export const selectionBuild = async (
   const writes = [
     ...placed,
     ...unplaced,
-    ...generatedOf(share),
+    ...generatedOf(share, answers),
   ]
     .map((write) => {
       const content = write.content.replaceAll(NAME_TOKEN, projectName);

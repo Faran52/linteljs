@@ -86,3 +86,55 @@ it('unions lists, script lists included, and passes keys set once', () => {
 
   expect(findings).toEqual([]);
 });
+
+it('passes a value set again at an equal value when a sibling folder set it first', () => {
+  const tree = {
+    writes: [],
+    shares: [
+      { source: 'shells/vite-crx', share: { scripts: { dev: 'vite' } } },
+      { source: 'shells/vite-crx/surfaces/devtools-panel', share: { eslint: { html: true } } },
+      { source: 'shells/vite-crx/surfaces/popup', share: { eslint: { html: true } } },
+    ],
+  };
+
+  const findings = shareClashCheck(tree);
+
+  expect(findings).toEqual([]);
+});
+
+it('finds a value set again at an equal value below the ancestor that set it first, past a sibling', () => {
+  const tree = {
+    writes: [],
+    shares: [
+      { source: 'shells/vite-crx', share: { eslint: { html: true } } },
+      { source: 'shells/vite-crx/surfaces/devtools-panel', share: { eslint: { html: true } } },
+      { source: 'shells/vite-crx/surfaces/popup', share: { eslint: { html: true } } },
+    ],
+  };
+
+  const findings = shareClashCheck(tree);
+  const paths = findings
+    .map(({ path }) => {
+      return path;
+    });
+
+  expect(paths).toEqual(['shells/vite-crx/surfaces/devtools-panel', 'shells/vite-crx/surfaces/popup']);
+});
+
+it('finds a sibling setting a value again at a different value', () => {
+  const tree = {
+    writes: [],
+    shares: [
+      { source: 'shells/vite-crx/surfaces/devtools-panel', share: { place: { naming: 'camel' } } },
+      { source: 'shells/vite-crx/surfaces/popup', share: { place: { naming: 'kebab' } } },
+    ],
+  };
+
+  const findings = shareClashCheck(tree);
+
+  expect(findings).toEqual([{
+    check: 'share-clash',
+    path: 'shells/vite-crx/surfaces/popup',
+    detail: 'place.naming is "camel" in one drawer and "kebab" in another',
+  }]);
+});

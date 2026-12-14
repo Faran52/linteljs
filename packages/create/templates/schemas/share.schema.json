@@ -54,6 +54,16 @@
       "description": "Other package.json fields, as written there.",
       "type": "object"
     },
+    "manifest": {
+      "description": "Browser extension manifest.json fields every browser shares, merged deep in folder order.",
+      "type": "object"
+    },
+    "manifestByBrowser": {
+      "description": "Browser id -> the manifest fields that browser alone takes, laid over `manifest`.",
+      "type": "object",
+      "propertyNames": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+      "additionalProperties": { "type": "object" }
+    },
     "scripts": {
       "description": "package.json script name -> the whole script, set once; or commands, joined over every folder's list in folder order with `&&`.",
       "type": "object",

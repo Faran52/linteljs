@@ -5,5 +5,20 @@
   ],
   "devDependencies": [
     "@types/chrome"
-  ]
+  ],
+  "manifestByBrowser": {
+    "chrome": {
+      "background": {
+        "service_worker": "src/background/background.ts",
+        "type": "module"
+      }
+    },
+    "firefox": {
+      "background": {
+        "scripts": [
+          "src/background/background.ts"
+        ]
+      }
+    }
+  }
 }

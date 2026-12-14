@@ -10,5 +10,8 @@
   ],
   "eslint": {
     "html": true
+  },
+  "manifest": {
+    "devtools_page": "devtools.html"
   }
 }
