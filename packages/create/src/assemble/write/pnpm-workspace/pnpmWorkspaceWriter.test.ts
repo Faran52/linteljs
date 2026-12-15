@@ -13,7 +13,7 @@ const VERSIONS = {
 const RELEASE_AGE = "minimumReleaseAge: 2880\nminimumReleaseAgeExclude:\n  - '@linteljs/*'\n";
 
 it('writes the release age policy alone for an empty share', () => {
-  const text = pnpmWorkspaceWriter({}, VERSIONS, []);
+  const text = pnpmWorkspaceWriter({}, VERSIONS, [], {});
 
   expect(text).toBe(RELEASE_AGE);
 });
@@ -23,7 +23,7 @@ it('excludes linteljs then each named package at the lowest version of its range
     'typescript',
     'lightningcss',
     '@nuxt/test-utils',
-  ] }, VERSIONS, []);
+  ] }, VERSIONS, [], {});
 
   const expected = [
     'minimumReleaseAge: 2880',
@@ -40,7 +40,7 @@ it('excludes linteljs then each named package at the lowest version of its range
 
 it('throws on a release age exclusion with no catalog version, naming it', () => {
   const write = (): string => {
-    return pnpmWorkspaceWriter({ releaseAgeExclude: ['unpinned'] }, VERSIONS, []);
+    return pnpmWorkspaceWriter({ releaseAgeExclude: ['unpinned'] }, VERSIONS, [], {});
   };
 
   expect(write).toThrow('unpinned has no version');
@@ -48,7 +48,7 @@ it('throws on a release age exclusion with no catalog version, naming it', () =>
 
 it('throws on a release age exclusion whose range is not a single version', () => {
   const write = (): string => {
-    return pnpmWorkspaceWriter({ releaseAgeExclude: ['wide'] }, VERSIONS, []);
+    return pnpmWorkspaceWriter({ releaseAgeExclude: ['wide'] }, VERSIONS, [], {});
   };
 
   expect(write).toThrow('wide pins >=1.0.0, not a single version');
@@ -59,7 +59,7 @@ it('allows each build sorted, every name quoted', () => {
     'unrs-resolver',
     'msw',
     '@swc/core',
-  ] }, VERSIONS, []);
+  ] }, VERSIONS, [], {});
 
   expect(text).toBe(`allowBuilds:\n  '@swc/core': true\n  'msw': true\n  'unrs-resolver': true\n\n${RELEASE_AGE}`);
 });
@@ -77,7 +77,7 @@ it('pins each override under its parent at the catalog version, sorted, after th
         name: 'lightningcss',
       },
     ],
-  }, VERSIONS, []);
+  }, VERSIONS, [], {});
 
   const expected = [
     'allowBuilds:',
@@ -105,7 +105,7 @@ it('leaves an empty block out', () => {
         name: 'oxc-parser',
       },
     ],
-  }, VERSIONS, []);
+  }, VERSIONS, [], {});
 
   expect(text).toBe(`${RELEASE_AGE}\noverrides:\n  '@analogjs/vite-plugin-angular>oxc-parser': '0.158.0'\n`);
 });
@@ -117,7 +117,7 @@ it('throws on an override with no catalog version, naming it', () => {
         parent: 'parent',
         name: 'unpinned',
       },
-    ] }, VERSIONS, []);
+    ] }, VERSIONS, [], {});
   };
 
   expect(write).toThrow('unpinned has no version');
@@ -125,11 +125,11 @@ it('throws on an override with no catalog version, naming it', () => {
 
 it('throws on overrides that are not a list of objects', () => {
   const notList = (): string => {
-    return pnpmWorkspaceWriter({ overrides: 'lightningcss' }, VERSIONS, []);
+    return pnpmWorkspaceWriter({ overrides: 'lightningcss' }, VERSIONS, [], {});
   };
 
   const notObjects = (): string => {
-    return pnpmWorkspaceWriter({ overrides: ['lightningcss'] }, VERSIONS, []);
+    return pnpmWorkspaceWriter({ overrides: ['lightningcss'] }, VERSIONS, [], {});
   };
 
   expect(notList).toThrow('share key overrides must be a list');
@@ -140,8 +140,19 @@ it('lists the workspace globs first when given', () => {
   const text = pnpmWorkspaceWriter({}, VERSIONS, [
     'apps/*',
     'packages/*',
-  ]);
+  ], {});
   const expected = `packages:\n  - 'apps/*'\n  - 'packages/*'\n\n${RELEASE_AGE}`;
+
+  expect(text).toBe(expected);
+});
+
+it('lists the catalog after the workspace globs, each name and range quoted', () => {
+  const text = pnpmWorkspaceWriter({}, VERSIONS, ['apps/*'], {
+    '@nuxt/test-utils': '^4.5.0',
+    'typescript': '~6.0.3',
+  });
+  const catalog = "catalog:\n  '@nuxt/test-utils': '^4.5.0'\n  'typescript': '~6.0.3'\n";
+  const expected = `packages:\n  - 'apps/*'\n\n${catalog}\n${RELEASE_AGE}`;
 
   expect(text).toBe(expected);
 });

@@ -1,3 +1,5 @@
+import { type PackageManager } from '@config/types';
+
 // Share keys a shell or shell value sets, each a `<fact>/<value>/` folder in any layer.
 export const FACTS = [
   'platform',
@@ -13,6 +15,12 @@ export const PROJECT_ROOT = 'project';
 
 // Read only for a monorepo: `root/` is written at the workspace root, `project/` into each project's dir.
 export const WORKSPACE_ROOT = 'workspace';
+
+// The managers whose monorepo pins every dependency once, in the workspace catalog.
+export const CATALOG_MANAGERS: readonly PackageManager[] = [
+  'pnpm',
+  'bun',
+];
 
 export const WORKSPACE_GLOBS = [
   'apps/*',

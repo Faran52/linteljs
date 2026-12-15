@@ -23,6 +23,7 @@ import {
 } from '../../read/drawer/drawerReader';
 import { type Given, layerReader } from '../../read/layer/layerReader';
 import {
+  catalogOf,
   mergedShare,
   type Share,
   shareMergeOf,
@@ -30,6 +31,7 @@ import {
   stringOf,
   stringsOf,
   underlaidShare,
+  workspacesCataloguedOf,
 } from '../../utils/shareUtils';
 import { bunfigWriter } from '../../write/bunfig/bunfigWriter';
 import { eslintConfigWriter } from '../../write/eslint-config/eslintConfigWriter';
@@ -42,6 +44,7 @@ import { setupTestsWriter } from '../../write/setup-tests/setupTestsWriter';
 import { yarnrcWriter } from '../../write/yarnrc/yarnrcWriter';
 
 import {
+  CATALOG_MANAGERS,
   COMMON_ROOT,
   FACTS,
   PROJECT_LEFT_OUT,
@@ -296,8 +299,8 @@ const manifestsOf = (share: Share, answers: Answered): TreeWrite[] => {
     });
 };
 
-const packageJsonOf = (share: Share, host: Host): TreeWrite => {
-  const text = packageJsonWriter(share, VERSIONS, host.packageManager);
+const packageJsonOf = (share: Share, host: Host, catalogued: boolean): TreeWrite => {
+  const text = packageJsonWriter(share, VERSIONS, host.packageManager, catalogued);
 
   return writeOf('package.json', text, 'assemble/write/package-json');
 };
@@ -323,11 +326,16 @@ const keyedOf = (share: Share): TreeWrite[] => {
 };
 
 // The first share is the project's; npm reads no file of its own.
-const managerFilesOf = (shares: readonly [Share, ...Share[]], host: Host, packages: readonly string[]): TreeWrite[] => {
+const managerFilesOf = (
+  shares: readonly [Share, ...Share[]],
+  host: Host,
+  packages: readonly string[],
+  catalog: Readonly<Record<string, string>>,
+): TreeWrite[] => {
   const [share] = shares;
 
   if (host.packageManager === 'pnpm') {
-    const text = pnpmWorkspaceWriter(share, VERSIONS, packages);
+    const text = pnpmWorkspaceWriter(share, VERSIONS, packages, catalog);
 
     const pnpmWorkspace = [writeOf('pnpm-workspace.yaml', text, 'assemble/write/pnpm-workspace')];
 
@@ -353,10 +361,9 @@ const managerFilesOf = (shares: readonly [Share, ...Share[]], host: Host, packag
   return [];
 };
 
-const generatedOf = (share: Share, answers: Answered, host: Host, managerFiles: readonly TreeWrite[]): TreeWrite[] => {
+const generatedOf = (share: Share, answers: Answered, packageFiles: readonly TreeWrite[]): TreeWrite[] => {
   const generated = [
-    packageJsonOf(share, host),
-    ...managerFiles,
+    ...packageFiles,
     ...keyedOf(share),
     ...manifestsOf(share, answers),
   ];
@@ -495,9 +502,12 @@ const workspaceWritesOf = async (
   const projectFiles = await unplacedOf([workspace.project], read);
   const rootGitignore = rootGitignoreOf(workspace.common);
   const rootShare = mergedShare(workspace.root.share, project.share);
+  const catalogued = CATALOG_MANAGERS.includes(host.packageManager);
+  const catalog = catalogOf([share, rootShare], VERSIONS);
+  const rootPackageShare = host.packageManager === 'bun' ? workspacesCataloguedOf(rootShare, catalog) : rootShare;
   const rootGenerated = [
-    packageJsonOf(rootShare, host),
-    ...managerFilesOf([share, rootShare], host, WORKSPACE_GLOBS),
+    packageJsonOf(rootPackageShare, host, catalogued),
+    ...managerFilesOf([share, rootShare], host, WORKSPACE_GLOBS, catalog),
     ...keyedOf(rootShare),
   ];
   const rootWrites = writes.filter(isRoot);
@@ -545,8 +555,10 @@ export const selectionBuild = async (
     return writeOf(file.path, file.text ?? text, file.source);
   });
   const unplaced = await unplacedOf([project, ...shell], read);
-  const managerFiles = workspace === null ? managerFilesOf([share], host, []) : [];
-  const generated = generatedOf(share, answers, host, managerFiles);
+  const managerFiles = workspace === null ? managerFilesOf([share], host, [], {}) : [];
+  const catalogued = workspace !== null && CATALOG_MANAGERS.includes(host.packageManager);
+  const packageFiles = [packageJsonOf(share, host, catalogued), ...managerFiles];
+  const generated = generatedOf(share, answers, packageFiles);
   const built = [
     ...placed,
     ...unplaced,

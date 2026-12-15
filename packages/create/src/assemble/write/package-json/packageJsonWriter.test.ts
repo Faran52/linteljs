@@ -11,7 +11,7 @@ const VERSIONS = {
 };
 
 const textOf = (share: Share): string => {
-  return packageJsonWriter(share, VERSIONS, 'npm');
+  return packageJsonWriter(share, VERSIONS, 'npm', false);
 };
 
 const serializedOf = (manifest: Share): string => {
@@ -40,7 +40,7 @@ it('gives each dependency its version, sorted by name', () => {
   const text = packageJsonWriter({
     dependencies: ['zod', 'react'],
     devDependencies: ['vite'],
-  }, VERSIONS, 'pnpm');
+  }, VERSIONS, 'pnpm', false);
   const manifest = {
     name: 'linteljs-project-name',
     dependencies: {
@@ -56,7 +56,7 @@ it('gives each dependency its version, sorted by name', () => {
 
 it('throws naming a dependency with no version', () => {
   const writing = (): string => {
-    return packageJsonWriter({ devDependencies: ['vite', 'qs'] }, VERSIONS, 'pnpm');
+    return packageJsonWriter({ devDependencies: ['vite', 'qs'] }, VERSIONS, 'pnpm', false);
   };
 
   expect(writing).toThrow('qs has no version');
@@ -83,7 +83,7 @@ it('writes a string script whole and joins a list script\'s commands in order', 
 
 it('refuses a script that is neither a string nor a list of strings', () => {
   const writing = (): string => {
-    return packageJsonWriter({ scripts: { dev: 1 } }, VERSIONS, 'pnpm');
+    return packageJsonWriter({ scripts: { dev: 1 } }, VERSIONS, 'pnpm', false);
   };
 
   expect(writing).toThrow('script dev must be a string or a list of strings');
@@ -137,6 +137,24 @@ it('leaves every other share key out', () => {
   });
 
   const expected = serializedOf({ name: 'linteljs-project-name' });
+
+  expect(text).toBe(expected);
+});
+
+it('references the workspace catalog for each dependency when catalogued', () => {
+  const text = packageJsonWriter({
+    dependencies: ['zod', 'react'],
+    devDependencies: ['vite'],
+  }, VERSIONS, 'pnpm', true);
+  const manifest = {
+    name: 'linteljs-project-name',
+    dependencies: {
+      react: 'catalog:',
+      zod: 'catalog:',
+    },
+    devDependencies: { vite: 'catalog:' },
+  };
+  const expected = serializedOf(manifest);
 
   expect(text).toBe(expected);
 });

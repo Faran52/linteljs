@@ -37,6 +37,13 @@ import { type PlannedProject, type RawAnswers } from '@resolve/types';
 import { pathCollisionCheck } from '../../../verify/check/path-collision/pathCollisionCheck';
 import { type Tree, type TreeWrite } from '../../../verify/constants';
 import { DISK, type DiskPort } from '../../read/drawer/drawerReader';
+import {
+  isShare,
+  type Share,
+  shareOf,
+  stringRecordOf,
+  stringsOf,
+} from '../../utils/shareUtils';
 
 import { VERSIONS } from './constants';
 import {
@@ -1730,7 +1737,6 @@ it.each(ROOT_CHECKS)('runs a %s monorepo root\'s check through that manager', as
 const LISTING_MANAGERS: Host['packageManager'][] = [
   'npm',
   'yarn',
-  'bun',
 ];
 
 const WORKSPACE_FIELD = '  "workspaces": [\n    "apps/*",\n    "packages/*"\n  ],\n';
@@ -1740,6 +1746,158 @@ it.each(LISTING_MANAGERS)('lists the workspaces in a %s monorepo root\'s package
   const rootPackage = contentOf(tree, 'package.json');
 
   expect(rootPackage).toContain(WORKSPACE_FIELD);
+});
+
+const writtenOf = (tree: Tree, path: string): string => {
+  const content = contentOf(tree, path);
+
+  if (content === undefined) {
+    throw new Error(`${path} is not written`);
+  }
+
+  return content;
+};
+
+const shareParsed = (text: string): Share => {
+  const share = parsedAs(text, isShare);
+
+  if (share === null) {
+    throw new Error(`not a JSON object: ${text}`);
+  }
+
+  return share;
+};
+
+const packageJsonsOf = (tree: Tree): Share[] => {
+  return tree.writes
+    .filter(({ path }) => {
+      return path.endsWith('package.json');
+    })
+    .map(({ content }) => {
+      return shareParsed(content);
+    });
+};
+
+const rangesOf = (packageJson: Share): string[] => {
+  const dependencies = Object.values(stringRecordOf(packageJson, 'dependencies'));
+  const devDependencies = Object.values(stringRecordOf(packageJson, 'devDependencies'));
+  const ranges = [...dependencies, ...devDependencies];
+
+  return ranges;
+};
+
+const namesOf = (packageJsons: readonly Share[]): string[] => {
+  const names = packageJsons
+    .flatMap((packageJson) => {
+      const dependencies = Object.keys(stringRecordOf(packageJson, 'dependencies'));
+      const devDependencies = Object.keys(stringRecordOf(packageJson, 'devDependencies'));
+      const packageNames = [...dependencies, ...devDependencies];
+
+      return packageNames;
+    });
+  const unique = [...new Set(names)];
+
+  return unique
+    .toSorted((left, right) => {
+      return left.localeCompare(right);
+    });
+};
+
+const CATALOG_ENTRY = /^ {2}'(?<name>[^']+)': '(?<range>[^']+)'$/u;
+
+const pnpmCatalogOf = (tree: Tree): Record<string, string> => {
+  const sections = writtenOf(tree, 'pnpm-workspace.yaml').split('\n\n');
+  const block = sections
+    .find((section) => {
+      return section.startsWith('catalog:\n');
+    });
+
+  if (block === undefined) {
+    throw new Error('pnpm-workspace.yaml lists no catalog');
+  }
+
+  const entries = block
+    .split('\n')
+    .slice(1)
+    .map((line) => {
+      const groups = CATALOG_ENTRY.exec(line)?.groups;
+
+      if (groups?.['name'] === undefined || groups['range'] === undefined) {
+        throw new Error(`not a catalog entry: ${line}`);
+      }
+
+      const entry: [string, string] = [groups['name'], groups['range']];
+
+      return entry;
+    });
+
+  return Object.fromEntries(entries);
+};
+
+const bunCatalogOf = (tree: Tree): Record<string, string> => {
+  const rootPackage = shareParsed(writtenOf(tree, 'package.json'));
+
+  const workspaces = shareOf(rootPackage, 'workspaces');
+
+  return stringRecordOf(workspaces, 'catalog');
+};
+
+const CATALOG_CASES: [Host['packageManager'], (tree: Tree) => Record<string, string>][] = [
+  ['pnpm', pnpmCatalogOf],
+  ['bun', bunCatalogOf],
+];
+
+it.each(CATALOG_CASES)('references the catalog from every %s monorepo package', async (manager, catalogOf) => {
+  const tree = await managerTreeOf(manager, 'nuxt', 'monorepo');
+  const packageJsons = packageJsonsOf(tree);
+  const ranges = packageJsons.flatMap(rangesOf);
+  const uncatalogued = ranges
+    .filter((range) => {
+      return range !== 'catalog:';
+    });
+  const catalog = catalogOf(tree);
+  const names = namesOf(packageJsons);
+  const versions = names
+    .map((name) => {
+      return VERSIONS[name];
+    });
+  const listed = Object.keys(catalog);
+  const listedVersions = Object.values(catalog);
+
+  expect(packageJsons.length).toBeGreaterThan(1);
+  expect(uncatalogued).toEqual([]);
+  expect(listed).toEqual(names);
+  expect(listedVersions).toEqual(versions);
+});
+
+const PLAIN_CASES: [Host['packageManager'], string][] = [
+  ['pnpm', 'single'],
+  ['bun', 'single'],
+  ['npm', 'single'],
+  ['yarn', 'single'],
+  ['npm', 'monorepo'],
+  ['yarn', 'monorepo'],
+];
+
+it.each(PLAIN_CASES)('writes plain versions and no catalog for %s in a %s layout', async (manager, layout) => {
+  const tree = await managerTreeOf(manager, 'nuxt', layout);
+  const packageJsons = packageJsonsOf(tree);
+  const ranges = packageJsons.flatMap(rangesOf);
+  const catalogued = tree.writes
+    .filter(({ content }) => {
+      return content.includes('catalog');
+    });
+
+  expect(ranges).not.toContain('catalog:');
+  expect(catalogued).toEqual([]);
+});
+
+it('keeps the workspace globs beside the catalog in a bun monorepo root\'s package.json', async () => {
+  const tree = await managerTreeOf('bun', 'vite-react', 'monorepo');
+  const rootPackage = shareParsed(writtenOf(tree, 'package.json'));
+  const packages = stringsOf(shareOf(rootPackage, 'workspaces'), 'packages');
+
+  expect(packages).toEqual(['apps/*', 'packages/*']);
 });
 
 it('leaves the workspaces to pnpm-workspace.yaml in a pnpm monorepo root\'s package.json', async () => {

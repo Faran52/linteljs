@@ -55,7 +55,12 @@ const checkOf = (share: Share, scripts: Record<string, string>, manager: Package
   return written;
 };
 
-const rangesOf = (share: Share, key: string, versions: Readonly<Record<string, string>>): Record<string, string> => {
+const rangesOf = (
+  share: Share,
+  key: string,
+  versions: Readonly<Record<string, string>>,
+  catalogued: boolean,
+): Record<string, string> => {
   const entries = stringsOf(share, key)
     .toSorted((left, right) => {
       return left.localeCompare(right);
@@ -67,7 +72,7 @@ const rangesOf = (share: Share, key: string, versions: Readonly<Record<string, s
         throw new Error(`${name} has no version`);
       }
 
-      const entry: [string, string] = [name, version];
+      const entry: [string, string] = [name, catalogued ? 'catalog:' : version];
 
       return entry;
     });
@@ -75,11 +80,13 @@ const rangesOf = (share: Share, key: string, versions: Readonly<Record<string, s
   return Object.fromEntries(entries);
 };
 
-// The name is the token the tree's name step replaces; an empty section is left out.
+// The name is the token the tree's name step replaces; an empty section is left out. A catalogued package names each
+// version through its workspace's catalog.
 export const packageJsonWriter = (
   share: Share,
   versions: Readonly<Record<string, string>>,
   manager: PackageManager,
+  catalogued: boolean,
 ): string => {
   const scripts = scriptsOf(share);
   const sections = Object.entries({
@@ -87,8 +94,8 @@ export const packageJsonWriter = (
       ...scripts,
       ...checkOf(share, scripts, manager),
     },
-    dependencies: rangesOf(share, 'dependencies', versions),
-    devDependencies: rangesOf(share, 'devDependencies', versions),
+    dependencies: rangesOf(share, 'dependencies', versions, catalogued),
+    devDependencies: rangesOf(share, 'devDependencies', versions, catalogued),
   })
     .filter(([, section]) => {
       return Object.keys(section).length > 0;

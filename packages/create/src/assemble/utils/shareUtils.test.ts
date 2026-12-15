@@ -5,6 +5,7 @@ import {
 } from 'vitest';
 
 import {
+  catalogOf,
   isShare,
   mergedShare,
   releaseAgeExcludedOf,
@@ -14,6 +15,7 @@ import {
   stringRecordOf,
   stringsOf,
   underlaidShare,
+  workspacesCataloguedOf,
 } from './shareUtils';
 
 describe('isShare', () => {
@@ -266,5 +268,62 @@ describe('releaseAgeExcludedOf', () => {
 
     expect(unpinned).toThrow('unpinned has no version');
     expect(ranged).toThrow('wide pins >=1.0.0, not a single version');
+  });
+});
+
+describe('catalogOf', () => {
+  const versions = {
+    'vite': '^8.4.2',
+    'qs': '^6.15.1',
+    '@types/node': '^26.0.0',
+  };
+
+  it('lists every dependency of every share once at its version, sorted', () => {
+    const catalog = catalogOf([
+      {
+        dependencies: ['vite'],
+        devDependencies: ['qs'],
+      },
+      { devDependencies: ['vite', '@types/node'] },
+    ], versions);
+    const entries = Object.entries(catalog);
+
+    expect(entries).toEqual([
+      ['@types/node', '^26.0.0'],
+      ['qs', '^6.15.1'],
+      ['vite', '^8.4.2'],
+    ]);
+  });
+
+  it('refuses a dependency with no version', () => {
+    const unpinned = (): void => {
+      catalogOf([{ dependencies: ['unpinned'] }], versions);
+    };
+
+    expect(unpinned).toThrow('unpinned has no version');
+  });
+});
+
+describe('workspacesCataloguedOf', () => {
+  it('moves the package\'s workspace globs beside the catalog, keeping every other key', () => {
+    const share = workspacesCataloguedOf({
+      package: {
+        private: true,
+        workspaces: ['apps/*'],
+      },
+      scripts: { check: 'bun run lint' },
+    }, { vite: '^8.4.2' });
+    const expected = {
+      package: {
+        private: true,
+        workspaces: {
+          packages: ['apps/*'],
+          catalog: { vite: '^8.4.2' },
+        },
+      },
+      scripts: { check: 'bun run lint' },
+    };
+
+    expect(share).toEqual(expected);
   });
 });

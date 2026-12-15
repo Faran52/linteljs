@@ -154,3 +154,51 @@ export const releaseAgeExcludedOf = (share: Share, versions: Readonly<Record<str
       return `${name}@${version}`;
     });
 };
+
+// Every dependency the shares install at its version, sorted; a name several shares install is listed once.
+export const catalogOf = (
+  shares: readonly Share[],
+  versions: Readonly<Record<string, string>>,
+): Record<string, string> => {
+  const names = shares
+    .flatMap((share) => {
+      const installed = [...stringsOf(share, 'dependencies'), ...stringsOf(share, 'devDependencies')];
+
+      return installed;
+    });
+  const entries = names
+    .toSorted((left, right) => {
+      return left.localeCompare(right);
+    })
+    .map((name) => {
+      const version = versions[name];
+
+      if (version === undefined) {
+        throw new Error(`${name} has no version`);
+      }
+
+      const entry: [string, string] = [name, version];
+
+      return entry;
+    });
+
+  return Object.fromEntries(entries);
+};
+
+// Bun reads its catalog from the root package.json, beside the workspace globs.
+export const workspacesCataloguedOf = (share: Share, catalog: Readonly<Record<string, string>>): Share => {
+  const rootPackage = shareOf(share, 'package');
+  const workspaces = {
+    packages: stringsOf(rootPackage, 'workspaces'),
+    catalog,
+  };
+  const catalogued = {
+    ...share,
+    package: {
+      ...rootPackage,
+      workspaces,
+    },
+  };
+
+  return catalogued;
+};
