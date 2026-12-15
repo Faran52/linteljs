@@ -3,7 +3,10 @@ export {
   CURRENT_SCHEMA_VERSION,
   WORKSPACE_KEYS,
 } from './constants';
-export type { ShellOffers } from './types';
+export type {
+  Requires,
+  ShellOffers,
+} from './types';
 export { parseLinteljsConfig } from './utils/configUtils';
 export {
   type ConfigEntry,

@@ -1,8 +1,8 @@
 import type { Answers } from '@config/types';
 import type { AnswerKey } from '@config/vocabulary';
 
-// A literal, or `*` for any answer but none.
-export type Requires = Partial<Record<AnswerKey, string>>;
+// A literal, a list any one of which will do, or `*` for any answer but none.
+export type Requires = Partial<Record<AnswerKey, string | readonly string[]>>;
 
 export interface ValueData {
   label: string;

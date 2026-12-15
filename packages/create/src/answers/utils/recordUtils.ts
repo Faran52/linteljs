@@ -48,6 +48,15 @@ export const unmetOf = (
 
       const given = givenOf(answered, key);
 
-      return wanted === '*' ? given.length === 0 : !given.includes(wanted);
+      if (wanted === '*') {
+        return given.length === 0;
+      }
+
+      const accepted = [wanted].flat();
+
+      return !accepted
+        .some((value) => {
+          return given.includes(value);
+        });
     });
 };

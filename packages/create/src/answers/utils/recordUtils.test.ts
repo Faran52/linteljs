@@ -85,6 +85,23 @@ describe('unmetOf', () => {
     ]);
   });
 
+  it('wants one of a listed requirement', () => {
+    const stories = questionOf('stories');
+    const svelte = unmetOf(stories, 'storybook', { hostedFramework: 'svelte' }, asksAll);
+    const solid = unmetOf(stories, 'storybook', { hostedFramework: 'solid' }, asksAll);
+    const none = unmetOf(stories, 'storybook', { hostedFramework: 'none' }, asksAll);
+
+    expect([
+      svelte,
+      solid,
+      none,
+    ]).toEqual([
+      undefined,
+      'hostedFramework',
+      'hostedFramework',
+    ]);
+  });
+
   it('requires nothing of a value without requires, one the question lacks, or a text', () => {
     const form = questionOf('form');
     const plain = unmetOf(form, 'react-actions', {}, asksAll);

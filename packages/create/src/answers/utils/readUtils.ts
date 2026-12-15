@@ -29,10 +29,17 @@ export const isAnswerKey = (key: string): key is AnswerKey => {
     });
 };
 
+const isStringList = (value: unknown): value is readonly string[] => {
+  return Array.isArray(value) && value
+    .every((item) => {
+      return typeof item === 'string';
+    });
+};
+
 const isRequires = (value: unknown): value is Requires => {
   return isJsonObject(value) && Object.entries(value)
-    .every(([key, literal]) => {
-      return isAnswerKey(key) && typeof literal === 'string';
+    .every(([key, wanted]) => {
+      return isAnswerKey(key) && (typeof wanted === 'string' || isStringList(wanted));
     });
 };
 
@@ -48,13 +55,6 @@ const isValuesData = (value: unknown): value is ValuesData => {
   return isJsonObject(value) && Object.values(value)
     .every((data) => {
       return isValueData(data);
-    });
-};
-
-const isStringList = (value: unknown): value is readonly string[] => {
-  return Array.isArray(value) && value
-    .every((item) => {
-      return typeof item === 'string';
     });
 };
 

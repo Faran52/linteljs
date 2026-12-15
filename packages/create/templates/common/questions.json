@@ -247,7 +247,14 @@
     "values": {
       "storybook": {
         "label": "Storybook",
-        "hint": "Components rendered and tested in isolation"
+        "hint": "Components rendered and tested in isolation",
+        "requires": {
+          "hostedFramework": [
+            "react",
+            "vue",
+            "svelte"
+          ]
+        }
       }
     }
   },

@@ -307,7 +307,11 @@ describe('the vite-react target', () => {
   });
 });
 
-it.each(['vite-vue', 'nuxt'])('offers libraries, e2e and stories on the %s target', async (target) => {
+it.each([
+  'vite-vue',
+  'nuxt',
+  'astro',
+])('offers libraries, e2e and stories on the %s target', async (target) => {
   const questions = await manifestReader();
   const { values } = await catalogReader(questions, TEMPLATES_ROOT, target);
   const libraries = values.libraries

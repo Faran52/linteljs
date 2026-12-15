@@ -255,7 +255,17 @@ export const QUESTIONS = [
     default: 'none',
     none: { label: 'None', hint: 'No component workshop' },
     values: {
-      storybook: { label: 'Storybook', hint: 'Components rendered and tested in isolation' },
+      storybook: {
+        label: 'Storybook',
+        hint: 'Components rendered and tested in isolation',
+        requires: {
+          hostedFramework: [
+            'react',
+            'vue',
+            'svelte',
+          ],
+        },
+      },
     },
   },
   {

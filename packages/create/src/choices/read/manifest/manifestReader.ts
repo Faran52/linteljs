@@ -6,6 +6,7 @@ import {
   type AnswerKey,
   isAnswerKey,
   type JsonValue,
+  type Requires,
 } from '@answers';
 import {
   entryExists,
@@ -19,8 +20,7 @@ export interface Label {
 }
 
 export interface Value extends Label {
-  // A literal, or `*` for any answer but none.
-  requires?: Partial<Record<AnswerKey, string>>;
+  requires?: Requires;
 }
 
 export type Answered = Partial<Record<AnswerKey, string | string[]>>;
