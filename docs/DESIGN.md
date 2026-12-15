@@ -955,9 +955,9 @@ Every hook sits in `plugins/linteljs/hooks/`, the only path both Claude Code (ru
 (runs a cache copy) reach, so no hook reaches the project through its own location; they walk up from
 `CLAUDE_PROJECT_DIR` or the payload's `cwd`.
 
-`hooks.json` is shell form, `node "${CLAUDE_PLUGIN_ROOT}/hooks/<name>Hook.ts"`, not exec form: Codex silently
-drops `args` and would run a bare `node`. Both hosts substitute the placeholder before any shell, so one line runs
-under sh, PowerShell and cmd.
+`codexHooks.json` is shell form, `node "${CLAUDE_PLUGIN_ROOT}/hooks/<name>Hook.ts"`, not exec form: Codex silently
+drops `args` and would run a bare `node`. Codex substitutes the placeholder before any shell, so one line runs
+under sh, PowerShell and cmd. Claude Code runs the same checks in process, from the module its `hooks.json` names.
 
 The command guards pick a dialect from `tool_name`. `commandParserUtils.ts` answers the commands a line would run,
 or nothing when it cannot read it, and nothing is a finding (the git guard denies, the eslint guard warns).
@@ -1016,8 +1016,7 @@ belongs in the generator. linteljs writes no marker of its own.
 `hooks/checkBand.tsx` draws the check state in the `AbovePrompt` band, registered with the context ceiling by
 `hooks/register.tsx`, the one module `hooks.json` names. It sits in the linteljs plugin rather than
 its own because an older Claude Code ignores `modules` beside command hooks but drops a plugin holding `modules`
-alone. Codex refuses `modules`, so its manifest names `hooks/codexHooks.json`, emitted from `hooks.json` without
-that key.
+alone. Codex refuses `modules`, so its manifest names `hooks/codexHooks.json`, written when Codex is chosen.
 
 Generated projects ignore `plugins/linteljs/**` in ESLint and exclude it from `tsconfig.json`, since the band
 imports `claude-code`, which only the engine provides; the hooks are typechecked and tested here. No plugin suite
@@ -1032,12 +1031,15 @@ Each host runs `node plugins/linteljs/hooks/<name>Hook.ts` from the project root
 `hostUtils.ts` tells hosts apart by payload shape and writes each decision in that host's words.
 
 What runs where follows what each host can answer: the git guard denies before the command everywhere. The commit
-gate runs under Claude Code only, since Cursor and Copilot report no reliable exit status. The banned-pattern check
+gate runs under Claude Code only, since Cursor, Copilot and Codex report no reliable exit status, and Codex runs a
+tool whose hook answers `ask`. The banned-pattern check
 and generated-file guard skip Cursor, whose edit events name no answerable file; there the check runs on commit.
 When Cursor also loads Claude Code's `hooks.json`, the hooks answer only on the event `.cursor/hooks.json` gives
 them, decided from the payload.
 
-`.cursor/hooks.json` is merged (shared by every Cursor hook); `.github/hooks/linteljs.json` is owned outright. VS
+`.cursor/hooks.json` is merged (shared by every Cursor hook), and so is Codex's `.agents/plugins/marketplace.json`,
+which a project adds its own plugins to: an entry of ours keeps the project's policy, and its `source` is reset.
+`.github/hooks/linteljs.json` is owned outright. VS
 Code's Local agent payloads are undocumented, so nothing relies on them.
 
 ### Gemini CLI and Antigravity: one AGENTS.md, hooks for Gemini CLI only

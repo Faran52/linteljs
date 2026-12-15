@@ -240,7 +240,7 @@ shows the gate's state for the work tree (passed, failed, running, stale or not 
 | `CLAUDE.md` | Claude Code | you; it imports the `AGENTS.md` beside it |
 | `.claude/settings.json` | Claude Code | you; linteljs merges its entries |
 | `AGENTS.md` | every agent | you, but the block between its two linteljs markers |
-| `.agents/plugins/marketplace.json` | Codex | linteljs |
+| `.agents/plugins/marketplace.json` | Codex | you; linteljs merges its entries |
 | `.github/instructions/linteljs-*`, `.github/hooks/linteljs.json` | Copilot | linteljs |
 | `.cursor/rules/linteljs-*` | Cursor | linteljs |
 | `.cursor/hooks.json` | Cursor | you; linteljs merges its hook entries |

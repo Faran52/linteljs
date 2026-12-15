@@ -202,8 +202,8 @@ when a version's change lives in a sibling it is described there instead:
   a word (`✓ check passed`, `✗ check failed`, `◐ check running`, `◐ check stale`, `○ check none`), read at session
   start and after each main-session turn. It is `hooks/checkBand.tsx`, registered
   by `hooks/register.tsx`, the function-hooks module `hooks/hooks.json` names under `modules`; Claude Code from about 2.1.250 draws it,
-  and older versions run the other hooks without it. Codex reads `hooks/codexHooks.json`, the same hooks without
-  `modules`, and every generated `tsconfig.json` excludes `plugins/linteljs`.
+  and older versions run the other hooks without it. Codex reads `hooks/codexHooks.json`, which has no commit
+  gate, and every generated `tsconfig.json` excludes `plugins/linteljs`.
 - A generated project declares its manager in `packageManager`, `engines` and `devEngines.packageManager` with
   `onFail: "error"`; Bun gets `engines.bun` only. CI runs the Node major that ran `create`.
 - New releases wait two days before they install, so a half-published version is not picked up the minute it
