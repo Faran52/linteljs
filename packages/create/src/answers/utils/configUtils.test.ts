@@ -147,6 +147,14 @@ describe('parseLinteljsConfig', () => {
     expect(config.surfaces).toBeUndefined();
   });
 
+  it('leaves libraries absent where a config has none', () => {
+    const withoutLibraries = omit(ANSWERS, ['libraries']);
+    const configText = JSON.stringify(v2(withoutLibraries));
+    const parsed = answersOf(configText);
+
+    expect(parsed).not.toHaveProperty('libraries');
+  });
+
   it('round-trips all three extension axes', () => {
     const answers: Answers = {
       ...ANSWERS,
