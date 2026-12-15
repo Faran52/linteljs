@@ -158,6 +158,9 @@
         "@services/*": [
           "./src/lib/services/*"
         ],
+        "@apis/*": [
+          "./src/lib/apis/*"
+        ],
         "@styles/*": [
           "./src/styles/*"
         ],

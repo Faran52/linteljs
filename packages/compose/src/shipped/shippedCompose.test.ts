@@ -8,7 +8,6 @@ import {
 import {
   ANGULAR_GROUP,
   NEXT_GROUP,
-  NUXT_GROUP,
   REACT_GROUP,
   SOLID_GROUP,
   SVELTE_GROUP,
@@ -22,7 +21,6 @@ import {
   ANGULAR_GROUPS,
   EXPO_GROUPS,
   NEXT_GROUPS,
-  NUXT_GROUPS,
   PLAIN_GROUPS,
   REACT_GROUPS,
   ROUTER_GROUPS,
@@ -175,12 +173,6 @@ const GROUP_TABLES: GroupTable[] = [
     name: 'ANGULAR_GROUPS',
     table: ANGULAR_GROUPS,
     framework: ANGULAR_GROUP,
-    aliases: ALIASES,
-  },
-  {
-    name: 'NUXT_GROUPS',
-    table: NUXT_GROUPS,
-    framework: NUXT_GROUP,
     aliases: ALIASES,
   },
   {

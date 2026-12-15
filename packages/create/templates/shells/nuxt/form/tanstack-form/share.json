@@ -1,12 +1,3 @@
 {
-  "$schema": "../../../../schemas/share.schema.json",
-  "tsconfig": {
-    "compilerOptions": {
-      "paths": {
-        "@apis/*": [
-          "./src/lib/apis/*"
-        ]
-      }
-    }
-  }
+  "$schema": "../../../../schemas/share.schema.json"
 }

@@ -79,19 +79,6 @@ export const ANGULAR_GROUPS: ImportGroups = [
   ...RELATIVE_GROUPS,
 ];
 
-export const NUXT_GROUPS: ImportGroups = [
-  NODE_GROUP,
-  [
-    ...VUE_GROUP,
-    '^nuxt$',
-    '^nuxt/',
-    '^#',
-  ],
-  PACKAGES_GROUP,
-  ...ALIAS_GROUPS,
-  ...RELATIVE_GROUPS,
-];
-
 export const SVELTE_GROUPS: ImportGroups = [
   NODE_GROUP,
   [

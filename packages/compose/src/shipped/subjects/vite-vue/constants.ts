@@ -1,6 +1,4 @@
 import {
-  CONTACT,
-  MOCKING_BASE,
   STYLEX_PLAIN_DATA,
   STYLEX_PURE_CALLS,
   VUE_GROUPS,
@@ -9,16 +7,6 @@ import {
 import type { Subject } from '../../utils/variantUtils';
 
 export const VITE_VUE_SUBJECTS: readonly Subject[] = [
-  {
-    shell: 'vite-vue',
-    path: CONTACT,
-    base: MOCKING_BASE,
-    parameters: { './mocking': { question: 'mocking' } },
-    groups: VUE_GROUPS,
-    plainData: [],
-    pureCalls: [],
-    modules: {},
-  },
   {
     shell: 'vite-vue',
     path: 'src/views/home/HomeView.test.ts',

@@ -4,7 +4,9 @@ import { mount } from '@vue/test-utils';
 import { installProviders } from '@lib/providers/installProviders';
 import { type ContactKey } from '@services/contact-form/contactFormService';
 
-import { type ContactForm, useContactForm } from './useContactForm';
+import { useContactForm } from './useContactForm';
+
+import type { ContactForm } from './types';
 
 const translate = (key: ContactKey): string => {
   return `t:${key}`;

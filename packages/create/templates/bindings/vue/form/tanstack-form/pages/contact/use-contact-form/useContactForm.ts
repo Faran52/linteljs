@@ -13,20 +13,7 @@ import {
 import { useSubmitContact } from '@apis/contact';
 
 import type { TextInputProps } from '@ui/text-input/types';
-
-export interface ContactFields {
-  email: TextInputProps;
-  message: TextInputProps;
-}
-
-export interface ContactForm {
-  fields: ContactFields;
-  readonly sent: boolean;
-  readonly canSubmit: boolean;
-  set: (name: keyof ContactValues, value: string) => void;
-  blur: (name: keyof ContactValues) => void;
-  onSubmit: (event: Event) => void;
-}
+import type { ContactForm } from './types';
 
 // Every read is a getter over one `useSelector`, the only read of this library Vue tracks. `translate` names the
 // labels and rules: the page's own `t`, or the English beside the rules.
