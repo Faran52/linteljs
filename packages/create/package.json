@@ -47,7 +47,7 @@
     "!templates/project/plugins/linteljs/tsconfig.json",
     "!templates/project/plugins/linteljs/hooks/tsconfig.json",
     "!templates/project/plugins/linteljs/hooks/tsconfig.node.json",
-    "!templates/project/src/typings/tsconfig.json",
+    "!templates/project/typeSafety/relaxed/src/typings/tsconfig.json",
     "!templates/*/tsconfig.json",
     "!templates/project/plugins/linteljs/.claude-plugin/types",
     "!templates/**/node_modules",

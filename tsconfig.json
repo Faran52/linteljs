@@ -12,7 +12,7 @@
     { "path": "./.claude/skills/linteljs/hooks" },
     { "path": "./packages/compose" },
     { "path": "./packages/create" },
-    { "path": "./packages/create/templates/project/src/typings" },
+    { "path": "./packages/create/templates/project/typeSafety/relaxed/src/typings" },
     { "path": "./packages/create/templates/project/plugins/linteljs" },
     { "path": "./packages/create/templates/project/plugins/linteljs/hooks" },
     { "path": "./packages/eslint-config" },

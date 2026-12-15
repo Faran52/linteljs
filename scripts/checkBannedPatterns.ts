@@ -11,7 +11,7 @@ const SKIPPED = [
   'packages/eslint-config/src/typegen.d.ts',
   'packages/eslint-config/src/utils/presetUtils.ts',
   'packages/eslint-plugin/src/meta.test.ts',
-  'packages/create/templates/project/src/typings/',
+  'packages/create/templates/project/typeSafety/relaxed/src/typings/',
 ];
 
 // Expanded here: the shipped walk reads `.ts` and `.tsx` only and cannot drop an exempt file.

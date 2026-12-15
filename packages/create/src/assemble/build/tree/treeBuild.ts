@@ -1,6 +1,6 @@
 import { posix } from 'node:path';
 
-import { zipWith } from 'es-toolkit';
+import { pick, zipWith } from 'es-toolkit';
 
 import { type Host } from '@config/types';
 
@@ -173,9 +173,14 @@ const filesOf = (drawn: readonly Drawn[]): DrawnFile[] => {
     });
 };
 
-// A folder keyed only on the package manager reads as one drawer: its files, and its share over its manager folder's.
-const managedRead = async (root: string, folder: string, host: Host, disk: DiskPort): Promise<Drawn> => {
-  const given: Given = { packageManager: [host.packageManager] };
+const managerGivenOf = ({ packageManager }: Host): Given => {
+  const given: Given = { packageManager: [packageManager] };
+
+  return given;
+};
+
+// A folder and the value folders `given` picks read as one drawer: its files, and its share over theirs.
+const managedRead = async (root: string, folder: string, given: Given, disk: DiskPort): Promise<Drawn> => {
   const drawn = await layerReader(root, folder, given, false, disk);
   const share = drawn
     .map(({ share: folderShare }) => {
@@ -191,8 +196,13 @@ const managedRead = async (root: string, folder: string, host: Host, disk: DiskP
   return managed;
 };
 
-const projectRead = async (root: string, host: Host, disk: DiskPort): Promise<Drawn> => {
-  const drawn = await managedRead(root, PROJECT_ROOT, host, disk);
+// Not every answer: `plugins` is a question too, and the project's plugins/ folder would read as its values.
+const projectRead = async (root: string, answered: Given, host: Host, disk: DiskPort): Promise<Drawn> => {
+  const given: Given = {
+    ...managerGivenOf(host),
+    ...pick(answered, ['typeSafety']),
+  };
+  const drawn = await managedRead(root, PROJECT_ROOT, given, disk);
   const files = drawn.files
     .filter(({ path }) => {
       return !PROJECT_LEFT_OUT
@@ -209,7 +219,8 @@ const projectRead = async (root: string, host: Host, disk: DiskPort): Promise<Dr
 };
 
 const workspaceRead = async (root: string, common: Share, host: Host, disk: DiskPort): Promise<WorkspaceRead> => {
-  const rootDrawn = await managedRead(root, posix.join(WORKSPACE_ROOT, 'root'), host, disk);
+  const given = managerGivenOf(host);
+  const rootDrawn = await managedRead(root, posix.join(WORKSPACE_ROOT, 'root'), given, disk);
   const projectDrawn = await drawerReader(root, posix.join(WORKSPACE_ROOT, 'project'), false, disk);
   const workspace: WorkspaceRead = {
     root: rootDrawn,
@@ -255,7 +266,7 @@ export const selectionOf = async (
   const perLayer = await Promise.all(layerReads);
   const layers = perLayer.flat();
   const shellDrawn = await layerReader(root, shell, given, true, disk);
-  const projectDrawn = await projectRead(root, host, disk);
+  const projectDrawn = await projectRead(root, answered, host, disk);
   const common = await drawerReader(root, COMMON_ROOT, false, disk);
   const folded = foldedShare([...layers, ...shellDrawn]);
   const workspace = project.dir === '.' ? null : await workspaceRead(root, common.share, host, disk);

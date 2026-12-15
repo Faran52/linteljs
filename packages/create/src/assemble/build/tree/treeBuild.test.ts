@@ -1697,6 +1697,47 @@ it('places the project folder in every tree, its suites and what the tarball lea
   expect(leftOut).toEqual([]);
 });
 
+const typeSafetyTreeOf = async (typeSafety: string, layout: string): Promise<Tree> => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
+  const project = plannedOf(questions, catalog, {
+    target: 'vite-react',
+    layout,
+    typeSafety,
+  }, 'demo-app');
+
+  return await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+};
+
+describe.each([
+  ['single', 'src/typings/customTypes.d.ts'],
+  ['monorepo', 'apps/demo-app/src/typings/customTypes.d.ts'],
+])('the type safety answer in a %s tree', (layout, typesPath) => {
+  it('ships the custom types with relaxed', async () => {
+    const tree = await typeSafetyTreeOf('relaxed', layout);
+    const customTypes = contentOf(tree, typesPath);
+
+    expect(customTypes).toContain('namespace CustomTypes');
+  });
+
+  it('ships no custom types with strict', async () => {
+    const tree = await typeSafetyTreeOf('strict', layout);
+    const typings = tree.writes
+      .filter(({ path }) => {
+        return path.endsWith('customTypes.d.ts');
+      });
+
+    expect(typings).toEqual([]);
+  });
+
+  it.each(['strict', 'relaxed'])('ships the project plugins with %s', async (typeSafety) => {
+    const tree = await typeSafetyTreeOf(typeSafety, layout);
+    const hooks = contentOf(tree, 'plugins/linteljs/hooks/hooks.json');
+
+    expect(hooks).toBeDefined();
+  });
+});
+
 const configTreeOf = async (layout: string): Promise<[Tree, string]> => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
@@ -1770,7 +1811,6 @@ it('writes a monorepo\'s tooling and workspace files at the root, the src and li
     'commitlint.config.js',
     'scripts/checkBannedPatterns.ts',
     'plugins/linteljs/hooks/hooks.json',
-    'apps/demo-app/src/typings/customTypes.d.ts',
     'apps/demo-app/package.json',
     'apps/demo-app/eslint.config.ts',
     'apps/demo-app/.gitignore',
@@ -2257,7 +2297,7 @@ it('reads no workspace folder for a single project', async () => {
   expect(fromWorkspace).toEqual([]);
 });
 
-it('lists the same folders and share for answers that differ only in layout and type safety', async () => {
+it('lists the same folders and share for answers that differ only in layout', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
   const defaults = plannedOf(questions, catalog, { target: 'vite-react' }, 'demo-app');
@@ -2267,7 +2307,6 @@ it('lists the same folders and share for answers that differ only in layout and 
     answers: answersCheck(questions, catalog, {
       target: 'vite-react',
       layout: 'monorepo',
-      typeSafety: 'relaxed',
     }),
   };
   const defaultSelection = await selectionOf(TEMPLATES_ROOT, questions, HOST, RECORD, defaults);
