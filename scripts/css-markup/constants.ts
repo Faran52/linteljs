@@ -52,9 +52,15 @@ export const TARGETS: readonly Target[] = [
     attribute: 'className',
     files: [
       { map: button, markup: 'styling/atomic/ui/button/Button.tsx' },
+      { map: textInput, markup: 'styling/atomic/ui/text-input/TextInput.tsx' },
+    ],
+  },
+  {
+    root: 'kit/react-starter',
+    attribute: 'className',
+    files: [
       { map: codeText, markup: 'styling/atomic/ui/code-text/CodeText.tsx' },
       { map: mark, markup: 'styling/atomic/ui/mark/Mark.tsx' },
-      { map: textInput, markup: 'styling/atomic/ui/text-input/TextInput.tsx' },
     ],
   },
 ];

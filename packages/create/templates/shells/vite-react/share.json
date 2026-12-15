@@ -4,7 +4,8 @@
     "shared",
     "bindings/react",
     "app/react",
-    "kit/react"
+    "kit/react",
+    "kit/react-starter"
   ],
   "defaults": {
     "testing": "vitest",

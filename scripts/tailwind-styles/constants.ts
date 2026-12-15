@@ -40,8 +40,6 @@ export const TARGETS: readonly Target[] = [
         path: 'styling/tailwind/src/components/features/app-header/AppHeader.styles.ts',
         style: true,
       },
-      { table: mark, path: 'styling/tailwind/src/components/ui/mark/Mark.styles.ts' },
-      { table: codeText, path: 'styling/tailwind/src/components/ui/code-text/CodeText.styles.ts' },
       { table: statusPage, path: 'styling/tailwind/src/components/features/status-page/StatusPage.styles.ts' },
       { table: aboutPage, path: 'styling/tailwind/src/pages/about/AboutPage.styles.ts' },
       { table: versionPage, path: 'styling/tailwind/src/pages/version/VersionPage.styles.ts' },
@@ -59,8 +57,6 @@ export const TARGETS: readonly Target[] = [
     attribute: 'className',
     files: [
       { table: appHeader, path: 'styling/tailwind/src/components/features/app-header/AppHeader.styles.ts' },
-      { table: mark, path: 'styling/tailwind/src/components/ui/mark/Mark.styles.ts' },
-      { table: codeText, path: 'styling/tailwind/src/components/ui/code-text/CodeText.styles.ts' },
       { table: statusPage, path: 'styling/tailwind/src/components/features/status-page/StatusPage.styles.ts' },
       { table: aboutPage, path: 'styling/tailwind/src/app/about/page.styles.ts' },
       { table: versionPage, path: 'styling/tailwind/src/app/version/page.styles.ts' },
@@ -104,6 +100,14 @@ export const TARGETS: readonly Target[] = [
     files: [
       { table: button, path: 'styling/tailwind/ui/button/Button.styles.ts' },
       { table: textInput, path: 'styling/tailwind/ui/text-input/TextInput.styles.ts' },
+    ],
+  },
+  {
+    root: 'kit/react-starter',
+    attribute: 'className',
+    files: [
+      { table: mark, path: 'styling/tailwind/ui/mark/Mark.styles.ts' },
+      { table: codeText, path: 'styling/tailwind/ui/code-text/CodeText.styles.ts' },
     ],
   },
   {

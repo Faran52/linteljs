@@ -9,6 +9,7 @@ Each template file is written once, under the one role that owns it:
 
 - `shared/`: framework-neutral files (tokens, theme.css, base.css, i18n keys, TEST_IDS, plain logic).
 - `kit/<fw>`: the design system of one framework, shipped whole; it branches on styling and testing only.
+  `kit/react-starter` adds the components only the next and vite-react starter pages use.
 - `bindings/<fw>`: framework logic that depends on an answer but not on the host (form and data library bindings),
   taken by that framework's shells and by astro and vite-crx islands of it.
 - `app/<fw>`: app code the shells of one framework share.
