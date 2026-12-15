@@ -1,8 +1,7 @@
 {
   "$schema": "../../../../schemas/share.schema.json",
   "dependencies": [
-    "@tanstack/solid-form",
-    "es-toolkit"
+    "@tanstack/solid-form"
   ],
   "tsconfig": {
     "compilerOptions": {

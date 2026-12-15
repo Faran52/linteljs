@@ -1,8 +1,7 @@
 {
   "$schema": "../../../../schemas/share.schema.json",
   "dependencies": [
-    "@tanstack/solid-query",
-    "es-toolkit"
+    "@tanstack/solid-query"
   ],
   "devDependencies": [
     "@tanstack/eslint-plugin-query"

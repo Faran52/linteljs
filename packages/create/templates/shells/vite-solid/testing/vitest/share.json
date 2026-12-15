@@ -1,8 +1,5 @@
 {
   "$schema": "../../../../schemas/share.schema.json",
-  "dependencies": [
-    "es-toolkit"
-  ],
   "devDependencies": [
     "@solidjs/testing-library",
     "@vitest/coverage-v8",
