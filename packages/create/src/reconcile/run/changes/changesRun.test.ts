@@ -78,6 +78,7 @@ describe('changesRun', () => {
     'linteljs.config.json',
     'apps/web/.claude/rules/testing.md',
     '.github/instructions/linteljs-testing.instructions.md',
+    '.github/hooks/linteljs.json',
     '.cursor/rules/linteljs-testing.mdc',
     '.agents/rules/linteljs-testing.md',
     'packages/ui/scripts/build.ts',
@@ -204,6 +205,7 @@ describe('changesRun', () => {
     const merged = {
       ui: {},
       context: { fileName: ['AGENTS.md'] },
+      hooks: {},
     };
 
     expect(changes).toStrictEqual([
@@ -233,6 +235,25 @@ describe('changesRun', () => {
       enabledPlugins: {},
       extraKnownMarketplaces: {},
     };
+
+    expect(changes).toStrictEqual([
+      {
+        kind: 'update',
+        path,
+        content: `${JSON.stringify(merged, null, 2)}\n`,
+        needsApproval: false,
+      },
+    ]);
+  });
+
+  it('keeps the hooks of .cursor/hooks.json when a sync adds ours', () => {
+    const path = '.cursor/hooks.json';
+    const own = { command: 'node own.ts' };
+    const ours = { command: 'node plugins/linteljs/hooks/gitSafetyGuardHook.ts' };
+    const tree = JSON.stringify({ hooks: { stop: [ours] } });
+    const current = JSON.stringify({ hooks: { stop: [own] } });
+    const changes = changesOf(path, tree, current);
+    const merged = { hooks: { stop: [own, ours] } };
 
     expect(changes).toStrictEqual([
       {

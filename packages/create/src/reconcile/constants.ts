@@ -1,6 +1,7 @@
 import { REFERENCES_DIR } from '@assemble/write/rule-references/constants';
 
 import { claudeSettingsMerge } from './merge/claude-settings/claudeSettingsMerge';
+import { cursorHooksMerge } from './merge/cursor-hooks/cursorHooksMerge';
 import { geminiSettingsMerge } from './merge/gemini-settings/geminiSettingsMerge';
 import { gitignoreMerge } from './merge/gitignore/gitignoreMerge';
 import { markedBlockMerge } from './merge/marked-block/markedBlockMerge';
@@ -80,6 +81,10 @@ export const POLICY: readonly PolicyEntry[] = [
     kind: 'owned',
   },
   {
+    pattern: '.github/hooks/linteljs.json',
+    kind: 'owned',
+  },
+  {
     pattern: '.cursor/rules/linteljs-*',
     kind: 'owned',
   },
@@ -108,6 +113,11 @@ export const POLICY: readonly PolicyEntry[] = [
     pattern: 'AGENTS.md',
     kind: 'merged',
     merge: markedBlockMerge,
+  },
+  {
+    pattern: '.cursor/hooks.json',
+    kind: 'merged',
+    merge: cursorHooksMerge,
   },
   {
     pattern: '.gemini/settings.json',

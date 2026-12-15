@@ -1,11 +1,11 @@
 import { isEqual } from 'es-toolkit';
 
-import { isJsonObject } from '@utils/objectUtils';
+import { isShare, type Share } from '@assemble/utils/shareUtils';
 
-export const jsonObjectOf = (text: string, path: string): object => {
+export const jsonObjectOf = (text: string, path: string): Share => {
   const parsed: unknown = JSON.parse(text);
 
-  if (!isJsonObject(parsed)) {
+  if (!isShare(parsed)) {
     throw new TypeError(`${path} must hold an object`);
   }
 
@@ -13,11 +13,10 @@ export const jsonObjectOf = (text: string, path: string): object => {
 };
 
 // An absent key reads as empty.
-export const objectAt = (value: object, key: string, path: string): object => {
-  const entries = new Map<string, unknown>(Object.entries(value));
-  const field = entries.has(key) ? entries.get(key) : {};
+export const objectAt = (value: Share, key: string, path: string): Share => {
+  const field = Object.hasOwn(value, key) ? value[key] : {};
 
-  if (!isJsonObject(field)) {
+  if (!isShare(field)) {
     throw new TypeError(`${key} in ${path} must hold an object`);
   }
 
@@ -25,8 +24,8 @@ export const objectAt = (value: object, key: string, path: string): object => {
 };
 
 // The project's values win and keep their place; what it lacks goes after them.
-export const filledWith = (theirs: object, ours: object): object => {
-  const filled = {
+export const filledWith = (theirs: Share, ours: Share): Share => {
+  const filled: Share = {
     ...theirs,
     ...ours,
     ...theirs,
@@ -36,6 +35,6 @@ export const filledWith = (theirs: object, ours: object): object => {
 };
 
 // A file the merge leaves as it was keeps its bytes.
-export const mergedTextOf = (text: string, parsed: object, merged: object): string => {
+export const mergedTextOf = (text: string, parsed: Share, merged: Share): string => {
   return isEqual(parsed, merged) ? text : `${JSON.stringify(merged, null, 2)}\n`;
 };

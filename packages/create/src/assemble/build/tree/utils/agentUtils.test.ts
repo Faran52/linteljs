@@ -106,9 +106,30 @@ describe('agentWritesOf', () => {
   ])('writes the rule files of %s after AGENTS.md', (agent, path, writer) => {
     const project = projectOf('.', [agent]);
     const writes = agentWritesOf(project, 'pnpm', RULES, []);
+
+    expect(writes[6]).toMatchObject({
+      path,
+      source: `assemble/write/${writer}`,
+    });
+  });
+
+  it.each([
+    [
+      'copilot',
+      '.github/hooks/linteljs.json',
+      'copilot-hooks',
+    ],
+    [
+      'cursor',
+      '.cursor/hooks.json',
+      'cursor-hooks',
+    ],
+  ])('wires the hooks of %s last', (agent, path, writer) => {
+    const project = projectOf('.', [agent]);
+    const writes = agentWritesOf(project, 'pnpm', RULES, []);
     const last = writes.at(-1);
 
-    expect(writes).toHaveLength(7);
+    expect(writes).toHaveLength(8);
 
     expect(last).toMatchObject({
       path,

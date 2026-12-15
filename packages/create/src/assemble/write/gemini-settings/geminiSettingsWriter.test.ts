@@ -21,10 +21,36 @@ const projectOf = (dir: string, agents: string[]): RuleProject => {
   return project;
 };
 
+const hookOf = (script: string, matcher: string): object => {
+  const hook = {
+    matcher,
+    hooks: [
+      {
+        type: 'command',
+        command: `node "$GEMINI_PROJECT_DIR/plugins/linteljs/hooks/${script}"`,
+      },
+    ],
+  };
+
+  return hook;
+};
+
 describe('geminiSettingsWriter', () => {
-  it('names AGENTS.md beside the GEMINI.md read by default, once for a workspace', () => {
+  it('names AGENTS.md beside the GEMINI.md read by default and wires our hooks, once for a workspace', () => {
     const files = geminiSettingsWriter([projectOf('apps/web', ['gemini-cli']), projectOf('apps/site', ['gemini-cli'])]);
-    const settings = { context: { fileName: ['AGENTS.md', 'GEMINI.md'] } };
+    const settings = {
+      context: { fileName: ['AGENTS.md', 'GEMINI.md'] },
+      hooks: {
+        BeforeTool: [
+          hookOf('gitSafetyGuardHook.ts', 'run_shell_command'),
+          hookOf('generatedFileGuardHook.ts', 'write_file|replace'),
+        ],
+        AfterTool: [
+          hookOf('eslintFixWarningHook.ts', 'run_shell_command'),
+          hookOf('bannedPatternGuardHook.ts', 'write_file|replace'),
+        ],
+      },
+    };
 
     expect(files).toStrictEqual([
       {
