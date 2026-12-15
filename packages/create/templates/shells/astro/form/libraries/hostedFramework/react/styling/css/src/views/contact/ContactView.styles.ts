@@ -1,3 +1,5 @@
+import './ContactView.css';
+
 export const styles = {
   page: { className: 'page' },
   pageTitle: { className: 'page-title' },

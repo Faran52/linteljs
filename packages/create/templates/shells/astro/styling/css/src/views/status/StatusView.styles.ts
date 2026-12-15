@@ -1,3 +1,5 @@
+import './StatusView.css';
+
 interface ElementProps {
   readonly class: string;
 }

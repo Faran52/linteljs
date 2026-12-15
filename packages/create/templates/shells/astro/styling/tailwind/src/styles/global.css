@@ -1,6 +1,4 @@
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./base.css";
-@import "../components/features/app-header/AppHeader.css";
-@import "../components/ui/mark/Mark.css";
 @import "./theme.css";
