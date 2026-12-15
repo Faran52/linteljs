@@ -151,9 +151,6 @@
         "@lib/*": [
           "./src/lib/*"
         ],
-        "@store/*": [
-          "./src/lib/store/*"
-        ],
         "@composables/*": [
           "./src/lib/composables/*"
         ],

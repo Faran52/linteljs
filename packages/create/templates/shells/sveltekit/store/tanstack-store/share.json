@@ -2,5 +2,14 @@
   "$schema": "../../../../schemas/share.schema.json",
   "dependencies": [
     "@tanstack/svelte-store"
-  ]
+  ],
+  "tsconfig": {
+    "compilerOptions": {
+      "paths": {
+        "@store/*": [
+          "./src/lib/store/*"
+        ]
+      }
+    }
+  }
 }

@@ -170,12 +170,6 @@
         "@lib/*": [
           "./src/lib/*"
         ],
-        "@store/*": [
-          "./src/lib/store/*"
-        ],
-        "@hooks/*": [
-          "./src/hooks/*"
-        ],
         "@utils/*": [
           "./src/lib/utils/*"
         ],

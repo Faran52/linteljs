@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../schemas/share.schema.json",
+  "tsconfig": {
+    "compilerOptions": {
+      "paths": {
+        "@components/*": [
+          "./src/components/*"
+        ],
+        "@ui/*": [
+          "./src/components/ui/*"
+        ]
+      }
+    }
+  }
+}

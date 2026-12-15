@@ -12,5 +12,14 @@
       "name": "DataProvider",
       "order": 300
     }
-  ]
+  ],
+  "tsconfig": {
+    "compilerOptions": {
+      "paths": {
+        "@primitives/*": [
+          "./src/lib/primitives/*"
+        ]
+      }
+    }
+  }
 }

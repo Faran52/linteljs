@@ -145,12 +145,6 @@
         "@lib/*": [
           "./src/lib/*"
         ],
-        "@store/*": [
-          "./src/lib/store/*"
-        ],
-        "@primitives/*": [
-          "./src/lib/primitives/*"
-        ],
         "@utils/*": [
           "./src/lib/utils/*"
         ],

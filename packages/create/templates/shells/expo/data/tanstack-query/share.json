@@ -5,5 +5,14 @@
   ],
   "devDependencies": [
     "@tanstack/eslint-plugin-query"
-  ]
+  ],
+  "tsconfig": {
+    "compilerOptions": {
+      "paths": {
+        "@hooks/*": [
+          "./src/hooks/*"
+        ]
+      }
+    }
+  }
 }

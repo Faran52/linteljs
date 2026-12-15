@@ -130,9 +130,6 @@
         "vite/client"
       ],
       "paths": {
-        "@router/*": [
-          "./src/router/*"
-        ],
         "@views/*": [
           "./src/views/*"
         ],
@@ -147,9 +144,6 @@
         ],
         "@lib/*": [
           "./src/lib/*"
-        ],
-        "@store/*": [
-          "./src/lib/store/*"
         ],
         "@composables/*": [
           "./src/lib/composables/*"

@@ -101,26 +101,11 @@
         "vite/client"
       ],
       "paths": {
-        "@components/*": [
-          "./src/components/*"
-        ],
-        "@ui/*": [
-          "./src/components/ui/*"
-        ],
-        "@features/*": [
-          "./src/components/features/*"
-        ],
         "@lib/*": [
           "./src/lib/*"
         ],
         "@utils/*": [
           "./src/lib/utils/*"
-        ],
-        "@services/*": [
-          "./src/lib/services/*"
-        ],
-        "@model/*": [
-          "./src/lib/model/*"
         ],
         "@styles/*": [
           "./src/styles/*"

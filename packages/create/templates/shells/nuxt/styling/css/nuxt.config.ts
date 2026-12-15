@@ -39,8 +39,6 @@ export default defineNuxtConfig({
     '@features/*': join(import.meta.dirname, 'src/components/features/*'),
     '@lib': join(import.meta.dirname, 'src/lib'),
     '@lib/*': join(import.meta.dirname, 'src/lib/*'),
-    '@store': join(import.meta.dirname, 'src/lib/store'),
-    '@store/*': join(import.meta.dirname, 'src/lib/store/*'),
     '@composables': join(import.meta.dirname, 'src/lib/composables'),
     '@composables/*': join(import.meta.dirname, 'src/lib/composables/*'),
     '@utils': join(import.meta.dirname, 'src/lib/utils'),

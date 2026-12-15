@@ -152,23 +152,11 @@
         "@lib/*": [
           "./src/lib/*"
         ],
-        "@store/*": [
-          "./src/lib/store/*"
-        ],
-        "@hooks/*": [
-          "./src/lib/hooks/*"
-        ],
         "@utils/*": [
           "./src/lib/utils/*"
         ],
         "@services/*": [
           "./src/lib/services/*"
-        ],
-        "@server/*": [
-          "./src/lib/server/*"
-        ],
-        "@content/*": [
-          "./src/content/*"
         ],
         "@styles/*": [
           "./src/styles/*"

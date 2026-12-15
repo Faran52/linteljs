@@ -124,6 +124,9 @@ const TREE: Record<string, string> = {
     allowBuilds: ['msw'],
     providers: [],
   }),
+  'shells/aliased/share.json': '{ "tsconfig": { "compilerOptions": { "paths": { "@lib/*": ["./src/lib/*"] } } } }',
+  'shells/aliased/styling/extra/share.json':
+    '{ "tsconfig": { "compilerOptions": { "paths": { "@store/*": ["./src/lib/store/*"] } } } }',
   'shells/pinned/share.json': JSON.stringify({ overrides: [
     {
       parent: 'react-native-css',
@@ -499,6 +502,30 @@ describe('treeBuild on a crafted shell', () => {
         'choices/record/config',
       ],
     ]);
+  });
+
+  it.each([
+    {
+      styling: 'extra',
+      paths: {
+        '@lib/*': ['./src/lib/*'],
+        '@store/*': ['./src/lib/store/*'],
+      },
+    },
+    {
+      styling: 'plain',
+      paths: { '@lib/*': ['./src/lib/*'] },
+    },
+  ])('writes a folder\'s alias only when the folder is picked: $styling', async ({ styling, paths }) => {
+    const tree = await treeBuild(root, QUESTIONS, HOST, RECORD, craftedOf('aliased', {
+      target: 'aliased',
+      styling,
+      testing: 'none',
+    }));
+    const content = contentOf(tree, 'tsconfig.json');
+    const tsconfig: unknown = JSON.parse(String(content));
+
+    expect(tsconfig).toEqual({ compilerOptions: { paths } });
   });
 
   it('writes the release age policy then the overrides for a share with no builds', async () => {
