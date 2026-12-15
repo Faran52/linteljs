@@ -9,5 +9,9 @@
   },
   "manifest": {
     "devtools_page": "devtools.html"
+  },
+  "pages": {
+    "surface:devtools": "src/devtools",
+    "surface:panel": "src/panel"
   }
 }

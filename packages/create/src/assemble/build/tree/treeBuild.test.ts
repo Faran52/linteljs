@@ -1387,6 +1387,7 @@ it.each([
     hostedFramework: 'none',
     styling: 'css',
     surfaces: ['popup'],
+    pages: ['surface:popup'],
     panelInput: false,
     configExcluded: false,
     popupPage: true,
@@ -1399,6 +1400,11 @@ it.each([
     hostedFramework: 'react',
     styling: 'tailwind',
     surfaces: ['popup', 'devtools-panel'],
+    pages: [
+      'surface:devtools',
+      'surface:panel',
+      'surface:popup',
+    ],
     panelInput: true,
     configExcluded: false,
     popupPage: true,
@@ -1411,6 +1417,7 @@ it.each([
     hostedFramework: 'svelte',
     styling: 'stylex',
     surfaces: ['background'],
+    pages: ['surface:background'],
     panelInput: false,
     configExcluded: true,
     popupPage: false,
@@ -1423,6 +1430,7 @@ it.each([
   hostedFramework,
   styling,
   surfaces,
+  pages,
   panelInput,
   configExcluded,
   popupPage,
@@ -1466,6 +1474,15 @@ it.each([
   const lintCssScript = packageJson
     ?.match(/"lint:css": "(.*)",?$/mu)
     ?.at(1);
+  const surfacePages = tree.shares
+    .flatMap(({ share }) => {
+      const sharePages = stringRecordOf(share, 'pages');
+
+      return Object.keys(sharePages);
+    })
+    .toSorted((left, right) => {
+      return left.localeCompare(right);
+    });
 
   expect(viteConfig).toContain('crx({ manifest }),');
   expect(hasPanelInput).toBe(panelInput);
@@ -1478,6 +1495,7 @@ it.each([
   expect(gitignore).toContain('dist\ndist-ssr\n*.local\n');
   expect(packageJson).toContain('"preview": "vite preview"');
   expect(lintCssScript).toBe(lintCss);
+  expect(surfacePages).toEqual(pages);
 });
 
 const CRX_ICONS = {

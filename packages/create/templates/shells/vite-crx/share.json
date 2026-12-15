@@ -63,12 +63,6 @@
     "dist-ssr",
     "*.local"
   ],
-  "pages": {
-    "surface:popup": "src/popup",
-    "surface:background": "src/background",
-    "surface:devtools": "src/devtools",
-    "surface:panel": "src/panel"
-  },
   "tsconfig": {
     "compilerOptions": {
       "rootDir": ".",
