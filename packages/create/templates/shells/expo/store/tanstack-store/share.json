@@ -2,14 +2,5 @@
   "$schema": "../../../../schemas/share.schema.json",
   "dependencies": [
     "@tanstack/react-store"
-  ],
-  "tsconfig": {
-    "compilerOptions": {
-      "paths": {
-        "@store/*": [
-          "./src/lib/store/*"
-        ]
-      }
-    }
-  }
+  ]
 }

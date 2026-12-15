@@ -1,17 +1,8 @@
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest';
-
 import { extendedMutationOptions, extendedQueryOptions } from './queryOptionsUtils';
 
-const fetchMock = vi.fn();
+const fetchMock = jest.fn();
 
-const invalidateQueries = vi.fn(() => {
+const invalidateQueries = jest.fn(() => {
   return Promise.resolve();
 });
 
@@ -28,11 +19,11 @@ beforeEach(() => {
       return Promise.resolve(response);
     });
 
-  vi.stubGlobal('fetch', fetchMock);
+  jest.spyOn(globalThis, 'fetch').mockImplementation(fetchMock);
 });
 
 afterEach(() => {
-  vi.unstubAllGlobals();
+  jest.restoreAllMocks();
 });
 
 describe('extendedQueryOptions', () => {

@@ -1,12 +1,3 @@
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest';
-
 import { ApiError, request } from './fetchExtendedUtils';
 
 interface Named {
@@ -29,16 +20,16 @@ const jsonResponse = (body: ResponseBody, status = 200): Response => {
   });
 };
 
-const fetchMock = vi.fn();
+const fetchMock = jest.fn();
 
 describe('request', () => {
   beforeEach(() => {
     fetchMock.mockReset();
-    vi.stubGlobal('fetch', fetchMock);
+    jest.spyOn(globalThis, 'fetch').mockImplementation(fetchMock);
   });
 
   afterEach(() => {
-    vi.unstubAllGlobals();
+    jest.restoreAllMocks();
   });
 
   it('answers the parsed body of a request that succeeded', async () => {
