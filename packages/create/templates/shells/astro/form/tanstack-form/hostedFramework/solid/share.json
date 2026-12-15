@@ -1,5 +1,8 @@
 {
   "$schema": "../../../../../../schemas/share.schema.json",
+  "dependencies": [
+    "@tanstack/solid-form"
+  ],
   "tsconfig": {
     "compilerOptions": {
       "paths": {

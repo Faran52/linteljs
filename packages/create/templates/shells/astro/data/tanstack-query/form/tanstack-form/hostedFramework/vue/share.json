@@ -1,5 +1,8 @@
 {
   "$schema": "../../../../../../../../schemas/share.schema.json",
+  "dependencies": [
+    "@tanstack/vue-query"
+  ],
   "providers": [
     {
       "from": "@lib/providers/data/dataProvider",

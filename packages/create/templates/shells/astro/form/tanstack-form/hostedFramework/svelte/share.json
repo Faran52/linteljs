@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../../../schemas/share.schema.json",
+  "dependencies": [
+    "@tanstack/svelte-form"
+  ],
+  "package": {
+    "imports": {
+      "#lib/*": "./src/lib/*"
+    }
+  }
+}

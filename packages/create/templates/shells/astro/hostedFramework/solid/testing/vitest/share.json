@@ -1,0 +1,6 @@
+{
+  "$schema": "../../../../../../schemas/share.schema.json",
+  "devDependencies": [
+    "@solidjs/testing-library"
+  ]
+}
