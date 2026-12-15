@@ -1,8 +1,7 @@
 {
   "$schema": "../../../../schemas/share.schema.json",
   "dependencies": [
-    "@stylexjs/stylex",
-    "es-toolkit"
+    "@stylexjs/stylex"
   ],
   "devDependencies": [
     "@stylexjs/eslint-plugin",

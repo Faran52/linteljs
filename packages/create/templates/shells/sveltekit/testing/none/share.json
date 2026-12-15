@@ -1,6 +1,3 @@
 {
-  "$schema": "../../../../schemas/share.schema.json",
-  "dependencies": [
-    "es-toolkit"
-  ]
+  "$schema": "../../../../schemas/share.schema.json"
 }

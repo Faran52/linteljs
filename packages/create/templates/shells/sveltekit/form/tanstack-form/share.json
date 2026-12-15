@@ -1,8 +1,7 @@
 {
   "$schema": "../../../../schemas/share.schema.json",
   "dependencies": [
-    "@tanstack/svelte-form",
-    "es-toolkit"
+    "@tanstack/svelte-form"
   ],
   "tsconfig": {
     "compilerOptions": {

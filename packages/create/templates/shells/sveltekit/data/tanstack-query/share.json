@@ -1,8 +1,7 @@
 {
   "$schema": "../../../../schemas/share.schema.json",
   "dependencies": [
-    "@tanstack/svelte-query",
-    "es-toolkit"
+    "@tanstack/svelte-query"
   ],
   "devDependencies": [
     "@tanstack/eslint-plugin-query"
