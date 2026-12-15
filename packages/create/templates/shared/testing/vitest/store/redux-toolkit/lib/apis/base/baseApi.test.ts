@@ -16,7 +16,7 @@ interface Version {
 
 const requested: string[] = [];
 
-// Typed as `fetch` is, so jest can spy the global with it; `fetchBaseQuery` hands it a `Request`.
+// `fetchBaseQuery` hands it a `Request`.
 const fetchMock = vi.fn((input: RequestInfo | URL): Promise<Response> => {
   requested.push(new URL(new Request(input).url).pathname);
 
