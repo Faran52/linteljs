@@ -33,6 +33,7 @@ export const ANGULAR_CLI_SUBJECTS: readonly Subject[] = [
         question: 'store',
         files: { 'ngrx-signals': 'store.counter.ts', 'signals': 'store.ts' },
       },
+      './sheet': { question: 'styling', files: { css: 'sheet.ts' } },
     },
     groups: ANGULAR_GROUPS,
     plainData: [],

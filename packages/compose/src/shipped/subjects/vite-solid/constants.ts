@@ -65,6 +65,7 @@ export const VITE_SOLID_SUBJECTS: readonly Subject[] = [
         question: 'store',
         files: { 'signals': 'store.ts', 'tanstack-store': 'store.counter.ts' },
       },
+      './sheet': { question: 'styling', files: { css: 'sheet.page.ts' } },
     },
     groups: SOLID_GROUPS,
     plainData: [],

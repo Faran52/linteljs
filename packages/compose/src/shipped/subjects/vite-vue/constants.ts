@@ -43,6 +43,7 @@ export const VITE_VUE_SUBJECTS: readonly Subject[] = [
         question: 'store',
         files: { 'libraries': 'store.counter.ts', 'vue-reactivity': 'store.ts' },
       },
+      './sheet': { question: 'styling', files: { css: 'sheet.view.ts' } },
     },
     groups: VUE_GROUPS,
     plainData: [],

@@ -1,3 +1,5 @@
+import './HomeView.css';
+
 export const styles = {
   hero: { class: 'hero' },
   title: { class: 'title' },
