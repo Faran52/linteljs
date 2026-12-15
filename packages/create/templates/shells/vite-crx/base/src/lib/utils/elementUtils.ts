@@ -16,9 +16,12 @@ export const attributesOf = (styles: ElementStyles): string => {
         return [];
       }
 
-      const escaped = value.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+      const escaped = value
+        .replaceAll('&', '&amp;')
+        .replaceAll('"', '&quot;');
+      const attributes = [`${name}="${escaped}"`];
 
-      return [`${name}="${escaped}"`];
+      return attributes;
     })
     .join(' ');
 };
