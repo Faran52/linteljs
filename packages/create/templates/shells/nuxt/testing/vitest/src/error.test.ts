@@ -59,9 +59,9 @@ describe('the error page', () => {
     expect(actual4).toBe(false);
   });
 
-  it('shows the 500 page for a crash, and clears the error on retry', async () => {
+  it.each([errorOf(500), {}])('shows the 500 page for a crash %j, and clears the error on retry', async (error) => {
     const page = mount(ErrorPage, {
-      props: { error: errorOf(500) },
+      props: { error },
       global,
     });
 

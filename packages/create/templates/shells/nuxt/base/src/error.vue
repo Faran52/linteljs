@@ -13,7 +13,9 @@ interface Props {
 const props = defineProps<Props>();
 
 const known = computed(() => {
-  return knownStatus(props.error.status);
+  const { status } = props.error;
+
+  return status === undefined ? undefined : knownStatus(status);
 });
 
 // Clearing a crash renders the route again.

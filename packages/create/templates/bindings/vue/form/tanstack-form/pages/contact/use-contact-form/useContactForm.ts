@@ -103,6 +103,12 @@ export const useContactForm = (translate: Translate): ContactForm => {
     },
     onSubmit: (event) => {
       event.preventDefault();
+
+      // The library turns away only a first attempt, so a second one would send again.
+      if (state.value.isSubmitting) {
+        return;
+      }
+
       void form.handleSubmit();
     },
   };
