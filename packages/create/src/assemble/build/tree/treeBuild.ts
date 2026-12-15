@@ -54,6 +54,7 @@ import {
   WORKSPACE_GLOBS,
   WORKSPACE_ROOT,
 } from './constants';
+import { overriddenBy } from './utils/workspaceUtils';
 
 export type TextReader = (path: string) => Promise<string | null>;
 
@@ -77,6 +78,7 @@ export interface Selection {
   answers: Answered;
   host: Host;
   workspace: WorkspaceRead | null;
+  record: string;
 }
 
 interface KeyedWriter {
@@ -381,6 +383,7 @@ export const selectionOf = async (
   root: string,
   questions: readonly Question[],
   host: Host,
+  record: string,
   project: PlannedProject,
   disk: DiskPort = DISK,
 ): Promise<Selection> => {
@@ -425,6 +428,7 @@ export const selectionOf = async (
     answers,
     host,
     workspace,
+    record,
   };
 
   return selection;
@@ -441,28 +445,6 @@ const unplacedOf = async (drawn: readonly Drawn[], read: TextReader): Promise<Tr
     }) => {
       return writeOf(path, text, source);
     });
-};
-
-const pathsOf = (writes: readonly TreeWrite[]): Set<string> => {
-  const paths = writes
-    .map(({ path }) => {
-      return path;
-    });
-
-  return new Set(paths);
-};
-
-// Each override takes the place of the write at its path.
-const overriddenBy = (writes: readonly TreeWrite[], overrides: readonly TreeWrite[]): TreeWrite[] => {
-  const overridden = pathsOf(overrides);
-  const kept = writes
-    .filter(({ path }) => {
-      return !overridden.has(path);
-    });
-
-  const replaced = [...kept, ...overrides];
-
-  return replaced;
 };
 
 const rootGitignoreOf = (common: Share): TreeWrite[] => {
@@ -487,6 +469,7 @@ const workspaceWritesOf = async (
   project: Drawn,
   share: Share,
   host: Host,
+  record: TreeWrite,
   read: TextReader,
 ): Promise<TreeWrite[]> => {
   const sources = project.files
@@ -521,6 +504,7 @@ const workspaceWritesOf = async (
     ...rootFiles,
     ...rootGitignore,
     ...rootGenerated,
+    record,
   ]);
   const inProject = overriddenBy(projectWrites, projectFiles)
     .map((write) => {
@@ -549,6 +533,7 @@ export const selectionBuild = async (
     answers,
     host,
     workspace,
+    record,
   } = selection;
   const layerTexts = await textFilesOf(filesOf(layers), read);
   // A shell without layer files may carry no place to parse.
@@ -562,19 +547,20 @@ export const selectionBuild = async (
   const packageShare = workspace === null ? hostRecordedOf(share, host) : share;
   const packageFiles = [packageJsonOf(packageShare, host, catalogued), ...managerFiles];
   const generated = generatedOf(share, answers, packageFiles);
+  const recordWrite = writeOf('linteljs.config.json', record, 'choices/record/config');
   const built = [
     ...placed,
     ...unplaced,
     ...generated,
   ];
   const located = workspace === null
-    ? built
+    ? [...built, recordWrite]
         .map((write) => {
           const path = posix.join(dir, write.path);
 
           return writeOf(path, write.content, write.source);
         })
-    : await workspaceWritesOf(workspace, dir, built, project, share, host, read);
+    : await workspaceWritesOf(workspace, dir, built, project, share, host, recordWrite, read);
   const writes = located
     .map((write) => {
       const content = write.content.replaceAll(NAME_TOKEN, name);
@@ -602,9 +588,10 @@ export const treeBuild = async (
   root: string,
   questions: readonly Question[],
   host: Host,
+  record: string,
   project: PlannedProject,
 ): Promise<Tree> => {
-  const selection = await selectionOf(root, questions, host, project);
+  const selection = await selectionOf(root, questions, host, record, project);
 
   return await selectionBuild(selection);
 };

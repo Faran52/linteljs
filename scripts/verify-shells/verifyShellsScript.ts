@@ -11,6 +11,8 @@ import { selectionBuild, selectionOf } from '@assemble/build/tree/treeBuild';
 import { DISK } from '@assemble/read/drawer/drawerReader';
 import { catalogReader } from '@choices/read/catalog/catalogReader';
 import { type Answered, manifestReader } from '@choices/read/manifest/manifestReader';
+import { configRecord } from '@choices/record/config/configRecord';
+import { shellOffersOf } from '@choices/utils/shellUtils';
 import { TEMPLATES_ROOT } from '@disk';
 import { planResolve } from '@resolve/plan/planResolve.ts';
 import { hostOf } from '@terminal/host/host.ts';
@@ -104,8 +106,12 @@ for (const target of targets) {
       host: runHost,
       install: true,
     };
-    const [project] = planResolve(raw, questions, catalog).projects;
-    const selection = await selectionOf(TEMPLATES_ROOT, questions, runHost, project, disk);
+    const plan = planResolve(raw, questions, catalog);
+    const record = configRecord(plan, () => {
+      return shellOffersOf(questions, catalog);
+    });
+    const [project] = plan.projects;
+    const selection = await selectionOf(TEMPLATES_ROOT, questions, runHost, record, project, disk);
     const key = selectionKeyOf(selection);
 
     if (!built.has(key)) {
