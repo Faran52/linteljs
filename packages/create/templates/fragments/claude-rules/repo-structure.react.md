@@ -38,9 +38,10 @@ src/
   pages/<kebab>/  {Name}Page.tsx and its private slots
   router/router.tsx  ROUTES, the one list of pages the header and the router read
   root.tsx  routes.ts  routes/<kebab>/{Name}Route.tsx  framework mode's shell, route table and route modules <!-- when react-router-framework -->
-  main.tsx  App.tsx  the entry and the shell, outside framework mode
+  main.tsx  App.tsx  the entry and the shell <!-- when no-react-router-framework -->
+  routes/         __root.tsx, index.tsx and <kebab>/index.tsx, the route files TanStack Router reads <!-- when tanstack-router -->
   index.css       the global stylesheet
-  i18n/           the languages and their messages <!-- when languages -->
+  i18n/           the languages and their messages
 ```
 
 ## Placement

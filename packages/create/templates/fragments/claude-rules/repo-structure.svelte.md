@@ -35,11 +35,13 @@ src/
     providers/    context wrappers
     hooks/        cross-cutting hooks
     apis/         endpoint definitions and schemas
-  routes/         the router: reserved + files, their suites and what one route alone reads
+  routes/         the router: reserved + files and their suites
+  views/<kebab>/  {Name}View.svelte, one per route, its suite and what it alone reads
   params/         param matchers
-  i18n/           the languages and their messages <!-- when languages -->
+  i18n/           the languages and their messages
   app.html  app.d.ts  app.css  the page shell, the app's ambient types and its stylesheet
-  hooks.server.ts  hooks.client.ts
+  hooks.server.ts  the server hook
+  hooks.client.ts  the client hook, which starts MSW in development <!-- when msw -->
 ```
 
 Components stay at `src/components/`, not `src/lib/components/`. `#lib` already points at
@@ -58,8 +60,8 @@ exports. Do not add a second library for state a rune already holds. Mind the se
   private partial; it moves to `components/` the moment a second route needs it.
 - Everything in a `routes/` folder that is not a reserved filename is private to that route. Never
   nest a private folder inside another.
-- A hook only one route reads sits in that route in a directory named for it, with its suite:
-  `routes/contact/use-contact-form/useContactForm.ts`.
+- A hook only one view reads sits in that view in a directory named for it, with its suite:
+  `views/contact/use-contact-form/useContactForm.svelte.ts`.
 - A component reusable by nature belongs in `components/ui/` even with one consumer today.
 - `+page.server.ts` and `+server.ts` are the only place server secrets appear. Everything they need
   comes from `$app/env/private`, never from a module also imported by a `.svelte` file.
@@ -70,12 +72,13 @@ exports. Do not add a second library for state a rune already holds. Mind the se
 
 ## Direction
 
-Imports run one way: `routes → components → store → utils / services / hooks / providers → config`.
+Imports run one way:
+`routes → views → components → store → utils / services / hooks / providers → config`.
 
 - `config/*` imports only sibling config, assets, and third-party modules.
-- `utils/*`, `services/*`, `hooks/*` and `providers/*` do not import from `routes/`, `components/`
-  or `store/`.
-- `components/*` does not import from `routes/`.
+- `utils/*`, `services/*`, `hooks/*` and `providers/*` do not import from `routes/`, `views/`,
+  `components/` or `store/`.
+- `components/*` does not import from `routes/` or `views/`.
 - One route domain does not import from another. Lift the shared part instead.
 - Never put mutable module-level state in anything the server imports: SvelteKit shares the module
   across requests, so it becomes a cross-user leak. Per-request state goes in `event.locals` or a

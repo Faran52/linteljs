@@ -11,6 +11,8 @@ Load alongside `type-standards.md` when touching anything under `src/lib/apis/`.
 
 ## Layout
 
+Where each file goes, created with the first schema or call that needs it:
+
 ```
 lib/apis/
   shared/

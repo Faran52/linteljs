@@ -38,7 +38,7 @@ Create it then, not before.
 - **A barrel is for what several readers reuse**: a shared folder of subjects (`components/ui/`, `lib/hooks/`)
   has one and its readers import through it. A folder local to one subject (`contact/hooks/`, `card/partials/`)
   has none, and a `utils/` folder never does, local or shared: their readers import the file.
-- `i18n/` holds its entry `i18n.ts`, the `config.ts` it and the language select read (languages, messages, tag lookup) and `locales/<tag>/`, each named by its BCP 47 tag (`zh-TW`) rather than kebab-case. <!-- when languages -->
+- `i18n/` holds its entry `i18n.ts`, the `config.ts` it and the language select read (languages, messages, tag lookup) and `locales/<tag>/`, each named by its BCP 47 tag (`zh-TW`) rather than kebab-case.
 
 ## The folders a new file most often lands in
 

@@ -29,7 +29,7 @@ src/
     ui/           primitives, reusable by nature
     features/     reusable domain features
   lib/
-    store/        cross-cutting state; Pinia stores when Pinia was selected
+    store/        cross-cutting state, over Nuxt's useState
     utils/        pure *Utils.ts helpers, no domain type in the signature
     services/     domain logic, may never touch HTTP
     providers/    provide/inject wrappers
@@ -39,7 +39,7 @@ src/
   pages/          the routes themselves, one file per route
   app.vue  error.vue  the shell and the error page
   plugins/        plugins Nuxt registers itself: data, i18n and msw.client, as selected
-  i18n/           the languages and their messages <!-- when languages -->
+  i18n/           the languages and their messages
 ```
 
 `pages/` is Nuxt's, and its filenames are the URL: `pages/about.vue` is `/about` and
@@ -60,10 +60,6 @@ Components rely on Nuxt's auto-imports: `computed`, `ref`, `useRoute` and every 
 alone (`<AppButton>`), `.vue` files only. A type and the view a page names are still imported.
 
 `.nuxt/` and `.output/` are generated. Never edit either, and never commit a fix into one.
-
-Where Pinia was selected, its stores live in `lib/store/`, not the conventional `src/stores/`. One
-`lib/` spine is worth more than matching a default that exists only because the scaffolder had
-nowhere else to put it.
 
 ## Placement
 

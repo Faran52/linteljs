@@ -13,4 +13,8 @@ Read the reference for a change before making it:
 - Changing state: each framework state reference in `references/`.
 - Editing tests, mocks or test setup: `references/testing.md`, when it exists.
 
-The gate, the git bans and the commit rules are in the project's `CLAUDE.md` or `AGENTS.md`.
+In a monorepo the structure and testing rules are per framework, `package` for a library:
+`references/repo-structure.<framework>.md` and `references/testing.<framework>.md`. The project's `AGENTS.md` names
+the ones it follows.
+
+The gate, the git bans and the commit rules are in the root `AGENTS.md`.

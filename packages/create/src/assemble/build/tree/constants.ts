@@ -13,6 +13,9 @@ export const COMMON_ROOT = 'common';
 // Every project gets this folder whatever the answers; its suites are always left out.
 export const PROJECT_ROOT = 'project';
 
+// The rule bodies, written for an agent by the answers.
+export const RULES_ROOT = 'fragments/claude-rules';
+
 // The project folder's checker, whose floor the `typeSafety` answer sets.
 export const CHECKER_PATH = 'scripts/checkBannedPatterns.ts';
 

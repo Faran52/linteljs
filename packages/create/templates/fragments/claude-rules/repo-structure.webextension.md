@@ -41,7 +41,7 @@ devtools.html     the devtools page, referenced as devtools_page
 panel.html        the panel it opens, a vite input: the manifest cannot name it
 src/
   main.ts         the popup entry, rendering popup/
-  style.css       the stylesheet entry, importing styles/ and lib/mark/
+  style.css       the stylesheet entry, importing styles/
   popup/          what the popup renders
   background/     the background script named by manifest.background
   content-scripts/
@@ -58,7 +58,7 @@ src/
     utils/        pure *Utils.ts helpers, no domain type in the signature
     services/     domain logic, may never touch the platform
     apis/         endpoint definitions and schemas
-  i18n/           the languages and their messages <!-- when languages -->
+  i18n/           the languages and their messages
 ```
 
 Entry HTML stays flat at the repo root: the browser resolves `devtools_page` and panel pages

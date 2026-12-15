@@ -41,6 +41,8 @@ import {
 import { bannedPatternsWriter } from '../../write/banned-patterns/bannedPatternsWriter';
 import { gitignoreWriter } from '../../write/gitignore/gitignoreWriter';
 import { localeWriter } from '../../write/locale/localeWriter';
+import { ruleReferencesWriter } from '../../write/rule-references/ruleReferencesWriter';
+import { picksOf, type RuleProject } from '../../write/utils/ruleGroupUtils';
 
 import {
   CATALOG_MANAGERS,
@@ -49,6 +51,7 @@ import {
   FACTS,
   PROJECT_LEFT_OUT,
   PROJECT_ROOT,
+  RULES_ROOT,
   VERSIONS,
   WORKSPACE_GLOBS,
   WORKSPACE_ROOT,
@@ -85,6 +88,7 @@ export interface Selection {
   questions: readonly Question[];
   host: Host;
   workspace: WorkspaceRead | null;
+  rules: Drawn;
   record: string;
 }
 
@@ -276,6 +280,7 @@ export const selectionOf = async (
   const shellDrawn = await layerReader(root, shell, given, true, disk);
   const projectDrawn = await projectRead(root, answered, host, disk);
   const common = await drawerReader(root, COMMON_ROOT, false, disk);
+  const rules = await drawerReader(root, RULES_ROOT, false, disk);
   const folded = foldedShare([...layers, ...shellDrawn]);
   const workspace = project.dir === '.' ? null : await workspaceRead(root, common.share, host, disk);
   const projectShare = workspace === null ? projectDrawn.share : workspace.project.share;
@@ -293,6 +298,7 @@ export const selectionOf = async (
     questions,
     host,
     workspace,
+    rules,
     record,
   };
 
@@ -352,6 +358,30 @@ const localisedOf = (writes: readonly TreeWrite[], share: Share, { mocking }: An
     });
 };
 
+// The rules the plugin's skill points to, which only an agent reads.
+const ruleReferencesOf = async (rules: Drawn, project: RuleProject, read: TextReader): Promise<TreeWrite[]> => {
+  if (picksOf(project.answers, 'agents').length === 0) {
+    const none: TreeWrite[] = [];
+
+    return none;
+  }
+
+  const texts = await textFilesOf(rules.files, read);
+  const fragments = texts
+    .map(({ path, text }) => {
+      const entry: [string, string] = [path, text];
+
+      return entry;
+    });
+
+  const references = ruleReferencesWriter([project], new Map(fragments));
+
+  return references
+    .map(({ path, content }) => {
+      return writeOf(path, content, 'assemble/write/rule-references');
+    });
+};
+
 const rootGitignoreOf = (common: Share): TreeWrite[] => {
   if (!Object.hasOwn(common, 'gitignore')) {
     const none: TreeWrite[] = [];
@@ -374,7 +404,7 @@ const workspaceWritesOf = async (
   project: Drawn,
   share: Share,
   host: Host,
-  record: TreeWrite,
+  workspaceWrites: readonly TreeWrite[],
   read: TextReader,
 ): Promise<TreeWrite[]> => {
   const sources = project.files
@@ -409,7 +439,7 @@ const workspaceWritesOf = async (
     ...rootFiles,
     ...rootGitignore,
     ...rootGenerated,
-    record,
+    ...workspaceWrites,
   ]);
   const inProject = overriddenBy(projectWrites, projectFiles)
     .map((write) => {
@@ -439,6 +469,7 @@ export const selectionBuild = async (
     questions,
     host,
     workspace,
+    rules,
     record,
   } = selection;
   const layerTexts = await textFilesOf(filesOf(layers), read);
@@ -459,7 +490,13 @@ export const selectionBuild = async (
     host,
     questions,
   });
-  const recordWrite = writeOf('linteljs.config.json', record, 'choices/record/config');
+  const ruleProject: RuleProject = {
+    name,
+    dir,
+    answers,
+  };
+  const references = await ruleReferencesOf(rules, ruleProject, read);
+  const workspaceWrites = [writeOf('linteljs.config.json', record, 'choices/record/config'), ...references];
   const built = [
     ...localisedOf(placed, share, answers),
     ...projectWrites,
@@ -467,13 +504,13 @@ export const selectionBuild = async (
     ...generated,
   ];
   const located = workspace === null
-    ? [...built, recordWrite]
+    ? [...built, ...workspaceWrites]
         .map((write) => {
           const path = posix.join(dir, write.path);
 
           return writeOf(path, write.content, write.source);
         })
-    : await workspaceWritesOf(workspace, dir, built, project, share, host, recordWrite, read);
+    : await workspaceWritesOf(workspace, dir, built, project, share, host, workspaceWrites, read);
   const writes = located
     .map((write) => {
       const content = write.content.replaceAll(NAME_TOKEN, name);

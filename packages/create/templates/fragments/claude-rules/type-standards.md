@@ -73,4 +73,4 @@ state rule.
 
 ## Tests
 
-Load `testing.md` before touching tests, mocks or test setup.
+Load the testing rule before touching tests, mocks or test setup.

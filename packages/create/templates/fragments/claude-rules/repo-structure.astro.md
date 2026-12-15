@@ -37,7 +37,7 @@ src/
     utils/        pure *Utils.ts helpers, no domain type in the signature
     services/     domain logic, may never touch HTTP
     apis/         endpoint definitions and schemas
-  i18n/           the languages and their messages <!-- when languages -->
+  i18n/           the languages and their messages
 ```
 
 **`src/pages/` is the router.** A file there is a route, so its name is the URL: `about.astro` is
@@ -62,8 +62,8 @@ hosted UI framework ships some, and only when a `client:*` directive says to.
   choosing what the page costs.
 - An island receives props once, serialised. It is not a place to pass a function, a class instance
   or anything else that does not survive JSON.
-- Two islands are two roots: they share no state. Cross-island state belongs in `lib/`, in a store
-  the framework layer's own rule file describes, or in the URL.
+- Two islands are two roots: they share no state. Cross-island state belongs in a store under
+  `lib/store/`, or in the URL.
 
 ## Placement
 

@@ -37,13 +37,13 @@ Use these rules when touching tests, mocks, or test setup.
   anything should hand that work to a function in `lib/`, which a test can call directly. If a
   template holds logic a test would want, the logic is in the wrong place.
 - **Islands are testable, because they are that framework's components.** A React, Vue, Svelte or
-  Solid island is tested with that framework's testing library, exactly as the framework's own
-  `testing.*.md` describes.
+  Solid island is tested with that framework's testing library, exactly as it would be outside
+  Astro.
 - Content collections are data plus a schema. Test the schema by parsing a fixture through it, and
   test the code that reads a collection by passing it entries; do not reach for `getCollection` in a
   unit test, which needs the build's content layer.
 - End-to-end coverage of a rendered page belongs to a browser runner over `astro build` output, not
-  to Vitest. This standard ships no such runner; a project that needs one adds it deliberately.
+  to Vitest.
 
 ## Coverage
 

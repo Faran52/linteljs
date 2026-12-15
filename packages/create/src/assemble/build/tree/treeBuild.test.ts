@@ -1835,6 +1835,64 @@ it('records the plan\'s config at the workspace root of a monorepo, not in the p
   expect(inProject).toBeUndefined();
 });
 
+describe('the rules an agent reads', () => {
+  const REFERENCES = 'plugins/linteljs/skills/linteljs/references/';
+
+  const referencesOf = async (target: string, answers: Answered): Promise<string[]> => {
+    const questions = await manifestReader();
+    const catalog = await catalogReader(questions, TEMPLATES_ROOT, target);
+    const answered: Answered = {
+      target,
+      ...answers,
+    };
+    const project = plannedOf(questions, catalog, answered, 'demo-app');
+    const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+
+    return tree.writes
+      .filter(({ path }) => {
+        return path.includes('/references/');
+      })
+      .map(({ path }) => {
+        return path.slice(REFERENCES.length);
+      })
+      .toSorted((left, right) => {
+        return left.localeCompare(right);
+      });
+  };
+
+  it('are written for a project with an agent', async () => {
+    const references = await referencesOf('vite-react', { agents: ['codex'] });
+
+    expect(references).toStrictEqual([
+      'hooks-order.md',
+      'react-state.md',
+      'repo-structure.md',
+      'testing.md',
+      'type-standards.md',
+    ]);
+  });
+
+  it('are written at the root of a monorepo', async () => {
+    const references = await referencesOf('nuxt', {
+      layout: 'monorepo',
+      agents: ['claude-code'],
+    });
+
+    expect(references).toStrictEqual([
+      'repo-structure.nuxt.md',
+      'testing.nuxt.md',
+      'type-standards.md',
+      'vue-reactivity.md',
+    ]);
+  });
+
+  it('are left out with no agent', async () => {
+    const references = await referencesOf('vite-react', { agents: [] });
+
+    expect(references).toStrictEqual([]);
+  });
+});
+
 it('writes a monorepo\'s tooling and workspace files at the root, the src and lint-staged in its dir', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');

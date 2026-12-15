@@ -14,9 +14,7 @@ Use these rules when touching tests, mocks, or test setup.
 - Vitest with `happy-dom`. Tests colocate as `X.test.ts` beside their source.
 - Vitest globals are available without import. Do not mix bare and imported styles in one file.
 - `__mocks__/setupTests.ts` is the run's `setupFiles`, wired from `vitest.config.ts`. It ships
-  empty, apart from `TEST_QUERY_OPTIONS` when the project answered `tanstack-query` and the MSW
-  server when it answered `msw`: it is where a global stub is registered, and a project with no
-  modules yet has nothing to stub.
+  empty: it is where a global stub is registered, and the starter has nothing to stub.
 - Global mocks belong beside the setup file under `__mocks__/`, registered from it, and exist
   for **determinism, not for gaps**.
   `happy-dom` supplies `matchMedia` and `requestAnimationFrame`, but its `matchMedia` answers every

@@ -14,10 +14,9 @@ Use these rules when touching tests, mocks, or test setup.
 - Vitest with `happy-dom` and `@vue/test-utils`. Tests colocate as `X.test.ts` beside the `.vue`
   file they cover.
 - Vitest globals are available without import. Do not mix bare and imported styles in one file.
-- `__mocks__/setupTests.ts` is the run's `setupFiles`, wired from `vitest.config.ts`. It ships
-  only what an answer brings: i18n installed on every mount when the project has locales,
-  `TEST_QUERY_OPTIONS` when it answered `tanstack-query`, and the MSW server when it answered
-  `msw`. It is where a global stub is registered.
+- `__mocks__/setupTests.ts` is the run's `setupFiles`, wired from `vitest.config.ts`. It
+  installs i18n on every mount, and is where a global stub is registered.
+- It also starts the MSW server, which fails a test on a request no handler answers. <!-- when msw -->
 - Global mocks belong beside the setup file under `__mocks__/`, registered from it, and exist
   for **determinism, not for gaps**.
   `happy-dom` supplies `matchMedia` and `requestAnimationFrame`, but its `matchMedia` answers every
@@ -27,10 +26,9 @@ Use these rules when touching tests, mocks, or test setup.
   tick. Use `await nextTick()`, or `await wrapper.setProps(...)`, which awaits for you, before every
   assertion that follows a state change. A test that reads the DOM synchronously after a mutation
   is asserting the previous render.
-- A component using a Pinia store is mounted with a **real** store from `createTestingPinia({
-  stubActions: false })` seeded with real state. Stubbing the store tests the stub.
-- Mount with the plugins the tree actually reads, and no others. A component that reads no store
-  takes no Pinia, which also keeps its test working in a project that declined the store answer.
+- A component using a Pinia store is mounted with the **real** store: put `installProviders` in <!-- when pinia -->
+  `global.plugins`, which installs Pinia. Stubbing the store tests the stub. <!-- when pinia -->
+- Mount with the plugins the tree actually reads, and no others.
 - Mount, do not shallow-mount. `shallowMount` stubs the children, which is where the behaviour
   usually is.
 

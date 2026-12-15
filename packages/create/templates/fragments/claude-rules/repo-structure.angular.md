@@ -35,7 +35,7 @@ src/
     providers/    DI providers and injection tokens
     apis/         endpoint definitions and schemas
   main.ts  index.html  styles.css  the bootstrap, the page shell and the global stylesheet
-  i18n/           the languages and their messages <!-- when languages -->
+  i18n/           the languages and their messages
 ```
 
 `src/config/` replaces `src/environments/`. One config home, read through a typed accessor, rather

@@ -29,7 +29,7 @@ src/
     ui/           primitives, reusable by nature
     features/     reusable domain features
   lib/
-    store/        cross-cutting state; Pinia stores when Pinia was selected
+    store/        cross-cutting state
     utils/        pure *Utils.ts helpers, no domain type in the signature
     services/     domain logic, may never touch HTTP
     providers/    provide/inject wrappers
@@ -38,12 +38,12 @@ src/
   views/<kebab>/  {Name}View.vue, one per route, and its private slots
   router/         router.ts, and constants.ts with ROUTES, the one list of views the header reads
   main.ts  App.vue  the entry and the shell
-  i18n/           the languages and their messages <!-- when languages -->
+  i18n/           the languages and their messages
 ```
 
-Where Pinia was selected, its stores live in `lib/store/`, not the conventional `src/stores/`. One
-`lib/` spine is worth more than matching a default that exists only because the scaffolder had
-nowhere else to put it.
+Pinia stores live in `lib/store/`, not the conventional `src/stores/`. One <!-- when pinia -->
+`lib/` spine is worth more than matching a default that exists only because the scaffolder had <!-- when pinia -->
+nowhere else to put it. <!-- when pinia -->
 
 ## Placement
 

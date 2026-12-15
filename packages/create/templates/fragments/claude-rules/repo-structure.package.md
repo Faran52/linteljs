@@ -70,7 +70,7 @@ that is only a comment is a direction that is already broken somewhere you have 
 
 ## Tests
 
-Colocated beside their source, as `testing.standard.md` requires. A package has no `test/` directory.
+Colocated beside their source, as the testing rule requires. A package has no `test/` directory.
 
 Two kinds of file sit outside `src/` and each is a stated exception rather than a leftover:
 

@@ -2,7 +2,7 @@
 paths:
   - "src/**/*.{ts,tsx}"
   - "tsconfig.json"
-  - "app.json"
+  - "app.config.ts"
 ---
 
 # Repository Structure
@@ -35,7 +35,7 @@ src/
     +not-found.tsx      the 404
   app-<route>.test.tsx  each route's suite, outside the route root
   components/
-    ui/                 primitives: text, button, card
+    ui/                 primitives, reusable by nature
     features/           reusable domain features
   config/               constants, the route list and env access
   styles/               shared StyleSheet modules
@@ -48,8 +48,7 @@ src/
     apis/               endpoint definitions and schemas
   typings/              ambient .d.ts only
   config-plugins/       Expo config plugins, one subject each
-  i18n/                 the languages and their messages <!-- when languages -->
-  main.ts               package.json's main: expo-router's entry, after MSW starts in development <!-- when msw -->
+  i18n/                 the languages and their messages
   global.css            the Tailwind entry NativeWind compiles, imported once by app/_layout.tsx <!-- when tailwind -->
 ```
 
