@@ -97,4 +97,20 @@ describe('TextInput', () => {
     expect(email).toBe('true');
     expect(message).toBe('false');
   });
+
+  it.each([false, true])('styles the field through its class when multiline is %s', (multiline) => {
+    const ignored = vi.fn();
+
+    render(TextInput, {
+      id: 'field',
+      label: 'Field',
+      multiline,
+      value: '',
+      error: undefined,
+      onChange: ignored,
+    });
+
+    const { className } = screen.getByLabelText('Field');
+    expect(className).not.toBe('');
+  });
 });
