@@ -63,12 +63,12 @@ const sheet = stylex.create({
 });
 
 export const styles = {
-  status: stylex.props(sheet.status),
-  statusCode: stylex.props(sheet.statusCode),
-  statusMessage: stylex.props(sheet.statusMessage),
-  statusActions: stylex.props(sheet.statusActions),
+  status: stylex.attrs(sheet.status),
+  statusCode: stylex.attrs(sheet.statusCode),
+  statusMessage: stylex.attrs(sheet.statusMessage),
+  statusActions: stylex.attrs(sheet.statusActions),
 
-  action: (outlined: boolean): ReturnType<typeof stylex.props> => {
-    return stylex.props(sheet.statusAction, outlined && sheet.statusActionOutline);
+  action: (outlined: boolean): ReturnType<typeof stylex.attrs> => {
+    return stylex.attrs(sheet.statusAction, outlined && sheet.statusActionOutline);
   },
 };

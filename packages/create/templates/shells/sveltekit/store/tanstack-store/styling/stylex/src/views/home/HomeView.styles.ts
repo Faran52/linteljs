@@ -75,11 +75,11 @@ const sheet = stylex.create({
 });
 
 export const styles = {
-  hero: stylex.props(sheet.hero),
-  title: stylex.props(sheet.title),
-  lede: stylex.props(sheet.lede),
-  counter: stylex.props(sheet.counter),
-  count: stylex.props(sheet.count),
-  caption: stylex.props(sheet.caption),
-  hint: stylex.props(sheet.hint),
+  hero: stylex.attrs(sheet.hero),
+  title: stylex.attrs(sheet.title),
+  lede: stylex.attrs(sheet.lede),
+  counter: stylex.attrs(sheet.counter),
+  count: stylex.attrs(sheet.count),
+  caption: stylex.attrs(sheet.caption),
+  hint: stylex.attrs(sheet.hint),
 };

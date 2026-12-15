@@ -230,7 +230,7 @@ describe('the shipped table', () => {
     expect(table).toEqual(groups);
   });
 
-  it('trusts no module but the stylex sheets and tokens', () => {
+  it('trusts no module but the stylex sheets, tokens and package', () => {
     const declared = SUBJECTS
       .map(({ plainData, pureCalls }) => {
         const trust = { plainData, pureCalls };
@@ -238,7 +238,14 @@ describe('the shipped table', () => {
         return trust;
       });
     const trusts = uniqWith(declared, isEqual);
-    const stylex = { plainData: ['./*.styles', '@styles/tokens.stylex'], pureCalls: ['./*.styles'] };
+    const stylex = {
+      plainData: [
+        './*.styles',
+        '@styles/tokens.stylex',
+        '@stylexjs/stylex',
+      ],
+      pureCalls: ['./*.styles'],
+    };
     const none = { plainData: [], pureCalls: [] };
 
     expect(trusts).toEqual([stylex, none]);

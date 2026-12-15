@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 
 import { tokens } from '@styles/tokens.stylex';
 
+import { spread } from './spread';
 import { counterProps, counterSheet } from './store';
 
 const sheet = stylex.create({
@@ -50,9 +51,9 @@ const sheet = stylex.create({
 });
 
 export const styles = {
-  hero: stylex.props(sheet.hero),
-  title: stylex.props(sheet.title),
-  lede: stylex.props(sheet.lede),
+  hero: spread(sheet.hero),
+  title: spread(sheet.title),
+  lede: spread(sheet.lede),
   ...counterProps(sheet),
-  hint: stylex.props(sheet.hint),
+  hint: spread(sheet.hint),
 };

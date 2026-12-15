@@ -27,6 +27,7 @@ export const NEXT_SUBJECTS: readonly Subject[] = [
         question: 'store',
         files: { 'libraries': 'store.counter.ts', 'react-state': 'store.ts' },
       },
+      './spread': { question: 'styling', files: { stylex: 'spread.props.ts' } },
     },
     groups: NEXT_GROUPS,
     plainData: STYLEX_PLAIN_DATA,

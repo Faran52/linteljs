@@ -46,8 +46,8 @@ const sheet = stylex.create({
 });
 
 export const styles = {
-  hero: stylex.props(sheet.hero),
-  title: stylex.props(sheet.title),
-  lede: stylex.props(sheet.lede),
-  hint: stylex.props(sheet.hint),
+  hero: stylex.attrs(sheet.hero),
+  title: stylex.attrs(sheet.title),
+  lede: stylex.attrs(sheet.lede),
+  hint: stylex.attrs(sheet.hint),
 };

@@ -55,6 +55,7 @@ export const VITE_REACT_SUBJECTS: readonly Subject[] = [
         question: 'store',
         files: { 'libraries': 'store.counter.ts', 'react-state': 'store.ts' },
       },
+      './spread': { question: 'styling', files: { stylex: 'spread.props.ts' } },
     },
     groups: ROUTER_GROUPS,
     plainData: STYLEX_PLAIN_DATA,

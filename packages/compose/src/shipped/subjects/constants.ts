@@ -153,8 +153,12 @@ export const ROUTER_GROUPS: ImportGroups = [
   ...RELATIVE_GROUPS,
 ];
 
-// The modules the vite-react options read styles and tokens from, and call the stylex sheets of.
-export const STYLEX_PLAIN_DATA = ['./*.styles', '@styles/tokens.stylex'];
+// The modules the stylex options read styles, tokens and StyleX's functions from.
+export const STYLEX_PLAIN_DATA = [
+  './*.styles',
+  '@styles/tokens.stylex',
+  '@stylexjs/stylex',
+];
 
 export const STYLEX_PURE_CALLS = ['./*.styles'];
 

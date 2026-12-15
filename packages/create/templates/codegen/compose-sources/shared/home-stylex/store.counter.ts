@@ -1,6 +1,6 @@
-import * as stylex from '@stylexjs/stylex';
-
 import { tokens } from '@styles/tokens.stylex';
+
+import { spread } from './spread';
 
 import type { StyleXStyles } from '@stylexjs/stylex';
 
@@ -37,8 +37,8 @@ export const counterSheet = {
 
 export const counterProps = (sheet: Record<keyof typeof counterSheet, StyleXStyles>) => {
   return {
-    counter: stylex.props(sheet.counter),
-    count: stylex.props(sheet.count),
-    caption: stylex.props(sheet.caption),
+    counter: spread(sheet.counter),
+    count: spread(sheet.count),
+    caption: spread(sheet.caption),
   };
 };

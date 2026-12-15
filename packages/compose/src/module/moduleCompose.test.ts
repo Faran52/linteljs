@@ -214,7 +214,10 @@ const HEADER_READ = readRefusal('header', './AppHeader.styles', 'styles.header')
 
 const HERO_READ = readRefusal('hero', './HomePage.styles', 'styles.hero');
 
-const TOKEN_READ = readRefusal('fontMono', '@styles/tokens.stylex', 'tokens.fontMono');
+const PROPS_ORDER = 'Error: An argument with an effect must run first, and "style" is read after this, '
+  + 'which may act: stylex.props';
+
+const ATTRS_ORDER = PROPS_ORDER.replace('stylex.props', 'stylex.attrs');
 
 const TAB_ORDER = 'Error: An argument with an effect must run first, and "children" is read after this, '
   + 'which may act: ';
@@ -232,11 +235,16 @@ const READS_PLAIN_DATA = {
   [`vite-react/router/react-routers/${HEADER}`]: HEADER_READ,
   'vite-react/data/redux-free/store/react-state/styling/atomic/src/pages/home/HomePage.tsx': HERO_READ,
   'vite-react/store/libraries/styling/atomic/src/pages/home/HomePage.tsx': HERO_READ,
-  'vite-react/store/libraries/styling/stylex/src/pages/home/HomePage.styles.ts': TOKEN_READ,
-  'next/store/libraries/styling/stylex/src/app/page.styles.ts': TOKEN_READ,
-  'sveltekit/store/tanstack-store/styling/stylex/src/views/home/HomeView.styles.ts': TOKEN_READ,
-  'vite-solid/store/tanstack-store/styling/stylex/src/pages/home/HomePage.styles.ts': TOKEN_READ,
-  'vite-vue/store/libraries/styling/stylex/src/views/home/HomeView.styles.ts': TOKEN_READ,
+  'vite-react/data/redux-free/store/react-state/styling/stylex/src/pages/home/HomePage.styles.ts': PROPS_ORDER,
+  'vite-react/store/libraries/styling/stylex/src/pages/home/HomePage.styles.ts': PROPS_ORDER,
+  'next/data/redux-free/store/react-state/styling/stylex/src/app/page.styles.ts': PROPS_ORDER,
+  'next/store/libraries/styling/stylex/src/app/page.styles.ts': PROPS_ORDER,
+  'sveltekit/store/runes/styling/stylex/src/views/home/HomeView.styles.ts': ATTRS_ORDER,
+  'sveltekit/store/tanstack-store/styling/stylex/src/views/home/HomeView.styles.ts': ATTRS_ORDER,
+  'vite-solid/store/signals/styling/stylex/src/pages/home/HomePage.styles.ts': PROPS_ORDER,
+  'vite-solid/store/tanstack-store/styling/stylex/src/pages/home/HomePage.styles.ts': PROPS_ORDER,
+  'vite-vue/store/libraries/styling/stylex/src/views/home/HomeView.styles.ts': PROPS_ORDER,
+  'vite-vue/store/vue-reactivity/styling/stylex/src/views/home/HomeView.styles.ts': PROPS_ORDER,
 };
 
 describe('moduleCompose, on the shipped compositions with no module declared plain data', () => {

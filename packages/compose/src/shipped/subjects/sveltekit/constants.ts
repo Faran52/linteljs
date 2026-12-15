@@ -39,6 +39,7 @@ export const SVELTEKIT_SUBJECTS: readonly Subject[] = [
         question: 'store',
         files: { 'runes': 'store.ts', 'tanstack-store': 'store.counter.ts' },
       },
+      './spread': { question: 'styling', files: { stylex: 'spread.attrs.ts' } },
     },
     groups: SVELTE_GROUPS,
     plainData: STYLEX_PLAIN_DATA,

@@ -27,6 +27,7 @@ export const VITE_VUE_SUBJECTS: readonly Subject[] = [
         question: 'store',
         files: { 'libraries': 'store.counter.ts', 'vue-reactivity': 'store.ts' },
       },
+      './spread': { question: 'styling', files: { stylex: 'spread.props.ts' } },
     },
     groups: VUE_GROUPS,
     plainData: STYLEX_PLAIN_DATA,
