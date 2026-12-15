@@ -68,6 +68,8 @@ describe('agentWritesOf', () => {
       ['plugins/linteljs/skills/linteljs/references/repo-structure.md', 'assemble/write/rule-references'],
       ['plugins/linteljs/skills/linteljs/references/testing.md', 'assemble/write/rule-references'],
       ['AGENTS.md', 'assemble/write/agents-md'],
+      ['.agents/plugins/marketplace.json', 'assemble/write/codex-marketplace'],
+      ['plugins/linteljs/hooks/codexHooks.json', 'assemble/write/codex-hooks'],
     ]);
   });
 

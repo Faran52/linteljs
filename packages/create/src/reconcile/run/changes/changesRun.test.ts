@@ -79,6 +79,7 @@ describe('changesRun', () => {
     'apps/web/.claude/rules/testing.md',
     '.github/instructions/linteljs-testing.instructions.md',
     '.github/hooks/linteljs.json',
+    'plugins/linteljs/hooks/codexHooks.json',
     '.cursor/rules/linteljs-testing.mdc',
     '.agents/rules/linteljs-testing.md',
     'packages/ui/scripts/build.ts',
@@ -254,6 +255,25 @@ describe('changesRun', () => {
     const current = JSON.stringify({ hooks: { stop: [own] } });
     const changes = changesOf(path, tree, current);
     const merged = { hooks: { stop: [own, ours] } };
+
+    expect(changes).toStrictEqual([
+      {
+        kind: 'update',
+        path,
+        content: `${JSON.stringify(merged, null, 2)}\n`,
+        needsApproval: false,
+      },
+    ]);
+  });
+
+  it('keeps the plugins of .agents/plugins/marketplace.json when a sync adds ours', () => {
+    const path = '.agents/plugins/marketplace.json';
+    const own = { name: 'own' };
+    const ours = { name: 'linteljs' };
+    const tree = JSON.stringify({ plugins: [ours] });
+    const current = JSON.stringify({ plugins: [own] });
+    const changes = changesOf(path, tree, current);
+    const merged = { plugins: [own, ours] };
 
     expect(changes).toStrictEqual([
       {

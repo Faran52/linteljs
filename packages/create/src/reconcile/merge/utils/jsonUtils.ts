@@ -1,6 +1,10 @@
 import { isEqual } from 'es-toolkit';
 
-import { isShare, type Share } from '@assemble/utils/shareUtils';
+import {
+  isShare,
+  type Share,
+  type ShareValue,
+} from '@assemble/utils/shareUtils';
 
 export const jsonObjectOf = (text: string, path: string): Share => {
   const parsed: unknown = JSON.parse(text);
@@ -18,6 +22,17 @@ export const objectAt = (value: Share, key: string, path: string): Share => {
 
   if (!isShare(field)) {
     throw new TypeError(`${key} in ${path} must hold an object`);
+  }
+
+  return field;
+};
+
+// An absent key reads as empty.
+export const listAt = (value: Share, key: string, path: string): ShareValue[] => {
+  const field = Object.hasOwn(value, key) ? value[key] : [];
+
+  if (!Array.isArray(field)) {
+    throw new TypeError(`${key} in ${path} must hold a list`);
   }
 
   return field;

@@ -1,6 +1,7 @@
 import { REFERENCES_DIR } from '@assemble/write/rule-references/constants';
 
 import { claudeSettingsMerge } from './merge/claude-settings/claudeSettingsMerge';
+import { codexMarketplaceMerge } from './merge/codex-marketplace/codexMarketplaceMerge';
 import { cursorHooksMerge } from './merge/cursor-hooks/cursorHooksMerge';
 import { geminiSettingsMerge } from './merge/gemini-settings/geminiSettingsMerge';
 import { gitignoreMerge } from './merge/gitignore/gitignoreMerge';
@@ -118,6 +119,11 @@ export const POLICY: readonly PolicyEntry[] = [
     pattern: '.cursor/hooks.json',
     kind: 'merged',
     merge: cursorHooksMerge,
+  },
+  {
+    pattern: '.agents/plugins/marketplace.json',
+    kind: 'merged',
+    merge: codexMarketplaceMerge,
   },
   {
     pattern: '.gemini/settings.json',

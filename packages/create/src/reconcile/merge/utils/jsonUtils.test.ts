@@ -7,6 +7,7 @@ import {
 import {
   filledWith,
   jsonObjectOf,
+  listAt,
   mergedTextOf,
   objectAt,
 } from './jsonUtils';
@@ -46,6 +47,26 @@ describe('objectAt', () => {
     expect(() => {
       return objectAt({ a: value }, 'a', 'a.json');
     }).toThrow(new TypeError('a in a.json must hold an object'));
+  });
+});
+
+describe('listAt', () => {
+  it('reads the list under a key', () => {
+    const list = listAt({ a: [1] }, 'a', 'a.json');
+
+    expect(list).toStrictEqual([1]);
+  });
+
+  it('reads an absent key as empty', () => {
+    const list = listAt({}, 'a', 'a.json');
+
+    expect(list).toStrictEqual([]);
+  });
+
+  it('refuses any other value under the key', () => {
+    expect(() => {
+      return listAt({ a: {} }, 'a', 'a.json');
+    }).toThrow(new TypeError('a in a.json must hold a list'));
   });
 });
 

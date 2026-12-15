@@ -7,6 +7,8 @@ import {
 } from '@assemble/utils/shareUtils';
 import { HOOKS_DIR } from '@assemble/write/constants';
 
+import { listAt } from './jsonUtils';
+
 const isOurs = (hook: ShareValue): boolean => {
   if (!isShare(hook)) {
     return false;
@@ -41,16 +43,6 @@ const ownOf = (list: readonly ShareValue[]): ShareValue[] => {
   }
 
   return own;
-};
-
-const listAt = (hooks: Share, event: string, path: string): ShareValue[] => {
-  const list = Object.hasOwn(hooks, event) ? hooks[event] : [];
-
-  if (!Array.isArray(list)) {
-    throw new TypeError(`hooks.${event} in ${path} must hold a list`);
-  }
-
-  return list;
 };
 
 // Every entry an earlier run wrote is taken out, an event that held nothing else with it, and the current ones go

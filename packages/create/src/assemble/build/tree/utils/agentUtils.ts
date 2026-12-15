@@ -10,6 +10,8 @@ import { agentsMdWriter } from '../../../write/agents-md/agentsMdWriter';
 import { antigravityRulesWriter } from '../../../write/antigravity-rules/antigravityRulesWriter';
 import { claudeMdWriter } from '../../../write/claude-md/claudeMdWriter';
 import { claudeSettingsWriter } from '../../../write/claude-settings/claudeSettingsWriter';
+import { codexHooksWriter } from '../../../write/codex-hooks/codexHooksWriter';
+import { codexMarketplaceWriter } from '../../../write/codex-marketplace/codexMarketplaceWriter';
 import { copilotHooksWriter } from '../../../write/copilot-hooks/copilotHooksWriter';
 import { copilotRulesWriter } from '../../../write/copilot-rules/copilotRulesWriter';
 import { cursorHooksWriter } from '../../../write/cursor-hooks/cursorHooksWriter';
@@ -88,6 +90,8 @@ export const agentWritesOf = (
   const cursorRules = cursorRulesWriter([project], fragmentTexts);
   const antigravityRules = antigravityRulesWriter([project], fragmentTexts);
   const claudeSettings = claudeSettingsWriter([project]);
+  const codexMarketplace = codexMarketplaceWriter([project]);
+  const codexHooks = codexHooksWriter([project]);
   const copilotHooks = copilotHooksWriter([project]);
   const cursorHooks = cursorHooksWriter([project]);
   const geminiSettings = geminiSettingsWriter([project]);
@@ -99,6 +103,8 @@ export const agentWritesOf = (
     ...writtenBy('cursor-rules', cursorRules),
     ...writtenBy('antigravity-rules', antigravityRules),
     ...writtenBy('claude-settings', claudeSettings),
+    ...writtenBy('codex-marketplace', codexMarketplace),
+    ...writtenBy('codex-hooks', codexHooks),
     ...writtenBy('copilot-hooks', copilotHooks),
     ...writtenBy('cursor-hooks', cursorHooks),
     ...writtenBy('gemini-settings', geminiSettings),

@@ -88,6 +88,6 @@ describe('hooksMerge', () => {
   it('refuses an event of ours that holds no list', () => {
     expect(() => {
       return hooksMerge({ before: {} }, { before: [OURS] }, 'a.json');
-    }).toThrow(new TypeError('hooks.before in a.json must hold a list'));
+    }).toThrow(new TypeError('before in a.json must hold a list'));
   });
 });
