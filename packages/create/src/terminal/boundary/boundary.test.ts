@@ -1,4 +1,4 @@
-import { stderr } from 'node:process';
+import { stderr, stdout } from 'node:process';
 
 import {
   afterEach,
@@ -30,14 +30,16 @@ it('exits 0 when the run finishes', async () => {
   expect(writes).not.toHaveBeenCalled();
 });
 
-it('exits 130 and prints nothing on a cancel', async () => {
+it('exits 130 and prints the cancel on stdout alone', async () => {
   const writes = silenced();
+  const said = vi.spyOn(stdout, 'write').mockReturnValue(true);
   const code = await boundary(async () => {
     await Promise.reject(new Cancelled('Cancelled: nothing was written.'));
   });
 
   expect(code).toBe(130);
   expect(writes).not.toHaveBeenCalled();
+  expect(said).toHaveBeenCalledExactlyOnceWith('Cancelled: nothing was written.\n');
 });
 
 it('exits 1 with one stderr line on any other error', async () => {

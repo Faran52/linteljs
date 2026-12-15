@@ -1,4 +1,4 @@
-import { stderr } from 'node:process';
+import { stderr, stdout } from 'node:process';
 
 import { Cancelled } from '@prompt/errors/cancelled/cancelledError';
 
@@ -14,7 +14,10 @@ export const boundary = async (run: () => Promise<void>): Promise<number> => {
     return 0;
   }
   catch (error) {
+    // Leaving is not a failure: stdout, no "Error:" prefix.
     if (error instanceof Cancelled) {
+      stdout.write(`${error.message}\n`);
+
       return EXIT_CANCELLED;
     }
 
