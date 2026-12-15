@@ -66,6 +66,7 @@ const SHAPES: RingShape[] = [
     suffixes: {
       run: 'Run',
       step: 'Step',
+      write: 'Write',
     },
   },
   {

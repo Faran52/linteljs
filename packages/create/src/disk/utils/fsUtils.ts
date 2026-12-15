@@ -5,9 +5,11 @@ import {
 } from 'node:fs';
 import {
   access,
+  chmod,
   lstat,
   readdir,
   readFile,
+  rename,
 } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 
@@ -128,4 +130,12 @@ export const freeBackup = async (root: string, path: string, index = 0): Promise
   const isTaken = await entryExists(join(root, backup));
 
   return isTaken ? await freeBackup(root, path, index + 1) : backup;
+};
+
+export const fileRename = async (from: string, to: string): Promise<void> => {
+  await rename(from, to);
+};
+
+export const fileModeSet = async (path: string, mode: number): Promise<void> => {
+  await chmod(path, mode);
 };

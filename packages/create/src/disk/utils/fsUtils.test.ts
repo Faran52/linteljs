@@ -2,7 +2,9 @@ import {
   chmod,
   mkdir,
   mkdtemp,
+  readFile,
   rm,
+  stat,
   symlink,
   writeFile,
 } from 'node:fs/promises';
@@ -21,6 +23,8 @@ import {
   directoriesIn,
   entryExists,
   exists,
+  fileModeSet,
+  fileRename,
   filesUnder,
   freeBackup,
   hasCode,
@@ -185,5 +189,33 @@ describe('freeBackup', () => {
 
     const actual = await freeBackup(join(cwd, 'app'), 'a.txt');
     expect(actual).toBe('a.txt.bak.1');
+  });
+});
+
+describe('fileRename', () => {
+  it('moves a file to its new path', async () => {
+    const from = join(cwd, 'a.ts');
+    const to = join(cwd, 'a.ts.bak');
+    await writeFile(from, 'a\n');
+
+    await fileRename(from, to);
+
+    const moved = await readFile(to, 'utf8');
+    const isLeft = await exists(from);
+    expect(moved).toBe('a\n');
+    expect(isLeft).toBe(false);
+  });
+});
+
+describe('fileModeSet', () => {
+  it('sets the mode bits', async () => {
+    const path = join(cwd, 'hook');
+    await writeFile(path, 'a\n');
+
+    await fileModeSet(path, 0o750);
+
+    const entry = await stat(path);
+    const mode = entry.mode & 0o777;
+    expect(mode).toBe(0o750);
   });
 });

@@ -10,3 +10,9 @@ export const STEP_RUNNERS: Record<StepId, StepRunner> = {
   'install': installStep,
   'fix': fixStep,
 };
+
+// A hook under `.husky/` at the root or in a project directory.
+export const HUSKY_HOOK = {
+  pattern: /^(?:(?:apps|packages)\/[^/]+\/)?\.husky\//u,
+  mode: 0o755,
+};

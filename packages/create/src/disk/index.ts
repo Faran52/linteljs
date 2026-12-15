@@ -1,8 +1,12 @@
 export {
   directoriesIn,
   entryExists,
+  fileModeSet,
+  fileRename,
   filesUnder,
+  freeBackup,
   isExecutableFile,
   readIfPresent,
 } from './utils/fsUtils';
-export { TEMPLATES_ROOT } from './utils/pathUtils';
+export { safeProjectPath, TEMPLATES_ROOT } from './utils/pathUtils';
+export { projectFileWriter } from './write/project-file/projectFileWriter';
