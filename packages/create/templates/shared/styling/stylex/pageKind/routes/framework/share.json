@@ -1,0 +1,13 @@
+{
+  "groups": {
+    "attrs": [
+      "solid",
+      "svelte"
+    ],
+    "props": [
+      "none",
+      "react",
+      "vue"
+    ]
+  }
+}

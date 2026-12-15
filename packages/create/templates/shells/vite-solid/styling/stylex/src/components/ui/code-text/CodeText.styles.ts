@@ -9,5 +9,5 @@ const sheet = stylex.create({
 });
 
 export const styles = {
-  primary: stylex.props(sheet.primary),
+  primary: stylex.attrs(sheet.primary),
 };

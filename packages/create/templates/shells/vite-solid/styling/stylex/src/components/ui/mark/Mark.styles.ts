@@ -51,8 +51,8 @@ const sheet = stylex.create({
 });
 
 export const styles = {
-  mark: stylex.props(sheet.mark),
-  line1: stylex.props(sheet.line, sheet.line1),
-  line2: stylex.props(sheet.line, sheet.line2),
-  line3: stylex.props(sheet.line, sheet.line3),
+  mark: stylex.attrs(sheet.mark),
+  line1: stylex.attrs(sheet.line, sheet.line1),
+  line2: stylex.attrs(sheet.line, sheet.line2),
+  line3: stylex.attrs(sheet.line, sheet.line3),
 };

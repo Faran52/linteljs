@@ -241,8 +241,8 @@ const READS_PLAIN_DATA = {
   'next/store/libraries/styling/stylex/src/app/page.styles.ts': PROPS_ORDER,
   'sveltekit/store/runes/styling/stylex/src/views/home/HomeView.styles.ts': ATTRS_ORDER,
   'sveltekit/store/tanstack-store/styling/stylex/src/views/home/HomeView.styles.ts': ATTRS_ORDER,
-  'vite-solid/store/signals/styling/stylex/src/pages/home/HomePage.styles.ts': PROPS_ORDER,
-  'vite-solid/store/tanstack-store/styling/stylex/src/pages/home/HomePage.styles.ts': PROPS_ORDER,
+  'vite-solid/store/signals/styling/stylex/src/pages/home/HomePage.styles.ts': ATTRS_ORDER,
+  'vite-solid/store/tanstack-store/styling/stylex/src/pages/home/HomePage.styles.ts': ATTRS_ORDER,
   'vite-vue/store/libraries/styling/stylex/src/views/home/HomeView.styles.ts': PROPS_ORDER,
   'vite-vue/store/vue-reactivity/styling/stylex/src/views/home/HomeView.styles.ts': PROPS_ORDER,
 };
