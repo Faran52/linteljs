@@ -2,6 +2,7 @@ import { t } from '@i18n/i18n';
 
 import {
   expectSent,
+  failedCases,
   fillField,
   headingCase,
   mountPage,
@@ -10,6 +11,8 @@ import {
 } from './hostedFramework';
 
 import type { ContactCopyKey } from './utils/contactCopyUtils';
+
+vi.mock('@apis/contact', { spy: true });
 
 const inEnglish = (key: ContactCopyKey): string => {
   return t(key);
@@ -24,6 +27,10 @@ const fill = (label: string, value: string): void => {
 };
 
 describe('ContactPage', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
   it('refuses what the rules refuse, and says why beside the field', async () => {
     renderPage();
     fill('Email', 'not-an-address');
@@ -74,4 +81,6 @@ describe('ContactPage', () => {
 
     await expectSent();
   });
+
+  failedCases(renderPage, fill);
 });

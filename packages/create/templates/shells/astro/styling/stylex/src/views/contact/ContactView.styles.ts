@@ -40,6 +40,14 @@ const sheet = stylex.create({
     borderColor: tokens.border,
     borderRadius: tokens.radiusLg,
   },
+
+  failed: {
+    marginTop: '0.75rem',
+    marginInline: 0,
+    marginBottom: 0,
+    fontSize: tokens.textBody,
+    color: tokens.destructive,
+  },
 });
 
 export const styles = {
@@ -47,4 +55,5 @@ export const styles = {
   pageTitle: stylex.props(sheet.pageTitle),
   pageLede: stylex.props(sheet.pageLede),
   sent: stylex.props(sheet.sent),
+  failed: stylex.props(sheet.failed),
 };

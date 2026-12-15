@@ -6,11 +6,14 @@ import {
 } from '@testing-library/react';
 
 import { AppProviders } from '@lib/providers/AppProviders';
+import { useSubmitContact } from '@apis/contact';
 import { t } from '@i18n/i18n';
 
 import { ContactPage } from './ContactPage';
 
 import type { ContactCopyKey } from './utils/contactCopyUtils';
+
+vi.mock('@apis/contact', { spy: true });
 
 const inEnglish = (key: ContactCopyKey): string => {
   return t(key);
@@ -32,6 +35,10 @@ const fill = (label: string, value: string): void => {
 };
 
 describe('ContactPage', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
   it('refuses what the rules refuse, and says why beside the field', async () => {
     renderPage();
     fill('Email', 'not-an-address');
@@ -80,5 +87,31 @@ describe('ContactPage', () => {
 
     const element = await screen.findByRole('status');
     expect(element).toBeTruthy();
+  });
+
+  it('says a send failed, keeps what was typed and sends on the retry', async () => {
+    const submit = vi.fn<ReturnType<typeof useSubmitContact>>();
+
+    submit.mockRejectedValueOnce(new Error('unreachable'));
+    submit.mockResolvedValueOnce({ status: 200 });
+    vi.mocked(useSubmitContact).mockReturnValue(submit);
+    renderPage();
+    fill('Email', 'someone@example.com');
+    fill('Message', 'Ten characters, at least.');
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+
+    const alert = await screen.findByRole('alert');
+    const typed = screen.getByDisplayValue('someone@example.com');
+
+    expect(alert.textContent).toBe('Your message was not sent. Try again.');
+    expect(typed).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+
+    const element = await screen.findByRole('status');
+    const stale = screen.queryByRole('alert');
+
+    expect(element).toBeTruthy();
+    expect(stale).toBeNull();
   });
 });

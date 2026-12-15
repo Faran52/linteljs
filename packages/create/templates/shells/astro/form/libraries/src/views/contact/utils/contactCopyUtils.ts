@@ -10,6 +10,7 @@ const CONTACT_COPY_KEYS = [
   'contact',
   'contactLede',
   'contactSent',
+  'contactSendFailed',
   'contactSend',
   'contactEmail',
   'contactMessage',

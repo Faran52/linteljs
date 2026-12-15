@@ -6,6 +6,7 @@ import {
 } from '@testing-library/react';
 
 import { AppProviders } from '@lib/providers/AppProviders';
+import { useSubmitContact } from '@apis/contact';
 
 import { ContactPage } from './ContactPage';
 
@@ -39,6 +40,34 @@ export const retypeEmail = (): void => {
 };
 
 export const headingCase = (renderPage: () => void): void => {};
+
+export const failedCases = (renderPage: () => void, fill: (label: string, value: string) => void): void => {
+  it('says a send failed, keeps what was typed and sends on the retry', async () => {
+    const submit = vi.fn<ReturnType<typeof useSubmitContact>>();
+
+    submit.mockRejectedValueOnce(new Error('unreachable'));
+    submit.mockResolvedValueOnce({ status: 200 });
+    vi.mocked(useSubmitContact).mockReturnValue(submit);
+    renderPage();
+    fill('Email', 'someone@example.com');
+    fill('Message', 'Ten characters, at least.');
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+
+    const alert = await screen.findByRole('alert');
+    const typed = screen.getByDisplayValue('someone@example.com');
+
+    expect(alert.textContent).toBe('Your message was not sent. Try again.');
+    expect(typed).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+
+    const element = await screen.findByRole('status');
+    const stale = screen.queryByRole('alert');
+
+    expect(element).toBeTruthy();
+    expect(stale).toBeNull();
+  });
+};
 
 export const expectSent = async (): Promise<void> => {
   const element = await screen.findByRole('status');

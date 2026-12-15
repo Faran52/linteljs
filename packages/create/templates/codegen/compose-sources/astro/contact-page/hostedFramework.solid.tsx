@@ -52,6 +52,8 @@ export const headingCase = (renderPage: () => void): void => {
   });
 };
 
+export const failedCases = (renderPage: () => void, fill: (label: string, value: string) => void): void => {};
+
 export const expectSent = async (): Promise<void> => {
   const sent = await screen.findByRole('status');
 

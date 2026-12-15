@@ -14,6 +14,7 @@ export const ContactPage: FC<ContactPageProps> = ({ translate }) => {
   const {
     fields,
     sent,
+    failed,
     submitting,
     canSubmit,
     onSubmit,
@@ -33,6 +34,7 @@ export const ContactPage: FC<ContactPageProps> = ({ translate }) => {
               <TextInput {...fields.email} />
               <TextInput {...fields.message} />
               <Button type="submit" disabled={!canSubmit || submitting}>{translate('contactSend')}</Button>
+              {failed ? <p {...styles.failed} role="alert">{translate('contactSendFailed')}</p> : null}
             </form>
           )}
     </main>

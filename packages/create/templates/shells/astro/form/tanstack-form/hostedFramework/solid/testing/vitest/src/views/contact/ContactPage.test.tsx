@@ -12,6 +12,8 @@ import { ContactPage } from './ContactPage';
 
 import type { ContactCopyKey } from './utils/contactCopyUtils';
 
+vi.mock('@apis/contact', { spy: true });
+
 const inEnglish = (key: ContactCopyKey): string => {
   return t(key);
 };
@@ -34,6 +36,10 @@ const fill = (label: string, value: string): void => {
 };
 
 describe('ContactPage', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
   it('refuses what the rules refuse, and says why beside the field', async () => {
     renderPage();
     fill('Email', 'not-an-address');

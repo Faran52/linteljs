@@ -5,4 +5,5 @@ export const styles = {
   pageTitle: { className: 'page-title' },
   pageLede: { className: 'page-lede' },
   sent: { className: 'sent' },
+  failed: { className: 'failed' },
 };
