@@ -3,7 +3,8 @@
   "layers": [
     "shared",
     "bindings/vue",
-    "app/vue"
+    "app/vue",
+    "kit/vue"
   ],
   "defaults": {
     "testing": "vitest",
