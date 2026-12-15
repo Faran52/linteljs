@@ -29,3 +29,19 @@ export interface Finding {
 
 // A plain file's stand-in for the project name, replaced in every write.
 export const NAME_TOKEN = 'linteljs-project-name';
+
+// The spellings TypeScript tries after a bare path.
+export const EXTENSIONS = [
+  '.ts',
+  '.tsx',
+  '.d.ts',
+  '.mts',
+  '.cts',
+  '.js',
+  '.jsx',
+  '.mjs',
+  '.cjs',
+  '.vue',
+  '.svelte',
+  '.astro',
+];

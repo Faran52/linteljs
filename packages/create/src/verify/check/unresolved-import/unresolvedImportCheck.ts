@@ -14,16 +14,17 @@ import {
   type Finding,
   type Tree,
 } from '../../constants';
+import {
+  type Files,
+  isFile,
+} from '../utils/fileUtils';
 
 import {
   CODE_FILE,
   DEPENDENCY_KEYS,
-  EXTENSIONS,
   HOST_MODULES,
   SPECIFIER,
 } from './constants';
-
-type Files = ReadonlyMap<string, string>;
 
 interface Found {
   directory: string;
@@ -47,29 +48,6 @@ const nearestJson = (files: Files, directory: string, name: string): Found | und
   const parent = posix.dirname(directory);
 
   return directory === '.' ? undefined : nearestJson(files, parent, name);
-};
-
-// TypeScript's lookup: the path, an added extension, an index file, and a `.js` spelling of a TypeScript source.
-const isFile = (files: Files, base: string): boolean => {
-  const stem = base.replace(/\.[cm]?jsx?$/u, '');
-  const spellings = EXTENSIONS
-    .flatMap((extension) => {
-      const spelled = [
-        `${base}${extension}`,
-        `${base}/index${extension}`,
-        `${stem}${extension}`,
-      ];
-
-      return spelled;
-    });
-  const candidates = [base, ...spellings];
-
-  return candidates
-    .some((candidate) => {
-      const normalized = posix.normalize(candidate);
-
-      return files.has(normalized);
-    });
 };
 
 const patternMatch = (pattern: string, specifier: string): string | undefined => {

@@ -16,29 +16,34 @@ const share = {
       order: 300,
     },
   ],
-  tsconfig: {
-    compilerOptions: {
-      paths: {
-        '@apis/*': ['./src/lib/apis/*'],
-        '@config': ['./src/config/index.ts'],
-      },
+};
+
+const tsconfig = JSON.stringify({
+  compilerOptions: {
+    paths: {
+      '@apis/*': ['./src/lib/apis/*'],
+      '@config': ['./src/config/index.ts'],
+      '@ui': ['./src/components/ui'],
     },
   },
+});
+
+const write = (path: string, content = '') => {
+  const written = {
+    path,
+    content,
+    source: 'shells/vite-react/base',
+  };
+
+  return written;
 };
 
 it('finds every setup file and alias target the tree lacks', () => {
   const tree = {
     writes: [
-      {
-        path: '__mocks__/setupMsw.ts',
-        content: '',
-        source: 'mocking/msw',
-      },
-      {
-        path: 'src/lib/apisClient.ts',
-        content: '',
-        source: 'data/fetch',
-      },
+      write('__mocks__/setupMsw.ts'),
+      write('src/lib/apisClient.ts'),
+      write('tsconfig.json', tsconfig),
     ],
     shares: [{ source: 'shells/vite-react/testing/vitest', share }],
   };
@@ -54,12 +59,17 @@ it('finds every setup file and alias target the tree lacks', () => {
     {
       check: 'missing-file',
       path: 'src/lib/apis/*',
-      detail: 'named by shells/vite-react/testing/vitest tsconfig paths @apis/*, absent from the tree',
+      detail: 'named by tsconfig.json paths @apis/*, absent from the tree',
     },
     {
       check: 'missing-file',
       path: 'src/config/index.ts',
-      detail: 'named by shells/vite-react/testing/vitest tsconfig paths @config, absent from the tree',
+      detail: 'named by tsconfig.json paths @config, absent from the tree',
+    },
+    {
+      check: 'missing-file',
+      path: 'src/components/ui',
+      detail: 'named by tsconfig.json paths @ui, absent from the tree',
     },
   ]);
 });
@@ -67,26 +77,12 @@ it('finds every setup file and alias target the tree lacks', () => {
 it('passes a tree holding every file its shares name', () => {
   const tree = {
     writes: [
-      {
-        path: '__mocks__/setupMsw.ts',
-        content: '',
-        source: 'mocking/msw',
-      },
-      {
-        path: '__mocks__/setupI18n.ts',
-        content: '',
-        source: 'testing/vitest',
-      },
-      {
-        path: 'src/lib/apis/client.ts',
-        content: '',
-        source: 'data/fetch',
-      },
-      {
-        path: 'src/config/index.ts',
-        content: '',
-        source: 'shells/vite-react/base',
-      },
+      write('__mocks__/setupMsw.ts'),
+      write('__mocks__/setupI18n.ts'),
+      write('src/lib/apis/client.ts'),
+      write('src/config/index.ts'),
+      write('src/components/ui/index.ts'),
+      write('tsconfig.json', tsconfig),
     ],
     shares: [
       { source: 'shells/vite-react/testing/vitest', share },
@@ -97,6 +93,56 @@ it('passes a tree holding every file its shares name', () => {
   const findings = missingFileCheck(tree);
 
   expect(findings).toEqual([]);
+});
+
+it('reads each alias target from its tsconfig.json directory and skips a tsconfig.json that does not parse', () => {
+  const tree = {
+    writes: [
+      write('apps/web/tsconfig.json', tsconfig),
+      write('apps/web/src/lib/apis/client.ts'),
+      write('apps/web/src/config/index.ts'),
+      write('src/components/ui/index.ts'),
+      write('tsconfig.json', '{ // comment\n}'),
+    ],
+    shares: [],
+  };
+
+  const findings = missingFileCheck(tree);
+
+  expect(findings).toEqual([
+    {
+      check: 'missing-file',
+      path: 'apps/web/src/components/ui',
+      detail: 'named by apps/web/tsconfig.json paths @ui, absent from the tree',
+    },
+  ]);
+});
+
+it('finds a tailwind entryPoint missing beside the eslint.config.ts that passes it', () => {
+  const eslintConfig = [
+    'export default linteljs({',
+    '  styling: \'tailwind\',',
+    '  tailwind: { entryPoint: \'./src/app/globals.css\' },',
+    '});',
+  ].join('\n');
+  const tree = {
+    writes: [
+      write('apps/web/eslint.config.ts', eslintConfig),
+      write('eslint.config.ts', eslintConfig),
+      write('apps/web/src/app/globals.css'),
+    ],
+    shares: [],
+  };
+
+  const findings = missingFileCheck(tree);
+
+  expect(findings).toEqual([
+    {
+      check: 'missing-file',
+      path: 'src/app/globals.css',
+      detail: 'named by eslint.config.ts tailwind entryPoint, absent from the tree',
+    },
+  ]);
 });
 
 it('finds every place root, pages directory and page file the tree lacks, a surface naming no page file', () => {

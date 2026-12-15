@@ -1,6 +1,11 @@
+import { posix } from 'node:path';
+
 import { pascalCase } from 'es-toolkit';
 
+import { parsedAs } from '@utils/objectUtils';
+
 import {
+  isShare,
   type Share,
   shareMergeOf,
   shareOf,
@@ -14,6 +19,12 @@ import {
   type Tree,
   type TreeShare,
 } from '../../constants';
+import {
+  type Files,
+  isFile,
+} from '../utils/fileUtils';
+
+import { ENTRY_POINT } from './constants';
 
 interface Named {
   path: string;
@@ -27,8 +38,8 @@ const PLACE_SETTINGS = new Set([
   'pages',
 ]);
 
-// A `setupFiles` entry names a file under `__mocks__/`; a tsconfig `paths` target names a file, or with `*` a
-// directory that must hold one; a `place` root and a `pages` entry each name a directory that must hold one.
+// A `setupFiles` entry names a file under `__mocks__/`; a `place` root and a `pages` entry each name a directory that
+// must hold one.
 const namedBy = ({ source, share }: TreeShare): Named[] => {
   const setupFiles = setupFilesOf(share)
     .map(({ file }) => {
@@ -39,21 +50,6 @@ const namedBy = ({ source, share }: TreeShare): Named[] => {
 
       return named;
     });
-  const compilerOptions = shareOf(shareOf(share, 'tsconfig'), 'compilerOptions');
-  const paths = shareOf(compilerOptions, 'paths');
-  const aliasTargets = Object.keys(paths)
-    .flatMap((alias) => {
-      return stringsOf(paths, alias)
-        .map((target) => {
-          const named: Named = {
-            path: target.replace(/^\.\//u, ''),
-            by: `${source} tsconfig paths ${alias}`,
-          };
-
-          return named;
-        });
-    });
-
   const place = stringRecordOf(share, 'place');
   const placeRoots = Object.entries(place)
     .filter(([root]) => {
@@ -80,12 +76,70 @@ const namedBy = ({ source, share }: TreeShare): Named[] => {
 
   const everyNamed = [
     ...setupFiles,
-    ...aliasTargets,
     ...placeRoots,
     ...pageDirectories,
   ];
 
   return everyNamed;
+};
+
+const writtenAs = (files: Files, name: string): [string, string][] => {
+  const written = [...files];
+
+  return written
+    .filter(([path]) => {
+      return posix.basename(path) === name;
+    });
+};
+
+// A written tsconfig.json's `paths` target, from its own directory, names a file, or with `*` a directory that must
+// hold one.
+const aliasTargetsOf = (files: Files): Named[] => {
+  return writtenAs(files, 'tsconfig.json')
+    .flatMap(([path, text]) => {
+      const tsconfig = parsedAs(text, isShare);
+
+      if (tsconfig === null) {
+        const none: Named[] = [];
+
+        return none;
+      }
+
+      const paths = shareOf(shareOf(tsconfig, 'compilerOptions'), 'paths');
+      const directory = posix.dirname(path);
+
+      return Object.keys(paths)
+        .flatMap((alias) => {
+          return stringsOf(paths, alias)
+            .map((target) => {
+              const named: Named = {
+                path: posix.join(directory, target),
+                by: `${path} paths ${alias}`,
+              };
+
+              return named;
+            });
+        });
+    });
+};
+
+// The tailwind entryPoint a written eslint.config.ts passes, from its own directory.
+const entryPointsOf = (files: Files): Named[] => {
+  return writtenAs(files, 'eslint.config.ts')
+    .flatMap(([path, text]) => {
+      const directory = posix.dirname(path);
+      const entryPoints = [...text.matchAll(ENTRY_POINT)];
+
+      return entryPoints
+        .map(([entryPoint]) => {
+          const named: Named = {
+            path: posix.join(directory, entryPoint),
+            by: `${path} tailwind entryPoint`,
+          };
+
+          return named;
+        });
+    });
 };
 
 const isPlaced = (placed: readonly string[], path: string): boolean => {
@@ -189,11 +243,14 @@ const scriptFilesOf = (composed: Share): Named[] => {
 };
 
 export const missingFileCheck = (tree: Tree): Finding[] => {
-  const placed = tree.writes
+  const entries = tree.writes
     .map((write) => {
-      return write.path;
-    });
+      const entry: [string, string] = [write.path, write.content];
 
+      return entry;
+    });
+  const files: Files = new Map(entries);
+  const placed = [...files.keys()];
   const named = tree.shares.flatMap(namedBy);
   const composed = tree.shares
     .reduce<Share>((merged, { share }) => {
@@ -203,17 +260,24 @@ export const missingFileCheck = (tree: Tree): Finding[] => {
     ...named,
     ...pageFilesOf(composed),
     ...scriptFilesOf(composed),
+    ...entryPointsOf(files),
   ];
+  const missingNamed = everyNamed
+    .filter((each) => {
+      return !isPlaced(placed, each.path);
+    });
+  const missingTargets = aliasTargetsOf(files)
+    .filter((target) => {
+      return target.path.endsWith('*') ? !isPlaced(placed, target.path) : !isFile(files, target.path);
+    });
+  const missing = [...missingNamed, ...missingTargets];
 
-  return everyNamed
-    .filter((named) => {
-      return !isPlaced(placed, named.path);
-    })
-    .map((named) => {
+  return missing
+    .map((each) => {
       const finding: Finding = {
         check: 'missing-file',
-        path: named.path,
-        detail: `named by ${named.by}, absent from the tree`,
+        path: each.path,
+        detail: `named by ${each.by}, absent from the tree`,
       };
 
       return finding;
