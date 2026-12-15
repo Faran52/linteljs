@@ -285,6 +285,19 @@ describe('changesRun', () => {
     ]);
   });
 
+  it.each([
+    '.agents/plugins/marketplace.json',
+    '.claude/settings.json',
+    '.cursor/hooks.json',
+    '.gemini/settings.json',
+    'package.json',
+    'apps/web/package.json',
+  ])('refuses a commented %s, naming it', (path) => {
+    expect(() => {
+      return changesOf(path, '{}', '{ // mine\n}');
+    }).toThrow(new SyntaxError(`${path} must be plain JSON, with no comments or trailing commas`));
+  });
+
   it('names the file a merge refuses', () => {
     expect(() => {
       return changesOf('.claude/settings.json', '{}', '[]');

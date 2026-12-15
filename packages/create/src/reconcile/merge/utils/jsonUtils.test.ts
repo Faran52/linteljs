@@ -24,6 +24,18 @@ describe('jsonObjectOf', () => {
       return jsonObjectOf('[]', 'a.json');
     }).toThrow(new TypeError('a.json must hold an object'));
   });
+
+  it.each([
+    '{ // a\n}',
+    '{"a":1,}',
+    '',
+  ])('refuses %j, which is not plain JSON, naming the file', (text) => {
+    expect(() => {
+      return jsonObjectOf(text, 'a.json');
+    }).toThrow(new SyntaxError('a.json must be plain JSON, with no comments or trailing commas', {
+      cause: expect.any(SyntaxError),
+    }));
+  });
 });
 
 describe('objectAt', () => {

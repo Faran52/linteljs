@@ -130,10 +130,4 @@ describe('geminiSettingsMerge', () => {
       return geminiSettingsMerge(world, TREE, PATH);
     }).toThrow(new TypeError(message));
   });
-
-  it('refuses text that is not JSON', () => {
-    expect(() => {
-      return geminiSettingsMerge('{ broken', TREE, PATH);
-    }).toThrow(SyntaxError);
-  });
 });

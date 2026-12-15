@@ -10,9 +10,13 @@ const textOf = (manifest: object): string => {
   return `${JSON.stringify(manifest, null, 2)}\n`;
 };
 
+const mergeOf = (world: string, tree: string): string => {
+  return packageJsonMerge(world, tree, 'package.json');
+};
+
 describe('packageJsonMerge', () => {
   it('keeps the project fields in place and appends the Tree fields it lacks', () => {
-    const merged = packageJsonMerge(textOf({
+    const merged = mergeOf(textOf({
       name: 'mine',
       description: 'd',
       type: 'commonjs',
@@ -32,7 +36,7 @@ describe('packageJsonMerge', () => {
   });
 
   it('joins the project entries with the Tree entries, the Tree winning a shared key', () => {
-    const merged = packageJsonMerge(textOf({
+    const merged = mergeOf(textOf({
       scripts: {
         dev: 'vite',
         lint: 'old',
@@ -81,7 +85,7 @@ describe('packageJsonMerge', () => {
   });
 
   it('replaces the fields the Tree owns whole', () => {
-    const merged = packageJsonMerge(textOf({
+    const merged = mergeOf(textOf({
       engines: {
         node: '>=18',
         yarn: '>=1',
@@ -100,7 +104,7 @@ describe('packageJsonMerge', () => {
   });
 
   it('keeps the project library fields over the Tree defaults', () => {
-    const merged = packageJsonMerge(textOf({
+    const merged = mergeOf(textOf({
       version: '3.1.0',
       exports: { '.': './lib/index.js' },
     }), textOf({
@@ -120,7 +124,7 @@ describe('packageJsonMerge', () => {
   });
 
   it('drops the linteljs field and the superseded devDependencies', () => {
-    const merged = packageJsonMerge(textOf({
+    const merged = mergeOf(textOf({
       linteljs: { target: 'react' },
       devDependencies: {
         prettier: '^3.0.0',
@@ -139,7 +143,7 @@ describe('packageJsonMerge', () => {
   });
 
   it('drops the superseded devDependencies when the Tree lists none', () => {
-    const merged = packageJsonMerge(textOf({ devDependencies: { globals: '^16.0.0' } }), textOf({ private: true }));
+    const merged = mergeOf(textOf({ devDependencies: { globals: '^16.0.0' } }), textOf({ private: true }));
     const expected = textOf({
       devDependencies: {},
       private: true,
@@ -149,7 +153,7 @@ describe('packageJsonMerge', () => {
   });
 
   it('takes the Tree value where the project value is not an object', () => {
-    const merged = packageJsonMerge(textOf({ scripts: 'odd' }), textOf({ scripts: { lint: 'eslint .' } }));
+    const merged = mergeOf(textOf({ scripts: 'odd' }), textOf({ scripts: { lint: 'eslint .' } }));
     const expected = textOf({ scripts: { lint: 'eslint .' } });
 
     expect(merged).toBe(expected);
@@ -157,7 +161,7 @@ describe('packageJsonMerge', () => {
 
   it('throws for a manifest that holds no object', () => {
     const run = (): string => {
-      return packageJsonMerge('[]\n', '{}\n');
+      return mergeOf('[]\n', '{}\n');
     };
 
     expect(run).toThrow(new TypeError('package.json must hold an object'));

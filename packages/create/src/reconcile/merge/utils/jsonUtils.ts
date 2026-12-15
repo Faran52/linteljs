@@ -6,14 +6,24 @@ import {
   type ShareValue,
 } from '@assemble/utils/shareUtils';
 
+// Refuses rather than reads as empty, since the merged text would replace what the project wrote.
 export const jsonObjectOf = (text: string, path: string): Share => {
-  const parsed: unknown = JSON.parse(text);
+  try {
+    const parsed: unknown = JSON.parse(text);
 
-  if (!isShare(parsed)) {
-    throw new TypeError(`${path} must hold an object`);
+    if (!isShare(parsed)) {
+      throw new TypeError(`${path} must hold an object`);
+    }
+
+    return parsed;
   }
+  catch (error) {
+    if (error instanceof SyntaxError) {
+      throw new SyntaxError(`${path} must be plain JSON, with no comments or trailing commas`, { cause: error });
+    }
 
-  return parsed;
+    throw error;
+  }
 };
 
 // An absent key reads as empty.

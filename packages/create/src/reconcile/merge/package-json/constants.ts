@@ -32,11 +32,3 @@ export const SPREAD: readonly string[] = [
   'resolutions',
   'allowScripts',
 ];
-
-// What typeof answers for a JSON.parse value, null included.
-export const JSON_TYPES: ReadonlySet<string> = new Set([
-  'boolean',
-  'number',
-  'object',
-  'string',
-]);
