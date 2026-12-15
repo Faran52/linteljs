@@ -32,7 +32,7 @@ export interface Finding {
 // A plain file's stand-in for the project name, replaced in every write.
 export const NAME_TOKEN = 'linteljs-project-name';
 
-// The spellings TypeScript tries after a bare path.
+// The spellings TypeScript tries after a bare path; a `.vue`, `.svelte` or `.astro` import names its extension.
 export const EXTENSIONS = [
   '.ts',
   '.tsx',
@@ -43,7 +43,4 @@ export const EXTENSIONS = [
   '.jsx',
   '.mjs',
   '.cjs',
-  '.vue',
-  '.svelte',
-  '.astro',
 ];

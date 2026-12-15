@@ -31,6 +31,34 @@ it('finds the path itself, an added extension, an index file and a .js spelling 
   ]);
 });
 
+it('finds a single-file component only by its full name', () => {
+  const components = new Map([
+    ['src/Island.vue', ''],
+    ['src/Panel.svelte', ''],
+    ['src/Layout.astro', ''],
+    ['src/menu/index.vue', ''],
+  ]);
+  const found = [
+    'src/Island.vue',
+    'src/Panel.svelte',
+    'src/Layout.astro',
+    'src/Island',
+    'src/Panel',
+    'src/Layout',
+    'src/menu',
+    'src/Island.js',
+  ]
+    .filter((base) => {
+      return isFile(components, base);
+    });
+
+  expect(found).toEqual([
+    'src/Island.vue',
+    'src/Panel.svelte',
+    'src/Layout.astro',
+  ]);
+});
+
 it('finds nothing for a path the files lack', () => {
   const found = isFile(files, 'src/missing');
 
