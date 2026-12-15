@@ -92,6 +92,8 @@ describe('TextInput', () => {
 
     const attribute = area.getAttribute('aria-describedby');
     expect(attribute).toBe('message-error');
+    const ariaInvalidAttribute = area.getAttribute('aria-invalid');
+    expect(ariaInvalidAttribute).toBe('true');
     const element = screen.getByText('Write at least ten characters.');
     expect(element).toBeTruthy();
 

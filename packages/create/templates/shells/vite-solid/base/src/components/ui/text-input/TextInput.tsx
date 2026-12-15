@@ -30,7 +30,7 @@ export const TextInput = (props: TextInputProps): JSX.Element => {
               id={props.id}
               name={props.id}
               value={props.value}
-              aria-invalid={props.error !== undefined}
+              aria-invalid={props.error === undefined ? 'false' : 'true'}
               aria-describedby={describedBy()}
               onBlur={() => {
                 props.onBlur?.();
@@ -47,7 +47,7 @@ export const TextInput = (props: TextInputProps): JSX.Element => {
               name={props.id}
               type={props.type ?? 'text'}
               value={props.value}
-              aria-invalid={props.error !== undefined}
+              aria-invalid={props.error === undefined ? 'false' : 'true'}
               aria-describedby={describedBy()}
               onBlur={() => {
                 props.onBlur?.();
