@@ -52,6 +52,11 @@
       "svelte-kit sync"
     ]
   },
+  "package": {
+    "imports": {
+      "#lib/*": "./src/lib/*"
+    }
+  },
   "gate": [
     "lint",
     "lint:types",
