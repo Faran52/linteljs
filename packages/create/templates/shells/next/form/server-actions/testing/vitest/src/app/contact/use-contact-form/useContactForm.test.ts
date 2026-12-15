@@ -45,6 +45,11 @@ const REFUSED: ContactState = {
   },
 };
 
+const FAILED: ContactState = {
+  stage: 'failed',
+  values: VALID,
+};
+
 const translate = (key: ContactKey): string => {
   return `t:${key}`;
 };
@@ -134,6 +139,60 @@ describe('useContactForm', () => {
     expect(email.error).toBe('t:contactEmailInvalid');
     expect(message.value).toBe(VALID.message);
     expect(message.error).toBeUndefined();
+  });
+
+  it('names a failed send and keeps the values', async () => {
+    const form = renderForm();
+
+    send.mockResolvedValue(FAILED);
+    fillValid(form);
+    post(form);
+
+    await waitFor(() => {
+      expect(form.current.failed).toBe(true);
+    });
+
+    const values = {
+      email: form.current.fields.email.value,
+      message: form.current.fields.message.value,
+    };
+
+    expect(values).toStrictEqual(VALID);
+    expect(form.current.submitting).toBe(false);
+    expect(form.current.sent).toBe(false);
+  });
+
+  it('drops the failure once a retry starts, and sends', async () => {
+    const { promise, resolve } = Promise.withResolvers<ContactState>();
+    const form = renderForm();
+
+    send.mockResolvedValueOnce(FAILED);
+    send.mockReturnValueOnce(promise);
+    fillValid(form);
+    post(form);
+
+    await waitFor(() => {
+      expect(form.current.failed).toBe(true);
+    });
+
+    post(form);
+
+    await waitFor(() => {
+      expect(form.current.submitting).toBe(true);
+    });
+
+    expect(form.current.failed).toBe(false);
+
+    await act(async () => {
+      resolve(SENT);
+      await promise;
+    });
+
+    await waitFor(() => {
+      expect(form.current.sent).toBe(true);
+    });
+
+    expect(form.current.failed).toBe(false);
   });
 
   it('posts to the action, submitting until the answer', async () => {

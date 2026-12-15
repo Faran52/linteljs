@@ -16,6 +16,7 @@ const ContactPage = (): ReactNode => {
   const {
     fields,
     sent,
+    failed,
     submitting,
     action,
   } = useContactForm((key) => {
@@ -36,6 +37,7 @@ const ContactPage = (): ReactNode => {
               <TextInput {...fields.email} />
               <TextInput {...fields.message} />
               <Button type="submit" disabled={submitting}>{t('contactSend')}</Button>
+              {failed ? <p className="failed" role="alert">{t('contactSendFailed')}</p> : null}
             </form>
           )}
     </main>

@@ -16,6 +16,7 @@ const ContactPage = (): ReactNode => {
   const {
     fields,
     sent,
+    failed,
     submitting,
     canSubmit,
     onSubmit,
@@ -37,6 +38,7 @@ const ContactPage = (): ReactNode => {
               <TextInput {...fields.email} />
               <TextInput {...fields.message} />
               <Button type="submit" disabled={!canSubmit || submitting}>{t('contactSend')}</Button>
+              {failed ? <p className="failed" role="alert">{t('contactSendFailed')}</p> : null}
             </form>
           )}
     </main>

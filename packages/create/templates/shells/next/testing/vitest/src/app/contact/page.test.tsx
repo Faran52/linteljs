@@ -16,6 +16,13 @@ import {
 import { chooseLanguage } from '@i18n/i18n';
 
 import ContactPage from './page';
+import { useContactForm } from './use-contact-form/useContactForm';
+
+vi.mock('./use-contact-form/useContactForm', { spy: true });
+
+interface ContactFormModule {
+  useContactForm: typeof useContactForm;
+}
 
 const last = languages.at(-1)?.id ?? 'en';
 
@@ -36,6 +43,10 @@ const fill = (label: string, value: string): void => {
 };
 
 describe('the contact route', () => {
+  beforeEach(() => {
+    vi.mocked(useContactForm).mockReset();
+  });
+
   afterEach(() => {
     document.cookie = `${languageStorageKey}=; max-age=-1; path=/`;
   });
@@ -88,6 +99,26 @@ describe('the contact route', () => {
 
     const element = await screen.findByRole('status');
     expect(element).toBeTruthy();
+  });
+
+  it('says a send failed, with Send open to try again', async () => {
+    const actual = await vi.importActual<ContactFormModule>('./use-contact-form/useContactForm');
+
+    vi.mocked(useContactForm).mockImplementation((translate) => {
+      const form = {
+        ...actual.useContactForm(translate),
+        failed: true,
+      };
+
+      return form;
+    });
+    open();
+
+    const alert = screen.getByRole('alert');
+    const send = screen.getByRole<HTMLButtonElement>('button', { name: 'Send' });
+
+    expect(alert.textContent).toBe('Your message was not sent. Try again.');
+    expect(send.disabled).toBe(false);
   });
 
   it('speaks the language chosen', () => {

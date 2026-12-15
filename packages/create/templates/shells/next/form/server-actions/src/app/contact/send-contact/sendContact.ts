@@ -1,10 +1,10 @@
 'use server';
 
 import { type ContactValues, validateContact } from '@services/contact-form/contactFormService';
-import { submitContact } from '@apis/contact/contactEndpoints';
+import { createSubmitContact } from '@apis/contact/contactEndpoints';
 
 export interface ContactState {
-  readonly stage: 'open' | 'refused' | 'sent';
+  readonly stage: 'open' | 'refused' | 'failed' | 'sent';
   readonly values: ContactValues;
 }
 
@@ -32,7 +32,19 @@ export const sendContact = async (previous: ContactState, formData: FormData): P
     return refused;
   }
 
-  await submitContact(values);
+  const submitContact = createSubmitContact();
+
+  try {
+    await submitContact(values);
+  }
+  catch {
+    const failed: ContactState = {
+      stage: 'failed',
+      values,
+    };
+
+    return failed;
+  }
 
   const sent: ContactState = {
     stage: 'sent',

@@ -19,6 +19,7 @@ export interface ContactFields {
 export interface ContactForm {
   fields: ContactFields;
   sent: boolean;
+  failed: boolean;
   submitting: boolean;
   action: (formData: FormData) => void;
 }
@@ -52,7 +53,7 @@ export const useContactForm = (translate: Translate): ContactForm => {
     label: string,
     extra: Partial<TextInputProps>,
   ): TextInputProps => {
-    const shown = left[name] || state.stage === 'refused';
+    const shown = left[name] || state.stage !== 'open';
 
     const props: TextInputProps = {
       id: name,
@@ -93,6 +94,8 @@ export const useContactForm = (translate: Translate): ContactForm => {
       message: field('message', messageLabel, { multiline: true }),
     },
     sent: state.stage === 'sent',
+    // The last answer stands until the next one, so a retry under way clears it here.
+    failed: state.stage === 'failed' && !submitting,
     // The page holds Send on this alone: a button held by a refusal could not resend before JavaScript loads.
     submitting,
     action,
