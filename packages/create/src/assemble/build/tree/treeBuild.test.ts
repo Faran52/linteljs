@@ -2530,7 +2530,7 @@ it.each([
   expect(setupTests).toBe(setup.join('\n'));
   expect(appConfig).toContain('const name = \'demo-app\';');
   expect(stylelintTailwind).toBe(tailwind);
-  expect(eslintConfig).toContain('framework: \'react-native\'');
+  expect(eslintConfig).toContain('framework: \'expo\'');
   expect(eslintConfig).toContain('\'expo-env.d.ts\'');
   expect(eslintConfig).toContain('testing: \'jest\'');
   expect(tailwindEntry).toBe(tailwind);

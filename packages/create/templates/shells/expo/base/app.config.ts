@@ -19,7 +19,6 @@ const config: ExpoConfig = {
   version: '1.0.0',
   orientation: 'portrait',
   userInterfaceStyle: 'automatic',
-  newArchEnabled: true,
   icon: ICON,
   ios: {
     supportsTablet: true,

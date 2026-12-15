@@ -71,7 +71,7 @@
     "build"
   ],
   "eslint": {
-    "framework": "react-native",
+    "framework": "expo",
     "typescript": true,
     "naming": {
       "src/**/*.tsx": "!([a-z]*[A-Z]*)",
