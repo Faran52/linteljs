@@ -1,0 +1,66 @@
+---
+import { type MessageKey, t } from '@i18n/i18n';
+
+import { styles } from './FormField.styles';
+
+interface Props {
+  id: string;
+  labelKey: MessageKey;
+  value?: string | undefined;
+  errorKey?: MessageKey | undefined;
+  multiline?: boolean;
+  type?: 'text' | 'email';
+}
+
+const {
+  id,
+  labelKey,
+  value,
+  errorKey,
+  multiline = false,
+  type = 'text',
+} = Astro.props;
+const invalid = errorKey !== undefined;
+const describedBy = invalid ? `${id}-error` : undefined;
+---
+
+<div {...styles.field}>
+  <label
+    {...styles.label}
+    for={id}
+    data-i18n={labelKey}
+  >{t(labelKey)}
+  </label>
+  {multiline
+    ? (
+        <textarea
+          {...styles.textarea(invalid)}
+          id={id}
+          name={id}
+          aria-invalid={invalid}
+          aria-describedby={describedBy}
+          set:text={value}
+        />
+      )
+    : (
+        <input
+          {...styles.input(invalid)}
+          id={id}
+          name={id}
+          type={type}
+          value={value}
+          aria-invalid={invalid}
+          aria-describedby={describedBy}
+        />
+      )}
+  {invalid
+    ? (
+        <p
+          {...styles.error}
+          id={describedBy}
+          data-i18n={errorKey}
+        >{t(errorKey)}
+        </p>
+      )
+    : null}
+</div>

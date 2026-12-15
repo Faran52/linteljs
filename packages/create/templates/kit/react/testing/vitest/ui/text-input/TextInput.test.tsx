@@ -64,4 +64,38 @@ describe('TextInput', () => {
     const expected = ['long enough now'];
     expect(typed).toEqual(expected);
   });
+
+  it('marks only the field a rule fails', () => {
+    const ignored = vi.fn();
+
+    render(
+      <>
+        <TextInput
+          id="email"
+          label="Email"
+          value="not-an-address"
+          error="Enter a valid email address."
+          onChange={ignored}
+        />
+        <TextInput
+          id="message"
+          label="Message"
+          multiline
+          value="long enough now"
+          error={undefined}
+          onChange={ignored}
+        />
+      </>,
+    );
+
+    const email = screen
+      .getByLabelText('Email')
+      .getAttribute('aria-invalid');
+    const message = screen
+      .getByLabelText('Message')
+      .getAttribute('aria-invalid');
+
+    expect(email).toBe('true');
+    expect(message).toBe('false');
+  });
 });

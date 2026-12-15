@@ -351,7 +351,7 @@
       },
       "astro-actions": {
         "label": "Astro Actions",
-        "hint": "Astro's own actions, nothing installed"
+        "hint": "Astro's own actions, served through the Node adapter"
       },
       "reactive-forms": {
         "label": "Reactive forms",

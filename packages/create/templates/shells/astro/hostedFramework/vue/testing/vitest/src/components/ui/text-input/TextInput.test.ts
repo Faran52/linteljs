@@ -62,4 +62,23 @@ describe('TextInput', () => {
     const expected2 = [[]];
     expect(actual3).toEqual(expected2);
   });
+
+  it('answers when a single-line field is left', async () => {
+    const field = mount(TextInput, {
+      props: {
+        id: 'email',
+        label: 'Email',
+        value: '',
+        error: undefined,
+      },
+    });
+
+    await field
+      .get('input')
+      .trigger('blur');
+
+    const blurred = field.emitted('blur');
+
+    expect(blurred).toEqual([[]]);
+  });
 });

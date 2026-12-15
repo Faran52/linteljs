@@ -1,0 +1,18 @@
+---
+import { actions } from 'astro:actions';
+
+import ContactView from '@views/contact/ContactView.astro';
+
+// Rendered per request: a static page cannot answer a post.
+export const prerender = false;
+
+const result = Astro.getActionResult(actions.contact);
+
+// The action answers a refusal as data, so an error is a failed send. Thrown here it is logged and answers the 500
+// page; thrown below the page it would cut the response short.
+if (result?.error !== undefined) {
+  throw result.error;
+}
+---
+
+<ContactView state={result?.data} />

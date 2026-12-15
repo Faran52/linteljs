@@ -320,7 +320,7 @@ export const QUESTIONS = [
       'server-actions': { label: 'Server Actions', hint: 'Next.js\'s own form actions, nothing installed' },
       'form-actions': { label: 'Form actions', hint: 'SvelteKit\'s own form actions, nothing installed' },
       'solid-actions': { label: 'Solid actions', hint: 'Solid\'s own actions, nothing installed' },
-      'astro-actions': { label: 'Astro Actions', hint: 'Astro\'s own actions, nothing installed' },
+      'astro-actions': { label: 'Astro Actions', hint: 'Astro\'s own actions, served through the Node adapter' },
       'reactive-forms': { label: 'Reactive forms', hint: 'Angular\'s own forms module, nothing installed' },
       'v-model': { label: 'v-model', hint: 'Vue\'s own input bindings, nothing installed' },
     },

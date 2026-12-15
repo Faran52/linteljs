@@ -28,6 +28,8 @@ const STORE_DRAWER = 'store/libraries/styling/tailwind/src';
 
 const ASTRO_FORM_DRAWER = 'form/libraries/hostedFramework/react/styling/tailwind/src';
 
+const ACTIONS_DRAWER = 'form/astro-actions/styling/tailwind/src';
+
 const ISLAND_DRAWER = 'form/tanstack-form/hostedFramework/non-react-islands/styling/tailwind/src';
 
 export const TARGETS: readonly Target[] = [
@@ -85,7 +87,14 @@ export const TARGETS: readonly Target[] = [
       { table: contactPage, path: `${ISLAND_DRAWER}/views/contact/ContactView.styles.ts` },
       {
         table: textInput,
-        path: 'hostedFramework/non-react/styling/tailwind/src/components/ui/text-input/TextInput.styles.ts',
+        path: 'hostedFramework/non-react-islands/styling/tailwind/src/components/ui/text-input/TextInput.styles.ts',
+      },
+      { table: contactPage, path: `${ACTIONS_DRAWER}/views/contact/ContactView.styles.ts` },
+      { table: textInput, path: `${ACTIONS_DRAWER}/components/ui/form-field/FormField.styles.ts` },
+      {
+        table: button,
+        path: `${ACTIONS_DRAWER}/components/ui/submit-button/SubmitButton.styles.ts`,
+        keys: ['md'],
       },
     ],
   },

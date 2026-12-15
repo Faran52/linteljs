@@ -42,6 +42,7 @@ export const VERSIONS: Record<string, string> = {
   // Angular's only route onto vitest.
   '@analogjs/vite-plugin-angular': '^3.0.1',
   '@astrojs/check': '^0.9.12',
+  '@astrojs/node': '^11.2.0',
   '@astrojs/react': '^7.1.9',
   '@astrojs/solid-js': '^8.0.1',
   '@astrojs/svelte': '^9.1.6',
@@ -124,7 +125,7 @@ export const VERSIONS: Record<string, string> = {
   '@vue/test-utils': '^2.6.0',
   '@nuxt/test-utils': '^4.5.0',
   'angular-eslint': '^22.8.0',
-  'astro': '^7.4.14',
+  'astro': '^7.5.1',
   'astro-eslint-parser': '^3.2.0',
   'eslint': '^10.16.0',
   // Not `eslint-config-next`, which bundles plugins the layers already cover.

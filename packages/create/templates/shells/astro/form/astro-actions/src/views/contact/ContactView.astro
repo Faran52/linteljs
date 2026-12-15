@@ -1,0 +1,63 @@
+---
+import { actions } from 'astro:actions';
+
+import { validateContact } from '@services/contact-form/contactFormService';
+import { t } from '@i18n/i18n';
+
+import FormField from '@ui/form-field/FormField.astro';
+import SubmitButton from '@ui/submit-button/SubmitButton.astro';
+
+import Layout from '@layouts/Layout.astro';
+
+import { styles } from './ContactView.styles';
+
+import type { ContactState } from '../../actions/send-contact/sendContact';
+
+interface Props {
+  // What the contact action answered, absent until a post.
+  state?: ContactState | undefined;
+}
+
+const { state } = Astro.props;
+const errors = state === undefined ? undefined : validateContact(state.values);
+---
+
+<Layout titleKey="contact">
+  <main {...styles.page}>
+    <h1 {...styles.pageTitle} data-i18n="contact">{t('contact')}</h1>
+    <p {...styles.pageLede} data-i18n="contactLede">{t('contactLede')}</p>
+
+    {state?.stage === 'sent'
+      ? (
+          <p
+            {...styles.sent}
+            role="status"
+            data-i18n="contactSent"
+          >{t('contactSent')}
+          </p>
+        )
+      : (
+          <form
+            method="POST"
+            action={actions.contact}
+            novalidate
+          >
+            <FormField
+              id="email"
+              type="email"
+              labelKey="contactEmail"
+              value={state?.values.email}
+              errorKey={errors?.email}
+            />
+            <FormField
+              id="message"
+              labelKey="contactMessage"
+              value={state?.values.message}
+              errorKey={errors?.message}
+              multiline
+            />
+            <SubmitButton labelKey="contactSend" />
+          </form>
+        )}
+  </main>
+</Layout>

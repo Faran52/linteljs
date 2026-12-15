@@ -75,6 +75,9 @@
       ".astro/**"
     ]
   },
+  "virtualModules": [
+    "astro:"
+  ],
   "gitignore": [
     "dist/",
     ".astro/"

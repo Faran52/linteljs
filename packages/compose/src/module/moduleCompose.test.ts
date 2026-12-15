@@ -1,11 +1,9 @@
-import { dirname, join } from 'node:path';
-
 import {
   readShipped,
   readSource,
   shippedVariants,
 } from '@mocks/shippedTree';
-import { mapValues, pick } from 'es-toolkit';
+import { pick } from 'es-toolkit';
 import {
   afterEach,
   describe,
@@ -15,6 +13,7 @@ import {
 } from 'vitest';
 
 import { SUBJECTS } from '../shipped/constants';
+import { shippedCompose } from '../shipped/shippedCompose';
 
 import { moduleCompose } from './moduleCompose';
 
@@ -98,22 +97,10 @@ const composedFrom = (subject: Subject, variant: Variant, trust: Trust, end: str
     return readSource(name).replaceAll(LF, end);
   };
 
-  const folder = dirname(subject.base);
-  const options = mapValues(variant.options, (name) => {
-    const path = join(folder, name);
-
-    return ended(path);
-  });
-  const modules = mapValues(subject.modules, ended);
-
-  return moduleCompose({
-    base: ended(subject.base),
-    options,
-    modules,
-    plainData: trust.plainData,
-    pureCalls: trust.pureCalls,
-    importGroups: subject.groups,
-  });
+  return shippedCompose({
+    ...subject,
+    ...trust,
+  }, variant, ended);
 };
 
 // What `read` answers for each variant of the subject, by the shipped file the variant writes.

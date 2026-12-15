@@ -11,16 +11,46 @@ const HOSTED_PARAMETERS: Readonly<Record<string, Parameter>> = {
   './hostedFramework': { question: 'hostedFramework', default: 'none' },
 };
 
+const CONFIG_PARAMETERS: Readonly<Record<string, Parameter>> = {
+  ...HOSTED_PARAMETERS,
+  './form': { question: 'form', default: 'astro-actions-off' },
+};
+
 export const ASTRO_SUBJECTS: readonly Subject[] = [
   {
     shell: 'astro',
     path: CONTACT,
+    where: { mocking: 'local' },
     base: MOCKING_BASE,
     parameters: { './mocking': { question: 'mocking' } },
     groups: PLAIN_GROUPS,
     plainData: [],
     pureCalls: [],
     modules: {},
+  },
+  {
+    shell: 'astro',
+    path: CONTACT,
+    where: { form: 'libraries', mocking: 'msw' },
+    base: MOCKING_BASE,
+    parameters: { './mocking': { question: 'mocking' } },
+    groups: PLAIN_GROUPS,
+    plainData: [],
+    pureCalls: [],
+    modules: {},
+  },
+  {
+    shell: 'astro',
+    path: CONTACT,
+    where: { form: 'astro-actions', mocking: 'msw' },
+    base: MOCKING_BASE,
+    parameters: { './mocking': { question: 'mocking' } },
+    groups: PLAIN_GROUPS,
+    plainData: [],
+    pureCalls: [],
+    modules: {},
+    // The endpoint reads `astro:env/server`, which only a server environment resolves.
+    header: '// @vitest-environment node',
   },
   {
     shell: 'astro',
@@ -47,7 +77,7 @@ export const ASTRO_SUBJECTS: readonly Subject[] = [
     path: 'astro.config.mjs',
     where: { styling: 'css' },
     base: 'astro/astro-config/astro.config.mjs',
-    parameters: HOSTED_PARAMETERS,
+    parameters: CONFIG_PARAMETERS,
     groups: PLAIN_GROUPS,
     plainData: [],
     pureCalls: [],
@@ -58,7 +88,7 @@ export const ASTRO_SUBJECTS: readonly Subject[] = [
     path: 'astro.config.mjs',
     where: { styling: 'tailwind' },
     base: 'astro/astro-config/astro.config.tailwind.mjs',
-    parameters: HOSTED_PARAMETERS,
+    parameters: CONFIG_PARAMETERS,
     groups: PLAIN_GROUPS,
     plainData: [],
     pureCalls: [],
@@ -69,7 +99,7 @@ export const ASTRO_SUBJECTS: readonly Subject[] = [
     path: 'astro.config.mjs',
     where: { styling: 'stylex' },
     base: 'astro/astro-config/astro.config.stylex.mjs',
-    parameters: HOSTED_PARAMETERS,
+    parameters: CONFIG_PARAMETERS,
     groups: PLAIN_GROUPS,
     plainData: [],
     pureCalls: [],

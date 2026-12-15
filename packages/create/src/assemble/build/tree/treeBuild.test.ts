@@ -1239,7 +1239,7 @@ it.each([
     hostedFramework: 'none',
     styling: 'css',
     mocking: 'local',
-    integration: 'export default defineConfig({});',
+    integration: 'export default defineConfig({\n  adapter: node({ mode: \'standalone\' }),\n});',
     vitestShape: 'export default factoryConfig;',
     setup: 'export {};\n',
     sheets: true,

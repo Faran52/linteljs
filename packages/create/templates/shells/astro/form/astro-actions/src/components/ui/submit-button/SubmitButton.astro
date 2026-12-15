@@ -1,0 +1,18 @@
+---
+import { type MessageKey, t } from '@i18n/i18n';
+
+import { styles } from './SubmitButton.styles';
+
+interface Props {
+  labelKey: MessageKey;
+}
+
+const { labelKey } = Astro.props;
+---
+
+<button
+  {...styles.md}
+  type="submit"
+  data-i18n={labelKey}
+>{t(labelKey)}
+</button>

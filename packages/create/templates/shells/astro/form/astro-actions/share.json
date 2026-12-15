@@ -1,3 +1,6 @@
 {
-  "$schema": "../../../../schemas/share.schema.json"
+  "$schema": "../../../../schemas/share.schema.json",
+  "dependencies": [
+    "@astrojs/node"
+  ]
 }
