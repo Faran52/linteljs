@@ -47,12 +47,15 @@
     "dev": "vite dev",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "paraglide": "paraglide-js compile --project ./project.inlang --outdir ./.svelte-kit/paraglide --strategy baseLocale --emit-ts-declarations",
+    "typecheck": "node --run paraglide && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "prepare": [
+      "node --run paraglide",
       "svelte-kit sync"
     ]
   },
   "package": {
+    "type": "module",
     "imports": {
       "#lib/*": "./src/lib/*"
     }

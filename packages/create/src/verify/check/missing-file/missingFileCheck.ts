@@ -177,8 +177,8 @@ const pageFilesOf = (dir: string, composed: Share): Named[] => {
     });
 };
 
-// A command runs a tree file only as the first operand of `node` or `tsx`; build outputs, globs and bin names elsewhere
-// in a command are not checked.
+// A command runs a tree file only as the first operand of `node` or `tsx`, and `node --run` names a script; build
+// outputs, globs and bin names elsewhere in a command are not checked.
 const RUNNERS = new Set([
   'node',
   'tsx',
@@ -202,7 +202,7 @@ const scriptFilesOf = (composed: Share): Named[] => {
 
           return tokens
             .flatMap((token, index) => {
-              if (!RUNNERS.has(token)) {
+              if (!RUNNERS.has(token) || tokens[index + 1] === '--run') {
                 const none: Named[] = [];
 
                 return none;

@@ -1157,7 +1157,7 @@ it.each([
       'export * from \'./setupRouter\';',
       '',
     ],
-    prepare: '"prepare": "husky && svelte-kit sync"',
+    prepare: '"prepare": "husky && node --run paraglide && svelte-kit sync"',
   },
   {
     styling: 'stylex',
@@ -1169,7 +1169,7 @@ it.each([
       'export * from \'./setupMsw\';',
       '',
     ],
-    prepare: '"prepare": "husky && svelte-kit sync && msw init"',
+    prepare: '"prepare": "husky && node --run paraglide && svelte-kit sync && msw init"',
   },
 ])('builds the sveltekit tree with its configs and setup under $styling and $mocking', async ({
   styling,
@@ -2286,6 +2286,15 @@ it.each(HOOK_SCRIPTS)('installs the hooks on %s from %s, in either layout', asyn
   expect(singlePackage).not.toContain(`"${other}"`);
   expect(monorepoPackage).toContain(`"${script}": "husky"`);
   expect(monorepoPackage).not.toContain(`"${other}"`);
+});
+
+it('installs the inlang plugin at a sveltekit monorepo\'s root, where the project\'s settings read it', async () => {
+  const tree = await managerTreeOf('npm', 'sveltekit', 'monorepo');
+  const rootPackage = contentOf(tree, 'package.json');
+  const settings = contentOf(tree, 'apps/demo-app/project.inlang/settings.json');
+
+  expect(rootPackage).toContain('"@inlang/plugin-message-format"');
+  expect(settings).toContain('"../../node_modules/@inlang/plugin-message-format/dist/index.js"');
 });
 
 it('reads no workspace folder for a single project', async () => {

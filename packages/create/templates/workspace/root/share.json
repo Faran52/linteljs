@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": [
+    "@inlang/plugin-message-format",
     "@linteljs/eslint-config",
     "@types/node",
     "eslint",

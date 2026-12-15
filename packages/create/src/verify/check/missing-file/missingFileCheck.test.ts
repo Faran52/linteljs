@@ -400,6 +400,7 @@ it('ignores a script that runs no file through node or tsx, or runs node on no f
             start: 'react-router-serve ./build/server/index.js',
             debug: 'node --inspect',
             prepare: ['husky', 'react-router typegen'],
+            typecheck: 'node --run typegen && tsc --noEmit',
           },
         },
       },

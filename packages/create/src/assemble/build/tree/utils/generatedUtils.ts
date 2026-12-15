@@ -21,6 +21,8 @@ import { bunfigWriter } from '../../../write/bunfig/bunfigWriter';
 import { eslintConfigWriter } from '../../../write/eslint-config/eslintConfigWriter';
 import { gitignoreWriter } from '../../../write/gitignore/gitignoreWriter';
 import { i18nConfigWriter } from '../../../write/i18n-config/i18nConfigWriter';
+import { INLANG_PLUGIN, INLANG_SETTINGS } from '../../../write/inlang-settings/constants';
+import { inlangSettingsWriter } from '../../../write/inlang-settings/inlangSettingsWriter';
 import { RECORD_FILE } from '../../../write/linteljs-record/constants';
 import { type LinteljsRecord, linteljsRecordWriter } from '../../../write/linteljs-record/linteljsRecordWriter';
 import { manifestWriter } from '../../../write/manifest/manifestWriter';
@@ -33,9 +35,11 @@ import { tsconfigWriter } from '../../../write/tsconfig/tsconfigWriter';
 import { yarnrcWriter } from '../../../write/yarnrc/yarnrcWriter';
 import { VERSIONS } from '../constants';
 
-// What the record states beyond the share: the project's name, the machine that made it and the questions asked.
+// What the generated files state beyond the share: the project's name and folder, the machine that made it and the
+// questions asked.
 export interface RecordProject {
   name: string;
+  dir: string;
   host: Host;
   questions: readonly Question[];
 }
@@ -153,8 +157,27 @@ const languagesOf = (answers: Answered): Language[] => {
   return ordered;
 };
 
+// Inlang's settings go beside the config for a share that lists its plugin.
+const inlangSettingsOf = (
+  share: Share,
+  languages: readonly Language[],
+  i18n: string,
+  dir: string,
+): TreeWrite[] => {
+  if (!stringsOf(share, 'devDependencies').includes(INLANG_PLUGIN)) {
+    const none: TreeWrite[] = [];
+
+    return none;
+  }
+
+  const text = inlangSettingsWriter(languages, i18n, dir);
+  const settings = [writeOf(INLANG_SETTINGS, text, 'assemble/write/inlang-settings')];
+
+  return settings;
+};
+
 // Written wherever the share places the i18n folder, whose modules import it.
-const i18nConfigsOf = (share: Share, answers: Answered): TreeWrite[] => {
+const i18nConfigsOf = (share: Share, answers: Answered, dir: string): TreeWrite[] => {
   const { i18n } = shareOf(share, 'place');
 
   if (!isString(i18n)) {
@@ -163,11 +186,15 @@ const i18nConfigsOf = (share: Share, answers: Answered): TreeWrite[] => {
     return none;
   }
 
-  const text = i18nConfigWriter(languagesOf(answers));
+  const languages = languagesOf(answers);
+  const text = i18nConfigWriter(languages);
   const path = posix.join(i18n, 'config.ts');
-  const config = [writeOf(path, text, 'assemble/write/i18n-config')];
+  const configs = [
+    writeOf(path, text, 'assemble/write/i18n-config'),
+    ...inlangSettingsOf(share, languages, i18n, dir),
+  ];
 
-  return config;
+  return configs;
 };
 
 // `eslint.framework` tells Nuxt from the other Vue shells.
@@ -312,7 +339,7 @@ export const generatedOf = (
     ...packageFiles,
     ...keyedOf(share),
     ...manifestsOf(share, answers),
-    ...i18nConfigsOf(share, answers),
+    ...i18nConfigsOf(share, answers, project.dir),
     ...nuxtConfigsOf(share),
     ...linteljsRecordsOf(share, answers, packageFiles, project),
   ];

@@ -428,6 +428,7 @@ export const selectionBuild = async (
   const packageFiles = [packageJsonOf(packageShare, host, catalogued), ...managerFiles];
   const generated = generatedOf(share, answers, packageFiles, {
     name,
+    dir,
     host,
     questions,
   });

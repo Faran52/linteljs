@@ -12,6 +12,7 @@ import { bunfigWriter } from '../../../write/bunfig/bunfigWriter';
 import { eslintConfigWriter } from '../../../write/eslint-config/eslintConfigWriter';
 import { gitignoreWriter } from '../../../write/gitignore/gitignoreWriter';
 import { i18nConfigWriter } from '../../../write/i18n-config/i18nConfigWriter';
+import { inlangSettingsWriter } from '../../../write/inlang-settings/inlangSettingsWriter';
 import { type LinteljsRecord, linteljsRecordWriter } from '../../../write/linteljs-record/linteljsRecordWriter';
 import { manifestWriter } from '../../../write/manifest/manifestWriter';
 import { packageJsonWriter } from '../../../write/package-json/packageJsonWriter';
@@ -43,6 +44,7 @@ const hostOf = (packageManager: Host['packageManager']): Host => {
 
 const PROJECT: RecordProject = {
   name: 'demo',
+  dir: '.',
   host: hostOf('pnpm'),
   questions: [],
 };
@@ -263,6 +265,28 @@ describe('generatedOf i18n config', () => {
     };
 
     expect(building).toThrow('the answers name an unknown language xx');
+  });
+});
+
+describe('generatedOf inlang settings', () => {
+  const inlangShare = {
+    place: { i18n: 'src/i18n' },
+    devDependencies: ['@inlang/plugin-message-format'],
+  };
+
+  it('writes the settings after the config for a share that lists the plugin', () => {
+    const writes = generatedOf(inlangShare, { languages: ['ja'] }, [], {
+      ...PROJECT,
+      dir: 'apps/web',
+    });
+    const config = i18nConfigWriter(['en', 'ja']);
+    const settings = inlangSettingsWriter(['en', 'ja'], 'src/i18n', 'apps/web');
+
+    const expected = [
+      writeOf('src/i18n/config.ts', config, 'assemble/write/i18n-config'),
+      writeOf('project.inlang/settings.json', settings, 'assemble/write/inlang-settings'),
+    ];
+    expect(writes).toEqual(expected);
   });
 });
 
