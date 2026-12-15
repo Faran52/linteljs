@@ -76,8 +76,8 @@ It asks the questions below, then runs five stages, each skippable with `--skip 
 5. **fix:** ESLint and Stylelint with `--fix`.
 
 The generated `eslint.config.ts` calls `linteljs` from `@linteljs/eslint-config`, one key per layer, which fixes
-the layer order. `check` runs lint, the banned-pattern check, Stylelint, the typecheck, coverage at 100% (unless
-`--testing none`), and the build.
+the layer order. `check` runs lint, the banned-pattern check, Stylelint, the typecheck, coverage at 100%, and
+the build.
 
 The starter is linteljs's own, not a framework scaffolder's. Every app target but the web extension gets a header with
 tabs, Home, About and Version pages, and a status page for each 403, 404 and crash the target can produce. React,
@@ -106,7 +106,7 @@ the target offers it. Passing any answer flag makes the run non-interactive, wit
 | Surfaces | `--surfaces` | `popup`, `background`, `devtools-panel` (vite-crx) | `popup,background` |
 | UI framework | `--hosted` | `react`, `vue`, `svelte`, `solid` (vite-crx, astro) | none |
 | Repository layout | `--layout` | `single`, `monorepo` (1 to 20 projects under `apps/` and `packages/`; not with `--existing`) | `single` |
-| Testing | `--testing` | `vitest`, `jest` (expo only, through `jest-expo`; `vitest` reads as `jest` there), `none` | `vitest`, `jest` on expo |
+| Testing | `--testing` | `vitest`, `jest` (expo only, through `jest-expo`; `vitest` reads as `jest` there) | `vitest`, `jest` on expo |
 | E2E testing | `--e2e` | `playwright`, `maestro` (expo only; not on typescript); recorded, the suite arrives in a later release | none |
 | Component stories | `--stories` | `storybook` (not on vite-solid, expo, vite-crx, typescript or a plain or Solid astro); recorded, the stories arrive in a later release | none |
 | Libraries | `--libraries` | `zod`, `es-toolkit`, `ts-pattern`, `t3-env` | `es-toolkit` |
@@ -124,7 +124,7 @@ the target offers it. Passing any answer flag makes the run non-interactive, wit
 A list takes comma-separated values or the flag repeated.
 
 ```bash
-npx @linteljs/create my-app --target sveltekit --libraries zod,es-toolkit --testing none
+npx @linteljs/create my-app --target sveltekit --libraries zod,es-toolkit
 ```
 
 ```text

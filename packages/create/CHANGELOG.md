@@ -57,6 +57,8 @@ when a version's change lives in a sibling it is described there instead:
 - **The web extension asks no form, data or mocking question.** It renders no contact page, so those answers
   wrote dependencies nothing used. A `linteljs.config.json` for `webextension` that carries `form`, `data` or
   `mocking` is now refused; remove the key. The hosted framework still brings its plugin, `tsconfig` and lint layer.
+- **Every project has tests.** `--testing none` is refused, and so is a `linteljs.config.json` that records
+  `"testing": "none"`: name the target's runner, `jest` on expo and `vitest` elsewhere.
 
 ### Added
 

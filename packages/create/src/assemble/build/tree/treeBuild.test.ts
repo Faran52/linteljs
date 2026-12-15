@@ -351,36 +351,11 @@ describe('treeBuild on a crafted shell', () => {
     ]);
   });
 
-  it('leaves the suites out when testing is none', async () => {
-    const tree = await treeBuild(root, QUESTIONS, HOST, RECORD, craftedOf('demo', {
-      target: 'demo',
-      styling: 'plain',
-      testing: 'none',
-    }));
-    const paths = tree.writes
-      .map(({ path }) => {
-        return path;
-      });
-
-    expect(paths).toEqual([
-      'src/lib/a.ts',
-      'src/lib/web.ts',
-      'src/lib/dup.ts',
-      'src/components/ui/b.ts',
-      'src/lib/plain.ts',
-      'index.html',
-      'src/main.ts',
-      'package.json',
-      'pnpm-workspace.yaml',
-      'linteljs.config.json',
-    ]);
-  });
-
   it('reads an unanswered question\'s off folder', async () => {
     const tree = await treeBuild(root, QUESTIONS, HOST, RECORD, craftedOf('demo', {
       target: 'demo',
       styling: 'forms',
-      testing: 'none',
+      testing: 'vitest',
     }));
     const sources = tree.writes
       .map(({ source }) => {
@@ -394,7 +369,7 @@ describe('treeBuild on a crafted shell', () => {
     const tree = await treeBuild(root, QUESTIONS, HOST, RECORD, craftedOf('demo', {
       target: 'demo',
       styling: 'forms',
-      testing: 'none',
+      testing: 'vitest',
     }));
     const sources = tree.writes
       .map(({ source }) => {
@@ -407,7 +382,7 @@ describe('treeBuild on a crafted shell', () => {
   it('writes a shell with no layers and no place as it stands', async () => {
     const tree = await treeBuild(root, QUESTIONS, HOST, RECORD, craftedOf('bare', {
       target: 'bare',
-      testing: 'none',
+      testing: 'vitest',
     }));
     const paths = tree.writes
       .map(({ path }) => {
@@ -425,7 +400,7 @@ describe('treeBuild on a crafted shell', () => {
   it('replaces the name token in every write with the project name', async () => {
     const tree = await treeBuild(root, QUESTIONS, HOST, RECORD, craftedOf('bare', {
       target: 'bare',
-      testing: 'none',
+      testing: 'vitest',
     }));
     const contents = tree.writes
       .map(({ content }) => {
@@ -444,7 +419,7 @@ describe('treeBuild on a crafted shell', () => {
     const tree = await treeBuild(root, QUESTIONS, HOST, RECORD, craftedOf('keyed', {
       target: 'keyed',
       styling: 'extra',
-      testing: 'none',
+      testing: 'vitest',
     }));
     const generated = tree.writes
       .map(({
@@ -521,7 +496,7 @@ describe('treeBuild on a crafted shell', () => {
     const tree = await treeBuild(root, QUESTIONS, HOST, RECORD, craftedOf('aliased', {
       target: 'aliased',
       styling,
-      testing: 'none',
+      testing: 'vitest',
     }));
     const content = contentOf(tree, 'tsconfig.json');
     const tsconfig: unknown = JSON.parse(String(content));
@@ -532,7 +507,7 @@ describe('treeBuild on a crafted shell', () => {
   it('writes the release age policy then the overrides for a share with no builds', async () => {
     const tree = await treeBuild(root, QUESTIONS, HOST, RECORD, craftedOf('pinned', {
       target: 'pinned',
-      testing: 'none',
+      testing: 'vitest',
     }));
     const workspace = tree.writes
       .find(({ path }) => {
@@ -549,12 +524,12 @@ describe('treeBuild on a crafted shell', () => {
     const extra = await selectionOf(root, QUESTIONS, HOST, RECORD, craftedOf('demo', {
       target: 'demo',
       styling: 'extra',
-      testing: 'none',
+      testing: 'vitest',
     }));
     const plain = await selectionOf(root, QUESTIONS, HOST, RECORD, craftedOf('demo', {
       target: 'demo',
       styling: 'plain',
-      testing: 'none',
+      testing: 'vitest',
     }));
 
     expect(extra).not.toEqual(plain);
@@ -659,7 +634,7 @@ describe('treeBuild on a crafted shell', () => {
   it('reads every file through the reader it is given', async () => {
     const selection = await selectionOf(root, QUESTIONS, HOST, RECORD, craftedOf('bare', {
       target: 'bare',
-      testing: 'none',
+      testing: 'vitest',
     }));
 
     const read = async (path: string): Promise<string> => {
@@ -731,7 +706,7 @@ describe('treeBuild on a crafted shell', () => {
     const building = treeBuild(root, QUESTIONS, HOST, RECORD, craftedOf('demo', {
       target: 'demo',
       styling: 'plain',
-      testing: 'none',
+      testing: 'vitest',
     }));
 
     await expect(building).rejects.toThrow(`${gone} is gone`);

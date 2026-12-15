@@ -15,7 +15,7 @@ import { answersCheck } from './answersCheck';
 const catalogOf = (): Catalog => {
   const catalog: Catalog = {
     values: {
-      testing: ['vitest', 'none'],
+      testing: ['vitest'],
       form: ['react-hook-form', 'react-actions'],
       data: [
         'rtk-query',
@@ -65,17 +65,22 @@ it('fills each asked question with its offered default and skips the unasked', a
 
 it('takes the shell default over the question default where the shell names one', async () => {
   const questions = await manifestReader();
+  const { values, ...offered } = catalogOf();
   const catalog: Catalog = {
-    ...catalogOf(),
+    ...offered,
+    values: {
+      ...values,
+      testing: ['vitest', 'jest'],
+    },
     defaults: {
-      testing: 'none',
+      testing: 'jest',
       styling: 'tailwind',
     },
   };
   const actual = answersCheck(questions, catalog, { target: 'vite-react' });
 
   expect(actual).toMatchObject({
-    testing: 'none',
+    testing: 'jest',
     styling: 'tailwind',
     form: 'react-actions',
   });
@@ -161,7 +166,7 @@ it.each<[string, Answered, RegExp]>([
   [
     'a value the shell lacks',
     { testing: 'jest' },
-    /--testing jest is not offered here; pick from: vitest, none/u,
+    /--testing jest is not offered here; pick from: vitest$/u,
   ],
   [
     'an unasked question',
@@ -185,25 +190,24 @@ it.each<[string, Answered, RegExp]>([
   await expect(checking).rejects.toThrow(message);
 });
 
-it('refuses none where the shell\'s catalog does not offer it, and takes it where it does', async () => {
+it('refuses testing none, and takes none where the shell\'s catalog offers it', async () => {
   const questions = await manifestReader();
-  const vueCatalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-vue');
-  const reactCatalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
 
-  const vueChecking = (): Answered => {
-    return answersCheck(questions, vueCatalog, {
-      target: 'vite-vue',
+  const checking = (): Answered => {
+    return answersCheck(questions, catalog, {
+      target: 'vite-react',
       testing: 'none',
     });
   };
 
-  const react = answersCheck(questions, reactCatalog, {
+  const react = answersCheck(questions, catalog, {
     target: 'vite-react',
-    testing: 'none',
+    e2e: 'none',
   });
 
-  expect(vueChecking).toThrow('--testing none is not offered here; pick from: vitest');
-  expect(react.testing).toBe('none');
+  expect(checking).toThrow('--testing none is not offered here; pick from: vitest');
+  expect(react.e2e).toBe('none');
 });
 
 it('takes react-hook-form on astro with the react host only', async () => {

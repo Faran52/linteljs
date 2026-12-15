@@ -84,7 +84,7 @@ const SHELLS = join(TEMPLATES, 'shells');
 const SHELL = 'vite-react';
 
 const EVERY_VALUE: Given = {
-  testing: ['none', 'vitest'],
+  testing: ['vitest'],
   e2e: ['none', 'playwright'],
   stories: ['none', 'storybook'],
   libraries: [

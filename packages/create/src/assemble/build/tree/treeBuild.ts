@@ -145,10 +145,9 @@ const layerRead = async (
   root: string,
   layer: string,
   given: Given,
-  withTests: boolean,
   disk: DiskPort,
 ): Promise<Drawn[]> => {
-  const drawn = await layerReader(root, layer, given, withTests, disk);
+  const drawn = await layerReader(root, layer, given, true, disk);
 
   return drawn
     .map((drawer) => {
@@ -242,9 +241,8 @@ export const selectionOf = async (
   }
 
   const shell = `shells/${project.shell}`;
-  const withTests = answers.testing !== 'none';
   const answered = givenOf(questions, answers);
-  const walked = await layerReader(root, shell, answered, withTests, disk);
+  const walked = await layerReader(root, shell, answered, true, disk);
   const shellShare = foldedShare(walked);
   const given: Given = {
     ...answered,
@@ -252,11 +250,11 @@ export const selectionOf = async (
   };
   const layerReads = stringsOf(shellShare, 'layers')
     .map(async (layer) => {
-      return await layerRead(root, layer, given, withTests, disk);
+      return await layerRead(root, layer, given, disk);
     });
   const perLayer = await Promise.all(layerReads);
   const layers = perLayer.flat();
-  const shellDrawn = await layerReader(root, shell, given, withTests, disk);
+  const shellDrawn = await layerReader(root, shell, given, true, disk);
   const projectDrawn = await projectRead(root, host, disk);
   const common = await drawerReader(root, COMMON_ROOT, false, disk);
   const folded = foldedShare([...layers, ...shellDrawn]);

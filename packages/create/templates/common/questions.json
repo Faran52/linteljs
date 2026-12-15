@@ -207,10 +207,6 @@
       "jest": {
         "label": "Jest",
         "hint": "Through jest-expo, the runner Expo tests against"
-      },
-      "none": {
-        "label": "None",
-        "hint": "No test suite"
       }
     }
   },

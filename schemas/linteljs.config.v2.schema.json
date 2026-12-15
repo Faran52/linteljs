@@ -150,8 +150,7 @@
           "testing": {
             "enum": [
               "vitest",
-              "jest",
-              "none"
+              "jest"
             ]
           },
           "e2e": {

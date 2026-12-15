@@ -63,7 +63,7 @@ const v2 = (fields: object): object => {
 const OFFERS: Partial<Record<TargetId, ShellOffers>> = {
   'vite-react': {
     offered: {
-      testing: ['none', 'vitest'],
+      testing: ['vitest'],
       e2e: ['none', 'playwright'],
       router: ['react-router', 'tanstack-router'],
       surfaces: [],
@@ -74,7 +74,7 @@ const OFFERS: Partial<Record<TargetId, ShellOffers>> = {
   },
   'expo': {
     offered: {
-      testing: ['jest', 'none'],
+      testing: ['jest'],
       e2e: ['maestro', 'none'],
     },
     defaults: {},
@@ -333,9 +333,14 @@ describe('parseLinteljsConfig', () => {
       TARGET_CHOICES,
     ],
     [
+      'testing turned off',
+      config({ testing: 'none' }),
+      /testing must be one of: vitest, jest$/,
+    ],
+    [
       'an unknown testing choice',
       config({ testing: 'mocha' }),
-      /testing must be one of: vitest, jest, none/,
+      /testing must be one of: vitest, jest$/,
     ],
     [
       'a form library nested in a list',
@@ -538,17 +543,14 @@ describe('the router and the form libraries', () => {
     }).toThrow(message);
   });
 
-  it.each([
-    ['jest', 'jest'],
-    ['none', 'none'],
-  ])('reads testing %s on expo as %s', (testing, expected) => {
+  it('reads testing jest on expo', () => {
     const configText = config({
       target: 'expo',
-      testing,
+      testing: 'jest',
       e2e: 'maestro',
     });
     const parsed = answersOf(configText);
-    expect(parsed.testing).toBe(expected);
+    expect(parsed.testing).toBe('jest');
     expect(parsed.e2e).toBe('maestro');
   });
 

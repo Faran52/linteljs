@@ -297,7 +297,7 @@ describe('the vite-react target', () => {
       'stylex',
       'tailwind',
     ]],
-    ['testing', ['none', 'vitest']],
+    ['testing', ['vitest']],
   ])('offers %s', (key, values) => {
     const keys = Object.keys(offered);
 

@@ -14,16 +14,16 @@ import {
 
 describe('readAnswer', () => {
   it('reads a choice', () => {
-    const answer = readAnswer('testing', 'none');
-    expect(answer).toBe('none');
+    const answer = readAnswer('testing', 'jest');
+    expect(answer).toBe('jest');
 
     expect(() => {
       return readAnswer('testing', 'mocha');
-    }).toThrow('testing must be one of: vitest, jest, none');
+    }).toThrow('testing must be one of: vitest, jest');
 
     expect(() => {
       return readAnswer('testing', undefined);
-    }).toThrow('testing must be one of: vitest, jest, none');
+    }).toThrow('testing must be one of: vitest, jest');
   });
 
   it('reads an optional choice, absent as undefined', () => {
@@ -110,7 +110,7 @@ describe('readAnswer, on the wrong shape', () => {
   it('refuses a value wrapped in an array where one value belongs', () => {
     expect(() => {
       return readAnswer('testing', ['vitest']);
-    }).toThrow('testing must be one of: vitest, jest, none');
+    }).toThrow('testing must be one of: vitest, jest');
 
     expect(() => {
       return readAnswer('agents', [['codex']]);

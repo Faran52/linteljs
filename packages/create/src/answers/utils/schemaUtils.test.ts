@@ -171,7 +171,7 @@ describe('schemaFor', () => {
 });
 
 describe('schemaFor, on none', () => {
-  it('offers none in the enums of the questions with their own none, and where none is a value', () => {
+  it('offers none in the enums of the questions with their own none', () => {
     const schema = JSON.parse(schemaFor(QUESTIONS, REQUIRED_BY_TARGET)) as ProjectEnums;
     const { properties } = schema.properties.projects.items;
     const withNone = Object.keys(properties)
@@ -180,7 +180,6 @@ describe('schemaFor, on none', () => {
       });
     const expected = [
       'hostedFramework',
-      'testing',
       'e2e',
       'stories',
     ];

@@ -22,7 +22,7 @@ export type Layout = 'single' | 'monorepo';
 
 export type PackageManager = 'pnpm' | 'npm' | 'yarn' | 'bun';
 
-export type Testing = 'vitest' | 'jest' | 'none';
+export type Testing = 'vitest' | 'jest';
 
 export type E2e = 'playwright' | 'maestro';
 
@@ -230,7 +230,6 @@ export const QUESTIONS = [
     values: {
       vitest: { label: 'Vitest', hint: 'Test runner with built-in coverage' },
       jest: { label: 'Jest', hint: 'Through jest-expo, the runner Expo tests against' },
-      none: { label: 'None', hint: 'No test suite' },
     },
   },
   {

@@ -32,7 +32,7 @@ const questionOf = async (key: AnswerKey): Promise<Question> => {
 const catalogOf = (): Catalog => {
   const catalog: Catalog = {
     values: {
-      testing: ['vitest', 'none'],
+      testing: ['vitest', 'jest'],
       form: ['react-hook-form', 'react-actions'],
       data: [
         'rtk-query',
@@ -62,7 +62,7 @@ describe('offersCheck', () => {
     [
       'testing',
       {},
-      ['vitest', 'none'],
+      ['vitest', 'jest'],
     ],
     [
       'form',
