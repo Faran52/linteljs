@@ -1,12 +1,6 @@
 {
   "$schema": "../../../../../schemas/share.schema.json",
   "groups": {
-    "islands": [
-      "react",
-      "solid",
-      "svelte",
-      "vue"
-    ],
     "non-react": [
       "none",
       "solid",
