@@ -1345,14 +1345,22 @@ it.each([
 it.each([
   {
     hostedFramework: 'react',
+    form: 'react-hook-form',
     barrel: true,
   },
   {
     hostedFramework: 'vue',
+    form: 'react-hook-form',
     barrel: false,
   },
-])('adds the astro @ui alias only with the island barrel, under $hostedFramework and react-hook-form', async ({
+  {
+    hostedFramework: 'solid',
+    form: 'tanstack-form',
+    barrel: true,
+  },
+])('adds the astro @ui alias only with the island barrel, under $hostedFramework and $form', async ({
   hostedFramework,
+  form,
   barrel,
 }) => {
   const questions = await manifestReader();
@@ -1360,7 +1368,7 @@ it.each([
   const project = plannedOf(questions, catalog, {
     target: 'astro',
     hostedFramework,
-    form: 'react-hook-form',
+    form,
   }, 'demo-app');
   const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
   const placed = tree.writes
