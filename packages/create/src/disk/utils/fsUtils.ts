@@ -121,3 +121,11 @@ export const filesUnder = async (path: string): Promise<string[]> => {
       return left.localeCompare(right);
     });
 };
+
+// Never over an earlier backup: `.bak`, then `.bak.1`, `.bak.2` and so on.
+export const freeBackup = async (root: string, path: string, index = 0): Promise<string> => {
+  const backup = index === 0 ? `${path}.bak` : `${path}.bak.${String(index)}`;
+  const isTaken = await entryExists(join(root, backup));
+
+  return isTaken ? await freeBackup(root, path, index + 1) : backup;
+};

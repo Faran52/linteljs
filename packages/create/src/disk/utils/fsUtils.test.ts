@@ -22,6 +22,7 @@ import {
   entryExists,
   exists,
   filesUnder,
+  freeBackup,
   hasCode,
   isExecutableFile,
   readIfPresent,
@@ -161,5 +162,28 @@ describe('filesUnder', () => {
 
     const actual = await filesUnder(cwd);
     expect(actual).toEqual(['.a', join('b', '.c', 'd.txt')]);
+  });
+});
+
+describe('freeBackup', () => {
+  it('names .bak, then .bak.1, then .bak.2, never over an earlier backup', async () => {
+    const first = await freeBackup(cwd, 'eslint.config.js');
+    expect(first).toBe('eslint.config.js.bak');
+
+    await writeFile(join(cwd, first), 'one\n', 'utf8');
+    const second = await freeBackup(cwd, 'eslint.config.js');
+    expect(second).toBe('eslint.config.js.bak.1');
+
+    await symlink('missing.txt', join(cwd, second));
+    const third = await freeBackup(cwd, 'eslint.config.js');
+    expect(third).toBe('eslint.config.js.bak.2');
+  });
+
+  it('looks under the root it is given', async () => {
+    await mkdir(join(cwd, 'app'));
+    await writeFile(join(cwd, 'app', 'a.txt.bak'), 'one\n', 'utf8');
+
+    const actual = await freeBackup(join(cwd, 'app'), 'a.txt');
+    expect(actual).toBe('a.txt.bak.1');
   });
 });

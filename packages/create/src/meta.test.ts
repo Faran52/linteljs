@@ -92,8 +92,7 @@ const SHAPES: RingShape[] = [
   },
   {
     name: 'disk',
-    suffixes: {},
-    files: true,
+    suffixes: { write: 'Writer' },
   },
   {
     name: 'prompt',
@@ -203,7 +202,7 @@ describe.each(RINGED)('$name', (ring) => {
   });
 });
 
-// A ring of files has a barrel only when it reaches a world, as disk/ does.
+// A ring of files may hold a barrel, as answers/ does.
 const barrelRings = SHAPES
   .filter((ring) => {
     const hasBarrel = ring.files === undefined || existsSync(join(srcDir, ring.name, 'index.ts'));
