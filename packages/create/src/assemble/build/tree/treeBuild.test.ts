@@ -1854,7 +1854,7 @@ describe('the files an agent reads', () => {
         return path;
       })
       .filter((path) => {
-        return path.includes('/references/') || path.endsWith('AGENTS.md');
+        return path.includes('/references/') || path.endsWith('AGENTS.md') || path.endsWith('CLAUDE.md');
       });
   };
 
@@ -1894,6 +1894,8 @@ describe('the files an agent reads', () => {
       `${REFERENCES}/vue-reactivity.md`,
       'AGENTS.md',
       'apps/demo-app/AGENTS.md',
+      'CLAUDE.md',
+      'apps/demo-app/CLAUDE.md',
     ]);
 
     expect(root).toContain('- `apps/demo-app` - app, nuxt');

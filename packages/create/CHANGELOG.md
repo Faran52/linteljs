@@ -43,7 +43,7 @@ when a version's change lives in a sibling it is described there instead:
   - A test-runner switch is refused first: it writes nothing and exits 1.
   - `plugins/linteljs/` is rewritten. A path recorded there and no longer written is deleted, and the directories
     left empty with it. Nothing outside `plugins/linteljs/` is deleted.
-  - The agent files are rewritten: the rule copies, each project's `CLAUDE.md` and Copilot instructions,
+  - The agent files are rewritten: the rule copies, each project's Copilot instructions,
     and the marked block in each `AGENTS.md` and root adapter, whose other text stays yours. A rule copy
     no project needs now is printed as stale, never deleted.
   - The `@linteljs/*` versions behind are shown as a table, then a y/N. The `@linteljs/eslint-config` peers
@@ -166,7 +166,8 @@ when a version's change lives in a sibling it is described there instead:
   typegen reads that file without the aliases.
 - `AGENTS.md` is written for every agent choice, at the root and in each monorepo project, as a block between
   `<!-- linteljs:begin -->` and `<!-- linteljs:end -->`. Text outside the two markers is yours and survives a sync; a
-  file with only one of them is refused.
+  file with only one of them is refused. Claude Code gets a `CLAUDE.md` beside each that says `@AGENTS.md`, written
+  once.
 - Gemini CLI and Antigravity are agent choices, and read that `AGENTS.md`. Gemini CLI gets `.gemini/settings.json` (merged with a project's own), which adds `AGENTS.md` to
   `context.fileName` and runs the git and generated-file guards before a tool and the eslint warning and the
   banned-pattern check after it. Antigravity gets the rules in `.agents/rules/`, each with the `trigger` it
@@ -234,7 +235,7 @@ when a version's change lives in a sibling it is described there instead:
   per-project answer flag.
 - A monorepo's agent rules: `repo-structure` and `testing` get one copy per framework, `<rule>.<framework>` or
   `<rule>.package`, the other rules one copy each, globbed over the project directories they serve. Each project
-  gets its own `CLAUDE.md` or `AGENTS.md` with its facts, and each root adapter a projects block that `sync`
+  gets its own `AGENTS.md` with its facts, and each root adapter a projects block that `sync`
   keeps current. A single repo keeps `repo-structure.md`.
 - `sync` syncs every project of a monorepo, and `sync --add <name>` writes a new one: a TypeScript package to
   `packages/<name>/` by default, or with `--kind app` an app to `apps/<name>/` from the answer flags, `--yes`
@@ -426,7 +427,7 @@ when a version's change lives in a sibling it is described there instead:
   caller's repository as bare and husky sets its hooks path on the project.
 - `create --existing` keeps a `.gitignore` negation such as `!.env.example` in force: where it appends a pattern
   the negation is ordered after, such as `.env.*`, it appends the negation again after it.
-- A file the standard installs but never overwrites, such as `CLAUDE.md`, `AGENTS.md` or the test setup, is left
+- A file the standard installs but never overwrites, such as `CLAUDE.md` or the test setup, is left
   alone on every run.
 - A Next project sets `agentRules: false`, so `next dev` no longer rewrites the `CLAUDE.md` and `AGENTS.md` the
   project owns.

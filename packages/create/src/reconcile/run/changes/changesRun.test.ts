@@ -98,6 +98,8 @@ describe('changesRun', () => {
     'src/.hidden/a.ts',
     'apps/x/src/a.ts',
     'README.md',
+    'CLAUDE.md',
+    'apps/web/CLAUDE.md',
     'index.html',
     'angular.json',
     'app.json',

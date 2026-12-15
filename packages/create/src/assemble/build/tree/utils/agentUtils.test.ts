@@ -71,6 +71,22 @@ describe('agentWritesOf', () => {
     ]);
   });
 
+  it('writes the CLAUDE.md of a project with Claude Code after its AGENTS.md', () => {
+    const project = projectOf('packages/kit', ['claude-code']);
+    const writes = agentWritesOf(project, 'pnpm', RULES, []);
+    const last = writes.slice(-3);
+
+    expect(last).toMatchObject([
+      { path: 'packages/kit/AGENTS.md' },
+      {
+        path: 'CLAUDE.md',
+        content: '@AGENTS.md\n',
+        source: 'assemble/write/claude-md',
+      },
+      { path: 'packages/kit/CLAUDE.md' },
+    ]);
+  });
+
   it('reads the scripts of the root and of the project, each from its own package.json', () => {
     const project = projectOf('packages/kit', ['codex']);
     const writes = agentWritesOf(project, 'pnpm', RULES, [

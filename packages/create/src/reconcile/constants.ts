@@ -23,6 +23,10 @@ export const POLICY: readonly PolicyEntry[] = [
     kind: 'birth-only',
   },
   {
+    pattern: 'CLAUDE.md',
+    kind: 'birth-only',
+  },
+  {
     pattern: 'index.html',
     kind: 'birth-only',
   },

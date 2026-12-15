@@ -7,6 +7,7 @@ import { parsedAs } from '@utils/objectUtils';
 import { type TreeWrite } from '../../../../verify/constants';
 import { isShare, shareOf } from '../../../utils/shareUtils';
 import { agentsMdWriter } from '../../../write/agents-md/agentsMdWriter';
+import { claudeMdWriter } from '../../../write/claude-md/claudeMdWriter';
 import { ruleReferencesWriter } from '../../../write/rule-references/ruleReferencesWriter';
 import { picksOf, type RuleProject } from '../../../write/utils/ruleGroupUtils';
 
@@ -73,7 +74,15 @@ export const agentWritesOf = (
     .map(({ path, content }) => {
       return writeOf(path, content, 'assemble/write/agents-md');
     });
-  const agentWrites = [...references, ...agentsMd];
+  const claudeMd = claudeMdWriter([project])
+    .map(({ path, content }) => {
+      return writeOf(path, content, 'assemble/write/claude-md');
+    });
+  const agentWrites = [
+    ...references,
+    ...agentsMd,
+    ...claudeMd,
+  ];
 
   return agentWrites;
 };
