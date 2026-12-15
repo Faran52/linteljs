@@ -22,6 +22,9 @@ export interface Catalog {
   defaults: Answered;
 }
 
+// English ships with the shared i18n files; every other language has a folder of its own.
+const LANGUAGE_FOLDERS = ['shared/i18n/locales', 'shared/languages'];
+
 const shareAt = async (path: string): Promise<Share> => {
   const text = await readIfPresent(path);
   const share = text === null ? {} : parsedAs(text, isShare);
@@ -88,7 +91,7 @@ const defaultsOf = (share: Share): Answered => {
   return Object.fromEntries(entries);
 };
 
-// `root` holds `shells/<shell>/<question key>/<value or group>/` and `common/languages/`; the target names the shell.
+// `root` holds `shells/<shell>/<question key>/<value or group>/` and `LANGUAGE_FOLDERS`; the target names the shell.
 export const catalogReader = async (
   questions: readonly Question[],
   root: string,
@@ -107,12 +110,16 @@ export const catalogReader = async (
       return entry;
     });
   const values = await Promise.all(asked);
-  const languages = await directoriesIn(join(root, 'common', 'languages'));
+  const languageReads = LANGUAGE_FOLDERS
+    .map(async (folder) => {
+      return await directoriesIn(join(root, folder));
+    });
+  const languages = await Promise.all(languageReads);
   const common = await shareAt(join(root, COMMON_ROOT, 'share.json'));
   const share = await shareAt(join(root, shellFolder, 'share.json'));
   const found: Catalog = {
     values: Object.fromEntries(values),
-    languages,
+    languages: languages.flat(),
     defaults: {
       ...defaultsOf(common),
       ...defaultsOf(share),

@@ -55,8 +55,9 @@ const defaultPlanOf = (shell: string, questions: readonly Question[], catalog: C
 
 // A path ending in `/` is a folder, any other a file with that text.
 const TREE: Record<string, string> = {
-  'common/languages/en/': '',
-  'common/languages/ja/': '',
+  'common/': '',
+  'shared/i18n/locales/en/': '',
+  'shared/languages/ja/': '',
   'shells/demo/share.json': '{ "defaults": { "testing": "vitest", "libraries": ["zod"] } }',
   'shells/demo/base/src/': '',
   'shells/demo/testing/vitest/': '',

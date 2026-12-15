@@ -87,7 +87,7 @@ what the three share.
 
 ## `packages/create/templates/`
 
-Outside `src/`, laid out as the destination: `project/` is the tree a project receives, `common/` the manifest and the locale namespaces,
+Outside `src/`, laid out as the destination: `project/` is the tree a project receives, `common/` the manifest and the share every tree takes,
 `shells/`, `shared/`, `bindings/`, `app/` and `kit/` the question/value trees (a folder serving several values of one question takes a
 group name, listed under `groups` in that question folder's `share.json`),
 `fragments/` the pieces joined into one file (kept as an explicit list, since they have no
