@@ -37,12 +37,6 @@
   border-radius: var(--radius-md);
 }
 
-.status-action-outline {
-  color: var(--foreground);
-  background: transparent;
-  border-color: var(--border);
-}
-
 .status-actions {
   display: flex;
   flex-wrap: wrap;

@@ -32,6 +32,12 @@ const ACTIONS_DRAWER = 'form/astro-actions/styling/tailwind/src';
 
 const ISLAND_DRAWER = 'form/tanstack-form/hostedFramework/non-react-islands/styling/tailwind/src';
 
+// Astro's status pages are static: home is their one action, never outlined beside a retry.
+const ASTRO_STATUS = {
+  ...statusPage,
+  action: statusPage.action.off,
+};
+
 export const TARGETS: readonly Target[] = [
   {
     root: 'shells/vite-react',
@@ -76,7 +82,7 @@ export const TARGETS: readonly Target[] = [
     attribute: 'class',
     files: [
       { table: codeText, path: 'styling/tailwind/src/components/ui/code-text/CodeText.styles.ts' },
-      { table: statusPage, path: 'styling/tailwind/src/views/status/StatusView.styles.ts' },
+      { table: ASTRO_STATUS, path: 'styling/tailwind/src/views/status/StatusView.styles.ts' },
       { table: aboutPage, path: 'styling/tailwind/src/views/about/AboutView.styles.ts' },
       { table: versionPage, path: 'styling/tailwind/src/views/version/VersionView.styles.ts' },
       {

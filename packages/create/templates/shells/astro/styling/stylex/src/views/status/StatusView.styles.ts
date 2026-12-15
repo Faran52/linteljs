@@ -54,12 +54,6 @@ const sheet = stylex.create({
     borderColor: 'transparent',
     borderRadius: tokens.radiusMd,
   },
-
-  statusActionOutline: {
-    color: tokens.foreground,
-    backgroundColor: 'transparent',
-    borderColor: tokens.border,
-  },
 });
 
 export const styles = {
@@ -67,8 +61,5 @@ export const styles = {
   statusCode: stylex.props(sheet.statusCode),
   statusMessage: stylex.props(sheet.statusMessage),
   statusActions: stylex.props(sheet.statusActions),
-
-  action: (outlined: boolean): ReturnType<typeof stylex.props> => {
-    return stylex.props(sheet.statusAction, outlined && sheet.statusActionOutline);
-  },
+  action: stylex.props(sheet.statusAction),
 };
