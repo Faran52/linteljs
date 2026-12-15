@@ -11,6 +11,7 @@ import { antigravityRulesWriter } from '../../../write/antigravity-rules/antigra
 import { claudeMdWriter } from '../../../write/claude-md/claudeMdWriter';
 import { copilotRulesWriter } from '../../../write/copilot-rules/copilotRulesWriter';
 import { cursorRulesWriter } from '../../../write/cursor-rules/cursorRulesWriter';
+import { geminiSettingsWriter } from '../../../write/gemini-settings/geminiSettingsWriter';
 import { ruleReferencesWriter } from '../../../write/rule-references/ruleReferencesWriter';
 import { picksOf, type RuleProject } from '../../../write/utils/ruleGroupUtils';
 import { type RuleFile } from '../../../write/utils/ruleTextUtils';
@@ -83,6 +84,7 @@ export const agentWritesOf = (
   const copilotRules = copilotRulesWriter([project], fragmentTexts);
   const cursorRules = cursorRulesWriter([project], fragmentTexts);
   const antigravityRules = antigravityRulesWriter([project], fragmentTexts);
+  const geminiSettings = geminiSettingsWriter([project]);
   const agentWrites = [
     ...writtenBy('rule-references', references),
     ...writtenBy('agents-md', agentsMd),
@@ -90,6 +92,7 @@ export const agentWritesOf = (
     ...writtenBy('copilot-rules', copilotRules),
     ...writtenBy('cursor-rules', cursorRules),
     ...writtenBy('antigravity-rules', antigravityRules),
+    ...writtenBy('gemini-settings', geminiSettings),
   ];
 
   return agentWrites;

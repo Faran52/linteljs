@@ -116,6 +116,17 @@ describe('agentWritesOf', () => {
     });
   });
 
+  it('points Gemini CLI at AGENTS.md', () => {
+    const project = projectOf('.', ['gemini-cli']);
+    const writes = agentWritesOf(project, 'pnpm', RULES, []);
+    const last = writes.at(-1);
+
+    expect(last).toMatchObject({
+      path: '.gemini/settings.json',
+      source: 'assemble/write/gemini-settings',
+    });
+  });
+
   it('reads the scripts of the root and of the project, each from its own package.json', () => {
     const project = projectOf('packages/kit', ['codex']);
     const writes = agentWritesOf(project, 'pnpm', RULES, [

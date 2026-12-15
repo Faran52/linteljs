@@ -198,6 +198,24 @@ describe('changesRun', () => {
     ]);
   });
 
+  it('updates the merged .gemini/settings.json and keeps the other settings', () => {
+    const path = '.gemini/settings.json';
+    const changes = changesOf(path, '{"context":{"fileName":["AGENTS.md"]}}', '{"ui":{}}');
+    const merged = {
+      ui: {},
+      context: { fileName: ['AGENTS.md'] },
+    };
+
+    expect(changes).toStrictEqual([
+      {
+        kind: 'update',
+        path,
+        content: `${JSON.stringify(merged, null, 2)}\n`,
+        needsApproval: false,
+      },
+    ]);
+  });
+
   it('updates the merged pnpm-workspace.yaml with the merged workspace', () => {
     const changes = changesOf('pnpm-workspace.yaml', "overrides:\n  'a': '1'\n", 'linkWorkspacePackages: true\n');
 

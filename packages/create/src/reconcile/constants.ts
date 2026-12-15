@@ -1,3 +1,4 @@
+import { geminiSettingsMerge } from './merge/gemini-settings/geminiSettingsMerge';
 import { gitignoreMerge } from './merge/gitignore/gitignoreMerge';
 import { markedBlockMerge } from './merge/marked-block/markedBlockMerge';
 import { packageJsonMerge } from './merge/package-json/packageJsonMerge';
@@ -99,6 +100,11 @@ export const POLICY: readonly PolicyEntry[] = [
     pattern: 'AGENTS.md',
     kind: 'merged',
     merge: markedBlockMerge,
+  },
+  {
+    pattern: '.gemini/settings.json',
+    kind: 'merged',
+    merge: geminiSettingsMerge,
   },
   {
     pattern: '.gitignore',
