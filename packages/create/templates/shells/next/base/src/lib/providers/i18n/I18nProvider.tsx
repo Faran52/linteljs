@@ -33,8 +33,13 @@ export const I18nProvider = ({ children, language: initial = fallbackLanguage }:
     applyDocumentDirection(language);
   }, [language]);
 
+  // One zone on the server and in the browser, so a formatted date hydrates as it was rendered.
   return (
-    <NextIntlClientProvider locale={language} messages={resources[language].common}>
+    <NextIntlClientProvider
+      locale={language}
+      messages={resources[language].common}
+      timeZone="UTC"
+    >
       {children}
     </NextIntlClientProvider>
   );

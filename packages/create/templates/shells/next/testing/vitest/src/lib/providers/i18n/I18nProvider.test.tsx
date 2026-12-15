@@ -5,7 +5,7 @@ import {
   render,
   screen,
 } from '@testing-library/react';
-import { useTranslations } from 'next-intl';
+import { useTimeZone, useTranslations } from 'next-intl';
 
 import {
   languages,
@@ -25,6 +25,10 @@ const Home = (): ReactNode => {
   const t = useTranslations();
 
   return <p>{t('home')}</p>;
+};
+
+const Zone = (): ReactNode => {
+  return <p>{useTimeZone()}</p>;
 };
 
 describe('I18nProvider', () => {
@@ -63,5 +67,11 @@ describe('I18nProvider', () => {
     const html = renderToString(<I18nProvider><Home /></I18nProvider>);
 
     expect(html).toBe(`<p>${resources.en.common.home}</p>`);
+  });
+
+  it('gives the server a time zone, so next-intl has none to guess', () => {
+    const html = renderToString(<I18nProvider><Zone /></I18nProvider>);
+
+    expect(html).toBe('<p>UTC</p>');
   });
 });
