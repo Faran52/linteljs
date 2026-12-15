@@ -2,6 +2,7 @@ export {
   directoriesIn,
   entryExists,
   fileModeSet,
+  fileRemove,
   fileRename,
   filesUnder,
   freeBackup,

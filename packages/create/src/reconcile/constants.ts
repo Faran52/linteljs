@@ -1,3 +1,5 @@
+import { REFERENCES_DIR } from '@assemble/write/rule-references/constants';
+
 import { geminiSettingsMerge } from './merge/gemini-settings/geminiSettingsMerge';
 import { gitignoreMerge } from './merge/gitignore/gitignoreMerge';
 import { markedBlockMerge } from './merge/marked-block/markedBlockMerge';
@@ -116,6 +118,14 @@ export const POLICY: readonly PolicyEntry[] = [
     kind: 'merged',
     merge: pnpmWorkspaceMerge,
   },
+];
+
+// Our own names, relative to the workspace root; a file outside them is never deleted.
+export const REMOVABLE: readonly string[] = [
+  '.github/instructions/linteljs-*',
+  '.cursor/rules/linteljs-*',
+  '.agents/rules/linteljs-*',
+  `${REFERENCES_DIR}/**`,
 ];
 
 export const PROJECT_DIR = /^(?:apps|packages)\/[^/]+\//u;

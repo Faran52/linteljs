@@ -1,5 +1,6 @@
 import {
   mkdtemp,
+  readdir,
   readFile,
   rm,
   stat,
@@ -18,7 +19,7 @@ import {
   vi,
 } from 'vitest';
 
-import { type Change } from '@reconcile/types';
+import { type Change, type WrittenChange } from '@reconcile/types';
 
 import { changesWrite } from './changesWrite';
 
@@ -36,7 +37,7 @@ afterEach(async () => {
   });
 });
 
-const changeOf = (kind: Change['kind'], path: string, content: string): Change => {
+const changeOf = (kind: WrittenChange['kind'], path: string, content: string): Change => {
   const change: Change = {
     kind,
     path,
@@ -134,6 +135,50 @@ describe('changesWrite', () => {
     expect(created).toBe('b\n');
     await expect(backupStat).rejects.toThrow('ENOENT');
     expect(onNotice).toHaveBeenCalledExactlyOnceWith('Kept a.ts as it is: replacing it was declined');
+  });
+
+  it('deletes a removal alone, unasked, and names it', async () => {
+    await writeFile(join(root, 'ours.md'), 'ours\n');
+    await writeFile(join(root, 'mine.md'), 'mine\n');
+    const approved = vi.fn(declineAll);
+    const onNotice = vi.fn();
+    const changes: Change[] = [
+      {
+        kind: 'remove',
+        path: 'ours.md',
+        needsApproval: false,
+      },
+      changeOf('create', 'b.ts', 'b\n'),
+    ];
+
+    await changesWrite(changes, root, approved, onNotice);
+
+    const left = await readdir(root);
+    const names = new Set(left);
+    const expected = new Set(['b.ts', 'mine.md']);
+    expect(names).toStrictEqual(expected);
+    expect(approved).not.toHaveBeenCalled();
+    expect(onNotice).toHaveBeenCalledExactlyOnceWith('Removed ours.md: linteljs no longer writes it');
+  });
+
+  it('refuses a removal reached through a symbolic link, leaving its target in place', async () => {
+    const prefix = join(tmpdir(), 'linteljs-changes-outside-');
+    const outside = await mkdtemp(prefix);
+    await writeFile(join(outside, 'a.md'), 'mine\n');
+    await symlink(outside, join(root, 'link'));
+    const changes: Change[] = [
+      {
+        kind: 'remove',
+        path: 'link/a.md',
+        needsApproval: false,
+      },
+    ];
+
+    const writing = changesWrite(changes, root, approveAll, vi.fn());
+
+    await expect(writing).rejects.toThrow('a parent directory is a symbolic link');
+    const text = await readFile(join(outside, 'a.md'), 'utf8');
+    expect(text).toBe('mine\n');
   });
 
   it.each([

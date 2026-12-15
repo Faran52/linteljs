@@ -1,5 +1,6 @@
 import {
   fileModeSet,
+  fileRemove,
   fileRename,
   freeBackup,
   projectFileWriter,
@@ -18,6 +19,12 @@ export const changesWrite = async (
 ): Promise<void> => {
   for (const change of changes) {
     const path = await safeProjectPath(root, change.path);
+
+    if (change.kind === 'remove') {
+      await fileRemove(path);
+      onNotice(`Removed ${change.path}: linteljs no longer writes it`);
+      continue;
+    }
 
     if (change.kind === 'conflict') {
       if (!approved(change.path)) {

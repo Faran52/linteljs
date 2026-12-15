@@ -1,4 +1,17 @@
 import {
+  mkdir,
+  mkdtemp,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import {
+  dirname,
+  join,
+  relative,
+} from 'node:path';
+
+import {
   describe,
   expect,
   it,
@@ -73,5 +86,49 @@ describe('worldReader', () => {
     const text = world.get('package.json');
 
     expect(text).toBe(MINE);
+  });
+
+  it('adds our files found on disk, and no file of the project', async () => {
+    const prefix = join(tmpdir(), 'linteljs-world-');
+    const root = await mkdtemp(prefix);
+    const references = 'plugins/linteljs/skills/linteljs/references';
+    const files = [
+      '.cursor/rules/linteljs-testing.mdc',
+      '.cursor/rules/mine.mdc',
+      '.github/instructions/linteljs-testing.instructions.md',
+      '.github/workflows/ci.yml',
+      '.agents/rules/linteljs-testing.md',
+      `${references}/testing.md`,
+      `${references}/old/types.md`,
+    ];
+
+    for (const file of files) {
+      const folder = dirname(file);
+
+      await mkdir(join(root, folder), { recursive: true });
+      await writeFile(join(root, file), file);
+    }
+
+    const tree: Tree = {
+      writes: [],
+      dir: '.',
+      shares: [],
+    };
+    const read = vi.fn((path: string) => {
+      const shown = relative(root, path);
+
+      return Promise.resolve(shown);
+    });
+    const world = await worldReader(tree, root, read);
+    const paths = [...world.keys()];
+    await rm(root, { recursive: true });
+
+    expect(paths).toStrictEqual([
+      '.github/instructions/linteljs-testing.instructions.md',
+      '.cursor/rules/linteljs-testing.mdc',
+      '.agents/rules/linteljs-testing.md',
+      `${references}/old/types.md`,
+      `${references}/testing.md`,
+    ]);
   });
 });

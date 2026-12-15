@@ -898,7 +898,8 @@ The runner-switch refusal runs first. Then:
 - **`plugins/linteljs/` is written without asking**: the one tree no project edits.
 - **The agent files are written without asking**: the rules in the plugin's `references/`, and the
   `linteljs-*` files in `.cursor/rules/`, `.github/instructions/` and `.agents/rules/`.
-  A rule copy no project needs now is printed as stale and never deleted.
+  One no project needs now is deleted without asking, and the run names it. Only those names are: `linteljs-*` directly
+  in the three folders, and anything in `references/`. A merged or birth-only file of a dropped agent stays.
 - **`AGENTS.md` is a marked block**: sync rewrites what stands between `<!-- linteljs:begin -->` and
   `<!-- linteljs:end -->`, and appends the block to a file with neither marker. One marker alone, the two reversed or
   a repeat is refused, since where the user's text starts would be a guess.

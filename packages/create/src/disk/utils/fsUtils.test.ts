@@ -24,6 +24,7 @@ import {
   entryExists,
   exists,
   fileModeSet,
+  fileRemove,
   fileRename,
   filesUnder,
   freeBackup,
@@ -204,6 +205,22 @@ describe('fileRename', () => {
     const isLeft = await exists(from);
     expect(moved).toBe('a\n');
     expect(isLeft).toBe(false);
+  });
+});
+
+describe('fileRemove', () => {
+  it('deletes the one file', async () => {
+    const path = join(cwd, 'a.ts');
+    const beside = join(cwd, 'b.ts');
+    await writeFile(path, 'a\n');
+    await writeFile(beside, 'b\n');
+
+    await fileRemove(path);
+
+    const isLeft = await exists(path);
+    const isBesideLeft = await exists(beside);
+    expect(isLeft).toBe(false);
+    expect(isBesideLeft).toBe(true);
   });
 });
 

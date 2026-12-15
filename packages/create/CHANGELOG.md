@@ -42,10 +42,10 @@ when a version's change lives in a sibling it is described there instead:
   and `sync` no longer prints a diff per file.
   - A test-runner switch is refused first: it writes nothing and exits 1.
   - `plugins/linteljs/` is rewritten. A path recorded there and no longer written is deleted, and the directories
-    left empty with it. Nothing outside `plugins/linteljs/` is deleted.
+    left empty with it. Outside `plugins/linteljs/` only a rule file of ours is.
   - The agent files are rewritten: the rules, each agent's `linteljs-*` rule files,
-    and the marked block in each `AGENTS.md`, whose other text stays yours. A rule copy
-    no project needs now is printed as stale, never deleted.
+    and the marked block in each `AGENTS.md`, whose other text stays yours. A `linteljs-*`
+    rule file no project needs now is deleted and named in the output; a rule file of your own never is.
   - The `@linteljs/*` versions behind are shown as a table, then a y/N. The `@linteljs/eslint-config` peers
     and `jiti` missing or behind get their own y/N, then the `<pm> install` to run is printed.
   - A missing ESLint config is written. One that differs gets a y/N that moves it to the first free `.bak`,

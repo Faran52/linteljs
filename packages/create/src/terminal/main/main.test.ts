@@ -200,6 +200,46 @@ describe('a create run', () => {
   });
 });
 
+describe('a dropped agent', () => {
+  it('has its rule files deleted and named, and the project\'s own rule beside them kept', async () => {
+    const sink = silentPrinter();
+    const rules = join(root, 'app', '.cursor', 'rules');
+
+    await main([
+      ...CREATE,
+      '--agents',
+      'cursor',
+    ], depsOf());
+
+    const written = await readdir(rules);
+    await writeFile(join(rules, 'mine.mdc'), CHANGED);
+
+    await main([
+      ...CREATE,
+      '--agents',
+      'codex',
+    ], depsOf({ printer: sink }));
+
+    const left = await readdir(rules);
+    const notices = written
+      .map((name) => {
+        return `Removed .cursor/rules/${name}: linteljs no longer writes it`;
+      });
+    const removed = vi.mocked(sink.notice)
+      .mock.calls
+      .map(([message]) => {
+        return message;
+      })
+      .filter((message) => {
+        return message.startsWith('Removed');
+      });
+
+    expect(written).toContain('linteljs-testing.mdc');
+    expect(left).toStrictEqual(['mine.mdc']);
+    expect(removed).toStrictEqual(notices);
+  });
+});
+
 describe('a conflict', () => {
   const changedRun = async (deps: Partial<MainDeps>, argv: readonly string[]): Promise<string> => {
     await main(CREATE, depsOf());

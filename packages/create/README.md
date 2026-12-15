@@ -187,8 +187,9 @@ would strand are yours to port. Otherwise it takes four steps:
 1. `plugins/linteljs/` and the agent files are linteljs's, so they are rewritten without asking: the rules and
    each agent's `linteljs-*` rule files, and the block
    between `<!-- linteljs:begin -->` and `<!-- linteljs:end -->` in every `AGENTS.md`, whose other text is yours. A path linteljs recorded in `plugins/linteljs/` and no longer writes, such as a dropped agent's, is
-   deleted, and the directories that leaves empty go with it. Nothing outside it is ever deleted: a rule copy no
-   project needs now is printed as stale, for you to remove.
+   deleted, and the directories that leaves empty go with it. A rule no project needs now is deleted too, and the run
+   names each one: a `linteljs-*` file in `.github/instructions/`, `.cursor/rules/` or `.agents/rules/`, and any file in
+   the plugin's `references/`. No other file is ever deleted.
 2. The `@linteljs/*` versions in `package.json` that are behind are shown as a table, then a y/N. A range that is
    not a version, such as `workspace:*`, is never moved.
 3. The peers `@linteljs/eslint-config` needs that are missing or behind get their own y/N; on yes they are

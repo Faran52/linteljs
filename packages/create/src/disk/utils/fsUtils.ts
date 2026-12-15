@@ -10,6 +10,7 @@ import {
   readdir,
   readFile,
   rename,
+  unlink,
 } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 
@@ -134,6 +135,10 @@ export const freeBackup = async (root: string, path: string, index = 0): Promise
 
 export const fileRename = async (from: string, to: string): Promise<void> => {
   await rename(from, to);
+};
+
+export const fileRemove = async (path: string): Promise<void> => {
+  await unlink(path);
 };
 
 export const fileModeSet = async (path: string, mode: number): Promise<void> => {

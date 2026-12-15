@@ -248,6 +248,36 @@ describe('changesRun', () => {
     expect(run).toThrow(new TypeError('The Tree writes a.txt twice'));
   });
 
+  it('removes our files the Tree no longer writes, after every write, and no file of the project', () => {
+    const rule = '.cursor/rules/linteljs-testing.mdc';
+    const tree: Tree = {
+      writes: [writeOf(rule, 'a\n'), writeOf('README.md', 'r\n')],
+      dir: '.',
+      shares: [],
+    };
+    const world: World = new Map([
+      ['.cursor/rules/mine.mdc', 'mine\n'],
+      ['.cursor/rules/linteljs-hooks-order.mdc', 'edited\n'],
+      [rule, 'a\n'],
+      ['src/a.ts', 'a\n'],
+    ]);
+    const changes = changesRun(tree, world);
+
+    expect(changes).toStrictEqual([
+      {
+        kind: 'create',
+        path: 'README.md',
+        content: 'r\n',
+        needsApproval: false,
+      },
+      {
+        kind: 'remove',
+        path: '.cursor/rules/linteljs-hooks-order.mdc',
+        needsApproval: false,
+      },
+    ]);
+  });
+
   it('answers one Change per write, in Tree order', () => {
     const tree: Tree = {
       writes: [

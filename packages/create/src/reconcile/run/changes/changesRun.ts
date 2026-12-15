@@ -7,24 +7,7 @@ import {
   type PolicyEntry,
   type World,
 } from '../../types';
-
-const matches = (path: string, pattern: string): boolean => {
-  if (pattern.endsWith('/**')) {
-    const prefix = pattern.replace(/\*\*$/u, '');
-
-    return path.startsWith(prefix);
-  }
-
-  const source = pattern
-    .split('*')
-    .map((part) => {
-      return RegExp.escape(part);
-    })
-    .join('[^/]*');
-  const glob = new RegExp(`^${source}$`, 'u');
-
-  return glob.test(path);
-};
+import { isRemovable, matches } from '../../utils/patternUtils';
 
 const policyOf = (local: string): PolicyEntry | undefined => {
   return POLICY
@@ -98,14 +81,43 @@ const assertOnce = (tree: Tree): void => {
   }
 };
 
+// A file of ours that this Tree does not write: the agent was dropped, or the rule holds for no project now.
+const removalsOf = (tree: Tree, world: World): Change[] => {
+  const written = tree.writes
+    .map(({ path }) => {
+      return path;
+    });
+  const paths = new Set(written);
+
+  const found = [...world.keys()];
+
+  return found
+    .filter((path) => {
+      return isRemovable(path) && !paths.has(path);
+    })
+    .map((path) => {
+      const removal: Change = {
+        kind: 'remove',
+        path,
+        needsApproval: false,
+      };
+
+      return removal;
+    });
+};
+
 export const changesRun = (tree: Tree, world: World): Change[] => {
   assertOnce(tree);
 
-  return tree.writes
+  const written = tree.writes
     .map((write) => {
       return changeOf(write, world);
     })
     .filter((change) => {
       return change !== null;
     });
+  const removals = removalsOf(tree, world);
+  const changes = [...written, ...removals];
+
+  return changes;
 };

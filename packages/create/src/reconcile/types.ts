@@ -11,14 +11,22 @@ interface MergedPolicyEntry {
 
 export type PolicyEntry = PlainPolicyEntry | MergedPolicyEntry;
 
-// Each Tree path's text on disk, null where the file is absent.
+// Each Tree path's text on disk, null where the file is absent, and the text of each file of ours found there.
 export type World = ReadonlyMap<string, string | null>;
 
 export type Merge = (world: string, tree: string) => string;
 
-export interface Change {
+export interface WrittenChange {
   readonly kind: 'create' | 'update' | 'conflict';
   readonly path: string;
   readonly content: string;
   readonly needsApproval: boolean;
 }
+
+export interface Removal {
+  readonly kind: 'remove';
+  readonly path: string;
+  readonly needsApproval: false;
+}
+
+export type Change = WrittenChange | Removal;
