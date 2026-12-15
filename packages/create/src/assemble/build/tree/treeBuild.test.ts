@@ -8,7 +8,7 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { omit } from 'es-toolkit';
+import { omit, pick } from 'es-toolkit';
 import {
   afterEach,
   beforeEach,
@@ -203,6 +203,25 @@ const plannedOf = (
 
 const RELEASE_AGE = "minimumReleaseAge: 2880\nminimumReleaseAgeExclude:\n  - '@linteljs/*'\n";
 
+const PACKAGE = {
+  name: 'demo-app',
+  packageManager: 'pnpm@12.9.0',
+  engines: {
+    node: '>=22.18.0',
+    pnpm: '>=10.26.0',
+  },
+  devEngines: {
+    packageManager: {
+      name: 'pnpm',
+      onFail: 'error',
+    },
+  },
+};
+
+const PACKAGE_JSON = `${JSON.stringify(PACKAGE, null, 2)}\n`;
+
+const MEMBER_PACKAGE_JSON = `${JSON.stringify({ name: 'demo-app' }, null, 2)}\n`;
+
 describe('treeBuild on a crafted shell', () => {
   let root = '';
 
@@ -278,7 +297,7 @@ describe('treeBuild on a crafted shell', () => {
       TREE['extra/lib/dup.ts'],
       TREE['shells/demo/base/index.html'],
       TREE['shells/demo/base/src/main.ts'],
-      `${JSON.stringify({ name: 'demo-app' }, null, 2)}\n`,
+      PACKAGE_JSON,
       RELEASE_AGE,
     ]);
   });
@@ -403,7 +422,7 @@ describe('treeBuild on a crafted shell', () => {
 
     expect(contents).toEqual([
       '<title>demo-app</title>\n',
-      `${JSON.stringify({ name: 'demo-app' }, null, 2)}\n`,
+      PACKAGE_JSON,
       RELEASE_AGE,
     ]);
   });
@@ -442,7 +461,7 @@ describe('treeBuild on a crafted shell', () => {
     expect(generated).toEqual([
       [
         'package.json',
-        `${JSON.stringify({ name: 'demo-app' }, null, 2)}\n`,
+        PACKAGE_JSON,
         'assemble/write/package-json',
       ],
       [
@@ -538,9 +557,11 @@ describe('treeBuild on a crafted shell', () => {
         return !isWorkspaceFile(write);
       })
       .map((write) => {
+        const content = write.path === 'package.json' ? MEMBER_PACKAGE_JSON : write.content;
         const prefixed: TreeWrite = {
           ...write,
           path: `apps/demo-app/${write.path}`,
+          content,
         };
 
         return prefixed;
@@ -557,7 +578,7 @@ describe('treeBuild on a crafted shell', () => {
     expect(movedRest).toEqual(expected);
     expect(plainWorkspace).toBe(RELEASE_AGE);
     expect(movedWorkspace).toBe(expectedWorkspace);
-    expect(rootPackageJson).toBe('{\n  "name": "demo-app"\n}\n');
+    expect(rootPackageJson).toBe(PACKAGE_JSON);
     expect(moved.shares).toEqual(plain.shares);
   });
 
@@ -581,7 +602,7 @@ describe('treeBuild on a crafted shell', () => {
 
     expect(contents).toEqual([
       'read shells/bare/base/index.html',
-      `${JSON.stringify({ name: 'demo-app' }, null, 2)}\n`,
+      PACKAGE_JSON,
       RELEASE_AGE,
     ]);
   });
@@ -1905,6 +1926,72 @@ it('leaves the workspaces to pnpm-workspace.yaml in a pnpm monorepo root\'s pack
   const rootPackage = contentOf(tree, 'package.json');
 
   expect(rootPackage).not.toContain('"workspaces"');
+});
+
+const RECORDED_FIELDS = [
+  'packageManager',
+  'engines',
+  'devEngines',
+];
+
+const recordedOf = (manager: Host['packageManager']): Share => {
+  const packageManager = manager === 'bun' ? {} : { packageManager: `${manager}@4.12.0` };
+  const floors: Record<Host['packageManager'], string> = {
+    pnpm: '>=10.26.0',
+    npm: '>=9.6.5',
+    yarn: '>=4.0.0',
+    bun: '>=1.2.0',
+  };
+  const recorded = {
+    ...packageManager,
+    engines: {
+      node: '>=22.18.0',
+      [manager]: floors[manager],
+    },
+    devEngines: {
+      packageManager: {
+        name: manager,
+        onFail: 'error',
+      },
+    },
+  };
+
+  return recorded;
+};
+
+const RECORDING_MANAGERS: Host['packageManager'][] = [
+  'pnpm',
+  'npm',
+  'yarn',
+  'bun',
+];
+
+it.each(RECORDING_MANAGERS)('records %s and the node floor in a single project\'s package.json', async (manager) => {
+  const tree = await managerTreeOf(manager, 'vite-react', 'single');
+  const packageJson = shareParsed(writtenOf(tree, 'package.json'));
+  const recorded = pick(packageJson, RECORDED_FIELDS);
+  const expected = recordedOf(manager);
+
+  expect(recorded).toEqual(expected);
+});
+
+it.each(RECORDING_MANAGERS)('records %s and the node floor at a monorepo root only', async (manager) => {
+  const tree = await managerTreeOf(manager, 'vite-react', 'monorepo');
+  const rootPackage = shareParsed(writtenOf(tree, 'package.json'));
+  const rootRecorded = pick(rootPackage, RECORDED_FIELDS);
+  const expected = recordedOf(manager);
+  const projectRecorded = tree.writes
+    .filter(({ path }) => {
+      return path !== 'package.json' && path.endsWith('package.json');
+    })
+    .map(({ content }) => {
+      const packageJson = shareParsed(content);
+
+      return pick(packageJson, RECORDED_FIELDS);
+    });
+
+  expect(rootRecorded).toEqual(expected);
+  expect(projectRecorded).toEqual([{}]);
 });
 
 const HOOK_SCRIPTS: [Host['packageManager'], string, string][] = [

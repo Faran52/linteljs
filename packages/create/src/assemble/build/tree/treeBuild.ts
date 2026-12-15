@@ -24,6 +24,7 @@ import {
 import { type Given, layerReader } from '../../read/layer/layerReader';
 import {
   catalogOf,
+  hostRecordedOf,
   mergedShare,
   type Share,
   shareMergeOf,
@@ -505,8 +506,9 @@ const workspaceWritesOf = async (
   const catalogued = CATALOG_MANAGERS.includes(host.packageManager);
   const catalog = catalogOf([share, rootShare], VERSIONS);
   const rootPackageShare = host.packageManager === 'bun' ? workspacesCataloguedOf(rootShare, catalog) : rootShare;
+  const recordedRootShare = hostRecordedOf(rootPackageShare, host);
   const rootGenerated = [
-    packageJsonOf(rootPackageShare, host, catalogued),
+    packageJsonOf(recordedRootShare, host, catalogued),
     ...managerFilesOf([share, rootShare], host, WORKSPACE_GLOBS, catalog),
     ...keyedOf(rootShare),
   ];
@@ -557,7 +559,8 @@ export const selectionBuild = async (
   const unplaced = await unplacedOf([project, ...shell], read);
   const managerFiles = workspace === null ? managerFilesOf([share], host, [], {}) : [];
   const catalogued = workspace !== null && CATALOG_MANAGERS.includes(host.packageManager);
-  const packageFiles = [packageJsonOf(share, host, catalogued), ...managerFiles];
+  const packageShare = workspace === null ? hostRecordedOf(share, host) : share;
+  const packageFiles = [packageJsonOf(packageShare, host, catalogued), ...managerFiles];
   const generated = generatedOf(share, answers, packageFiles);
   const built = [
     ...placed,

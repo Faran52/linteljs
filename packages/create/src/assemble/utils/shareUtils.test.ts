@@ -6,6 +6,7 @@ import {
 
 import {
   catalogOf,
+  hostRecordedOf,
   isShare,
   mergedShare,
   releaseAgeExcludedOf,
@@ -325,5 +326,60 @@ describe('workspacesCataloguedOf', () => {
     };
 
     expect(share).toEqual(expected);
+  });
+});
+
+describe('hostRecordedOf', () => {
+  it('records the manager, its exact version and the floors in the package, keeping every other key', () => {
+    const share = hostRecordedOf({
+      package: { private: true },
+      scripts: { check: 'yarn lint' },
+    }, {
+      packageManager: 'yarn',
+      packageManagerVersion: '4.12.0',
+      nodeVersion: '26.0.0',
+    });
+    const expected = {
+      package: {
+        private: true,
+        packageManager: 'yarn@4.12.0',
+        engines: {
+          node: '>=22.18.0',
+          yarn: '>=4.0.0',
+        },
+        devEngines: {
+          packageManager: {
+            name: 'yarn',
+            onFail: 'error',
+          },
+        },
+      },
+      scripts: { check: 'yarn lint' },
+    };
+
+    expect(share).toEqual(expected);
+  });
+
+  it('writes no packageManager field for bun', () => {
+    const share = hostRecordedOf({}, {
+      packageManager: 'bun',
+      packageManagerVersion: '1.3.0',
+      nodeVersion: '26.0.0',
+    });
+    const recorded = shareOf(share, 'package');
+    const expected = {
+      engines: {
+        node: '>=22.18.0',
+        bun: '>=1.2.0',
+      },
+      devEngines: {
+        packageManager: {
+          name: 'bun',
+          onFail: 'error',
+        },
+      },
+    };
+
+    expect(recorded).toEqual(expected);
   });
 });

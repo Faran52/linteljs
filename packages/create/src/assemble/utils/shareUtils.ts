@@ -4,6 +4,12 @@ import {
   uniqWith,
 } from 'es-toolkit';
 
+import {
+  MANAGER_FLOORS,
+  NODE_FLOOR,
+} from '@config/constants';
+import { type Host } from '@config/types';
+
 export type ShareValue = string | number | boolean | null | ShareValue[] | Share;
 
 // A drawer's `share.json`: what it adds to the files the assembler generates. A mapped type, since a `Record`
@@ -201,4 +207,29 @@ export const workspacesCataloguedOf = (share: Share, catalog: Readonly<Record<st
   };
 
   return catalogued;
+};
+
+// The manager and node the project was made with. No bun `packageManager`: neither corepack nor pnpm's switch
+// knows bun.
+export const hostRecordedOf = (share: Share, host: Host): Share => {
+  const manager = host.packageManager;
+  const recorded = {
+    ...share,
+    package: {
+      ...shareOf(share, 'package'),
+      ...(manager === 'bun' ? {} : { packageManager: `${manager}@${host.packageManagerVersion}` }),
+      engines: {
+        node: `>=${NODE_FLOOR}`,
+        [manager]: `>=${MANAGER_FLOORS[manager]}`,
+      },
+      devEngines: {
+        packageManager: {
+          name: manager,
+          onFail: 'error',
+        },
+      },
+    },
+  };
+
+  return recorded;
 };
