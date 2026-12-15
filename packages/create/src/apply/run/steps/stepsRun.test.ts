@@ -59,6 +59,7 @@ const contextWith = (steps: readonly Step[]): StepContext => {
     },
     tree: {
       writes: [],
+      dir: '.',
       shares: [],
     },
     onNotice: vi.fn(),

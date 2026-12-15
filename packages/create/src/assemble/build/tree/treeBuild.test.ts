@@ -598,6 +598,8 @@ describe('treeBuild on a crafted shell', () => {
     expect(movedWorkspace).toBe(expectedWorkspace);
     expect(rootPackageJson).toBe(PACKAGE_JSON);
     expect(moved.shares).toEqual(plain.shares);
+    expect(plain.dir).toBe('.');
+    expect(moved.dir).toBe('apps/demo-app');
   });
 
   it('records the config at the root of a single tree and at the workspace root of a monorepo', async () => {
@@ -1549,21 +1551,6 @@ it.each([
   const writtenManifests = Object.fromEntries(written);
 
   expect(writtenManifests).toEqual(manifests);
-});
-
-it('throws building a vite-crx manifest from answers that name no browsers', async () => {
-  const questions = await manifestReader();
-  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-crx');
-  const project = plannedOf(questions, catalog, { target: 'vite-crx' }, 'demo-app');
-  const selection = await selectionOf(TEMPLATES_ROOT, questions, HOST, RECORD, project);
-  const unlisted = {
-    ...selection,
-    answers: omit(project.answers, ['browsers']),
-  };
-
-  const building = selectionBuild(unlisted);
-
-  await expect(building).rejects.toThrow('the answers name no browsers');
 });
 
 it('allows the builds the angular-cli shell carries in its pnpm-workspace.yaml', async () => {

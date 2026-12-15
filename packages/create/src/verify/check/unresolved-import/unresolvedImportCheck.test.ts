@@ -76,6 +76,7 @@ const files = {
 it('resolves relative, root, builtin, host, alias, package import and declared dependency specifiers', () => {
   const tree = {
     writes: written(files),
+    dir: '.',
     shares: [],
   };
 
@@ -99,6 +100,7 @@ it('finds every specifier that names no placed file and no declared dependency',
       'packages/lib/src/index.ts': 'import { g } from \'react\';',
       'packages/lib/package.json': '{"name":"lib"}',
     }),
+    dir: '.',
     shares: [],
   };
 
@@ -131,6 +133,7 @@ it('finds every specifier that names no placed file and no declared dependency',
 it('finds a bare specifier in a tree with no package.json or tsconfig.json', () => {
   const tree = {
     writes: written({ 'src/main.ts': 'import { useState } from \'react\';' }),
+    dir: '.',
     shares: [],
   };
 
@@ -145,6 +148,7 @@ it('accepts a specifier under a virtual module prefix a share declares, and only
       'package.json': manifest,
       'src/routes/+page.ts': 'import { goto } from \'$app/navigation\';\nimport { env } from \'$env/static/public\';',
     }),
+    dir: '.',
     shares: [{ source: 'shells/sveltekit', share: { virtualModules: ['$app/'] } }],
   };
 

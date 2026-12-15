@@ -57,6 +57,7 @@ const CONTEXT: StepContext = {
   },
   tree: {
     writes: [],
+    dir: '.',
     shares: [],
   },
   onNotice,

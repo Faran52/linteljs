@@ -39,6 +39,7 @@ const TREE: Tree = {
       source: 'shared/base',
     },
   ],
+  dir: '.',
   shares: [],
 };
 

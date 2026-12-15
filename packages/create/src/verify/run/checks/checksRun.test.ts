@@ -26,6 +26,7 @@ const TREE: Tree = {
       source: 'testing/vitest/README.md',
     },
   ],
+  dir: '.',
   shares: [
     {
       source: 'base',

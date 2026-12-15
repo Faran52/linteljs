@@ -66,6 +66,7 @@ const CONTEXT: StepContext = {
         source: 'c',
       },
     ],
+    dir: '.',
     shares: [],
   },
   onNotice,

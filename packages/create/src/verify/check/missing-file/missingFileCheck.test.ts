@@ -45,6 +45,7 @@ it('finds every setup file and alias target the tree lacks', () => {
       write('src/lib/apisClient.ts'),
       write('tsconfig.json', tsconfig),
     ],
+    dir: '.',
     shares: [{ source: 'shells/vite-react/testing/vitest', share }],
   };
 
@@ -84,6 +85,7 @@ it('passes a tree holding every file its shares name', () => {
       write('src/components/ui/index.ts'),
       write('tsconfig.json', tsconfig),
     ],
+    dir: '.',
     shares: [
       { source: 'shells/vite-react/testing/vitest', share },
       { source: 'shells/vite-react', share: { scripts: { dev: 'vite' } } },
@@ -104,6 +106,7 @@ it('reads each alias target from its tsconfig.json directory and skips a tsconfi
       write('src/components/ui/index.ts'),
       write('tsconfig.json', '{ // comment\n}'),
     ],
+    dir: '.',
     shares: [],
   };
 
@@ -131,6 +134,7 @@ it('finds a tailwind entryPoint missing beside the eslint.config.ts that passes 
       write('eslint.config.ts', eslintConfig),
       write('apps/web/src/app/globals.css'),
     ],
+    dir: '.',
     shares: [],
   };
 
@@ -177,6 +181,7 @@ it('finds every place root, pages directory and page file the tree lacks, a surf
         source: 'app/react',
       },
     ],
+    dir: '.',
     shares: [
       { source: 'shells/vite-react', share: shell },
       { source: 'shells/vite-react/router/client-side', share: { place: { pages: '{dir}/{Page}Page' } } },
@@ -204,6 +209,55 @@ it('finds every place root, pages directory and page file the tree lacks, a surf
   ]);
 });
 
+it('reads setup files, place roots and pages from the project dir', () => {
+  const tree = {
+    writes: [
+      write('apps/web/__mocks__/setupMsw.ts'),
+      write('__mocks__/setupI18n.ts'),
+      write('apps/web/src/components/Card.tsx'),
+      write('apps/web/src/pages/home/HomePage.tsx'),
+      write('src/pages/about/AboutPage.tsx'),
+    ],
+    dir: 'apps/web',
+    shares: [
+      { source: 'shells/vite-react/testing/vitest', share },
+      {
+        source: 'shells/vite-react',
+        share: {
+          place: {
+            components: 'src/components',
+            pages: '{dir}/{Page}Page',
+          },
+          pages: {
+            home: 'src/pages/home',
+            about: 'src/pages/about',
+          },
+        },
+      },
+    ],
+  };
+
+  const findings = missingFileCheck(tree);
+
+  expect(findings).toEqual([
+    {
+      check: 'missing-file',
+      path: 'apps/web/__mocks__/setupI18n.ts',
+      detail: 'named by shells/vite-react/testing/vitest setupFiles, absent from the tree',
+    },
+    {
+      check: 'missing-file',
+      path: 'apps/web/src/pages/about/*',
+      detail: 'named by shells/vite-react pages about, absent from the tree',
+    },
+    {
+      check: 'missing-file',
+      path: 'apps/web/src/pages/about/AboutPage.*',
+      detail: 'named by place pages for about, absent from the tree',
+    },
+  ]);
+});
+
 it('passes a script whose node or tsx file the tree holds', () => {
   const tree = {
     writes: [
@@ -213,6 +267,7 @@ it('passes a script whose node or tsx file the tree holds', () => {
         source: 'shells/vite-react/base',
       },
     ],
+    dir: '.',
     shares: [
       {
         source: 'shells/vite-react',
@@ -229,6 +284,7 @@ it('passes a script whose node or tsx file the tree holds', () => {
 it('finds a script file the tree lacks, skipping flags before it', () => {
   const tree = {
     writes: [],
+    dir: '.',
     shares: [{ source: 'shells/vite-react', share: { scripts: { seed: 'node --env-file=.env ./scripts/seed.ts' } } }],
   };
 
@@ -252,6 +308,7 @@ it('finds the missing file of a later command in a chain', () => {
         source: 'shells/vite-react/base',
       },
     ],
+    dir: '.',
     shares: [
       {
         source: 'shells/vite-react',
@@ -284,6 +341,7 @@ it('finds the missing file of a later command in a chain', () => {
 it('ignores a script that runs no file through node or tsx, or runs node on no file', () => {
   const tree = {
     writes: [],
+    dir: '.',
     shares: [
       {
         source: 'shells/react-router',

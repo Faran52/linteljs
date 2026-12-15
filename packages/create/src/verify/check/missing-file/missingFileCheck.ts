@@ -38,13 +38,13 @@ const PLACE_SETTINGS = new Set([
   'pages',
 ]);
 
-// A `setupFiles` entry names a file under `__mocks__/`; a `place` root and a `pages` entry each name a directory that
-// must hold one.
-const namedBy = ({ source, share }: TreeShare): Named[] => {
+// From the project's dir, a `setupFiles` entry names a file under `__mocks__/`; a `place` root and a `pages` entry each
+// name a directory that must hold one.
+const namedBy = (dir: string, { source, share }: TreeShare): Named[] => {
   const setupFiles = setupFilesOf(share)
     .map(({ file }) => {
       const named: Named = {
-        path: `__mocks__/${file}`,
+        path: posix.join(dir, `__mocks__/${file}`),
         by: `${source} setupFiles`,
       };
 
@@ -57,7 +57,7 @@ const namedBy = ({ source, share }: TreeShare): Named[] => {
     })
     .map(([root, directory]) => {
       const named: Named = {
-        path: `${directory}/*`,
+        path: posix.join(dir, `${directory}/*`),
         by: `${source} place ${root}`,
       };
 
@@ -67,7 +67,7 @@ const namedBy = ({ source, share }: TreeShare): Named[] => {
   const pageDirectories = Object.entries(pages)
     .map(([page, directory]) => {
       const named: Named = {
-        path: `${directory}/*`,
+        path: posix.join(dir, `${directory}/*`),
         by: `${source} pages ${page}`,
       };
 
@@ -156,8 +156,8 @@ const isPlaced = (placed: readonly string[], path: string): boolean => {
 };
 
 // The composed `place.pages` template, filled for each page of the composed `pages` map, names a page file of any
-// extension. A `surface:` entry is no page a layer places through it.
-const pageFilesOf = (composed: Share): Named[] => {
+// extension under the project's dir. A `surface:` entry is no page a layer places through it.
+const pageFilesOf = (dir: string, composed: Share): Named[] => {
   const template = shareOf(composed, 'place')['pages'];
 
   if (typeof template !== 'string') {
@@ -178,7 +178,7 @@ const pageFilesOf = (composed: Share): Named[] => {
         .replaceAll('{page}', page)
         .replaceAll('{Page}', pascalCase(page));
       const named: Named = {
-        path: `${stem}.*`,
+        path: posix.join(dir, `${stem}.*`),
         by: `place pages for ${page}`,
       };
 
@@ -251,14 +251,17 @@ export const missingFileCheck = (tree: Tree): Finding[] => {
     });
   const files: Files = new Map(entries);
   const placed = [...files.keys()];
-  const named = tree.shares.flatMap(namedBy);
+  const named = tree.shares
+    .flatMap((each) => {
+      return namedBy(tree.dir, each);
+    });
   const composed = tree.shares
     .reduce<Share>((merged, { share }) => {
       return shareMergeOf(merged, share).merged;
     }, {});
   const everyNamed = [
     ...named,
-    ...pageFilesOf(composed),
+    ...pageFilesOf(tree.dir, composed),
     ...scriptFilesOf(composed),
     ...entryPointsOf(files),
   ];

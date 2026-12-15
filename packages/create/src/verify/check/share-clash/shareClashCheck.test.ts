@@ -8,6 +8,7 @@ import { shareClashCheck } from './shareClashCheck';
 it('finds every scalar and script set twice at different values, naming the later folder', () => {
   const tree = {
     writes: [],
+    dir: '.',
     shares: [
       { source: 'shells/vite-react', share: { scripts: { dev: 'vite' }, place: { naming: 'camel' } } },
       { source: 'shells/vite-react/store/redux', share: { scripts: { dev: 'vite --host' } } },
@@ -42,6 +43,7 @@ it('finds every scalar and script set twice at different values, naming the late
 it('finds every scalar and script set again at an equal value, inside objects too', () => {
   const tree = {
     writes: [],
+    dir: '.',
     shares: [
       {
         source: 'shells/vite-react',
@@ -73,6 +75,7 @@ it('finds every scalar and script set again at an equal value, inside objects to
 it('unions lists, script lists included, and passes keys set once', () => {
   const tree = {
     writes: [],
+    dir: '.',
     shares: [
       { source: 'shells/vite-react', share: { scripts: { dev: 'vite', check: ['lint'] }, gitignore: ['dist'] } },
       {
@@ -90,6 +93,7 @@ it('unions lists, script lists included, and passes keys set once', () => {
 it('passes a value set again at an equal value when a sibling folder set it first', () => {
   const tree = {
     writes: [],
+    dir: '.',
     shares: [
       { source: 'shells/vite-crx', share: { scripts: { dev: 'vite' } } },
       { source: 'shells/vite-crx/surfaces/devtools-panel', share: { eslint: { html: true } } },
@@ -105,6 +109,7 @@ it('passes a value set again at an equal value when a sibling folder set it firs
 it('finds a value set again at an equal value below the ancestor that set it first, past a sibling', () => {
   const tree = {
     writes: [],
+    dir: '.',
     shares: [
       { source: 'shells/vite-crx', share: { eslint: { html: true } } },
       { source: 'shells/vite-crx/surfaces/devtools-panel', share: { eslint: { html: true } } },
@@ -124,6 +129,7 @@ it('finds a value set again at an equal value below the ancestor that set it fir
 it('finds a sibling setting a value again at a different value', () => {
   const tree = {
     writes: [],
+    dir: '.',
     shares: [
       { source: 'shells/vite-crx/surfaces/devtools-panel', share: { place: { naming: 'camel' } } },
       { source: 'shells/vite-crx/surfaces/popup', share: { place: { naming: 'kebab' } } },

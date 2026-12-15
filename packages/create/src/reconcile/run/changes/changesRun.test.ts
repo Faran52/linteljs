@@ -22,6 +22,7 @@ const writeOf = (path: string, content: string): TreeWrite => {
 const changesOf = (path: string, content: string, current: string | null): Change[] => {
   const tree: Tree = {
     writes: [writeOf(path, content)],
+    dir: '.',
     shares: [],
   };
   const world: World = new Map([[path, current]]);
@@ -46,6 +47,7 @@ describe('changesRun', () => {
   it('creates a file the World never read', () => {
     const tree: Tree = {
       writes: [writeOf('README.md', 'r\n')],
+      dir: '.',
       shares: [],
     };
     const changes = changesRun(tree, new Map());
@@ -192,6 +194,7 @@ describe('changesRun', () => {
         writeOf('b.txt', 'b\n'),
         writeOf('a.txt', 'c\n'),
       ],
+      dir: '.',
       shares: [],
     };
     const world: World = new Map();
@@ -209,6 +212,7 @@ describe('changesRun', () => {
         writeOf('b.txt', 'b\n'),
         writeOf('a.txt', 'a\n'),
       ],
+      dir: '.',
       shares: [],
     };
     const world: World = new Map([['b.txt', null], ['a.txt', null]]);

@@ -13,8 +13,10 @@ export interface TreeShare {
   readonly share: Readonly<Share>;
 }
 
-// What compose hands verify: every write in order, never collapsed by path, and every share it read.
+// What compose hands verify: every write in order, never collapsed by path, every share it read, and the project's dir
+// in the tree, where its shares' relative paths start.
 export interface Tree {
+  readonly dir: string;
   readonly writes: readonly TreeWrite[];
   readonly shares: readonly TreeShare[];
 }

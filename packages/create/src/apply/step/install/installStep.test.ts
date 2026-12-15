@@ -42,6 +42,7 @@ const CONTEXT: StepContext = {
   },
   tree: {
     writes: [],
+    dir: '.',
     shares: [],
   },
   output: 'capture',

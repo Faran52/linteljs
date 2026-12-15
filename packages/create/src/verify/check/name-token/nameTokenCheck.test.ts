@@ -24,6 +24,7 @@ it('finds every placed file still holding the project name token', () => {
         source: 'shells/vite-react/base',
       },
     ],
+    dir: '.',
     shares: [],
   };
 
@@ -50,6 +51,7 @@ it('passes a tree whose name is filled in', () => {
       content: '<title>my-app</title>',
       source: 'shells/vite-react/base',
     }],
+    dir: '.',
     shares: [],
   };
 
