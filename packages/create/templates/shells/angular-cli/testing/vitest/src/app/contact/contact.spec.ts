@@ -198,10 +198,13 @@ describe('Contact', () => {
     const harness = await render();
     const root = await submit(harness);
 
-    const errors = root.querySelectorAll('.error');
+    const { common } = resources.en;
+    const email = root.querySelector('#email-error')?.textContent;
+    const message = root.querySelector('#message-error')?.textContent;
     const sentNotice = root.querySelector('[role="status"]');
 
-    expect(errors).toHaveLength(2);
+    expect(email).toBe(common.contactEmailInvalid);
+    expect(message).toBe(common.contactMessageShort);
     expect(sentNotice).toBeNull();
   });
 
