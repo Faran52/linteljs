@@ -1,6 +1,9 @@
+import { posix } from 'node:path';
+
 import { isString } from 'es-toolkit';
 
-import { type Host } from '@config/types';
+import { LANGUAGES } from '@config/constants';
+import { type Host, type Language } from '@config/types';
 
 import { type Answered } from '@choices/read/manifest/manifestReader';
 
@@ -9,6 +12,7 @@ import { type Share, shareOf } from '../../../utils/shareUtils';
 import { bunfigWriter } from '../../../write/bunfig/bunfigWriter';
 import { eslintConfigWriter } from '../../../write/eslint-config/eslintConfigWriter';
 import { gitignoreWriter } from '../../../write/gitignore/gitignoreWriter';
+import { i18nConfigWriter } from '../../../write/i18n-config/i18nConfigWriter';
 import { manifestWriter } from '../../../write/manifest/manifestWriter';
 import { packageJsonWriter } from '../../../write/package-json/packageJsonWriter';
 import { pnpmWorkspaceWriter } from '../../../write/pnpm-workspace/pnpmWorkspaceWriter';
@@ -104,6 +108,50 @@ const manifestsOf = (share: Share, answers: Answered): TreeWrite[] => {
     });
 };
 
+const languageOf = (value: string): Language => {
+  const language = LANGUAGES
+    .find((known) => {
+      return known === value;
+    });
+
+  if (language === undefined) {
+    throw new TypeError(`the answers name an unknown language ${value}`);
+  }
+
+  return language;
+};
+
+// English ships with any choice, first.
+const languagesOf = (answers: Answered): Language[] => {
+  const { languages } = answers;
+  const chosen = languages === undefined ? [] : [languages].flat();
+  const others = chosen
+    .filter((language) => {
+      return language !== 'en';
+    })
+    .map(languageOf);
+  const ordered: Language[] = ['en', ...others];
+
+  return ordered;
+};
+
+// Written wherever the share places the i18n folder, whose modules import it.
+const i18nConfigsOf = (share: Share, answers: Answered): TreeWrite[] => {
+  const { i18n } = shareOf(share, 'place');
+
+  if (!isString(i18n)) {
+    const none: TreeWrite[] = [];
+
+    return none;
+  }
+
+  const text = i18nConfigWriter(languagesOf(answers));
+  const path = posix.join(i18n, 'config.ts');
+  const config = [writeOf(path, text, 'assemble/write/i18n-config')];
+
+  return config;
+};
+
 export const packageJsonOf = (share: Share, host: Host, catalogued: boolean): TreeWrite => {
   const text = packageJsonWriter(share, VERSIONS, host.packageManager, catalogued);
 
@@ -171,6 +219,7 @@ export const generatedOf = (share: Share, answers: Answered, packageFiles: reado
     ...packageFiles,
     ...keyedOf(share),
     ...manifestsOf(share, answers),
+    ...i18nConfigsOf(share, answers),
   ];
 
   return generated;

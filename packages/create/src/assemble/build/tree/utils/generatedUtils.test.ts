@@ -9,6 +9,7 @@ import { type Host } from '@config/types';
 import { bunfigWriter } from '../../../write/bunfig/bunfigWriter';
 import { eslintConfigWriter } from '../../../write/eslint-config/eslintConfigWriter';
 import { gitignoreWriter } from '../../../write/gitignore/gitignoreWriter';
+import { i18nConfigWriter } from '../../../write/i18n-config/i18nConfigWriter';
 import { manifestWriter } from '../../../write/manifest/manifestWriter';
 import { packageJsonWriter } from '../../../write/package-json/packageJsonWriter';
 import { pnpmWorkspaceWriter } from '../../../write/pnpm-workspace/pnpmWorkspaceWriter';
@@ -193,5 +194,62 @@ describe('generatedOf', () => {
     };
 
     expect(building).toThrow('the answers name no browsers');
+  });
+});
+
+describe('generatedOf i18n config', () => {
+  const i18nShare = { place: { i18n: 'src/i18n' } };
+
+  it('writes the config into the placed i18n folder, English alone when no language was chosen', () => {
+    const writes = generatedOf(i18nShare, {}, []);
+
+    const text = i18nConfigWriter(['en']);
+
+    const expected = [writeOf('src/i18n/config.ts', text, 'assemble/write/i18n-config')];
+    expect(writes).toEqual(expected);
+  });
+
+  it('puts English first, whatever was chosen', () => {
+    const writes = generatedOf(i18nShare, { languages: [
+      'ja',
+      'en',
+      'ar',
+    ] }, []);
+    const contents = writes
+      .map(({ content }) => {
+        return content;
+      });
+
+    const expected = [i18nConfigWriter([
+      'en',
+      'ja',
+      'ar',
+    ])];
+    expect(contents).toEqual(expected);
+  });
+
+  it('reads a single answered language as a list of one', () => {
+    const writes = generatedOf(i18nShare, { languages: 'ko' }, []);
+    const contents = writes
+      .map(({ content }) => {
+        return content;
+      });
+
+    const expected = [i18nConfigWriter(['en', 'ko'])];
+    expect(contents).toEqual(expected);
+  });
+
+  it('writes no config for a share that places no i18n folder', () => {
+    const writes = generatedOf({ place: { lib: 'src/lib' } }, { languages: ['ja'] }, []);
+
+    expect(writes).toEqual([]);
+  });
+
+  it('throws on a language the answers should not hold', () => {
+    const building = () => {
+      return generatedOf(i18nShare, { languages: ['xx'] }, []);
+    };
+
+    expect(building).toThrow('the answers name an unknown language xx');
   });
 });
