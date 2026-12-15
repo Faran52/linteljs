@@ -27,5 +27,10 @@
     "tailwind": {
       "entryPoint": "./src/global.css"
     }
+  },
+  "tsconfig": {
+    "include": [
+      "nativewind-env.d.ts"
+    ]
   }
 }

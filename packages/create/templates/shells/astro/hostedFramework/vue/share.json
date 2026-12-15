@@ -28,5 +28,10 @@
     "naming": {
       "src/**/*.vue": "!([a-z]*[A-Z]*)"
     }
+  },
+  "tsconfig": {
+    "include": [
+      "**/*.vue"
+    ]
   }
 }

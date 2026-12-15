@@ -728,7 +728,19 @@ it('builds the vite-react tree from its defaults', async () => {
     'pnpm-workspace.yaml',
   ]));
 
-  expect(paths).not.toContain('tsconfig.json');
+  const tsconfig = contentOf(tree, 'tsconfig.json');
+  const types = [
+    '"types": [',
+    '      "node",',
+    '      "vite/client",',
+    '      "vitest/globals"',
+    '    ],',
+  ].join('\n');
+
+  expect(tsconfig).toContain('"jsx": "react-jsx"');
+  expect(tsconfig).toContain(types);
+  expect(tsconfig).toContain('"@mocks/*": [');
+  expect(tsconfig).toContain('"plugins/linteljs"');
 });
 
 it('builds the typescript tree with its build and test configs', async () => {
@@ -756,6 +768,7 @@ it('builds the typescript tree with its build and test configs', async () => {
     'dist',
     '',
   ].join('\n');
+  const tsconfig = contentOf(tree, 'tsconfig.json');
 
   expect(paths).toEqual(expect.arrayContaining([
     'tsdown.config.ts',
@@ -764,6 +777,8 @@ it('builds the typescript tree with its build and test configs', async () => {
   ]));
 
   expect(gitignore?.content).toBe(expectedGitignore);
+  expect(tsconfig).toContain('"lib": [\n      "esnext"\n    ],');
+  expect(tsconfig).toContain('"types": [\n      "node",\n      "vitest/globals"\n    ]');
 });
 
 it.each([
@@ -1711,6 +1726,7 @@ it('writes a monorepo\'s tooling and workspace files at the root, the src and li
     'apps/demo-app/package.json',
     'apps/demo-app/eslint.config.ts',
     'apps/demo-app/.gitignore',
+    'apps/demo-app/tsconfig.json',
   ]));
 
   expect(misplaced).toEqual([]);

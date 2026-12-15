@@ -7,5 +7,12 @@
     "@html-eslint/eslint-plugin",
     "@html-eslint/parser",
     "@types/chrome"
-  ]
+  ],
+  "tsconfig": {
+    "compilerOptions": {
+      "types": [
+        "chrome"
+      ]
+    }
+  }
 }

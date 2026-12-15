@@ -86,6 +86,43 @@
   },
   "tsconfig": {
     "compilerOptions": {
+      "rootDir": ".",
+      "target": "esnext",
+      "lib": [
+        "dom",
+        "dom.iterable",
+        "esnext"
+      ],
+      "useDefineForClassFields": true,
+      "jsx": "preserve",
+      "jsxImportSource": "@solidjs/web",
+      "module": "esnext",
+      "moduleResolution": "bundler",
+      "resolveJsonModule": true,
+      "allowImportingTsExtensions": true,
+      "isolatedModules": true,
+      "moduleDetection": "force",
+      "importHelpers": true,
+      "verbatimModuleSyntax": true,
+      "noEmit": true,
+      "incremental": true,
+      "strict": true,
+      "noUncheckedIndexedAccess": true,
+      "exactOptionalPropertyTypes": true,
+      "noImplicitOverride": true,
+      "noFallthroughCasesInSwitch": true,
+      "allowUnreachableCode": false,
+      "allowUnusedLabels": false,
+      "erasableSyntaxOnly": true,
+      "allowJs": true,
+      "checkJs": false,
+      "skipLibCheck": true,
+      "esModuleInterop": true,
+      "forceConsistentCasingInFileNames": true,
+      "types": [
+        "node",
+        "vite/client"
+      ],
       "paths": {
         "@router/*": [
           "./src/router/*"
@@ -130,7 +167,19 @@
           "./src/i18n/*"
         ]
       }
-    }
+    },
+    "include": [
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.mts"
+    ],
+    "exclude": [
+      "node_modules",
+      "dist",
+      "build",
+      "coverage",
+      "plugins/linteljs"
+    ]
   },
   "place": {
     "naming": "camel",

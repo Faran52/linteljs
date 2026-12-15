@@ -98,7 +98,43 @@
     "contact": "src/views/contact"
   },
   "tsconfig": {
+    "extends": "./.nuxt/tsconfig.app.json",
     "compilerOptions": {
+      "rootDir": ".",
+      "target": "esnext",
+      "lib": [
+        "dom",
+        "dom.iterable",
+        "esnext"
+      ],
+      "useDefineForClassFields": true,
+      "jsx": "preserve",
+      "module": "esnext",
+      "moduleResolution": "bundler",
+      "resolveJsonModule": true,
+      "allowImportingTsExtensions": true,
+      "isolatedModules": true,
+      "moduleDetection": "force",
+      "importHelpers": true,
+      "verbatimModuleSyntax": true,
+      "noEmit": true,
+      "incremental": true,
+      "strict": true,
+      "noUncheckedIndexedAccess": true,
+      "exactOptionalPropertyTypes": true,
+      "noImplicitOverride": true,
+      "noFallthroughCasesInSwitch": true,
+      "allowUnreachableCode": false,
+      "allowUnusedLabels": false,
+      "erasableSyntaxOnly": true,
+      "allowJs": true,
+      "checkJs": false,
+      "skipLibCheck": true,
+      "esModuleInterop": true,
+      "forceConsistentCasingInFileNames": true,
+      "types": [
+        "node"
+      ],
       "paths": {
         "@views/*": [
           "./src/views/*"
@@ -137,7 +173,21 @@
           "./src/i18n/*"
         ]
       }
-    }
+    },
+    "include": [
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.mts",
+      "**/*.vue",
+      ".nuxt/nuxt.d.ts"
+    ],
+    "exclude": [
+      "node_modules",
+      "dist",
+      "build",
+      "coverage",
+      "plugins/linteljs"
+    ]
   },
   "place": {
     "naming": "camel",

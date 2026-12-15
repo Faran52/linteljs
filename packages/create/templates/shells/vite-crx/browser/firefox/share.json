@@ -7,5 +7,12 @@
     "@html-eslint/eslint-plugin",
     "@html-eslint/parser",
     "@types/firefox-webext-browser"
-  ]
+  ],
+  "tsconfig": {
+    "compilerOptions": {
+      "types": [
+        "firefox-webext-browser"
+      ]
+    }
+  }
 }

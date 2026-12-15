@@ -42,6 +42,7 @@ import { packageJsonWriter } from '../../write/package-json/packageJsonWriter';
 import { pnpmWorkspaceWriter } from '../../write/pnpm-workspace/pnpmWorkspaceWriter';
 import { providersPathOf, providersWriter } from '../../write/providers/providersWriter';
 import { setupTestsWriter } from '../../write/setup-tests/setupTestsWriter';
+import { tsconfigWriter } from '../../write/tsconfig/tsconfigWriter';
 import { yarnrcWriter } from '../../write/yarnrc/yarnrcWriter';
 
 import {
@@ -271,6 +272,12 @@ const KEYED_WRITERS: KeyedWriter[] = [
     path: '__mocks__/setupTests.ts',
     source: 'assemble/write/setup-tests',
     writer: setupTestsWriter,
+  },
+  {
+    keys: ['tsconfig'],
+    path: 'tsconfig.json',
+    source: 'assemble/write/tsconfig',
+    writer: tsconfigWriter,
   },
 ];
 

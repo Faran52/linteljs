@@ -120,7 +120,43 @@
     "contact": "src/app/(tabs)"
   },
   "tsconfig": {
+    "extends": "expo/tsconfig.base",
     "compilerOptions": {
+      "rootDir": ".",
+      "target": "esnext",
+      "lib": [
+        "dom",
+        "dom.iterable",
+        "esnext"
+      ],
+      "useDefineForClassFields": true,
+      "jsx": "react-jsx",
+      "module": "esnext",
+      "moduleResolution": "bundler",
+      "resolveJsonModule": true,
+      "allowImportingTsExtensions": true,
+      "isolatedModules": true,
+      "moduleDetection": "force",
+      "importHelpers": true,
+      "verbatimModuleSyntax": true,
+      "noEmit": true,
+      "incremental": true,
+      "strict": true,
+      "noUncheckedIndexedAccess": true,
+      "exactOptionalPropertyTypes": true,
+      "noImplicitOverride": true,
+      "noFallthroughCasesInSwitch": true,
+      "allowUnreachableCode": false,
+      "allowUnusedLabels": false,
+      "erasableSyntaxOnly": true,
+      "allowJs": true,
+      "checkJs": false,
+      "skipLibCheck": true,
+      "esModuleInterop": true,
+      "forceConsistentCasingInFileNames": true,
+      "types": [
+        "node"
+      ],
       "paths": {
         "@components/*": [
           "./src/components/*"
@@ -162,7 +198,21 @@
           "./src/i18n/*"
         ]
       }
-    }
+    },
+    "include": [
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.mts",
+      ".expo/types/**/*.ts",
+      "expo-env.d.ts"
+    ],
+    "exclude": [
+      "node_modules",
+      "dist",
+      "build",
+      "coverage",
+      "plugins/linteljs"
+    ]
   },
   "place": {
     "naming": "camel",

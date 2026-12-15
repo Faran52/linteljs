@@ -31,5 +31,10 @@
       "src/**/*.tsx": "!([a-z]*[A-Z]*)",
       "src/**/!(*.d|*.test|*.spec|*.styles).ts": "CAMEL_CASE"
     }
+  },
+  "tsconfig": {
+    "compilerOptions": {
+      "jsx": "react-jsx"
+    }
   }
 }

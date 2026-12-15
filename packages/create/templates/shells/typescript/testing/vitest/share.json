@@ -14,5 +14,12 @@
   },
   "eslint": {
     "testing": "vitest"
+  },
+  "tsconfig": {
+    "compilerOptions": {
+      "types": [
+        "vitest/globals"
+      ]
+    }
   }
 }

@@ -159,6 +159,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "extends": { "type": "string", "minLength": 1 },
         "include": { "$ref": "#/$defs/globs" },
         "exclude": { "$ref": "#/$defs/globs" },
         "compilerOptions": {
@@ -170,6 +171,13 @@
             ]
           },
           "properties": {
+            "plugins": {
+              "type": "array",
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["name"], "properties": { "name": { "type": "string", "minLength": 1 } }
+              },
+              "minItems": 1
+            },
             "paths": {
               "description": "Alias -> its directory, the one alias source: placement resolves layer imports through it.",
               "type": "object",

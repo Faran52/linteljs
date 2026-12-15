@@ -22,5 +22,10 @@
     "naming": {
       "src/**/*.tsx": "!([a-z]*[A-Z]*)"
     }
+  },
+  "tsconfig": {
+    "compilerOptions": {
+      "jsxImportSource": "@solidjs/web"
+    }
   }
 }

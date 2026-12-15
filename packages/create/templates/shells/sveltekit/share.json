@@ -103,7 +103,44 @@
     "contact": "src/routes/contact"
   },
   "tsconfig": {
+    "extends": "$app/tsconfig",
     "compilerOptions": {
+      "rootDir": ".",
+      "target": "esnext",
+      "lib": [
+        "dom",
+        "dom.iterable",
+        "esnext"
+      ],
+      "useDefineForClassFields": true,
+      "module": "esnext",
+      "moduleResolution": "bundler",
+      "resolveJsonModule": true,
+      "allowImportingTsExtensions": true,
+      "isolatedModules": true,
+      "moduleDetection": "force",
+      "importHelpers": true,
+      "verbatimModuleSyntax": true,
+      "noEmit": true,
+      "incremental": true,
+      "strict": true,
+      "noUncheckedIndexedAccess": true,
+      "exactOptionalPropertyTypes": true,
+      "noImplicitOverride": true,
+      "noFallthroughCasesInSwitch": true,
+      "allowUnreachableCode": false,
+      "allowUnusedLabels": false,
+      "erasableSyntaxOnly": true,
+      "allowJs": true,
+      "checkJs": false,
+      "skipLibCheck": true,
+      "esModuleInterop": true,
+      "forceConsistentCasingInFileNames": true,
+      "types": [
+        "node",
+        "vite/client",
+        "$app/types"
+      ],
       "paths": {
         "@components/*": [
           "./src/components/*"
@@ -139,7 +176,20 @@
           "./src/i18n/*"
         ]
       }
-    }
+    },
+    "include": [
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.mts",
+      "**/*.svelte"
+    ],
+    "exclude": [
+      "node_modules",
+      "dist",
+      "build",
+      "coverage",
+      "plugins/linteljs"
+    ]
   },
   "place": {
     "naming": "camel",

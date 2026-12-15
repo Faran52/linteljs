@@ -24,5 +24,10 @@
     "naming": {
       "src/**/*.svelte": "!([a-z]*[A-Z]*)"
     }
+  },
+  "tsconfig": {
+    "include": [
+      "**/*.svelte"
+    ]
   }
 }

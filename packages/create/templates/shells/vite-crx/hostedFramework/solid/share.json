@@ -26,5 +26,11 @@
       "src/**/*.tsx": "!([a-z]*[A-Z]*)",
       "src/**/!(*.d|*.test|*.spec|*.styles).ts": "CAMEL_CASE"
     }
+  },
+  "tsconfig": {
+    "compilerOptions": {
+      "jsx": "preserve",
+      "jsxImportSource": "@solidjs/web"
+    }
   }
 }
