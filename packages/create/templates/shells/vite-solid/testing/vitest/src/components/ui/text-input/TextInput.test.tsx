@@ -105,4 +105,61 @@ describe('TextInput', () => {
     const expected2 = ['message'];
     expect(blurred).toEqual(expected2);
   });
+
+  it('reports a single-line field as it is left', () => {
+    const left = vi.fn();
+
+    render(() => {
+      return (
+        <TextInput
+          id="email"
+          label="Email"
+          value=""
+          error={undefined}
+          onBlur={left}
+          onChange={vi.fn()}
+        />
+      );
+    });
+
+    const input = screen.getByLabelText('Email');
+
+    fireEvent.blur(input);
+
+    expect(left).toHaveBeenCalledOnce();
+  });
+
+  it('marks only the field a rule fails', () => {
+    render(() => {
+      return (
+        <>
+          <TextInput
+            id="email"
+            label="Email"
+            value="not-an-address"
+            error="Enter a valid email address."
+            onChange={vi.fn()}
+          />
+          <TextInput
+            id="message"
+            label="Message"
+            multiline
+            value="long enough now"
+            error={undefined}
+            onChange={vi.fn()}
+          />
+        </>
+      );
+    });
+
+    const email = screen
+      .getByLabelText('Email')
+      .getAttribute('aria-invalid');
+    const message = screen
+      .getByLabelText('Message')
+      .getAttribute('aria-invalid');
+
+    expect(email).toBe('true');
+    expect(message).toBe('false');
+  });
 });
