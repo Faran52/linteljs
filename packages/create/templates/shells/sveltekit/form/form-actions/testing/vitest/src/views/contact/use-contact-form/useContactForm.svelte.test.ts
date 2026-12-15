@@ -30,6 +30,11 @@ const REFUSED: ContactAnswer = {
   },
 };
 
+const FAILED: ContactAnswer = {
+  stage: 'failed',
+  values: VALID,
+};
+
 interface Page {
   answer: ContactAnswer | null;
 }
@@ -151,5 +156,40 @@ describe('useContactForm', () => {
     expect(form.submitting).toBe(false);
     expect(form.sent).toBe(true);
     expect(update).toHaveBeenCalledExactlyOnceWith({ reset: false });
+  });
+
+  it('names a failed send, keeping the values and every broken rule named', () => {
+    const page = pageOf(FAILED);
+    const form = formOf(page);
+    const { email, message } = form.fields;
+
+    expect(form.failed).toBe(true);
+    expect(form.sent).toBe(false);
+    expect(form.submitting).toBe(false);
+    expect([email.value, message.value]).toStrictEqual([VALID.email, VALID.message]);
+
+    email.onChange('not-an-address');
+
+    expect(email.error).toBe('t:contactEmailInvalid');
+  });
+
+  it('drops the failure once a retry starts, and sends', async () => {
+    const { promise, resolve } = Promise.withResolvers<undefined>();
+    const page = pageOf(FAILED);
+    const form = formOf(page);
+
+    const posting = post(form, async () => {
+      await promise;
+      page.answer = SENT;
+    });
+
+    expect(form.submitting).toBe(true);
+    expect(form.failed).toBe(false);
+
+    resolve(undefined);
+    await posting;
+
+    expect(form.sent).toBe(true);
+    expect(form.failed).toBe(false);
   });
 });

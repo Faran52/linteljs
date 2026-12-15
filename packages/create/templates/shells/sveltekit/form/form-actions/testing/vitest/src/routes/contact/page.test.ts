@@ -79,4 +79,30 @@ describe('contact page', () => {
     expect(status).toBeTruthy();
     expect(send).toBeNull();
   });
+
+  it('says a send failed, with what was typed kept and Send enabled', () => {
+    render(Page, { form: { stage: 'failed', values: VALID } });
+
+    const alert = screen.getByRole('alert');
+    const email = screen.getByLabelText<HTMLInputElement>('Email');
+    const message = screen.getByLabelText<HTMLTextAreaElement>('Message');
+    const send = screen.getByRole<HTMLButtonElement>('button', { name: 'Send' });
+
+    expect(alert.textContent).toBe('Your message was not sent. Try again.');
+    expect(email.value).toBe(VALID.email);
+    expect(message.value).toBe(VALID.message);
+    expect(send.disabled).toBe(false);
+  });
+
+  it('drops the failure once the retry is sent', async () => {
+    const { rerender } = render(Page, { form: { stage: 'failed', values: VALID } });
+
+    await rerender({ form: { stage: 'sent', values: VALID } });
+
+    const status = screen.getByRole('status');
+    const stale = screen.queryByRole('alert');
+
+    expect(status).toBeTruthy();
+    expect(stale).toBeNull();
+  });
 });

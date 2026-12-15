@@ -1,3 +1,5 @@
+import { fromStore, writable } from 'svelte/store';
+
 import { useSubmitContact } from '@lib/apis/contact/index.ts';
 import {
   type ContactKey,
@@ -20,13 +22,17 @@ export interface ContactFields {
 export interface ContactForm {
   fields: ContactFields;
   readonly sent: boolean;
+  readonly failed: boolean;
   readonly canSubmit: boolean;
   onSubmit: (event: SubmitEvent) => void;
 }
 
+type Outcome = 'open' | 'failed' | 'sent';
+
 // Every read is a getter over one `useSelector`, the only read of this library Svelte tracks. `translate` names the
 // labels and rules: the page's own `m`, or the English beside the rules.
 export const useContactForm = (translate: Translate): ContactForm => {
+  const outcome = fromStore(writable<Outcome>('open'));
   const submit = useSubmitContact();
   const form = createForm(() => {
     const options = {
@@ -39,7 +45,13 @@ export const useContactForm = (translate: Translate): ContactForm => {
         onChange: validateContactForm,
       },
       onSubmit: async ({ value }: ContactSubmission) => {
-        await submit(value);
+        try {
+          await submit(value);
+          outcome.current = 'sent';
+        }
+        catch {
+          outcome.current = 'failed';
+        }
       },
     };
 
@@ -106,7 +118,11 @@ export const useContactForm = (translate: Translate): ContactForm => {
       message: field('message', 'contactMessage', { multiline: true }),
     },
     get sent() {
-      return state.current.isSubmitSuccessful;
+      return outcome.current === 'sent';
+    },
+    get failed() {
+      // The last answer stands until the next one, so a retry under way clears it here.
+      return outcome.current === 'failed' && !state.current.isSubmitting;
     },
     get canSubmit() {
       // Open until a send is tried, which names what is missing; then held until the rules pass.

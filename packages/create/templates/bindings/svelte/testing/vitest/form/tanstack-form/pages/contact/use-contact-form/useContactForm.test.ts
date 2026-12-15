@@ -1,9 +1,20 @@
+import { useSubmitContact } from '@lib/apis/contact/index.ts';
 import { render } from '@testing-library/svelte';
 
 import WithContactForm from '@mocks/WithContactForm.svelte';
 
+import type { ContactResult } from '@lib/apis/contact/contactEndpoints.ts';
 import type { ContactKey } from '@lib/services/contact-form/contactFormService.ts';
 import type { ContactForm } from './useContactForm';
+
+vi.mock('@lib/apis/contact/index.ts', { spy: true });
+
+const VALID = {
+  email: 'someone@example.com',
+  message: 'Ten characters, at least.',
+};
+
+const submit = vi.fn<ReturnType<typeof useSubmitContact>>();
 
 const translate = (key: ContactKey): string => {
   return `t:${key}`;
@@ -32,7 +43,17 @@ const submitEvent = (): SubmitEvent => {
   return event;
 };
 
+const fillValid = (form: ContactForm): void => {
+  form.fields.email.onChange(VALID.email);
+  form.fields.message.onChange(VALID.message);
+};
+
 describe('useContactForm', () => {
+  beforeEach(() => {
+    submit.mockReset();
+    vi.mocked(useSubmitContact).mockReset();
+  });
+
   it('names each field through the translate it is given', () => {
     const form = renderForm();
     const labels = [form.fields.email.label, form.fields.message.label];
@@ -79,8 +100,7 @@ describe('useContactForm', () => {
     const form = renderForm();
     const event = submitEvent();
 
-    form.fields.email.onChange('someone@example.com');
-    form.fields.message.onChange('Ten characters, at least.');
+    fillValid(form);
     form.onSubmit(event);
 
     await vi.waitFor(() => {
@@ -88,5 +108,61 @@ describe('useContactForm', () => {
     });
 
     expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('names a failed send, keeping the values and Send open', async () => {
+    vi.mocked(useSubmitContact).mockReturnValue(submit);
+
+    const form = renderForm();
+
+    submit.mockRejectedValue(new Error('unreachable'));
+    fillValid(form);
+    form.onSubmit(submitEvent());
+
+    await vi.waitFor(() => {
+      expect(form.failed).toBe(true);
+    });
+
+    const values = {
+      email: form.fields.email.value,
+      message: form.fields.message.value,
+    };
+
+    expect(values).toStrictEqual(VALID);
+    expect(form.canSubmit).toBe(true);
+    expect(form.sent).toBe(false);
+  });
+
+  it('drops the failure once a retry starts, and sends', async () => {
+    const { promise, resolve } = Promise.withResolvers<ContactResult>();
+
+    vi.mocked(useSubmitContact).mockReturnValue(submit);
+
+    const form = renderForm();
+
+    submit.mockRejectedValueOnce(new Error('unreachable'));
+    submit.mockReturnValueOnce(promise);
+    fillValid(form);
+    form.onSubmit(submitEvent());
+
+    await vi.waitFor(() => {
+      expect(form.failed).toBe(true);
+    });
+
+    form.onSubmit(submitEvent());
+
+    await vi.waitFor(() => {
+      expect(form.canSubmit).toBe(false);
+    });
+
+    expect(form.failed).toBe(false);
+
+    resolve({ status: 200 });
+
+    await vi.waitFor(() => {
+      expect(form.sent).toBe(true);
+    });
+
+    expect(form.failed).toBe(false);
   });
 });

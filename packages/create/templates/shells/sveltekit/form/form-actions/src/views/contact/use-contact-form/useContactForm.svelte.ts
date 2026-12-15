@@ -12,7 +12,7 @@ import type { TextInputProps } from '@ui/text-input/types';
 
 // What the action answers a post with.
 export interface ContactAnswer {
-  readonly stage: 'refused' | 'sent';
+  readonly stage: 'refused' | 'failed' | 'sent';
   readonly values: ContactValues;
 }
 
@@ -24,6 +24,7 @@ export interface ContactFields {
 export interface ContactForm {
   fields: ContactFields;
   readonly sent: boolean;
+  readonly failed: boolean;
   readonly submitting: boolean;
   onSend: SubmitFunction;
 }
@@ -63,7 +64,7 @@ export const useContactForm = (answer: () => ContactAnswer | null, translate: Tr
         return values[name];
       },
       get error() {
-        const shown = left[name] || stage === 'refused';
+        const shown = left[name] || stage !== undefined;
 
         return shown ? errorText(errors[name], translate) : undefined;
       },
@@ -85,6 +86,10 @@ export const useContactForm = (answer: () => ContactAnswer | null, translate: Tr
     },
     get sent() {
       return stage === 'sent';
+    },
+    get failed() {
+      // The last answer stands until the next one, so a retry under way clears it here.
+      return stage === 'failed' && !submitting;
     },
     // The view holds Send on this alone: a button held by a refusal could not resend before JavaScript loads.
     get submitting() {

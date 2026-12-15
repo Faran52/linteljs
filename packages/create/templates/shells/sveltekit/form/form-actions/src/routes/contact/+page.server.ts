@@ -6,6 +6,7 @@ import { type Actions, fail } from '@sveltejs/kit';
 import type { ContactAnswer } from '@views/contact/use-contact-form/useContactForm.svelte';
 
 const UNPROCESSABLE = 422;
+const BAD_GATEWAY = 502;
 
 // What the action reads of SvelteKit's event, so a suite can hand it a plain request.
 interface ContactEvent {
@@ -38,7 +39,17 @@ export const actions = {
       return fail(UNPROCESSABLE, refused);
     }
 
-    await submitContact(values);
+    try {
+      await submitContact(values);
+    }
+    catch {
+      const failed: ContactAnswer = {
+        stage: 'failed',
+        values,
+      };
+
+      return fail(BAD_GATEWAY, failed);
+    }
 
     const sent: ContactAnswer = {
       stage: 'sent',

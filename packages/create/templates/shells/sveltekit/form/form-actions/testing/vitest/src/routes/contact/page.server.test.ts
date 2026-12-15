@@ -79,13 +79,25 @@ describe('the contact action', () => {
     expect(answer).toStrictEqual(refusal);
   });
 
-  it('lets a failed submit through', async () => {
+  it('answers a send that rejects as failed, keeping the values', async () => {
     const formData = formDataOf(VALID);
+    const failure = fail(502, { stage: 'failed', values: VALID });
 
     submit.mockRejectedValue(new Error('unreachable'));
 
-    const sending = post(formData);
+    const answer = await post(formData);
 
-    await expect(sending).rejects.toThrow('unreachable');
+    expect(answer).toStrictEqual(failure);
+  });
+
+  it('sends on the retry after a failure', async () => {
+    const formData = formDataOf(VALID);
+
+    submit.mockRejectedValueOnce(new Error('unreachable'));
+    await post(formData);
+
+    const answer = await post(formData);
+
+    expect(answer).toStrictEqual({ stage: 'sent', values: VALID });
   });
 });
