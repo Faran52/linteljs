@@ -44,6 +44,7 @@ export const TARGETS: readonly Target[] = [
       { map: homePage, markup: `${DATA_DRAWER}/app/page.tsx` },
       { map: homePage, markup: `${STORE_DRAWER}/app/page.tsx` },
       { map: contactPage, markup: `${FORM_DRAWER}/app/contact/page.tsx` },
+      { map: contactPage, markup: 'form/server-actions/styling/atomic/src/app/contact/page.tsx' },
     ],
   },
   {

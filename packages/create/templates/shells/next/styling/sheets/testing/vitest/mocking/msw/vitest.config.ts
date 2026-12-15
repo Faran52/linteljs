@@ -18,6 +18,7 @@ export default defineConfig({
         '**/*.stylex.{ts,tsx}',
         'src/app/layout.tsx',
         'src/app/global-error.tsx',
+        'src/instrumentation.ts',
         'src/instrumentation-client.ts',
       ],
       thresholds: {

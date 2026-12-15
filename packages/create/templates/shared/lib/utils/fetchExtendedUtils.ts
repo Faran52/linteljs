@@ -8,6 +8,8 @@ export interface RequestOptions {
   readonly body?: object;
   readonly query?: Readonly<Record<string, QueryValue>>;
   readonly signal?: AbortSignal;
+  // For code on a server, where `fetch` refuses a relative URL.
+  readonly baseUrl?: string;
 }
 
 // `status` is 0 where the request never reached a server, the case a caller usually retries.
@@ -24,9 +26,9 @@ export class ApiError extends Error {
 const BASE_URL = '/api';
 
 // `qs`, not `URLSearchParams`, which loses an array; `repeat` is what `qs.parse` reads back unconfigured.
-const urlFor = (path: string, query: RequestOptions['query']): string => {
+const urlFor = (baseUrl: string, path: string, query: RequestOptions['query']): string => {
   const rooted = path.startsWith('/') ? path : `/${path}`;
-  const url = `${BASE_URL}${rooted}`;
+  const url = `${baseUrl}${rooted}`;
 
   if (query === undefined) {
     return url;
@@ -44,13 +46,14 @@ export const request = async <TResponse>(path: string, options: RequestOptions =
     body,
     query,
     signal,
+    baseUrl = BASE_URL,
   } = options;
 
   let response: Response;
 
   try {
     // Spread: under `exactOptionalPropertyTypes` `RequestInit` refuses a property holding `undefined`.
-    response = await fetch(urlFor(path, query), {
+    response = await fetch(urlFor(baseUrl, path, query), {
       method,
       ...(body === undefined
         ? {}

@@ -138,6 +138,19 @@ describe('request', () => {
     expect(fetchMock).toHaveBeenNthCalledWith(2, '/api/version', expect.anything());
   });
 
+  it('sends to the base address given in place of /api', async () => {
+    fetchMock
+      .mockImplementation(() => {
+        const response = jsonResponse({ name: 'demo' });
+
+        return Promise.resolve(response);
+      });
+
+    await request('/version', { baseUrl: 'https://api.example.com/v1', query: { page: 2 } });
+
+    expect(fetchMock).toHaveBeenCalledWith('https://api.example.com/v1/version?page=2', expect.anything());
+  });
+
   it('passes an abort signal through when one was given', async () => {
     fetchMock
       .mockImplementation(() => {
