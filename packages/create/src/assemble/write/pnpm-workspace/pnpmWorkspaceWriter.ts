@@ -80,8 +80,17 @@ const blockOf = (key: string, entries: readonly string[]): string => {
   return `${key}:\n${entries.join('')}`;
 };
 
-// No `packages:` key: a single project's file exists for its install settings; an empty block is left out.
-export const pnpmWorkspaceWriter = (share: Share, versions: Readonly<Record<string, string>>): string => {
+// A single project lists no `packages:`: its file exists for its install settings; an empty block is left out.
+export const pnpmWorkspaceWriter = (
+  share: Share,
+  versions: Readonly<Record<string, string>>,
+  packages: readonly string[],
+): string => {
+  const globs = packages
+    .map((glob) => {
+      return `  - '${glob}'\n`;
+    });
+  const listed = globs.length === 0 ? [] : [blockOf('packages', globs)];
   const allowBuilds = allowBuildsOf(share);
   const overrides = overridesOf(share, versions);
   const excluded = blockOf('minimumReleaseAgeExclude', releaseAgeOf(share, versions));
@@ -89,6 +98,7 @@ export const pnpmWorkspaceWriter = (share: Share, versions: Readonly<Record<stri
   const builds = allowBuilds.length === 0 ? [] : [blockOf('allowBuilds', allowBuilds)];
   const pins = overrides.length === 0 ? [] : [blockOf('overrides', overrides)];
   const blocks = [
+    ...listed,
     ...builds,
     releaseAge,
     ...pins,

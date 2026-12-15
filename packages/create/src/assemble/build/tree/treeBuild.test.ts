@@ -32,6 +32,7 @@ import { TEMPLATES_ROOT } from '@disk';
 import { planResolve } from '@resolve/plan/planResolve';
 import { type PlannedProject, type RawAnswers } from '@resolve/types';
 
+import { pathCollisionCheck } from '../../../verify/check/path-collision/pathCollisionCheck';
 import { type Tree, type TreeWrite } from '../../../verify/constants';
 import { DISK, type DiskPort } from '../../read/drawer/drawerReader';
 
@@ -502,7 +503,7 @@ describe('treeBuild on a crafted shell', () => {
     expect(built).toEqual(tree);
   });
 
-  it('moves every write of a monorepo project under its dir and leaves the rest alone', async () => {
+  it('moves a monorepo project\'s writes under its dir, the workspace file at the root with its globs', async () => {
     const single = craftedOf('demo', {
       target: 'demo',
       styling: 'extra',
@@ -514,7 +515,15 @@ describe('treeBuild on a crafted shell', () => {
     };
     const plain = await treeBuild(root, QUESTIONS, single);
     const moved = await treeBuild(root, QUESTIONS, monorepo);
+
+    const isWorkspaceFile = ({ path }: TreeWrite): boolean => {
+      return path === 'pnpm-workspace.yaml';
+    };
+
     const expected = plain.writes
+      .filter((write) => {
+        return !isWorkspaceFile(write);
+      })
       .map((write) => {
         const prefixed: TreeWrite = {
           ...write,
@@ -523,8 +532,17 @@ describe('treeBuild on a crafted shell', () => {
 
         return prefixed;
       });
+    const movedRest = moved.writes
+      .filter((write) => {
+        return !isWorkspaceFile(write);
+      });
+    const plainWorkspace = contentOf(plain, 'pnpm-workspace.yaml');
+    const movedWorkspace = contentOf(moved, 'pnpm-workspace.yaml');
+    const expectedWorkspace = `packages:\n  - 'apps/*'\n  - 'packages/*'\n\n${RELEASE_AGE}`;
 
-    expect(moved.writes).toEqual(expected);
+    expect(movedRest).toEqual(expected);
+    expect(plainWorkspace).toBe(RELEASE_AGE);
+    expect(movedWorkspace).toBe(expectedWorkspace);
     expect(moved.shares).toEqual(plain.shares);
   });
 
@@ -1533,6 +1551,72 @@ it('places the project folder in every tree, its suites and what the tarball lea
   ]));
 
   expect(leftOut).toEqual([]);
+});
+
+it('writes a monorepo\'s tooling and workspace files at the root, the src and lint-staged in its dir', async () => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
+  const project = plannedOf(questions, catalog, {
+    target: 'vite-react',
+    layout: 'monorepo',
+  }, 'demo-app');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, project);
+  const paths = tree.writes
+    .map(({ path }) => {
+      return path;
+    });
+  const projectPaths = paths
+    .filter((path) => {
+      return path.startsWith('apps/demo-app/');
+    });
+  const misplaced = projectPaths
+    .filter((path) => {
+      return /^apps\/demo-app\/(?:\.husky|scripts|plugins|commitlint|pnpm-workspace)/u.test(path);
+    });
+  const collisions = pathCollisionCheck(tree);
+  const rootLintStaged = contentOf(tree, 'lint-staged.config.js');
+  const projectLintStaged = contentOf(tree, 'apps/demo-app/lint-staged.config.js');
+  const rootGitignore = contentOf(tree, '.gitignore');
+  const preCommit = contentOf(tree, '.husky/pre-commit');
+  const pnpmWorkspace = contentOf(tree, 'pnpm-workspace.yaml');
+
+  expect(project.dir).toBe('apps/demo-app');
+
+  expect(paths).toEqual(expect.arrayContaining([
+    '.husky/commit-msg',
+    'commitlint.config.js',
+    'scripts/checkBannedPatterns.ts',
+    'plugins/linteljs/hooks/hooks.json',
+    'apps/demo-app/src/typings/customTypes.d.ts',
+    'apps/demo-app/package.json',
+    'apps/demo-app/eslint.config.ts',
+    'apps/demo-app/.gitignore',
+  ]));
+
+  expect(misplaced).toEqual([]);
+  expect(collisions).toEqual([]);
+  expect(preCommit).toBe('npx lint-staged\n');
+  expect(rootLintStaged).not.toContain('stylelint');
+  expect(projectLintStaged).toContain('node ../../scripts/checkBannedPatterns.ts');
+  expect(projectLintStaged).toContain('stylelint --fix');
+  expect(pnpmWorkspace).toMatch(/^packages:\n {2}- 'apps\/\*'\n {2}- 'packages\/\*'\n/u);
+  expect(rootGitignore).toMatch(/^node_modules\/\n/u);
+});
+
+it('reads no workspace folder for a single project', async () => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
+  const project = plannedOf(questions, catalog, { target: 'vite-react' }, 'demo-app');
+  const selection = await selectionOf(TEMPLATES_ROOT, questions, project);
+  const tree = await selectionBuild(selection);
+  const workspaceRoot = join(TEMPLATES_ROOT, 'workspace');
+  const fromWorkspace = tree.writes
+    .filter(({ source }) => {
+      return source.startsWith(workspaceRoot);
+    });
+
+  expect(selection.workspace).toBeNull();
+  expect(fromWorkspace).toEqual([]);
 });
 
 it('lists the same folders and share for answers that differ only in layout and type safety', async () => {

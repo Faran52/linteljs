@@ -43,9 +43,18 @@ import {
   PROJECT_LEFT_OUT,
   PROJECT_ROOT,
   VERSIONS,
+  WORKSPACE_GLOBS,
+  WORKSPACE_ROOT,
 } from './constants';
 
 export type TextReader = (path: string) => Promise<string | null>;
+
+// What a monorepo writes at the workspace root and into the project's dir, and the share the root .gitignore reads.
+export interface WorkspaceRead {
+  root: Drawn;
+  project: Drawn;
+  common: Share;
+}
 
 // The project folder, then every folder the answers pick, layers then the shell in read order, and the share folded
 // over those.
@@ -58,6 +67,7 @@ export interface Selection {
   shell: Drawn[];
   share: Share;
   answers: Answered;
+  workspace: WorkspaceRead | null;
 }
 
 interface KeyedWriter {
@@ -172,6 +182,18 @@ const projectRead = async (root: string, disk: DiskPort): Promise<Drawn> => {
   return project;
 };
 
+const workspaceRead = async (root: string, common: Share, disk: DiskPort): Promise<WorkspaceRead> => {
+  const rootDrawn = await drawerReader(root, posix.join(WORKSPACE_ROOT, 'root'), false, disk);
+  const projectDrawn = await drawerReader(root, posix.join(WORKSPACE_ROOT, 'project'), false, disk);
+  const workspace: WorkspaceRead = {
+    root: rootDrawn,
+    project: projectDrawn,
+    common,
+  };
+
+  return workspace;
+};
+
 const filesOf = (drawn: readonly Drawn[]): DrawnFile[] => {
   return drawn
     .flatMap(({ files }) => {
@@ -251,10 +273,10 @@ const manifestsOf = (share: Share, answers: Answered): TreeWrite[] => {
     });
 };
 
-const generatedOf = (share: Share, answers: Answered): TreeWrite[] => {
+const generatedOf = (share: Share, answers: Answered, packages: readonly string[]): TreeWrite[] => {
   const packageJsonText = packageJsonWriter(share, VERSIONS, PACKAGE_MANAGER);
   const packageJson = writeOf('package.json', packageJsonText, 'assemble/write/package-json');
-  const pnpmWorkspaceText = pnpmWorkspaceWriter(share, VERSIONS);
+  const pnpmWorkspaceText = pnpmWorkspaceWriter(share, VERSIONS, packages);
   const pnpmWorkspace = writeOf('pnpm-workspace.yaml', pnpmWorkspaceText, 'assemble/write/pnpm-workspace');
   const keyed = KEYED_WRITERS
     .filter(({ keys }) => {
@@ -318,6 +340,7 @@ export const selectionOf = async (
   const common = await drawerReader(root, COMMON_ROOT, false, disk);
   const folded = foldedShare([...layers, ...shellDrawn]);
   const share = underlaidShare(common.share, folded);
+  const workspace = project.dir === '.' ? null : await workspaceRead(root, common.share, disk);
   const selection: Selection = {
     name: project.name,
     dir: project.dir,
@@ -327,13 +350,101 @@ export const selectionOf = async (
     shell: shellDrawn,
     share,
     answers,
+    workspace,
   };
 
   return selection;
 };
 
+const unplacedOf = async (drawn: readonly Drawn[], read: TextReader): Promise<TreeWrite[]> => {
+  const texts = await textFilesOf(filesOf(drawn), read);
+
+  return texts
+    .map(({
+      path,
+      text,
+      source,
+    }) => {
+      return writeOf(path, text, source);
+    });
+};
+
+const pathsOf = (writes: readonly TreeWrite[]): Set<string> => {
+  const paths = writes
+    .map(({ path }) => {
+      return path;
+    });
+
+  return new Set(paths);
+};
+
+// Each override takes the place of the write at its path.
+const overriddenBy = (writes: readonly TreeWrite[], overrides: readonly TreeWrite[]): TreeWrite[] => {
+  const overridden = pathsOf(overrides);
+  const kept = writes
+    .filter(({ path }) => {
+      return !overridden.has(path);
+    });
+
+  const replaced = [...kept, ...overrides];
+
+  return replaced;
+};
+
+const rootGitignoreOf = (common: Share): TreeWrite[] => {
+  if (!Object.hasOwn(common, 'gitignore')) {
+    const none: TreeWrite[] = [];
+
+    return none;
+  }
+
+  const text = gitignoreWriter(common);
+  const gitignore = [writeOf('.gitignore', text, 'assemble/write/gitignore')];
+
+  return gitignore;
+};
+
+// The project folder's tooling and the workspace file go to the root at bare paths, the project's src/ and every
+// other write under its dir.
+const workspaceWritesOf = async (
+  workspace: WorkspaceRead,
+  dir: string,
+  writes: readonly TreeWrite[],
+  project: Drawn,
+  read: TextReader,
+): Promise<TreeWrite[]> => {
+  const sources = project.files
+    .map(({ source }) => {
+      return source;
+    });
+  const projectSources = new Set(sources);
+
+  const isRoot = ({ path, source }: TreeWrite): boolean => {
+    return path === 'pnpm-workspace.yaml' || (projectSources.has(source) && !path.startsWith('src/'));
+  };
+
+  const rootFiles = await unplacedOf([workspace.root], read);
+  const projectFiles = await unplacedOf([workspace.project], read);
+  const rootGitignore = rootGitignoreOf(workspace.common);
+  const rootWrites = writes.filter(isRoot);
+  const projectWrites = writes
+    .filter((write) => {
+      return !isRoot(write);
+    });
+  const atRoot = overriddenBy(rootWrites, [...rootFiles, ...rootGitignore]);
+  const inProject = overriddenBy(projectWrites, projectFiles)
+    .map((write) => {
+      const path = posix.join(dir, write.path);
+
+      return writeOf(path, write.content, write.source);
+    });
+  const located = [...atRoot, ...inProject];
+
+  return located;
+};
+
 // Only layer files are placed, since a project or shell file already sits at its destination. The project name then
-// replaces the token in every write, and every write moves under the project's dir.
+// replaces the token in every write, and every write moves under the project's dir, save a monorepo's root writes.
 export const selectionBuild = async (
   selection: Selection,
   read: TextReader = readIfPresent,
@@ -346,6 +457,7 @@ export const selectionBuild = async (
     shell,
     share,
     answers,
+    workspace,
   } = selection;
   const layerTexts = await textFilesOf(filesOf(layers), read);
   // A shell without layer files may carry no place to parse.
@@ -353,25 +465,27 @@ export const selectionBuild = async (
   const placed = zipWith(placedFiles, layerTexts, (file, { text }) => {
     return writeOf(file.path, file.text ?? text, file.source);
   });
-  const shellTexts = await textFilesOf(filesOf([project, ...shell]), read);
-  const unplaced = shellTexts
-    .map(({
-      path,
-      text,
-      source,
-    }) => {
-      return writeOf(path, text, source);
-    });
-  const writes = [
+  const unplaced = await unplacedOf([project, ...shell], read);
+  const packages = workspace === null ? [] : WORKSPACE_GLOBS;
+  const generated = generatedOf(share, answers, packages);
+  const built = [
     ...placed,
     ...unplaced,
-    ...generatedOf(share, answers),
-  ]
+    ...generated,
+  ];
+  const located = workspace === null
+    ? built
+        .map((write) => {
+          const path = posix.join(dir, write.path);
+
+          return writeOf(path, write.content, write.source);
+        })
+    : await workspaceWritesOf(workspace, dir, built, project, read);
+  const writes = located
     .map((write) => {
       const content = write.content.replaceAll(NAME_TOKEN, name);
-      const path = posix.join(dir, write.path);
 
-      return writeOf(path, content, write.source);
+      return writeOf(write.path, content, write.source);
     });
   const shares = [...layers, ...shell]
     .map(({ name, share: folderShare }) => {

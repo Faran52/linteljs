@@ -16,6 +16,14 @@ export const COMMON_ROOT = 'common';
 // Every project gets this folder whatever the answers; its suites are always left out.
 export const PROJECT_ROOT = 'project';
 
+// Read only for a monorepo: `root/` is written at the workspace root, `project/` into each project's dir.
+export const WORKSPACE_ROOT = 'workspace';
+
+export const WORKSPACE_GLOBS = [
+  'apps/*',
+  'packages/*',
+];
+
 // What package.json `files` keeps out of the tarball under the project folder.
 export const PROJECT_LEFT_OUT = [
   /(?:^|\/)node_modules\//u,
