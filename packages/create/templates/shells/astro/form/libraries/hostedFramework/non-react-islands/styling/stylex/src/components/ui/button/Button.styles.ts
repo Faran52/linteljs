@@ -49,6 +49,6 @@ const sheet = stylex.create({
 });
 
 export const styles = {
-  md: stylex.props(sheet.button),
-  lg: stylex.props(sheet.button, sheet.lg),
+  md: stylex.attrs(sheet.button),
+  lg: stylex.attrs(sheet.button, sheet.lg),
 };

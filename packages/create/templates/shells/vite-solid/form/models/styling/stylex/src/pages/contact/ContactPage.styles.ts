@@ -51,9 +51,9 @@ const sheet = stylex.create({
 });
 
 export const styles = {
-  page: stylex.props(sheet.page),
-  pageTitle: stylex.props(sheet.pageTitle),
-  pageLede: stylex.props(sheet.pageLede),
-  sent: stylex.props(sheet.sent),
-  failed: stylex.props(sheet.failed),
+  page: stylex.attrs(sheet.page),
+  pageTitle: stylex.attrs(sheet.pageTitle),
+  pageLede: stylex.attrs(sheet.pageLede),
+  sent: stylex.attrs(sheet.sent),
+  failed: stylex.attrs(sheet.failed),
 };
