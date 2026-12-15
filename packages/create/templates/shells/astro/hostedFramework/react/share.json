@@ -5,7 +5,6 @@
     "kit/react"
   ],
   "dependencies": [
-    "es-toolkit",
     "react",
     "react-dom"
   ],

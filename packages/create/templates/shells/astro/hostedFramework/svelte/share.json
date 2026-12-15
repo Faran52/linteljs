@@ -4,7 +4,6 @@
     "bindings/svelte"
   ],
   "dependencies": [
-    "es-toolkit",
     "svelte"
   ],
   "devDependencies": [
