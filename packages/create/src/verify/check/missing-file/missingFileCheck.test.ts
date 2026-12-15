@@ -258,6 +258,63 @@ it('reads setup files, place roots and pages from the project dir', () => {
   ]);
 });
 
+it('resolves the home page of a file route to its directory index', () => {
+  const tree = {
+    writes: [
+      write('src/app/(tabs)/index.tsx'),
+    ],
+    dir: '',
+    shares: [
+      {
+        source: 'shells/expo',
+        share: {
+          place: { pages: '{dir}/{page}' },
+          pages: {
+            home: 'src/app/(tabs)',
+            about: 'src/app/(tabs)',
+          },
+        },
+      },
+    ],
+  };
+
+  const findings = missingFileCheck(tree);
+
+  expect(findings).toEqual([
+    {
+      check: 'missing-file',
+      path: 'src/app/(tabs)/about.*',
+      detail: 'named by place pages for about, absent from the tree',
+    },
+  ]);
+});
+
+it('keeps the home page of its own directory named for it', () => {
+  const tree = {
+    writes: [write('src/app/home/index.ts')],
+    dir: '',
+    shares: [
+      {
+        source: 'shells/angular-cli',
+        share: {
+          place: { pages: '{dir}/{page}' },
+          pages: { home: 'src/app/home' },
+        },
+      },
+    ],
+  };
+
+  const findings = missingFileCheck(tree);
+
+  expect(findings).toEqual([
+    {
+      check: 'missing-file',
+      path: 'src/app/home/home.*',
+      detail: 'named by place pages for home, absent from the tree',
+    },
+  ]);
+});
+
 it('passes a script whose node or tsx file the tree holds', () => {
   const tree = {
     writes: [

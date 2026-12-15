@@ -155,6 +155,16 @@ const isPlaced = (placed: readonly string[], path: string): boolean => {
     });
 };
 
+// Pages sharing one directory are file routes there, and home is its index (Expo Router).
+const routeOf = (pages: Record<string, string>, page: string): string => {
+  const isShared = Object.entries(pages)
+    .some(([other, directory]) => {
+      return other !== page && directory === pages[page];
+    });
+
+  return page === 'home' && isShared ? 'index' : page;
+};
+
 // The composed `place.pages` template, filled for each page of the composed `pages` map, names a page file of any
 // extension under the project's dir. A `surface:` entry is no page a layer places through it.
 const pageFilesOf = (dir: string, composed: Share): Named[] => {
@@ -173,9 +183,10 @@ const pageFilesOf = (dir: string, composed: Share): Named[] => {
       return !page.startsWith('surface:');
     })
     .map(([page, directory]) => {
+      const route = routeOf(pages, page);
       const stem = template
         .replaceAll('{dir}', directory)
-        .replaceAll('{page}', page)
+        .replaceAll('{page}', route)
         .replaceAll('{Page}', pascalCase(page));
       const named: Named = {
         path: posix.join(dir, `${stem}.*`),
