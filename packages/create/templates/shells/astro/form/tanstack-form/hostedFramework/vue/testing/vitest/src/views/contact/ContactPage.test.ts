@@ -2,8 +2,11 @@ import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 
 import { installProviders } from '@lib/providers/installProviders';
+import { useSubmitContact } from '@apis/contact';
 
 import ContactPage from './ContactPage.vue';
+
+vi.mock('@apis/contact', { spy: true });
 
 const mounted = {
   global: { plugins: [installProviders] },
@@ -22,6 +25,10 @@ const fill = async (view: ReturnType<typeof mount>, selector: string, value: str
 };
 
 describe('ContactPage', () => {
+  beforeEach(() => {
+    vi.mocked(useSubmitContact).mockReset();
+  });
+
   it('names the page and its send button in the words it is handed', () => {
     const view: ReturnType<typeof mount> = mount(ContactPage, mounted);
 
@@ -70,5 +77,50 @@ describe('ContactPage', () => {
       .text();
 
     expect(confirmed).toBe('t:contactSent');
+  });
+
+  it('says a send failed, keeps what was typed and sends on the retry', async () => {
+    const submit = vi.fn<ReturnType<typeof useSubmitContact>>();
+
+    submit.mockRejectedValueOnce(new Error('unreachable'));
+    submit.mockResolvedValueOnce({ status: 200 });
+    vi.mocked(useSubmitContact).mockReturnValue(submit);
+
+    const view: ReturnType<typeof mount> = mount(ContactPage, mounted);
+
+    await fill(view, 'input', 'someone@example.com');
+    await fill(view, 'textarea', 'Ten characters, at least.');
+
+    await view
+      .get('form')
+      .trigger('submit');
+
+    const message = await vi.waitFor(() => {
+      return view
+        .get('[role="alert"]')
+        .text();
+    });
+
+    const typed = view
+      .get<HTMLInputElement>('input')
+      .element
+      .value;
+
+    expect(message).toBe('t:contactSendFailed');
+    expect(typed).toBe('someone@example.com');
+
+    await view
+      .get('form')
+      .trigger('submit');
+
+    await vi.waitFor(() => {
+      view.get('[role="status"]');
+    });
+
+    const stale = view
+      .find('[role="alert"]')
+      .exists();
+
+    expect(stale).toBe(false);
   });
 });

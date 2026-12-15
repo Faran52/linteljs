@@ -1,8 +1,8 @@
 import { type ContactValues, validateContact } from '@services/contact-form/contactFormService';
-import { submitContact } from '@apis/contact/contactEndpoints';
+import { createSubmitContact } from '@apis/contact/contactEndpoints';
 
 export interface ContactState {
-  readonly stage: 'refused' | 'sent';
+  readonly stage: 'refused' | 'failed' | 'sent';
   readonly values: ContactValues;
 }
 
@@ -13,7 +13,7 @@ const textOf = (formData: FormData, name: keyof ContactValues): string => {
   return typeof entry === 'string' ? entry : '';
 };
 
-// A refusal is an answer rather than an ActionError, which would lose the typed values.
+// A refusal and a failed send are answers rather than an ActionError, which would lose the typed values.
 export const sendContact = async (formData: FormData): Promise<ContactState> => {
   const values: ContactValues = {
     email: textOf(formData, 'email'),
@@ -30,7 +30,19 @@ export const sendContact = async (formData: FormData): Promise<ContactState> => 
     return refused;
   }
 
-  await submitContact(values);
+  const submitContact = createSubmitContact();
+
+  try {
+    await submitContact(values);
+  }
+  catch {
+    const failed: ContactState = {
+      stage: 'failed',
+      values,
+    };
+
+    return failed;
+  }
 
   const sent: ContactState = {
     stage: 'sent',

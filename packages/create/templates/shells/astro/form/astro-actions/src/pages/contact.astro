@@ -8,8 +8,8 @@ export const prerender = false;
 
 const result = Astro.getActionResult(actions.contact);
 
-// The action answers a refusal as data, so an error is a failed send. Thrown here it is logged and answers the 500
-// page; thrown below the page it would cut the response short.
+// The action answers a refusal and a failed send as data, so an error is a fault here, such as a missing API_URL.
+// Thrown here it is logged and answers the 500 page; thrown below the page it would cut the response short.
 if (result?.error !== undefined) {
   throw result.error;
 }

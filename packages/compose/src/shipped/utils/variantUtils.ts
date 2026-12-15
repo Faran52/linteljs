@@ -42,8 +42,6 @@ export interface Subject {
   readonly pureCalls: readonly string[];
   // A specifier the base or an option imports to its file under `codegen/compose-sources/`.
   readonly modules: Readonly<Record<string, string>>;
-  // A comment line above the composed module, such as the environment a suite runs in.
-  readonly header?: string;
 }
 
 // The question and value folders between the shell and the composed path; `base/` carries none.

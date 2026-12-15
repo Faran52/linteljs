@@ -17,7 +17,7 @@ export const shippedCompose = (subject: Subject, variant: Variant, read: (name: 
   });
   const modules = mapValues(subject.modules, read);
 
-  const composed = moduleCompose({
+  return moduleCompose({
     base,
     options,
     modules,
@@ -25,6 +25,4 @@ export const shippedCompose = (subject: Subject, variant: Variant, read: (name: 
     pureCalls: subject.pureCalls,
     importGroups: subject.groups,
   });
-
-  return subject.header === undefined ? composed : `${subject.header}\n${composed}`;
 };

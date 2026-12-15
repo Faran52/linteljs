@@ -21,6 +21,11 @@ const SENT: ContactState = {
   },
 };
 
+const FAILED: ContactState = {
+  stage: 'failed',
+  values: SENT.values,
+};
+
 describe('ContactView', () => {
   it('posts an empty form to the contact action', async () => {
     const container = await AstroContainer.create();
@@ -30,6 +35,7 @@ describe('ContactView', () => {
     expect(html).toMatch(/<button[^>]*type="submit"/u);
     expect(html).not.toContain('aria-invalid="true"');
     expect(html).not.toContain('role="status"');
+    expect(html).not.toContain('role="alert"');
   });
 
   it('answers a refusal with the typed values and the error of the field a rule fails', async () => {
@@ -49,5 +55,18 @@ describe('ContactView', () => {
 
     expect(html).toMatch(/<p[^>]*role="status"[^>]*data-i18n="contactSent"/u);
     expect(html).not.toContain('<form');
+    expect(html).not.toContain('role="alert"');
+  });
+
+  it('says a send failed, with the typed values kept and Send open', async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(ContactView, { props: { state: FAILED } });
+
+    expect(html).toMatch(/<p[^>]*role="alert"[^>]*data-i18n="contactSendFailed"/u);
+    expect(html).toContain('Your message was not sent. Try again.');
+    expect(html).toMatch(/<input[^>]*value="someone@example\.com"[^>]*aria-invalid="false"/u);
+    expect(html).toMatch(/<textarea[^>]*>Ten characters, at least\.<\/textarea>/u);
+    expect(html).not.toContain('disabled=');
+    expect(html).not.toContain('role="status"');
   });
 });

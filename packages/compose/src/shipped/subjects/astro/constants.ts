@@ -20,7 +20,7 @@ export const ASTRO_SUBJECTS: readonly Subject[] = [
   {
     shell: 'astro',
     path: CONTACT,
-    where: { mocking: 'local' },
+    where: { form: 'libraries', mocking: 'local' },
     base: MOCKING_BASE,
     parameters: { './mocking': { question: 'mocking' } },
     groups: PLAIN_GROUPS,
@@ -38,19 +38,6 @@ export const ASTRO_SUBJECTS: readonly Subject[] = [
     plainData: [],
     pureCalls: [],
     modules: {},
-  },
-  {
-    shell: 'astro',
-    path: CONTACT,
-    where: { form: 'astro-actions', mocking: 'msw' },
-    base: MOCKING_BASE,
-    parameters: { './mocking': { question: 'mocking' } },
-    groups: PLAIN_GROUPS,
-    plainData: [],
-    pureCalls: [],
-    modules: {},
-    // The endpoint reads `astro:env/server`, which only a server environment resolves.
-    header: '// @vitest-environment node',
   },
   {
     shell: 'astro',

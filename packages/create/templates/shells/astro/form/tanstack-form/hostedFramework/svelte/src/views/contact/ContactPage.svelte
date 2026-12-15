@@ -29,6 +29,9 @@
       <TextInput {...form.fields.email} />
       <TextInput {...form.fields.message} />
       <Button type="submit" disabled={!form.canSubmit}>{phrase('contactSend')}</Button>
+      {#if form.failed}
+        <p {...styles.failed} role="alert">{phrase('contactSendFailed')}</p>
+      {/if}
     </form>
   {/if}
 </main>

@@ -57,6 +57,16 @@ const errors = state === undefined ? undefined : validateContact(state.values);
               multiline
             />
             <SubmitButton labelKey="contactSend" />
+            {state?.stage === 'failed'
+              ? (
+                  <p
+                    {...styles.failed}
+                    role="alert"
+                    data-i18n="contactSendFailed"
+                  >{t('contactSendFailed')}
+                  </p>
+                )
+              : null}
           </form>
         )}
   </main>
