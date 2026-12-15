@@ -151,8 +151,6 @@ beforeEach(async () => {
   const prefix = join(tmpdir(), 'linteljs-main-');
   root = await mkdtemp(prefix);
   vi.stubEnv('npm_config_user_agent', 'pnpm/12.5.1 npm/? node/? darwin arm64');
-  // Every shell but typescript has known verify gaps (verify:shells is report-only).
-  vi.mocked(checksRun).mockReturnValue([]);
 });
 
 afterEach(async () => {

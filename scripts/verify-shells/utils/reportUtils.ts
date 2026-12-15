@@ -79,8 +79,3 @@ export const summaryOf = (gaps: readonly Gap[]): string[] => {
       return lines;
     });
 };
-
-// Report-only while blocking is off: findings then fail nothing.
-export const failsOn = (blocking: boolean, gaps: readonly Gap[]): boolean => {
-  return blocking && gaps.length > 0;
-};

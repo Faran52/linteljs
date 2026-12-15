@@ -38,11 +38,10 @@ jobs:
           path: packages/eslint-plugin/dist
           retention-days: 1
 
-  # Every legal answer combo per shell, report-only until verify blocks.
+  # Every legal answer combo per shell; a finding fails the run.
   verify-shells:
     name: verify shells, ${{ matrix.shell }}
     runs-on: ubuntu-latest
-    continue-on-error: true
     strategy:
       fail-fast: false
       matrix:

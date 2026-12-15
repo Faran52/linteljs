@@ -1,4 +1,4 @@
-// Builds each distinct shell selection once and runs every verify check on it; report-only until BLOCKING flips.
+// Builds each distinct shell selection once and runs every verify check on it; any finding fails.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
@@ -21,14 +21,12 @@ import { checksRun } from '../../packages/create/src/verify/run/checks/checksRun
 import { log, logError } from '../../packages/create/templates/project/scripts/utils/loggerUtils.ts';
 
 import {
-  BLOCKING,
   type Gap,
   OTHER_MANAGERS,
   PROJECT_NAME,
   REPORT_DIR,
 } from './constants.ts';
 import {
-  failsOn,
   gapsAdd,
   occurrencesOf,
   summaryOf,
@@ -137,10 +135,10 @@ for (const target of targets) {
 const occurrences = occurrencesOf(found);
 const totals = `${String(found.length)} distinct findings in ${String(occurrences)} occurrences`;
 
-if (failsOn(BLOCKING, found)) {
+if (found.length > 0) {
   logError(`${totals}, full lists in ${REPORT_DIR}`);
   process.exitCode = 1;
 }
 else {
-  log(`${totals}, report-only, full lists in ${REPORT_DIR}`);
+  log(totals);
 }

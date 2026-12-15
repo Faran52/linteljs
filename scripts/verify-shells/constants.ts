@@ -8,8 +8,6 @@ export interface Gap extends Finding {
   readonly examples: string[][];
 }
 
-export const BLOCKING = false;
-
 export const REPORT_DIR = 'node_modules/.cache/linteljs-verify';
 
 export const PROJECT_NAME = 'verify-shells';
