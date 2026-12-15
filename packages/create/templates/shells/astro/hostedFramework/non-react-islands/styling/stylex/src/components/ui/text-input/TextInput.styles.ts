@@ -64,15 +64,15 @@ const sheet = stylex.create({
 });
 
 export const styles = {
-  field: stylex.props(sheet.field),
-  label: stylex.props(sheet.label),
-  error: stylex.props(sheet.error),
+  field: stylex.attrs(sheet.field),
+  label: stylex.attrs(sheet.label),
+  error: stylex.attrs(sheet.error),
 
-  input: (invalid: boolean): ReturnType<typeof stylex.props> => {
-    return stylex.props(sheet.control, invalid && sheet.invalid);
+  input: (invalid: boolean): ReturnType<typeof stylex.attrs> => {
+    return stylex.attrs(sheet.control, invalid && sheet.invalid);
   },
 
-  textarea: (invalid: boolean): ReturnType<typeof stylex.props> => {
-    return stylex.props(sheet.control, sheet.textarea, invalid && sheet.invalid);
+  textarea: (invalid: boolean): ReturnType<typeof stylex.attrs> => {
+    return stylex.attrs(sheet.control, sheet.textarea, invalid && sheet.invalid);
   },
 };
