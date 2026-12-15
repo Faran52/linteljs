@@ -71,6 +71,25 @@ const CONTEXT: StepContext = {
   onNotice,
 };
 
+const MONOREPO: StepContext = {
+  ...CONTEXT,
+  plan: {
+    ...CONTEXT.plan,
+    workspace: {
+      ...CONTEXT.plan.workspace,
+      layout: 'monorepo',
+    },
+    projects: [
+      {
+        name: 'web',
+        dir: 'apps/web',
+        shell: 'react',
+        answers: {},
+      },
+    ],
+  },
+};
+
 const manifestWith = (scripts: Record<string, string>): string => {
   return JSON.stringify({ scripts });
 };
@@ -203,5 +222,44 @@ describe('fixStep', () => {
     await fixStep(CONTEXT);
 
     expect(onNotice).toHaveBeenCalledExactlyOnceWith('fix --fix: 2 files changed');
+  });
+
+  it('runs the scripts in each monorepo project dir from its own package.json', async () => {
+    files.set('/work/app/package.json', manifestWith({ 'lint:fix': 'eslint . --fix' }));
+
+    files.set('/work/app/apps/web/package.json', manifestWith({
+      'lint:fix': 'eslint . --fix',
+      'lint:css:fix': 'stylelint --fix',
+    }));
+
+    run.mockImplementation(exitingWith(0));
+
+    await fixStep(MONOREPO);
+
+    expect(run.mock.calls).toStrictEqual([
+      [
+        'bun',
+        ['run', 'lint:fix'],
+        '/work/app/apps/web',
+        'capture',
+      ],
+      [
+        'bun',
+        ['run', 'lint:css:fix'],
+        '/work/app/apps/web',
+        'capture',
+      ],
+    ]);
+  });
+
+  it('prefixes every notice with the project name in a monorepo', async () => {
+    run.mockImplementation(exitingWith(1, { 'lint:fix': { '/work/app/src/a.ts': 'a2' } }));
+
+    await fixStep(MONOREPO);
+
+    expect(onNotice.mock.calls).toStrictEqual([
+      ['web: lint:fix left findings; run it yourself'],
+      ['web: fix --fix: 1 file changed'],
+    ]);
   });
 });
