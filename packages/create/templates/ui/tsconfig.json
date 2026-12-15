@@ -1,8 +1,0 @@
-{
-  // Editor-only: these sources are ESLint-ignored and no script typechecks them.
-  "extends": "../../tsconfig.json",
-  "include": [
-    "**/*.ts",
-    "**/*.mts"
-  ]
-}

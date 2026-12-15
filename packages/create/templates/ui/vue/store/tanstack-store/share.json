@@ -1,7 +1,0 @@
-{
-  "$schema": "../../../../schemas/share.schema.json",
-  "dependencies": [
-    "@tanstack/vue-store",
-    "es-toolkit"
-  ]
-}

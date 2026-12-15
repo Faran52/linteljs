@@ -116,13 +116,13 @@ export const TARGETS: readonly Target[] = [
     ],
   },
   {
-    root: 'ui/vue',
+    root: 'app/vue',
     attribute: 'class',
     files: [
-      { table: statusPage, path: 'styling/tailwind/src/components/features/status-page/StatusPage.styles.ts' },
-      { table: aboutPage, path: 'styling/tailwind/src/views/about/AboutView.styles.ts' },
-      { table: versionPage, path: 'styling/tailwind/src/views/version/VersionView.styles.ts' },
-      { table: contactPage, path: 'form/tanstack-form/styling/tailwind/src/views/contact/ContactView.styles.ts' },
+      { table: statusPage, path: 'styling/tailwind/features/status-page/StatusPage.styles.ts' },
+      { table: aboutPage, path: 'styling/tailwind/pages/about/about.styles.ts' },
+      { table: versionPage, path: 'styling/tailwind/pages/version/version.styles.ts' },
+      { table: contactPage, path: 'form/tanstack-form/styling/tailwind/pages/contact/contact.styles.ts' },
     ],
   },
   {

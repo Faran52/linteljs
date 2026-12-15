@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../schemas/share.schema.json",
+  "dependencies": [
+    "@tanstack/vue-query"
+  ],
+  "devDependencies": [
+    "@tanstack/eslint-plugin-query"
+  ],
+  "tsconfig": {
+    "compilerOptions": {
+      "paths": {
+        "@composables/*": [
+          "./src/lib/composables/*"
+        ]
+      }
+    }
+  }
+}
