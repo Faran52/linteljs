@@ -32,7 +32,7 @@ const questionOf = async (key: AnswerKey): Promise<Question> => {
 const catalogOf = (): Catalog => {
   const catalog: Catalog = {
     values: {
-      testing: ['vitest'],
+      testing: ['vitest', 'none'],
       form: ['react-hook-form', 'react-actions'],
       data: [
         'rtk-query',

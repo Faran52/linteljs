@@ -82,7 +82,13 @@ const QUESTIONS: Question[] = [
 ];
 
 const CATALOG: Catalog = {
-  values: { testing: ['vitest', 'jest'] },
+  values: {
+    testing: [
+      'vitest',
+      'jest',
+      'none',
+    ],
+  },
   languages: ['en', 'de'],
   defaults: {},
 };

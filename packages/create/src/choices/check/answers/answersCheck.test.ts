@@ -15,7 +15,7 @@ import { answersCheck } from './answersCheck';
 const catalogOf = (): Catalog => {
   const catalog: Catalog = {
     values: {
-      testing: ['vitest'],
+      testing: ['vitest', 'none'],
       form: ['react-hook-form', 'react-actions'],
       data: [
         'rtk-query',
@@ -183,4 +183,25 @@ it.each<[string, Answered, RegExp]>([
 
   await expect(checking).rejects.toThrow(Refused);
   await expect(checking).rejects.toThrow(message);
+});
+
+it('refuses none where the shell\'s catalog does not offer it, and takes it where it does', async () => {
+  const questions = await manifestReader();
+  const vueCatalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-vue');
+  const reactCatalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
+
+  const vueChecking = (): Answered => {
+    return answersCheck(questions, vueCatalog, {
+      target: 'vite-vue',
+      testing: 'none',
+    });
+  };
+
+  const react = answersCheck(questions, reactCatalog, {
+    target: 'vite-react',
+    testing: 'none',
+  });
+
+  expect(vueChecking).toThrow('--testing none is not offered here; pick from: vitest');
+  expect(react.testing).toBe('none');
 });

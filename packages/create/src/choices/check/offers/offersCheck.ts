@@ -29,7 +29,7 @@ export const offersCheck = (catalog: Catalog, question: Question, answered: Answ
 
     const covered = catalog.values[question.key];
 
-    return covered !== undefined && (value === 'none' || covered.includes(value));
+    return covered?.includes(value) === true;
   };
 
   const offers = values
