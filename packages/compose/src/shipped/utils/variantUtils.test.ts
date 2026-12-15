@@ -46,6 +46,8 @@ const COUNTS = {
   'astro src/lib/apis/contact/contactEndpoints.test.ts form libraries mocking local': 1,
   'astro src/lib/apis/contact/contactEndpoints.test.ts form libraries mocking msw': 1,
   'astro src/views/contact/ContactPage.test.tsx': 2,
+  'astro src/views/contact/ContactView.test.ts form libraries': 1,
+  'astro src/views/contact/ContactView.test.ts form tanstack-form': 2,
   'astro src/views/contact/ContactIsland.test.tsx': 2,
   'astro astro.config.mjs styling css': 9,
   'astro astro.config.mjs styling tailwind': 9,
