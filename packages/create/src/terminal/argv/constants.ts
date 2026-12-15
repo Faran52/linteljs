@@ -1,0 +1,70 @@
+import { type ParseArgsOptionsConfig } from 'node:util';
+
+// The answer lines go between the two halves, built from the manifest when the usage is printed.
+export const USAGE_HEAD = `@linteljs/create [name] [options]
+
+  --no-install      skip the install
+  --yes, -y         accept the defaults, ask nothing
+  --add <name>      in a monorepo: write a new project, record it in linteljs.config.json and
+                    install it
+  --project <name>  open a monorepo project (repeatable); the project answers after it apply
+                    to it alone
+  --version, -v
+  --help, -h
+
+Answers, for a run that asks nothing (unset ones take the defaults):
+`;
+
+export const USAGE_TAIL = `
+A list is comma-separated or the flag repeated.
+
+Without a terminal, create needs --yes or an answer flag; a name alone exits 1.
+With no name it takes the directory's.
+`;
+
+export const PROJECT_NEEDS_MONOREPO = '--project opens a monorepo project, so it takes no --layout single.';
+
+export const PROJECT_NAME_RULE
+  = "a valid npm package name, scoped as @scope/name or not: lowercase letters, digits, '.', '-' and '_' only, "
+    + 'each part starting with a letter or digit, at most 214 characters, and not a reserved npm name';
+
+export const PROJECT_DIR_NAME_RULE
+  = 'kebab-case (lowercase letters and digits, single dashes between), at most 214 characters, unique, '
+    + 'and not the root package name <name>-workspace';
+
+// The directory under packages/ and the package name both, so no scope.
+export const PACKAGE_NAME_RULE
+  = "an unscoped npm package name: lowercase letters, digits, '.', '-' and '_' only, starting with a letter or "
+    + 'digit, at most 214 characters, and not a reserved npm name';
+
+// npm's own ceiling on a package name.
+export const MAX_PROJECT_NAME_LENGTH = 214;
+
+export const NPM_NAME_PATTERN = /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
+
+export const RESERVED_PROJECT_NAMES = new Set(['favicon.ico', 'node_modules']);
+
+// `parseArgs` has no `--no-` negation, so the flag is declared under its literal name.
+export const CLI_OPTIONS = {
+  'add': { type: 'string' },
+  'project': { type: 'string' },
+  'no-install': {
+    type: 'boolean',
+    default: false,
+  },
+  'yes': {
+    type: 'boolean',
+    short: 'y',
+    default: false,
+  },
+  'help': {
+    type: 'boolean',
+    short: 'h',
+    default: false,
+  },
+  'version': {
+    type: 'boolean',
+    short: 'v',
+    default: false,
+  },
+} satisfies ParseArgsOptionsConfig;

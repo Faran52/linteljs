@@ -1,0 +1,266 @@
+import {
+  beforeAll,
+  describe,
+  expect,
+  it,
+} from 'vitest';
+
+import { manifestReader, type Question } from '@choices/read/manifest/manifestReader';
+
+import {
+  argumentError,
+  type CliOptions,
+  packageVersion,
+  parseCliArgs,
+  usage,
+} from './argv';
+import {
+  PROJECT_DIR_NAME_RULE,
+  PROJECT_NEEDS_MONOREPO,
+  USAGE_HEAD,
+  USAGE_TAIL,
+} from './constants';
+
+let questions: Question[] = [];
+
+beforeAll(async () => {
+  questions = await manifestReader();
+});
+
+const parsed = (...argv: string[]): CliOptions => {
+  return parseCliArgs(argv, questions);
+};
+
+const errorOf = (...argv: string[]): string | undefined => {
+  const options = parsed(...argv);
+
+  return argumentError(options);
+};
+
+describe('parseCliArgs', () => {
+  it('defaults every option with no arguments', () => {
+    const options = parsed();
+
+    expect(options).toEqual({
+      name: '',
+      answers: {},
+      projects: [],
+      strayFlags: [],
+      unexpectedArguments: [],
+      yes: false,
+      install: true,
+      help: false,
+      version: false,
+    });
+  });
+
+  it('takes the first positional as the name and keeps the rest', () => {
+    const options = parsed('my-app', 'extra', 'more');
+
+    expect(options.name).toBe('my-app');
+    expect(options.unexpectedArguments).toEqual(['extra', 'more']);
+  });
+
+  it.each([
+    ['--yes', 'yes'],
+    ['-y', 'yes'],
+    ['--help', 'help'],
+    ['-h', 'help'],
+    ['--version', 'version'],
+    ['-v', 'version'],
+  ] satisfies [string, keyof CliOptions][])('sets %s', (flag, key) => {
+    const options = parsed(flag);
+
+    expect(options[key]).toBe(true);
+  });
+
+  it('skips the install on --no-install', () => {
+    const options = parsed('--no-install');
+
+    expect(options.install).toBe(false);
+  });
+
+  it('takes the project --add names', () => {
+    const options = parsed('--add', 'ui');
+
+    expect(options.add).toBe('ui');
+  });
+
+  it('answers from an answer flag, which accepts the defaults for the rest', () => {
+    const options = parsed('--target', 'next', '--type-safety', 'strict');
+
+    expect(options.answers).toEqual({
+      target: 'next',
+      typeSafety: 'strict',
+    });
+
+    expect(options.yes).toBe(true);
+  });
+
+  it('reads a list comma-separated or repeated, and an empty one as none', () => {
+    const listed = parsed('--agents', 'claude,codex', '--agents', 'cursor', '--languages', '');
+
+    expect(listed.answers).toEqual({
+      agents: [
+        'claude',
+        'codex',
+        'cursor',
+      ],
+      languages: [],
+    });
+  });
+
+  it('throws on an unknown flag', () => {
+    expect(() => {
+      return parsed('--skip', 'lint');
+    }).toThrow(/--skip/u);
+  });
+
+  it('throws on a string flag with no value', () => {
+    expect(() => {
+      return parsed('--add');
+    }).toThrow(/--add/u);
+  });
+
+  it('groups each project its own answers, and keeps the workspace ones on the workspace', () => {
+    const options = parsed(
+      '--project',
+      'web',
+      '--target',
+      'next',
+      '--agents',
+      'claude',
+      '--project',
+      'lib',
+      '--target',
+      'typescript',
+      '--languages',
+      'en,de',
+    );
+
+    expect(options.answers).toEqual({
+      layout: 'monorepo',
+      agents: ['claude'],
+    });
+
+    expect(options.projects).toEqual([
+      {
+        name: 'web',
+        answers: { target: 'next' },
+      },
+      {
+        name: 'lib',
+        answers: {
+          target: 'typescript',
+          languages: ['en', 'de'],
+        },
+      },
+    ]);
+
+    expect(options.strayFlags).toEqual([]);
+  });
+
+  it('keeps a project answer before the first --project as a stray', () => {
+    const options = parsed('--target', 'next', '--project', 'web');
+
+    expect(options.strayFlags).toEqual(['--target']);
+    expect(options.answers).toEqual({ layout: 'monorepo' });
+  });
+});
+
+describe('argumentError', () => {
+  it('passes a run with no arguments', () => {
+    const error = errorOf();
+
+    expect(error).toBeUndefined();
+  });
+
+  it('passes a well-formed run', () => {
+    const error = errorOf('my-app', '--project', 'web', '--project', 'lib', '--add', 'ui');
+
+    expect(error).toBeUndefined();
+  });
+
+  it.each([
+    [['a', 'b'], 'Unexpected argument: b'],
+    [[
+      'a',
+      'b',
+      'c',
+    ], 'Unexpected arguments: b, c'],
+  ])('names the unexpected arguments in %j', (argv, message) => {
+    const error = errorOf(...argv);
+
+    expect(error).toBe(message);
+  });
+
+  it('refuses a project flag before the first --project', () => {
+    const error = errorOf('--target', 'next', '--languages', 'en', '--project', 'web');
+
+    expect(error).toBe("--target, --languages before the first --project: a project's flags follow its --project.");
+  });
+
+  it('refuses --project with --layout single', () => {
+    const error = errorOf('--project', 'web', '--layout', 'single');
+
+    expect(error).toBe(PROJECT_NEEDS_MONOREPO);
+  });
+
+  it.each([
+    [['--project', 'Web']],
+    [[
+      '--project',
+      'web',
+      '--project',
+      'web',
+    ]],
+    [[
+      'my-app',
+      '--project',
+      'my-app-workspace',
+    ]],
+  ])('refuses the project name in %j', (argv) => {
+    const error = errorOf(...argv);
+
+    expect(error).toMatch(PROJECT_DIR_NAME_RULE);
+  });
+
+  it('refuses a scoped --add name', () => {
+    const error = errorOf('--add', '@scope/ui');
+
+    expect(error).toMatch(/^Package name must be an unscoped npm package name/u);
+  });
+
+  it('refuses an --add name that is no directory name', () => {
+    const error = errorOf('--add', 'u.i');
+
+    expect(error).toBe(`Project name u.i must be ${PROJECT_DIR_NAME_RULE}.`);
+  });
+
+  it('refuses an invalid project name', () => {
+    const error = errorOf('Bad');
+
+    expect(error).toMatch(/^Project name must be a valid npm package name/u);
+  });
+});
+
+describe('usage', () => {
+  it('lists the flags around one line per answer flag', () => {
+    const text = usage(questions);
+
+    const opens = text.startsWith(USAGE_HEAD);
+    const closes = text.endsWith(USAGE_TAIL);
+
+    expect(opens).toBe(true);
+    expect(closes).toBe(true);
+    expect(text).toMatch(/--type-safety <value>\s+\S.* \(workspace\)$/mu);
+  });
+});
+
+describe('packageVersion', () => {
+  it('reads the version of the package', () => {
+    const version = packageVersion();
+
+    expect(version).toMatch(/^\d+\.\d+\.\d+/u);
+  });
+});
