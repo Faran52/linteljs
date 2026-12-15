@@ -72,7 +72,7 @@ describe('changesRun', () => {
 
   it.each([
     'plugins/linteljs/.claude-plugin/plugin.json',
-    '.claude/settings.json',
+    '.claude/rules/testing.md',
     'scripts/checkBannedPatterns.ts',
     '.husky/pre-commit',
     'linteljs.config.json',
@@ -214,6 +214,40 @@ describe('changesRun', () => {
         needsApproval: false,
       },
     ]);
+  });
+
+  it('keeps the permissions, env and hooks of .claude/settings.json when a sync adds ours', () => {
+    const path = '.claude/settings.json';
+    const own = {
+      permissions: { allow: ['Bash(ls)'] },
+      env: { A: '1' },
+      hooks: { Stop: [{ hooks: [] }] },
+    };
+    const ours = { includeCoAuthoredBy: false };
+    const tree = JSON.stringify(ours);
+    const current = JSON.stringify(own);
+    const changes = changesOf(path, tree, current);
+    const merged = {
+      ...own,
+      ...ours,
+      enabledPlugins: {},
+      extraKnownMarketplaces: {},
+    };
+
+    expect(changes).toStrictEqual([
+      {
+        kind: 'update',
+        path,
+        content: `${JSON.stringify(merged, null, 2)}\n`,
+        needsApproval: false,
+      },
+    ]);
+  });
+
+  it('names the file a merge refuses', () => {
+    expect(() => {
+      return changesOf('.claude/settings.json', '{}', '[]');
+    }).toThrow(new TypeError('.claude/settings.json must hold an object'));
   });
 
   it('updates the merged pnpm-workspace.yaml with the merged workspace', () => {

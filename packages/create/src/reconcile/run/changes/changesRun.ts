@@ -53,7 +53,7 @@ const changeOf = (write: TreeWrite, world: World): Change | null => {
     return conflict;
   }
 
-  const next = entry.kind === 'merged' ? entry.merge(current, content) : content;
+  const next = entry.kind === 'merged' ? entry.merge(current, content, path) : content;
 
   if (next === current) {
     return null;

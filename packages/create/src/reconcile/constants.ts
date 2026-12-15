@@ -1,5 +1,6 @@
 import { REFERENCES_DIR } from '@assemble/write/rule-references/constants';
 
+import { claudeSettingsMerge } from './merge/claude-settings/claudeSettingsMerge';
 import { geminiSettingsMerge } from './merge/gemini-settings/geminiSettingsMerge';
 import { gitignoreMerge } from './merge/gitignore/gitignoreMerge';
 import { markedBlockMerge } from './merge/marked-block/markedBlockMerge';
@@ -64,6 +65,11 @@ export const POLICY: readonly PolicyEntry[] = [
   {
     pattern: 'plugins/linteljs/**',
     kind: 'owned',
+  },
+  {
+    pattern: '.claude/settings.json',
+    kind: 'merged',
+    merge: claudeSettingsMerge,
   },
   {
     pattern: '.claude/**',

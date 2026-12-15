@@ -74,7 +74,7 @@ describe('agentWritesOf', () => {
   it('writes the CLAUDE.md of a project with Claude Code after its AGENTS.md', () => {
     const project = projectOf('packages/kit', ['claude-code']);
     const writes = agentWritesOf(project, 'pnpm', RULES, []);
-    const last = writes.slice(-3);
+    const last = writes.slice(-4, -1);
 
     expect(last).toMatchObject([
       { path: 'packages/kit/AGENTS.md' },
@@ -124,6 +124,17 @@ describe('agentWritesOf', () => {
     expect(last).toMatchObject({
       path: '.gemini/settings.json',
       source: 'assemble/write/gemini-settings',
+    });
+  });
+
+  it('writes the Claude Code settings at the root of a workspace', () => {
+    const project = projectOf('packages/kit', ['claude-code']);
+    const writes = agentWritesOf(project, 'pnpm', RULES, []);
+    const last = writes.at(-1);
+
+    expect(last).toMatchObject({
+      path: '.claude/settings.json',
+      source: 'assemble/write/claude-settings',
     });
   });
 

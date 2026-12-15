@@ -1,9 +1,5 @@
+import { type JsonFile, jsonFileOf } from '../utils/jsonFileUtils';
 import { projectsWith, type RuleProject } from '../utils/ruleGroupUtils';
-
-export interface GeminiSettings {
-  path: string;
-  content: string;
-}
 
 // Gemini CLI reads GEMINI.md alone until it is told otherwise; that stays listed, so a project's own still loads.
 const SETTINGS = {
@@ -13,21 +9,16 @@ const SETTINGS = {
 };
 
 // One for the workspace: Gemini CLI looks for the same names in every folder below it.
-export const geminiSettingsWriter = (projects: readonly RuleProject[]): GeminiSettings[] => {
+export const geminiSettingsWriter = (projects: readonly RuleProject[]): JsonFile[] => {
   const picked = projectsWith(projects, 'gemini-cli');
 
   if (picked.length === 0) {
-    const none: GeminiSettings[] = [];
+    const none: JsonFile[] = [];
 
     return none;
   }
 
-  const files: GeminiSettings[] = [
-    {
-      path: '.gemini/settings.json',
-      content: `${JSON.stringify(SETTINGS, null, 2)}\n`,
-    },
-  ];
+  const files = [jsonFileOf('.gemini/settings.json', SETTINGS)];
 
   return files;
 };

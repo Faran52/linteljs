@@ -15,6 +15,9 @@ interface ConditionAnswers {
   values: readonly string[];
 }
 
+// Each script an agent's settings run sits here, whatever the agent.
+export const HOOKS_DIR = 'plugins/linteljs/hooks';
+
 export const STATE_RULES: Readonly<Record<HostedFramework, readonly string[]>> = {
   react: ['react-state.md', 'hooks-order.md'],
   vue: ['vue-reactivity.md'],

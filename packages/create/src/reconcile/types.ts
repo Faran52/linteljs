@@ -14,7 +14,8 @@ export type PolicyEntry = PlainPolicyEntry | MergedPolicyEntry;
 // Each Tree path's text on disk, null where the file is absent, and the text of each file of ours found there.
 export type World = ReadonlyMap<string, string | null>;
 
-export type Merge = (world: string, tree: string) => string;
+// The path names the file in an error.
+export type Merge = (world: string, tree: string, path: string) => string;
 
 export interface WrittenChange {
   readonly kind: 'create' | 'update' | 'conflict';
