@@ -1,5 +1,6 @@
 import {
   isShare,
+  releaseAgeExcludedOf,
   type Share,
   stringOf,
   stringsOf,
@@ -47,27 +48,8 @@ const overridesOf = (share: Share, versions: Readonly<Record<string, string>>): 
     .toSorted(byName);
 };
 
-// Exclusions take exact versions only, so a single caret, tilde or exact pin gives its lowest version.
-const SINGLE_VERSION = /^[~^]?(?<version>\d+\.\d+\.\d+(?:-[\w.]+)?)$/u;
-
 const releaseAgeOf = (share: Share, versions: Readonly<Record<string, string>>): string[] => {
-  const excluded = stringsOf(share, 'releaseAgeExclude')
-    .toSorted(byName)
-    .map((name) => {
-      const range = versions[name];
-
-      if (range === undefined) {
-        throw new Error(`${name} has no version`);
-      }
-
-      const version = SINGLE_VERSION.exec(range)?.groups?.['version'];
-
-      if (version === undefined) {
-        throw new Error(`${name} pins ${range}, not a single version`);
-      }
-
-      return `${name}@${version}`;
-    });
+  const excluded = releaseAgeExcludedOf(share, versions);
   const entries = ['@linteljs/*', ...excluded];
 
   return entries

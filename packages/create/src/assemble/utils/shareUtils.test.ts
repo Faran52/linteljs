@@ -7,6 +7,7 @@ import {
 import {
   isShare,
   mergedShare,
+  releaseAgeExcludedOf,
   shareMergeOf,
   shareOf,
   stringOf,
@@ -229,5 +230,41 @@ describe('stringOf', () => {
     expect(present).toBe('src/index.css');
     expect(absent).toThrow('share key routesFile must be a string');
     expect(scalar).toThrow('share key flag must be a string');
+  });
+});
+
+describe('releaseAgeExcludedOf', () => {
+  const versions = {
+    'lightningcss': '1.30.1',
+    'typescript': '~6.0.3',
+    '@nuxt/test-utils': '^4.5.0',
+    'wide': '>=1.0.0',
+  };
+
+  it('names each excluded package at the lowest version of its range, sorted', () => {
+    const excluded = releaseAgeExcludedOf({ releaseAgeExclude: [
+      'typescript',
+      'lightningcss',
+      '@nuxt/test-utils',
+    ] }, versions);
+
+    expect(excluded).toEqual([
+      '@nuxt/test-utils@4.5.0',
+      'lightningcss@1.30.1',
+      'typescript@6.0.3',
+    ]);
+  });
+
+  it('refuses a package with no version or a range that is not a single version', () => {
+    const unpinned = (): void => {
+      releaseAgeExcludedOf({ releaseAgeExclude: ['unpinned'] }, versions);
+    };
+
+    const ranged = (): void => {
+      releaseAgeExcludedOf({ releaseAgeExclude: ['wide'] }, versions);
+    };
+
+    expect(unpinned).toThrow('unpinned has no version');
+    expect(ranged).toThrow('wide pins >=1.0.0, not a single version');
   });
 });

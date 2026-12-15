@@ -4,10 +4,13 @@ import { join } from 'node:path';
 import process from 'node:process';
 import { parseArgs } from 'node:util';
 
+import { MANAGER_FLOORS } from '@config/constants';
+import { type Host } from '@config/types';
+
 import { selectionBuild, selectionOf } from '@assemble/build/tree/treeBuild';
 import { DISK } from '@assemble/read/drawer/drawerReader';
 import { catalogReader } from '@choices/read/catalog/catalogReader';
-import { manifestReader } from '@choices/read/manifest/manifestReader';
+import { type Answered, manifestReader } from '@choices/read/manifest/manifestReader';
 import { TEMPLATES_ROOT } from '@disk';
 import { planResolve } from '@resolve/plan/planResolve.ts';
 import { hostOf } from '@terminal/host/host.ts';
@@ -18,6 +21,7 @@ import { log, logError } from '../../packages/create/templates/project/scripts/u
 import {
   BLOCKING,
   type Gap,
+  OTHER_MANAGERS,
   PROJECT_NAME,
   REPORT_DIR,
 } from './constants.ts';
@@ -30,6 +34,7 @@ import {
 import {
   answerSetsOf,
   cachedDisk,
+  perLayoutOf,
   selectionKeyOf,
   targetsOf,
 } from './utils/selectionUtils.ts';
@@ -67,18 +72,40 @@ for (const target of targets) {
 
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, target);
   const answerSets = answerSetsOf(questions, catalog, target, every);
+  const hostRuns = answerSets
+    .map((answers) => {
+      const run: [Host, Answered] = [host, answers];
+
+      return run;
+    });
+  const managerRuns = OTHER_MANAGERS
+    .flatMap((packageManager) => {
+      const managerHost: Host = {
+        ...host,
+        packageManager,
+        packageManagerVersion: MANAGER_FLOORS[packageManager],
+      };
+
+      return perLayoutOf(answerSets)
+        .map((answers) => {
+          const run: [Host, Answered] = [managerHost, answers];
+
+          return run;
+        });
+    });
+  const runs = [...hostRuns, ...managerRuns];
   const built = new Set<string>();
   const gaps = new Map<string, Gap>();
 
-  for (const answers of answerSets) {
+  for (const [runHost, answers] of runs) {
     const raw = {
       directory: PROJECT_NAME,
       answered: answers,
-      host,
+      host: runHost,
       install: true,
     };
     const [project] = planResolve(raw, questions, catalog).projects;
-    const selection = await selectionOf(TEMPLATES_ROOT, questions, project, disk);
+    const selection = await selectionOf(TEMPLATES_ROOT, questions, runHost, project, disk);
     const key = selectionKeyOf(selection);
 
     if (!built.has(key)) {
@@ -92,7 +119,7 @@ for (const target of targets) {
   const report = [...gaps.values()];
 
   writeFileSync(join(REPORT_DIR, `${target}.json`), `${JSON.stringify(report, null, 2)}\n`);
-  log(`${target}: ${String(built.size)} distinct selections of ${String(answerSets.length)} answer sets`);
+  log(`${target}: ${String(built.size)} distinct selections of ${String(runs.length)} answer sets`);
 
   for (const line of summaryOf(report)) {
     log(line);

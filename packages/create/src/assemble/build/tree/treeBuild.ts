@@ -2,6 +2,8 @@ import { posix } from 'node:path';
 
 import { isString, zipWith } from 'es-toolkit';
 
+import { type Host } from '@config/types';
+
 import { type Answered, type Question } from '@choices/read/manifest/manifestReader';
 import { readIfPresent } from '@disk';
 import { type PlannedProject } from '@resolve/types';
@@ -29,6 +31,7 @@ import {
   stringsOf,
   underlaidShare,
 } from '../../utils/shareUtils';
+import { bunfigWriter } from '../../write/bunfig/bunfigWriter';
 import { eslintConfigWriter } from '../../write/eslint-config/eslintConfigWriter';
 import { gitignoreWriter } from '../../write/gitignore/gitignoreWriter';
 import { manifestWriter } from '../../write/manifest/manifestWriter';
@@ -36,11 +39,11 @@ import { packageJsonWriter } from '../../write/package-json/packageJsonWriter';
 import { pnpmWorkspaceWriter } from '../../write/pnpm-workspace/pnpmWorkspaceWriter';
 import { providersPathOf, providersWriter } from '../../write/providers/providersWriter';
 import { setupTestsWriter } from '../../write/setup-tests/setupTestsWriter';
+import { yarnrcWriter } from '../../write/yarnrc/yarnrcWriter';
 
 import {
   COMMON_ROOT,
   FACTS,
-  PACKAGE_MANAGER,
   PROJECT_LEFT_OUT,
   PROJECT_ROOT,
   VERSIONS,
@@ -68,6 +71,7 @@ export interface Selection {
   shell: Drawn[];
   share: Share;
   answers: Answered;
+  host: Host;
   workspace: WorkspaceRead | null;
 }
 
@@ -218,7 +222,7 @@ const eslintConfigOf = (share: Share): string => {
   return eslintConfigWriter(options);
 };
 
-// Each generated file past package.json and pnpm-workspace.yaml is written only when a folder shares one of its keys.
+// Each generated file past package.json and the manager's files is written only when a folder shares one of its keys.
 const KEYED_WRITERS: KeyedWriter[] = [
   {
     keys: ['eslint'],
@@ -274,8 +278,8 @@ const manifestsOf = (share: Share, answers: Answered): TreeWrite[] => {
     });
 };
 
-const packageJsonOf = (share: Share): TreeWrite => {
-  const text = packageJsonWriter(share, VERSIONS, PACKAGE_MANAGER);
+const packageJsonOf = (share: Share, host: Host): TreeWrite => {
+  const text = packageJsonWriter(share, VERSIONS, host.packageManager);
 
   return writeOf('package.json', text, 'assemble/write/package-json');
 };
@@ -300,12 +304,41 @@ const keyedOf = (share: Share): TreeWrite[] => {
     });
 };
 
-const generatedOf = (share: Share, answers: Answered, packages: readonly string[]): TreeWrite[] => {
-  const pnpmWorkspaceText = pnpmWorkspaceWriter(share, VERSIONS, packages);
-  const pnpmWorkspace = writeOf('pnpm-workspace.yaml', pnpmWorkspaceText, 'assemble/write/pnpm-workspace');
+// The first share is the project's; npm reads no file of its own.
+const managerFilesOf = (shares: readonly [Share, ...Share[]], host: Host, packages: readonly string[]): TreeWrite[] => {
+  const [share] = shares;
+
+  if (host.packageManager === 'pnpm') {
+    const text = pnpmWorkspaceWriter(share, VERSIONS, packages);
+
+    const pnpmWorkspace = [writeOf('pnpm-workspace.yaml', text, 'assemble/write/pnpm-workspace')];
+
+    return pnpmWorkspace;
+  }
+
+  if (host.packageManager === 'yarn') {
+    const text = yarnrcWriter(shares, host.packageManagerVersion);
+
+    const yarnrc = [writeOf('.yarnrc.yml', text, 'assemble/write/yarnrc')];
+
+    return yarnrc;
+  }
+
+  if (host.packageManager === 'bun') {
+    const text = bunfigWriter(share, VERSIONS);
+
+    const bunfig = [writeOf('bunfig.toml', text, 'assemble/write/bunfig')];
+
+    return bunfig;
+  }
+
+  return [];
+};
+
+const generatedOf = (share: Share, answers: Answered, host: Host, managerFiles: readonly TreeWrite[]): TreeWrite[] => {
   const generated = [
-    packageJsonOf(share),
-    pnpmWorkspace,
+    packageJsonOf(share, host),
+    ...managerFiles,
     ...keyedOf(share),
     ...manifestsOf(share, answers),
   ];
@@ -321,6 +354,7 @@ const generatedOf = (share: Share, answers: Answered, packages: readonly string[
 export const selectionOf = async (
   root: string,
   questions: readonly Question[],
+  host: Host,
   project: PlannedProject,
   disk: DiskPort = DISK,
 ): Promise<Selection> => {
@@ -363,6 +397,7 @@ export const selectionOf = async (
     shell: shellDrawn,
     share,
     answers,
+    host,
     workspace,
   };
 
@@ -417,13 +452,15 @@ const rootGitignoreOf = (common: Share): TreeWrite[] => {
   return gitignore;
 };
 
-// The project folder's tooling, the workspace file and the files generated from the root share (the workspace root's
+// The project folder's tooling, the manager's files and the files generated from the root share (the workspace root's
 // and the project folder's) go to the root at bare paths, the project's src/ and every other write under its dir.
 const workspaceWritesOf = async (
   workspace: WorkspaceRead,
   dir: string,
   writes: readonly TreeWrite[],
   project: Drawn,
+  share: Share,
+  host: Host,
   read: TextReader,
 ): Promise<TreeWrite[]> => {
   const sources = project.files
@@ -433,14 +470,18 @@ const workspaceWritesOf = async (
   const projectSources = new Set(sources);
 
   const isRoot = ({ path, source }: TreeWrite): boolean => {
-    return path === 'pnpm-workspace.yaml' || (projectSources.has(source) && !path.startsWith('src/'));
+    return projectSources.has(source) && !path.startsWith('src/');
   };
 
   const rootFiles = await unplacedOf([workspace.root], read);
   const projectFiles = await unplacedOf([workspace.project], read);
   const rootGitignore = rootGitignoreOf(workspace.common);
   const rootShare = mergedShare(workspace.root.share, project.share);
-  const rootGenerated = [packageJsonOf(rootShare), ...keyedOf(rootShare)];
+  const rootGenerated = [
+    packageJsonOf(rootShare, host),
+    ...managerFilesOf([share, rootShare], host, WORKSPACE_GLOBS),
+    ...keyedOf(rootShare),
+  ];
   const rootWrites = writes.filter(isRoot);
   const projectWrites = writes
     .filter((write) => {
@@ -476,6 +517,7 @@ export const selectionBuild = async (
     shell,
     share,
     answers,
+    host,
     workspace,
   } = selection;
   const layerTexts = await textFilesOf(filesOf(layers), read);
@@ -485,8 +527,8 @@ export const selectionBuild = async (
     return writeOf(file.path, file.text ?? text, file.source);
   });
   const unplaced = await unplacedOf([project, ...shell], read);
-  const packages = workspace === null ? [] : WORKSPACE_GLOBS;
-  const generated = generatedOf(share, answers, packages);
+  const managerFiles = workspace === null ? managerFilesOf([share], host, []) : [];
+  const generated = generatedOf(share, answers, host, managerFiles);
   const built = [
     ...placed,
     ...unplaced,
@@ -499,7 +541,7 @@ export const selectionBuild = async (
 
           return writeOf(path, write.content, write.source);
         })
-    : await workspaceWritesOf(workspace, dir, built, project, read);
+    : await workspaceWritesOf(workspace, dir, built, project, share, host, read);
   const writes = located
     .map((write) => {
       const content = write.content.replaceAll(NAME_TOKEN, name);
@@ -526,9 +568,10 @@ export const selectionBuild = async (
 export const treeBuild = async (
   root: string,
   questions: readonly Question[],
+  host: Host,
   project: PlannedProject,
 ): Promise<Tree> => {
-  const selection = await selectionOf(root, questions, project);
+  const selection = await selectionOf(root, questions, host, project);
 
   return await selectionBuild(selection);
 };

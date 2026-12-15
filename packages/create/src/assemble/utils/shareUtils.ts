@@ -128,3 +128,29 @@ export const stringOf = (share: Share, key: string): string => {
 
   return value;
 };
+
+// Exclusions take exact versions only, so a single caret, tilde or exact pin gives its lowest version.
+const SINGLE_VERSION = /^[~^]?(?<version>\d+\.\d+\.\d+(?:-[\w.]+)?)$/u;
+
+// Each package the release age gate lets through, as `name@version`, sorted.
+export const releaseAgeExcludedOf = (share: Share, versions: Readonly<Record<string, string>>): string[] => {
+  return stringsOf(share, 'releaseAgeExclude')
+    .toSorted((left, right) => {
+      return left.localeCompare(right, 'en');
+    })
+    .map((name) => {
+      const range = versions[name];
+
+      if (range === undefined) {
+        throw new Error(`${name} has no version`);
+      }
+
+      const version = SINGLE_VERSION.exec(range)?.groups?.['version'];
+
+      if (version === undefined) {
+        throw new Error(`${name} pins ${range}, not a single version`);
+      }
+
+      return `${name}@${version}`;
+    });
+};
