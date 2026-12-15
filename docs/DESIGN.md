@@ -710,12 +710,15 @@ the plugin ships no eslintrc presets. CI's `oldest-runtime` holds those floors w
 The Solid target and a Solid island in Astro or the extension install `solid-js` and `@solidjs/web` 2, with
 `@solidjs/vite-plugin` and `@astrojs/solid-js` 8. Two prereleases are taken because no stable release peers Solid 2:
 `@tanstack/solid-query` 6.0.0-rc.6 and `@solidjs/testing-library` 1.0.0-rc.2, each pinned exactly. An alpha is
-not taken: `@tanstack/solid-store` reaches Solid 2 only at 1.0.0-alpha.0, so Solid offers no store question until
-a release ships, and its store template stays in place for that day. `eslint-plugin-solid` ships `configs/v2`, so
-the layer will switch on the version rather than fork. `tanstack-form` (TanStack/form#2464 open) and
-`@nanostores/solid` (peers `solid-js` ^1) have no Solid 2 release, so Solid asks no form question and Astro with
-Solid no store question. With no form library, a Solid project or an Astro project hosting Solid has no Contact page,
-as on every target but Angular, and the Solid form templates stay in place for that release.
+not taken. `eslint-plugin-solid` ships `configs/v2`, so the layer will switch on the version rather than fork.
+
+Three answers are not offered where Solid is the UI, on the Solid target or in Astro hosting Solid, because their
+Solid package has no stable Solid 2 release. Each carries an `excludes` in `templates/common/questions.json`, and its
+Solid templates stay in place for the release that lifts it:
+
+- `tanstack-form`: `@tanstack/solid-form` (TanStack/form#2464 open).
+- `tanstack-store`: `@tanstack/solid-store`, which reaches Solid 2 only at 1.0.0-alpha.0.
+- `nanostores`: `@nanostores/solid`, which peers `solid-js` ^1. Astro has no other store, so with Solid it asks none.
 
 ### The React Compiler runs natively
 

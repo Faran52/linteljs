@@ -324,6 +324,10 @@
         "hint": "Typed forms with Zod-ready validation",
         "requires": {
           "hostedFramework": "*"
+        },
+        "excludes": {
+          "target": "vite-solid",
+          "hostedFramework": "solid"
         }
       },
       "react-hook-form": {
@@ -409,7 +413,11 @@
       },
       "tanstack-store": {
         "label": "TanStack Store",
-        "hint": "Framework-agnostic signals, bound to yours"
+        "hint": "Framework-agnostic signals, bound to yours",
+        "excludes": {
+          "target": "vite-solid",
+          "hostedFramework": "solid"
+        }
       },
       "pinia": {
         "label": "Pinia",
@@ -421,7 +429,10 @@
       },
       "nanostores": {
         "label": "Nano Stores",
-        "hint": "Atoms shared across islands"
+        "hint": "Atoms shared across islands",
+        "excludes": {
+          "hostedFramework": "solid"
+        }
       },
       "react-state": {
         "label": "React state",

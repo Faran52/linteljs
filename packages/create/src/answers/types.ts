@@ -7,6 +7,8 @@ export type Requires = Partial<Record<AnswerKey, string | readonly string[]>>;
 export interface ValueData {
   label: string;
   requires?: Requires;
+  // The value is not offered beside any one of these answers.
+  excludes?: Requires;
 }
 
 export type ValuesData = Readonly<Record<string, ValueData>>;

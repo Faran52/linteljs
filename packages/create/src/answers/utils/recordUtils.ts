@@ -24,39 +24,49 @@ const givenOf = (answered: Given, key: AnswerKey): string[] => {
     });
 };
 
-// The first required key the answers leave unmet; `*` wants any answer but none, and a question the shell does not ask
-// counts as met.
+const hasAny = (given: readonly string[], wanted: string | readonly string[]): boolean => {
+  const accepted = [wanted].flat();
+
+  return accepted
+    .some((value) => {
+      return given.includes(value);
+    });
+};
+
+// The first key whose answer rules the value out: one it requires and lacks, or one it excludes. `*` wants any answer
+// but none, and a question the shell does not ask counts as met.
 export const unmetOf = (
   question: QuestionData | Valued,
   value: string,
   answered: Given,
   isAsked: (key: AnswerKey) => boolean,
 ): AnswerKey | undefined => {
-  const requires = 'values' in question ? question.values[value]?.requires : undefined;
+  const data = 'values' in question ? question.values[value] : undefined;
 
-  if (requires === undefined) {
+  if (data === undefined) {
     return undefined;
   }
 
+  const { requires = {}, excludes = {} } = data;
+
   return ANSWER_KEYS
     .find((key) => {
-      const wanted = requires[key];
-
-      if (wanted === undefined || !isAsked(key)) {
+      if (!isAsked(key)) {
         return false;
       }
 
       const given = givenOf(answered, key);
+      const wanted = requires[key];
+      const refused = excludes[key];
 
-      if (wanted === '*') {
-        return given.length === 0;
+      if (refused !== undefined && hasAny(given, refused)) {
+        return true;
       }
 
-      const accepted = [wanted].flat();
+      if (wanted === undefined) {
+        return false;
+      }
 
-      return !accepted
-        .some((value) => {
-          return given.includes(value);
-        });
+      return wanted === '*' ? given.length === 0 : !hasAny(given, wanted);
     });
 };

@@ -61,7 +61,7 @@ describe('the shipped questions', () => {
     expect(sortedWorkspace).toEqual(sortedExpected);
   });
 
-  it('makes a value require only a question asked before it', async () => {
+  it('makes a value require or exclude only a question asked before it', async () => {
     const questions = await manifestReader();
     const late = questions
       .flatMap((question, index) => {
@@ -73,7 +73,10 @@ describe('the shipped questions', () => {
 
         return Object.values(question.values)
           .flatMap((value) => {
-            return value.requires === undefined ? [] : Object.keys(value.requires);
+            return Object.keys({
+              ...value.requires,
+              ...value.excludes,
+            });
           })
           .filter((key) => {
             return !before

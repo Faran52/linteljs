@@ -218,6 +218,7 @@ describe('isQuestionData', () => {
     ['a value without a label', { ...CHOICE, values: { a: {} } }],
     ['a requires naming no question', { ...CHOICE, values: { a: { label: 'A', requires: { colour: 'red' } } } }],
     ['a requires listing no string', { ...CHOICE, values: { a: { label: 'A', requires: { target: [1] } } } }],
+    ['an excludes naming no question', { ...CHOICE, values: { a: { label: 'A', excludes: { colour: 'red' } } } }],
     ['a requires that is no object', { ...CHOICE, values: { a: { label: 'A', requires: 'react' } } }],
     ['a choice default that is no string', { ...CHOICE, default: ['single-page'] }],
     ['a none that is no object', { ...CHOICE, none: 'none' }],

@@ -102,6 +102,30 @@ describe('unmetOf', () => {
     ]);
   });
 
+  it('rules a value out beside an answer it excludes', () => {
+    const form = questionOf('form');
+    const store = questionOf('store');
+    const solidTarget = unmetOf(form, 'tanstack-form', { target: 'vite-solid', hostedFramework: 'vue' }, asksAll);
+    const solidHost = unmetOf(form, 'tanstack-form', { hostedFramework: 'solid' }, asksAll);
+    const atoms = unmetOf(store, 'nanostores', { hostedFramework: 'solid' }, asksAll);
+    const plain = unmetOf(store, 'nanostores', { hostedFramework: 'none' }, asksAll);
+    const vueTarget = unmetOf(store, 'tanstack-store', { target: 'vite-vue' }, asksAll);
+
+    expect([
+      solidTarget,
+      solidHost,
+      atoms,
+      plain,
+      vueTarget,
+    ]).toEqual([
+      'target',
+      'hostedFramework',
+      'hostedFramework',
+      undefined,
+      undefined,
+    ]);
+  });
+
   it('requires nothing of a value without requires, one the question lacks, or a text', () => {
     const form = questionOf('form');
     const plain = unmetOf(form, 'react-actions', {}, asksAll);

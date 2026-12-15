@@ -86,18 +86,22 @@ describe.each(SHELLS)('the default plan of %s', (shell) => {
     expect(project.target).toBe(shell);
   });
 
-  it('records under the project exactly the keys its shell requires, less the workspace keys', async () => {
+  it('records under the project exactly the keys it answers, each one its shell requires among them', async () => {
     const plan = await planOf(shell);
     const text = configRecord(plan, offersOf);
     const recordedKeys = projectKeysOf(text);
 
     const workspaceKeys = new Set<string>(WORKSPACE_KEYS);
-    const expected = new Set(offersOf(shell).required
-      .filter((key) => {
-        return !workspaceKeys.has(key);
-      }));
+    const [project] = plan.projects;
+    const answeredKeys = Object.keys(project.answers);
+    const answered = new Set(answeredKeys)
+      .difference(workspaceKeys);
+    const missing = new Set<string>(offersOf(shell).required)
+      .difference(workspaceKeys)
+      .difference(recordedKeys);
 
-    expect(recordedKeys).toEqual(expected);
+    expect(recordedKeys).toEqual(answered);
+    expect(missing).toEqual(new Set());
   });
 });
 

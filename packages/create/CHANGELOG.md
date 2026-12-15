@@ -81,8 +81,8 @@ when a version's change lives in a sibling it is described there instead:
   nothing there renders a form.
 - Astro hosting Vue renders the same contact page, Vue's `ContactView` as an island, with the same mocked
   worker start and translated words.
-- Astro hosting Solid renders the same contact page, Solid's `ContactPage` as an island, with the same mocked
-  worker start and translated words. Its vitest config keeps Solid's `development` and `browser` conditions and
+- Astro hosting Solid offers no TanStack Form and no store, since neither has a Solid 2 release: its contact page
+  posts through an Astro action. Its vitest config keeps Solid's `development` and `browser` conditions and
   runs `solid-js` through Vite, so the island's suites load one client build of Solid.
 - Astro hosting Svelte renders the same contact page, Svelte's `ContactPage` as an island, with the same mocked
   worker start and translated words.

@@ -36,6 +36,7 @@ const isStringList = (value: unknown): value is readonly string[] => {
     });
 };
 
+// `requires` and `excludes` share one shape.
 const isRequires = (value: unknown): value is Requires => {
   return isJsonObject(value) && Object.entries(value)
     .every(([key, wanted]) => {
@@ -48,7 +49,10 @@ const isValueData = (value: unknown): value is ValueData => {
     return false;
   }
 
-  return !('requires' in value) || isRequires(value.requires);
+  const fitsRequires = !('requires' in value) || isRequires(value.requires);
+  const fitsExcludes = !('excludes' in value) || isRequires(value.excludes);
+
+  return fitsRequires && fitsExcludes;
 };
 
 const isValuesData = (value: unknown): value is ValuesData => {

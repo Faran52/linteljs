@@ -6,6 +6,7 @@ import { planResolve } from '@resolve/plan/planResolve';
 
 import { type Catalog, catalogReader } from '../read/catalog/catalogReader';
 import { manifestReader, type Question } from '../read/manifest/manifestReader';
+import { configRecord } from '../record/config/configRecord';
 
 import { shellOf, shellOffersOf } from './shellUtils';
 
@@ -120,4 +121,45 @@ it.each([
 
   expect(requiredSet).toEqual(expected);
   expect(required).toHaveLength(expected.size);
+});
+
+it('requires no store of astro, whose one store a Solid host excludes', async () => {
+  const questions = await manifestReader();
+  const astro = await catalogReader(questions, TEMPLATES_ROOT, 'astro');
+  const solid = await catalogReader(questions, TEMPLATES_ROOT, 'vite-solid');
+  const astroOffers = shellOffersOf(questions, astro);
+  const solidOffers = shellOffersOf(questions, solid);
+
+  expect(astroOffers.offered.store).toEqual(['nanostores']);
+  expect(astroOffers.required).not.toContain('store');
+  expect(solidOffers.required).toContain('store');
+});
+
+// configRecord parses what it writes.
+it('records an astro project hosting Solid, which has no store', async () => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'astro');
+  const plan = planResolve({
+    directory: '/work/app',
+    answered: {
+      target: 'astro',
+      hostedFramework: 'solid',
+    },
+    host: {
+      packageManager: 'pnpm',
+      packageManagerVersion: '12.9.0',
+      nodeVersion: '26.0.0',
+    },
+    install: true,
+  }, questions, catalog);
+
+  const offersOf = () => {
+    return shellOffersOf(questions, catalog);
+  };
+
+  const [project] = plan.projects;
+  const text = configRecord(plan, offersOf);
+
+  expect(project.answers.store).toBeUndefined();
+  expect(text).not.toContain('nanostores');
 });

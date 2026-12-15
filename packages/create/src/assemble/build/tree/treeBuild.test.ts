@@ -1412,11 +1412,6 @@ it.each([
     form: 'tanstack-form',
     barrel: false,
   },
-  {
-    hostedFramework: 'solid',
-    form: 'tanstack-form',
-    barrel: true,
-  },
 ])('adds the astro @ui alias only with the island barrel, under $hostedFramework and $form', async ({
   hostedFramework,
   form,

@@ -21,6 +21,7 @@ export interface Label {
 
 export interface Value extends Label {
   requires?: Requires;
+  excludes?: Requires;
 }
 
 export type Answered = Partial<Record<AnswerKey, string | string[]>>;

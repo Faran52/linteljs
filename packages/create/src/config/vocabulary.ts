@@ -310,6 +310,7 @@ export const QUESTIONS = [
         label: 'TanStack Form',
         hint: 'Typed forms with Zod-ready validation',
         requires: { hostedFramework: '*' },
+        excludes: { target: 'vite-solid', hostedFramework: 'solid' },
       },
       'react-hook-form': {
         label: 'React Hook Form',
@@ -354,10 +355,18 @@ export const QUESTIONS = [
     values: {
       'zustand': { label: 'Zustand', hint: 'A hook and a store, with no provider' },
       'redux-toolkit': { label: 'Redux Toolkit', hint: 'Slices, and RTK Query for data fetching' },
-      'tanstack-store': { label: 'TanStack Store', hint: 'Framework-agnostic signals, bound to yours' },
+      'tanstack-store': {
+        label: 'TanStack Store',
+        hint: 'Framework-agnostic signals, bound to yours',
+        excludes: { target: 'vite-solid', hostedFramework: 'solid' },
+      },
       'pinia': { label: 'Pinia', hint: 'Vue\'s own store' },
       'ngrx-signals': { label: 'NgRx SignalStore', hint: 'Signal-based state, no reducers' },
-      'nanostores': { label: 'Nano Stores', hint: 'Atoms shared across islands' },
+      'nanostores': {
+        label: 'Nano Stores',
+        hint: 'Atoms shared across islands',
+        excludes: { hostedFramework: 'solid' },
+      },
       'react-state': { label: 'React state', hint: 'React\'s own state, and nothing installed' },
       'signals': { label: 'Signals', hint: 'The framework\'s own signals, and nothing installed' },
       'runes': { label: 'Runes', hint: 'Svelte\'s own state, and nothing installed' },
