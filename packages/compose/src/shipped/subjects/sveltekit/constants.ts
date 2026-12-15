@@ -12,6 +12,18 @@ export const SVELTEKIT_SUBJECTS: readonly Subject[] = [
   {
     shell: 'sveltekit',
     path: CONTACT,
+    where: { mocking: 'local' },
+    base: MOCKING_BASE,
+    parameters: { './mocking': { question: 'mocking' } },
+    groups: SVELTE_GROUPS,
+    plainData: [],
+    pureCalls: [],
+    modules: {},
+  },
+  {
+    shell: 'sveltekit',
+    path: CONTACT,
+    where: { form: 'tanstack-form', mocking: 'msw' },
     base: MOCKING_BASE,
     parameters: { './mocking': { question: 'mocking' } },
     groups: SVELTE_GROUPS,
