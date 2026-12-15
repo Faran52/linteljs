@@ -28,6 +28,10 @@
     "vue"
   ],
   "type": "module",
+  "bin": {
+    "create-linteljs": "./dist/create-linteljs.mjs",
+    "create": "./dist/create-linteljs.mjs"
+  },
   "exports": {
     "./package.json": "./package.json"
   },
@@ -35,6 +39,7 @@
     "access": "public"
   },
   "files": [
+    "dist",
     "templates",
     "!templates/project/scripts/**/*.test.ts",
     "!templates/project/plugins/**/*.test.ts",
@@ -55,9 +60,12 @@
     "node": ">=22.18.0"
   },
   "scripts": {
+    "build": "tsdown",
+    "prepack": "pnpm run build",
     "schema": "tsx scripts/write-schemas/writeSchemasScript.ts",
     "test": "vitest run",
-    "mutation": "stryker run"
+    "mutation": "stryker run",
+    "smoke": "tsx scripts/smoke/smokeScript.ts"
   },
   "dependencies": {
     "@inquirer/prompts": "^9.0.0",
@@ -68,6 +76,7 @@
     "@stryker-mutator/core": "catalog:",
     "@stryker-mutator/vitest-runner": "catalog:",
     "ajv": "catalog:",
+    "tsdown": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:"
   }

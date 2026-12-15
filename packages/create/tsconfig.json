@@ -31,10 +31,12 @@
     }
   },
   "include": [
+    "bin/**/*.ts",
     "src/**/*.ts",
     "__mocks__/**/*.ts",
     "scripts/**/*.ts",
     "templates/project/scripts/**/*.ts",
+    "tsdown.config.ts",
     "vitest.config.ts"
   ]
 }

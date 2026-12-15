@@ -37,7 +37,8 @@ import { type Prompter } from '../types';
 import {
   ADD_REFUSAL,
   NO_SHELL,
-  NO_TERMINAL_CONFLICT,
+  NOTHING_ANSWERED,
+  PROJECT_REFUSAL,
 } from './constants';
 
 export interface MainDeps {
@@ -67,7 +68,7 @@ const staged = async <T>(sink: Printer, label: string, run: () => Promise<T>): P
 const approvalOf = async (
   changes: readonly Change[],
   root: string,
-  deps: MainDeps,
+  prompter: Prompter,
   isYes: boolean,
 ): Promise<(path: string) => boolean> => {
   const conflicts = changes
@@ -81,21 +82,11 @@ const approvalOf = async (
     };
   }
 
-  if (!deps.isTerminal) {
-    const paths = conflicts
-      .map((change) => {
-        return change.path;
-      })
-      .join(', ');
-
-    throw new Refused(`${paths} differ from what create writes and no terminal can ask. ${NO_TERMINAL_CONFLICT}`);
-  }
-
   const replaced = new Set<string>();
 
   for (const { path } of conflicts) {
     const backup = await freeBackup(root, path);
-    const isReplaced = await confirm(deps.prompter, `Replace ${path}? The current file is kept as ${backup}.`);
+    const isReplaced = await confirm(prompter, `Replace ${path}? The current file is kept as ${backup}.`);
 
     if (isReplaced) {
       replaced.add(path);
@@ -138,6 +129,15 @@ export const main = async (argv: readonly string[], given: Partial<MainDeps> = {
 
   if (options.add !== undefined) {
     throw new Refused(ADD_REFUSAL);
+  }
+
+  if (options.projects.length > 0) {
+    throw new Refused(PROJECT_REFUSAL);
+  }
+
+  // Measured: four of seven agents piped `/dev/null` and silently took the default target.
+  if (!options.yes && !deps.isTerminal) {
+    throw new Refused(NOTHING_ANSWERED);
   }
 
   const host = await hostOf(deps.cwd);
@@ -195,7 +195,7 @@ export const main = async (argv: readonly string[], given: Partial<MainDeps> = {
 
   const world = await worldReader(tree, directory);
   const changes = changesRun(tree, world);
-  const approved = await approvalOf(changes, directory, deps, options.yes);
+  const approved = await approvalOf(changes, directory, deps.prompter, options.yes);
 
   await staged(sink, 'Write', async () => {
     await changesWrite(changes, directory, approved, sink.notice);

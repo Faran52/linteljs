@@ -142,6 +142,7 @@ jobs:
       # Unit tests cannot catch a broken `exports` map or a missing `files` entry.
       - run: pnpm --filter @linteljs/eslint-plugin smoke
       - run: pnpm --filter @linteljs/eslint-config smoke
+      - run: pnpm --filter @linteljs/create smoke
 
   oldest-runtime:
     name: artifact runs on node ${{ matrix.node }} (eslint ${{ matrix.eslint }})

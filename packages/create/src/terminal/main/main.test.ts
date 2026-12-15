@@ -32,7 +32,11 @@ import {
   type TextRequest,
 } from '../types';
 
-import { ADD_REFUSAL } from './constants';
+import {
+  ADD_REFUSAL,
+  NOTHING_ANSWERED,
+  PROJECT_REFUSAL,
+} from './constants';
 import { main, type MainDeps } from './main';
 
 vi.mock('@spawns', () => {
@@ -249,20 +253,6 @@ describe('a conflict', () => {
     expect(after).not.toBe(CHANGED);
     expect(prompter.select).not.toHaveBeenCalled();
   });
-
-  it('refuses the whole write with no terminal and no --yes', async () => {
-    await main(CREATE, depsOf());
-    const path = join(root, 'app', 'eslint.config.ts');
-    await writeFile(path, CHANGED);
-
-    const run = main(ASKED, depsOf());
-
-    await expect(run).rejects.toThrow('Pass --yes to replace them');
-
-    const after = await readFile(path, 'utf8');
-
-    expect(after).toBe(CHANGED);
-  });
 });
 
 describe('the command line', () => {
@@ -292,6 +282,27 @@ describe('the command line', () => {
     const run = main(['--add', 'web'], depsOf());
 
     await expect(run).rejects.toThrow(ADD_REFUSAL);
+  });
+
+  it('refuses --project until the add slice', async () => {
+    const run = main([
+      '--layout',
+      'monorepo',
+      '--project',
+      'web',
+    ], depsOf());
+
+    await expect(run).rejects.toThrow(PROJECT_REFUSAL);
+  });
+
+  it('refuses a run with no terminal, no --yes and no answer flag, writing nothing', async () => {
+    const run = main(['app', '--no-install'], depsOf());
+
+    await expect(run).rejects.toThrow(NOTHING_ANSWERED);
+
+    const written = await readdir(root);
+
+    expect(written).toEqual([]);
   });
 
   it('throws the host refusal', async () => {
