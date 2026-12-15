@@ -2,14 +2,5 @@
   "$schema": "../../../../schemas/share.schema.json",
   "dependencies": [
     "@tanstack/solid-form"
-  ],
-  "tsconfig": {
-    "compilerOptions": {
-      "paths": {
-        "@apis/*": [
-          "./src/lib/apis/*"
-        ]
-      }
-    }
-  }
+  ]
 }

@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../schemas/share.schema.json",
+  "groups": {
+    "models": [
+      "solid-actions",
+      "tanstack-form"
+    ]
+  }
+}
