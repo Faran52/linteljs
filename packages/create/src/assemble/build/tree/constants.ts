@@ -13,6 +13,9 @@ export const COMMON_ROOT = 'common';
 // Every project gets this folder whatever the answers; its suites are always left out.
 export const PROJECT_ROOT = 'project';
 
+// The project folder's checker, whose floor the `typeSafety` answer sets.
+export const CHECKER_PATH = 'scripts/checkBannedPatterns.ts';
+
 // Read only for a monorepo: `root/` is written at the workspace root, `project/` into each project's dir.
 export const WORKSPACE_ROOT = 'workspace';
 

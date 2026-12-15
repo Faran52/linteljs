@@ -33,10 +33,12 @@ import {
   underlaidShare,
   workspacesCataloguedOf,
 } from '../../utils/shareUtils';
+import { bannedPatternsWriter } from '../../write/banned-patterns/bannedPatternsWriter';
 import { gitignoreWriter } from '../../write/gitignore/gitignoreWriter';
 
 import {
   CATALOG_MANAGERS,
+  CHECKER_PATH,
   COMMON_ROOT,
   FACTS,
   PROJECT_LEFT_OUT,
@@ -304,6 +306,25 @@ const unplacedOf = async (drawn: readonly Drawn[], read: TextReader): Promise<Tr
     });
 };
 
+const projectWritesOf = async (
+  project: Drawn,
+  { typeSafety }: Answered,
+  read: TextReader,
+): Promise<TreeWrite[]> => {
+  const writes = await unplacedOf([project], read);
+
+  return writes
+    .map((write) => {
+      if (write.path !== CHECKER_PATH) {
+        return write;
+      }
+
+      const content = bannedPatternsWriter(write.content, typeSafety);
+
+      return writeOf(write.path, content, write.source);
+    });
+};
+
 const rootGitignoreOf = (common: Share): TreeWrite[] => {
   if (!Object.hasOwn(common, 'gitignore')) {
     const none: TreeWrite[] = [];
@@ -399,7 +420,8 @@ export const selectionBuild = async (
   const placed = zipWith(placedFiles, layerTexts, (file, { text }) => {
     return writeOf(file.path, file.text ?? text, file.source);
   });
-  const unplaced = await unplacedOf([project, ...shell], read);
+  const projectWrites = await projectWritesOf(project, answers, read);
+  const shellWrites = await unplacedOf(shell, read);
   const managerFiles = workspace === null ? managerFilesOf([share], host, [], {}) : [];
   const catalogued = workspace !== null && CATALOG_MANAGERS.includes(host.packageManager);
   const packageShare = workspace === null ? hostRecordedOf(share, host) : share;
@@ -412,7 +434,8 @@ export const selectionBuild = async (
   const recordWrite = writeOf('linteljs.config.json', record, 'choices/record/config');
   const built = [
     ...placed,
-    ...unplaced,
+    ...projectWrites,
+    ...shellWrites,
     ...generated,
   ];
   const located = workspace === null

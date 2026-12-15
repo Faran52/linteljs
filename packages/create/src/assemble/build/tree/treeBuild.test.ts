@@ -1730,6 +1730,13 @@ describe.each([
     expect(typings).toEqual([]);
   });
 
+  it.each(['strict', 'relaxed'])('sets the checker to the %s floor', async (typeSafety) => {
+    const tree = await typeSafetyTreeOf(typeSafety, layout);
+    const checker = contentOf(tree, 'scripts/checkBannedPatterns.ts');
+
+    expect(checker).toContain(`const TYPE_SAFETY: TypeSafety = '${typeSafety}';`);
+  });
+
   it.each(['strict', 'relaxed'])('ships the project plugins with %s', async (typeSafety) => {
     const tree = await typeSafetyTreeOf(typeSafety, layout);
     const hooks = contentOf(tree, 'plugins/linteljs/hooks/hooks.json');
