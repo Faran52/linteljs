@@ -1,11 +1,17 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { useSubmitContact } from '@apis/contact/contact-api';
+import { type ContactResult } from '@apis/contact/contact-endpoints';
 import { languages, resources } from '@i18n/config';
 import { applyLanguage } from '@i18n/i18n';
 
 import { Contact } from './contact';
 
+vi.mock('@apis/contact/contact-api', { spy: true });
+
 const last = languages.at(-1)?.id ?? 'en';
+
+const send = vi.fn<ReturnType<typeof useSubmitContact>>();
 
 const render = async (): Promise<ComponentFixture<Contact>> => {
   const harness = TestBed.createComponent(Contact);
@@ -49,6 +55,11 @@ const submit = async (harness: ComponentFixture<Contact>): Promise<HTMLElement> 
 };
 
 describe('Contact', () => {
+  beforeEach(() => {
+    send.mockReset();
+    vi.mocked(useSubmitContact).mockReset();
+  });
+
   afterEach(() => {
     applyLanguage('en');
   });
@@ -192,5 +203,59 @@ describe('Contact', () => {
 
     expect(errors).toHaveLength(2);
     expect(sentNotice).toBeNull();
+  });
+
+  it('says a send failed, with what was typed kept and Send enabled', async () => {
+    send.mockRejectedValue(new Error('unreachable'));
+    vi.mocked(useSubmitContact).mockReturnValue(send);
+
+    const harness = await render();
+
+    await fill(harness, '#email', 'someone@example.com');
+    await fill(harness, '#message', 'Ten characters, at least.');
+
+    const root = await submit(harness);
+    const alert = root.querySelector('[role="alert"]')?.textContent;
+    const email = root.querySelector<HTMLInputElement>('#email')?.value;
+    const message = root.querySelector<HTMLTextAreaElement>('#message')?.value;
+    const disabled = root.querySelector('button')?.disabled;
+    const sentNotice = root.querySelector('[role="status"]');
+
+    expect(alert).toBe('Your message was not sent. Try again.');
+    expect(email).toBe('someone@example.com');
+    expect(message).toBe('Ten characters, at least.');
+    expect(disabled).toBe(false);
+    expect(sentNotice).toBeNull();
+  });
+
+  it('drops the failure once a retry starts, and sends', async () => {
+    const { promise, resolve } = Promise.withResolvers<ContactResult>();
+
+    send.mockRejectedValueOnce(new Error('unreachable'));
+    send.mockReturnValueOnce(promise);
+    vi.mocked(useSubmitContact).mockReturnValue(send);
+
+    const harness = await render();
+
+    await fill(harness, '#email', 'someone@example.com');
+    await fill(harness, '#message', 'Ten characters, at least.');
+
+    const refused = await submit(harness);
+    const shown = refused.querySelector('[role="alert"]');
+    const retrying = await submit(harness);
+    const stale = retrying.querySelector('[role="alert"]');
+    const held = retrying.querySelector('button')?.disabled;
+
+    resolve({ status: 200 });
+
+    const root = await settle(harness);
+    const alert = root.querySelector('[role="alert"]');
+    const sentNotice = root.querySelector('[role="status"]');
+
+    expect(shown).not.toBeNull();
+    expect(stale).toBeNull();
+    expect(held).toBe(true);
+    expect(alert).toBeNull();
+    expect(sentNotice).not.toBeNull();
   });
 });

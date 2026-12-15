@@ -1,4 +1,8 @@
-import { Component, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  signal,
+} from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -18,6 +22,8 @@ import { TextInput } from '@ui/text-input/text-input';
 
 import { styles } from './contact.styles';
 
+type Outcome = 'open' | 'failed' | 'sent';
+
 @Component({
   imports: [
     ReactiveFormsModule,
@@ -35,9 +41,18 @@ export class Contact {
     message: new FormControl('', { nonNullable: true }),
   });
 
-  protected readonly sent = signal(false);
+  private readonly outcome = signal<Outcome>('open');
+
+  protected readonly sent = computed(() => {
+    return this.outcome() === 'sent';
+  });
 
   protected readonly sending = signal(false);
+
+  // The last answer stands until the next one, so a retry under way clears it here.
+  protected readonly failed = computed(() => {
+    return this.outcome() === 'failed' && !this.sending();
+  });
 
   private readonly attempted = signal(false);
 
@@ -87,7 +102,15 @@ export class Contact {
     }
 
     this.sending.set(true);
-    await this.submit(values);
-    this.sent.set(true);
+
+    try {
+      await this.submit(values);
+      this.outcome.set('sent');
+    }
+    catch {
+      this.outcome.set('failed');
+    }
+
+    this.sending.set(false);
   }
 }

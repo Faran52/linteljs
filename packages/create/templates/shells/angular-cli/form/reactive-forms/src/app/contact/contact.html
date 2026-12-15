@@ -25,6 +25,9 @@
         (blurred)="blur('message')"
       />
       <app-button type="submit" [disabled]="sending() || !canSend()" [busy]="sending()">{{ t('contactSend') }}</app-button>
+      @if (failed()) {
+        <p [class]="styles.failed.class" role="alert">{{ t('contactSendFailed') }}</p>
+      }
     </form>
   }
 </main>

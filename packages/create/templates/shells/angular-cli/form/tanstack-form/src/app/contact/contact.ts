@@ -1,4 +1,8 @@
-import { Component, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  signal,
+} from '@angular/core';
 
 import { injectForm, injectStore } from '@tanstack/angular-form';
 
@@ -15,6 +19,8 @@ import { TextInput } from '@ui/text-input/text-input';
 
 import { styles } from './contact.styles';
 
+type Outcome = 'open' | 'failed' | 'sent';
+
 @Component({
   imports: [Button, TextInput],
   selector: 'app-contact',
@@ -23,7 +29,11 @@ import { styles } from './contact.styles';
 export class Contact {
   protected readonly t = t;
 
-  protected readonly sent = signal(false);
+  private readonly outcome = signal<Outcome>('open');
+
+  protected readonly sent = computed(() => {
+    return this.outcome() === 'sent';
+  });
 
   private readonly submit = useSubmitContact();
 
@@ -37,14 +47,24 @@ export class Contact {
       onChange: validateContactForm,
     },
     onSubmit: async ({ value }) => {
-      await this.submit(value);
-      this.sent.set(true);
+      try {
+        await this.submit(value);
+        this.outcome.set('sent');
+      }
+      catch {
+        this.outcome.set('failed');
+      }
     },
   });
 
   // One subscription: a signal of the whole state, which the template reads.
   protected readonly state = injectStore(this.form, (current) => {
     return current;
+  });
+
+  // The last answer stands until the next one, so a retry under way clears it here.
+  protected readonly failed = computed(() => {
+    return this.outcome() === 'failed' && !this.state().isSubmitting;
   });
 
   protected readonly styles = styles;
