@@ -91,7 +91,8 @@ export const VERSIONS: Record<string, string> = {
   '@stylexjs/postcss-plugin': '^0.19.2',
   '@stylexjs/stylex': '^0.19.2',
   '@stylexjs/unplugin': '^0.19.2',
-  'unplugin': '^3.7.0',
+  // The major that `@stylexjs/unplugin` peers.
+  'unplugin': '^2.3.11',
   '@solid-primitives/i18n': '^3.0.1',
   // Exact, and a prerelease: the first release that peers Solid 2.
   '@solidjs/testing-library': '1.0.0-rc.2',
