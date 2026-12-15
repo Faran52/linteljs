@@ -3,7 +3,7 @@ import {
   it,
 } from 'vitest';
 
-import { isFile } from './fileUtils';
+import { filesOf, isFile } from './fileUtils';
 
 const files = new Map([
   ['src/config.json', '{}'],
@@ -35,4 +35,29 @@ it('finds nothing for a path the files lack', () => {
   const found = isFile(files, 'src/missing');
 
   expect(found).toBe(false);
+});
+
+it('holds every write, and every generated path under the project directory unless a write has it', () => {
+  const tree = {
+    writes: [
+      {
+        path: 'apps/web/src/main.ts',
+        content: 'run();',
+        source: 'shells/vite-react/base',
+      },
+    ],
+    dir: 'apps/web',
+    shares: [
+      { source: 'shells/vite-react', share: {} },
+      { source: 'shells/vite-react/router', share: { generated: ['src/routeTree.gen.ts', 'src/main.ts'] } },
+    ],
+  };
+
+  const held = filesOf(tree);
+  const entries = Object.fromEntries(held);
+
+  expect(entries).toEqual({
+    'apps/web/src/main.ts': 'run();',
+    'apps/web/src/routeTree.gen.ts': '',
+  });
 });

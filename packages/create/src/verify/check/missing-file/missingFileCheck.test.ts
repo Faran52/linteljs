@@ -410,3 +410,27 @@ it('ignores a script that runs no file through node or tsx, or runs node on no f
 
   expect(findings).toEqual([]);
 });
+
+it('counts a file a share declares as generated as present', () => {
+  const tree = {
+    writes: [],
+    dir: '.',
+    shares: [
+      {
+        source: 'shells/vite-react',
+        share: {
+          scripts: { build: 'node scripts/generated.js && node scripts/absent.js' },
+          generated: ['scripts/generated.js'],
+        },
+      },
+    ],
+  };
+
+  const findings = missingFileCheck(tree);
+  const paths = findings
+    .map((finding) => {
+      return finding.path;
+    });
+
+  expect(paths).toEqual(['scripts/absent.js']);
+});

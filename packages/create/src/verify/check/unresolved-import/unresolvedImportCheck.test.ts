@@ -160,3 +160,21 @@ it('accepts a specifier under a virtual module prefix a share declares, and only
 
   expect(details).toEqual(['$env/static/public resolves to no placed file and no declared dependency']);
 });
+
+it('resolves an import of a file a share declares as generated, and only that file', () => {
+  const tree = {
+    writes: written({
+      'src/App.tsx': 'import { routeTree } from \'./routeTree.gen\';\nimport { other } from \'./other.gen\';',
+    }),
+    dir: '.',
+    shares: [{ source: 'shells/vite-react/router/tanstack-router', share: { generated: ['src/routeTree.gen.ts'] } }],
+  };
+
+  const findings = unresolvedImportCheck(tree);
+  const details = findings
+    .map((finding) => {
+      return finding.detail;
+    });
+
+  expect(details).toEqual(['./other.gen resolves to no placed file and no declared dependency']);
+});

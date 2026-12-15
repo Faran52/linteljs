@@ -101,6 +101,10 @@
     "vite.config.js.timestamp-*",
     "vite.config.ts.timestamp-*"
   ],
+  "generated": [
+    ".svelte-kit/paraglide/messages.js",
+    ".svelte-kit/paraglide/runtime.js"
+  ],
   "pages": {
     "home": "src/routes",
     "about": "src/routes/about",

@@ -21,6 +21,7 @@ import {
 } from '../../constants';
 import {
   type Files,
+  filesOf,
   isFile,
 } from '../utils/fileUtils';
 
@@ -233,13 +234,7 @@ const scriptFilesOf = (composed: Share): Named[] => {
 };
 
 export const missingFileCheck = (tree: Tree): Finding[] => {
-  const entries = tree.writes
-    .map((write) => {
-      const entry: [string, string] = [write.path, write.content];
-
-      return entry;
-    });
-  const files: Files = new Map(entries);
+  const files = filesOf(tree);
   const placed = [...files.keys()];
   const named = tree.shares
     .flatMap((each) => {

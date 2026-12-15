@@ -1,8 +1,31 @@
 import { posix } from 'node:path';
 
-import { EXTENSIONS } from '../../constants';
+import { stringsOf } from '@assemble/utils/shareUtils';
+
+import { EXTENSIONS, type Tree } from '../../constants';
 
 export type Files = ReadonlyMap<string, string>;
+
+// Every written path with its content, and every path a share's generator writes later, empty.
+export const filesOf = (tree: Tree): Files => {
+  const generated = tree.shares
+    .flatMap(({ share }) => {
+      return stringsOf(share, 'generated');
+    })
+    .map((path) => {
+      const entry: [string, string] = [posix.join(tree.dir, path), ''];
+
+      return entry;
+    });
+  const written = tree.writes
+    .map((write) => {
+      const entry: [string, string] = [write.path, write.content];
+
+      return entry;
+    });
+
+  return new Map([...generated, ...written]);
+};
 
 // TypeScript's lookup: the path, an added extension, an index file, and a `.js` spelling of a TypeScript source.
 export const isFile = (files: Files, base: string): boolean => {

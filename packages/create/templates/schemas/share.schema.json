@@ -93,6 +93,12 @@
       "items": { "type": "string", "minLength": 1 },
       "uniqueItems": true
     },
+    "generated": {
+      "description": "Files a generator writes at install or build, from the project's directory: no template places them, and verify counts them as present.",
+      "type": "array",
+      "items": { "type": "string", "pattern": "^(?!/|\\.{1,2}/).+[^/]$" },
+      "uniqueItems": true
+    },
     "setupFiles": {
       "description": "Test setup files the folder places under `__mocks__/`, which the generated setup imports in `order`.",
       "type": "array",

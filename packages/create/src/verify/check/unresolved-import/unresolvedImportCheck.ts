@@ -16,6 +16,7 @@ import {
 } from '../../constants';
 import {
   type Files,
+  filesOf,
   isFile,
 } from '../utils/fileUtils';
 
@@ -171,20 +172,14 @@ const resolves = (files: Files, path: string, specifier: string): boolean => {
   return aliased ?? isDeclared(files, path, specifier);
 };
 
-// Resolves every import of every placed code file against the tree, the dependencies it declares and the virtual
-// module prefixes a share declares.
+// Resolves every import of every placed code file against the tree, the dependencies it declares, and the virtual
+// module prefixes and generated files a share declares.
 export const unresolvedImportCheck = (tree: Tree): Finding[] => {
   const virtualPrefixes = tree.shares
     .flatMap(({ share }) => {
       return stringsOf(share, 'virtualModules');
     });
-  const entries = tree.writes
-    .map((write) => {
-      const entry: [string, string] = [write.path, write.content];
-
-      return entry;
-    });
-  const files: Files = new Map(entries);
+  const files = filesOf(tree);
   const code = [...files];
 
   return code
