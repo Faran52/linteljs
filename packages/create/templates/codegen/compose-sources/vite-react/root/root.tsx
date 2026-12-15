@@ -24,6 +24,7 @@ import { acceptedTags } from '@i18n/utils/cookieUtils';
 import { AppHeader } from '@features/app-header/AppHeader';
 import { RouteError } from '@features/route-error/RouteError';
 
+import { mockingStart } from './mocking';
 import { StylingHead } from './styling';
 
 import './index.css';
@@ -89,3 +90,5 @@ const Root = (): ReactNode => {
 export const ErrorBoundary = RouteError;
 
 export default Root;
+
+mockingStart();

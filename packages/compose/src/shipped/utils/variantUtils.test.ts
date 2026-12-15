@@ -38,7 +38,7 @@ const COUNTS = {
   'vite-react src/App.test.tsx': 2,
   'vite-react src/components/features/app-header/AppHeader.test.tsx': 3,
   'vite-react src/components/features/route-error/RouteError.test.tsx': 2,
-  'vite-react src/root.tsx': 2,
+  'vite-react src/root.tsx': 4,
   'vite-react vite.config.ts styling css': 3,
   'vite-react vite.config.ts styling tailwind': 3,
   'vite-react vite.config.ts styling stylex': 3,

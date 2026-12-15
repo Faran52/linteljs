@@ -95,7 +95,10 @@ export const VITE_REACT_SUBJECTS: readonly Subject[] = [
     shell: 'vite-react',
     path: 'src/root.tsx',
     base: 'vite-react/root/root.tsx',
-    parameters: { './styling': { question: 'styling', default: 'classes' } },
+    parameters: {
+      './mocking': { question: 'mocking', default: 'msw-off' },
+      './styling': { question: 'styling', default: 'classes' },
+    },
     groups: ROUTER_GROUPS,
     plainData: [],
     pureCalls: [],
