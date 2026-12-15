@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
 
-  import { type ContactForm, useContactForm } from '../src/routes/contact/use-contact-form/useContactForm';
+  import { type ContactForm, useContactForm } from '../src/views/contact/use-contact-form/useContactForm';
 
   import type { Translate } from '@lib/services/contact-form/contactFormService.ts';
 
