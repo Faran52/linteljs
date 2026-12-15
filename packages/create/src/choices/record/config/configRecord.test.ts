@@ -140,6 +140,32 @@ it('records the workspace above projects and the project under its name', async 
   });
 });
 
+it('records a resolved monorepo plan that reads back with the project under its name', async () => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
+  const plan = planResolve({
+    directory: '/work/app',
+    answered: {
+      target: 'vite-react',
+      layout: 'monorepo',
+    },
+    host: {
+      packageManager: 'pnpm',
+      packageManagerVersion: '12.9.0',
+      nodeVersion: '26.0.0',
+    },
+    install: true,
+  }, questions, catalog);
+
+  const text = configRecord(plan, offersOf);
+  const config = parseLinteljsConfig(text, offersOf);
+  const [project] = config.projects;
+
+  expect(config.layout).toBe('monorepo');
+  expect(project.name).toBe('app');
+  expect(text).not.toContain('"dir"');
+});
+
 it('refuses a plan whose project lacks a key its shell offers, naming it', async () => {
   const plan = await planOf('vite-react');
   const [project] = plan.projects;

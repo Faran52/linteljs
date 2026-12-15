@@ -25,6 +25,7 @@ export interface PlannedProject {
 }
 
 export interface PlannedWorkspace {
+  readonly name: string;
   readonly layout: Layout;
   readonly packageManager: PackageManager;
   readonly packageManagerVersion: string;

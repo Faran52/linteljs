@@ -32,7 +32,7 @@ import { TEMPLATES_ROOT } from '@disk';
 import { planResolve } from '@resolve/plan/planResolve';
 import { type PlannedProject, type RawAnswers } from '@resolve/types';
 
-import { type Tree } from '../../../verify/constants';
+import { type Tree, type TreeWrite } from '../../../verify/constants';
 import { DISK, type DiskPort } from '../../read/drawer/drawerReader';
 
 import { VERSIONS } from './constants';
@@ -500,6 +500,32 @@ describe('treeBuild on a crafted shell', () => {
     const tree = await treeBuild(root, QUESTIONS, project);
 
     expect(built).toEqual(tree);
+  });
+
+  it('moves every write of a monorepo project under its dir and leaves the rest alone', async () => {
+    const single = craftedOf('demo', {
+      target: 'demo',
+      styling: 'extra',
+      testing: 'vitest',
+    });
+    const monorepo: PlannedProject = {
+      ...single,
+      dir: 'apps/demo-app',
+    };
+    const plain = await treeBuild(root, QUESTIONS, single);
+    const moved = await treeBuild(root, QUESTIONS, monorepo);
+    const expected = plain.writes
+      .map((write) => {
+        const prefixed: TreeWrite = {
+          ...write,
+          path: `apps/demo-app/${write.path}`,
+        };
+
+        return prefixed;
+      });
+
+    expect(moved.writes).toEqual(expected);
+    expect(moved.shares).toEqual(plain.shares);
   });
 
   it('reads every file through the reader it is given', async () => {

@@ -22,10 +22,13 @@ export const planResolve = (raw: RawAnswers, questions: readonly Question[], cat
   const answers = answersCheck(questions, catalog, raw.answered);
   const { layout, target } = answers;
 
-  // answersCheck gives a one-value question a string, so only the layout can fail here.
-  if (layout !== 'single' || typeof target !== 'string') {
-    throw new Refused('only the single layout resolves; monorepo arrives in slice 5');
+  // A manifest is read from disk, so it may name a layout this code does not know.
+  if (typeof target !== 'string' || (layout !== 'single' && layout !== 'monorepo')) {
+    throw new Refused('the answers name no single target and known layout');
   }
+
+  const group = target === 'typescript' ? 'packages' : 'apps';
+  const dir = layout === 'single' ? '.' : `${group}/${name}`;
 
   const steps = STEPS
     .filter((step) => {
@@ -33,13 +36,14 @@ export const planResolve = (raw: RawAnswers, questions: readonly Question[], cat
     });
   const plan: Plan = {
     workspace: {
+      name,
       layout,
       ...raw.host,
     },
     projects: [
       {
         name,
-        dir: '.',
+        dir,
         shell: shellOf(questions, target),
         answers,
       },

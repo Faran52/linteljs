@@ -24,6 +24,7 @@ const CONTEXT: StepContext = {
   cwd: '/work/app',
   plan: {
     workspace: {
+      name: 'app',
       layout: 'single',
       packageManager: 'yarn',
       packageManagerVersion: '4.9.0',

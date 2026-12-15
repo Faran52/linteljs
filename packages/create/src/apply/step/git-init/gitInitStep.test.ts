@@ -39,6 +39,7 @@ const CONTEXT: StepContext = {
   cwd: '/work/app',
   plan: {
     workspace: {
+      name: 'app',
       layout: 'single',
       packageManager: 'pnpm',
       packageManagerVersion: '12.9.0',

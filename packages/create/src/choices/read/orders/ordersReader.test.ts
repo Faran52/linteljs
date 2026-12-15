@@ -1,4 +1,5 @@
 import { type OffersOf, shippedOffers } from '@mocks/shippedOffers';
+import { omit } from 'es-toolkit';
 import {
   beforeAll,
   expect,
@@ -48,7 +49,7 @@ it('reads one order per project, a single layout\'s named for the repository', a
   expect(orders).toMatchObject([{
     name: 'repo',
     answers: {
-      ...plan.workspace,
+      ...omit(plan.workspace, ['name']),
       target: 'vite-react',
       testing: 'vitest',
     },

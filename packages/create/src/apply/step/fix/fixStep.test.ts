@@ -32,6 +32,7 @@ const CONTEXT: StepContext = {
   cwd: '/work/app',
   plan: {
     workspace: {
+      name: 'app',
       layout: 'single',
       packageManager: 'bun',
       packageManagerVersion: '1.3.0',

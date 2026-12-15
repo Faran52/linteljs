@@ -1,4 +1,4 @@
-import { pick, uniq } from 'es-toolkit';
+import { uniq } from 'es-toolkit';
 
 import { type Selection } from '@assemble/build/tree/treeBuild';
 import { type DiskPort } from '@assemble/read/drawer/drawerReader';
@@ -24,31 +24,13 @@ export const targetsOf = (questions: readonly Question[]): string[] => {
   return uniq(targets);
 };
 
-// planResolve refuses every layout but single until slice 5.
-const singleLayoutOf = (questions: readonly Question[]): Question[] => {
-  return questions
-    .map((question) => {
-      if (question.key !== 'layout') {
-        return question;
-      }
-
-      const narrowed: Question = {
-        ...question,
-        values: pick(question.values, ['single']),
-      };
-
-      return narrowed;
-    });
-};
-
 // Locally the pairwise cover plus each pinned value alone; `every` takes each legal combo.
 export const answerSetsOf = (
-  manifest: readonly Question[],
+  questions: readonly Question[],
   catalog: Catalog,
   target: string,
   every: boolean,
 ): Answered[] => {
-  const questions = singleLayoutOf(manifest);
   const combos = combosOf(questions, catalog, target);
 
   if (every) {
@@ -65,13 +47,23 @@ export const answerSetsOf = (
   return answerSets;
 };
 
-// Two answer sets that pick the same folders for the same target build the same Tree.
+// Two answer sets that pick the same folders for the same target and layout build the same Tree.
 export const selectionKeyOf = (selection: Selection): string => {
+  const { layout } = selection.answers;
+
+  if (typeof layout !== 'string') {
+    throw new TypeError('the answers name no layout');
+  }
+
   const folders = [...selection.layers, ...selection.shell]
     .map(({ name }) => {
       return name;
     });
-  const parts = [selection.target, ...folders];
+  const parts = [
+    selection.target,
+    layout,
+    ...folders,
+  ];
 
   return parts.join('\n');
 };

@@ -1,3 +1,5 @@
+import { omit } from 'es-toolkit';
+
 import {
   type ConfigEntry,
   parseLinteljsConfig,
@@ -9,8 +11,9 @@ import { type Plan, type PlannedProject } from '@resolve/types';
 import type { Answers } from '@config/types';
 
 const entryOf = (workspace: Plan['workspace'], { name, answers }: PlannedProject): ConfigEntry => {
+  // The workspace name only names the root package; the record keeps each project's own.
   const flat = {
-    ...workspace,
+    ...omit(workspace, ['name']),
     ...answers,
   };
 

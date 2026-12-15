@@ -1,3 +1,5 @@
+import { posix } from 'node:path';
+
 import { isString, zipWith } from 'es-toolkit';
 
 import { type Answered, type Question } from '@choices/read/manifest/manifestReader';
@@ -49,6 +51,7 @@ export type TextReader = (path: string) => Promise<string | null>;
 // over those.
 export interface Selection {
   name: string;
+  dir: string;
   target: string;
   project: Drawn;
   layers: Drawn[];
@@ -317,6 +320,7 @@ export const selectionOf = async (
   const share = underlaidShare(common.share, folded);
   const selection: Selection = {
     name: project.name,
+    dir: project.dir,
     target,
     project: projectDrawn,
     layers,
@@ -329,13 +333,14 @@ export const selectionOf = async (
 };
 
 // Only layer files are placed, since a project or shell file already sits at its destination. The project name then
-// replaces the token in every write.
+// replaces the token in every write, and every write moves under the project's dir.
 export const selectionBuild = async (
   selection: Selection,
   read: TextReader = readIfPresent,
 ): Promise<Tree> => {
   const {
     name,
+    dir,
     project,
     layers,
     shell,
@@ -364,8 +369,9 @@ export const selectionBuild = async (
   ]
     .map((write) => {
       const content = write.content.replaceAll(NAME_TOKEN, name);
+      const path = posix.join(dir, write.path);
 
-      return writeOf(write.path, content, write.source);
+      return writeOf(path, content, write.source);
     });
   const shares = [...layers, ...shell]
     .map(({ name, share: folderShare }) => {
