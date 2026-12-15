@@ -31,34 +31,14 @@ interface Named {
   by: string;
 }
 
-// The `place` keys that name no directory.
-const PLACE_SETTINGS = new Set([
-  'naming',
-  'tests',
-  'pages',
-]);
-
-// From the project's dir, a `setupFiles` entry names a file under `__mocks__/`; a `place` root and a `pages` entry each
-// name a directory that must hold one.
+// From the project's dir, a `setupFiles` entry names a file under `__mocks__/` and a `pages` entry a directory that
+// must hold one. A `place` root only maps a folder, so one with no file for a selection is no defect.
 const namedBy = (dir: string, { source, share }: TreeShare): Named[] => {
   const setupFiles = setupFilesOf(share)
     .map(({ file }) => {
       const named: Named = {
         path: posix.join(dir, `__mocks__/${file}`),
         by: `${source} setupFiles`,
-      };
-
-      return named;
-    });
-  const place = stringRecordOf(share, 'place');
-  const placeRoots = Object.entries(place)
-    .filter(([root]) => {
-      return !PLACE_SETTINGS.has(root);
-    })
-    .map(([root, directory]) => {
-      const named: Named = {
-        path: posix.join(dir, `${directory}/*`),
-        by: `${source} place ${root}`,
       };
 
       return named;
@@ -76,7 +56,6 @@ const namedBy = (dir: string, { source, share }: TreeShare): Named[] => {
 
   const everyNamed = [
     ...setupFiles,
-    ...placeRoots,
     ...pageDirectories,
   ];
 

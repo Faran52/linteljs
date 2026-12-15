@@ -149,7 +149,7 @@ it('finds a tailwind entryPoint missing beside the eslint.config.ts that passes 
   ]);
 });
 
-it('finds every place root, pages directory and page file the tree lacks, a surface naming no page file', () => {
+it('finds every pages directory and page file the tree lacks, not a surface page file or a place root', () => {
   const shell = {
     place: {
       naming: 'camel',
@@ -193,11 +193,6 @@ it('finds every place root, pages directory and page file the tree lacks, a surf
   expect(findings).toEqual([
     {
       check: 'missing-file',
-      path: 'public/*',
-      detail: 'named by shells/vite-react place public, absent from the tree',
-    },
-    {
-      check: 'missing-file',
       path: 'src/popup/*',
       detail: 'named by shells/vite-react pages surface:popup, absent from the tree',
     },
@@ -209,12 +204,11 @@ it('finds every place root, pages directory and page file the tree lacks, a surf
   ]);
 });
 
-it('reads setup files, place roots and pages from the project dir', () => {
+it('reads setup files and pages from the project dir', () => {
   const tree = {
     writes: [
       write('apps/web/__mocks__/setupMsw.ts'),
       write('__mocks__/setupI18n.ts'),
-      write('apps/web/src/components/Card.tsx'),
       write('apps/web/src/pages/home/HomePage.tsx'),
       write('src/pages/about/AboutPage.tsx'),
     ],
@@ -225,7 +219,6 @@ it('reads setup files, place roots and pages from the project dir', () => {
         source: 'shells/vite-react',
         share: {
           place: {
-            components: 'src/components',
             pages: '{dir}/{Page}Page',
           },
           pages: {
