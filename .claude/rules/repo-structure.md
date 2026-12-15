@@ -70,7 +70,7 @@ Every script reports through the shipped `packages/create/templates/project/scri
 in the working directory.
 `scripts/checkBannedPatterns.ts` stays flat and on plain `node`: the banned-pattern hook looks for it at the path
 a generated project has, and it runs the shipped checker less this workspace's `SKIPPED` list.
-`scripts/tailwind-styles/` writes each shell's and `ui/` tree's `styling/tailwind/**/X.styles.ts` from the tables in
+`scripts/tailwind-styles/` writes each shell's, `app/` and `kit/` tree's `styling/tailwind/**/X.styles.ts` from the tables in
 `templates/codegen/tailwind-sources/`, one tree per `TARGETS` entry in its `constants.ts`; the gate's
 `tailwind-styles` step fails when that changed a committed file.
 `scripts/css-markup/` writes each css copy of a markup file (`[<drawer>/]styling/atomic/src/X.tsx`, the stylex and
@@ -88,7 +88,7 @@ what the three share.
 ## `packages/create/templates/`
 
 Outside `src/`, laid out as the destination: `project/` is the tree a project receives, `common/` the manifest and the locale namespaces,
-`shells/`, `shared/`, `bindings/`, `app/`, `kit/` and `ui/` the question/value trees (a folder serving several values of one question takes a
+`shells/`, `shared/`, `bindings/`, `app/` and `kit/` the question/value trees (a folder serving several values of one question takes a
 group name, listed under `groups` in that question folder's `share.json`),
 `fragments/` the pieces joined into one file (kept as an explicit list, since they have no
 destination), `schemas/` the mirror of the root `schemas/` published by raw URL
