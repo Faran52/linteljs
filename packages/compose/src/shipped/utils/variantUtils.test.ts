@@ -53,7 +53,7 @@ const COUNTS = {
   'astro astro.config.mjs styling stylex': 9,
   'astro vitest.config.ts': 10,
   'astro stylelint.config.js': 10,
-  'sveltekit src/lib/apis/contact/contactEndpoints.test.ts': 2,
+  'sveltekit src/lib/apis/contact/contactEndpoints.test.ts': 3,
   'sveltekit src/routes/page.test.ts': 2,
   'sveltekit src/views/home/HomeView.styles.ts styling stylex': 2,
   'sveltekit src/views/home/HomeView.styles.ts styling css': 2,
