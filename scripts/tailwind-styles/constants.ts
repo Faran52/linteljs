@@ -26,7 +26,6 @@ const DATA_DRAWER = 'data/redux-free/store/react-state/styling/tailwind/src';
 
 const STORE_DRAWER = 'store/libraries/styling/tailwind/src';
 
-const FORM_DRAWER = 'form/libraries/styling/tailwind/src';
 const ASTRO_FORM_DRAWER = 'form/libraries/hostedFramework/react/styling/tailwind/src';
 
 const ISLAND_DRAWER = 'form/tanstack-form/hostedFramework/non-react-islands/styling/tailwind/src';
@@ -65,7 +64,7 @@ export const TARGETS: readonly Target[] = [
       { table: statusPage, path: 'styling/tailwind/src/components/features/status-page/StatusPage.styles.ts' },
       { table: aboutPage, path: 'styling/tailwind/src/app/about/page.styles.ts' },
       { table: versionPage, path: 'styling/tailwind/src/app/version/page.styles.ts' },
-      { table: contactPage, path: `${FORM_DRAWER}/app/contact/page.styles.ts` },
+      { table: contactPage, path: 'styling/tailwind/src/app/contact/page.styles.ts' },
       {
         table: homePage,
         path: `${DATA_DRAWER}/app/page.styles.ts`,
