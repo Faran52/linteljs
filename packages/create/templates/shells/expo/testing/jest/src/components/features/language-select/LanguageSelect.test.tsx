@@ -95,6 +95,20 @@ describe('LanguageSelect', () => {
     expect(element).toBeTruthy();
   });
 
+  it('checks none when the language in use is not offered', async () => {
+    await act(async () => {
+      await i18next.changeLanguage('fr');
+    });
+
+    await open();
+
+    const options = screen.getAllByRole('radio');
+    const checked = screen.queryAllByRole('radio', { checked: true });
+
+    expect(options).toHaveLength(languages.length);
+    expect(checked).toHaveLength(0);
+  });
+
   it('groups the languages under its name, each one reachable by a screen reader', async () => {
     await open();
 
