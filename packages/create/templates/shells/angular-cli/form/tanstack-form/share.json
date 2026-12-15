@@ -1,7 +1,6 @@
 {
   "$schema": "../../../../schemas/share.schema.json",
   "dependencies": [
-    "@tanstack/angular-form",
-    "es-toolkit"
+    "@tanstack/angular-form"
   ]
 }

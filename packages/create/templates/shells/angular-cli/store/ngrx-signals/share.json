@@ -1,7 +1,6 @@
 {
   "$schema": "../../../../schemas/share.schema.json",
   "dependencies": [
-    "@ngrx/signals",
-    "es-toolkit"
+    "@ngrx/signals"
   ]
 }
