@@ -19,6 +19,7 @@ export interface MultiSelectRequest {
 
 export interface TextRequest {
   message: string;
+  initialValue: string;
   validate: (value: string) => string | undefined;
 }
 
