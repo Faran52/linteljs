@@ -1,3 +1,5 @@
+import './mark.css';
+
 export const styles = {
   mark: { class: 'mark' },
   line1: { class: 'mark-line mark-line-1' },

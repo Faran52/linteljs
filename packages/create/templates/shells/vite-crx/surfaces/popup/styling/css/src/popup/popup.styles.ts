@@ -1,3 +1,5 @@
+import './popup.css';
+
 export const styles = {
   hero: { class: 'hero' },
   starterLabel: { class: 'starter-label hero-label' },

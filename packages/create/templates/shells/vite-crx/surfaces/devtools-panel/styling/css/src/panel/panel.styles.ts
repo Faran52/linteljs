@@ -1,3 +1,5 @@
+import './panel.css';
+
 export const styles = {
   hero: { class: 'hero' },
   starterLabel: { class: 'starter-label' },
