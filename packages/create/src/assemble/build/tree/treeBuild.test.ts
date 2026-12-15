@@ -1344,6 +1344,38 @@ it.each([
 
 it.each([
   {
+    hostedFramework: 'react',
+    barrel: true,
+  },
+  {
+    hostedFramework: 'vue',
+    barrel: false,
+  },
+])('adds the astro @ui alias only with the island barrel, under $hostedFramework and react-hook-form', async ({
+  hostedFramework,
+  barrel,
+}) => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'astro');
+  const project = plannedOf(questions, catalog, {
+    target: 'astro',
+    hostedFramework,
+    form: 'react-hook-form',
+  }, 'demo-app');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+  const placed = tree.writes
+    .some(({ path }) => {
+      return path === 'src/components/ui/index.ts';
+    });
+  const aliased = contentOf(tree, 'tsconfig.json')
+    ?.includes('"@ui":');
+
+  expect(placed).toBe(barrel);
+  expect(aliased).toBe(barrel);
+});
+
+it.each([
+  {
     hostedFramework: 'none',
     styling: 'css',
     surfaces: ['popup'],

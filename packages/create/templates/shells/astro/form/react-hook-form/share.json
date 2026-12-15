@@ -2,14 +2,5 @@
   "$schema": "../../../../schemas/share.schema.json",
   "dependencies": [
     "react-hook-form"
-  ],
-  "tsconfig": {
-    "compilerOptions": {
-      "paths": {
-        "@ui": [
-          "./src/components/ui"
-        ]
-      }
-    }
-  }
+  ]
 }
