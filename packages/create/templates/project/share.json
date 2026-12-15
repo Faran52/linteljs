@@ -1,0 +1,14 @@
+{
+  "$schema": "../schemas/share.schema.json",
+  "devDependencies": [
+    "@commitlint/cli",
+    "@commitlint/config-conventional",
+    "husky",
+    "lint-staged"
+  ],
+  "scripts": {
+    "prepare": [
+      "husky"
+    ]
+  }
+}

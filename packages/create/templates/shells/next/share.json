@@ -27,8 +27,6 @@
     "react-dom"
   ],
   "devDependencies": [
-    "@commitlint/cli",
-    "@commitlint/config-conventional",
     "@eslint-react/eslint-plugin",
     "@linteljs/eslint-config",
     "@next/eslint-plugin-next",
@@ -39,9 +37,7 @@
     "eslint",
     "eslint-plugin-jsx-a11y-x",
     "eslint-plugin-react-hooks",
-    "husky",
     "jiti",
-    "lint-staged",
     "typescript"
   ],
   "allowBuilds": [

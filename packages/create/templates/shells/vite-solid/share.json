@@ -23,8 +23,6 @@
     "solid-js"
   ],
   "devDependencies": [
-    "@commitlint/cli",
-    "@commitlint/config-conventional",
     "@html-eslint/eslint-plugin",
     "@html-eslint/parser",
     "@linteljs/eslint-config",
@@ -34,9 +32,7 @@
     "eslint",
     "eslint-plugin-jsx-a11y-x",
     "eslint-plugin-solid",
-    "husky",
     "jiti",
-    "lint-staged",
     "typescript",
     "vite"
   ],

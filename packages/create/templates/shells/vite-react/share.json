@@ -28,8 +28,6 @@
     "react-i18next"
   ],
   "devDependencies": [
-    "@commitlint/cli",
-    "@commitlint/config-conventional",
     "@eslint-react/eslint-plugin",
     "@linteljs/eslint-config",
     "@types/node",
@@ -40,9 +38,7 @@
     "eslint",
     "eslint-plugin-jsx-a11y-x",
     "eslint-plugin-react-hooks",
-    "husky",
     "jiti",
-    "lint-staged",
     "typescript",
     "vite"
   ],

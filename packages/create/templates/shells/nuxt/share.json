@@ -26,17 +26,13 @@
     "vue-router"
   ],
   "devDependencies": [
-    "@commitlint/cli",
-    "@commitlint/config-conventional",
     "@linteljs/eslint-config",
     "@types/node",
     "@types/qs",
     "eslint",
     "eslint-plugin-vue",
     "eslint-plugin-vuejs-accessibility",
-    "husky",
     "jiti",
-    "lint-staged",
     "rolldown",
     "typescript",
     "vite",

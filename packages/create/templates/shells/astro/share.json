@@ -22,17 +22,13 @@
   ],
   "devDependencies": [
     "@astrojs/check",
-    "@commitlint/cli",
-    "@commitlint/config-conventional",
     "@linteljs/eslint-config",
     "@types/node",
     "@types/qs",
     "astro-eslint-parser",
     "eslint",
     "eslint-plugin-astro",
-    "husky",
     "jiti",
-    "lint-staged",
     "typescript"
   ],
   "allowBuilds": [

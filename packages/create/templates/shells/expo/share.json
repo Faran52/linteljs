@@ -40,8 +40,6 @@
     "react-native-worklets"
   ],
   "devDependencies": [
-    "@commitlint/cli",
-    "@commitlint/config-conventional",
     "@eslint-react/eslint-plugin",
     "@linteljs/eslint-config",
     "@react-native/metro-config",
@@ -50,9 +48,7 @@
     "@types/react",
     "eslint",
     "eslint-plugin-react-hooks",
-    "husky",
     "jiti",
-    "lint-staged",
     "typescript"
   ],
   "allowBuilds": [

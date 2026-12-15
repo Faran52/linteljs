@@ -17,16 +17,12 @@
     "qs"
   ],
   "devDependencies": [
-    "@commitlint/cli",
-    "@commitlint/config-conventional",
     "@crxjs/vite-plugin",
     "@linteljs/eslint-config",
     "@types/node",
     "@types/qs",
     "eslint",
-    "husky",
     "jiti",
-    "lint-staged",
     "typescript",
     "vite"
   ],

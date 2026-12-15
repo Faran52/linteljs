@@ -25,8 +25,6 @@
     "svelte"
   ],
   "devDependencies": [
-    "@commitlint/cli",
-    "@commitlint/config-conventional",
     "@html-eslint/eslint-plugin",
     "@html-eslint/parser",
     "@inlang/paraglide-js",
@@ -39,9 +37,7 @@
     "@types/qs",
     "eslint",
     "eslint-plugin-svelte",
-    "husky",
     "jiti",
-    "lint-staged",
     "svelte-check",
     "svelte-eslint-parser",
     "typescript",

@@ -21,6 +21,7 @@ import {
 } from '../../read/drawer/drawerReader';
 import { type Given, layerReader } from '../../read/layer/layerReader';
 import {
+  mergedShare,
   type Share,
   shareMergeOf,
   shareOf,
@@ -273,12 +274,14 @@ const manifestsOf = (share: Share, answers: Answered): TreeWrite[] => {
     });
 };
 
-const generatedOf = (share: Share, answers: Answered, packages: readonly string[]): TreeWrite[] => {
-  const packageJsonText = packageJsonWriter(share, VERSIONS, PACKAGE_MANAGER);
-  const packageJson = writeOf('package.json', packageJsonText, 'assemble/write/package-json');
-  const pnpmWorkspaceText = pnpmWorkspaceWriter(share, VERSIONS, packages);
-  const pnpmWorkspace = writeOf('pnpm-workspace.yaml', pnpmWorkspaceText, 'assemble/write/pnpm-workspace');
-  const keyed = KEYED_WRITERS
+const packageJsonOf = (share: Share): TreeWrite => {
+  const text = packageJsonWriter(share, VERSIONS, PACKAGE_MANAGER);
+
+  return writeOf('package.json', text, 'assemble/write/package-json');
+};
+
+const keyedOf = (share: Share): TreeWrite[] => {
+  return KEYED_WRITERS
     .filter(({ keys }) => {
       return keys
         .some((key) => {
@@ -295,18 +298,26 @@ const generatedOf = (share: Share, answers: Answered, packages: readonly string[
 
       return writeOf(target, content, source);
     });
+};
+
+const generatedOf = (share: Share, answers: Answered, packages: readonly string[]): TreeWrite[] => {
+  const pnpmWorkspaceText = pnpmWorkspaceWriter(share, VERSIONS, packages);
+  const pnpmWorkspace = writeOf('pnpm-workspace.yaml', pnpmWorkspaceText, 'assemble/write/pnpm-workspace');
   const generated = [
-    packageJson,
+    packageJsonOf(share),
     pnpmWorkspace,
-    ...keyed,
+    ...keyedOf(share),
     ...manifestsOf(share, answers),
   ];
 
   return generated;
 };
 
-// The shell's shares name its layers and facts; the layers then the shell are listed, in read order. The common share
-// lies under every tree: its keys and list items lead, a layer or the shell keeps its own scalar, and lists union.
+/**
+ * The shell's shares name its layers and facts; the layers then the shell are listed, in read order. The common share,
+ * then the project folder's or in a monorepo the workspace project's, lies under every tree: its keys and list items
+ * lead, a layer or the shell keeps its own scalar, and lists union.
+ */
 export const selectionOf = async (
   root: string,
   questions: readonly Question[],
@@ -339,8 +350,10 @@ export const selectionOf = async (
   const projectDrawn = await projectRead(root, disk);
   const common = await drawerReader(root, COMMON_ROOT, false, disk);
   const folded = foldedShare([...layers, ...shellDrawn]);
-  const share = underlaidShare(common.share, folded);
   const workspace = project.dir === '.' ? null : await workspaceRead(root, common.share, disk);
+  const projectShare = workspace === null ? projectDrawn.share : workspace.project.share;
+  const under = underlaidShare(common.share, projectShare);
+  const share = underlaidShare(under, folded);
   const selection: Selection = {
     name: project.name,
     dir: project.dir,
@@ -404,8 +417,8 @@ const rootGitignoreOf = (common: Share): TreeWrite[] => {
   return gitignore;
 };
 
-// The project folder's tooling and the workspace file go to the root at bare paths, the project's src/ and every
-// other write under its dir.
+// The project folder's tooling, the workspace file and the files generated from the root share (the workspace root's
+// and the project folder's) go to the root at bare paths, the project's src/ and every other write under its dir.
 const workspaceWritesOf = async (
   workspace: WorkspaceRead,
   dir: string,
@@ -426,12 +439,18 @@ const workspaceWritesOf = async (
   const rootFiles = await unplacedOf([workspace.root], read);
   const projectFiles = await unplacedOf([workspace.project], read);
   const rootGitignore = rootGitignoreOf(workspace.common);
+  const rootShare = mergedShare(workspace.root.share, project.share);
+  const rootGenerated = [packageJsonOf(rootShare), ...keyedOf(rootShare)];
   const rootWrites = writes.filter(isRoot);
   const projectWrites = writes
     .filter((write) => {
       return !isRoot(write);
     });
-  const atRoot = overriddenBy(rootWrites, [...rootFiles, ...rootGitignore]);
+  const atRoot = overriddenBy(rootWrites, [
+    ...rootFiles,
+    ...rootGitignore,
+    ...rootGenerated,
+  ]);
   const inProject = overriddenBy(projectWrites, projectFiles)
     .map((write) => {
       const path = posix.join(dir, write.path);

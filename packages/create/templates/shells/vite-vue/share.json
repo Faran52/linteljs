@@ -26,8 +26,6 @@
   ],
   "providers": [],
   "devDependencies": [
-    "@commitlint/cli",
-    "@commitlint/config-conventional",
     "@html-eslint/eslint-plugin",
     "@html-eslint/parser",
     "@linteljs/eslint-config",
@@ -37,9 +35,7 @@
     "eslint",
     "eslint-plugin-vue",
     "eslint-plugin-vuejs-accessibility",
-    "husky",
     "jiti",
-    "lint-staged",
     "typescript",
     "vite",
     "vue-eslint-parser",

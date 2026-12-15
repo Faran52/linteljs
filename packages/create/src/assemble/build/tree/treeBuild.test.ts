@@ -503,7 +503,7 @@ describe('treeBuild on a crafted shell', () => {
     expect(built).toEqual(tree);
   });
 
-  it('moves a monorepo project\'s writes under its dir, the workspace file at the root with its globs', async () => {
+  it('moves a monorepo project\'s writes under its dir, the workspace and root package files at the root', async () => {
     const single = craftedOf('demo', {
       target: 'demo',
       styling: 'extra',
@@ -520,6 +520,10 @@ describe('treeBuild on a crafted shell', () => {
       return path === 'pnpm-workspace.yaml';
     };
 
+    const isRootFile = (write: TreeWrite): boolean => {
+      return isWorkspaceFile(write) || write.path === 'package.json';
+    };
+
     const expected = plain.writes
       .filter((write) => {
         return !isWorkspaceFile(write);
@@ -534,15 +538,17 @@ describe('treeBuild on a crafted shell', () => {
       });
     const movedRest = moved.writes
       .filter((write) => {
-        return !isWorkspaceFile(write);
+        return !isRootFile(write);
       });
     const plainWorkspace = contentOf(plain, 'pnpm-workspace.yaml');
     const movedWorkspace = contentOf(moved, 'pnpm-workspace.yaml');
     const expectedWorkspace = `packages:\n  - 'apps/*'\n  - 'packages/*'\n\n${RELEASE_AGE}`;
+    const rootPackageJson = contentOf(moved, 'package.json');
 
     expect(movedRest).toEqual(expected);
     expect(plainWorkspace).toBe(RELEASE_AGE);
     expect(movedWorkspace).toBe(expectedWorkspace);
+    expect(rootPackageJson).toBe('{\n  "name": "demo-app"\n}\n');
     expect(moved.shares).toEqual(plain.shares);
   });
 
@@ -1601,6 +1607,29 @@ it('writes a monorepo\'s tooling and workspace files at the root, the src and li
   expect(projectLintStaged).toContain('stylelint --fix');
   expect(pnpmWorkspace).toMatch(/^packages:\n {2}- 'apps\/\*'\n {2}- 'packages\/\*'\n/u);
   expect(rootGitignore).toMatch(/^node_modules\/\n/u);
+});
+
+it('writes a monorepo root\'s package.json and lint config from its share, the hooks off the project', async () => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
+  const project = plannedOf(questions, catalog, {
+    target: 'vite-react',
+    layout: 'monorepo',
+  }, 'demo-app');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, project);
+  const rootPackage = contentOf(tree, 'package.json');
+  const projectPackage = contentOf(tree, 'apps/demo-app/package.json');
+  const rootEslint = contentOf(tree, 'eslint.config.ts');
+  const rootTsconfig = contentOf(tree, 'tsconfig.json');
+
+  expect(rootPackage).toContain('"name": "demo-app-workspace"');
+  expect(rootPackage).toContain('"prepare": "husky"');
+  expect(rootPackage).toMatch(/"devDependencies": \{[^}]*"eslint": [^}]*"husky": [^}]*\}/u);
+  expect(projectPackage).not.toContain('"husky"');
+  expect(projectPackage).not.toContain('"prepare"');
+  expect(projectPackage).toContain('"lint:types": "node ../../scripts/checkBannedPatterns.ts src"');
+  expect(rootEslint).toContain('\'apps/**\',\n    \'packages/**\',\n');
+  expect(rootTsconfig).toContain('"apps",\n    "packages"\n');
 });
 
 it('reads no workspace folder for a single project', async () => {

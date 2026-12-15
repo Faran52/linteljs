@@ -7,14 +7,10 @@
     ]
   },
   "devDependencies": [
-    "@commitlint/cli",
-    "@commitlint/config-conventional",
     "@linteljs/eslint-config",
     "@types/node",
     "eslint",
-    "husky",
     "jiti",
-    "lint-staged",
     "tsdown",
     "typescript"
   ],

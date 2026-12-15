@@ -22,10 +22,7 @@
   "scripts": {
     "lint": "eslint . --concurrency auto",
     "lint:fix": "eslint . --fix --concurrency auto",
-    "lint:types": "node scripts/checkBannedPatterns.ts src",
-    "prepare": [
-      "husky"
-    ]
+    "lint:types": "node scripts/checkBannedPatterns.ts src"
   },
   "gitignore": [
     "node_modules/",
