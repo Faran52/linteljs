@@ -185,8 +185,8 @@ Native project from before 2.0 does: it writes nothing and exits 1, since the su
 would strand are yours to port. Otherwise it takes four steps:
 
 1. `plugins/linteljs/` and the agent files are linteljs's, so they are rewritten without asking: the rule copies,
-   each project's `CLAUDE.md`, `AGENTS.md` and Copilot instructions, and the marked projects block of a root
-   adapter. A path linteljs recorded in `plugins/linteljs/` and no longer writes, such as a dropped agent's, is
+   each project's `CLAUDE.md` and Copilot instructions, the marked projects block of a root adapter, and the block
+   between `<!-- linteljs:begin -->` and `<!-- linteljs:end -->` in every `AGENTS.md`, whose other text is yours. A path linteljs recorded in `plugins/linteljs/` and no longer writes, such as a dropped agent's, is
    deleted, and the directories that leaves empty go with it. Nothing outside it is ever deleted: a rule copy no
    project needs now is printed as stale, for you to remove.
 2. The `@linteljs/*` versions in `package.json` that are behind are shown as a table, then a y/N. A range that is
@@ -199,7 +199,7 @@ would strand are yours to port. Otherwise it takes four steps:
 `--yes` accepts every step. Without a terminal and without `--yes`, a step that would ask writes nothing, says so
 on stderr, and the run exits 1. Declining a step exits 0. Nothing else is touched: your other dependencies and
 scripts, `tsconfig.json`, `.github/workflows/ci.yml`, the build and test configs, the text of a root `CLAUDE.md`
-or `AGENTS.md` outside its projects block, `linteljs.config.json`, your README and the starter source are yours
+outside its projects block or of an `AGENTS.md` outside its linteljs block, `linteljs.config.json`, your README and the starter source are yours
 after `create`. A project from 1.x, whose answers sit in `lintel.config.json`, runs `create --existing` once to
 move them.
 
@@ -237,7 +237,7 @@ shows the gate's state for the work tree (passed, failed, running, stale or not 
 | --- | --- | --- |
 | `plugins/linteljs/` | every project | linteljs |
 | `CLAUDE.md`, `.claude/settings.json` | Claude Code | you, but a monorepo's projects block and each project's `CLAUDE.md`; linteljs merges its entries into the settings |
-| `AGENTS.md` | Codex, Gemini CLI, Antigravity | you, but a monorepo's projects block and each project's `AGENTS.md` |
+| `AGENTS.md` | every agent | you, but the block between its two linteljs markers |
 | `.agents/plugins/marketplace.json` | Codex | linteljs |
 | `.github/copilot-instructions.md`, `.github/instructions/`, `.github/hooks/linteljs.json` | Copilot | you, but a monorepo's projects block; linteljs |
 | `.cursor/rules/`, `.cursor/hooks.json` | Cursor | you for `linteljs.mdc`, but a monorepo's projects block; linteljs merges its hook entries |

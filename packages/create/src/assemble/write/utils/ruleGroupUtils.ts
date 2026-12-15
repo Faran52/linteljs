@@ -50,6 +50,10 @@ export const picksOf = (answers: Answered, key: keyof Answered): string[] => {
   return picks;
 };
 
+export const kindOf = (answers: Answered): 'package' | 'app' => {
+  return shellRulesOf(answers).library ? 'package' : 'app';
+};
+
 const rulesOf = (answers: Answered, monorepo: boolean): Rule[] => {
   const {
     label,

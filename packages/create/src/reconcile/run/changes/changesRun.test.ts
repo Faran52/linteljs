@@ -176,6 +176,23 @@ describe('changesRun', () => {
     ]);
   });
 
+  it.each([
+    'AGENTS.md',
+    'apps/web/AGENTS.md',
+  ])('updates the block of the merged %s and keeps the text around it', (path) => {
+    const tree = '<!-- linteljs:begin -->\nnew\n<!-- linteljs:end -->\n';
+    const changes = changesOf(path, tree, `# Mine\n\n${tree.replace('new', 'old')}\nafter\n`);
+
+    expect(changes).toStrictEqual([
+      {
+        kind: 'update',
+        path,
+        content: `# Mine\n\n${tree}\nafter\n`,
+        needsApproval: false,
+      },
+    ]);
+  });
+
   it('updates the merged pnpm-workspace.yaml with the merged workspace', () => {
     const changes = changesOf('pnpm-workspace.yaml', "overrides:\n  'a': '1'\n", 'linkWorkspacePackages: true\n');
 

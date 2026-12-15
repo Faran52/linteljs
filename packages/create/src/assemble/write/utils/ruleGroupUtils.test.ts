@@ -7,6 +7,7 @@ import {
 import { type Answered } from '@choices/read/manifest/manifestReader';
 
 import {
+  kindOf,
   picksOf,
   ruleGroupsOf,
   type RuleProject,
@@ -71,6 +72,17 @@ describe('picksOf', () => {
     const picks = picksOf(answers, 'store');
 
     expect(picks).toStrictEqual(expected);
+  });
+});
+
+describe('kindOf', () => {
+  it.each([
+    ['typescript', 'package'],
+    ['vite-react', 'app'],
+  ])('calls %s a kind of %s', (target, expected) => {
+    const kind = kindOf({ target });
+
+    expect(kind).toBe(expected);
   });
 });
 

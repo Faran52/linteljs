@@ -1835,10 +1835,8 @@ it('records the plan\'s config at the workspace root of a monorepo, not in the p
   expect(inProject).toBeUndefined();
 });
 
-describe('the rules an agent reads', () => {
-  const REFERENCES = 'plugins/linteljs/skills/linteljs/references/';
-
-  const referencesOf = async (target: string, answers: Answered): Promise<string[]> => {
+describe('the files an agent reads', () => {
+  const agentTreeOf = async (target: string, answers: Answered): Promise<Tree> => {
     const questions = await manifestReader();
     const catalog = await catalogReader(questions, TEMPLATES_ROOT, target);
     const answered: Answered = {
@@ -1846,50 +1844,67 @@ describe('the rules an agent reads', () => {
       ...answers,
     };
     const project = plannedOf(questions, catalog, answered, 'demo-app');
-    const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
 
-    return tree.writes
-      .filter(({ path }) => {
-        return path.includes('/references/');
-      })
+    return await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+  };
+
+  const agentPathsOf = ({ writes }: Tree): string[] => {
+    return writes
       .map(({ path }) => {
-        return path.slice(REFERENCES.length);
+        return path;
       })
-      .toSorted((left, right) => {
-        return left.localeCompare(right);
+      .filter((path) => {
+        return path.includes('/references/') || path.endsWith('AGENTS.md');
       });
   };
 
-  it('are written for a project with an agent', async () => {
-    const references = await referencesOf('vite-react', { agents: ['codex'] });
+  const REFERENCES = 'plugins/linteljs/skills/linteljs/references';
 
-    expect(references).toStrictEqual([
-      'hooks-order.md',
-      'react-state.md',
-      'repo-structure.md',
-      'testing.md',
-      'type-standards.md',
+  it('sit at the root of a single project', async () => {
+    const tree = await agentTreeOf('vite-react', { agents: ['codex'] });
+    const paths = agentPathsOf(tree);
+    const agentsMd = contentOf(tree, 'AGENTS.md');
+
+    expect(paths).toStrictEqual([
+      `${REFERENCES}/type-standards.md`,
+      `${REFERENCES}/repo-structure.md`,
+      `${REFERENCES}/testing.md`,
+      `${REFERENCES}/react-state.md`,
+      `${REFERENCES}/hooks-order.md`,
+      'AGENTS.md',
     ]);
+
+    expect(agentsMd).toContain('- Run `pnpm check` before');
+    expect(agentsMd).toContain('- Run `pnpm lint:fix`,');
   });
 
-  it('are written at the root of a monorepo', async () => {
-    const references = await referencesOf('nuxt', {
+  it('sit at the root of a monorepo, with the project\'s facts in its dir', async () => {
+    const tree = await agentTreeOf('nuxt', {
       layout: 'monorepo',
       agents: ['claude-code'],
     });
+    const paths = agentPathsOf(tree);
+    const root = contentOf(tree, 'AGENTS.md');
+    const own = contentOf(tree, 'apps/demo-app/AGENTS.md');
 
-    expect(references).toStrictEqual([
-      'repo-structure.nuxt.md',
-      'testing.nuxt.md',
-      'type-standards.md',
-      'vue-reactivity.md',
+    expect(paths).toStrictEqual([
+      `${REFERENCES}/type-standards.md`,
+      `${REFERENCES}/repo-structure.nuxt.md`,
+      `${REFERENCES}/testing.nuxt.md`,
+      `${REFERENCES}/vue-reactivity.md`,
+      'AGENTS.md',
+      'apps/demo-app/AGENTS.md',
     ]);
+
+    expect(root).toContain('- `apps/demo-app` - app, nuxt');
+    expect(own).toContain('- `pnpm check` run here checks this project alone');
   });
 
   it('are left out with no agent', async () => {
-    const references = await referencesOf('vite-react', { agents: [] });
+    const tree = await agentTreeOf('vite-react', { agents: [] });
+    const paths = agentPathsOf(tree);
 
-    expect(references).toStrictEqual([]);
+    expect(paths).toStrictEqual([]);
   });
 });
 

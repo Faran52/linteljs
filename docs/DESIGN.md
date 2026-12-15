@@ -897,9 +897,12 @@ The runner-switch refusal runs first. Then:
 
 - **`plugins/linteljs/` is written without asking**: the one tree no project edits.
 - **The agent files are written without asking**: the rule copies in `.cursor/rules/`, `.github/instructions/`
-  and `.agents/rules/`, each project's `CLAUDE.md`, `AGENTS.md` and Copilot instructions, and in a monorepo the
-  marked projects block of each root adapter, whose other text is the user's. A root adapter without the markers
-  is left whole. A rule copy no project needs now is printed as stale and never deleted.
+  and `.agents/rules/`, each project's `CLAUDE.md` and Copilot instructions, and in a monorepo the marked projects
+  block of each root adapter, whose other text is the user's. A root adapter without the markers is left whole.
+  A rule copy no project needs now is printed as stale and never deleted.
+- **`AGENTS.md` is a marked block**: sync rewrites what stands between `<!-- linteljs:begin -->` and
+  `<!-- linteljs:end -->`, and appends the block to a file with neither marker. One marker alone, the two reversed or
+  a repeat is refused, since where the user's text starts would be a guess.
 - **The `@linteljs/*` versions behind** are shown, then a y/N. A non-version range like `workspace:*` never moves.
 - **The lint dependencies missing or behind** get their own y/N. Every other dependency stays the project's.
 - **The ESLint config** is written unasked when none exists; one that differs gets a y/N and is moved to the first

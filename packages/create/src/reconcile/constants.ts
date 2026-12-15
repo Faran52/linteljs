@@ -1,4 +1,5 @@
 import { gitignoreMerge } from './merge/gitignore/gitignoreMerge';
+import { markedBlockMerge } from './merge/marked-block/markedBlockMerge';
 import { packageJsonMerge } from './merge/package-json/packageJsonMerge';
 import { pnpmWorkspaceMerge } from './merge/pnpm-workspace/pnpmWorkspaceMerge';
 import { type PolicyEntry } from './types';
@@ -77,6 +78,11 @@ export const POLICY: readonly PolicyEntry[] = [
     pattern: 'package.json',
     kind: 'merged',
     merge: packageJsonMerge,
+  },
+  {
+    pattern: 'AGENTS.md',
+    kind: 'merged',
+    merge: markedBlockMerge,
   },
   {
     pattern: '.gitignore',

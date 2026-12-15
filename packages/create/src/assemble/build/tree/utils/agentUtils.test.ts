@@ -1,0 +1,103 @@
+import {
+  describe,
+  expect,
+  it,
+} from 'vitest';
+
+import { type TreeWrite } from '../../../../verify/constants';
+import { type RuleProject } from '../../../write/utils/ruleGroupUtils';
+
+import { agentWritesOf } from './agentUtils';
+import { writeOf } from './generatedUtils';
+
+const RULES = [
+  'type-standards.md',
+  'repo-structure.package.md',
+  'testing.package.md',
+  'testing.standard.md',
+]
+  .map((path) => {
+    const rule = {
+      path,
+      text: `${path}\n`,
+    };
+
+    return rule;
+  });
+
+const projectOf = (dir: string, agents: string[]): RuleProject => {
+  const project: RuleProject = {
+    name: 'kit',
+    dir,
+    answers: {
+      target: 'typescript',
+      agents,
+    },
+  };
+
+  return project;
+};
+
+const manifestOf = (path: string, scripts: Record<string, string>): TreeWrite => {
+  const content = JSON.stringify({ scripts });
+
+  return writeOf(path, content, 'assemble/write/package-json');
+};
+
+const contentAt = (writes: readonly TreeWrite[], path: string): string | undefined => {
+  return writes
+    .find((write) => {
+      return write.path === path;
+    })
+    ?.content;
+};
+
+describe('agentWritesOf', () => {
+  it('writes the rules and AGENTS.md of a project with an agent', () => {
+    const project = projectOf('.', ['codex']);
+    const writes = agentWritesOf(project, 'pnpm', RULES, [manifestOf('package.json', { check: 'x' })]);
+    const named = writes
+      .map(({ path, source }) => {
+        const entry: [string, string] = [path, source];
+
+        return entry;
+      });
+
+    expect(named).toStrictEqual([
+      ['plugins/linteljs/skills/linteljs/references/type-standards.md', 'assemble/write/rule-references'],
+      ['plugins/linteljs/skills/linteljs/references/repo-structure.md', 'assemble/write/rule-references'],
+      ['plugins/linteljs/skills/linteljs/references/testing.md', 'assemble/write/rule-references'],
+      ['AGENTS.md', 'assemble/write/agents-md'],
+    ]);
+  });
+
+  it('reads the scripts of the root and of the project, each from its own package.json', () => {
+    const project = projectOf('packages/kit', ['codex']);
+    const writes = agentWritesOf(project, 'pnpm', RULES, [
+      manifestOf('package.json', { 'lint:fix': 'x' }),
+      manifestOf('packages/kit/package.json', { check: 'x' }),
+    ]);
+    const root = contentAt(writes, 'AGENTS.md');
+    const own = contentAt(writes, 'packages/kit/AGENTS.md');
+
+    expect(root).toContain('`pnpm lint:fix`');
+    expect(root).not.toContain('`pnpm check`');
+    expect(own).toContain('`pnpm check` run here');
+  });
+
+  it('names no script of a package.json that holds no object', () => {
+    const project = projectOf('.', ['codex']);
+    const writes = agentWritesOf(project, 'pnpm', RULES, [writeOf('package.json', '[]', 'demo')]);
+    const content = contentAt(writes, 'AGENTS.md');
+
+    expect(content).toContain('`package.json`');
+    expect(content).not.toContain('`pnpm ');
+  });
+
+  it('writes nothing with no agent', () => {
+    const project = projectOf('.', []);
+    const writes = agentWritesOf(project, 'pnpm', RULES, []);
+
+    expect(writes).toStrictEqual([]);
+  });
+});

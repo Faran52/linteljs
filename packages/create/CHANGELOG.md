@@ -43,8 +43,8 @@ when a version's change lives in a sibling it is described there instead:
   - A test-runner switch is refused first: it writes nothing and exits 1.
   - `plugins/linteljs/` is rewritten. A path recorded there and no longer written is deleted, and the directories
     left empty with it. Nothing outside `plugins/linteljs/` is deleted.
-  - The agent files are rewritten: the rule copies, each project's `CLAUDE.md`, `AGENTS.md` and Copilot
-    instructions, and a monorepo's projects block in each root adapter, whose other text stays yours. A rule copy
+  - The agent files are rewritten: the rule copies, each project's `CLAUDE.md` and Copilot instructions,
+    and the marked block in each `AGENTS.md` and root adapter, whose other text stays yours. A rule copy
     no project needs now is printed as stale, never deleted.
   - The `@linteljs/*` versions behind are shown as a table, then a y/N. The `@linteljs/eslint-config` peers
     and `jiti` missing or behind get their own y/N, then the `<pm> install` to run is printed.
@@ -164,8 +164,10 @@ when a version's change lives in a sibling it is described there instead:
   on Vue and Nuxt, `@layouts` on Astro. With `react-router-framework`, `eslint.config.ts` sets
   `aliasExempt: ['src/routes.ts']` and `enforceRelativeImports: true` for `@linteljs/prefer-alias`, since the route
   typegen reads that file without the aliases.
-- Gemini CLI and Antigravity are agent choices. `AGENTS.md` is written once for Codex, Gemini CLI and
-  Antigravity. Gemini CLI gets `.gemini/settings.json` (merged with a project's own), which adds `AGENTS.md` to
+- `AGENTS.md` is written for every agent choice, at the root and in each monorepo project, as a block between
+  `<!-- linteljs:begin -->` and `<!-- linteljs:end -->`. Text outside the two markers is yours and survives a sync; a
+  file with only one of them is refused.
+- Gemini CLI and Antigravity are agent choices, and read that `AGENTS.md`. Gemini CLI gets `.gemini/settings.json` (merged with a project's own), which adds `AGENTS.md` to
   `context.fileName` and runs the git and generated-file guards before a tool and the eslint warning and the
   banned-pattern check after it. Antigravity gets the rules in `.agents/rules/`, each with the `trigger` it
   needs, and no hooks.

@@ -41,8 +41,7 @@ import {
 import { bannedPatternsWriter } from '../../write/banned-patterns/bannedPatternsWriter';
 import { gitignoreWriter } from '../../write/gitignore/gitignoreWriter';
 import { localeWriter } from '../../write/locale/localeWriter';
-import { ruleReferencesWriter } from '../../write/rule-references/ruleReferencesWriter';
-import { picksOf, type RuleProject } from '../../write/utils/ruleGroupUtils';
+import { type RuleProject } from '../../write/utils/ruleGroupUtils';
 
 import {
   CATALOG_MANAGERS,
@@ -56,6 +55,7 @@ import {
   WORKSPACE_GLOBS,
   WORKSPACE_ROOT,
 } from './constants';
+import { agentWritesOf } from './utils/agentUtils';
 import {
   generatedOf,
   keyedOf,
@@ -358,30 +358,6 @@ const localisedOf = (writes: readonly TreeWrite[], share: Share, { mocking }: An
     });
 };
 
-// The rules the plugin's skill points to, which only an agent reads.
-const ruleReferencesOf = async (rules: Drawn, project: RuleProject, read: TextReader): Promise<TreeWrite[]> => {
-  if (picksOf(project.answers, 'agents').length === 0) {
-    const none: TreeWrite[] = [];
-
-    return none;
-  }
-
-  const texts = await textFilesOf(rules.files, read);
-  const fragments = texts
-    .map(({ path, text }) => {
-      const entry: [string, string] = [path, text];
-
-      return entry;
-    });
-
-  const references = ruleReferencesWriter([project], new Map(fragments));
-
-  return references
-    .map(({ path, content }) => {
-      return writeOf(path, content, 'assemble/write/rule-references');
-    });
-};
-
 const rootGitignoreOf = (common: Share): TreeWrite[] => {
   if (!Object.hasOwn(common, 'gitignore')) {
     const none: TreeWrite[] = [];
@@ -404,7 +380,7 @@ const workspaceWritesOf = async (
   project: Drawn,
   share: Share,
   host: Host,
-  workspaceWrites: readonly TreeWrite[],
+  record: TreeWrite,
   read: TextReader,
 ): Promise<TreeWrite[]> => {
   const sources = project.files
@@ -439,7 +415,7 @@ const workspaceWritesOf = async (
     ...rootFiles,
     ...rootGitignore,
     ...rootGenerated,
-    ...workspaceWrites,
+    record,
   ]);
   const inProject = overriddenBy(projectWrites, projectFiles)
     .map((write) => {
@@ -490,13 +466,7 @@ export const selectionBuild = async (
     host,
     questions,
   });
-  const ruleProject: RuleProject = {
-    name,
-    dir,
-    answers,
-  };
-  const references = await ruleReferencesOf(rules, ruleProject, read);
-  const workspaceWrites = [writeOf('linteljs.config.json', record, 'choices/record/config'), ...references];
+  const recordWrite = writeOf('linteljs.config.json', record, 'choices/record/config');
   const built = [
     ...localisedOf(placed, share, answers),
     ...projectWrites,
@@ -504,14 +474,21 @@ export const selectionBuild = async (
     ...generated,
   ];
   const located = workspace === null
-    ? [...built, ...workspaceWrites]
+    ? [...built, recordWrite]
         .map((write) => {
           const path = posix.join(dir, write.path);
 
           return writeOf(path, write.content, write.source);
         })
-    : await workspaceWritesOf(workspace, dir, built, project, share, host, workspaceWrites, read);
-  const writes = located
+    : await workspaceWritesOf(workspace, dir, built, project, share, host, recordWrite, read);
+  const ruleProject: RuleProject = {
+    name,
+    dir,
+    answers,
+  };
+  const ruleTexts = await textFilesOf(rules.files, read);
+  const agentWrites = agentWritesOf(ruleProject, host.packageManager, ruleTexts, located);
+  const writes = [...located, ...agentWrites]
     .map((write) => {
       const content = write.content.replaceAll(NAME_TOKEN, name);
 
