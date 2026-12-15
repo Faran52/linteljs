@@ -1961,6 +1961,41 @@ const shareParsed = (text: string): Share => {
   return share;
 };
 
+it.each(['fetch', 'tanstack-query'])('aliases in the nuxt config what tsconfig.json paths, with data from %s', async (
+  data,
+) => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'nuxt');
+  const project = plannedOf(questions, catalog, {
+    target: 'nuxt',
+    data,
+  }, 'demo-app');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+  const tsconfig = shareParsed(writtenOf(tree, 'tsconfig.json'));
+  const compilerOptions = shareOf(tsconfig, 'compilerOptions');
+  const paths = shareOf(compilerOptions, 'paths');
+  const expected = Object.keys(paths)
+    .map((pattern) => {
+      const [directory] = stringsOf(paths, pattern);
+
+      return `${pattern} ${String(directory)}`;
+    });
+  const nuxtConfig = writtenOf(tree, 'nuxt.config.ts');
+  const aliasMatches = nuxtConfig.matchAll(/'(@[^']+\/\*)': join\(import\.meta\.dirname, '([^']+)'\)/gu);
+  const aliased = [...aliasMatches]
+    .map(([
+      ,
+      pattern,
+      directory,
+    ]) => {
+      return `${String(pattern)} ./${String(directory)}`;
+    });
+  const hasComposables = aliased.includes('@composables/* ./src/lib/composables/*');
+
+  expect(aliased).toStrictEqual(expected);
+  expect(hasComposables).toBe(data === 'tanstack-query');
+});
+
 const packageJsonsOf = (tree: Tree): Share[] => {
   return tree.writes
     .filter(({ path }) => {

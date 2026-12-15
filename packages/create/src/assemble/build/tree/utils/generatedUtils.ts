@@ -24,6 +24,7 @@ import { i18nConfigWriter } from '../../../write/i18n-config/i18nConfigWriter';
 import { RECORD_FILE } from '../../../write/linteljs-record/constants';
 import { type LinteljsRecord, linteljsRecordWriter } from '../../../write/linteljs-record/linteljsRecordWriter';
 import { manifestWriter } from '../../../write/manifest/manifestWriter';
+import { nuxtConfigWriter } from '../../../write/nuxt-config/nuxtConfigWriter';
 import { packageJsonWriter } from '../../../write/package-json/packageJsonWriter';
 import { pnpmWorkspaceWriter } from '../../../write/pnpm-workspace/pnpmWorkspaceWriter';
 import { providersPathOf, providersWriter } from '../../../write/providers/providersWriter';
@@ -169,6 +170,22 @@ const i18nConfigsOf = (share: Share, answers: Answered): TreeWrite[] => {
   return config;
 };
 
+// `eslint.framework` tells Nuxt from the other Vue shells.
+const nuxtConfigsOf = (share: Share): TreeWrite[] => {
+  const { framework } = shareOf(share, 'eslint');
+
+  if (framework !== 'nuxt') {
+    const none: TreeWrite[] = [];
+
+    return none;
+  }
+
+  const text = nuxtConfigWriter(share);
+  const config = [writeOf('nuxt.config.ts', text, 'assemble/write/nuxt-config')];
+
+  return config;
+};
+
 // The final package.json's scripts, which the record's gate rows read.
 const scriptsOf = (packageFiles: readonly TreeWrite[]): Record<string, string> => {
   const packageJson = packageFiles
@@ -296,6 +313,7 @@ export const generatedOf = (
     ...keyedOf(share),
     ...manifestsOf(share, answers),
     ...i18nConfigsOf(share, answers),
+    ...nuxtConfigsOf(share),
     ...linteljsRecordsOf(share, answers, packageFiles, project),
   ];
 
