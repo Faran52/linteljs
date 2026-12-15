@@ -2,6 +2,7 @@
   "$schema": "../../../schemas/share.schema.json",
   "groups": {
     "libraries": [
+      "react-actions",
       "react-hook-form",
       "tanstack-form"
     ]
