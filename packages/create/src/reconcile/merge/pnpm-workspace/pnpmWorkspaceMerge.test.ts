@@ -37,12 +37,14 @@ const SINGLE = [
 ].join('\n');
 
 describe('pnpmWorkspaceMerge', () => {
-  it('writes the Tree blocks into an empty file, catalog left out', () => {
+  it('writes the Tree blocks into an empty file', () => {
     const merged = pnpmWorkspaceMerge('', TREE);
     const expected = [
       'packages:',
       "  - 'apps/*'",
       '',
+      'catalog:',
+      "  'vite': '7.0.0'",
       'allowBuilds:',
       "  'esbuild': true",
       "  'sharp': true",
@@ -59,7 +61,7 @@ describe('pnpmWorkspaceMerge', () => {
     expect(merged).toBe(expected);
   });
 
-  it('keeps the file blocks and their values, adding the allowBuilds entries it lacks in key order', () => {
+  it('keeps the file blocks and values, adding the catalog and the allowBuilds entries it lacks, in key order', () => {
     const world = [
       'packages:',
       "  - 'libs/*'",
@@ -72,6 +74,8 @@ describe('pnpmWorkspaceMerge', () => {
     ].join('\n');
     const merged = pnpmWorkspaceMerge(world, TREE);
     const expected = [
+      'catalog:',
+      "  'vite': '7.0.0'",
       'packages:',
       "  - 'libs/*'",
       'allowBuilds:',
@@ -81,6 +85,41 @@ describe('pnpmWorkspaceMerge', () => {
       'minimumReleaseAge: 60',
       'overrides:',
       "  'x': '1'",
+      '',
+    ].join('\n');
+
+    expect(merged).toBe(expected);
+  });
+
+  it('merges the catalog as a union of entries in key order, the Tree winning a shared key', () => {
+    const world = [
+      'catalog:',
+      "  'zod': '4.0.0'",
+      "  'vite': '6.0.0'",
+      '  react: 19.0.0',
+      '',
+      'minimumReleaseAge: 2880',
+      'minimumReleaseAgeExclude:',
+      "  - '@linteljs/*'",
+      '',
+    ].join('\n');
+    const tree = [
+      'catalog:',
+      "  'vite': '7.0.0'",
+      "  'eslint': '10.0.0'",
+      '',
+    ].join('\n');
+    const merged = pnpmWorkspaceMerge(world, tree);
+    const expected = [
+      'catalog:',
+      "  'eslint': '10.0.0'",
+      '  react: 19.0.0',
+      "  'vite': '7.0.0'",
+      "  'zod': '4.0.0'",
+      '',
+      'minimumReleaseAge: 2880',
+      'minimumReleaseAgeExclude:',
+      "  - '@linteljs/*'",
       '',
     ].join('\n');
 

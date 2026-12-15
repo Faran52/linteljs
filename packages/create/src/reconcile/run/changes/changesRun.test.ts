@@ -1,25 +1,13 @@
-import { omit } from 'es-toolkit';
 import {
   describe,
   expect,
   it,
-  vi,
 } from 'vitest';
 
 import { type Tree, type TreeWrite } from '../../../verify/constants';
 import { type Change, type World } from '../../types';
 
 import { changesRun } from './changesRun';
-
-vi.mock('../../constants', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../constants')>();
-  const mocked = {
-    ...actual,
-    MERGES: omit(actual.MERGES, ['pnpm-workspace.yaml']),
-  };
-
-  return mocked;
-});
 
 const writeOf = (path: string, content: string): TreeWrite => {
   const write: TreeWrite = {
@@ -184,14 +172,17 @@ describe('changesRun', () => {
     ]);
   });
 
-  it('throws for a merged path with no merge', () => {
-    const path = 'packages/ui/pnpm-workspace.yaml';
+  it('updates the merged pnpm-workspace.yaml with the merged workspace', () => {
+    const changes = changesOf('pnpm-workspace.yaml', "overrides:\n  'a': '1'\n", 'linkWorkspacePackages: true\n');
 
-    const run = (): Change[] => {
-      return changesOf(path, 'new\n', 'old\n');
-    };
-
-    expect(run).toThrow(new TypeError(`No merge for the merged path ${path}`));
+    expect(changes).toStrictEqual([
+      {
+        kind: 'update',
+        path: 'pnpm-workspace.yaml',
+        content: "linkWorkspacePackages: true\n\noverrides:\n  'a': '1'\n",
+        needsApproval: false,
+      },
+    ]);
   });
 
   it('throws for a path the Tree writes twice', () => {

@@ -63,14 +63,38 @@ const keyOf = (entry: string): string => {
     .replace(/^'([^']*)'.*$|^([^:]*):.*$/u, '$1$2');
 };
 
-// The union of the file's entries, kept with their values, and the Tree's.
-const withBuilds = (remainder: string, block: readonly string[]): string => {
+// Entries of `first` stay; `second` adds the keys `first` lacks.
+const unionOf = (first: readonly string[], second: readonly string[]): string[] => {
+  const firstKeys = new Set(first.map(keyOf));
+  const missing = second
+    .filter((entry) => {
+      const key = keyOf(entry);
+
+      return !firstKeys.has(key);
+    });
+
+  const entries = [...first, ...missing];
+
+  return entries
+    .toSorted((left, right) => {
+      const leftKey = keyOf(left);
+      const rightKey = keyOf(right);
+
+      return leftKey.localeCompare(rightKey, 'en');
+    });
+};
+
+// The union of the file's entries and the Tree's, prepended when the file lacks the block.
+const withUnion = (remainder: string, tree: readonly string[], key: string, winner: 'file' | 'tree'): string => {
+  const block = blockOf(tree, key);
+
   if (block.length === 0) {
     return remainder;
   }
 
+  const theirs = block.slice(1);
   const lines = remainder.split('\n');
-  const start = startOf(lines, 'allowBuilds');
+  const start = startOf(lines, key);
 
   if (start === -1) {
     return `${block.join('\n')}\n${remainder}`;
@@ -78,21 +102,7 @@ const withBuilds = (remainder: string, block: readonly string[]): string => {
 
   const stop = stopOf(lines, start);
   const own = lines.slice(start + 1, stop);
-  const ownKeys = new Set(own.map(keyOf));
-  const missing = block
-    .slice(1)
-    .filter((entry) => {
-      const key = keyOf(entry);
-
-      return !ownKeys.has(key);
-    });
-  const entries = [...own, ...missing]
-    .toSorted((left, right) => {
-      const leftKey = keyOf(left);
-      const rightKey = keyOf(right);
-
-      return leftKey.localeCompare(rightKey, 'en');
-    });
+  const entries = winner === 'tree' ? unionOf(theirs, own) : unionOf(own, theirs);
   const merged = [
     ...lines.slice(0, start + 1),
     ...entries,
@@ -118,9 +128,10 @@ export const pnpmWorkspaceMerge = (world: string, tree: string): string => {
   const lines = tree.split('\n');
   const remainder = withoutSuperseded(world)
     .replace(/^\n+/u, '');
-  const builds = withBuilds(remainder, blockOf(lines, 'allowBuilds'));
+  const builds = withUnion(remainder, lines, 'allowBuilds', 'file');
+  const catalog = withUnion(builds, lines, 'catalog', 'tree');
   const releaseAge = [...blockOf(lines, 'minimumReleaseAge'), ...blockOf(lines, 'minimumReleaseAgeExclude')];
-  const withAge = appended(builds, releaseAge, 'minimumReleaseAge');
+  const withAge = appended(catalog, releaseAge, 'minimumReleaseAge');
   const withOverrides = appended(withAge, blockOf(lines, 'overrides'), 'overrides');
   const packages = blockOf(lines, 'packages');
   const withPackages = packages.length === 0 || hasKey(withOverrides, 'packages')

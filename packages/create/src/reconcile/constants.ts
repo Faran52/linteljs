@@ -1,7 +1,7 @@
 import { gitignoreMerge } from './merge/gitignore/gitignoreMerge';
 import { packageJsonMerge } from './merge/package-json/packageJsonMerge';
 import { pnpmWorkspaceMerge } from './merge/pnpm-workspace/pnpmWorkspaceMerge';
-import { type Merge, type PolicyEntry } from './types';
+import { type PolicyEntry } from './types';
 
 // Relative to the workspace root or a project dir, first match wins; a path none matches is ask-backup.
 export const POLICY: readonly PolicyEntry[] = [
@@ -72,21 +72,18 @@ export const POLICY: readonly PolicyEntry[] = [
   {
     pattern: 'package.json',
     kind: 'merged',
+    merge: packageJsonMerge,
   },
   {
     pattern: '.gitignore',
     kind: 'merged',
+    merge: gitignoreMerge,
   },
   {
     pattern: 'pnpm-workspace.yaml',
     kind: 'merged',
+    merge: pnpmWorkspaceMerge,
   },
 ];
-
-export const MERGES: Readonly<Record<string, Merge>> = {
-  '.gitignore': gitignoreMerge,
-  'package.json': packageJsonMerge,
-  'pnpm-workspace.yaml': pnpmWorkspaceMerge,
-};
 
 export const PROJECT_DIR = /^(?:apps|packages)\/[^/]+\//u;

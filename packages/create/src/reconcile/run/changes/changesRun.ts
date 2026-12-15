@@ -1,14 +1,10 @@
 import { isNil } from 'es-toolkit';
 
 import { type Tree, type TreeWrite } from '../../../verify/constants';
-import {
-  MERGES,
-  POLICY,
-  PROJECT_DIR,
-} from '../../constants';
+import { POLICY, PROJECT_DIR } from '../../constants';
 import {
   type Change,
-  type PolicyKind,
+  type PolicyEntry,
   type World,
 } from '../../types';
 
@@ -30,23 +26,11 @@ const matches = (path: string, pattern: string): boolean => {
   return glob.test(path);
 };
 
-const policyOf = (local: string): PolicyKind => {
-  const entry = POLICY
+const policyOf = (local: string): PolicyEntry | undefined => {
+  return POLICY
     .find(({ pattern }) => {
       return matches(local, pattern);
     });
-
-  return entry?.kind ?? 'ask-backup';
-};
-
-const mergedOf = (local: string, path: string, current: string, content: string): string => {
-  const merge = MERGES[local];
-
-  if (merge === undefined) {
-    throw new TypeError(`No merge for the merged path ${path}`);
-  }
-
-  return merge(current, content);
 };
 
 const changeOf = (write: TreeWrite, world: World): Change | null => {
@@ -69,13 +53,13 @@ const changeOf = (write: TreeWrite, world: World): Change | null => {
   }
 
   const local = path.replace(PROJECT_DIR, '');
-  const kind = policyOf(local);
+  const entry = policyOf(local);
 
-  if (kind === 'birth-only') {
+  if (entry?.kind === 'birth-only') {
     return null;
   }
 
-  if (kind === 'ask-backup') {
+  if (entry === undefined || entry.kind === 'ask-backup') {
     const conflict: Change = {
       kind: 'conflict',
       path,
@@ -86,7 +70,7 @@ const changeOf = (write: TreeWrite, world: World): Change | null => {
     return conflict;
   }
 
-  const next = kind === 'merged' ? mergedOf(local, path, current, content) : content;
+  const next = entry.kind === 'merged' ? entry.merge(current, content) : content;
 
   if (next === current) {
     return null;
