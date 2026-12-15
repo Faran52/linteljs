@@ -24,8 +24,14 @@ const givenOf = (answered: Given, key: AnswerKey): string[] => {
     });
 };
 
-// The first required key the answers leave unmet; `*` wants any answer but none.
-export const unmetOf = (question: QuestionData | Valued, value: string, answered: Given): AnswerKey | undefined => {
+// The first required key the answers leave unmet; `*` wants any answer but none, and a question the shell does not ask
+// counts as met.
+export const unmetOf = (
+  question: QuestionData | Valued,
+  value: string,
+  answered: Given,
+  isAsked: (key: AnswerKey) => boolean,
+): AnswerKey | undefined => {
   const requires = 'values' in question ? question.values[value]?.requires : undefined;
 
   if (requires === undefined) {
@@ -36,7 +42,7 @@ export const unmetOf = (question: QuestionData | Valued, value: string, answered
     .find((key) => {
       const wanted = requires[key];
 
-      if (wanted === undefined) {
+      if (wanted === undefined || !isAsked(key)) {
         return false;
       }
 

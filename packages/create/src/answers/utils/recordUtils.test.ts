@@ -1,20 +1,26 @@
 import { questionOf } from './readUtils';
 import { unmetOf } from './recordUtils';
 
+import type { AnswerKey } from '@config/vocabulary';
+
+const asksAll = (): boolean => {
+  return true;
+};
+
 describe('unmetOf', () => {
   it('names the store rtk-query needs when another store is answered', () => {
     const data = questionOf('data');
-    const unmet = unmetOf(data, 'rtk-query', { store: 'zustand' });
-    const met = unmetOf(data, 'rtk-query', { store: 'redux-toolkit' });
+    const unmet = unmetOf(data, 'rtk-query', { store: 'zustand' }, asksAll);
+    const met = unmetOf(data, 'rtk-query', { store: 'redux-toolkit' }, asksAll);
 
     expect([unmet, met]).toEqual(['store', undefined]);
   });
 
   it('wants any answer but none for a `*` requirement', () => {
     const mocking = questionOf('mocking');
-    const absent = unmetOf(mocking, 'msw', {});
-    const none = unmetOf(mocking, 'msw', { data: 'none' });
-    const given = unmetOf(mocking, 'msw', { data: 'fetch' });
+    const absent = unmetOf(mocking, 'msw', {}, asksAll);
+    const none = unmetOf(mocking, 'msw', { data: 'none' }, asksAll);
+    const given = unmetOf(mocking, 'msw', { data: 'fetch' }, asksAll);
 
     expect([
       absent,
@@ -29,17 +35,39 @@ describe('unmetOf', () => {
 
   it('reads a listed answer value by value', () => {
     const plugins = questionOf('plugins');
-    const empty = unmetOf(plugins, 'context7', { agents: [] });
-    const listed = unmetOf(plugins, 'context7', { agents: ['none', 'codex'] });
+    const empty = unmetOf(plugins, 'context7', { agents: [] }, asksAll);
+    const listed = unmetOf(plugins, 'context7', { agents: ['none', 'codex'] }, asksAll);
 
     expect([empty, listed]).toEqual(['agents', undefined]);
   });
 
+  it('wants the react host for react-hook-form, and counts a host the shell does not ask as met', () => {
+    const form = questionOf('form');
+
+    const asksNoHost = (key: AnswerKey): boolean => {
+      return key !== 'hostedFramework';
+    };
+
+    const vue = unmetOf(form, 'react-hook-form', { hostedFramework: 'vue' }, asksAll);
+    const react = unmetOf(form, 'react-hook-form', { hostedFramework: 'react' }, asksAll);
+    const unasked = unmetOf(form, 'react-hook-form', {}, asksNoHost);
+
+    expect([
+      vue,
+      react,
+      unasked,
+    ]).toEqual([
+      'hostedFramework',
+      undefined,
+      undefined,
+    ]);
+  });
+
   it('requires nothing of a value without requires, one the question lacks, or a text', () => {
     const form = questionOf('form');
-    const plain = unmetOf(form, 'tanstack-form', {});
-    const unknown = unmetOf(form, 'formik', {});
-    const text = unmetOf(questionOf('nodeVersion'), '26.1.0', {});
+    const plain = unmetOf(form, 'tanstack-form', {}, asksAll);
+    const unknown = unmetOf(form, 'formik', {}, asksAll);
+    const text = unmetOf(questionOf('nodeVersion'), '26.1.0', {}, asksAll);
 
     expect([
       plain,

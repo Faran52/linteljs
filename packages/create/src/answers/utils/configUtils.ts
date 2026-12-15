@@ -28,6 +28,7 @@ import {
 import { unmetOf } from './recordUtils';
 
 import type { Answers } from '@config/types';
+import type { AnswerKey } from '@config/vocabulary';
 import type { ShellOffers } from '../types';
 
 type ConfigObject = Partial<Record<keyof typeof EXPECTED, JsonValue>>;
@@ -110,6 +111,10 @@ const refuseMisfit = (answers: Answers, offers: ShellOffers): void => {
     }
   }
 
+  const isAsked = (key: AnswerKey): boolean => {
+    return offers.offered[key]?.length !== 0;
+  };
+
   for (const key of ANSWER_KEYS) {
     const chosen = answers[key];
 
@@ -121,7 +126,7 @@ const refuseMisfit = (answers: Answers, offers: ShellOffers): void => {
     const values = [chosen].flat();
     const refused = values
       .find((value) => {
-        return unmetOf(question, value, answers) !== undefined;
+        return unmetOf(question, value, answers, isAsked) !== undefined;
       });
 
     if (refused !== undefined) {

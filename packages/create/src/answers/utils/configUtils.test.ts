@@ -67,6 +67,7 @@ const OFFERS: Partial<Record<TargetId, ShellOffers>> = {
       e2e: ['none', 'playwright'],
       router: ['react-router', 'tanstack-router'],
       surfaces: [],
+      hostedFramework: [],
     },
     defaults: { store: 'zustand' },
     required: [],
@@ -631,6 +632,38 @@ describe('the mocking answer', () => {
     expect(() => {
       return answersOf(text);
     }).toThrow('context7 is not an answer for vite-react');
+  });
+});
+
+describe('the form answer', () => {
+  it('accepts react-hook-form where the shell asks no hosted framework', () => {
+    const configText = config({
+      target: 'vite-react',
+      form: 'react-hook-form',
+    });
+    const { form } = answersOf(configText);
+
+    expect(form).toBe('react-hook-form');
+  });
+
+  it('accepts react-hook-form on astro with the react host and refuses it with the vue one', () => {
+    const hostedBy = (hostedFramework: string): string => {
+      return config({
+        target: 'astro',
+        hostedFramework,
+        form: 'react-hook-form',
+      });
+    };
+
+    const hosted = hostedBy('react');
+    const refused = hostedBy('vue');
+    const { form } = answersOf(hosted);
+
+    expect(form).toBe('react-hook-form');
+
+    expect(() => {
+      return answersOf(refused);
+    }).toThrow('react-hook-form is not an answer for astro');
   });
 });
 

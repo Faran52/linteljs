@@ -322,7 +322,10 @@
       },
       "react-hook-form": {
         "label": "React Hook Form",
-        "hint": "Uncontrolled React forms, React targets only"
+        "hint": "Uncontrolled React forms, React targets only",
+        "requires": {
+          "hostedFramework": "react"
+        }
       },
       "react-actions": {
         "label": "React actions",

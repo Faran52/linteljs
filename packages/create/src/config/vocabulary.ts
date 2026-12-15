@@ -298,7 +298,11 @@ export const QUESTIONS = [
     default: 'react-actions',
     values: {
       'tanstack-form': { label: 'TanStack Form', hint: 'Typed forms with Zod-ready validation' },
-      'react-hook-form': { label: 'React Hook Form', hint: 'Uncontrolled React forms, React targets only' },
+      'react-hook-form': {
+        label: 'React Hook Form',
+        hint: 'Uncontrolled React forms, React targets only',
+        requires: { hostedFramework: 'react' },
+      },
       'react-actions': { label: 'React actions', hint: 'A form action and useActionState, nothing installed' },
       'server-actions': { label: 'Server Actions', hint: 'Next.js\'s own form actions, nothing installed' },
       'form-actions': { label: 'Form actions', hint: 'SvelteKit\'s own form actions, nothing installed' },

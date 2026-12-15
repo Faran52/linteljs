@@ -13,7 +13,7 @@ import {
   type Question,
 } from '../../read/manifest/manifestReader';
 
-import { offersCheck, unmetOf } from './offersCheck';
+import { offersCheck, unmetIn } from './offersCheck';
 
 const questionOf = async (key: AnswerKey): Promise<Question> => {
   const questions = await manifestReader();
@@ -151,12 +151,13 @@ describe('offersCheck', () => {
   });
 });
 
-describe('unmetOf', () => {
+describe('unmetIn', () => {
   it('names the answer a value needs and is not given', async () => {
     const data = await questionOf('data');
-    const unmet = unmetOf(data, 'rtk-query', { store: 'zustand' });
-    const met = unmetOf(data, 'rtk-query', { store: 'redux-toolkit' });
-    const free = unmetOf(data, 'tanstack-query', {});
+    const catalog = catalogOf();
+    const unmet = unmetIn(catalog, data, 'rtk-query', { store: 'zustand' });
+    const met = unmetIn(catalog, data, 'rtk-query', { store: 'redux-toolkit' });
+    const free = unmetIn(catalog, data, 'tanstack-query', {});
 
     expect([
       unmet,
@@ -167,5 +168,21 @@ describe('unmetOf', () => {
       undefined,
       undefined,
     ]);
+  });
+
+  it('counts a requirement on a question the shell does not ask as met', async () => {
+    const form = await questionOf('form');
+    const unhosted = catalogOf();
+    const hosted: Catalog = {
+      ...unhosted,
+      values: {
+        ...unhosted.values,
+        hostedFramework: ['react', 'vue'],
+      },
+    };
+    const unasked = unmetIn(unhosted, form, 'react-hook-form', {});
+    const asked = unmetIn(hosted, form, 'react-hook-form', { hostedFramework: 'vue' });
+
+    expect([unasked, asked]).toEqual([undefined, 'hostedFramework']);
   });
 });

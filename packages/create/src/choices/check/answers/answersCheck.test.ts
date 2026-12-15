@@ -205,3 +205,38 @@ it('refuses none where the shell\'s catalog does not offer it, and takes it wher
   expect(vueChecking).toThrow('--testing none is not offered here; pick from: vitest');
   expect(react.testing).toBe('none');
 });
+
+it('takes react-hook-form on astro with the react host only', async () => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'astro');
+  const { form } = answersCheck(questions, catalog, {
+    target: 'astro',
+    hostedFramework: 'react',
+    form: 'react-hook-form',
+  });
+
+  expect(form).toBe('react-hook-form');
+
+  expect(() => {
+    return answersCheck(questions, catalog, {
+      target: 'astro',
+      hostedFramework: 'vue',
+      form: 'react-hook-form',
+    });
+  }).toThrow('--form react-hook-form needs a hostedFramework answer that allows it');
+});
+
+it.each([
+  'next',
+  'vite-react',
+  'expo',
+])('takes react-hook-form on %s, which asks no hosted framework', async (target) => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, target);
+  const { form } = answersCheck(questions, catalog, {
+    target,
+    form: 'react-hook-form',
+  });
+
+  expect(form).toBe('react-hook-form');
+});

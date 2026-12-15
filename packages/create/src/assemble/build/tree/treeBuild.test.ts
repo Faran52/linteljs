@@ -1377,7 +1377,7 @@ it.each([
   },
   {
     hostedFramework: 'vue',
-    form: 'react-hook-form',
+    form: 'tanstack-form',
     barrel: false,
   },
   {

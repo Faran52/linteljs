@@ -11,11 +11,17 @@ import {
 import {
   ALWAYS_OFFERED,
   offersCheck,
-  unmetOf,
+  unmetIn,
 } from '../offers/offersCheck';
 
-const checkedValue = (question: Question, offers: string[], answered: Answered, value: string): void => {
-  const unmet = unmetOf(question, value, answered);
+const checkedValue = (
+  catalog: Catalog,
+  question: Question,
+  offers: string[],
+  answered: Answered,
+  value: string,
+): void => {
+  const unmet = unmetIn(catalog, question, value, answered);
 
   if (unmet !== undefined) {
     throw new Refused(`--${question.flag} ${value} needs a ${unmet} answer that allows it`);
@@ -66,7 +72,7 @@ export const answersCheck = (questions: readonly Question[], catalog: Catalog, g
       const values = [picked].flat();
 
       for (const each of values) {
-        checkedValue(question, offers, answered, each);
+        checkedValue(catalog, question, offers, answered, each);
       }
 
       // browsers is recorded as the full list, the answered browser first.

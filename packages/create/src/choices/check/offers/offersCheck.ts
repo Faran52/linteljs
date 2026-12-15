@@ -14,6 +14,20 @@ export const ALWAYS_OFFERED: ReadonlySet<AnswerKey> = new Set<AnswerKey>([
   'agents',
 ]);
 
+// The first required key the answers leave unmet, among the questions the catalog's shell asks.
+export const unmetIn = (
+  catalog: Catalog,
+  question: Question,
+  value: string,
+  answered: Answered,
+): AnswerKey | undefined => {
+  const isAsked = (key: AnswerKey): boolean => {
+    return ALWAYS_OFFERED.has(key) || catalog.values[key] !== undefined;
+  };
+
+  return unmetOf(question, value, answered, isAsked);
+};
+
 // The values a question offers after the answers so far; empty when it goes unasked, with nothing but none to pick.
 export const offersCheck = (catalog: Catalog, question: Question, answered: Answered): string[] => {
   const values = [...keysOf(question.values), ...(question.none === undefined ? [] : ['none'])];
@@ -34,7 +48,7 @@ export const offersCheck = (catalog: Catalog, question: Question, answered: Answ
 
   const offers = values
     .filter((value) => {
-      return has(value) && unmetOf(question, value, answered) === undefined;
+      return has(value) && unmetIn(catalog, question, value, answered) === undefined;
     });
 
   return offers
@@ -44,5 +58,3 @@ export const offersCheck = (catalog: Catalog, question: Question, answered: Answ
     ? offers
     : [];
 };
-
-export { unmetOf } from '@answers';
