@@ -1,0 +1,181 @@
+import {
+  describe,
+  expect,
+  it,
+} from 'vitest';
+
+import { type Tree, type TreeWrite } from '../../../verify/constants';
+import { type Change, type World } from '../../types';
+
+import { changesRun } from './changesRun';
+
+const writeOf = (path: string, content: string): TreeWrite => {
+  const write: TreeWrite = {
+    path,
+    content,
+    source: 'shells/react/base',
+  };
+
+  return write;
+};
+
+const changesOf = (path: string, content: string, current: string | null): Change[] => {
+  const tree: Tree = {
+    writes: [writeOf(path, content)],
+    shares: [],
+  };
+  const world: World = new Map([[path, current]]);
+
+  return changesRun(tree, world);
+};
+
+describe('changesRun', () => {
+  it('creates an absent file whatever its policy', () => {
+    const changes = changesOf('src/main.ts', 'new\n', null);
+
+    expect(changes).toStrictEqual([
+      {
+        kind: 'create',
+        path: 'src/main.ts',
+        content: 'new\n',
+        needsApproval: false,
+      },
+    ]);
+  });
+
+  it('creates a file the World never read', () => {
+    const tree: Tree = {
+      writes: [writeOf('README.md', 'r\n')],
+      shares: [],
+    };
+    const changes = changesRun(tree, new Map());
+    const kinds = changes
+      .map((change) => {
+        return change.kind;
+      });
+
+    expect(kinds).toStrictEqual(['create']);
+  });
+
+  it.each([
+    'eslint.config.ts',
+    'src/main.ts',
+    '.gitignore',
+    'apps/web/package.json',
+  ])('makes no Change for %s when its bytes are identical', (path) => {
+    const changes = changesOf(path, 'same\n', 'same\n');
+
+    expect(changes).toStrictEqual([]);
+  });
+
+  it.each([
+    'plugins/linteljs/.claude-plugin/plugin.json',
+    '.claude/settings.json',
+    'scripts/checkBannedPatterns.ts',
+    '.husky/pre-commit',
+    'linteljs.config.json',
+    'apps/web/.claude/rules/testing.md',
+    'packages/ui/scripts/build.ts',
+  ])('updates the owned %s without asking', (path) => {
+    const changes = changesOf(path, 'new\n', 'old\n');
+
+    expect(changes).toStrictEqual([
+      {
+        kind: 'update',
+        path,
+        content: 'new\n',
+        needsApproval: false,
+      },
+    ]);
+  });
+
+  it.each([
+    'src/main.ts',
+    'src/.hidden/a.ts',
+    'apps/x/src/a.ts',
+    'README.md',
+    'index.html',
+    'angular.json',
+    'app.json',
+    'app.config.ts',
+    'tsdown.config.ts',
+    'jest.config.js',
+    'packages/ui/jest.config.ts',
+  ])('leaves the birth-only %s alone once present', (path) => {
+    const changes = changesOf(path, 'new\n', 'old\n');
+
+    expect(changes).toStrictEqual([]);
+  });
+
+  it.each([
+    'eslint.config.ts',
+    'src/typings/env.d.ts',
+    'apps/x/src/typings/t.d.ts',
+    'docs/README.md',
+    'apps/x/y/src/a.ts',
+    'jest.config.d/a.js',
+    'README.md.orig',
+    'srcfile.ts',
+  ])('asks before replacing %s', (path) => {
+    const changes = changesOf(path, 'new\n', 'old\n');
+
+    expect(changes).toStrictEqual([
+      {
+        kind: 'conflict',
+        path,
+        content: 'new\n',
+        needsApproval: true,
+      },
+    ]);
+  });
+
+  it.each([
+    '.gitignore',
+    'apps/web/.gitignore',
+  ])('updates the merged %s with the merged text', (path) => {
+    const changes = changesOf(path, 'dist\ncoverage\n', 'mine\ndist\n');
+
+    expect(changes).toStrictEqual([
+      {
+        kind: 'update',
+        path,
+        content: 'mine\ndist\ncoverage\n',
+        needsApproval: false,
+      },
+    ]);
+  });
+
+  it('makes no Change when the merge keeps the file as it is', () => {
+    const changes = changesOf('.gitignore', 'dist\n', 'mine\ndist\n');
+
+    expect(changes).toStrictEqual([]);
+  });
+
+  it.each([
+    'package.json',
+    'packages/ui/pnpm-workspace.yaml',
+  ])('throws for the merged %s, which has no merge yet', (path) => {
+    const run = (): Change[] => {
+      return changesOf(path, 'new\n', 'old\n');
+    };
+
+    expect(run).toThrow(new TypeError(`No merge for the merged path ${path}`));
+  });
+
+  it('answers one Change per write, in Tree order', () => {
+    const tree: Tree = {
+      writes: [
+        writeOf('b.txt', 'b\n'),
+        writeOf('a.txt', 'a\n'),
+      ],
+      shares: [],
+    };
+    const world: World = new Map([['b.txt', null], ['a.txt', null]]);
+    const paths = changesRun(tree, world)
+      .map((change) => {
+        return change.path;
+      });
+
+    expect(paths).toStrictEqual(['b.txt', 'a.txt']);
+  });
+});

@@ -50,6 +50,7 @@ const BARRELLESS = new Set<Ring>([
   'assemble',
   'choices',
   'prompt',
+  'reconcile',
   'resolve',
   'verify',
 ]);
@@ -99,6 +100,14 @@ const SHAPES: RingShape[] = [
     suffixes: {
       ask: 'Ask',
       errors: 'Error',
+    },
+  },
+  {
+    name: 'reconcile',
+    suffixes: {
+      read: 'Reader',
+      merge: 'Merge',
+      run: 'Run',
     },
   },
   {

@@ -15,6 +15,7 @@
       "@answers": ["./src/answers/index.ts"],
       "@answers/*": ["./src/answers/*"],
       "@apply/*": ["./src/apply/*"],
+      "@reconcile/*": ["./src/reconcile/*"],
       "@assemble/*": ["./src/assemble/*"],
       "@choices/*": ["./src/choices/*"],
       "@config/*": ["./src/config/*"],

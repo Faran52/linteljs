@@ -57,6 +57,7 @@
       "@answers": ["./packages/create/src/answers/index.ts"],
       "@answers/*": ["./packages/create/src/answers/*"],
       "@apply/*": ["./packages/create/src/apply/*"],
+      "@reconcile/*": ["./packages/create/src/reconcile/*"],
       "@assemble/*": ["./packages/create/src/assemble/*"],
       "@choices/*": ["./packages/create/src/choices/*"],
       "@config/*": ["./packages/create/src/config/*"],
