@@ -1,5 +1,6 @@
-import { picksOf, type RuleProject } from '../../utils/ruleGroupUtils';
 import { CONDITIONS } from '../constants';
+
+import { picksOf, type RuleProject } from './ruleGroupUtils';
 
 interface Run {
   condition: string;

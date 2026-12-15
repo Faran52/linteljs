@@ -67,6 +67,18 @@ export const POLICY: readonly PolicyEntry[] = [
     kind: 'owned',
   },
   {
+    pattern: '.github/instructions/linteljs-*',
+    kind: 'owned',
+  },
+  {
+    pattern: '.cursor/rules/linteljs-*',
+    kind: 'owned',
+  },
+  {
+    pattern: '.agents/rules/linteljs-*',
+    kind: 'owned',
+  },
+  {
     pattern: 'scripts/**',
     kind: 'owned',
   },

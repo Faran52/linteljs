@@ -2,7 +2,7 @@ import { posix } from 'node:path';
 
 import { uniq } from 'es-toolkit';
 
-import { picksOf, type RuleProject } from '../utils/ruleGroupUtils';
+import { projectsWith, type RuleProject } from '../utils/ruleGroupUtils';
 
 export interface ClaudeMd {
   path: string;
@@ -11,10 +11,7 @@ export interface ClaudeMd {
 
 // Each imports the AGENTS.md beside it, so the instructions are written once.
 export const claudeMdWriter = (projects: readonly RuleProject[]): ClaudeMd[] => {
-  const dirs = projects
-    .filter(({ answers }) => {
-      return picksOf(answers, 'agents').includes('claude-code');
-    })
+  const dirs = projectsWith(projects, 'claude-code')
     .flatMap(({ dir }) => {
       const rootAndOwn = ['.', dir];
 

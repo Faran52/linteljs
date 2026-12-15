@@ -43,8 +43,8 @@ when a version's change lives in a sibling it is described there instead:
   - A test-runner switch is refused first: it writes nothing and exits 1.
   - `plugins/linteljs/` is rewritten. A path recorded there and no longer written is deleted, and the directories
     left empty with it. Nothing outside `plugins/linteljs/` is deleted.
-  - The agent files are rewritten: the rule copies, each project's Copilot instructions,
-    and the marked block in each `AGENTS.md` and root adapter, whose other text stays yours. A rule copy
+  - The agent files are rewritten: the rules, each agent's `linteljs-*` rule files,
+    and the marked block in each `AGENTS.md`, whose other text stays yours. A rule copy
     no project needs now is printed as stale, never deleted.
   - The `@linteljs/*` versions behind are shown as a table, then a y/N. The `@linteljs/eslint-config` peers
     and `jiti` missing or behind get their own y/N, then the `<pm> install` to run is printed.
@@ -168,6 +168,10 @@ when a version's change lives in a sibling it is described there instead:
   `<!-- linteljs:begin -->` and `<!-- linteljs:end -->`. Text outside the two markers is yours and survives a sync; a
   file with only one of them is refused. Claude Code gets a `CLAUDE.md` beside each that says `@AGENTS.md`, written
   once.
+- Each rule is written for the agents chosen, as `.github/instructions/linteljs-<rule>.instructions.md` for Copilot,
+  `.cursor/rules/linteljs-<rule>.mdc` for Cursor and `.agents/rules/linteljs-<rule>.md` for Antigravity, scoped to the
+  files it applies to. Cursor's name the reference to read, the others hold the rule whole.
+  `.github/copilot-instructions.md` and `.cursor/rules/linteljs.mdc` are gone: both tools read `AGENTS.md`.
 - Gemini CLI and Antigravity are agent choices, and read that `AGENTS.md`. Gemini CLI gets `.gemini/settings.json` (merged with a project's own), which adds `AGENTS.md` to
   `context.fileName` and runs the git and generated-file guards before a tool and the eslint warning and the
   banned-pattern check after it. Antigravity gets the rules in `.agents/rules/`, each with the `trigger` it

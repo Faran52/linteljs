@@ -7,9 +7,13 @@ import { parsedAs } from '@utils/objectUtils';
 import { type TreeWrite } from '../../../../verify/constants';
 import { isShare, shareOf } from '../../../utils/shareUtils';
 import { agentsMdWriter } from '../../../write/agents-md/agentsMdWriter';
+import { antigravityRulesWriter } from '../../../write/antigravity-rules/antigravityRulesWriter';
 import { claudeMdWriter } from '../../../write/claude-md/claudeMdWriter';
+import { copilotRulesWriter } from '../../../write/copilot-rules/copilotRulesWriter';
+import { cursorRulesWriter } from '../../../write/cursor-rules/cursorRulesWriter';
 import { ruleReferencesWriter } from '../../../write/rule-references/ruleReferencesWriter';
 import { picksOf, type RuleProject } from '../../../write/utils/ruleGroupUtils';
+import { type RuleFile } from '../../../write/utils/ruleTextUtils';
 
 import { writeOf } from './generatedUtils';
 
@@ -38,6 +42,13 @@ const scriptsIn = (writes: readonly TreeWrite[], dir: string): string[] => {
     });
 };
 
+const writtenBy = (writer: string, files: readonly RuleFile[]): TreeWrite[] => {
+  return files
+    .map(({ path, content }) => {
+      return writeOf(path, content, `assemble/write/${writer}`);
+    });
+};
+
 // What an agent reads, from the answers and the package.json files as they were written; nothing with no agent picked.
 export const agentWritesOf = (
   project: RuleProject,
@@ -62,26 +73,23 @@ export const agentWritesOf = (
     [project.dir, scriptsIn(writes, project.dir)],
   ]);
   const fragmentTexts = new Map(fragments);
-  const references = ruleReferencesWriter([project], fragmentTexts)
-    .map(({ path, content }) => {
-      return writeOf(path, content, 'assemble/write/rule-references');
-    });
+  const references = ruleReferencesWriter([project], fragmentTexts);
   const agentsMd = agentsMdWriter({
     manager,
     projects: [project],
     scripts,
-  })
-    .map(({ path, content }) => {
-      return writeOf(path, content, 'assemble/write/agents-md');
-    });
-  const claudeMd = claudeMdWriter([project])
-    .map(({ path, content }) => {
-      return writeOf(path, content, 'assemble/write/claude-md');
-    });
+  });
+  const claudeMd = claudeMdWriter([project]);
+  const copilotRules = copilotRulesWriter([project], fragmentTexts);
+  const cursorRules = cursorRulesWriter([project], fragmentTexts);
+  const antigravityRules = antigravityRulesWriter([project], fragmentTexts);
   const agentWrites = [
-    ...references,
-    ...agentsMd,
-    ...claudeMd,
+    ...writtenBy('rule-references', references),
+    ...writtenBy('agents-md', agentsMd),
+    ...writtenBy('claude-md', claudeMd),
+    ...writtenBy('copilot-rules', copilotRules),
+    ...writtenBy('cursor-rules', cursorRules),
+    ...writtenBy('antigravity-rules', antigravityRules),
   ];
 
   return agentWrites;

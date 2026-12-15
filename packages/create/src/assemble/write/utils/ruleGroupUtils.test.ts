@@ -9,6 +9,7 @@ import { type Answered } from '@choices/read/manifest/manifestReader';
 import {
   kindOf,
   picksOf,
+  projectsWith,
   ruleGroupsOf,
   type RuleProject,
 } from './ruleGroupUtils';
@@ -50,6 +51,21 @@ const namesOf = (answers: Answered): string[] => {
       return name;
     });
 };
+
+describe('projectsWith', () => {
+  it('keeps the projects that picked the agent', () => {
+    const web = projectOf('apps/web', { agents: ['codex', 'cursor'] });
+    const site = projectOf('apps/site', { agents: ['codex'] });
+    const bare = projectOf('apps/bare', {});
+    const picked = projectsWith([
+      web,
+      site,
+      bare,
+    ], 'cursor');
+
+    expect(picked).toStrictEqual([web]);
+  });
+});
 
 describe('picksOf', () => {
   it.each<[string, Answered, string[]]>([

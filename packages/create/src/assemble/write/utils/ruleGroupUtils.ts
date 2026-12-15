@@ -1,6 +1,10 @@
 import { isString } from 'es-toolkit';
 
-import { type HostedFramework, type TargetId } from '@config/vocabulary';
+import {
+  type Agent,
+  type HostedFramework,
+  type TargetId,
+} from '@config/vocabulary';
 
 import { type Answered } from '@choices/read/manifest/manifestReader';
 
@@ -48,6 +52,13 @@ export const picksOf = (answers: Answered, key: keyof Answered): string[] => {
   const picks = [picked].flat();
 
   return picks;
+};
+
+export const projectsWith = (projects: readonly RuleProject[], agent: Agent): RuleProject[] => {
+  return projects
+    .filter(({ answers }) => {
+      return picksOf(answers, 'agents').includes(agent);
+    });
 };
 
 export const kindOf = (answers: Answered): 'package' | 'app' => {

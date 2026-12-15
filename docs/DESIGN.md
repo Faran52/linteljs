@@ -896,9 +896,8 @@ project has no bin, and `npx` fails `devEngines` with `EBADDEVENGINES` under ano
 The runner-switch refusal runs first. Then:
 
 - **`plugins/linteljs/` is written without asking**: the one tree no project edits.
-- **The agent files are written without asking**: the rule copies in `.cursor/rules/`, `.github/instructions/`
-  and `.agents/rules/`, each project's Copilot instructions, and in a monorepo the marked projects
-  block of each root adapter, whose other text is the user's. A root adapter without the markers is left whole.
+- **The agent files are written without asking**: the rules in the plugin's `references/`, and the
+  `linteljs-*` files in `.cursor/rules/`, `.github/instructions/` and `.agents/rules/`.
   A rule copy no project needs now is printed as stale and never deleted.
 - **`AGENTS.md` is a marked block**: sync rewrites what stands between `<!-- linteljs:begin -->` and
   `<!-- linteljs:end -->`, and appends the block to a file with neither marker. One marker alone, the two reversed or
@@ -1050,10 +1049,12 @@ Gemini CLI denies before the tool and adds the eslint and banned-pattern finding
 merged. Antigravity gets the rules in `.agents/rules/` (`trigger: glob` or `always_on`), and no hooks or MCP until
 it documents a schema.
 
-### Rules: inlined copies, one per framework
+### Rules: one reference, a file per agent
 
-Each agent gets its own inlined copy of every rule, not a stub pointing at the plugin's reference. Measured with
-a canary rule, 3 runs each:
+The plugin's `references/` hold each rule. Copilot and Antigravity get the rule whole in their own folder. Cursor
+gets a stub that mentions the reference: its docs say the agent opens a mentioned file with its tools, the text is
+never inlined. No root `copilot-instructions.md` and no `linteljs.mdc`: each only repeated the `AGENTS.md` both
+tools read. Measured with a canary rule, 3 runs each:
 
 - **Claude Code**: an `@path` stub hit 3/3, but its body loads unconditionally and defeats `paths:` (an
   out-of-glob file hit 2/2 for the stub, 0/2 inline). A plain markdown link hit 1/3. A nested `CLAUDE.md` loads
@@ -1061,7 +1062,7 @@ a canary rule, 3 runs each:
 - **Copilot**: inconclusive. The only model available ignored even the repo-wide instructions, 0/3 inline and
   0/3 stub.
 - **Cursor, Codex, Gemini CLI, Antigravity**: docs only, not installed. Cursor's `@file` and Codex's references
-  are hints, Antigravity documents no import; Gemini CLI documents `@file` expansion.
+  are hints; Gemini CLI documents `@file` expansion.
 
 A copy is deduplicated per framework: in a monorepo `repo-structure.md` and `testing.md` become
 `<rule>.<framework|package>.md`, and every other rule is one file globbed, root-relative, over the project

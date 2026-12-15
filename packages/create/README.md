@@ -184,8 +184,8 @@ never guesses a framework.
 Native project from before 2.0 does: it writes nothing and exits 1, since the suites, setup and test scripts it
 would strand are yours to port. Otherwise it takes four steps:
 
-1. `plugins/linteljs/` and the agent files are linteljs's, so they are rewritten without asking: the rule copies,
-   each project's Copilot instructions, the marked projects block of a root adapter, and the block
+1. `plugins/linteljs/` and the agent files are linteljs's, so they are rewritten without asking: the rules and
+   each agent's `linteljs-*` rule files, and the block
    between `<!-- linteljs:begin -->` and `<!-- linteljs:end -->` in every `AGENTS.md`, whose other text is yours. A path linteljs recorded in `plugins/linteljs/` and no longer writes, such as a dropped agent's, is
    deleted, and the directories that leaves empty go with it. Nothing outside it is ever deleted: a rule copy no
    project needs now is printed as stale, for you to remove.
@@ -240,12 +240,14 @@ shows the gate's state for the work tree (passed, failed, running, stale or not 
 | `.claude/settings.json` | Claude Code | you; linteljs merges its entries |
 | `AGENTS.md` | every agent | you, but the block between its two linteljs markers |
 | `.agents/plugins/marketplace.json` | Codex | linteljs |
-| `.github/copilot-instructions.md`, `.github/instructions/`, `.github/hooks/linteljs.json` | Copilot | you, but a monorepo's projects block; linteljs |
-| `.cursor/rules/`, `.cursor/hooks.json` | Cursor | you for `linteljs.mdc`, but a monorepo's projects block; linteljs merges its hook entries |
+| `.github/instructions/linteljs-*`, `.github/hooks/linteljs.json` | Copilot | linteljs |
+| `.cursor/rules/linteljs-*` | Cursor | linteljs |
+| `.cursor/hooks.json` | Cursor | you; linteljs merges its hook entries |
 | `.gemini/settings.json` | Gemini CLI | you; linteljs merges its hook entries and adds `AGENTS.md` to `context.fileName` |
-| `.agents/rules/` | Antigravity | linteljs |
+| `.agents/rules/linteljs-*` | Antigravity | linteljs |
 
-Each agent gets its own copy of every rule, so it reads the rule without following a link. In a monorepo
+The rules are written once, in `plugins/linteljs/skills/linteljs/references/`. Cursor's rule files each name the
+reference to read; Copilot's and Antigravity's hold the rule whole, so neither has to follow a link. In a monorepo
 `repo-structure` and `testing` get one copy per framework, named `<rule>.<framework>` or `<rule>.package`, and
 each project gets its own `AGENTS.md` with its facts, and a `CLAUDE.md` that imports it for Claude Code; a single
 repo keeps `repo-structure.md`.

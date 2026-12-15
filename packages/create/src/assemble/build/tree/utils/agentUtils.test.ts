@@ -19,7 +19,7 @@ const RULES = [
   .map((path) => {
     const rule = {
       path,
-      text: `${path}\n`,
+      text: `# ${path}\n`,
     };
 
     return rule;
@@ -85,6 +85,35 @@ describe('agentWritesOf', () => {
       },
       { path: 'packages/kit/CLAUDE.md' },
     ]);
+  });
+
+  it.each([
+    [
+      'copilot',
+      '.github/instructions/linteljs-testing.instructions.md',
+      'copilot-rules',
+    ],
+    [
+      'cursor',
+      '.cursor/rules/linteljs-testing.mdc',
+      'cursor-rules',
+    ],
+    [
+      'antigravity',
+      '.agents/rules/linteljs-testing.md',
+      'antigravity-rules',
+    ],
+  ])('writes the rule files of %s after AGENTS.md', (agent, path, writer) => {
+    const project = projectOf('.', [agent]);
+    const writes = agentWritesOf(project, 'pnpm', RULES, []);
+    const last = writes.at(-1);
+
+    expect(writes).toHaveLength(7);
+
+    expect(last).toMatchObject({
+      path,
+      source: `assemble/write/${writer}`,
+    });
   });
 
   it('reads the scripts of the root and of the project, each from its own package.json', () => {

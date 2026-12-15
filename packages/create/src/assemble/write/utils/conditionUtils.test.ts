@@ -6,9 +6,8 @@ import {
 
 import { type Answered } from '@choices/read/manifest/manifestReader';
 
-import { type RuleProject } from '../../utils/ruleGroupUtils';
-
 import { forProjects } from './conditionUtils';
+import { type RuleProject } from './ruleGroupUtils';
 
 const projectOf = (dir: string, answers: Answered): RuleProject => {
   const project: RuleProject = {
