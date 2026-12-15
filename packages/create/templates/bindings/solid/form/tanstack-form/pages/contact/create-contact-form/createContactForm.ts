@@ -22,14 +22,17 @@ export interface ContactFields {
 export interface ContactForm {
   fields: ContactFields;
   sent: Accessor<boolean>;
+  failed: Accessor<boolean>;
   canSubmit: Accessor<boolean>;
   onSubmit: (event: SubmitEvent) => void;
 }
 
+type Outcome = 'open' | 'failed' | 'sent';
+
 // One `useSelector` behind every getter: it is the only read of this library Solid tracks.
 // `translate` names the labels and rules: the page's own `t`, or the English beside the rules.
 export const createContactForm = (translate: Translate): ContactForm => {
-  const [sent, setSent] = createSignal(false);
+  const [outcome, setOutcome] = createSignal<Outcome>('open');
   const submit = createSubmitContact();
   const form = createForm(() => {
     const options = {
@@ -42,8 +45,13 @@ export const createContactForm = (translate: Translate): ContactForm => {
         onChange: validateContactForm,
       },
       onSubmit: async ({ value }: ContactSubmission) => {
-        await submit(value);
-        setSent(true);
+        try {
+          await submit(value);
+          setOutcome('sent');
+        }
+        catch {
+          setOutcome('failed');
+        }
       },
     };
 
@@ -109,7 +117,13 @@ export const createContactForm = (translate: Translate): ContactForm => {
       email: field('email', 'contactEmail', { type: 'email' }),
       message: field('message', 'contactMessage', { multiline: true }),
     },
-    sent,
+    sent: () => {
+      return outcome() === 'sent';
+    },
+    failed: () => {
+      // The last answer stands until the next one, so a retry under way clears it here.
+      return outcome() === 'failed' && !state().isSubmitting;
+    },
     canSubmit: () => {
       // Open until a send is tried, which names what is missing; then held until the rules pass.
       return state().submissionAttempts === 0 || state().canSubmit;

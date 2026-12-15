@@ -22,6 +22,9 @@ export const ContactPage = (): JSX.Element => {
               <TextInput {...form.fields.email} />
               <TextInput {...form.fields.message} />
               <Button type="submit" disabled={!form.canSubmit()}>{t('contactSend')}</Button>
+              {form.failed()
+                ? <p {...styles.failed} role="alert">{t('contactSendFailed')}</p>
+                : null}
             </form>
           )}
     </main>

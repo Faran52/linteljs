@@ -26,11 +26,12 @@ export interface ContactFields {
 export interface ContactForm {
   fields: ContactFields;
   sent: Accessor<boolean>;
+  failed: Accessor<boolean>;
   canSubmit: Accessor<boolean>;
   onSubmit: (event: SubmitEvent) => void;
 }
 
-type Stage = 'open' | 'refused' | 'sent';
+type Stage = 'open' | 'refused' | 'failed' | 'sent';
 
 // `translate` names the labels and rules: the page's own `t`, or the English beside the rules.
 export const createContactForm = (translate: Translate): ContactForm => {
@@ -60,10 +61,19 @@ export const createContactForm = (translate: Translate): ContactForm => {
 
   const send = action(async function* (details: ContactValues) {
     setSending(true);
-    await submit(details);
+
+    let answer: Stage = 'sent';
+
+    try {
+      await submit(details);
+    }
+    catch {
+      answer = 'failed';
+    }
+
     // Back into the action before the write: after an `await` it would land outside.
     yield;
-    setStage('sent');
+    setStage(answer);
   });
 
   const field = (
@@ -81,7 +91,7 @@ export const createContactForm = (translate: Translate): ContactForm => {
         return values()[name];
       },
       get error() {
-        const shown = left()[name] || stage() === 'refused';
+        const shown = left()[name] || stage() !== 'open';
 
         return shown ? errorText(errors()[name], translate) : undefined;
       },
@@ -117,6 +127,10 @@ export const createContactForm = (translate: Translate): ContactForm => {
     },
     sent: () => {
       return stage() === 'sent';
+    },
+    failed: () => {
+      // The last answer stands until the next one, so a retry under way clears it here.
+      return stage() === 'failed' && !sending();
     },
     canSubmit: () => {
       // Open until a send is tried, which names what is missing; then held until the rules pass.
