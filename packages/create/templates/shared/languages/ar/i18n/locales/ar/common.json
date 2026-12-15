@@ -47,6 +47,7 @@
   "contactLedeMsw": "حقلان، يُتحقّق منهما عند مغادرة الحقل. يُرسَل إلى /api/contact، ويجيب عنه المحاكي أثناء التطوير.",
   "contactSent": "شكرًا. لم يُرسَل شيء، فهذا مشروع بداية.",
   "contactSentMsw": "شكرًا. أُرسلت رسالتك.",
+  "contactSendFailed": "لم تُرسَل رسالتك. حاول مرة أخرى.",
   "contactSend": "إرسال",
   "contactEmail": "البريد الإلكتروني",
   "contactMessage": "الرسالة",

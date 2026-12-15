@@ -3,4 +3,5 @@ export const styles = {
   pageTitle: { class: 'page-title' },
   pageLede: { class: 'page-lede' },
   sent: { class: 'sent' },
+  failed: { class: 'failed' },
 };

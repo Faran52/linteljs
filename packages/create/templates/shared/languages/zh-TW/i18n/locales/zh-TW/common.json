@@ -47,6 +47,7 @@
   "contactLedeMsw": "兩個欄位，在失去焦點時驗證。會傳送到 /api/contact，開發時由模擬伺服器回應。",
   "contactSent": "謝謝。這是一個入門專案，沒有傳送任何內容。",
   "contactSentMsw": "謝謝。您的訊息已傳送。",
+  "contactSendFailed": "您的訊息未能傳送。請再試一次。",
   "contactSend": "傳送",
   "contactEmail": "電子郵件",
   "contactMessage": "留言",

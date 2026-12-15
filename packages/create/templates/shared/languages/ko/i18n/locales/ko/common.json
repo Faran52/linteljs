@@ -47,6 +47,7 @@
   "contactLedeMsw": "두 개의 입력란은 포커스를 벗어날 때 검증됩니다. /api/contact로 전송되며, 개발 중에는 모의 서버가 응답합니다.",
   "contactSent": "감사합니다. 스타터이므로 아무것도 전송되지 않았습니다.",
   "contactSentMsw": "감사합니다. 메시지가 전송되었습니다.",
+  "contactSendFailed": "메시지를 전송하지 못했습니다. 다시 시도해 주세요.",
   "contactSend": "보내기",
   "contactEmail": "이메일",
   "contactMessage": "메시지",

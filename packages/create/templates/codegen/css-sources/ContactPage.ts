@@ -3,4 +3,5 @@ export const contactPage = {
   pageTitle: 'page-title',
   pageLede: 'page-lede',
   sent: 'sent',
+  failed: 'failed',
 };

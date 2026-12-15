@@ -8,6 +8,12 @@
   border-radius: var(--radius-lg);
 }
 
+.failed {
+  margin: 0.75rem 0 0;
+  font-size: var(--text-body);
+  color: var(--destructive);
+}
+
 .page {
   max-width: 27rem;
   padding: 3.25rem 1.25rem 4rem;

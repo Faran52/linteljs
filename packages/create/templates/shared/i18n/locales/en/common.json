@@ -47,6 +47,7 @@
   "contactLedeMsw": "Two fields, validated on blur. It posts to /api/contact, mocked in dev.",
   "contactSent": "Thanks. Nothing was sent, this is a starter.",
   "contactSentMsw": "Thanks. Your message was sent.",
+  "contactSendFailed": "Your message was not sent. Try again.",
   "contactSend": "Send",
   "contactEmail": "Email",
   "contactMessage": "Message",

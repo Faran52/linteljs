@@ -47,6 +47,7 @@
   "contactLedeMsw": "2 つの入力欄は、フォーカスを外したときに検証されます。/api/contact に送信され、開発中はモックが応答します。",
   "contactSent": "ありがとうございます。これはスターターなので、何も送信されていません。",
   "contactSentMsw": "ありがとうございます。メッセージを送信しました。",
+  "contactSendFailed": "メッセージを送信できませんでした。もう一度お試しください。",
   "contactSend": "送信",
   "contactEmail": "メールアドレス",
   "contactMessage": "メッセージ",
