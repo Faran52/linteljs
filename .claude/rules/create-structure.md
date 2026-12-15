@@ -79,7 +79,8 @@ in `src/` imports it.
   question `type`, `AnswerKey` over every key, and `QUESTIONS`, each question as data (kind `choice`, `multi` or
   `text`). There is no record file per answer.
 - Legality lives on a value's `requires` in `questions.json` (a literal, or `*` for any answer but none), checked in
-  one place, `unmetOf` in `recordUtils.ts`, by both the config reader and `choices/`.
+  one place, `unmetOf` in `recordUtils.ts`, by both the config reader and `choices/`. A required question the shell
+  does not ask counts as met.
 - `types.ts` holds the question shape the readers take, `OptionalKey` (the keys `Answers` may leave out) and
   `ShellOffers`; `constants.ts` holds `OPTIONAL_ANSWERS`, keyed by `OptionalKey`.
 - `registry.ts` holds what derives from `QUESTIONS`: `ANSWER_KEYS` in ask order, `DEFAULT_ANSWERS` and

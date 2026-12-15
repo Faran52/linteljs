@@ -240,3 +240,37 @@ it.each([
 
   expect(form).toBe('react-hook-form');
 });
+
+it('takes tanstack-form on astro with a hosted framework only', async () => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'astro');
+  const { form } = answersCheck(questions, catalog, {
+    target: 'astro',
+    hostedFramework: 'svelte',
+    form: 'tanstack-form',
+  });
+
+  expect(form).toBe('tanstack-form');
+
+  expect(() => {
+    return answersCheck(questions, catalog, {
+      target: 'astro',
+      hostedFramework: 'none',
+      form: 'tanstack-form',
+    });
+  }).toThrow('--form tanstack-form needs a hostedFramework answer that allows it');
+});
+
+it.each([
+  'next',
+  'sveltekit',
+])('takes tanstack-form on %s, which asks no hosted framework', async (target) => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, target);
+  const { form } = answersCheck(questions, catalog, {
+    target,
+    form: 'tanstack-form',
+  });
+
+  expect(form).toBe('tanstack-form');
+});

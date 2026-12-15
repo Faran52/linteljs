@@ -63,9 +63,31 @@ describe('unmetOf', () => {
     ]);
   });
 
+  it('wants any host for tanstack-form, and counts a host the shell does not ask as met', () => {
+    const form = questionOf('form');
+
+    const asksNoHost = (key: AnswerKey): boolean => {
+      return key !== 'hostedFramework';
+    };
+
+    const none = unmetOf(form, 'tanstack-form', { hostedFramework: 'none' }, asksAll);
+    const svelte = unmetOf(form, 'tanstack-form', { hostedFramework: 'svelte' }, asksAll);
+    const unasked = unmetOf(form, 'tanstack-form', {}, asksNoHost);
+
+    expect([
+      none,
+      svelte,
+      unasked,
+    ]).toEqual([
+      'hostedFramework',
+      undefined,
+      undefined,
+    ]);
+  });
+
   it('requires nothing of a value without requires, one the question lacks, or a text', () => {
     const form = questionOf('form');
-    const plain = unmetOf(form, 'tanstack-form', {}, asksAll);
+    const plain = unmetOf(form, 'react-actions', {}, asksAll);
     const unknown = unmetOf(form, 'formik', {}, asksAll);
     const text = unmetOf(questionOf('nodeVersion'), '26.1.0', {}, asksAll);
 

@@ -318,7 +318,10 @@
     "values": {
       "tanstack-form": {
         "label": "TanStack Form",
-        "hint": "Typed forms with Zod-ready validation"
+        "hint": "Typed forms with Zod-ready validation",
+        "requires": {
+          "hostedFramework": "*"
+        }
       },
       "react-hook-form": {
         "label": "React Hook Form",

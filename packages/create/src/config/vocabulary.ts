@@ -297,7 +297,11 @@ export const QUESTIONS = [
     scope: 'project',
     default: 'react-actions',
     values: {
-      'tanstack-form': { label: 'TanStack Form', hint: 'Typed forms with Zod-ready validation' },
+      'tanstack-form': {
+        label: 'TanStack Form',
+        hint: 'Typed forms with Zod-ready validation',
+        requires: { hostedFramework: '*' },
+      },
       'react-hook-form': {
         label: 'React Hook Form',
         hint: 'Uncontrolled React forms, React targets only',

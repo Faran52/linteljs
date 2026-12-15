@@ -665,6 +665,26 @@ describe('the form answer', () => {
       return answersOf(refused);
     }).toThrow('react-hook-form is not an answer for astro');
   });
+
+  it('accepts tanstack-form on astro with the svelte host and refuses it with none', () => {
+    const hostedBy = (hostedFramework: string): string => {
+      return config({
+        target: 'astro',
+        hostedFramework,
+        form: 'tanstack-form',
+      });
+    };
+
+    const hosted = hostedBy('svelte');
+    const refused = hostedBy('none');
+    const { form } = answersOf(hosted);
+
+    expect(form).toBe('tanstack-form');
+
+    expect(() => {
+      return answersOf(refused);
+    }).toThrow('tanstack-form is not an answer for astro');
+  });
 });
 
 describe('the stories answer', () => {
