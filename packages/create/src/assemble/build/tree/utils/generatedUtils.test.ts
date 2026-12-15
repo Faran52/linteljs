@@ -6,10 +6,13 @@ import {
 
 import { type Host } from '@config/types';
 
+import { type Question } from '@choices/read/manifest/manifestReader';
+
 import { bunfigWriter } from '../../../write/bunfig/bunfigWriter';
 import { eslintConfigWriter } from '../../../write/eslint-config/eslintConfigWriter';
 import { gitignoreWriter } from '../../../write/gitignore/gitignoreWriter';
 import { i18nConfigWriter } from '../../../write/i18n-config/i18nConfigWriter';
+import { type LinteljsRecord, linteljsRecordWriter } from '../../../write/linteljs-record/linteljsRecordWriter';
 import { manifestWriter } from '../../../write/manifest/manifestWriter';
 import { packageJsonWriter } from '../../../write/package-json/packageJsonWriter';
 import { pnpmWorkspaceWriter } from '../../../write/pnpm-workspace/pnpmWorkspaceWriter';
@@ -24,6 +27,7 @@ import {
   keyedOf,
   managerFilesOf,
   packageJsonOf,
+  type RecordProject,
   writeOf,
 } from './generatedUtils';
 
@@ -35,6 +39,12 @@ const hostOf = (packageManager: Host['packageManager']): Host => {
   };
 
   return host;
+};
+
+const PROJECT: RecordProject = {
+  name: 'demo',
+  host: hostOf('pnpm'),
+  questions: [],
 };
 
 const share = {
@@ -157,7 +167,9 @@ describe('generatedOf', () => {
   it('lists the package files, the keyed files and a manifest per answered browser', () => {
     const packageFile = writeOf('package.json', '{}', 'assemble/write/package-json');
 
-    const writes = generatedOf({ ...manifestShare, tsconfig: {} }, { browsers: ['chrome', 'firefox'] }, [packageFile]);
+    const answers = { browsers: ['chrome', 'firefox'] };
+
+    const writes = generatedOf({ ...manifestShare, tsconfig: {} }, answers, [packageFile], PROJECT);
     const manifests = manifestWriter(manifestShare, ['chrome', 'firefox'])
       .map(({ path, content }) => {
         return writeOf(path, content, 'assemble/write/manifest');
@@ -173,7 +185,7 @@ describe('generatedOf', () => {
   });
 
   it('reads a single answered browser as a list of one', () => {
-    const writes = generatedOf(manifestShare, { browsers: 'chrome' }, []);
+    const writes = generatedOf(manifestShare, { browsers: 'chrome' }, [], PROJECT);
     const expected = manifestWriter(manifestShare, ['chrome'])
       .map(({ path, content }) => {
         return writeOf(path, content, 'assemble/write/manifest');
@@ -183,14 +195,14 @@ describe('generatedOf', () => {
   });
 
   it('writes no manifest for a share without one', () => {
-    const writes = generatedOf(share, {}, []);
+    const writes = generatedOf(share, {}, [], PROJECT);
 
     expect(writes).toEqual([]);
   });
 
   it('throws building a manifest from answers that name no browsers', () => {
     const building = () => {
-      return generatedOf(manifestShare, {}, []);
+      return generatedOf(manifestShare, {}, [], PROJECT);
     };
 
     expect(building).toThrow('the answers name no browsers');
@@ -201,7 +213,7 @@ describe('generatedOf i18n config', () => {
   const i18nShare = { place: { i18n: 'src/i18n' } };
 
   it('writes the config into the placed i18n folder, English alone when no language was chosen', () => {
-    const writes = generatedOf(i18nShare, {}, []);
+    const writes = generatedOf(i18nShare, {}, [], PROJECT);
 
     const text = i18nConfigWriter(['en']);
 
@@ -214,7 +226,7 @@ describe('generatedOf i18n config', () => {
       'ja',
       'en',
       'ar',
-    ] }, []);
+    ] }, [], PROJECT);
     const contents = writes
       .map(({ content }) => {
         return content;
@@ -229,7 +241,7 @@ describe('generatedOf i18n config', () => {
   });
 
   it('reads a single answered language as a list of one', () => {
-    const writes = generatedOf(i18nShare, { languages: 'ko' }, []);
+    const writes = generatedOf(i18nShare, { languages: 'ko' }, [], PROJECT);
     const contents = writes
       .map(({ content }) => {
         return content;
@@ -240,16 +252,115 @@ describe('generatedOf i18n config', () => {
   });
 
   it('writes no config for a share that places no i18n folder', () => {
-    const writes = generatedOf({ place: { lib: 'src/lib' } }, { languages: ['ja'] }, []);
+    const writes = generatedOf({ place: { lib: 'src/lib' } }, { languages: ['ja'] }, [], PROJECT);
 
     expect(writes).toEqual([]);
   });
 
   it('throws on a language the answers should not hold', () => {
     const building = () => {
-      return generatedOf(i18nShare, { languages: ['xx'] }, []);
+      return generatedOf(i18nShare, { languages: ['xx'] }, [], PROJECT);
     };
 
     expect(building).toThrow('the answers name an unknown language xx');
+  });
+});
+
+describe('generatedOf linteljs record', () => {
+  const recordShare = {
+    place: { config: 'src/config' },
+    eslint: { framework: 'react' },
+    gate: ['lint', 'typecheck'],
+  };
+
+  const recordOf = (record: Partial<LinteljsRecord>): string => {
+    return linteljsRecordWriter({
+      name: 'demo',
+      host: hostOf('pnpm'),
+      framework: 'react',
+      scripts: {},
+      gates: ['lint', 'typecheck'],
+      questions: [],
+      answers: {},
+      translated: false,
+      versions: VERSIONS,
+      ...record,
+    });
+  };
+
+  it('writes the record into the placed config folder, its gate read off the final package.json', () => {
+    const scripts = {
+      lint: 'eslint .',
+      build: 'vite build',
+    };
+    const packageFile = writeOf('package.json', JSON.stringify({ scripts }), 'assemble/write/package-json');
+
+    const writes = generatedOf(recordShare, {}, [packageFile], PROJECT);
+    const text = recordOf({ scripts });
+
+    const expected = writeOf('src/config/linteljs.ts', text, 'assemble/write/linteljs-record');
+    expect(writes).toContainEqual(expected);
+  });
+
+  it('labels the answers by locale key and reads no framework where the share sets none', () => {
+    const questions = [
+      {
+        key: 'styling',
+        flag: 'styling',
+        prompt: 'Styling',
+        kind: 'choice',
+        scope: 'project',
+        default: 'css',
+        values: {},
+      } satisfies Question,
+    ];
+    const translatedShare = {
+      place: {
+        config: 'src/config',
+        lib: 'src/lib',
+      },
+      gate: ['lint'],
+    };
+    const answers = { styling: 'css' };
+
+    const writes = generatedOf({
+      ...translatedShare,
+      place: {
+        ...translatedShare.place,
+        i18n: 'src/i18n',
+      },
+    }, answers, [], {
+      ...PROJECT,
+      questions,
+    });
+    const record = writes
+      .find(({ path }) => {
+        return path === 'src/config/linteljs.ts';
+      });
+    const text = recordOf({
+      framework: undefined,
+      gates: ['lint'],
+      questions,
+      answers,
+      translated: true,
+    });
+
+    expect(record?.content).toBe(text);
+  });
+
+  it('writes no record for a share that places no config folder', () => {
+    const writes = generatedOf({ gate: ['lint'] }, {}, [], PROJECT);
+
+    expect(writes).toEqual([]);
+  });
+
+  it('throws on a package.json that is no object', () => {
+    const packageFile = writeOf('package.json', '[]', 'assemble/write/package-json');
+
+    const building = () => {
+      return generatedOf(recordShare, {}, [packageFile], PROJECT);
+    };
+
+    expect(building).toThrow('package.json is not an object');
   });
 });

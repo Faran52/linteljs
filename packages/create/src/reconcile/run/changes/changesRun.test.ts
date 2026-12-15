@@ -78,6 +78,8 @@ describe('changesRun', () => {
     'linteljs.config.json',
     'apps/web/.claude/rules/testing.md',
     'packages/ui/scripts/build.ts',
+    'src/config/linteljs.ts',
+    'apps/web/src/config/linteljs.ts',
   ])('updates the owned %s without asking', (path) => {
     const changes = changesOf(path, 'new\n', 'old\n');
 

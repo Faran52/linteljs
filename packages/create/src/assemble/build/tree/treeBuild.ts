@@ -74,6 +74,7 @@ export interface Selection {
   shell: Drawn[];
   share: Share;
   answers: Answered;
+  questions: readonly Question[];
   host: Host;
   workspace: WorkspaceRead | null;
   record: string;
@@ -272,6 +273,7 @@ export const selectionOf = async (
     shell: shellDrawn,
     share,
     answers,
+    questions,
     host,
     workspace,
     record,
@@ -377,6 +379,7 @@ export const selectionBuild = async (
     shell,
     share,
     answers,
+    questions,
     host,
     workspace,
     record,
@@ -392,7 +395,11 @@ export const selectionBuild = async (
   const catalogued = workspace !== null && CATALOG_MANAGERS.includes(host.packageManager);
   const packageShare = workspace === null ? hostRecordedOf(share, host) : share;
   const packageFiles = [packageJsonOf(packageShare, host, catalogued), ...managerFiles];
-  const generated = generatedOf(share, answers, packageFiles);
+  const generated = generatedOf(share, answers, packageFiles, {
+    name,
+    host,
+    questions,
+  });
   const recordWrite = writeOf('linteljs.config.json', record, 'choices/record/config');
   const built = [
     ...placed,

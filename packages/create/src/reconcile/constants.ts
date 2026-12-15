@@ -10,6 +10,10 @@ export const POLICY: readonly PolicyEntry[] = [
     kind: 'ask-backup',
   },
   {
+    pattern: 'src/config/linteljs.ts',
+    kind: 'owned',
+  },
+  {
     pattern: 'src/**',
     kind: 'birth-only',
   },

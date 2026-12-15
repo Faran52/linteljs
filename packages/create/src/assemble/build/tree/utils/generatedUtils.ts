@@ -5,14 +5,24 @@ import { isString } from 'es-toolkit';
 import { LANGUAGES } from '@config/constants';
 import { type Host, type Language } from '@config/types';
 
-import { type Answered } from '@choices/read/manifest/manifestReader';
+import { parsedAs } from '@utils/objectUtils';
+
+import { type Answered, type Question } from '@choices/read/manifest/manifestReader';
 
 import { type TreeWrite } from '../../../../verify/constants';
-import { type Share, shareOf } from '../../../utils/shareUtils';
+import {
+  isShare,
+  type Share,
+  shareOf,
+  stringRecordOf,
+  stringsOf,
+} from '../../../utils/shareUtils';
 import { bunfigWriter } from '../../../write/bunfig/bunfigWriter';
 import { eslintConfigWriter } from '../../../write/eslint-config/eslintConfigWriter';
 import { gitignoreWriter } from '../../../write/gitignore/gitignoreWriter';
 import { i18nConfigWriter } from '../../../write/i18n-config/i18nConfigWriter';
+import { RECORD_FILE } from '../../../write/linteljs-record/constants';
+import { type LinteljsRecord, linteljsRecordWriter } from '../../../write/linteljs-record/linteljsRecordWriter';
 import { manifestWriter } from '../../../write/manifest/manifestWriter';
 import { packageJsonWriter } from '../../../write/package-json/packageJsonWriter';
 import { pnpmWorkspaceWriter } from '../../../write/pnpm-workspace/pnpmWorkspaceWriter';
@@ -21,6 +31,13 @@ import { setupTestsWriter } from '../../../write/setup-tests/setupTestsWriter';
 import { tsconfigWriter } from '../../../write/tsconfig/tsconfigWriter';
 import { yarnrcWriter } from '../../../write/yarnrc/yarnrcWriter';
 import { VERSIONS } from '../constants';
+
+// What the record states beyond the share: the project's name, the machine that made it and the questions asked.
+export interface RecordProject {
+  name: string;
+  host: Host;
+  questions: readonly Question[];
+}
 
 interface KeyedWriter {
   keys: string[];
@@ -152,6 +169,60 @@ const i18nConfigsOf = (share: Share, answers: Answered): TreeWrite[] => {
   return config;
 };
 
+// The final package.json's scripts, which the record's gate rows read.
+const scriptsOf = (packageFiles: readonly TreeWrite[]): Record<string, string> => {
+  const packageJson = packageFiles
+    .find(({ path }) => {
+      return path === 'package.json';
+    });
+
+  if (packageJson === undefined) {
+    return {};
+  }
+
+  const parsed = parsedAs(packageJson.content, isShare);
+
+  if (parsed === null) {
+    throw new TypeError('package.json is not an object');
+  }
+
+  return stringRecordOf(parsed, 'scripts');
+};
+
+// Written into the share's config folder; a library places none, having no starter page to read it.
+const linteljsRecordsOf = (
+  share: Share,
+  answers: Answered,
+  packageFiles: readonly TreeWrite[],
+  project: RecordProject,
+): TreeWrite[] => {
+  const { config, i18n } = shareOf(share, 'place');
+
+  if (!isString(config)) {
+    const none: TreeWrite[] = [];
+
+    return none;
+  }
+
+  const { framework } = shareOf(share, 'eslint');
+  const record: LinteljsRecord = {
+    name: project.name,
+    host: project.host,
+    framework: isString(framework) ? framework : undefined,
+    scripts: scriptsOf(packageFiles),
+    gates: stringsOf(share, 'gate'),
+    questions: project.questions,
+    answers,
+    translated: isString(i18n),
+    versions: VERSIONS,
+  };
+  const text = linteljsRecordWriter(record);
+  const path = posix.join(config, RECORD_FILE);
+  const written = [writeOf(path, text, 'assemble/write/linteljs-record')];
+
+  return written;
+};
+
 export const packageJsonOf = (share: Share, host: Host, catalogued: boolean): TreeWrite => {
   const text = packageJsonWriter(share, VERSIONS, host.packageManager, catalogued);
 
@@ -214,12 +285,18 @@ export const managerFilesOf = (
   return [];
 };
 
-export const generatedOf = (share: Share, answers: Answered, packageFiles: readonly TreeWrite[]): TreeWrite[] => {
+export const generatedOf = (
+  share: Share,
+  answers: Answered,
+  packageFiles: readonly TreeWrite[],
+  project: RecordProject,
+): TreeWrite[] => {
   const generated = [
     ...packageFiles,
     ...keyedOf(share),
     ...manifestsOf(share, answers),
     ...i18nConfigsOf(share, answers),
+    ...linteljsRecordsOf(share, answers, packageFiles, project),
   ];
 
   return generated;
