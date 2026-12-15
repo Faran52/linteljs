@@ -13,6 +13,7 @@ export const ContactPage: FC = () => {
   const {
     fields,
     sent,
+    failed,
     submitting,
     canSubmit,
     action,
@@ -34,6 +35,7 @@ export const ContactPage: FC = () => {
               <TextInput {...fields.email} />
               <TextInput {...fields.message} />
               <Button type="submit" disabled={!canSubmit || submitting}>{t('contactSend')}</Button>
+              {failed ? <p className="failed" role="alert">{t('contactSendFailed')}</p> : null}
             </form>
           )}
     </main>

@@ -9,8 +9,11 @@ import {
 import { AppProviders } from '@lib/providers/AppProviders';
 import { languages, resources } from '@i18n/config';
 import { initI18n } from '@i18n/i18n';
+import { useSubmitContact } from '@apis/contact';
 
 import { ContactPage } from './ContactPage';
+
+vi.mock('@apis/contact', { spy: true });
 
 const renderPage = (): void => {
   render(
@@ -31,6 +34,10 @@ const i18n = initI18n();
 const last = languages.at(-1)?.id ?? 'en';
 
 describe('ContactPage', () => {
+  beforeEach(() => {
+    vi.mocked(useSubmitContact).mockReset();
+  });
+
   afterEach(async () => {
     await act(async () => {
       await i18n.changeLanguage('en');
@@ -85,6 +92,32 @@ describe('ContactPage', () => {
 
     const element = await screen.findByRole('status');
     expect(element).toBeTruthy();
+  });
+
+  it('says a send failed, keeps what was typed and sends on the retry', async () => {
+    const submit = vi.fn<ReturnType<typeof useSubmitContact>>();
+
+    submit.mockRejectedValueOnce(new Error('unreachable'));
+    submit.mockResolvedValueOnce({ status: 200 });
+    vi.mocked(useSubmitContact).mockReturnValue(submit);
+    renderPage();
+    fill('Email', 'someone@example.com');
+    fill('Message', 'Ten characters, at least.');
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+
+    const alert = await screen.findByRole('alert');
+    const typed = screen.getByDisplayValue('someone@example.com');
+
+    expect(alert.textContent).toBe('Your message was not sent. Try again.');
+    expect(typed).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+
+    const element = await screen.findByRole('status');
+    const stale = screen.queryByRole('alert');
+
+    expect(element).toBeTruthy();
+    expect(stale).toBeNull();
   });
 
   it('speaks the language chosen', async () => {

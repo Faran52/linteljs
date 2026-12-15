@@ -128,4 +128,59 @@ describe('useContactForm', () => {
 
     expect(form.current.submitting).toBe(false);
   });
+
+  it('names a failed send, keeping the values and Send open', async () => {
+    const form = renderForm();
+
+    submit.mockRejectedValue(new Error('unreachable'));
+    fillValid(form);
+    send(form);
+
+    await waitFor(() => {
+      expect(form.current.failed).toBe(true);
+    });
+
+    const values = {
+      email: form.current.fields.email.value,
+      message: form.current.fields.message.value,
+    };
+
+    expect(values).toStrictEqual(VALID);
+    expect(form.current.canSubmit).toBe(true);
+    expect(form.current.submitting).toBe(false);
+    expect(form.current.sent).toBe(false);
+  });
+
+  it('drops the failure once a retry starts, and sends', async () => {
+    const { promise, resolve } = Promise.withResolvers<ContactResult>();
+    const form = renderForm();
+
+    submit.mockRejectedValueOnce(new Error('unreachable'));
+    submit.mockReturnValueOnce(promise);
+    fillValid(form);
+    send(form);
+
+    await waitFor(() => {
+      expect(form.current.failed).toBe(true);
+    });
+
+    send(form);
+
+    await waitFor(() => {
+      expect(form.current.submitting).toBe(true);
+    });
+
+    expect(form.current.failed).toBe(false);
+
+    await act(async () => {
+      resolve({ status: 200 });
+      await promise;
+    });
+
+    await waitFor(() => {
+      expect(form.current.sent).toBe(true);
+    });
+
+    expect(form.current.failed).toBe(false);
+  });
 });

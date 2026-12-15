@@ -18,12 +18,13 @@ export interface ContactFields {
 export interface ContactForm {
   fields: ContactFields;
   sent: boolean;
+  failed: boolean;
   submitting: boolean;
   canSubmit: boolean;
   action: () => void;
 }
 
-type Stage = 'open' | 'refused' | 'sent';
+type Stage = 'open' | 'refused' | 'failed' | 'sent';
 
 // `translate` names the labels and rules: the page's own `t`, or the English beside the rules.
 export const useContactForm = (translate: Translate): ContactForm => {
@@ -48,7 +49,12 @@ export const useContactForm = (translate: Translate): ContactForm => {
       return 'refused';
     }
 
-    await submit(values);
+    try {
+      await submit(values);
+    }
+    catch {
+      return 'failed';
+    }
 
     return 'sent';
   }, 'open');
@@ -58,7 +64,7 @@ export const useContactForm = (translate: Translate): ContactForm => {
     label: string,
     extra: Partial<TextInputProps>,
   ): TextInputProps => {
-    const shown = left[name] || stage === 'refused';
+    const shown = left[name] || stage !== 'open';
 
     const props: TextInputProps = {
       id: name,
@@ -99,6 +105,8 @@ export const useContactForm = (translate: Translate): ContactForm => {
       message: field('message', messageLabel, { multiline: true }),
     },
     sent: stage === 'sent',
+    // The last answer stands until the next one, so a retry under way clears it here.
+    failed: stage === 'failed' && !submitting,
     submitting,
     // Open until a send is tried, which names what is missing; then held until the rules pass.
     canSubmit: stage === 'open' || valid,
