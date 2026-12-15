@@ -203,7 +203,7 @@ export const TARGETS: readonly Target[] = [
     root: 'shells/vite-crx',
     attribute: 'class',
     files: [
-      { table: popup, path: 'styling/tailwind/src/popup/popup.styles.ts' },
+      { table: popup, path: 'surfaces/popup/styling/tailwind/src/popup/popup.styles.ts' },
       { table: panel, path: 'surfaces/devtools-panel/styling/tailwind/src/panel/panel.styles.ts' },
     ],
   },
