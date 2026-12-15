@@ -21,8 +21,8 @@ describe('apiUrl', () => {
     expect(address).toBe('http://localhost:3000/api');
   });
 
-  it('refuses to guess an address in production, naming the variable', () => {
-    vi.stubEnv('API_URL', undefined);
+  it.each([undefined, ''])('refuses to guess an address in production for %j, naming the variable', (value) => {
+    vi.stubEnv('API_URL', value);
     vi.stubEnv('NODE_ENV', 'production');
 
     expect(apiUrl).toThrow('API_URL');

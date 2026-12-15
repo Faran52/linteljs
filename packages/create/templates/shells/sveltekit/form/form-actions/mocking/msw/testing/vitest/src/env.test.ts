@@ -45,8 +45,8 @@ describe('API_URL', () => {
     expect(answer).toEqual(LOCAL);
   });
 
-  it('refuses to guess an address in production, naming the variable', async () => {
-    const answer = await validate(undefined);
+  it.each([undefined, ''])('refuses to guess an address in production for %j, naming the variable', async (value) => {
+    const answer = await validate(value);
     const messages = answer.issues
       ?.map(({ message }) => {
         return message;

@@ -7,7 +7,7 @@ const LOCAL_API_URL = 'http://localhost:3000/api';
 export const variables = defineEnvVars({
   API_URL: {
     schema: (value: string | undefined): string => {
-      if (value !== undefined) {
+      if (value !== undefined && value !== '') {
         return value;
       }
 
