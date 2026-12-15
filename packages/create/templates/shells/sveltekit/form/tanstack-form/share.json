@@ -2,14 +2,5 @@
   "$schema": "../../../../schemas/share.schema.json",
   "dependencies": [
     "@tanstack/svelte-form"
-  ],
-  "tsconfig": {
-    "compilerOptions": {
-      "paths": {
-        "@apis/*": [
-          "./src/lib/apis/*"
-        ]
-      }
-    }
-  }
+  ]
 }

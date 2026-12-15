@@ -149,7 +149,7 @@ export const TARGETS: readonly Target[] = [
       { table: statusPage, path: 'styling/tailwind/src/components/features/status-page/StatusPage.styles.ts' },
       { table: aboutPage, path: 'styling/tailwind/src/views/about/AboutView.styles.ts' },
       { table: versionPage, path: 'styling/tailwind/src/views/version/VersionView.styles.ts' },
-      { table: contactPage, path: 'form/tanstack-form/styling/tailwind/src/views/contact/ContactView.styles.ts' },
+      { table: contactPage, path: 'styling/tailwind/src/views/contact/ContactView.styles.ts' },
       {
         table: homePage,
         path: 'store/runes/styling/tailwind/src/views/home/HomeView.styles.ts',
