@@ -50,6 +50,13 @@ const form = useContactForm((key) => {
       >
         {{ t('contactSend') }}
       </AppButton>
+      <p
+        v-if="form.failed"
+        v-bind="styles.failed"
+        role="alert"
+      >
+        {{ t('contactSendFailed') }}
+      </p>
     </form>
   </main>
 </template>

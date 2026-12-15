@@ -13,12 +13,12 @@ import {
 import { useSubmitContact } from '@apis/contact';
 
 import type { TextInputProps } from '@ui/text-input/types';
-import type { ContactForm } from './types';
+import type { ContactForm, Outcome } from './types';
 
 // Every read is a getter over one `useSelector`, the only read of this library Vue tracks. `translate` names the
 // labels and rules: the page's own `t`, or the English beside the rules.
 export const useContactForm = (translate: Translate): ContactForm => {
-  const sent = ref(false);
+  const outcome = ref<Outcome>('open');
   const submit = useSubmitContact();
   const form = useForm({
     defaultValues: {
@@ -30,8 +30,13 @@ export const useContactForm = (translate: Translate): ContactForm => {
       onChange: validateContactForm,
     },
     onSubmit: async ({ value }: ContactSubmission) => {
-      await submit(value);
-      sent.value = true;
+      try {
+        await submit(value);
+        outcome.value = 'sent';
+      }
+      catch {
+        outcome.value = 'failed';
+      }
     },
   });
   const state = form
@@ -75,7 +80,11 @@ export const useContactForm = (translate: Translate): ContactForm => {
       message: field('message', 'contactMessage', { multiline: true }),
     },
     get sent() {
-      return sent.value;
+      return outcome.value === 'sent';
+    },
+    get failed() {
+      // The last answer stands until the next one, so a retry under way clears it here.
+      return outcome.value === 'failed' && !state.value.isSubmitting;
     },
     get canSubmit() {
       // Open until a send is tried, which names what is missing; then held until the rules pass.

@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils';
 
 import { installProviders } from '@lib/providers/installProviders';
 import { type ContactKey } from '@services/contact-form/contactFormService';
+import { type ContactResult } from '@apis/contact/contactEndpoints';
 
 import { useContactForm } from './useContactForm';
 
@@ -19,7 +20,7 @@ vi.mock('@apis/contact', async (importOriginal) => {
     const submit = actual.useSubmitContact();
 
     return async (values) => {
-      submitted(values);
+      await submitted(values);
 
       return await submit(values);
     };
@@ -29,6 +30,11 @@ vi.mock('@apis/contact', async (importOriginal) => {
 
   return mocked;
 });
+
+const VALID = {
+  email: 'someone@example.com',
+  message: 'Ten characters, at least.',
+};
 
 const translate = (key: ContactKey): string => {
   return `t:${key}`;
@@ -60,6 +66,11 @@ const submitEvent = (): Event => {
   const event = new Event('submit', { cancelable: true });
 
   return event;
+};
+
+const fillValid = (form: ContactForm): void => {
+  form.set('email', VALID.email);
+  form.set('message', VALID.message);
 };
 
 describe('useContactForm', () => {
@@ -97,8 +108,7 @@ describe('useContactForm', () => {
     const form = mountForm();
     const event = submitEvent();
 
-    form.set('email', 'someone@example.com');
-    form.set('message', 'Ten characters, at least.');
+    fillValid(form);
     form.onSubmit(event);
 
     await vi.waitFor(() => {
@@ -107,11 +117,11 @@ describe('useContactForm', () => {
 
     expect(event.defaultPrevented).toBe(true);
   });
+
   it('sends once while a send is pending, then opens Send again', async () => {
     const form = mountForm();
 
-    form.set('email', 'someone@example.com');
-    form.set('message', 'Ten characters, at least.');
+    fillValid(form);
     form.onSubmit(submitEvent());
 
     const pending = form.canSubmit;
@@ -124,5 +134,56 @@ describe('useContactForm', () => {
 
     expect(pending).toBe(false);
     expect(submitted).toHaveBeenCalledTimes(1);
+  });
+
+  it('names a failed send, keeping the values and Send open', async () => {
+    const form = mountForm();
+
+    submitted.mockRejectedValueOnce(new Error('unreachable'));
+    fillValid(form);
+    form.onSubmit(submitEvent());
+
+    await vi.waitFor(() => {
+      expect(form.failed).toBe(true);
+    });
+
+    const values = {
+      email: form.fields.email.value,
+      message: form.fields.message.value,
+    };
+
+    expect(values).toStrictEqual(VALID);
+    expect(form.canSubmit).toBe(true);
+    expect(form.sent).toBe(false);
+  });
+
+  it('drops the failure once a retry starts, and sends', async () => {
+    const { promise, resolve } = Promise.withResolvers<ContactResult>();
+    const form = mountForm();
+
+    submitted.mockRejectedValueOnce(new Error('unreachable'));
+    submitted.mockReturnValueOnce(promise);
+    fillValid(form);
+    form.onSubmit(submitEvent());
+
+    await vi.waitFor(() => {
+      expect(form.failed).toBe(true);
+    });
+
+    form.onSubmit(submitEvent());
+
+    await vi.waitFor(() => {
+      expect(form.canSubmit).toBe(false);
+    });
+
+    expect(form.failed).toBe(false);
+
+    resolve({ status: 200 });
+
+    await vi.waitFor(() => {
+      expect(form.sent).toBe(true);
+    });
+
+    expect(form.failed).toBe(false);
   });
 });

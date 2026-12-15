@@ -7,9 +7,12 @@ export interface ContactFields {
   message: TextInputProps;
 }
 
+export type Outcome = 'open' | 'failed' | 'sent';
+
 export interface ContactForm {
   fields: ContactFields;
   readonly sent: boolean;
+  readonly failed: boolean;
   readonly canSubmit: boolean;
   set: (name: keyof ContactValues, value: string) => void;
   blur: (name: keyof ContactValues) => void;
