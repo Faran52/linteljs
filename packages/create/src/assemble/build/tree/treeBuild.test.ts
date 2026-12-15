@@ -1713,6 +1713,77 @@ it('excludes the project\'s early releases in a bun root\'s release age', async 
   expect(bunfig).toContain('"@nuxt/test-utils@4.5.0"');
 });
 
+const ROOT_CHECKS: [Host['packageManager'], string][] = [
+  ['pnpm', 'pnpm lint && pnpm typecheck && pnpm -r --if-present run check'],
+  ['npm', 'npm run lint && npm run typecheck && npm run check --workspaces --if-present'],
+  ['yarn', 'yarn lint && yarn typecheck && yarn workspaces foreach -A --exclude demo-app-workspace run check'],
+  ['bun', 'bun run lint && bun run typecheck && bun run --workspaces --if-present check'],
+];
+
+it.each(ROOT_CHECKS)('runs a %s monorepo root\'s check through that manager', async (manager, check) => {
+  const tree = await managerTreeOf(manager, 'vite-react', 'monorepo');
+  const rootPackage = contentOf(tree, 'package.json');
+
+  expect(rootPackage).toContain(`"check": "${check}"`);
+});
+
+const LISTING_MANAGERS: Host['packageManager'][] = [
+  'npm',
+  'yarn',
+  'bun',
+];
+
+const WORKSPACE_FIELD = '  "workspaces": [\n    "apps/*",\n    "packages/*"\n  ],\n';
+
+it.each(LISTING_MANAGERS)('lists the workspaces in a %s monorepo root\'s package.json', async (manager) => {
+  const tree = await managerTreeOf(manager, 'vite-react', 'monorepo');
+  const rootPackage = contentOf(tree, 'package.json');
+
+  expect(rootPackage).toContain(WORKSPACE_FIELD);
+});
+
+it('leaves the workspaces to pnpm-workspace.yaml in a pnpm monorepo root\'s package.json', async () => {
+  const tree = await managerTreeOf('pnpm', 'vite-react', 'monorepo');
+  const rootPackage = contentOf(tree, 'package.json');
+
+  expect(rootPackage).not.toContain('"workspaces"');
+});
+
+const HOOK_SCRIPTS: [Host['packageManager'], string, string][] = [
+  [
+    'pnpm',
+    'prepare',
+    'postinstall',
+  ],
+  [
+    'npm',
+    'prepare',
+    'postinstall',
+  ],
+  [
+    'bun',
+    'prepare',
+    'postinstall',
+  ],
+  [
+    'yarn',
+    'postinstall',
+    'prepare',
+  ],
+];
+
+it.each(HOOK_SCRIPTS)('installs the hooks on %s from %s, in either layout', async (manager, script, other) => {
+  const single = await managerTreeOf(manager, 'vite-react', 'single');
+  const monorepo = await managerTreeOf(manager, 'vite-react', 'monorepo');
+  const singlePackage = contentOf(single, 'package.json');
+  const monorepoPackage = contentOf(monorepo, 'package.json');
+
+  expect(singlePackage).toContain(`"${script}": "husky"`);
+  expect(singlePackage).not.toContain(`"${other}"`);
+  expect(monorepoPackage).toContain(`"${script}": "husky"`);
+  expect(monorepoPackage).not.toContain(`"${other}"`);
+});
+
 it('reads no workspace folder for a single project', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');

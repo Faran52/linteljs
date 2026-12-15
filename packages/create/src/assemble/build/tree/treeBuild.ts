@@ -170,8 +170,33 @@ const layerRead = async (
     });
 };
 
-const projectRead = async (root: string, disk: DiskPort): Promise<Drawn> => {
-  const drawn = await drawerReader(root, PROJECT_ROOT, false, disk);
+const filesOf = (drawn: readonly Drawn[]): DrawnFile[] => {
+  return drawn
+    .flatMap(({ files }) => {
+      return files;
+    });
+};
+
+// A folder keyed only on the package manager reads as one drawer: its files, and its share over its manager folder's.
+const managedRead = async (root: string, folder: string, host: Host, disk: DiskPort): Promise<Drawn> => {
+  const given: Given = { packageManager: [host.packageManager] };
+  const drawn = await layerReader(root, folder, given, false, disk);
+  const share = drawn
+    .map(({ share: folderShare }) => {
+      return folderShare;
+    })
+    .reduce(mergedShare, {});
+  const managed: Drawn = {
+    name: folder,
+    files: filesOf(drawn),
+    share,
+  };
+
+  return managed;
+};
+
+const projectRead = async (root: string, host: Host, disk: DiskPort): Promise<Drawn> => {
+  const drawn = await managedRead(root, PROJECT_ROOT, host, disk);
   const files = drawn.files
     .filter(({ path }) => {
       return !PROJECT_LEFT_OUT
@@ -187,8 +212,8 @@ const projectRead = async (root: string, disk: DiskPort): Promise<Drawn> => {
   return project;
 };
 
-const workspaceRead = async (root: string, common: Share, disk: DiskPort): Promise<WorkspaceRead> => {
-  const rootDrawn = await drawerReader(root, posix.join(WORKSPACE_ROOT, 'root'), false, disk);
+const workspaceRead = async (root: string, common: Share, host: Host, disk: DiskPort): Promise<WorkspaceRead> => {
+  const rootDrawn = await managedRead(root, posix.join(WORKSPACE_ROOT, 'root'), host, disk);
   const projectDrawn = await drawerReader(root, posix.join(WORKSPACE_ROOT, 'project'), false, disk);
   const workspace: WorkspaceRead = {
     root: rootDrawn,
@@ -197,13 +222,6 @@ const workspaceRead = async (root: string, common: Share, disk: DiskPort): Promi
   };
 
   return workspace;
-};
-
-const filesOf = (drawn: readonly Drawn[]): DrawnFile[] => {
-  return drawn
-    .flatMap(({ files }) => {
-      return files;
-    });
 };
 
 const writeOf = (path: string, content: string, source: string): TreeWrite => {
@@ -381,10 +399,10 @@ export const selectionOf = async (
   const perLayer = await Promise.all(layerReads);
   const layers = perLayer.flat();
   const shellDrawn = await layerReader(root, shell, given, withTests, disk);
-  const projectDrawn = await projectRead(root, disk);
+  const projectDrawn = await projectRead(root, host, disk);
   const common = await drawerReader(root, COMMON_ROOT, false, disk);
   const folded = foldedShare([...layers, ...shellDrawn]);
-  const workspace = project.dir === '.' ? null : await workspaceRead(root, common.share, disk);
+  const workspace = project.dir === '.' ? null : await workspaceRead(root, common.share, host, disk);
   const projectShare = workspace === null ? projectDrawn.share : workspace.project.share;
   const under = underlaidShare(common.share, projectShare);
   const share = underlaidShare(under, folded);

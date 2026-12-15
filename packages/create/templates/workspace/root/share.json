@@ -8,8 +8,7 @@
   "scripts": {
     "lint": "eslint . --concurrency auto",
     "lint:fix": "eslint . --fix --concurrency auto",
-    "typecheck": "tsc --noEmit",
-    "check": "pnpm lint && pnpm typecheck && pnpm -r --if-present run check"
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": [
     "@linteljs/eslint-config",

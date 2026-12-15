@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../../schemas/share.schema.json",
+  "package": {
+    "workspaces": [
+      "apps/*",
+      "packages/*"
+    ]
+  },
+  "scripts": {
+    "check": "npm run lint && npm run typecheck && npm run check --workspaces --if-present"
+  }
+}

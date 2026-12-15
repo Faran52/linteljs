@@ -1,0 +1,6 @@
+{
+  "$schema": "../../../../schemas/share.schema.json",
+  "scripts": {
+    "check": "pnpm lint && pnpm typecheck && pnpm -r --if-present run check"
+  }
+}

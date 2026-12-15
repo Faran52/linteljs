@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../../schemas/share.schema.json",
+  "package": {
+    "workspaces": [
+      "apps/*",
+      "packages/*"
+    ]
+  },
+  "scripts": {
+    "check": "yarn lint && yarn typecheck && yarn workspaces foreach -A --exclude linteljs-project-name-workspace run check"
+  }
+}
