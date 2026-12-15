@@ -1,3 +1,5 @@
+import './TextInput.css';
+
 interface ElementProps {
   readonly class: string;
 }

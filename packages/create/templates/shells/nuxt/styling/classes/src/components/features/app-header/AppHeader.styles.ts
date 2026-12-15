@@ -1,3 +1,5 @@
+import './AppHeader.css';
+
 interface ElementProps {
   readonly class: string;
 }

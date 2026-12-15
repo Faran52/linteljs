@@ -1,3 +1,5 @@
+import './AppMark.css';
+
 // Not an indexed helper: a lookup answers `undefined` under `noUncheckedIndexedAccess`.
 export const styles = {
   mark: { class: 'mark' },

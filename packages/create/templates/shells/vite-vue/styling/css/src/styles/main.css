@@ -1,6 +1,2 @@
 @import "../styles/tokens.css";
 @import "../styles/base.css";
-@import "../components/features/app-header/AppHeader.css";
-@import "../components/ui/app-mark/AppMark.css";
-@import "../components/ui/app-button/AppButton.css";
-@import "../components/ui/text-input/TextInput.css";
