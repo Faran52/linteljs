@@ -261,9 +261,8 @@ when a version's change lives in a sibling it is described there instead:
   worker from their entry in development, so the contact form's POST is answered in the browser too. React
   Native is offered no MSW: msw 3 dropped `msw/native`.
 - **With MSW, the contact copy says the form posts.** The pages, their suites and every locale file say it posts
-  to `/api/contact`, mocked in development, instead of saying nothing is sent: the English pages read their words from
-  one `CONTACT_COPY` in `src/lib/services/contact-form/constants.ts`, whose `msw` variant says it posts, and each
-  locale file carries a `Msw` twin of each key.
+  to `/api/contact`, mocked in development, instead of saying nothing is sent. The words are the same locale keys
+  either way, so a project carries only the ones that are true of it.
 - **Svelte moves to SvelteKit 3 and `@sveltejs/adapter-auto` 8.** `#lib/*` comes from a `package.json` `imports`
   entry in place of `$lib`, and every import names its file with the extension; `tsconfig.json` extends
   `$app/tsconfig` and takes its types from `$app/types`. `$app/environment` is `$app/env`, the error page calls

@@ -748,6 +748,62 @@ it('builds the vite-react tree from its defaults', async () => {
   expect(tsconfig).toContain('"plugins/linteljs"');
 });
 
+describe.each([
+  ['msw', 'Thanks. Your message was sent.'],
+  ['local', 'Thanks. Nothing was sent, this is a starter.'],
+])('the locales of a tree with %s mocking', (mocking, sent) => {
+  const localesOf = async (): Promise<TreeWrite[]> => {
+    const questions = await manifestReader();
+    const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
+    const project = plannedOf(questions, catalog, {
+      target: 'vite-react',
+      mocking,
+      languages: ['ar', 'zh-CN'],
+    }, 'demo-app');
+    const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+
+    return tree.writes
+      .filter(({ path }) => {
+        return path.startsWith('src/i18n/locales/');
+      });
+  };
+
+  it('say what becomes of a message, with no msw key left', async () => {
+    const locales = await localesOf();
+    const english = locales
+      .find(({ path }) => {
+        return path === 'src/i18n/locales/en/common.json';
+      });
+    const twinned = locales
+      .filter(({ content }) => {
+        return content.includes('Msw"');
+      });
+
+    expect(locales).toHaveLength(3);
+    expect(english?.content).toContain(`"contactSent": "${sent}"`);
+    expect(twinned).toEqual([]);
+  });
+
+  it('keep every other line as its template has it', async () => {
+    const locales = await localesOf();
+    const changed = locales
+      .map(async ({ content, source }) => {
+        const template = await readFile(source, 'utf8');
+        const lines = new Set(template.split('\n'));
+
+        return content
+          .split('\n')
+          .filter((line) => {
+            return !lines.has(line) && !line.startsWith('  "contact');
+          });
+      });
+    const perLocale = await Promise.all(changed);
+    const lines = perLocale.flat();
+
+    expect(lines).toEqual([]);
+  });
+});
+
 it('builds the typescript tree with its build and test configs', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'typescript');

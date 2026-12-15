@@ -596,8 +596,8 @@ replays its cached build without running it, leaving no `mockServiceWorker.js`.
 
 React Native is offered no MSW: msw 3 dropped `msw/native`, its React Native path.
 
-The starter copy says what MSW changes, so the page never claims what the network tab contradicts: a locale key's
-`<key>Msw` twin replaces it under MSW, and `CONTACT_COPY` ships as an `msw` variant asset.
+The starter copy says what MSW changes, so the page never claims what the network tab contradicts: at create a locale
+key's `<key>Msw` twin takes its place under MSW, and every twin is dropped, so no project carries one.
 
 **The accessor takes each framework's own word**: `useExtendedQuery` on React (values) and Vue (refs, since an
 unwrapped ref is a snapshot), `createExtendedQuery` on Solid (accessors, since Solid tracks reads) and Svelte,

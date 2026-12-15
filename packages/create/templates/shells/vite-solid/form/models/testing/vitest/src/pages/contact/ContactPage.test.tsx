@@ -6,12 +6,14 @@ import {
 } from '@solidjs/testing-library';
 
 import { AppProviders } from '@lib/providers/AppProviders';
-import { CONTACT_COPY } from '@services/contact-form/constants';
 import { createSubmitContact } from '@apis/contact';
+import { resources } from '@i18n/config';
 
 import { ContactPage } from './ContactPage';
 
 vi.mock('@apis/contact', { spy: true });
+
+const { common } = resources.en;
 
 const renderPage = (): void => {
   render(() => {
@@ -80,7 +82,7 @@ describe('ContactPage', () => {
 
     const element = screen.getByRole('heading', { name: 'Contact' });
     expect(element).toBeTruthy();
-    const element2 = screen.getByText(CONTACT_COPY.lede);
+    const element2 = screen.getByText(common.contactLede);
     expect(element2).toBeTruthy();
   });
 
@@ -92,7 +94,7 @@ describe('ContactPage', () => {
 
     const sent = await screen.findByRole('status');
 
-    expect(sent.textContent).toBe(CONTACT_COPY.sent);
+    expect(sent.textContent).toBe(common.contactSent);
   });
 
   it('says a send failed, keeps what was typed and sends on the retry', async () => {

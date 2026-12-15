@@ -1,6 +1,10 @@
 import { posix } from 'node:path';
 
-import { pick, zipWith } from 'es-toolkit';
+import {
+  isString,
+  pick,
+  zipWith,
+} from 'es-toolkit';
 
 import { type Host } from '@config/types';
 
@@ -28,6 +32,7 @@ import {
   mergedShare,
   type Share,
   shareMergeOf,
+  shareOf,
   stringOf,
   stringsOf,
   underlaidShare,
@@ -35,6 +40,7 @@ import {
 } from '../../utils/shareUtils';
 import { bannedPatternsWriter } from '../../write/banned-patterns/bannedPatternsWriter';
 import { gitignoreWriter } from '../../write/gitignore/gitignoreWriter';
+import { localeWriter } from '../../write/locale/localeWriter';
 
 import {
   CATALOG_MANAGERS,
@@ -325,6 +331,27 @@ const projectWritesOf = async (
     });
 };
 
+const localisedOf = (writes: readonly TreeWrite[], share: Share, { mocking }: Answered): readonly TreeWrite[] => {
+  const { i18n } = shareOf(share, 'place');
+
+  if (!isString(i18n)) {
+    return writes;
+  }
+
+  const locales = posix.join(i18n, 'locales/');
+
+  return writes
+    .map((write) => {
+      if (!write.path.startsWith(locales)) {
+        return write;
+      }
+
+      const content = localeWriter(write.content, mocking);
+
+      return writeOf(write.path, content, write.source);
+    });
+};
+
 const rootGitignoreOf = (common: Share): TreeWrite[] => {
   if (!Object.hasOwn(common, 'gitignore')) {
     const none: TreeWrite[] = [];
@@ -434,7 +461,7 @@ export const selectionBuild = async (
   });
   const recordWrite = writeOf('linteljs.config.json', record, 'choices/record/config');
   const built = [
-    ...placed,
+    ...localisedOf(placed, share, answers),
     ...projectWrites,
     ...shellWrites,
     ...generated,
