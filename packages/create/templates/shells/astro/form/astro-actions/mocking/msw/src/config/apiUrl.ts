@@ -6,7 +6,7 @@ const LOCAL_API_URL = 'http://localhost:3000/api';
 export const apiUrl = (): string => {
   const configured = getSecret('API_URL');
 
-  if (configured !== undefined) {
+  if (configured !== undefined && configured !== '') {
     return configured;
   }
 
