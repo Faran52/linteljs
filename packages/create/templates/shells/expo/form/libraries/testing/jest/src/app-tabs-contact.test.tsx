@@ -9,11 +9,23 @@ import {
 } from '@testing-library/react-native';
 import i18next from 'i18next';
 
+import { useSubmitContact } from '@apis/contact';
+
 import { renderScreen } from '@mocks/renderScreen';
 
 import { languages, resources } from '@/i18n/config';
 
 import ContactScreen from './app/(tabs)/contact';
+
+import type * as ContactApi from '@apis/contact';
+
+jest.mock('@apis/contact', () => {
+  const mocked = { useSubmitContact: jest.fn() };
+
+  return mocked;
+});
+
+const actual = jest.requireActual<typeof ContactApi>('@apis/contact');
 
 const fill = async (label: string, value: string): Promise<void> => {
   const field = screen.getByLabelText(label);
@@ -25,6 +37,10 @@ const fill = async (label: string, value: string): Promise<void> => {
 const last = languages.at(-1)?.id ?? 'en';
 
 describe('the contact screen', () => {
+  beforeEach(() => {
+    jest.mocked(useSubmitContact).mockImplementation(actual.useSubmitContact);
+  });
+
   afterEach(async () => {
     await act(async () => {
       await i18next.changeLanguage('en');
@@ -109,6 +125,32 @@ describe('the contact screen', () => {
 
     const element = await screen.findByRole('status');
     expect(element).toHaveTextContent(resources.en.common.contactSent);
+  });
+
+  it('says a send failed, keeps what was typed and sends on the retry', async () => {
+    const submit = jest.fn<ReturnType<ReturnType<typeof useSubmitContact>>, []>();
+
+    submit.mockRejectedValueOnce(new Error('unreachable'));
+    submit.mockResolvedValueOnce({ status: 200 });
+    jest.mocked(useSubmitContact).mockReturnValue(submit);
+    await renderScreen(<ContactScreen />);
+    await fill('Email', 'someone@example.com');
+    await fill('Message', 'Ten characters, at least.');
+    await fireEvent.press(screen.getByRole('button', { name: 'Send' }));
+
+    const failure = await screen.findByText('Your message was not sent. Try again.');
+    const typed = screen.getByDisplayValue('someone@example.com');
+
+    expect(failure).toHaveProp('aria-live', 'polite');
+    expect(typed).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Send' }));
+
+    const element = await screen.findByRole('status');
+    const stale = screen.queryByText('Your message was not sent. Try again.');
+
+    expect(element).toBeTruthy();
+    expect(stale).toBeNull();
   });
 
   it('is the one main landmark on the page, and a keyboard can reach its scroll', async () => {

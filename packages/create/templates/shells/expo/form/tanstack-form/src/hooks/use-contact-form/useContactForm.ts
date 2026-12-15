@@ -25,14 +25,17 @@ export interface ContactFields {
 export interface ContactForm {
   fields: ContactFields;
   sent: boolean;
+  failed: boolean;
   submitting: boolean;
   canSubmit: boolean;
   onSubmit: (event: PreventableEvent) => void;
 }
 
+type Outcome = 'open' | 'failed' | 'sent';
+
 // `translate` names the labels and rules: the page's own `t`, or the English beside the rules.
 export const useContactForm = (translate: Translate): ContactForm => {
-  const [sent, setSent] = useState(false);
+  const [outcome, setOutcome] = useState<Outcome>('open');
   const submit = useSubmitContact();
   const form = useForm({
     defaultValues: {
@@ -44,8 +47,13 @@ export const useContactForm = (translate: Translate): ContactForm => {
       onChange: validateContactForm,
     },
     onSubmit: async ({ value }) => {
-      await submit(value);
-      setSent(true);
+      try {
+        await submit(value);
+        setOutcome('sent');
+      }
+      catch {
+        setOutcome('failed');
+      }
     },
   });
 
@@ -101,7 +109,9 @@ export const useContactForm = (translate: Translate): ContactForm => {
       email: field('email', emailLabel, { type: 'email' }),
       message: field('message', messageLabel, { multiline: true }),
     },
-    sent,
+    sent: outcome === 'sent',
+    // The last answer stands until the next one, so a retry under way clears it here.
+    failed: outcome === 'failed' && !state.isSubmitting,
     submitting: state.isSubmitting,
     // Open until a send is tried, which names what is missing; then held until the rules pass.
     canSubmit: state.submissionAttempts === 0 || state.canSubmit,

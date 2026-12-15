@@ -29,10 +29,13 @@ export interface ContactFields {
 export interface ContactForm {
   fields: ContactFields;
   sent: boolean;
+  failed: boolean;
   submitting: boolean;
   canSubmit: boolean;
   onSubmit: (event: PreventableEvent) => void;
 }
+
+type Outcome = 'open' | 'failed' | 'sent';
 
 interface FieldOptions {
   control: Control<ContactValues>;
@@ -73,7 +76,7 @@ const useField = ({
 
 // `translate` names the labels and rules: the page's own `t`, or the English beside the rules.
 export const useContactForm = (translate: Translate): ContactForm => {
-  const [sent, setSent] = useState(false);
+  const [outcome, setOutcome] = useState<Outcome>('open');
   const submit = useSubmitContact();
   const {
     control,
@@ -107,6 +110,13 @@ export const useContactForm = (translate: Translate): ContactForm => {
     },
   });
 
+  // Read on every render: the form state is a proxy that tracks only what was read, and `isValid` starts false.
+  const {
+    isSubmitted,
+    isSubmitting,
+    isValid,
+  } = formState;
+
   const contactForm: ContactForm = {
     fields: {
       email: useField({
@@ -124,16 +134,23 @@ export const useContactForm = (translate: Translate): ContactForm => {
         multiline: true,
       }),
     },
-    sent,
-    submitting: formState.isSubmitting,
-    canSubmit: !formState.isSubmitted || formState.isValid,
+    sent: outcome === 'sent',
+    // The last answer stands until the next one, so a retry under way clears it here.
+    failed: outcome === 'failed' && !isSubmitting,
+    submitting: isSubmitting,
+    canSubmit: !isSubmitted || isValid,
     // Wrapped: `handleSubmit` answers a promise-returning handler, which `no-misused-promises` refuses.
     onSubmit: (event) => {
       event.preventDefault();
 
       void handleSubmit(async (values) => {
-        await submit(values);
-        setSent(true);
+        try {
+          await submit(values);
+          setOutcome('sent');
+        }
+        catch {
+          setOutcome('failed');
+        }
       })();
     },
   };

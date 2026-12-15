@@ -39,6 +39,7 @@ const ContactScreen = (): ReactNode => {
   const {
     fields,
     sent,
+    failed,
     submitting,
     canSubmit,
     onSubmit,
@@ -78,6 +79,7 @@ const ContactScreen = (): ReactNode => {
               >
                 <Text style={text.action}>{t('contactSend')}</Text>
               </Pressable>
+              {failed ? <Text style={text.error} aria-live="polite">{t('contactSendFailed')}</Text> : null}
             </View>
           )}
     </ScrollView>
