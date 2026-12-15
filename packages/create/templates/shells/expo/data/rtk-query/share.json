@@ -2,7 +2,6 @@
   "$schema": "../../../../schemas/share.schema.json",
   "dependencies": [
     "@reduxjs/toolkit",
-    "es-toolkit",
     "react-redux"
   ]
 }
