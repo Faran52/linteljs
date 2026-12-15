@@ -5,6 +5,7 @@ import {
   languageStorageKey,
   resources,
 } from '@i18n/config';
+import { partsOf, t } from '@i18n/i18n';
 
 import { renderPopup } from './popup';
 import { styles } from './popup.styles';
@@ -121,8 +122,9 @@ describe('renderPopup', () => {
   it('stores a choice and renders the popup in it', () => {
     const root = open();
     const picker = pickerOf(root);
-    const english = root.querySelector('main > h1 + p')?.textContent;
-    const englishHint = root.querySelector('main > h1 + p + p')?.textContent;
+    const gate = t('gateHint', last, { command: CHECK });
+    const gateText = partsOf(gate)
+      .join('');
 
     picker.value = last;
     picker.dispatchEvent(new Event('change'));
@@ -134,7 +136,7 @@ describe('renderPopup', () => {
     expect(item).toBe(last);
     expect(document.documentElement.lang).toBe(last);
     expect(root.querySelector('main > h1 + p + p > code')?.textContent).toBe(CHECK);
-    expect(lede === english).toBe(last === 'en');
-    expect(hint === englishHint).toBe(last === 'en');
+    expect(lede).toBe(resources[last].common.popupLede);
+    expect(hint).toBe(gateText);
   });
 });
