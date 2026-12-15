@@ -1,8 +1,5 @@
 {
   "$schema": "../../../../schemas/share.schema.json",
-  "dependencies": [
-    "es-toolkit"
-  ],
   "devDependencies": [
     "@testing-library/dom",
     "@testing-library/react",

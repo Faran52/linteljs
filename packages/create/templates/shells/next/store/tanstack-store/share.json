@@ -1,7 +1,6 @@
 {
   "$schema": "../../../../schemas/share.schema.json",
   "dependencies": [
-    "@tanstack/react-store",
-    "es-toolkit"
+    "@tanstack/react-store"
   ]
 }
