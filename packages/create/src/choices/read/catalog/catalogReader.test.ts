@@ -307,6 +307,25 @@ describe('the vite-react target', () => {
   });
 });
 
+it.each(['vite-vue', 'nuxt'])('offers libraries, e2e and stories on the %s target', async (target) => {
+  const questions = await manifestReader();
+  const { values } = await catalogReader(questions, TEMPLATES_ROOT, target);
+  const libraries = values.libraries
+    ?.toSorted((left, right) => {
+      return left.localeCompare(right);
+    });
+
+  expect(libraries).toEqual([
+    'es-toolkit',
+    't3-env',
+    'ts-pattern',
+    'zod',
+  ]);
+
+  expect(values.e2e).toEqual(['none', 'playwright']);
+  expect(values.stories).toEqual(['none', 'storybook']);
+});
+
 it('maps every target to the keys its shell requires', async () => {
   const questions = await manifestReader();
   const requiredByTarget = await requiredByTargetOf(questions, TEMPLATES_ROOT);

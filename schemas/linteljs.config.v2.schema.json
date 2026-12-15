@@ -322,6 +322,9 @@
               "required": [
                 "target",
                 "testing",
+                "e2e",
+                "stories",
+                "libraries",
                 "styling",
                 "form",
                 "store",
@@ -346,6 +349,9 @@
               "required": [
                 "target",
                 "testing",
+                "e2e",
+                "stories",
+                "libraries",
                 "styling",
                 "form",
                 "store",

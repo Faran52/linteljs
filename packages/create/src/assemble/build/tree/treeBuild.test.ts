@@ -38,6 +38,7 @@ import { type PlannedProject, type RawAnswers } from '@resolve/types';
 
 import { pathCollisionCheck } from '../../../verify/check/path-collision/pathCollisionCheck';
 import { type Tree, type TreeWrite } from '../../../verify/constants';
+import { checksRun } from '../../../verify/run/checks/checksRun';
 import { DISK, type DiskPort } from '../../read/drawer/drawerReader';
 import {
   isShare,
@@ -1994,6 +1995,35 @@ it.each(['fetch', 'tanstack-query'])('aliases in the nuxt config what tsconfig.j
 
   expect(aliased).toStrictEqual(expected);
   expect(hasComposables).toBe(data === 'tanstack-query');
+});
+
+it.each(['vite-vue', 'nuxt'])('builds the %s tree with zod, playwright and storybook, no check finding', async (
+  target,
+) => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, target);
+  const project = plannedOf(questions, catalog, {
+    target,
+    libraries: ['zod'],
+    e2e: 'playwright',
+    stories: 'storybook',
+  }, 'demo-app');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+  const packageJson = shareParsed(writtenOf(tree, 'package.json'));
+  const dependencies = stringRecordOf(packageJson, 'dependencies');
+  const devDependencies = stringRecordOf(packageJson, 'devDependencies');
+  const eslintConfig = writtenOf(tree, 'eslint.config.ts');
+  const service = writtenOf(tree, 'src/lib/services/contact-form/contactFormService.ts');
+  const findings = checksRun(tree);
+
+  expect(dependencies).toHaveProperty('zod');
+  expect(dependencies).not.toHaveProperty('es-toolkit');
+  expect(devDependencies).toHaveProperty('eslint-plugin-playwright');
+  expect(devDependencies).toHaveProperty('eslint-plugin-storybook');
+  expect(eslintConfig).toContain('e2e: \'playwright\'');
+  expect(eslintConfig).toContain('stories: \'storybook\'');
+  expect(service).toContain('import { z } from \'zod\';');
+  expect(findings).toEqual([]);
 });
 
 const packageJsonsOf = (tree: Tree): Share[] => {

@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../schemas/share.schema.json",
+  "devDependencies": [
+    "eslint-plugin-storybook"
+  ],
+  "eslint": {
+    "stories": "storybook"
+  }
+}

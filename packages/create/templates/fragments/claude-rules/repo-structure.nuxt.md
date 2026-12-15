@@ -52,8 +52,8 @@ header, and `<NuxtPage />` is where the route goes.
 
 `nuxt.config.ts` is canonical for the build, and this project sets two things there that matter.
 `srcDir` is `src/`, not Nuxt 4's default `app/`, so every glob in the project reads one source root.
-`alias` carries the path aliases, because `tsconfig.json` extends `.nuxt/tsconfig.app.json` and a
-`paths` of its own would replace the set Nuxt generates from them.
+`alias` carries the same path aliases as `paths` in `tsconfig.json`: Nuxt's build resolves the first and
+the typechecker the second, so an alias is added to or removed from both.
 
 Components rely on Nuxt's auto-imports: `computed`, `ref`, `useRoute` and every component under
 `components/` are used unimported, and `components` in `nuxt.config.ts` registers each by its file name
