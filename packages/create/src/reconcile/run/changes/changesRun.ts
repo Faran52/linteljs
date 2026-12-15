@@ -102,7 +102,21 @@ const changeOf = (write: TreeWrite, world: World): Change | null => {
   return updated;
 };
 
+const assertOnce = (tree: Tree): void => {
+  const seen = new Set<string>();
+
+  for (const { path } of tree.writes) {
+    if (seen.has(path)) {
+      throw new TypeError(`The Tree writes ${path} twice`);
+    }
+
+    seen.add(path);
+  }
+};
+
 export const changesRun = (tree: Tree, world: World): Change[] => {
+  assertOnce(tree);
+
   return tree.writes
     .map((write) => {
       return changeOf(write, world);

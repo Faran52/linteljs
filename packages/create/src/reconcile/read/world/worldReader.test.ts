@@ -44,16 +44,18 @@ const TREE: Tree = {
 
 const MINE = '{"name":"mine"}\n';
 
+const ROOT = '/work/app';
+
 const fake = (path: string): Promise<string | null> => {
-  const text = path === 'package.json' ? MINE : null;
+  const text = path === '/work/app/package.json' ? MINE : null;
 
   return Promise.resolve(text);
 };
 
 describe('worldReader', () => {
-  it('maps each Tree path once to its text, null where absent', async () => {
+  it('maps each Tree path once to its text under the root, null where absent', async () => {
     const read = vi.fn(fake);
-    const world = await worldReader(TREE, read);
+    const world = await worldReader(TREE, ROOT, read);
     const entries = [...world];
 
     expect(entries).toStrictEqual([
@@ -61,12 +63,12 @@ describe('worldReader', () => {
       ['apps/web/src/a.ts', null],
     ]);
 
-    expect(read).toHaveBeenCalledTimes(2);
+    expect(read.mock.calls).toStrictEqual([['/work/app/package.json'], ['/work/app/apps/web/src/a.ts']]);
   });
 
   it('reads through readIfPresent by default', async () => {
     vi.mocked(readIfPresent).mockImplementation(fake);
-    const world = await worldReader(TREE);
+    const world = await worldReader(TREE, ROOT);
     const text = world.get('package.json');
 
     expect(text).toBe(MINE);

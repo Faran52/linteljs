@@ -1,13 +1,25 @@
+import { omit } from 'es-toolkit';
 import {
   describe,
   expect,
   it,
+  vi,
 } from 'vitest';
 
 import { type Tree, type TreeWrite } from '../../../verify/constants';
 import { type Change, type World } from '../../types';
 
 import { changesRun } from './changesRun';
+
+vi.mock('../../constants', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../constants')>();
+  const mocked = {
+    ...actual,
+    MERGES: omit(actual.MERGES, ['pnpm-workspace.yaml']),
+  };
+
+  return mocked;
+});
 
 const writeOf = (path: string, content: string): TreeWrite => {
   const write: TreeWrite = {
@@ -101,6 +113,9 @@ describe('changesRun', () => {
     'tsdown.config.ts',
     'jest.config.js',
     'packages/ui/jest.config.ts',
+    'manifest.json',
+    'manifest.firefox.json',
+    'apps/ext/manifest.chrome.json',
   ])('leaves the birth-only %s alone once present', (path) => {
     const changes = changesOf(path, 'new\n', 'old\n');
 
@@ -116,6 +131,8 @@ describe('changesRun', () => {
     'jest.config.d/a.js',
     'README.md.orig',
     'srcfile.ts',
+    'manifest.json.bak',
+    'public/manifest.json',
   ])('asks before replacing %s', (path) => {
     const changes = changesOf(path, 'new\n', 'old\n');
 
@@ -153,13 +170,46 @@ describe('changesRun', () => {
 
   it.each([
     'package.json',
-    'packages/ui/pnpm-workspace.yaml',
-  ])('throws for the merged %s, which has no merge yet', (path) => {
+    'apps/web/package.json',
+  ])('updates the merged %s with the merged manifest', (path) => {
+    const changes = changesOf(path, '{"private":true}\n', '{"name":"mine"}\n');
+
+    expect(changes).toStrictEqual([
+      {
+        kind: 'update',
+        path,
+        content: '{\n  "name": "mine",\n  "private": true\n}\n',
+        needsApproval: false,
+      },
+    ]);
+  });
+
+  it('throws for a merged path with no merge', () => {
+    const path = 'packages/ui/pnpm-workspace.yaml';
+
     const run = (): Change[] => {
       return changesOf(path, 'new\n', 'old\n');
     };
 
     expect(run).toThrow(new TypeError(`No merge for the merged path ${path}`));
+  });
+
+  it('throws for a path the Tree writes twice', () => {
+    const tree: Tree = {
+      writes: [
+        writeOf('a.txt', 'a\n'),
+        writeOf('b.txt', 'b\n'),
+        writeOf('a.txt', 'c\n'),
+      ],
+      shares: [],
+    };
+    const world: World = new Map();
+
+    const run = (): Change[] => {
+      return changesRun(tree, world);
+    };
+
+    expect(run).toThrow(new TypeError('The Tree writes a.txt twice'));
   });
 
   it('answers one Change per write, in Tree order', () => {
