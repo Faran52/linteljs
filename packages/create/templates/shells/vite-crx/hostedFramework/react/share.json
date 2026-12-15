@@ -4,19 +4,12 @@
     "bindings/react",
     "kit/react"
   ],
-  "place": {
-    "ui": "src/components/ui"
-  },
   "dependencies": [
-    "es-toolkit",
     "react",
     "react-dom"
   ],
   "devDependencies": [
     "@eslint-react/eslint-plugin",
-    "@html-eslint/eslint-plugin",
-    "@html-eslint/parser",
-    "@types/chrome",
     "@types/react",
     "@types/react-dom",
     "@vitejs/plugin-react",

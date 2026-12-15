@@ -3,18 +3,11 @@
   "layers": [
     "bindings/svelte"
   ],
-  "place": {
-    "ui": "src/components/ui"
-  },
   "dependencies": [
-    "es-toolkit",
     "svelte"
   ],
   "devDependencies": [
-    "@html-eslint/eslint-plugin",
-    "@html-eslint/parser",
     "@sveltejs/vite-plugin-svelte",
-    "@types/chrome",
     "eslint-plugin-svelte",
     "postcss",
     "postcss-html",

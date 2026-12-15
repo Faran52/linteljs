@@ -3,19 +3,12 @@
   "layers": [
     "bindings/solid"
   ],
-  "place": {
-    "ui": "src/components/ui"
-  },
   "dependencies": [
     "@solidjs/web",
-    "es-toolkit",
     "solid-js"
   ],
   "devDependencies": [
-    "@html-eslint/eslint-plugin",
-    "@html-eslint/parser",
     "@solidjs/vite-plugin",
-    "@types/chrome",
     "eslint-plugin-jsx-a11y-x",
     "eslint-plugin-solid"
   ],

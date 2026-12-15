@@ -1,12 +1,8 @@
 {
   "$schema": "../../../../schemas/share.schema.json",
-  "dependencies": [
-    "es-toolkit"
-  ],
   "devDependencies": [
     "@html-eslint/eslint-plugin",
-    "@html-eslint/parser",
-    "@types/chrome"
+    "@html-eslint/parser"
   ],
   "eslint": {
     "html": true

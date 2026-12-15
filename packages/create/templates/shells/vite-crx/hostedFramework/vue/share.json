@@ -3,17 +3,10 @@
   "layers": [
     "bindings/vue"
   ],
-  "place": {
-    "ui": "src/components/ui"
-  },
   "dependencies": [
-    "es-toolkit",
     "vue"
   ],
   "devDependencies": [
-    "@html-eslint/eslint-plugin",
-    "@html-eslint/parser",
-    "@types/chrome",
     "@vitejs/plugin-vue",
     "eslint-plugin-vue",
     "eslint-plugin-vuejs-accessibility",

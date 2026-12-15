@@ -1,11 +1,5 @@
 {
   "$schema": "../../../../schemas/share.schema.json",
-  "dependencies": [
-    "es-toolkit"
-  ],
-  "devDependencies": [
-    "@types/chrome"
-  ],
   "manifestByBrowser": {
     "chrome": {
       "background": {
