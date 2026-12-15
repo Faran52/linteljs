@@ -20,7 +20,6 @@ export interface ContactForm {
   fields: ContactFields;
   sent: boolean;
   submitting: boolean;
-  canSubmit: boolean;
   action: (formData: FormData) => void;
 }
 
@@ -47,7 +46,6 @@ export const useContactForm = (translate: Translate): ContactForm => {
     message: false,
   });
   const errors = validateContact(values);
-  const valid = Object.keys(errors).length === 0;
 
   const field = (
     name: keyof ContactValues,
@@ -95,9 +93,8 @@ export const useContactForm = (translate: Translate): ContactForm => {
       message: field('message', messageLabel, { multiline: true }),
     },
     sent: state.stage === 'sent',
+    // The page holds Send on this alone: a button held by a refusal could not resend before JavaScript loads.
     submitting,
-    // Open until a send is tried, which names what is missing; then held until the rules pass.
-    canSubmit: state.stage === 'open' || valid,
     action,
   };
 

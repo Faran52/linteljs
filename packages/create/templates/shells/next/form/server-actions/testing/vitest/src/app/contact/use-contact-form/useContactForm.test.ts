@@ -103,22 +103,21 @@ describe('useContactForm', () => {
     });
   });
 
-  it('holds a refused send until the rules pass', async () => {
+  it('names what a refused send is missing until the rules pass', async () => {
     const form = renderForm();
 
     send.mockResolvedValue(REFUSED);
     post(form);
 
     await waitFor(() => {
-      expect(form.current.canSubmit).toBe(false);
+      expect(form.current.fields.message.error).toBe('t:contactMessageShort');
     });
 
     expect(form.current.sent).toBe(false);
-    expect(form.current.fields.message.error).toBe('t:contactMessageShort');
 
     fillValid(form);
 
-    expect(form.current.canSubmit).toBe(true);
+    expect(form.current.fields.message.error).toBeUndefined();
   });
 
   it('starts from the values of a refusal rendered before JavaScript loads', () => {

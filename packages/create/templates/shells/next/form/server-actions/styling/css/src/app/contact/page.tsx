@@ -17,7 +17,6 @@ const ContactPage = (): ReactNode => {
     fields,
     sent,
     submitting,
-    canSubmit,
     action,
   } = useContactForm((key) => {
     return t(key);
@@ -36,7 +35,7 @@ const ContactPage = (): ReactNode => {
             <form noValidate action={action}>
               <TextInput {...fields.email} />
               <TextInput {...fields.message} />
-              <Button type="submit" disabled={!canSubmit || submitting}>{t('contactSend')}</Button>
+              <Button type="submit" disabled={submitting}>{t('contactSend')}</Button>
             </form>
           )}
     </main>
