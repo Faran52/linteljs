@@ -10,7 +10,7 @@ export const FACTS = [
 // Its share folds into every tree.
 export const COMMON_ROOT = 'common';
 
-// Every project gets this folder whatever the answers; its suites are always left out.
+// Every project gets this folder; its suites are always left out, and its plugin files follow the agents.
 export const PROJECT_ROOT = 'project';
 
 // The rule bodies, written for an agent by the answers.

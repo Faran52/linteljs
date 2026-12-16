@@ -1,4 +1,8 @@
-import { type HostedFramework, type TargetId } from '@config/vocabulary';
+import {
+  type Agent,
+  type HostedFramework,
+  type TargetId,
+} from '@config/vocabulary';
 
 import { type Answered } from '@choices/read/manifest/manifestReader';
 
@@ -16,7 +20,73 @@ interface ConditionAnswers {
 }
 
 // Each script an agent's settings run sits here, whatever the agent.
+export const PLUGIN_DIR = 'plugins/linteljs';
+
 export const HOOKS_DIR = 'plugins/linteljs/hooks';
+
+const SKILL = 'plugins/linteljs/skills/linteljs/SKILL.md';
+
+const COMMAND_GUARDS = [
+  'plugins/linteljs/hooks/gitSafetyGuardHook.ts',
+  'plugins/linteljs/hooks/eslintFixWarningHook.ts',
+  'plugins/linteljs/hooks/utils/commandParserUtils.ts',
+  'plugins/linteljs/hooks/utils/eslintFixUtils.ts',
+  'plugins/linteljs/hooks/utils/gitSafetyUtils.ts',
+  'plugins/linteljs/hooks/utils/hostUtils.ts',
+  'plugins/linteljs/hooks/utils/nodeSystemUtils.ts',
+];
+
+const EDIT_GUARDS = [
+  'plugins/linteljs/hooks/bannedPatternGuardHook.ts',
+  'plugins/linteljs/hooks/generatedFileGuardHook.ts',
+  'plugins/linteljs/hooks/utils/bannedPatternUtils.ts',
+  'plugins/linteljs/hooks/utils/generatedFileUtils.ts',
+];
+
+// The plugin files each agent needs: its manifest, the scripts its wiring runs and all they import.
+export const PLUGIN_FILES: Readonly<Record<Agent, readonly string[]>> = {
+  'claude-code': [
+    SKILL,
+    'plugins/linteljs/.claude-plugin/plugin.json',
+    'plugins/linteljs/types/index.d.ts',
+    'plugins/linteljs/hooks/hooks.json',
+    'plugins/linteljs/hooks/register.tsx',
+    'plugins/linteljs/hooks/checkBand.tsx',
+    'plugins/linteljs/hooks/contextCeiling.tsx',
+    'plugins/linteljs/hooks/toolGuards.tsx',
+    'plugins/linteljs/hooks/constants.ts',
+    'plugins/linteljs/hooks/checkStatusHook.ts',
+    'plugins/linteljs/hooks/mainStatusLineHook.ts',
+    'plugins/linteljs/hooks/subagentStatusLineHook.ts',
+    'plugins/linteljs/hooks/utils/bannedPatternUtils.ts',
+    'plugins/linteljs/hooks/utils/checkGateUtils.ts',
+    'plugins/linteljs/hooks/utils/commandParserUtils.ts',
+    'plugins/linteljs/hooks/utils/contextUtils.ts',
+    'plugins/linteljs/hooks/utils/eslintFixUtils.ts',
+    'plugins/linteljs/hooks/utils/generatedFileUtils.ts',
+    'plugins/linteljs/hooks/utils/gitSafetyUtils.ts',
+    'plugins/linteljs/hooks/utils/hostUtils.ts',
+    'plugins/linteljs/hooks/utils/nodeSystemUtils.ts',
+  ],
+  'codex': [
+    SKILL,
+    'plugins/linteljs/.codex-plugin/plugin.json',
+    ...COMMAND_GUARDS,
+    ...EDIT_GUARDS,
+  ],
+  'copilot': [
+    SKILL,
+    ...COMMAND_GUARDS,
+    ...EDIT_GUARDS,
+  ],
+  'cursor': [SKILL, ...COMMAND_GUARDS],
+  'gemini-cli': [
+    SKILL,
+    ...COMMAND_GUARDS,
+    ...EDIT_GUARDS,
+  ],
+  'antigravity': [SKILL],
+};
 
 export const STATE_RULES: Readonly<Record<HostedFramework, readonly string[]>> = {
   react: ['react-state.md', 'hooks-order.md'],

@@ -42,7 +42,7 @@ import {
 import { bannedPatternsWriter } from '../../write/banned-patterns/bannedPatternsWriter';
 import { gitignoreWriter } from '../../write/gitignore/gitignoreWriter';
 import { localeWriter } from '../../write/locale/localeWriter';
-import { type RuleProject } from '../../write/utils/ruleGroupUtils';
+import { picksOf, type RuleProject } from '../../write/utils/ruleGroupUtils';
 
 import {
   CATALOG_MANAGERS,
@@ -64,6 +64,7 @@ import {
   packageJsonOf,
   writeOf,
 } from './utils/generatedUtils';
+import { isShippedFor } from './utils/pluginUtils';
 import { overriddenBy } from './utils/workspaceUtils';
 
 export type TextReader = (path: string) => Promise<string | null>;
@@ -210,7 +211,13 @@ const managedRead = async (root: string, folder: string, given: Given, disk: Dis
 };
 
 // Not every answer: `plugins` is a question too, and the project's plugins/ folder would read as its values.
-const projectRead = async (root: string, answered: Given, host: Host, disk: DiskPort): Promise<Drawn> => {
+const projectRead = async (
+  root: string,
+  answered: Given,
+  agents: readonly string[],
+  host: Host,
+  disk: DiskPort,
+): Promise<Drawn> => {
   const given: Given = {
     ...managerGivenOf(host),
     ...pick(answered, ['typeSafety']),
@@ -218,10 +225,12 @@ const projectRead = async (root: string, answered: Given, host: Host, disk: Disk
   const drawn = await managedRead(root, PROJECT_ROOT, given, disk);
   const files = drawn.files
     .filter(({ path }) => {
-      return !PROJECT_LEFT_OUT
+      const leftOut = PROJECT_LEFT_OUT
         .some((pattern) => {
           return pattern.test(path);
         });
+
+      return !leftOut && isShippedFor(path, agents);
     });
   const project: Drawn = {
     ...drawn,
@@ -279,7 +288,8 @@ export const selectionOf = async (
   const perLayer = await Promise.all(layerReads);
   const layers = perLayer.flat();
   const shellDrawn = await layerReader(root, shell, given, true, disk);
-  const projectDrawn = await projectRead(root, answered, host, disk);
+  const agents = picksOf(answers, 'agents');
+  const projectDrawn = await projectRead(root, answered, agents, host, disk);
   const common = await drawerReader(root, COMMON_ROOT, false, disk);
   const rules = await drawerReader(root, RULES_ROOT, false, disk);
   const folded = foldedShare([...layers, ...shellDrawn]);

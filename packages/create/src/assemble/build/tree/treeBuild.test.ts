@@ -1868,6 +1868,16 @@ describe('the files an agent reads', () => {
       });
   };
 
+  const pluginPathsOf = ({ writes }: Tree): string[] => {
+    return writes
+      .map(({ path }) => {
+        return path;
+      })
+      .filter((path) => {
+        return path.startsWith('plugins/');
+      });
+  };
+
   const REFERENCES = 'plugins/linteljs/skills/linteljs/references';
 
   it('sit at the root of a single project', async () => {
@@ -1915,8 +1925,23 @@ describe('the files an agent reads', () => {
   it('are left out with no agent', async () => {
     const tree = await agentTreeOf('vite-react', { agents: [] });
     const paths = agentPathsOf(tree);
+    const plugin = pluginPathsOf(tree);
 
     expect(paths).toStrictEqual([]);
+    expect(plugin).toStrictEqual([]);
+  });
+
+  it.each(['single', 'monorepo'])('come with the plugin files of the one agent in a %s tree', async (layout) => {
+    const tree = await agentTreeOf('vite-react', {
+      layout,
+      agents: ['antigravity'],
+    });
+    const plugin = pluginPathsOf(tree)
+      .filter((path) => {
+        return !path.startsWith(REFERENCES);
+      });
+
+    expect(plugin).toStrictEqual(['plugins/linteljs/skills/linteljs/SKILL.md']);
   });
 });
 

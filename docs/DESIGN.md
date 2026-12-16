@@ -1025,8 +1025,11 @@ its own because an older Claude Code ignores `modules` beside command hooks but 
 alone. Codex refuses `modules`, so its manifest names `hooks/codexHooks.json`, written when Codex is chosen.
 
 Generated projects ignore `plugins/linteljs/**` in ESLint and exclude it from `tsconfig.json`, since the band
-imports `claude-code`, which only the engine provides; the hooks are typechecked and tested here. No plugin suite
-reaches a project: the emitters copy plugin files by name. The band's suite, `checkBand.test.tsx`, sits beside the
+imports `claude-code`, which only the engine provides; the hooks are typechecked and tested here. A project gets the
+plugin files of the agents it chose, named per agent in `PLUGIN_FILES` (`assemble/write/constants.ts`), and no plugin
+folder with none: a test follows each agent's wiring and imports and holds the table equal to what they reach. So no
+plugin suite reaches a project, nor `commitGateHook.ts` and `checkRecordHook.ts`, which only this workspace's own
+settings run. The band's suite, `checkBand.test.tsx`, sits beside the
 band. `claude plugin test` runs every suite under the folder it is given and cannot select files, and the shipped
 folder's Node suites do not load under it, so the gate's `test:band` step (`scripts/test-band/`) runs it on a temp
 copy of the folder without its `*.test.ts`, then removes the copy.
