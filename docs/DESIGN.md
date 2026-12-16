@@ -932,26 +932,15 @@ scripts it calls stay the project's together.
 kept. Since no scaffolder runs, `.gitignore` carries the whole list, the target's official scaffolder entries
 copied verbatim so an `--existing` project born from it gains nothing twice.
 
-### What `sync` may delete, and why the project holds the list
+### What `sync` may delete
 
-`plugins/linteljs/managed.json` records what this CLI wrote there, and `sync` deletes what is recorded and no
-longer expected. It lives in linteljs's tree, not the project's config. A recorded path is deleted only inside
-`plugins/linteljs/`, never a directory, and only when `posix.normalize` leaves it unchanged. Nothing outside the
-folder is ever deleted: a host file may hold the project's own entries.
+`REMOVABLE` (`reconcile/constants.ts`) names it: our `linteljs-*` rule files, `.github/hooks/linteljs.json`, the
+plugin's `references/` and `codexHooks.json`, and each path in `PLUGIN_FILES`. A path there that the Tree does not
+write goes, so a dropped agent's files do, whatever the earlier answers were. A plugin file is matched by its whole
+path, so a project's own file beside ours stays. A plugin file renamed or no longer shipped leaves `PLUGIN_FILES`, and
+its old path has to be added to `REMOVABLE` for a sync to delete it.
 
-The record exists because nothing else can know: answers change by hand-editing the config, so the previous ones
-are gone; a hand-kept list drifts; and deriving one from every answer combination misses a file an axis-less answer
-gates. A rename keeps the old path removable until every project could have synced. No record reads as empty, the
-safe direction to be wrong in.
-
-### Two standing lint grants a project receives
-
-**`no-console` stands down under `scripts/`.** A build script reports to a terminal. Without the grant, projects
-turn it off over `**/*.js`, silencing real strays.
-
-**`sonarjs/code-eval` stands down under `__mocks__/`, the only hotspot rule granted anywhere.** A hotspot rule has
-no clean state a rewrite can reach. A fake of `chrome.devtools.inspectedWindow.eval` has to execute source, which it
-does through `node:vm` `runInThisContext`, so every defect rule stays on. `no-implied-eval` stays on everywhere.
+A merged file is never deleted, since it may hold the project's own entries.
 
 ## The agent hooks
 

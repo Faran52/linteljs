@@ -55,7 +55,12 @@ describe('isRemovable', () => {
     '.github/instructions/linteljs-testing.instructions.md',
     '.cursor/rules/linteljs-testing.mdc',
     '.agents/rules/linteljs-testing.md',
+    '.github/hooks/linteljs.json',
     'plugins/linteljs/skills/linteljs/references/testing.md',
+    'plugins/linteljs/skills/linteljs/SKILL.md',
+    'plugins/linteljs/hooks/codexHooks.json',
+    'plugins/linteljs/hooks/gitSafetyGuardHook.ts',
+    'plugins/linteljs/.claude-plugin/plugin.json',
   ])('takes %s', (path) => {
     const removable = isRemovable(path);
 
@@ -71,7 +76,14 @@ describe('isRemovable', () => {
     '.github/copilot-instructions.md',
     '.agents/rules/mine.md',
     'apps/web/.cursor/rules/linteljs-testing.mdc',
-    'plugins/linteljs/skills/linteljs/SKILL.md',
+    '.github/hooks/mine.json',
+    'plugins/linteljs/hooks/mineHook.ts',
+    'plugins/linteljs/skills/mine/SKILL.md',
+    'plugins/linteljs/README.md',
+    '.claude/settings.json',
+    '.cursor/hooks.json',
+    '.gemini/settings.json',
+    '.agents/plugins/marketplace.json',
     'AGENTS.md',
   ])('leaves %s', (path) => {
     const removable = isRemovable(path);

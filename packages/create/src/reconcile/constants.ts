@@ -1,3 +1,4 @@
+import { HOOKS_DIR, PLUGIN_FILES } from '@assemble/write/constants';
 import { REFERENCES_DIR } from '@assemble/write/rule-references/constants';
 
 import { claudeSettingsMerge } from './merge/claude-settings/claudeSettingsMerge';
@@ -142,12 +143,15 @@ export const POLICY: readonly PolicyEntry[] = [
   },
 ];
 
-// Our own names, relative to the workspace root; a file outside them is never deleted.
+// Our own names, relative to the workspace root; a file outside them is never deleted, one beside ours included.
 export const REMOVABLE: readonly string[] = [
   '.github/instructions/linteljs-*',
   '.cursor/rules/linteljs-*',
   '.agents/rules/linteljs-*',
+  '.github/hooks/linteljs.json',
   `${REFERENCES_DIR}/**`,
+  `${HOOKS_DIR}/codexHooks.json`,
+  ...Object.values(PLUGIN_FILES).flat(),
 ];
 
 export const PROJECT_DIR = /^(?:apps|packages)\/[^/]+\//u;

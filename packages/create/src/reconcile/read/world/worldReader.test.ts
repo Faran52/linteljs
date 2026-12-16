@@ -100,6 +100,11 @@ describe('worldReader', () => {
       '.agents/rules/linteljs-testing.md',
       `${references}/testing.md`,
       `${references}/old/types.md`,
+      '.github/hooks/linteljs.json',
+      '.github/hooks/mine.json',
+      'plugins/linteljs/hooks/gitSafetyGuardHook.ts',
+      'plugins/linteljs/hooks/utils/hostUtils.ts',
+      'plugins/linteljs/hooks/mineHook.ts',
     ];
 
     for (const file of files) {
@@ -127,8 +132,11 @@ describe('worldReader', () => {
       '.github/instructions/linteljs-testing.instructions.md',
       '.cursor/rules/linteljs-testing.mdc',
       '.agents/rules/linteljs-testing.md',
+      '.github/hooks/linteljs.json',
       `${references}/old/types.md`,
       `${references}/testing.md`,
+      'plugins/linteljs/hooks/gitSafetyGuardHook.ts',
+      'plugins/linteljs/hooks/utils/hostUtils.ts',
     ]);
   });
 });

@@ -16,9 +16,12 @@ import { isRemovable } from '../../utils/patternUtils';
 
 // What an earlier run wrote under our names, which this Tree may no longer hold.
 const removableIn = async (root: string): Promise<string[]> => {
-  const listed = REMOVABLE
-    .map(async (pattern) => {
-      const folder = posix.dirname(pattern);
+  const folders = uniq(REMOVABLE
+    .map((pattern) => {
+      return posix.dirname(pattern);
+    }));
+  const listed = folders
+    .map(async (folder) => {
       const files = await filesUnder(join(root, folder));
 
       return files
