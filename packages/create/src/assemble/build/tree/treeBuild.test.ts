@@ -1694,6 +1694,16 @@ it('allows the builds the angular-cli shell carries in its pnpm-workspace.yaml',
   expect(allowBuilds).toBe(expected);
 });
 
+it('declares a nuxt project an ES module, as its nuxt.config.ts is', async () => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'nuxt');
+  const project = plannedOf(questions, catalog, { target: 'nuxt' }, 'demo-app');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+  const packageJson = contentOf(tree, 'package.json');
+
+  expect(packageJson).toContain('"type": "module"');
+});
+
 it('allows the builds the common share carries in a shell that names none', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'typescript');
