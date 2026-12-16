@@ -1,20 +1,13 @@
 {
   "$schema": "../../../../../schemas/share.schema.json",
   "groups": {
+    "button-islands": [
+      "solid",
+      "svelte"
+    ],
     "jsx-islands": [
       "react",
       "solid"
-    ],
-    "non-react": [
-      "none",
-      "solid",
-      "svelte",
-      "vue"
-    ],
-    "non-react-islands": [
-      "solid",
-      "svelte",
-      "vue"
     ]
   }
 }
