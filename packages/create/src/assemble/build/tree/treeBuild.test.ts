@@ -2312,6 +2312,25 @@ const OVERRIDE_FIELDS: [Host['packageManager'], string][] = [
   ['bun', 'overrides'],
 ];
 
+const ALLOWLIST_FIELDS: [Host['packageManager'], string][] = [['npm', 'allowScripts'], ['bun', 'trustedDependencies']];
+
+it.each(ALLOWLIST_FIELDS)('allows install scripts in the root package.json alone for %s, in either layout', async (
+  manager,
+  field,
+) => {
+  const single = await managerTreeOf(manager, 'angular-cli', 'single');
+  const monorepo = await managerTreeOf(manager, 'angular-cli', 'monorepo');
+  const singlePackage = shareParsed(writtenOf(single, 'package.json'));
+  const rootPackage = shareParsed(writtenOf(monorepo, 'package.json'));
+  const projectPackage = shareParsed(writtenOf(monorepo, 'apps/demo-app/package.json'));
+  const allowedText = JSON.stringify(singlePackage[field]);
+
+  expect(allowedText).toContain('"lmdb"');
+  expect(allowedText).toContain('"sharp"');
+  expect(rootPackage[field]).toEqual(singlePackage[field]);
+  expect(projectPackage).not.toHaveProperty(field);
+});
+
 it.each(OVERRIDE_FIELDS)('pins the overrides in the root package.json alone for %s, in either layout', async (
   manager,
   field,

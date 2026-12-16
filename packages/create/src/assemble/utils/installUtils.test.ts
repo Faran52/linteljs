@@ -7,6 +7,7 @@ import {
 import { type PackageManager } from '@config/types';
 
 import {
+  allowedBuildsOf,
   installRecordedOf,
   type Override,
   overridesOf,
@@ -99,6 +100,14 @@ describe('overridesOf', () => {
   });
 });
 
+describe('allowedBuildsOf', () => {
+  it('sorts the packages the share lists', () => {
+    const allowed = allowedBuildsOf({ allowBuilds: ['msw', '@swc/core'] });
+
+    expect(allowed).toEqual(['@swc/core', 'msw']);
+  });
+});
+
 describe('installRecordedOf', () => {
   const cases: [PackageManager, Share][] = [
     ['npm', NESTED],
@@ -131,8 +140,29 @@ describe('installRecordedOf', () => {
     expect(recorded).toEqual(expected);
   });
 
-  it('writes no field for a project that pins nothing', () => {
-    const recorded = installRecordedOf({}, {}, VERSIONS, 'npm');
+  const allowlists: [PackageManager, Share][] = [
+    [
+      'npm',
+      { allowScripts: {
+        '@swc/core': true,
+        'msw': true,
+      } },
+    ],
+    ['bun', { trustedDependencies: ['@swc/core', 'msw'] }],
+    ['yarn', {}],
+    ['pnpm', {}],
+  ];
+
+  it.each(allowlists)('allows the project\'s install scripts the way %s reads them', (manager, fields) => {
+    const recorded = installRecordedOf({}, { allowBuilds: ['msw', '@swc/core'] }, VERSIONS, manager);
+
+    expect(recorded).toEqual({ package: fields });
+  });
+
+  const managers: PackageManager[] = ['npm', 'bun'];
+
+  it.each(managers)('writes no field for a %s project that pins and allows nothing', (manager) => {
+    const recorded = installRecordedOf({}, {}, VERSIONS, manager);
 
     expect(recorded).toEqual({ package: {} });
   });

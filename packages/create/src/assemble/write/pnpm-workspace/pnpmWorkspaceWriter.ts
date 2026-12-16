@@ -1,18 +1,9 @@
-import { overridesOf } from '../../utils/installUtils';
-import {
-  releaseAgeExcludedOf,
-  type Share,
-  stringsOf,
-} from '../../utils/shareUtils';
-
-const byName = (left: string, right: string): number => {
-  return left.localeCompare(right, 'en');
-};
+import { allowedBuildsOf, overridesOf } from '../../utils/installUtils';
+import { releaseAgeExcludedOf, type Share } from '../../utils/shareUtils';
 
 // `@` opens a reserved YAML indicator, so a scoped name as a bare key fails to parse.
-const allowBuildsOf = (share: Share): string[] => {
-  return stringsOf(share, 'allowBuilds')
-    .toSorted(byName)
+const allowBuildLinesOf = (share: Share): string[] => {
+  return allowedBuildsOf(share)
     .map((name) => {
       return `  '${name}': true\n`;
     });
@@ -65,7 +56,7 @@ export const pnpmWorkspaceWriter = (
   const listed = globs.length === 0 ? [] : [blockOf('packages', globs)];
   const catalogEntries = catalogEntriesOf(catalog);
   const catalogued = catalogEntries.length === 0 ? [] : [blockOf('catalog', catalogEntries)];
-  const allowBuilds = allowBuildsOf(share);
+  const allowBuilds = allowBuildLinesOf(share);
   const overrides = overrideLinesOf(share, versions);
   const excluded = blockOf('minimumReleaseAgeExclude', releaseAgeOf(share, versions));
   const releaseAge = `minimumReleaseAge: 2880\n${excluded}`;

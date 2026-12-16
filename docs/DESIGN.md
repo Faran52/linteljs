@@ -798,8 +798,9 @@ to `/`, so neither `expo-dev-client` nor `+native-intent.tsx` is added for a 404
 
 ## Package managers
 
-One list, `allowedBuildNames`, feeds each manager's install-script allowlist: pnpm `allowBuilds`, bun
-`trustedDependencies` (it reads nothing else), npm `allowScripts`.
+One list, the share's `allowBuilds`, feeds each manager's install-script allowlist: pnpm `allowBuilds`, bun
+`trustedDependencies` (which replaces bun's own default list), npm `allowScripts` (npm 12 blocks what it does not
+name). Yarn needs none: `.yarnrc.yml` sets `enableScripts`.
 
 A share's `overrides` pin a dependency under one parent, never everywhere: npm and bun nest `overrides` by parent,
 yarn's `resolutions` take `parent/name`, pnpm's `overrides` take `parent>name`. Each manager reads them at the

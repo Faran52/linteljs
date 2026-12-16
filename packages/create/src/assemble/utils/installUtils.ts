@@ -5,6 +5,7 @@ import {
   type Share,
   shareOf,
   stringOf,
+  stringsOf,
 } from './shareUtils';
 
 export interface Override {
@@ -48,6 +49,14 @@ export const overridesOf = (share: Share, versions: Readonly<Record<string, stri
     })
     .toSorted((left, right) => {
       return left.parent.localeCompare(right.parent, 'en') || left.name.localeCompare(right.name, 'en');
+    });
+};
+
+// The packages whose install scripts may run, sorted.
+export const allowedBuildsOf = (share: Share): string[] => {
+  return stringsOf(share, 'allowBuilds')
+    .toSorted((left, right) => {
+      return left.localeCompare(right, 'en');
     });
 };
 
@@ -108,6 +117,35 @@ const overrideFieldsOf = (
   return OVERRIDE_FIELDS[manager](overrides);
 };
 
+// npm 12 blocks an unlisted install script; bun runs the listed ones alone. Yarn's `enableScripts` covers all.
+const allowedBuildFieldsOf = (share: Share, manager: PackageManager): Share => {
+  const allowed = allowedBuildsOf(share);
+
+  if (allowed.length === 0) {
+    return {};
+  }
+
+  if (manager === 'bun') {
+    const trusted = { trustedDependencies: allowed };
+
+    return trusted;
+  }
+
+  if (manager !== 'npm') {
+    return {};
+  }
+
+  const entries = allowed
+    .map((name) => {
+      const entry: [string, boolean] = [name, true];
+
+      return entry;
+    });
+  const fields = { allowScripts: Object.fromEntries(entries) };
+
+  return fields;
+};
+
 // The install settings a manager reads from the root package.json alone, so a monorepo's root carries its project's.
 export const installRecordedOf = (
   rootShare: Share,
@@ -120,6 +158,7 @@ export const installRecordedOf = (
     package: {
       ...shareOf(rootShare, 'package'),
       ...overrideFieldsOf(projectShare, versions, manager),
+      ...allowedBuildFieldsOf(projectShare, manager),
     },
   };
 
