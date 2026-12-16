@@ -55,9 +55,6 @@
       "nuxt prepare"
     ]
   },
-  "package": {
-    "type": "module"
-  },
   "gate": [
     "lint",
     "lint:types",

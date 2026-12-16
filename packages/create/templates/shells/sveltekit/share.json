@@ -55,7 +55,6 @@
     ]
   },
   "package": {
-    "type": "module",
     "imports": {
       "#lib/*": "./src/lib/*"
     }

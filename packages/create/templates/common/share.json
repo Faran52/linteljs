@@ -19,6 +19,10 @@
     "sharp",
     "unrs-resolver"
   ],
+  "package": {
+    "type": "module",
+    "private": true
+  },
   "scripts": {
     "lint": "eslint . --concurrency auto",
     "lint:fix": "eslint . --fix --concurrency auto",

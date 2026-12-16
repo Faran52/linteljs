@@ -19,8 +19,13 @@ import {
 } from 'vitest';
 
 import { type Host } from '@config/types';
+import { QUESTIONS as VOCABULARY } from '@config/vocabulary';
 
-import { isJsonObject, parsedAs } from '@utils/objectUtils';
+import {
+  isJsonObject,
+  keysOf,
+  parsedAs,
+} from '@utils/objectUtils';
 import { rankOf } from '@utils/versionUtils';
 
 import { answersCheck } from '@choices/check/answers/answersCheck';
@@ -1694,16 +1699,6 @@ it('allows the builds the angular-cli shell carries in its pnpm-workspace.yaml',
   expect(allowBuilds).toBe(expected);
 });
 
-it('declares a nuxt project an ES module, as its nuxt.config.ts is', async () => {
-  const questions = await manifestReader();
-  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'nuxt');
-  const project = plannedOf(questions, catalog, { target: 'nuxt' }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
-  const packageJson = contentOf(tree, 'package.json');
-
-  expect(packageJson).toContain('"type": "module"');
-});
-
 it('allows the builds the common share carries in a shell that names none', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'typescript');
@@ -2456,6 +2451,35 @@ it.each(RECORDING_MANAGERS)('records %s and the node floor at a monorepo root on
 
   expect(rootRecorded).toEqual(expected);
   expect(projectRecorded).toEqual([{}]);
+});
+
+const TARGETS = keysOf(VOCABULARY[0].values);
+
+const privateModulesOf = (tree: Tree): string[] => {
+  return tree.writes
+    .filter(({ path, content }) => {
+      if (!path.endsWith('package.json')) {
+        return false;
+      }
+
+      const { type, private: isPrivate } = shareParsed(content);
+
+      return type === 'module' && isPrivate === true;
+    })
+    .map(({ path }) => {
+      return path;
+    });
+};
+
+it.each(TARGETS)('makes a %s project a private ES module, as a monorepo\'s root and project are', async (target) => {
+  const single = await managerTreeOf('npm', target, 'single');
+  const monorepo = await managerTreeOf('npm', target, 'monorepo');
+  const singleModules = privateModulesOf(single);
+  const monorepoModules = privateModulesOf(monorepo);
+  const folder = target === 'typescript' ? 'packages' : 'apps';
+
+  expect(singleModules).toEqual(['package.json']);
+  expect(monorepoModules).toEqual(['package.json', `${folder}/demo-app/package.json`]);
 });
 
 const HOOK_SCRIPTS: [Host['packageManager'], string, string][] = [

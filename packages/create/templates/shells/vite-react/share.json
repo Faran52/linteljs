@@ -43,10 +43,6 @@
     "typescript",
     "vite"
   ],
-  "package": {
-    "type": "module",
-    "private": true
-  },
   "gate": [
     "lint",
     "lint:types",
