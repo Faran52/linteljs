@@ -20,6 +20,13 @@ export const JS_MARKUP_FILES = ['**/*.{js,jsx}'];
 
 export const SCRIPT_AND_SFC_FILES = [`**/*.{${SCRIPT_EXTENSIONS},vue,svelte}`];
 
+// Exempts a line that is one long attribute, not every line with a template literal.
+export const MAX_LEN = {
+  code: 120,
+  ignoreUrls: true,
+  ignorePattern: String.raw`^[ \t]*(?:<[\w.-]+[ \t]+)?[\w:@.-]+="[^"]*"[ \t]*/?>?[ \t]*$`,
+};
+
 // `@stylistic`'s `recommended` JSX set, which `base` builds its preset without: a `.ts` or `.vue` file holds no JSX.
 // An `.astro` template parses as JSX, so `astro()` reads these too.
 export const JSX_LAYOUT_RULES = {

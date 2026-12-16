@@ -20,6 +20,16 @@ const CWD_SETTINGS: Layer = [{
   settings: { 'better-tailwindcss': { cwd: join(import.meta.dirname, '../../..') } },
 }];
 
+const STYLES_FILE = 'src/components/Card.styles.ts';
+
+const LONG_CLASSES = 'flex flex-wrap items-baseline '
+  .repeat(5)
+  .trim();
+
+const LONG_CODE = 'first + '
+  .repeat(20)
+  .concat('last');
+
 const layer = (): Layer => {
   const built = [
     ...base(),
@@ -124,6 +134,70 @@ describe('tailwind', () => {
 
     const ruleIds = await ruleIdsFor(layer(), code, 'src/components/Card.tsx');
     expect(ruleIds).not.toContain('better-tailwindcss/no-unknown-classes');
+  });
+
+  it.each([
+    ['one class string', `export const row = { class: '${LONG_CLASSES}' };\n`],
+    [
+      'a pair of class strings',
+      `export const input = (bad: boolean) => {\n  return bad ? '${LONG_CLASSES}' : '${LONG_CLASSES}';\n};\n`,
+    ],
+    [
+      'a class string that ends its line',
+      `export const input = (bad: boolean) => {\n  return bad\n    ? '${LONG_CLASSES}'\n    : 'flex';\n};\n`,
+    ],
+    ['a class string that holds a quote', `export const row = { class: "${LONG_CLASSES} before:content-['x']" };\n`],
+  ])('lets %s run past the line limit in a styles file', async (_title, code) => {
+    const ruleIds = await ruleIdsFor(layer(), code, STYLES_FILE);
+
+    expect(ruleIds).not.toContain('@stylistic/max-len');
+  });
+
+  it.each([
+    ['code with no string', `export const value = ${LONG_CODE};\n`],
+    ['code beside a class string', `export const value = { class: 'flex', total: ${LONG_CODE} };\n`],
+  ])('reports %s past the line limit in a styles file', async (_title, code) => {
+    const ruleIds = await ruleIdsFor(layer(), code, STYLES_FILE);
+
+    expect(ruleIds).toContain('@stylistic/max-len');
+  });
+
+  it('measures the code around the strings against the same limit as base', async () => {
+    const head = "export const row = { class: 'flex', total: ";
+    const tail = ' };';
+    const around = `${head}${tail}`.replace("'flex'", '').length;
+    const fitting = 'x'.repeat(120 - around);
+
+    const within = await ruleIdsFor(layer(), `${head}${fitting}${tail}\n`, STYLES_FILE);
+    const past = await ruleIdsFor(layer(), `${head}${fitting}x${tail}\n`, STYLES_FILE);
+
+    expect(within).not.toContain('@stylistic/max-len');
+    expect(past).toContain('@stylistic/max-len');
+  });
+
+  it('keeps what base exempts in a styles file', async () => {
+    const url = `// https://example.com/${'a'.repeat(130)}\nexport const value = 1;\n`;
+    const attribute = `const svg = \`\n  d="${'M10 3.22l-.61 '.repeat(30)}"\n\`;\n`;
+
+    const urlRuleIds = await ruleIdsFor(layer(), url, STYLES_FILE);
+    const attributeRuleIds = await ruleIdsFor(layer(), attribute, STYLES_FILE);
+
+    expect(urlRuleIds).not.toContain('@stylistic/max-len');
+    expect(attributeRuleIds).not.toContain('@stylistic/max-len');
+  });
+
+  it('holds a long class string to the line limit outside a styles file', async () => {
+    const code = `export const row = { class: '${LONG_CLASSES}' };\n`;
+    const ruleIds = await ruleIdsFor(layer(), code, 'src/components/row.ts');
+
+    expect(ruleIds).toContain('@stylistic/max-len');
+  });
+
+  it('holds a long class string to the line limit in a styles file without tailwind', async () => {
+    const code = `export const row = { class: '${LONG_CLASSES}' };\n`;
+    const ruleIds = await ruleIdsFor(base(), code, STYLES_FILE);
+
+    expect(ruleIds).toContain('@stylistic/max-len');
   });
 
   it.each([

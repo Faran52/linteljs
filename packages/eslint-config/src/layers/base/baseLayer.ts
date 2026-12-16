@@ -19,6 +19,7 @@ import tseslint from 'typescript-eslint';
 import {
   E2E_FILES,
   ERROR_PREFIX,
+  MAX_LEN,
   MOCK_FILES,
   SCRIPT_AND_SFC_FILES,
   SCRIPT_EXTENSIONS,
@@ -211,12 +212,7 @@ export const base = (options: BaseOptions = {}): Layer => {
       },
 
       rules: {
-        // Exempts a line that is one long attribute, not every line with a template literal.
-        '@stylistic/max-len': ['error', {
-          code: 120,
-          ignoreUrls: true,
-          ignorePattern: String.raw`^[ \t]*(?:<[\w.-]+[ \t]+)?[\w:@.-]+="[^"]*"[ \t]*/?>?[ \t]*$`,
-        }],
+        '@stylistic/max-len': ['error', MAX_LEN],
         '@stylistic/semi': ['error', 'always'],
         '@stylistic/brace-style': ['error', 'stroustrup'],
         'curly': ['error', 'all'],

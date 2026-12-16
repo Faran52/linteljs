@@ -159,6 +159,8 @@ when a version's change lives in a sibling it is described there instead:
 - `svelte()` sorts SvelteKit 3's `#lib` into its framework group and resolves it through `package.json` `imports`,
   so `$lib` is no longer let go unresolved. Kit 3 has no `$env/*` modules either, so `$env/` leaves the group
   and the unresolved ignore list.
+- `tailwind()` lets a class string run past `base`'s 120-column limit in `*.styles.ts`. A line there is still reported
+  when the code around its strings is over the limit.
 - `vitest/expect-expect` counts `expectTypeOf` and `assertType`, so a suite asserting only over types passes.
 - `typescript-eslint` moves to ^8.71.0 and `eslint-plugin-sonarjs` to ^4.2.2.
 - `es-toolkit` is bundled into `dist/`, so it adds no runtime dependency.
