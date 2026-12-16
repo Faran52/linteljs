@@ -25,8 +25,8 @@ A generated project has `manifest.json` and the folders for the surfaces it was 
 The popup is `index.html`, with `src/main.ts` rendering `src/popup/` and its mark from `src/lib/mark/`. <!-- when popup -->
 `src/background/` holds the background script: a service worker on Chrome, an event page on Firefox. <!-- when background -->
 `devtools.html` loads `src/devtools/`, and `panel.html` loads `src/panel/`. <!-- when devtools-panel -->
-The rest of the tree below is where the next surface goes. Do not keep a folder for a surface this project
-does not have.
+Another surface gets its own folder beside these, `content-scripts/` for a content script. Do not keep a folder
+for a surface this project does not have.
 
 **`manifest.json` is the entry point in both senses.** `@crxjs/vite-plugin` reads it to decide
 what to build, and the browser reads it to decide what to load. A surface that is not declared
@@ -36,16 +36,16 @@ one.
 
 ```
 manifest.json     at the repo root, declares every surface below
-index.html        the popup, referenced as action.default_popup
-devtools.html     the devtools page, referenced as devtools_page
-panel.html        the panel it opens, a vite input: the manifest cannot name it
+index.html        the popup, referenced as action.default_popup <!-- when popup -->
+devtools.html     the devtools page, referenced as devtools_page <!-- when devtools-panel -->
+panel.html        the panel it opens, a vite input: the manifest cannot name it <!-- when devtools-panel -->
 src/
-  main.ts         the popup entry, rendering popup/
+  main.ts         the popup entry, rendering popup/ <!-- when popup -->
   style.css       the stylesheet entry, importing styles/
-  popup/          what the popup renders
-  background/     the background script named by manifest.background
+  popup/          what the popup renders <!-- when popup -->
+  background/     the background script named by manifest.background <!-- when background -->
   content-scripts/
-  devtools/  panel/
+  devtools/  panel/ <!-- when devtools-panel -->
   config/         constants and env access
   typings/        ambient .d.ts only
   assets/  styles/
@@ -53,7 +53,7 @@ src/
     ui/           primitives
     features/     reusable domain features
   lib/
-    mark/         the popup's mark, a string of markup and its stylesheet
+    mark/         the popup's mark, a string of markup and its stylesheet <!-- when popup -->
     model/        domain entities and their types
     utils/        pure *Utils.ts helpers, no domain type in the signature
     services/     domain logic, may never touch the platform

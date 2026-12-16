@@ -62,8 +62,8 @@ hosted UI framework ships some, and only when a `client:*` directive says to.
   choosing what the page costs.
 - An island receives props once, serialised. It is not a place to pass a function, a class instance
   or anything else that does not survive JSON.
-- Two islands are two roots: they share no state. Cross-island state belongs in a store under
-  `lib/store/`, or in the URL.
+- Two islands are two roots: they share no state. Cross-island state belongs in a store module
+  both import, or in the URL.
 
 ## Placement
 

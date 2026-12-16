@@ -60,7 +60,8 @@ bootstraps.
   state, a route or component `providers` array otherwise. A root-provided service holding one
   route's state is a memory leak with extra steps.
 - `services/` is domain logic and may never import from `apis/`. `apis/` is the only layer that
-  knows about HTTP, and the only place `HttpClient` is injected.
+  knows about HTTP, and every call it makes goes through the fetch helper,
+  `lib/utils/fetch-extended-utils.ts`, not `HttpClient`.
 - Standalone components only. No `NgModule`.
 
 ## Direction

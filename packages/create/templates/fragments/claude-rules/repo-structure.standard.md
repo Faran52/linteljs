@@ -24,7 +24,9 @@ Create it then, not before.
   directory is the subject in kebab-case and holds one entry named for the subject plus the folder's kind, in
   the case this project gives that file, with its test beside it: `store/counter/counterStore.ts`,
   `providers/data/DataProvider.tsx`, `apis/contact/contactApi.ts`, `services/billing/billingService.ts`.
-  Anything only it reads sits in the same directory (its schemas, its own `utils/`).
+  Anything only it reads sits in the same directory (its schemas, its own `utils/`). The exception is the file
+  that nests every provider, at the root of `lib/providers/` where a project has one: `AppProviders.tsx`, or
+  `installProviders.ts` in Vue.
   `config/` is data, one flat file per table.
 - **Helpers go in a `utils/` folder at the level of their readers**: the subject's own `utils/` while one
   subject reads them, the nearest shared parent's when a second does, `lib/utils/` when the whole app does.

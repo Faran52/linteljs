@@ -51,7 +51,7 @@ what they hold, never for a mechanism: `model` and `render` rather than `core` a
   several modules read it, or once it is one data table worth naming. One table in one file beats the
   same literal in four.
 - **Types shared across a ring live in that ring.** A type used by one file lives in that file.
-- Ambient `.d.ts` files sit in `typings/` outside `src/`, so they are not mistaken for source.
+- Ambient `.d.ts` files sit in `src/typings/`, the one folder there that is not a ring.
 
 ## Direction
 
