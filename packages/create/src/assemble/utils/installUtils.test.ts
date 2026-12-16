@@ -1,0 +1,139 @@
+import {
+  describe,
+  expect,
+  it,
+} from 'vitest';
+
+import { type PackageManager } from '@config/types';
+
+import {
+  installRecordedOf,
+  type Override,
+  overridesOf,
+} from './installUtils';
+import { type Share } from './shareUtils';
+
+const VERSIONS = {
+  '@emnapi/core': '1.11.0',
+  '@emnapi/runtime': '1.12.0',
+  'lightningcss': '1.30.1',
+};
+
+const PINNED: Share = { overrides: [
+  {
+    parent: 'react-native-css',
+    name: 'lightningcss',
+  },
+  {
+    parent: '@oxc-parser/binding-wasm32-wasi',
+    name: '@emnapi/runtime',
+  },
+  {
+    parent: '@oxc-parser/binding-wasm32-wasi',
+    name: '@emnapi/core',
+  },
+] };
+
+const NESTED = { overrides: {
+  '@oxc-parser/binding-wasm32-wasi': {
+    '@emnapi/core': '1.11.0',
+    '@emnapi/runtime': '1.12.0',
+  },
+  'react-native-css': { lightningcss: '1.30.1' },
+} };
+
+describe('overridesOf', () => {
+  it('reads each override at its catalog version, sorted by parent then name', () => {
+    const overrides = overridesOf(PINNED, VERSIONS);
+    const expected = [
+      {
+        parent: '@oxc-parser/binding-wasm32-wasi',
+        name: '@emnapi/core',
+        version: '1.11.0',
+      },
+      {
+        parent: '@oxc-parser/binding-wasm32-wasi',
+        name: '@emnapi/runtime',
+        version: '1.12.0',
+      },
+      {
+        parent: 'react-native-css',
+        name: 'lightningcss',
+        version: '1.30.1',
+      },
+    ];
+
+    expect(overrides).toEqual(expected);
+  });
+
+  it('reads none from a share that lists none', () => {
+    const overrides = overridesOf({}, VERSIONS);
+
+    expect(overrides).toEqual([]);
+  });
+
+  it('throws on an override with no catalog version, naming it', () => {
+    const reading = (): Override[] => {
+      return overridesOf({ overrides: [
+        {
+          parent: 'parent',
+          name: 'unpinned',
+        },
+      ] }, VERSIONS);
+    };
+
+    expect(reading).toThrow('unpinned has no version');
+  });
+
+  it('throws on overrides that are not a list of objects', () => {
+    const notList = (): Override[] => {
+      return overridesOf({ overrides: 'lightningcss' }, VERSIONS);
+    };
+
+    const notObjects = (): Override[] => {
+      return overridesOf({ overrides: ['lightningcss'] }, VERSIONS);
+    };
+
+    expect(notList).toThrow('share key overrides must be a list');
+    expect(notObjects).toThrow('share key overrides must list objects');
+  });
+});
+
+describe('installRecordedOf', () => {
+  const cases: [PackageManager, Share][] = [
+    ['npm', NESTED],
+    ['bun', NESTED],
+    [
+      'yarn',
+      { resolutions: {
+        '@oxc-parser/binding-wasm32-wasi/@emnapi/core': '1.11.0',
+        '@oxc-parser/binding-wasm32-wasi/@emnapi/runtime': '1.12.0',
+        'react-native-css/lightningcss': '1.30.1',
+      } },
+    ],
+    ['pnpm', {}],
+  ];
+
+  it.each(cases)('pins the project\'s overrides in the root package the way %s reads them', (manager, fields) => {
+    const rootShare: Share = {
+      package: { private: true },
+      scripts: { lint: 'eslint .' },
+    };
+    const recorded = installRecordedOf(rootShare, PINNED, VERSIONS, manager);
+    const expected = {
+      package: {
+        private: true,
+        ...fields,
+      },
+      scripts: { lint: 'eslint .' },
+    };
+
+    expect(recorded).toEqual(expected);
+  });
+
+  it('writes no field for a project that pins nothing', () => {
+    const recorded = installRecordedOf({}, {}, VERSIONS, 'npm');
+
+    expect(recorded).toEqual({ package: {} });
+  });
+});

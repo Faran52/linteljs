@@ -311,6 +311,9 @@ when a version's change lives in a sibling it is described there instead:
   overrides pin `@emnapi/core` and `@emnapi/runtime` to 2.0.0-beta.3 under `@oxc-parser/binding-wasm32-wasi`,
   whose 2.0.0-alpha.6 its own `@napi-rs/wasm-runtime` refuses, and pin the `oxc-parser` of
   `@analogjs/vite-plugin-angular` to the 0.158.0 `@angular/build` uses, so npm sees one wasm binding.
+- A scoped override reaches every manager: `overrides` in `package.json` for npm and Bun, `resolutions` for Yarn,
+  `pnpm-workspace.yaml` for pnpm. An Expo project with Tailwind needs its `lightningcss` pin to build. Bun reads a
+  scoped override from 1.4.0; an older one warns and installs without it.
 - `es-toolkit` joins `@inquirer/prompts` as a runtime dependency of this package.
 - The emitted agent instructions say each thing once: `CLAUDE.md`, `AGENTS.md`, Copilot's and Cursor's always-on
   file carry the gate and the git rules, and the plugin `SKILL.md` only routes a change to its reference. The rule

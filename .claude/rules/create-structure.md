@@ -29,8 +29,8 @@ choices/    the question manifest, the shell catalog, what each question offers,
 prompt/     asking the questions; throws Cancelled.
 assemble/   reads layers, builds the Tree and places layer files; its writers emit package.json, eslint.config.ts,
             .gitignore and pnpm-workspace.yaml from the merged share. `build/tree/constants.ts` holds `VERSIONS`;
-            `utils/` holds `quoteUtils.ts`, `sourceUtils.ts` (source literals), `shareUtils.ts` and
-            `packageJsonUtils.ts`. Reads @choices and @disk.
+            `utils/` holds `quoteUtils.ts`, `sourceUtils.ts` (source literals), `shareUtils.ts`,
+            `installUtils.ts` (the install settings of the root package.json) and `packageJsonUtils.ts`. Reads @choices and @disk.
 verify/     pure checks over a composed Tree (`constants.ts`: every write with its source, every share read),
             each `check/<subject>/<subject>Check.ts` answering every Finding: path-collision, name-token,
             missing-file, unresolved-import, share-clash; `run/checks/checksRun.ts` runs them all. Reads

@@ -2306,6 +2306,31 @@ it('keeps the workspace globs beside the catalog in a bun monorepo root\'s packa
   expect(packages).toEqual(['apps/*', 'packages/*']);
 });
 
+const OVERRIDE_FIELDS: [Host['packageManager'], string][] = [
+  ['npm', 'overrides'],
+  ['yarn', 'resolutions'],
+  ['bun', 'overrides'],
+];
+
+it.each(OVERRIDE_FIELDS)('pins the overrides in the root package.json alone for %s, in either layout', async (
+  manager,
+  field,
+) => {
+  const single = await managerTreeOf(manager, 'angular-cli', 'single');
+  const monorepo = await managerTreeOf(manager, 'angular-cli', 'monorepo');
+  const singlePackage = shareParsed(writtenOf(single, 'package.json'));
+  const rootPackage = shareParsed(writtenOf(monorepo, 'package.json'));
+  const projectPackage = shareParsed(writtenOf(monorepo, 'apps/demo-app/package.json'));
+  const pins = shareOf(singlePackage, field);
+  const rootPins = shareOf(rootPackage, field);
+  const pinsText = JSON.stringify(pins);
+  const parserPin = String(VERSIONS['oxc-parser']);
+
+  expect(pinsText).toContain(`oxc-parser":"${parserPin}"`);
+  expect(rootPins).toEqual(pins);
+  expect(projectPackage).not.toHaveProperty(field);
+});
+
 it('leaves the workspaces to pnpm-workspace.yaml in a pnpm monorepo root\'s package.json', async () => {
   const tree = await managerTreeOf('pnpm', 'vite-react', 'monorepo');
   const rootPackage = contentOf(tree, 'package.json');

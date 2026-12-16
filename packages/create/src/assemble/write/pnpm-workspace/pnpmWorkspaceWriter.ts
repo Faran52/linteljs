@@ -1,8 +1,7 @@
+import { overridesOf } from '../../utils/installUtils';
 import {
-  isShare,
   releaseAgeExcludedOf,
   type Share,
-  stringOf,
   stringsOf,
 } from '../../utils/shareUtils';
 
@@ -19,33 +18,15 @@ const allowBuildsOf = (share: Share): string[] => {
     });
 };
 
-const overridesOf = (share: Share, versions: Readonly<Record<string, string>>): string[] => {
-  const value = share['overrides'];
-
-  if (value === undefined) {
-    return [];
-  }
-
-  if (!Array.isArray(value)) {
-    throw new Error('share key overrides must be a list');
-  }
-
-  return value
-    .map((override) => {
-      if (!isShare(override)) {
-        throw new Error('share key overrides must list objects');
-      }
-
-      const name = stringOf(override, 'name');
-      const version = versions[name];
-
-      if (version === undefined) {
-        throw new Error(`${name} has no version`);
-      }
-
-      return `  '${stringOf(override, 'parent')}>${name}': '${version}'\n`;
-    })
-    .toSorted(byName);
+const overrideLinesOf = (share: Share, versions: Readonly<Record<string, string>>): string[] => {
+  return overridesOf(share, versions)
+    .map(({
+      parent,
+      name,
+      version,
+    }) => {
+      return `  '${parent}>${name}': '${version}'\n`;
+    });
 };
 
 const releaseAgeOf = (share: Share, versions: Readonly<Record<string, string>>): string[] => {
@@ -85,7 +66,7 @@ export const pnpmWorkspaceWriter = (
   const catalogEntries = catalogEntriesOf(catalog);
   const catalogued = catalogEntries.length === 0 ? [] : [blockOf('catalog', catalogEntries)];
   const allowBuilds = allowBuildsOf(share);
-  const overrides = overridesOf(share, versions);
+  const overrides = overrideLinesOf(share, versions);
   const excluded = blockOf('minimumReleaseAgeExclude', releaseAgeOf(share, versions));
   const releaseAge = `minimumReleaseAge: 2880\n${excluded}`;
   const builds = allowBuilds.length === 0 ? [] : [blockOf('allowBuilds', allowBuilds)];

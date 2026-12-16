@@ -110,32 +110,6 @@ it('leaves an empty block out', () => {
   expect(text).toBe(`${RELEASE_AGE}\noverrides:\n  '@analogjs/vite-plugin-angular>oxc-parser': '0.158.0'\n`);
 });
 
-it('throws on an override with no catalog version, naming it', () => {
-  const write = (): string => {
-    return pnpmWorkspaceWriter({ overrides: [
-      {
-        parent: 'parent',
-        name: 'unpinned',
-      },
-    ] }, VERSIONS, [], {});
-  };
-
-  expect(write).toThrow('unpinned has no version');
-});
-
-it('throws on overrides that are not a list of objects', () => {
-  const notList = (): string => {
-    return pnpmWorkspaceWriter({ overrides: 'lightningcss' }, VERSIONS, [], {});
-  };
-
-  const notObjects = (): string => {
-    return pnpmWorkspaceWriter({ overrides: ['lightningcss'] }, VERSIONS, [], {});
-  };
-
-  expect(notList).toThrow('share key overrides must be a list');
-  expect(notObjects).toThrow('share key overrides must list objects');
-});
-
 it('lists the workspace globs first when given', () => {
   const text = pnpmWorkspaceWriter({}, VERSIONS, [
     'apps/*',

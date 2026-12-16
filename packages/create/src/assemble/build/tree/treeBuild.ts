@@ -26,6 +26,7 @@ import {
   type DrawnFile,
 } from '../../read/drawer/drawerReader';
 import { type Given, layerReader } from '../../read/layer/layerReader';
+import { installRecordedOf } from '../../utils/installUtils';
 import {
   catalogOf,
   hostRecordedOf,
@@ -371,6 +372,13 @@ const rootGitignoreOf = (common: Share): TreeWrite[] => {
   return gitignore;
 };
 
+// The package.json at the install root: the host and the install settings of the project's share.
+const rootRecordedOf = (rootShare: Share, projectShare: Share, host: Host): Share => {
+  const hostRecorded = hostRecordedOf(rootShare, host);
+
+  return installRecordedOf(hostRecorded, projectShare, VERSIONS, host.packageManager);
+};
+
 // The project folder's tooling, the manager's files and the files generated from the root share (the workspace root's
 // and the project folder's) go to the root at bare paths, the project's src/ and every other write under its dir.
 const workspaceWritesOf = async (
@@ -400,7 +408,7 @@ const workspaceWritesOf = async (
   const catalogued = CATALOG_MANAGERS.includes(host.packageManager);
   const catalog = catalogOf([share, rootShare], VERSIONS);
   const rootPackageShare = host.packageManager === 'bun' ? workspacesCataloguedOf(rootShare, catalog) : rootShare;
-  const recordedRootShare = hostRecordedOf(rootPackageShare, host);
+  const recordedRootShare = rootRecordedOf(rootPackageShare, share, host);
   const rootGenerated = [
     packageJsonOf(recordedRootShare, host, catalogued),
     ...managerFilesOf([share, rootShare], host, WORKSPACE_GLOBS, catalog),
@@ -458,7 +466,7 @@ export const selectionBuild = async (
   const shellWrites = await unplacedOf(shell, read);
   const managerFiles = workspace === null ? managerFilesOf([share], host, [], {}) : [];
   const catalogued = workspace !== null && CATALOG_MANAGERS.includes(host.packageManager);
-  const packageShare = workspace === null ? hostRecordedOf(share, host) : share;
+  const packageShare = workspace === null ? rootRecordedOf(share, share, host) : share;
   const packageFiles = [packageJsonOf(packageShare, host, catalogued), ...managerFiles];
   const generated = generatedOf(share, answers, packageFiles, {
     name,
