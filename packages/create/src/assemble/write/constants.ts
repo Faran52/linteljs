@@ -19,9 +19,9 @@ interface ConditionAnswers {
   values: readonly string[];
 }
 
-// Each script an agent's settings run sits here, whatever the agent.
 export const PLUGIN_DIR = 'plugins/linteljs';
 
+// Each script an agent's settings run sits here, whatever the agent.
 export const HOOKS_DIR = 'plugins/linteljs/hooks';
 
 const SKILL = 'plugins/linteljs/skills/linteljs/SKILL.md';
