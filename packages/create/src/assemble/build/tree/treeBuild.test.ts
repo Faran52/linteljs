@@ -2482,6 +2482,30 @@ it.each(TARGETS)('makes a %s project a private ES module, as a monorepo\'s root 
   expect(monorepoModules).toEqual(['package.json', `${folder}/demo-app/package.json`]);
 });
 
+it('gives a typescript library the version and entry points its build fills', async () => {
+  const tree = await managerTreeOf('npm', 'typescript', 'single');
+  const packageJson = shareParsed(writtenOf(tree, 'package.json'));
+  const entryPoints = pick(packageJson, [
+    'version',
+    'types',
+    'exports',
+    'files',
+  ]);
+
+  expect(entryPoints).toEqual({
+    version: '0.0.0',
+    types: './dist/index.d.ts',
+    exports: {
+      '.': {
+        types: './dist/index.d.ts',
+        default: './dist/index.js',
+      },
+      './package.json': './package.json',
+    },
+    files: ['dist'],
+  });
+});
+
 const HOOK_SCRIPTS: [Host['packageManager'], string, string][] = [
   [
     'pnpm',
