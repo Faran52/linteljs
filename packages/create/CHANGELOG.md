@@ -236,9 +236,9 @@ when a version's change lives in a sibling it is described there instead:
   workspace name follows the npm-name rule; a project name is kebab-case, so `my_app` lands in `apps/my-app`. A
   package asks nothing beyond its name and kind, and the type safety, agents and plugins questions come once.
   `--existing` stays a single repo: it asks no layout, and refuses `--layout monorepo`.
-- `--project <name>` and `--kind app|package` write a monorepo in one run: the answer flags after a `--project`
-  apply to that project, and the run asks nothing, with or without `--yes`. `--kind package` refuses every
-  per-project answer flag.
+- `--project <name>`, up to 20 times, writes a monorepo in one run: the answer flags after a `--project` apply to
+  that project, and the run asks nothing, with or without `--yes`. `--target typescript` opens a package, any other
+  target an app.
 - A monorepo's agent rules: `repo-structure` and `testing` get one copy per framework, `<rule>.<framework>` or
   `<rule>.package`, the other rules one copy each, globbed over the project directories they serve. Each project
   gets its own `AGENTS.md` with its facts, and each root adapter a projects block that `sync`

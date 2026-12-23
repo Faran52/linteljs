@@ -35,7 +35,6 @@ import {
 import {
   ADD_REFUSAL,
   NOTHING_ANSWERED,
-  PROJECT_REFUSAL,
 } from './constants';
 import { main, type MainDeps } from './main';
 
@@ -244,6 +243,102 @@ describe('a dropped agent', () => {
   });
 });
 
+describe('a monorepo of three projects', () => {
+  const RULES = 'plugins/linteljs/skills/linteljs/references/';
+
+  const isKeptRule = (path: string): boolean => {
+    return path.startsWith(RULES) || path.startsWith('.cursor/rules/');
+  };
+
+  const monorepoOf = (agents: string): string[] => {
+    const argv = [
+      'shop',
+      '--no-install',
+      '--project',
+      'web',
+      '--target',
+      'next',
+      '--agents',
+      agents,
+      '--project',
+      'mobile',
+      '--target',
+      'expo',
+      '--project',
+      'core',
+      '--target',
+      'typescript',
+    ];
+
+    return argv;
+  };
+
+  it('writes and records every project, asking nothing', async () => {
+    const prompter = answering('unasked');
+
+    await main(monorepoOf('cursor'), depsOf({
+      prompter,
+      isTerminal: true,
+    }));
+
+    const written = await filesUnder(join(root, 'shop'));
+    const recorded = await readFile(join(root, 'shop', 'linteljs.config.json'), 'utf8');
+
+    expect(prompter.select).not.toHaveBeenCalled();
+    expect(prompter.multiselect).not.toHaveBeenCalled();
+
+    expect(written).toEqual(expect.arrayContaining([
+      'apps/web/package.json',
+      'apps/mobile/package.json',
+      'packages/core/package.json',
+    ]));
+
+    expect(recorded).toMatch(/"name": "web"[^]*"name": "mobile"[^]*"name": "core"/u);
+  });
+
+  it('writes nothing on a second identical run', async () => {
+    await main(monorepoOf('cursor'), depsOf());
+
+    const first = await filesUnder(join(root, 'shop'));
+    const sink = silentPrinter();
+
+    await main(monorepoOf('cursor'), depsOf({ printer: sink }));
+
+    const second = await filesUnder(join(root, 'shop'));
+    const notices = vi.mocked(sink.notice)
+      .mock.calls
+      .flat()
+      .filter((message) => {
+        return message.includes('linteljs-') || message.includes('.bak');
+      });
+
+    expect(second).toEqual(first);
+    expect(notices).toEqual([]);
+  });
+
+  it('drops one agent\'s files and keeps every project\'s rules', async () => {
+    await main(monorepoOf('cursor,copilot'), depsOf());
+
+    const before = await filesUnder(join(root, 'shop'));
+
+    await main(monorepoOf('cursor'), depsOf());
+
+    const after = await filesUnder(join(root, 'shop'));
+    const keptBefore = before.filter(isKeptRule);
+    const keptAfter = after.filter(isKeptRule);
+    const copilotAfter = after
+      .filter((path) => {
+        return path.startsWith('.github/instructions/');
+      });
+
+    expect(before).toContain('.github/instructions/linteljs-testing.react-native.instructions.md');
+    expect(copilotAfter).toEqual([]);
+    expect(keptAfter).toEqual(keptBefore);
+    expect(keptAfter).toContain('.cursor/rules/linteljs-testing.next.mdc');
+    expect(keptAfter).toContain(`${RULES}testing.package.md`);
+  });
+});
+
 describe('a conflict', () => {
   const changedRun = async (deps: Partial<MainDeps>, argv: readonly string[]): Promise<string> => {
     await main(CREATE, depsOf());
@@ -324,17 +419,6 @@ describe('the command line', () => {
     const run = main(['--add', 'web'], depsOf());
 
     await expect(run).rejects.toThrow(ADD_REFUSAL);
-  });
-
-  it('refuses --project until the add slice', async () => {
-    const run = main([
-      '--layout',
-      'monorepo',
-      '--project',
-      'web',
-    ], depsOf());
-
-    await expect(run).rejects.toThrow(PROJECT_REFUSAL);
   });
 
   it('refuses a run with no terminal, no --yes and no answer flag, writing nothing', async () => {

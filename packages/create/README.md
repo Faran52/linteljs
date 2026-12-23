@@ -139,8 +139,6 @@ npx @linteljs/create my-app --target sveltekit --libraries zod,es-toolkit
                     install it; with --kind app it takes the answer flags or asks the App questions
   --project <name>  open a monorepo project (repeatable); the answer flags after it, but --layout,
                     --type-safety, --agents and --plugins, apply to it alone
-  --kind <kind>     app or package, a TypeScript package that takes no answer flags; app is the
-                    default after --project, package with --add
   --version, -v
   --help, -h
 ```
@@ -151,20 +149,21 @@ it takes the directory's. Ctrl+C writes nothing.
 ## Monorepos
 
 A monorepo holds 1 to 20 projects, each an app in `apps/<name>/` or a TypeScript package in `packages/<name>/`.
-The questions run in this order: `Project name` for the workspace (an npm package name, which names the root
-`<name>-workspace`), the layout, `How many projects?`, then for each `Project <n> name` and `Project <n> kind`,
-and for an app the framework and its questions. A package asks nothing more. The type safety, agents and plugins
-questions come once, for the whole workspace. A project name is kebab-case, unique, and not the root's.
+The run's name is the workspace's, and names the root package `<name>-workspace`. Without `--project`, a monorepo
+starts with one project under that same name. A project name is kebab-case, unique, and not the root package's.
 
 ```bash
 npx @linteljs/create shop --layout monorepo --project web --target next --styling tailwind \
-  --project mobile --target expo --project core --kind package
+  --project mobile --target expo --project core --target typescript
 ```
 
 Each `--project <name>` opens a project, and the answer flags after it apply to it alone; `--layout`,
 `--type-safety`, `--agents` and `--plugins` apply to the workspace wherever they sit. A run with `--project`
-takes every answer from its flags and the defaults and asks nothing, with or without `--yes`. `--kind` is `app` by
-default, and `--kind package` refuses every answer flag after its `--project`.
+takes every answer from its flags and the defaults and asks nothing, with or without `--yes`. `--target typescript`
+opens a package, and a `--project` with no `--target` is a `vite-react` app.
+
+The root holds one version catalog (pnpm and Bun), one set of install settings, one `linteljs.config.json` and
+one set of agent files, each for every project.
 
 ## Existing projects and updates
 

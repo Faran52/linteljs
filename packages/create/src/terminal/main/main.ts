@@ -10,7 +10,7 @@ import { changesWrite } from '@apply/write/changes/changesWrite';
 import { treeBuild } from '@assemble/build/tree/treeBuild';
 import { Refused } from '@choices/errors/refused/refusedError';
 import { catalogsReader } from '@choices/read/catalogs/catalogsReader';
-import { manifestReader } from '@choices/read/manifest/manifestReader';
+import { type Answered, manifestReader } from '@choices/read/manifest/manifestReader';
 import { configRecord } from '@choices/record/config/configRecord';
 import { shellOffersOf } from '@choices/utils/shellUtils';
 import { freeBackup, TEMPLATES_ROOT } from '@disk';
@@ -19,10 +19,12 @@ import { worldReader } from '@reconcile/read/world/worldReader';
 import { changesRun } from '@reconcile/run/changes/changesRun';
 import { type Change } from '@reconcile/types';
 import { planResolve } from '@resolve/plan/planResolve';
+import { type RawProject, type RawProjects } from '@resolve/types';
 
 import { checksRun } from '../../verify/run/checks/checksRun';
 import {
   argumentError,
+  type CliOptions,
   packageVersion,
   parseCliArgs,
   usage,
@@ -38,7 +40,6 @@ import {
   ADD_REFUSAL,
   NO_SHELL,
   NOTHING_ANSWERED,
-  PROJECT_REFUSAL,
 } from './constants';
 
 export interface MainDeps {
@@ -98,6 +99,63 @@ const approvalOf = async (
   };
 };
 
+// A project's own answers over the workspace's; with no --project the run is one unnamed project.
+const rawProjectsOf = ({ answers, projects }: CliOptions): RawProjects => {
+  const [first, ...rest] = projects
+    .map((project) => {
+      const raw: RawProject = {
+        name: project.name,
+        answered: {
+          ...answers,
+          ...project.answers,
+        },
+      };
+
+      return raw;
+    });
+
+  if (first === undefined) {
+    const unnamed: RawProjects = [{ answered: answers }];
+
+    return unnamed;
+  }
+
+  const raws: RawProjects = [first, ...rest];
+
+  return raws;
+};
+
+const eachAnswered = async (
+  projects: RawProjects,
+  ask: (answered: Answered) => Promise<Answered>,
+): Promise<RawProjects> => {
+  const askedOf = async (project: RawProject): Promise<RawProject> => {
+    const answered = await ask(project.answered);
+    const asked: RawProject = {
+      ...project,
+      answered,
+    };
+
+    return asked;
+  };
+
+  const [first, ...rest] = projects;
+  const askedFirst = await askedOf(first);
+  const askedRest = await Promise.all(rest.map(askedOf));
+
+  const asked: RawProjects = [askedFirst, ...askedRest];
+
+  return asked;
+};
+
+const targetOf = ({ target }: Answered): string => {
+  if (typeof target !== 'string') {
+    throw new Refused('--target names one shell');
+  }
+
+  return target;
+};
+
 export const main = async (argv: readonly string[], given: Partial<MainDeps> = {}): Promise<void> => {
   const deps: MainDeps = {
     prompter: inquirerPrompter,
@@ -131,10 +189,6 @@ export const main = async (argv: readonly string[], given: Partial<MainDeps> = {
     throw new Refused(ADD_REFUSAL);
   }
 
-  if (options.projects.length > 0) {
-    throw new Refused(PROJECT_REFUSAL);
-  }
-
   // Measured: four of seven agents piped `/dev/null` and silently took the default target.
   if (!options.yes && !deps.isTerminal) {
     throw new Refused(NOTHING_ANSWERED);
@@ -151,22 +205,28 @@ export const main = async (argv: readonly string[], given: Partial<MainDeps> = {
     .filter((question) => {
       return question.key === 'target';
     });
-  const targeted = await questionsAsk(prompter, targetQuestions, NO_SHELL, options.answers);
-  const { target } = targeted;
+  const raws = rawProjectsOf(options);
+  const targeted = await eachAnswered(raws, async (answered) => {
+    return await questionsAsk(prompter, targetQuestions, NO_SHELL, answered);
+  });
+  const targets = targeted
+    .map(({ answered }) => {
+      return targetOf(answered);
+    });
+  const catalogOf = await catalogsReader(questions, TEMPLATES_ROOT, targets);
+  const projects = await eachAnswered(targeted, async (answered) => {
+    const target = targetOf(answered);
+    const catalog = catalogOf(target);
 
-  if (typeof target !== 'string') {
-    throw new Refused('--target names one shell');
-  }
-
-  const catalogOf = await catalogsReader(questions, TEMPLATES_ROOT, [target]);
-  const answered = await questionsAsk(prompter, questions, catalogOf(target), targeted);
+    return await questionsAsk(prompter, questions, catalog, answered);
+  });
   const directory = resolve(deps.cwd, options.name);
   const sink = deps.printer;
 
   const { plan, tree } = await staged(sink, 'Plan', async () => {
     const resolved = planResolve({
       directory,
-      projects: [{ answered }],
+      projects,
       host,
       install: options.install,
     }, questions, catalogOf);

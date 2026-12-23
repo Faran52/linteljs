@@ -206,6 +206,22 @@ describe('argumentError', () => {
     expect(error).toBe(PROJECT_NEEDS_MONOREPO);
   });
 
+  it('takes 20 projects and refuses one more', () => {
+    const flags = Array.from({ length: 21 }, (_, index) => {
+      const flag = ['--project', `app-${String(index)}`];
+
+      return flag;
+    });
+    const twenty = flags
+      .slice(0, 20)
+      .flat();
+    const passed = errorOf(...twenty);
+    const refused = errorOf(...flags.flat());
+
+    expect(passed).toBeUndefined();
+    expect(refused).toBe('A monorepo holds 1 to 20 projects, not 21.');
+  });
+
   it.each([
     [['--project', 'Web']],
     [[

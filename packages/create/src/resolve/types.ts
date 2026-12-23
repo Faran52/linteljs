@@ -17,9 +17,11 @@ export interface RawProject {
 }
 
 // Every project's answers carry the workspace's.
+export type RawProjects = readonly [RawProject, ...RawProject[]];
+
 export interface RawAnswers {
   readonly directory: string;
-  readonly projects: readonly [RawProject, ...RawProject[]];
+  readonly projects: RawProjects;
   readonly host: Host;
   readonly install: boolean;
 }

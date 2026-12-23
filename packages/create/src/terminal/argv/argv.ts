@@ -6,6 +6,7 @@ import packageJson from '../../../package.json' with { type: 'json' };
 
 import {
   CLI_OPTIONS,
+  MAX_PROJECTS,
   PACKAGE_NAME_RULE,
   PROJECT_DIR_NAME_RULE,
   PROJECT_NAME_RULE,
@@ -110,6 +111,10 @@ const projectsError = (options: CliOptions): string | undefined => {
 
   if (projects.length > 0 && options.answers.layout !== 'monorepo') {
     return PROJECT_NEEDS_MONOREPO;
+  }
+
+  if (projects.length > MAX_PROJECTS) {
+    return `A monorepo holds 1 to ${String(MAX_PROJECTS)} projects, not ${String(projects.length)}.`;
   }
 
   const names = projects
