@@ -68,13 +68,6 @@ export const INSTALL: Record<PackageManager, string[]> = {
   bun: ['bun', 'install'],
 };
 
-export const LOCKFILES: Record<PackageManager, string> = {
-  pnpm: 'pnpm-lock.yaml',
-  npm: 'package-lock.json',
-  yarn: 'yarn.lock',
-  bun: 'bun.lock',
-};
-
 export const EXPO_DOCTOR: Record<PackageManager, string[]> = {
   pnpm: [
     'pnpm',

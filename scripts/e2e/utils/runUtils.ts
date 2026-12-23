@@ -9,7 +9,6 @@ import {
   ADDED_TARGET,
   EXPO_DOCTOR,
   INSTALL,
-  LOCKFILES,
   WORKSPACE_NAME,
 } from '../constants.ts';
 
@@ -102,12 +101,8 @@ const installed = async ({
   });
 };
 
-// What was committed is as it was, and the only new file is the lockfile.
-const expectClean = async ({
-  run,
-  manager,
-  root,
-}: CaseRun, after: string): Promise<void> => {
+// What was committed is as it was. An install may add files, such as the lockfile and MSW's worker.
+const expectUnchanged = async ({ run, root }: CaseRun, after: string): Promise<void> => {
   const status = await run({
     step: `git status after ${after}`,
     argv: [
@@ -121,7 +116,7 @@ const expectClean = async ({
   const changed = status
     .split('\n')
     .filter((line) => {
-      return line !== '' && !line.endsWith(` ${LOCKFILES[manager]}`);
+      return line !== '' && !line.startsWith('?? ');
     });
 
   if (changed.length > 0) {
@@ -173,7 +168,7 @@ const gatePassed = async (caseRun: CaseRun, dirs: readonly string[]): Promise<vo
     await scriptRun(caseRun, 'lint:css:fix', dir);
   }
 
-  await expectClean(caseRun, 'lint:fix');
+  await expectUnchanged(caseRun, 'lint:fix');
 
   // The last is the root where there is one, and its `check` runs every project's.
   const checked = dirs.slice(-1);
@@ -225,7 +220,6 @@ const grown = async (caseRun: CaseRun): Promise<void> => {
   ]);
 
   await installed(caseRun);
-  // Through the hooks the first install set up.
   await committed(caseRun, `feat: add the ${ADDED_NAME} project`);
   await gatePassed(caseRun, [join(root, 'apps', ADDED_NAME)]);
   await expectNothingWritten(caseRun, 'sync', root, ['sync']);
@@ -263,7 +257,9 @@ export const caseRan = async (item: E2eCase, run: Runner, cli: Cli, dir: string)
   }
 
   await installed(caseRun);
-  await expectClean(caseRun, 'install');
+  await expectUnchanged(caseRun, 'install');
+  // Through the hooks that install set up.
+  await committed(caseRun, 'chore: add what the install wrote');
   await gatePassed(caseRun, dirs);
   await expectNothingWritten(caseRun, 'create again', dir, args);
 
