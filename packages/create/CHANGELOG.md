@@ -16,7 +16,8 @@ when a version's change lives in a sibling it is described there instead:
   the target's official scaffolder.
 - **`--skip-scaffold` is now `--existing`, and `--fresh` is gone.** `--existing` runs in the directory that already
   exists rather than making `<name>/`. It writes the tooling and never a starter file, takes no name, and refuses
-  a run that asks nothing and names no `--target`.
+  a run that asks nothing and names no `--target`. Where `linteljs.config.json` is there its answers are used, and the
+  run names each answer flag it was given and did not use.
 - **The package manager is no longer asked.** The manager that runs `create` is the project's, read from
   `npm_config_user_agent`, else a lockfile in the directory, else npm, and recorded with its exact version. One
   below its floor is refused, never upgraded: pnpm 10.26, npm 9.6.5, Yarn 4, Bun 1.4. Yarn 1 is refused too.

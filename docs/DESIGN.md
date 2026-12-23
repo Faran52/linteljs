@@ -886,7 +886,8 @@ on disk, and `apply/` writes the difference.
 - `create` compares every path, each under its `POLICY` (`reconcile/constants.ts`): `owned` is rewritten, `birth-only`
   is written once, `merged` keeps the project's entries, and `ask-backup` asks before it replaces.
 - `create --existing` compares what `STANDARD` lists and the agent files, each under its `POLICY`. The rest is a
-  starter's, and a starter planted in a project that has its own source would only be deleted.
+  starter's, and a starter planted in a project that has its own source would only be deleted. Recorded answers win over
+  answer flags, which the run names as not used.
 - `sync` builds the same Tree from the recorded answers, for every project, so no other project's rule reads as
   stale, and compares the plugin and the agent files (`reconcile/run/agent-files/`), then the `@linteljs/*` ranges,
   the lint peers and the ESLint configs. No script, other dependency, `tsconfig.json`, workflow or build config is

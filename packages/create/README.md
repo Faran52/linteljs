@@ -191,8 +191,9 @@ Run `sync` through the project's own manager, `pnpm dlx`, `npx`, `yarn dlx` or `
 project whose `devEngines` names another manager, as a generated one does. The generated README names the one to use.
 
 `--existing` applies the standard to the single repo you run it in, on the answers `linteljs.config.json` records if it
-exists, else on your flags or the questions. It never guesses a framework, so a run that asks nothing needs `--target`.
-It takes no name: the project keeps the one `package.json` records, else the directory's.
+exists, else on your flags or the questions. Answer flags beside a recorded config are not used, and the run names
+them. It never guesses a framework, so a run that asks nothing needs `--target`. It takes no name: the project keeps
+the one `package.json` records, else the directory's.
 
 It writes the tooling and never a starter file. `package.json`, `.gitignore` and the package manager's file are merged; a
 build or framework config, test setup, `README.md` or CI workflow you have stays as it is; any other file that differs, such as

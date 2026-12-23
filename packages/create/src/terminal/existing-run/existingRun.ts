@@ -52,14 +52,26 @@ const nameOf = async (root: string): Promise<string> => {
 
 // On the manager and the answers the config records.
 const recordedPlanning = async (
-  { install }: Existing,
+  { answers, install }: Existing,
   questions: readonly Question[],
-  { cwd }: MainDeps,
+  { cwd, printer }: MainDeps,
 ): Promise<Planning> => {
   const { workspace, catalogOf } = await recordedRead(cwd, questions);
 
   if (workspace.answers.layout === 'monorepo') {
     throw new Refused(EXISTING_MONOREPO);
+  }
+
+  const ignored = questions
+    .filter(({ key }) => {
+      return Object.hasOwn(answers, key);
+    })
+    .map(({ flag }) => {
+      return `--${flag}`;
+    });
+
+  if (ignored.length > 0) {
+    printer.notice(`${ignored.join(', ')} not used: the answers are the ones ${CONFIG_PATH} records.`);
   }
 
   const planning: Planning = {

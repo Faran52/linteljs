@@ -261,6 +261,37 @@ describe('a workspace linteljs wrote', () => {
     expect(after).toStrictEqual(before);
   });
 
+  it('names the answer flags it leaves out for the recorded answers', async () => {
+    await createIn('--target', 'typescript');
+
+    const flagged = depsOf();
+    const bare = depsOf();
+
+    await existingRun({
+      ...YES,
+      answers: {
+        typeSafety: 'relaxed',
+        target: 'next',
+      },
+    }, questions, flagged);
+
+    await existingRun({
+      ...YES,
+      answers: {},
+    }, questions, bare);
+
+    const record = await textOf('linteljs.config.json');
+    const [flaggedNotice] = noticesOf(flagged);
+    const bareNotices = noticesOf(bare);
+
+    expect(record).toContain('"target": "typescript"');
+
+    expect(flaggedNotice).toBe('--target, --type-safety not used: '
+      + 'the answers are the ones linteljs.config.json records.');
+
+    expect(bareNotices).not.toContainEqual(expect.stringContaining('not used'));
+  });
+
   it('installs on the recorded manager unless told not to', async () => {
     vi.mocked(runSpawn).mockResolvedValue({
       status: 0,
