@@ -10,6 +10,7 @@ import {
   readdir,
   readFile,
   rename,
+  rmdir,
   unlink,
 } from 'node:fs/promises';
 import { join, relative } from 'node:path';
@@ -139,6 +140,22 @@ export const fileRename = async (from: string, to: string): Promise<void> => {
 
 export const fileRemove = async (path: string): Promise<void> => {
   await unlink(path);
+};
+
+// False where the folder still holds something, which stays.
+export const emptyFolderRemove = async (path: string): Promise<boolean> => {
+  try {
+    await rmdir(path);
+
+    return true;
+  }
+  catch (error) {
+    if (hasCode(error, 'ENOTEMPTY')) {
+      return false;
+    }
+
+    throw error;
+  }
 };
 
 export const fileModeSet = async (path: string, mode: number): Promise<void> => {

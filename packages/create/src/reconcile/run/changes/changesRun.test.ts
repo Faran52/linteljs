@@ -452,6 +452,65 @@ describe('changesRun', () => {
     expect(again).toStrictEqual([]);
   });
 
+  it.each(['', 'apps/web/'])('removes the %sCLAUDE.md that only imports the AGENTS.md it removes', (dir) => {
+    const world: World = new Map([[`${dir}AGENTS.md`, BLOCK], [`${dir}CLAUDE.md`, '@AGENTS.md\n']]);
+    const changes = changesRun(EMPTY, world);
+
+    expect(changes).toStrictEqual([
+      {
+        kind: 'remove',
+        path: `${dir}AGENTS.md`,
+        needsApproval: false,
+      },
+      {
+        kind: 'remove',
+        path: `${dir}CLAUDE.md`,
+        needsApproval: false,
+      },
+    ]);
+  });
+
+  it.each([
+    [
+      'has text of its own',
+      BLOCK,
+      '@AGENTS.md\n\n# Mine\n',
+    ],
+    [
+      'is beside an AGENTS.md that keeps its own text',
+      `# Mine\n\n${BLOCK}`,
+      '@AGENTS.md\n',
+    ],
+    [
+      'is beside an AGENTS.md with nothing of ours',
+      '# Mine\n',
+      '@AGENTS.md\n',
+    ],
+    [
+      'is gone',
+      BLOCK,
+      null,
+    ],
+  ])('leaves a CLAUDE.md that %s', (_, agentsMd, claudeMd) => {
+    const world: World = new Map([['AGENTS.md', agentsMd], ['CLAUDE.md', claudeMd]]);
+    const paths = changesRun(EMPTY, world)
+      .map(({ path }) => {
+        return path;
+      });
+
+    expect(paths).not.toContain('CLAUDE.md');
+  });
+
+  it('leaves a CLAUDE.md beside a removed file that is not an AGENTS.md', () => {
+    const world: World = new Map([
+      ['.claude/settings.json', '{"enabledPlugins":{"linteljs@linteljs":true}}'],
+      ['.claude/CLAUDE.md', '@AGENTS.md\n'],
+    ]);
+    const changes = changesRun(EMPTY, world);
+
+    expect(changes).toHaveLength(1);
+  });
+
   it('leaves the AGENTS.md of a project the Tree does not write while the root one is written', () => {
     const tree: Tree = {
       writes: [writeOf('AGENTS.md', BLOCK)],

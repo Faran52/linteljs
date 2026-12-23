@@ -4,6 +4,8 @@ import { uniq } from 'es-toolkit';
 
 import { projectsWith, type RuleProject } from '../utils/ruleGroupUtils';
 
+import { AGENTS_IMPORT } from './constants';
+
 export interface ClaudeMd {
   path: string;
   content: string;
@@ -22,7 +24,7 @@ export const claudeMdWriter = (projects: readonly RuleProject[]): ClaudeMd[] => 
     .map((dir) => {
       const file: ClaudeMd = {
         path: posix.join(dir, 'CLAUDE.md'),
-        content: '@AGENTS.md\n',
+        content: `${AGENTS_IMPORT}\n`,
       };
 
       return file;

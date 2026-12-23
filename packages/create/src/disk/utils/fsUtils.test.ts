@@ -21,6 +21,7 @@ import {
 
 import {
   directoriesIn,
+  emptyFolderRemove,
   entryExists,
   exists,
   fileModeSet,
@@ -221,6 +222,32 @@ describe('fileRemove', () => {
     const isBesideLeft = await exists(beside);
     expect(isLeft).toBe(false);
     expect(isBesideLeft).toBe(true);
+  });
+});
+
+describe('emptyFolderRemove', () => {
+  it('deletes an empty folder and leaves one that holds a file', async () => {
+    const empty = join(cwd, 'empty');
+    const held = join(cwd, 'held');
+    await mkdir(empty);
+    await mkdir(held);
+    await writeFile(join(held, 'a.ts'), 'a\n');
+
+    const isEmptyRemoved = await emptyFolderRemove(empty);
+    const isHeldRemoved = await emptyFolderRemove(held);
+
+    const isEmptyLeft = await exists(empty);
+    const isFileLeft = await exists(join(held, 'a.ts'));
+    expect(isEmptyRemoved).toBe(true);
+    expect(isHeldRemoved).toBe(false);
+    expect(isEmptyLeft).toBe(false);
+    expect(isFileLeft).toBe(true);
+  });
+
+  it('passes on any other failure', async () => {
+    const removing = emptyFolderRemove(join(cwd, 'absent'));
+
+    await expect(removing).rejects.toThrow('ENOENT');
   });
 });
 

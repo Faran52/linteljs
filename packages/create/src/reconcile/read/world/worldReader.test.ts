@@ -117,13 +117,16 @@ describe('worldReader', () => {
       '.cursor/hooks.json',
       '.agents/plugins/marketplace.json',
       '.gemini/settings.json',
+      'CLAUDE.md',
       'apps/web/AGENTS.md',
+      'apps/web/CLAUDE.md',
       'packages/ui/AGENTS.md',
     ];
     const others = [
       'apps/AGENTS.md',
       'apps/web/src/AGENTS.md',
       'docs/AGENTS.md',
+      'docs/CLAUDE.md',
       'apps/web/.claude/settings.json',
       'packages/kit/README.md',
     ];

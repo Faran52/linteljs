@@ -21,6 +21,8 @@ import { isRemovable } from '../../utils/patternUtils';
 
 const PROJECT_PARENTS = ['apps', 'packages'];
 
+const MEMBER_FILES = ['AGENTS.md', 'CLAUDE.md'];
+
 // What an earlier run wrote under our names, which this Tree may no longer hold.
 const removableIn = async (root: string): Promise<string[]> => {
   const folders = uniq(REMOVABLE
@@ -45,15 +47,18 @@ const removableIn = async (root: string): Promise<string[]> => {
     .filter(isRemovable);
 };
 
-// The merged files an earlier run may have left entries in, a project's own AGENTS.md included.
+// The merged files an earlier run may have left entries in, and each CLAUDE.md that may import one of them.
 const strippedIn = async (root: string): Promise<string[]> => {
   const parents = PROJECT_PARENTS
     .map(async (parent) => {
       const names = await directoriesIn(join(root, parent));
 
       return names
-        .map((name) => {
-          return posix.join(parent, name, 'AGENTS.md');
+        .flatMap((name) => {
+          return MEMBER_FILES
+            .map((file) => {
+              return posix.join(parent, name, file);
+            });
         });
     });
   const perParent = await Promise.all(parents);
@@ -61,7 +66,11 @@ const strippedIn = async (root: string): Promise<string[]> => {
     .map(({ path }) => {
       return path;
     });
-  const paths = [...shared, ...perParent.flat()];
+  const paths = [
+    ...shared,
+    'CLAUDE.md',
+    ...perParent.flat(),
+  ];
   const lookups = paths
     .map(async (path) => {
       return await entryExists(join(root, path));

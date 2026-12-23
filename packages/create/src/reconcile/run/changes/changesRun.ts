@@ -1,4 +1,8 @@
+import { posix } from 'node:path';
+
 import { isNil } from 'es-toolkit';
+
+import { AGENTS_IMPORT } from '@assemble/write/claude-md/constants';
 
 import { type Tree, type TreeWrite } from '../../../verify/constants';
 import {
@@ -143,6 +147,27 @@ const stripsOf = (paths: ReadonlySet<string>, world: World): Change[] => {
     });
 };
 
+// A CLAUDE.md that says nothing but the import of an AGENTS.md this run deletes.
+const importsOf = (strips: readonly Change[], world: World): Change[] => {
+  return strips
+    .filter(({ kind, path }) => {
+      return kind === 'remove' && posix.basename(path) === 'AGENTS.md';
+    })
+    .map(({ path }) => {
+      const dir = posix.dirname(path);
+
+      return posix.join(dir, 'CLAUDE.md');
+    })
+    .filter((path) => {
+      const text = world
+        .get(path)
+        ?.trim();
+
+      return text === AGENTS_IMPORT;
+    })
+    .map(removalOf);
+};
+
 // A file of ours that this Tree does not write: the agent was dropped, or the rule holds for no project now.
 const removalsOf = (paths: ReadonlySet<string>, world: World): Change[] => {
   const found = [...world.keys()];
@@ -170,10 +195,12 @@ export const changesRun = (tree: Tree, world: World): Change[] => {
     });
   const paths = new Set(writtenPaths);
   const strips = stripsOf(paths, world);
+  const imports = importsOf(strips, world);
   const removals = removalsOf(paths, world);
   const changes = [
     ...written,
     ...strips,
+    ...imports,
     ...removals,
   ];
 

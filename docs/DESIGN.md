@@ -907,12 +907,13 @@ The runner-switch refusal runs first. Then:
   `linteljs-*` files in `.cursor/rules/`, `.github/instructions/` and `.agents/rules/`. The settings files of the
   chosen agents take our entries by their merge, and keep the project's.
   One no project needs now is deleted without asking, and the run names it. Only those names are: `linteljs-*` directly
-  in the three folders, and anything in `references/`. A birth-only file of a dropped agent stays; a merged one loses our entries
-  (What `sync` may delete).
+  in the three folders, and anything in `references/`. A birth-only file of a dropped agent stays, a bare `CLAUDE.md` aside; a merged
+  one loses our entries (What `sync` may delete).
 - **`AGENTS.md` is a marked block**: sync rewrites what stands between `<!-- linteljs:begin -->` and
   `<!-- linteljs:end -->`, and appends the block to a file with neither marker. One marker alone, the two reversed or
   a repeat is refused, since where the user's text starts would be a guess.
-- **`CLAUDE.md` is written once**, as `@AGENTS.md`, and is the user's from then on.
+- **`CLAUDE.md` is written once**, as `@AGENTS.md`, and is the user's from then on. It is deleted only while it says
+  nothing else, by the run that deletes the `AGENTS.md` beside it.
 - **The `@linteljs/*` versions missing or behind** are shown, then a y/N. A non-version range like `workspace:*` or
   `catalog:` never moves; a lint peer a monorepo's project lacks is written as its version, since the catalog may
   lack it too.
@@ -945,7 +946,8 @@ copied verbatim so an `--existing` project born from it gains nothing twice.
 plugin's `references/` and `codexHooks.json`, and each path in `PLUGIN_FILES`. A path there that the Tree does not
 write goes, so a dropped agent's files do, whatever the earlier answers were. A plugin file is matched by its whole
 path, so a project's own file beside ours stays. A plugin file renamed or no longer shipped leaves `PLUGIN_FILES`, and
-its old path has to be added to `REMOVABLE` for a sync to delete it.
+its old path has to be added to `REMOVABLE` for a sync to delete it. The folders under `plugins/linteljs/` a deletion
+empties go with it, that folder included; `.cursor/rules/` and the like may be the project's, so they stay.
 
 A merged file the Tree does not write loses our entries and keeps the project's (`STRIPPED`, `reconcile/strip/`). An
 entry is ours by its `linteljs` name, by a command under `plugins/linteljs/`, or by the markers of `AGENTS.md`; one

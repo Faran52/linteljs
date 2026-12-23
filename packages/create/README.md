@@ -203,7 +203,9 @@ would strand are yours to port. Otherwise it takes four steps:
    `.github/instructions/`, `.cursor/rules/` or `.agents/rules/`, and `.github/hooks/linteljs.json`. A settings file
    you share with linteljs (`.claude/settings.json`, `.cursor/hooks.json`, `.gemini/settings.json`,
    `.agents/plugins/marketplace.json`) and `AGENTS.md` lose linteljs's entries once no agent you kept reads them,
-   and keep yours; one that held linteljs's alone is deleted. No other file is ever deleted.
+   and keep yours; one that held linteljs's alone is deleted. A `CLAUDE.md` that says only `@AGENTS.md` goes with
+   the `AGENTS.md` it imports; with any other text, or beside an `AGENTS.md` that stays, it is never touched. The
+   folders of `plugins/linteljs/` this empties go too. No other file or folder is ever deleted.
 2. The `@linteljs/*` versions in `package.json` that are missing or behind are shown as a table, then a y/N. A range
    that is not a version, such as `workspace:*` or the `catalog:` a pnpm or Bun monorepo writes, is never moved.
 3. The peers `@linteljs/eslint-config` needs that are missing or behind get their own y/N; on yes they are
@@ -215,8 +217,8 @@ would strand are yours to port. Otherwise it takes four steps:
 Every step is asked before the first write, so Ctrl+C at one leaves the workspace as it was. `--yes` accepts every
 step. Without a terminal and without `--yes`, a step that would ask writes nothing, the run says so on stderr and
 exits 1. Declining a step exits 0. Nothing else is touched: your other dependencies and
-scripts, `tsconfig.json`, `.github/workflows/ci.yml`, the build and test configs, every `CLAUDE.md` you have (a missing
-one is written), the text of an `AGENTS.md` outside its linteljs block, `linteljs.config.json`, your README and the
+scripts, `tsconfig.json`, `.github/workflows/ci.yml`, the build and test configs, a `CLAUDE.md` with text of your own (a
+missing one is written), the text of an `AGENTS.md` outside its linteljs block, `linteljs.config.json`, your README and the
 starter source are yours after `create`. A project from 1.x, whose answers sit in `lintel.config.json`, runs `create --existing` once to
 move them; `sync` refuses it until then.
 
@@ -256,7 +258,7 @@ shows the gate's state for the work tree (passed, failed, running, stale or not 
 | Path | Written for | Owned by |
 | --- | --- | --- |
 | `plugins/linteljs/` | every project | linteljs |
-| `CLAUDE.md` | Claude Code | you; it imports the `AGENTS.md` beside it |
+| `CLAUDE.md` | Claude Code | you; it imports the `AGENTS.md` beside it, and goes with it while it says nothing else |
 | `.claude/settings.json` | Claude Code | you; linteljs merges its entries |
 | `AGENTS.md` | every agent | you, but the block between its two linteljs markers |
 | `.agents/plugins/marketplace.json` | Codex | you; linteljs merges its entries |

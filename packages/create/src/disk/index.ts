@@ -1,5 +1,6 @@
 export {
   directoriesIn,
+  emptyFolderRemove,
   entryExists,
   fileModeSet,
   fileRemove,

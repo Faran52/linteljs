@@ -1,4 +1,5 @@
 import {
+  mkdir,
   mkdtemp,
   readdir,
   readFile,
@@ -8,7 +9,7 @@ import {
   writeFile,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { byName } from '@mocks/byName';
 import {
@@ -45,6 +46,16 @@ const changeOf = (kind: WrittenChange['kind'], path: string, content: string): C
     content,
     needsApproval: kind === 'conflict',
   };
+  return change;
+};
+
+const removalOf = (path: string): Change => {
+  const change: Change = {
+    kind: 'remove',
+    path,
+    needsApproval: false,
+  };
+
   return change;
 };
 
@@ -164,12 +175,8 @@ describe('changesWrite', () => {
     await writeFile(join(root, 'mine.md'), 'mine\n');
     const approved = vi.fn(declineAll);
     const onNotice = vi.fn();
-    const changes: Change[] = [
-      {
-        kind: 'remove',
-        path: 'ours.md',
-        needsApproval: false,
-      },
+    const changes = [
+      removalOf('ours.md'),
       changeOf('create', 'b.ts', 'b\n'),
     ];
 
@@ -183,18 +190,58 @@ describe('changesWrite', () => {
     expect(onNotice).toHaveBeenCalledExactlyOnceWith('Removed ours.md: linteljs no longer writes it');
   });
 
+  it('deletes the plugin folders a removal empties, and no folder outside the plugin', async () => {
+    const paths = ['plugins/linteljs/hooks/utils/hostUtils.ts', '.cursor/rules/linteljs-testing.mdc'];
+
+    for (const path of paths) {
+      const folder = dirname(path);
+
+      await mkdir(join(root, folder), { recursive: true });
+      await writeFile(join(root, path), 'ours\n');
+    }
+
+    await changesWrite(paths.map(removalOf), root, declineAll, vi.fn());
+
+    const left = await readdir(root, { recursive: true });
+    const names = new Set(left);
+    const expected = new Set([
+      'plugins',
+      '.cursor',
+      '.cursor/rules',
+    ]);
+    expect(names).toStrictEqual(expected);
+  });
+
+  it('keeps a plugin folder that still holds a file, and those around it', async () => {
+    await mkdir(join(root, 'plugins/linteljs/hooks/utils'), { recursive: true });
+    await writeFile(join(root, 'plugins/linteljs/hooks/utils/hostUtils.ts'), 'ours\n');
+    await writeFile(join(root, 'plugins/linteljs/hooks/mineHook.ts'), 'mine\n');
+    const changes = [removalOf('plugins/linteljs/hooks/utils/hostUtils.ts')];
+
+    await changesWrite(changes, root, declineAll, vi.fn());
+
+    const left = await readdir(join(root, 'plugins/linteljs'), { recursive: true });
+    const names = new Set(left);
+    const expected = new Set(['hooks', 'hooks/mineHook.ts']);
+    expect(names).toStrictEqual(expected);
+  });
+
+  it('leaves alone a folder whose name only starts as the plugin\'s does', async () => {
+    await mkdir(join(root, 'plugins/linteljs-own'), { recursive: true });
+    await writeFile(join(root, 'plugins/linteljs-own/a.ts'), 'a\n');
+
+    await changesWrite([removalOf('plugins/linteljs-own/a.ts')], root, declineAll, vi.fn());
+
+    const left = await readdir(join(root, 'plugins'));
+    expect(left).toStrictEqual(['linteljs-own']);
+  });
+
   it('refuses a removal reached through a symbolic link, leaving its target in place', async () => {
     const prefix = join(tmpdir(), 'linteljs-changes-outside-');
     const outside = await mkdtemp(prefix);
     await writeFile(join(outside, 'a.md'), 'mine\n');
     await symlink(outside, join(root, 'link'));
-    const changes: Change[] = [
-      {
-        kind: 'remove',
-        path: 'link/a.md',
-        needsApproval: false,
-      },
-    ];
+    const changes = [removalOf('link/a.md')];
 
     const writing = changesWrite(changes, root, approveAll, vi.fn());
 

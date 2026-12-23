@@ -1,4 +1,8 @@
+import { posix } from 'node:path';
+
+import { PLUGIN_DIR } from '@assemble/write/constants';
 import {
+  emptyFolderRemove,
   fileModeSet,
   fileRemove,
   fileRename,
@@ -9,6 +13,22 @@ import {
 import { type Change } from '@reconcile/types';
 
 import { HUSKY_HOOK } from '../../constants';
+
+// The plugin's folders a removal leaves empty, innermost first; no other folder is ours to delete.
+const emptiedRemove = async (root: string, removed: string): Promise<void> => {
+  const folder = posix.dirname(removed);
+
+  if (!`${folder}/`.startsWith(`${PLUGIN_DIR}/`)) {
+    return;
+  }
+
+  const path = await safeProjectPath(root, folder);
+  const isRemoved = await emptyFolderRemove(path);
+
+  if (isRemoved) {
+    await emptiedRemove(root, folder);
+  }
+};
 
 // In order, one at a time: a declined conflict stays as it is and the rest still land.
 export const changesWrite = async (
@@ -22,6 +42,7 @@ export const changesWrite = async (
 
     if (change.kind === 'remove') {
       await fileRemove(path);
+      await emptiedRemove(root, change.path);
       onNotice(`Removed ${change.path}: linteljs no longer writes it`);
       continue;
     }
