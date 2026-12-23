@@ -45,6 +45,8 @@
     "!templates/project/plugins/**/*.test.ts",
     "!templates/project/plugins/**/*.test.tsx",
     "!templates/project/plugins/linteljs/tsconfig.json",
+    "!templates/project/plugins/linteljs/hooks/checkRecordHook.ts",
+    "!templates/project/plugins/linteljs/hooks/commitGateHook.ts",
     "!templates/project/plugins/linteljs/hooks/tsconfig.json",
     "!templates/project/plugins/linteljs/hooks/tsconfig.node.json",
     "!templates/project/typeSafety/relaxed/src/typings/tsconfig.json",
