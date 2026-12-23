@@ -1,4 +1,8 @@
-import { HOOKS_DIR, PLUGIN_FILES } from '@assemble/write/constants';
+import {
+  HOOKS_DIR,
+  PLUGIN_DIR,
+  PLUGIN_FILES,
+} from '@assemble/write/constants';
 import { REFERENCES_DIR } from '@assemble/write/rule-references/constants';
 
 import { bunfigMerge } from './merge/bunfig/bunfigMerge';
@@ -199,6 +203,12 @@ export const REMOVABLE: readonly string[] = [
   '.github/hooks/linteljs.json',
   `${REFERENCES_DIR}/**`,
   `${HOOKS_DIR}/codexHooks.json`,
+  // 1.x's.
+  `${PLUGIN_DIR}/.claude-plugin/marketplace.json`,
+  `${HOOKS_DIR}/banned-pattern-guard.sh`,
+  `${HOOKS_DIR}/commandParser.js`,
+  `${HOOKS_DIR}/eslint-fix-warning.sh`,
+  `${HOOKS_DIR}/git-safety-guard.sh`,
   ...Object.values(PLUGIN_FILES).flat(),
 ];
 

@@ -948,7 +948,8 @@ copied verbatim so an `--existing` project born from it gains nothing twice.
 ### What `sync` may delete
 
 `REMOVABLE` (`reconcile/constants.ts`) names it: our `linteljs-*` rule files, `.github/hooks/linteljs.json`, the
-plugin's `references/` and `codexHooks.json`, and each path in `PLUGIN_FILES`. A path there that the Tree does not
+plugin's `references/` and `codexHooks.json`, 1.x's four hook scripts and `marketplace.json`, and each path in
+`PLUGIN_FILES`. A path there that the Tree does not
 write goes, so a dropped agent's files do, whatever the earlier answers were. A plugin file is matched by its whole
 path, so a project's own file beside ours stays. A plugin file renamed or no longer shipped leaves `PLUGIN_FILES`, and
 its old path has to be added to `REMOVABLE` for a sync to delete it. The folders under `plugins/linteljs/` a deletion

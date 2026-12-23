@@ -65,6 +65,11 @@ describe('isRemovable', () => {
     'plugins/linteljs/hooks/codexHooks.json',
     'plugins/linteljs/hooks/gitSafetyGuardHook.ts',
     'plugins/linteljs/.claude-plugin/plugin.json',
+    'plugins/linteljs/.claude-plugin/marketplace.json',
+    'plugins/linteljs/hooks/banned-pattern-guard.sh',
+    'plugins/linteljs/hooks/commandParser.js',
+    'plugins/linteljs/hooks/eslint-fix-warning.sh',
+    'plugins/linteljs/hooks/git-safety-guard.sh',
   ])('takes %s', (path) => {
     const removable = isRemovable(path);
 
@@ -82,6 +87,8 @@ describe('isRemovable', () => {
     'apps/web/.cursor/rules/linteljs-testing.mdc',
     '.github/hooks/mine.json',
     'plugins/linteljs/hooks/mineHook.ts',
+    'plugins/linteljs/hooks/mine-guard.sh',
+    '.claude/hooks/git-safety-guard.sh',
     'plugins/linteljs/skills/mine/SKILL.md',
     'plugins/linteljs/README.md',
     '.claude/settings.json',

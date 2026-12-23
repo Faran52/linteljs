@@ -208,7 +208,7 @@ would strand are yours to port. Otherwise it takes four steps:
    each agent's `linteljs-*` rule files, linteljs's entries in the settings files you share with it, and the block
    between `<!-- linteljs:begin -->` and `<!-- linteljs:end -->` in every `AGENTS.md`, whose other text is yours.
    A file of ours that nothing needs now, such as a dropped agent's, is deleted, and the run names each one: a file
-   linteljs ships in `plugins/linteljs/`, anything in the plugin's `references/`, a `linteljs-*` file in
+   linteljs ships in `plugins/linteljs/`, or shipped there in 1.x, anything in the plugin's `references/`, a `linteljs-*` file in
    `.github/instructions/`, `.cursor/rules/` or `.agents/rules/`, and `.github/hooks/linteljs.json`. A settings file
    you share with linteljs (`.claude/settings.json`, `.cursor/hooks.json`, `.gemini/settings.json`,
    `.agents/plugins/marketplace.json`) and `AGENTS.md` lose linteljs's entries once no agent you kept reads them,

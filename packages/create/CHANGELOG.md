@@ -36,7 +36,8 @@ when a version's change lives in a sibling it is described there instead:
   `tailwind: { entryPoint }` where the target has a stylesheet. Next and Nuxt no longer list their build
   output in `ignores`: their layers ignore it.
 - **The agent hooks are TypeScript run by `node`.** `plugins/linteljs/hooks/` holds `hooks.json` and the `*Hook.ts`
-  scripts; the `.sh` hooks and `commandParser.js` are gone and `sync` removes them. Reinstall the plugin in Codex
+  scripts; the `.sh` hooks, `commandParser.js` and `.claude-plugin/marketplace.json` are gone, and `sync` and
+  `create --existing` remove them. Reinstall the plugin in Codex
   after a `sync` that changes `plugins/linteljs/`, since Codex runs a cached copy.
 - **`sync` writes only `plugins/linteljs/` and the agent files without asking, and asks before each other step.**
   `--force` is gone,
