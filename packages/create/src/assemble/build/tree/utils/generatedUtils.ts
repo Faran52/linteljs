@@ -5,18 +5,14 @@ import { isString } from 'es-toolkit';
 import { LANGUAGES } from '@config/constants';
 import { type Host, type Language } from '@config/types';
 
-import { parsedAs } from '@utils/objectUtils';
-
 import { type Answered, type Question } from '@choices/read/manifest/manifestReader';
 
 import { type TreeWrite } from '../../../../verify/constants';
 import { installShareOf } from '../../../utils/installUtils';
 import {
-  isShare,
   pinnedVersionsOf,
   type Share,
   shareOf,
-  stringRecordOf,
   stringsOf,
 } from '../../../utils/shareUtils';
 import { bunfigWriter } from '../../../write/bunfig/bunfigWriter';
@@ -36,6 +32,8 @@ import { setupTestsWriter } from '../../../write/setup-tests/setupTestsWriter';
 import { tsconfigWriter } from '../../../write/tsconfig/tsconfigWriter';
 import { yarnrcWriter } from '../../../write/yarnrc/yarnrcWriter';
 import { VERSIONS } from '../constants';
+
+import { scriptsIn } from './scriptUtils';
 
 // What the generated files state beyond the share: the project's name and folder, the machine that made it and the
 // questions asked.
@@ -215,26 +213,6 @@ const nuxtConfigsOf = (share: Share): TreeWrite[] => {
   return config;
 };
 
-// The final package.json's scripts, which the record's gate rows read.
-const scriptsOf = (packageFiles: readonly TreeWrite[]): Record<string, string> => {
-  const packageJson = packageFiles
-    .find(({ path }) => {
-      return path === 'package.json';
-    });
-
-  if (packageJson === undefined) {
-    return {};
-  }
-
-  const parsed = parsedAs(packageJson.content, isShare);
-
-  if (parsed === null) {
-    throw new TypeError('package.json is not an object');
-  }
-
-  return stringRecordOf(parsed, 'scripts');
-};
-
 // Written into the share's config folder; a library places none, having no starter page to read it.
 const linteljsRecordsOf = (
   share: Share,
@@ -255,7 +233,7 @@ const linteljsRecordsOf = (
     name: project.name,
     host: project.host,
     framework: isString(framework) ? framework : undefined,
-    scripts: scriptsOf(packageFiles),
+    scripts: scriptsIn(packageFiles, '.'),
     gates: stringsOf(share, 'gate'),
     questions: project.questions,
     answers,

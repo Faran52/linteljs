@@ -64,6 +64,7 @@ import {
   writeOf,
 } from './utils/generatedUtils';
 import { isShippedFor } from './utils/pluginUtils';
+import { readmeWriteOf } from './utils/readmeUtils';
 import {
   overriddenBy,
   rootRecordedOf,
@@ -526,14 +527,15 @@ const treeProjectOf = ({
   return project;
 };
 
-// Every project's own writes under its dir, then the tooling, the workspace's files, the record and the agent files at
-// the root.
+// Every project's own writes under its dir, then the tooling, the workspace's files, the record, the agent files and
+// the README at the root.
 export const selectionBuild = async (
   selection: Selection,
   read: TextReader = readIfPresent,
 ): Promise<Tree> => {
   const {
     host,
+    questions,
     workspace,
     rules,
     record,
@@ -558,8 +560,13 @@ export const selectionBuild = async (
   const located = [...members, ...namedOf(atRoot, host.name)];
   const ruleTexts = await textFilesOf(rules.files, read);
   const agentWrites = agentWritesOf(projects, host.packageManager, ruleTexts, located);
+  const readme = readmeWriteOf(host, questions, projects, located);
   const tree: Tree = {
-    writes: [...located, ...namedOf(agentWrites, host.name)],
+    writes: [
+      ...located,
+      ...namedOf(agentWrites, host.name),
+      readme,
+    ],
     projects: projects.map(treeProjectOf),
   };
 

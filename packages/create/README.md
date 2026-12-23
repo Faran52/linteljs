@@ -72,7 +72,7 @@ the last two out:
 2. **package:** `package.json`, TypeScript config, `.gitignore`, `linteljs.config.json`, and the manager's
    config (`pnpm-workspace.yaml`, `.yarnrc.yml` or `bunfig.toml`).
 3. **standard:** the agent plugin and hooks, git hooks and commit checks, the CI workflow, test setup, the starter
-   source and its tests.
+   source and its tests, and a `README.md` with the project's commands and a section per agent you picked.
 4. **install:** the project's package manager.
 5. **fix:** ESLint and Stylelint with `--fix`.
 

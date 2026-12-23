@@ -1,11 +1,6 @@
-import { posix } from 'node:path';
-
 import { type PackageManager } from '@config/types';
 
-import { parsedAs } from '@utils/objectUtils';
-
 import { type TreeWrite } from '../../../../verify/constants';
-import { isShare, shareOf } from '../../../utils/shareUtils';
 import { agentsMdWriter } from '../../../write/agents-md/agentsMdWriter';
 import { antigravityRulesWriter } from '../../../write/antigravity-rules/antigravityRulesWriter';
 import { claudeMdWriter } from '../../../write/claude-md/claudeMdWriter';
@@ -22,31 +17,12 @@ import { picksOf, type RuleProject } from '../../../write/utils/ruleGroupUtils';
 import { type RuleFile } from '../../../write/utils/ruleTextUtils';
 
 import { writeOf } from './generatedUtils';
+import { scriptsIn } from './scriptUtils';
 
 interface RuleText {
   path: string;
   text: string;
 }
-
-const scriptsIn = (writes: readonly TreeWrite[], dir: string): string[] => {
-  const path = posix.join(dir, 'package.json');
-
-  return writes
-    .filter((write) => {
-      return write.path === path;
-    })
-    .flatMap(({ content }) => {
-      const manifest = parsedAs(content, isShare);
-
-      if (manifest === null) {
-        return [];
-      }
-
-      const scripts = shareOf(manifest, 'scripts');
-
-      return Object.keys(scripts);
-    });
-};
 
 const dirOf = ({ dir }: RuleProject): string => {
   return dir;
@@ -85,7 +61,8 @@ export const agentWritesOf = (
     });
   const scriptEntries = ['.', ...projects.map(dirOf)]
     .map((dir) => {
-      const entry: [string, string[]] = [dir, scriptsIn(writes, dir)];
+      const dirScripts = scriptsIn(writes, dir);
+      const entry: [string, string[]] = [dir, Object.keys(dirScripts)];
 
       return entry;
     });

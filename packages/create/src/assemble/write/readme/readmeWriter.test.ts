@@ -1,0 +1,248 @@
+import {
+  describe,
+  expect,
+  it,
+} from 'vitest';
+
+import { type PackageManager } from '@config/types';
+
+import {
+  type ReadmeFacts,
+  type ReadmeProject,
+  readmeWriter,
+} from './readmeWriter';
+
+const SCRIPTS = {
+  'lint': 'eslint .',
+  'lint:fix': 'eslint . --fix',
+  'lint:css': 'stylelint src',
+  'typecheck': 'tsc',
+  'test': 'vitest run',
+  'test:coverage': 'vitest run --coverage',
+  'build': 'vite build',
+  'check': 'pnpm lint && pnpm build',
+};
+
+const WEB: ReadmeProject = {
+  name: 'web',
+  dir: '.',
+  label: 'Next.js',
+  answers: {
+    target: 'next',
+    agents: ['claude-code'],
+  },
+  scripts: SCRIPTS,
+};
+
+const NATIVE: ReadmeProject = {
+  name: 'mobile',
+  dir: 'apps/mobile',
+  label: 'React Native (Expo)',
+  answers: { target: 'expo' },
+  scripts: SCRIPTS,
+};
+
+const PACKAGE: ReadmeProject = {
+  name: 'core',
+  dir: 'packages/core',
+  label: 'TypeScript package, no framework',
+  answers: { target: 'typescript' },
+  scripts: {
+    'lint': 'eslint .',
+    'lint:fix': 'eslint . --fix',
+    'build': 'tsdown',
+  },
+};
+
+const singleOf = (project: ReadmeProject, manager: PackageManager = 'pnpm'): string => {
+  const { scripts } = project;
+  const facts: ReadmeFacts = {
+    name: 'demo',
+    manager,
+    scripts,
+    projects: [project],
+  };
+
+  return readmeWriter(facts);
+};
+
+const withAgents = (agents: string[]): ReadmeProject => {
+  const project: ReadmeProject = {
+    ...WEB,
+    answers: {
+      target: 'next',
+      agents,
+    },
+  };
+
+  return project;
+};
+
+const monorepoOf = (manager: PackageManager, projects: ReadmeProject[]): string => {
+  const scripts = { check: 'root check' };
+
+  return readmeWriter({
+    name: 'shop',
+    manager,
+    scripts,
+    projects,
+  });
+};
+
+describe('readmeWriter on a single project', () => {
+  it('names the project, its framework and the lowest Node, then every command', () => {
+    const readme = singleOf(WEB);
+    const opening = [
+      '# demo',
+      '',
+      'Next.js, created with [linteljs](https://www.npmjs.com/package/@linteljs/create). Needs Node 22.18.0 or newer.',
+      '',
+      '## Commands',
+      '',
+      '| what | command |',
+      '| --- | --- |',
+      '| lint | `pnpm lint:fix`, then `pnpm lint` |',
+      '| lint styles | `pnpm lint:css` |',
+      '| typecheck | `pnpm typecheck` |',
+      '| test | `pnpm test` |',
+      '| coverage | `pnpm test:coverage` |',
+      '| build | `pnpm build` |',
+      '| full gate | `pnpm check` |',
+      '',
+      '`check` runs `pnpm lint && pnpm build`. It passes on a new project, and coverage thresholds are 100%.',
+      '`package.json` lists every other script.',
+      '',
+      '## Where the standard lives',
+      '',
+    ].join('\n');
+
+    const start = readme.slice(0, opening.length);
+
+    expect(start).toBe(opening);
+    expect(readme).toMatch(/[^\n]\n$/u);
+    expect(readme).not.toContain('{');
+    expect(readme).not.toContain('## Native builds');
+  });
+
+  it('leaves out what the scripts lack', () => {
+    const readme = singleOf({
+      ...PACKAGE,
+      dir: '.',
+    });
+
+    expect(readme).toContain('| lint | `pnpm lint:fix`, then `pnpm lint` |\n| build | `pnpm build` |\n| full gate |');
+    expect(readme).not.toContain('`check` runs');
+    expect(readme).not.toContain('stylelint');
+  });
+
+  it('promises coverage only where the project measures it', () => {
+    const readme = singleOf({
+      ...PACKAGE,
+      dir: '.',
+      scripts: { check: 'x' },
+    });
+
+    expect(readme).toContain('`check` runs `x`. It passes on a new project.\n`package.json`');
+  });
+
+  it.each<[PackageManager, string, string]>([
+    [
+      'pnpm',
+      '`pnpm ios` and `pnpm android`',
+      '`pnpm exec expo run:ios` or `pnpm exec expo run:android`',
+    ],
+    [
+      'npm',
+      '`npm run ios` and `npm run android`',
+      '`npx expo run:ios` or `npx expo run:android`',
+    ],
+    [
+      'yarn',
+      '`yarn ios` and `yarn android`',
+      '`yarn expo run:ios` or `yarn expo run:android`',
+    ],
+    [
+      'bun',
+      '`bun run ios` and `bun run android`',
+      '`bunx expo run:ios` or `bunx expo run:android`',
+    ],
+  ])('tells an Expo project how %s builds it', (manager, start, build) => {
+    const readme = singleOf({
+      ...NATIVE,
+      dir: '.',
+    }, manager);
+
+    expect(readme).toContain(`## Native builds\n\n${start} open the app in Expo Go.\n`);
+    expect(readme).toContain(build);
+    expect(readme).toContain(`\`${manager} install\` installs the git hooks.`);
+  });
+});
+
+describe('readmeWriter on a monorepo', () => {
+  it.each<[PackageManager, string]>([
+    ['pnpm', 'pnpm --filter mobile build'],
+    ['npm', 'npm run build -w mobile'],
+    ['yarn', 'yarn workspace mobile build'],
+    ['bun', 'bun run --filter mobile build'],
+  ])('runs a project from the root with %s', (manager, command) => {
+    const readme = monorepoOf(manager, [NATIVE, PACKAGE]);
+
+    expect(readme).toContain(`| build | \`${command}\` |`);
+  });
+
+  it('gives the gate first, then each project its own section', () => {
+    const second = {
+      ...NATIVE,
+      name: 'tablet',
+      dir: 'apps/tablet',
+    };
+    const readme = monorepoOf('pnpm', [
+      NATIVE,
+      second,
+      PACKAGE,
+    ]);
+
+    expect(readme).toContain('# shop\n\nA monorepo, created with');
+    expect(readme).toContain('| --- | --- |\n| full gate | `pnpm check` |\n\n`check` runs `root check`.');
+    expect(readme).toContain('It passes on a new project.\n');
+    expect(readme).toContain('every project\'s `check`.\n\n### mobile\n\nReact Native (Expo), in `apps/mobile/`.');
+    expect(readme).toContain('### core\n\nTypeScript package, no framework, in `packages/core/`.');
+    expect(readme).toContain('## Native builds\n\nIn `apps/mobile/` or `apps/tablet/`, `pnpm ios` and');
+    expect(readme).toContain('`eslint --fix`, `stylelint --fix` and a typecheck');
+  });
+});
+
+describe('readmeWriter on the agents', () => {
+  it('writes a section for each picked agent, once, after what the hooks do', () => {
+    const readme = singleOf(withAgents([
+      'cursor',
+      'claude-code',
+      'claude-code',
+    ]));
+    const headings = readme
+      .split('\n')
+      .filter((line) => {
+        return line.startsWith('### ');
+      });
+
+    expect(headings).toEqual(['### Claude Code', '### Cursor']);
+    expect(readme).toContain('## Agents\n\nThe hooks in `plugins/linteljs/hooks/` deny');
+    expect(readme).toContain('A commit is held until `pnpm check`');
+    expect(readme).toContain('`plugins/linteljs/skills/linteljs/references/`');
+    expect(readme).toContain('`pnpm dlx @linteljs/create sync` rewrites `plugins/linteljs/`');
+  });
+
+  it('claims no hooks for Antigravity alone', () => {
+    const readme = singleOf(withAgents(['antigravity']));
+
+    expect(readme).toContain('## Agents\n\n### Antigravity');
+  });
+
+  it('names no agent file where none is picked', () => {
+    const readme = singleOf(withAgents([]));
+
+    expect(readme).toContain('- `pnpm dlx @linteljs/create sync` asks before');
+    expect(readme).not.toContain('## Agents');
+    expect(readme).not.toContain('plugins/linteljs');
+  });
+});

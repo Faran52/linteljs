@@ -187,15 +187,6 @@ describe('agentWritesOf', () => {
     expect(tool).toContain('`pnpm check` run here');
   });
 
-  it('names no script of a package.json that holds no object', () => {
-    const project = projectOf('.', ['codex']);
-    const writes = agentWritesOf([project], 'pnpm', RULES, [writeOf('package.json', '[]', 'demo')]);
-    const content = contentAt(writes, 'AGENTS.md');
-
-    expect(content).toContain('`package.json`');
-    expect(content).not.toContain('`pnpm ');
-  });
-
   it('writes nothing with no agent', () => {
     const project = projectOf('.', []);
     const writes = agentWritesOf([project], 'pnpm', RULES, []);

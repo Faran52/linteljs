@@ -165,6 +165,7 @@ const QUESTIONS: Question[] = [
       bare: { label: 'Bare' },
       keyed: { label: 'Keyed' },
       pinned: { label: 'Pinned' },
+      aliased: { label: 'Aliased' },
     },
   },
   {
@@ -243,6 +244,8 @@ const PACKAGE = {
   },
 };
 
+const README: unknown = expect.stringMatching(/^# demo-app\n/u);
+
 const PACKAGE_JSON = `${JSON.stringify(PACKAGE, null, 2)}\n`;
 
 const MEMBER_PACKAGE_JSON = `${JSON.stringify({ name: 'demo-app' }, null, 2)}\n`;
@@ -300,6 +303,7 @@ describe('treeBuild on a crafted shell', () => {
       ['package.json', 'assemble/write/package-json'],
       ['pnpm-workspace.yaml', 'assemble/write/pnpm-workspace'],
       ['linteljs.config.json', 'choices/record/config'],
+      ['README.md', 'assemble/write/readme'],
     ]);
   });
 
@@ -326,6 +330,7 @@ describe('treeBuild on a crafted shell', () => {
       PACKAGE_JSON,
       RELEASE_AGE,
       RECORD,
+      README,
     ]);
   });
 
@@ -411,6 +416,7 @@ describe('treeBuild on a crafted shell', () => {
       'package.json',
       'pnpm-workspace.yaml',
       'linteljs.config.json',
+      'README.md',
     ]);
   });
 
@@ -429,6 +435,7 @@ describe('treeBuild on a crafted shell', () => {
       PACKAGE_JSON,
       RELEASE_AGE,
       RECORD,
+      README,
     ]);
   });
 
@@ -494,6 +501,11 @@ describe('treeBuild on a crafted shell', () => {
         'linteljs.config.json',
         RECORD,
         'choices/record/config',
+      ],
+      [
+        'README.md',
+        README,
+        'assemble/write/readme',
       ],
     ]);
   });
@@ -585,13 +597,17 @@ describe('treeBuild on a crafted shell', () => {
       return path === 'linteljs.config.json';
     };
 
+    const isReadme = ({ path }: TreeWrite): boolean => {
+      return path === 'README.md';
+    };
+
     const isRootFile = (write: TreeWrite): boolean => {
-      return isWorkspaceFile(write) || isRecord(write) || write.path === 'package.json';
+      return isWorkspaceFile(write) || isRecord(write) || isReadme(write) || write.path === 'package.json';
     };
 
     const expected = plain.writes
       .filter((write) => {
-        return !isWorkspaceFile(write) && !isRecord(write);
+        return !isWorkspaceFile(write) && !isRecord(write) && !isReadme(write);
       })
       .map((write) => {
         const content = write.path === 'package.json' ? MEMBER_PACKAGE_JSON : write.content;
@@ -673,6 +689,7 @@ describe('treeBuild on a crafted shell', () => {
       PACKAGE_JSON,
       RELEASE_AGE,
       RECORD,
+      README,
     ]);
   });
 

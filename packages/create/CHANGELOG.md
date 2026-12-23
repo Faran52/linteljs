@@ -262,6 +262,8 @@ when a version's change lives in a sibling it is described there instead:
 
 ### Changed
 
+- **The generated `README.md` follows the answers.** It names only the commands the project has, gives each picked
+  agent its own section and none to the others, and in a monorepo lists every project with its commands from the root.
 - **With MSW, the contact form posts.** Under `mocking: msw` the starter's submit is a real `POST /api/contact`
   through the fetch adapter, and RTK Query's contact endpoint a `query` POST, which the MSW handler answers with
   `{ status: 200 }` or a 422 carrying the field errors. Without MSW the submit validates and resolves locally.
