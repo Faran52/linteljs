@@ -176,7 +176,7 @@ export const VERSIONS: Record<string, string> = {
   'react-native-screens': '~4.31.0',
   'react-native-gesture-handler': '~3.3.0',
   'react-native-reanimated': '4.7.1',
-  'react-native-worklets': '0.13.0',
+  'react-native-worklets': '0.13.3',
   'react-native-web': '~0.21.4',
   '@react-native-async-storage/async-storage': '2.2.0',
   // A vanilla or Astro scaffold installs no framework, so a hosted one brings its own.
