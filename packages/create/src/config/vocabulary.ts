@@ -236,6 +236,7 @@ export const QUESTIONS = [
     key: 'e2e',
     type: 'E2e',
     flag: 'e2e',
+    prompt: 'E2E testing',
     kind: 'choice',
     scope: 'project',
     default: 'none',

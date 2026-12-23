@@ -38,6 +38,16 @@ describe('the shipped questions', () => {
     expect(kinds).toEqual(kindSet);
   });
 
+  it('asks for the end-to-end suite as E2E testing', async () => {
+    const questions = await manifestReader();
+    const e2e = questions
+      .find((question) => {
+        return question.key === 'e2e';
+      });
+
+    expect(e2e?.prompt).toBe('E2E testing');
+  });
+
   it('scopes to the workspace exactly the workspace keys', async () => {
     const questions = await manifestReader();
     const workspace = questions
