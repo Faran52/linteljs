@@ -70,7 +70,7 @@
     "smoke": "tsx scripts/smoke/smokeScript.ts"
   },
   "dependencies": {
-    "@inquirer/prompts": "^9.0.0",
+    "@inquirer/prompts": "^10.0.2",
     "es-toolkit": "catalog:"
   },
   "devDependencies": {

@@ -326,7 +326,7 @@ when a version's change lives in a sibling it is described there instead:
 - A scoped override reaches every manager: `overrides` in `package.json` for npm and Bun, `resolutions` for Yarn,
   `pnpm-workspace.yaml` for pnpm. An Expo project with Tailwind needs its `lightningcss` pin to build. Bun reads a
   scoped override from 1.4.0; an older one warns and installs without it.
-- `es-toolkit` joins `@inquirer/prompts` as a runtime dependency of this package.
+- `es-toolkit` joins `@inquirer/prompts`, now 10, as a runtime dependency of this package.
 - The emitted agent instructions say each thing once: `CLAUDE.md`, `AGENTS.md`, Copilot's and Cursor's always-on
   file carry the gate and the git rules, and the plugin `SKILL.md` only routes a change to its reference. The rule
   files drop their "shipped verbatim" note.
