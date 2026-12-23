@@ -11,6 +11,8 @@ export const RUN_DIR = join(ROOT, '.e2e');
 
 export const LOGS_DIR = join(RUN_DIR, 'logs');
 
+export const REGISTRY_LOG = join(LOGS_DIR, 'registry.log');
+
 export const PORT = 48730;
 
 export const REGISTRY_URL = `http://127.0.0.1:${String(PORT)}/`;
@@ -34,7 +36,7 @@ packages:
     proxy: npmjs
 log:
   type: stdout
-  level: error
+  level: warn
 `;
 
 // What this script's own launcher sets: a project's scripts would run its manager instead of the case's.
@@ -102,7 +104,9 @@ export const CONCURRENCY: Record<PackageManager, number> = {
 
 export const STEP_TIMEOUT = 900_000;
 
-export const PING_TIMEOUT = 30_000;
+export const PING_TIMEOUT = 120_000;
+
+export const PING_LIMIT = 5000;
 
 export const PING_INTERVAL = 200;
 

@@ -3,17 +3,20 @@ import { type ChildProcess, spawn } from 'node:child_process';
 import {
   mkdirSync,
   openSync,
+  readFileSync,
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { stripVTControlCharacters } from 'node:util';
 
 import {
-  LOGS_DIR,
   PING_INTERVAL,
+  PING_LIMIT,
   PING_TIMEOUT,
   PORT,
   REGISTRY_CONFIG,
+  REGISTRY_LOG,
   REGISTRY_URL,
   RUN_DIR,
   VERDACCIO,
@@ -21,39 +24,44 @@ import {
 
 import { type Runner } from './commandUtils.ts';
 
-const answersPing = async (): Promise<boolean> => {
+// Its status, or why there was none: not listening yet, or not answering.
+const pinged = async (): Promise<string> => {
   try {
-    const { ok } = await fetch(`${REGISTRY_URL}-/ping`);
+    const { status } = await fetch(`${REGISTRY_URL}-/ping`, { signal: AbortSignal.timeout(PING_LIMIT) });
 
-    return ok;
+    return String(status);
   }
-  catch {
-    // Not listening yet.
-    return false;
+  catch (error) {
+    return error instanceof Error ? `${error.message} ${String(error.cause)}` : String(error);
   }
 };
 
 const untilServing = async (verdaccio: ChildProcess): Promise<void> => {
   const deadline = Date.now() + PING_TIMEOUT;
+  let answer = 'none';
 
   while (Date.now() < deadline) {
-    const isServing = await answersPing();
+    answer = await pinged();
 
     // Asked second: a port another verdaccio holds answers the ping too, and this one exits on it.
     if (verdaccio.exitCode !== null) {
       break;
     }
 
-    if (isServing) {
+    if (answer === '200') {
       return;
     }
 
     await sleep(PING_INTERVAL);
   }
 
+  const { exitCode, signalCode } = verdaccio;
+  const printed = readFileSync(REGISTRY_LOG, 'utf8');
+
   verdaccio.kill();
 
-  throw new Error(`verdaccio does not serve ${REGISTRY_URL}: see registry.log`);
+  throw new Error(`verdaccio does not serve ${REGISTRY_URL}: last ping ${answer}, exit ${String(exitCode ?? signalCode)}
+${stripVTControlCharacters(printed)}`);
 };
 
 export const registryStarted = async (): Promise<ChildProcess> => {
@@ -61,7 +69,7 @@ export const registryStarted = async (): Promise<ChildProcess> => {
 
   writeFileSync(config, REGISTRY_CONFIG);
 
-  const log = openSync(join(LOGS_DIR, 'registry.log'), 'w');
+  const log = openSync(REGISTRY_LOG, 'w');
   const verdaccio = spawn(VERDACCIO, [
     '--config',
     config,
