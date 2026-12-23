@@ -1198,6 +1198,20 @@ passed on inputs identical to this tree's.
 off, since one shard covers about a quarter. The `coverage` job merges them with `test:merge`, which applies the one
 global 100%. Four, because the slowest single file sets the floor past that and every shard pays its own install.
 
+### Created projects are proven in the cloud only
+
+`e2e.yml` publishes the packed packages to a local Verdaccio, and `scripts/e2e/` creates projects with the packed CLI,
+then installs, lints, checks and builds them. It never runs on a pull request or a laptop: every case is a real install.
+
+- pnpm takes `verify:shells`' covering set in eight shards. Combos hold languages, agents and plugins at their
+  defaults, so every other case takes all their values. npm, yarn and bun take each target's defaults.
+- Every manager takes one monorepo, which then grows by `create --add` and must leave `sync` nothing to write.
+- Nothing in a project is edited to reach the local packages. The registry comes from the environment, and what create
+  writes already exempts `@linteljs/*` from the release-age gate.
+- A second create and `create --existing` are held to no write at all, by each file's time and size: `git status`
+  misses a rewrite with the same content.
+- `expo-doctor` only warns, since an Expo SDK patch days old turns it red.
+
 ### The coverage badge is CI's own number
 
 The badge reads a shields endpoint JSON, not a coverage service or a fixed 100%. On a push to `main` the `coverage`
@@ -1395,9 +1409,9 @@ one by one so a new site is added on purpose.
 
 ### `@linteljs/workspace/e2e-source`
 
-An inclusion. `base` treats every `e2e/` as a suite, right for a generated project. This workspace's
-`packages/create/src/answers/testing/e2e/` is the e2e answer's source, so the root config drops `**/e2e/**` from
-every block; its `*.test.ts` stay suites. Measured on `e2eAnswer.ts` with `eslint --print-config`: without the
+An inclusion. `base` treats every `e2e/` as a suite, right for a generated project. This workspace's `scripts/e2e/`
+is tooling like every other script, so the root config drops `**/e2e/**` from every block.
+Measured on `e2eScript.ts` with `eslint --print-config`: without the
 inclusion, five rules stop reaching it (`max-lines`, `max-lines-per-function`, `no-magic-numbers`,
 `@typescript-eslint/no-magic-numbers`, `sonarjs/expression-complexity`).
 

@@ -70,6 +70,8 @@ Every script reports through the shipped `packages/create/templates/project/scri
 in the working directory.
 `scripts/checkBannedPatterns.ts` stays flat and on plain `node`: the banned-pattern hook looks for it at the path
 a generated project has, and it runs the shipped checker less this workspace's `SKIPPED` list.
+`scripts/e2e/` is what `e2e.yml` runs: `caseUtils.ts` lists the cases, `registryUtils.ts` serves the packed packages and
+`runUtils.ts` takes one case through its steps. Here it only lists: `pnpm e2e --list --manager pnpm --shard 1/8`.
 `scripts/tailwind-styles/` writes each shell's, `app/` and `kit/` tree's `styling/tailwind/**/X.styles.ts` from the tables in
 `templates/codegen/tailwind-sources/`, one tree per `TARGETS` entry in its `constants.ts`; the gate's
 `tailwind-styles` step fails when that changed a committed file.

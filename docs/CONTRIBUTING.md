@@ -90,6 +90,9 @@ every rule, so one nasty input covers all of them.
 Prove a new test can fail. Break the code, watch it go red, revert. A test added beside a fix that
 still passes with the fix reverted has pinned nothing.
 
+What a generated project installs, lints and builds is proven by the `e2e` workflow, on a push to `main`, daily and by
+hand (`gh workflow run e2e.yml -f target=next`). `pnpm e2e --list` prints its cases; it runs them in the cloud only.
+
 ## Commits
 
 Conventional commits, and no trailers: no `Co-Authored-By`, no tool footer, whatever your editor

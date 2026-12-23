@@ -27,7 +27,7 @@ const ring = (name: string): string => {
   return `packages/create/src/${name}`;
 };
 
-// `base` exempts every `e2e/` as a suite; here one is the e2e answer's subject, so only its suites keep the exemption.
+// `base` exempts every `e2e/` as a suite; here one is tooling, `scripts/e2e/`.
 // docs/DESIGN.md: `@linteljs/workspace/e2e-source`
 const E2E_GLOB = '**/e2e/**';
 
