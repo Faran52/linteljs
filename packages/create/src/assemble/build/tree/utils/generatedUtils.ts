@@ -13,6 +13,7 @@ import { type TreeWrite } from '../../../../verify/constants';
 import { installShareOf } from '../../../utils/installUtils';
 import {
   isShare,
+  pinnedVersionsOf,
   type Share,
   shareOf,
   stringRecordOf,
@@ -259,7 +260,10 @@ const linteljsRecordsOf = (
     questions: project.questions,
     answers,
     translated: isString(i18n),
-    versions: VERSIONS,
+    versions: {
+      ...VERSIONS,
+      ...pinnedVersionsOf(share),
+    },
   };
   const text = linteljsRecordWriter(record);
   const path = posix.join(config, RECORD_FILE);

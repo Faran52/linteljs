@@ -6,6 +6,7 @@ import { type PackageManager } from '@config/types';
 import { NAME_TOKEN } from '../../../verify/constants';
 import { serializedPackageJson } from '../../utils/packageJsonUtils';
 import {
+  pinnedVersionsOf,
   type Share,
   shareOf,
   stringsOf,
@@ -61,18 +62,20 @@ const rangesOf = (
   versions: Readonly<Record<string, string>>,
   catalogued: boolean,
 ): Record<string, string> => {
+  const pins = pinnedVersionsOf(share);
   const entries = stringsOf(share, key)
     .toSorted((left, right) => {
       return left.localeCompare(right);
     })
     .map((name) => {
-      const version = versions[name];
+      const pin = pins[name];
+      const version = pin ?? versions[name];
 
       if (version === undefined) {
         throw new Error(`${name} has no version`);
       }
 
-      const entry: [string, string] = [name, catalogued ? 'catalog:' : version];
+      const entry: [string, string] = [name, catalogued && pin === undefined ? 'catalog:' : version];
 
       return entry;
     });
@@ -81,7 +84,7 @@ const rangesOf = (
 };
 
 // The name is the token the tree's name step replaces; an empty section is left out. A catalogued package names each
-// version through its workspace's catalog.
+// version its share does not pin through its workspace's catalog.
 export const packageJsonWriter = (
   share: Share,
   versions: Readonly<Record<string, string>>,

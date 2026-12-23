@@ -161,16 +161,26 @@ export const releaseAgeExcludedOf = (share: Share, versions: Readonly<Record<str
     });
 };
 
-// Every dependency the shares install at its version, sorted; a name several shares install is listed once.
+// The ranges a share pins for its own project, over the shared ones.
+export const pinnedVersionsOf = (share: Share): Record<string, string> => {
+  return stringRecordOf(share, 'versions');
+};
+
+// Every dependency the shares install at its version, sorted; a name several shares install is listed once, and one a
+// share pins stays out of its part, since the catalog holds one version per package.
 export const catalogOf = (
   shares: readonly Share[],
   versions: Readonly<Record<string, string>>,
 ): Record<string, string> => {
   const names = shares
     .flatMap((share) => {
+      const pins = pinnedVersionsOf(share);
       const installed = [...stringsOf(share, 'dependencies'), ...stringsOf(share, 'devDependencies')];
 
-      return installed;
+      return installed
+        .filter((name) => {
+          return !Object.hasOwn(pins, name);
+        });
     });
   const entries = names
     .toSorted((left, right) => {

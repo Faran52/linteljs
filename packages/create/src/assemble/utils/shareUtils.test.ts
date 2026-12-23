@@ -9,6 +9,7 @@ import {
   hostRecordedOf,
   isShare,
   mergedShare,
+  pinnedVersionsOf,
   releaseAgeExcludedOf,
   shareMergeOf,
   shareOf,
@@ -272,6 +273,16 @@ describe('releaseAgeExcludedOf', () => {
   });
 });
 
+describe('pinnedVersionsOf', () => {
+  it('reads the ranges a share pins, none when it pins nothing', () => {
+    const pinned = pinnedVersionsOf({ versions: { react: '19.3.0' } });
+    const none = pinnedVersionsOf({});
+
+    expect(pinned).toEqual({ react: '19.3.0' });
+    expect(none).toEqual({});
+  });
+});
+
 describe('catalogOf', () => {
   const versions = {
     'vite': '^8.4.2',
@@ -294,6 +305,19 @@ describe('catalogOf', () => {
       ['qs', '^6.15.1'],
       ['vite', '^8.4.2'],
     ]);
+  });
+
+  it('leaves out a name each share installing it pins, and keeps the shared version for the rest', () => {
+    const pinned = {
+      dependencies: ['vite', 'qs'],
+      versions: {
+        vite: '8.0.0',
+        qs: '6.0.0',
+      },
+    };
+    const catalog = catalogOf([pinned, { dependencies: ['vite'] }], versions);
+
+    expect(catalog).toEqual({ vite: '^8.4.2' });
   });
 
   it('refuses a dependency with no version', () => {

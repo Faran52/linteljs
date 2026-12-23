@@ -770,9 +770,10 @@ run behind it.
 ### It follows the Expo SDK's pins, not react-native's latest
 
 react-native, react, Reanimated, worklets and the Expo modules sit at exactly what the SDK's default template pins,
-which `expo-doctor` checks; no Expo SDK is tested against a newer react-native. react and `@types/react` are pinned
-on the target record, not `VERSIONS`, since other targets are newer. A template release is taken only once every
-floor it names passes pnpm's `minimumReleaseAge`.
+which `expo-doctor` checks; no Expo SDK is tested against a newer react-native. react, react-dom and their types are
+pinned under `versions` in the expo shell's `share.json`, not `VERSIONS`, since other targets are newer. A pnpm or Bun
+catalog holds one version per package, so in a monorepo the project writes those ranges out in place of `catalog:`. A
+template release is taken only once every floor it names passes pnpm's `minimumReleaseAge`.
 
 The project declares `@react-native/metro-config` at react-native's version, or the CLI plugin's exact peer and
 worklets' `*` peer resolve apart. Yarn's YN0086 reports inside Expo's own tree each get a `packageExtensions`

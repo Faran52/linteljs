@@ -372,6 +372,20 @@ describe('generatedOf linteljs record', () => {
     expect(record?.content).toBe(text);
   });
 
+  it('records the version a share pins for its own project', () => {
+    const writes = generatedOf({
+      place: { config: 'src/config' },
+      eslint: { framework: 'react' },
+      versions: { react: '19.3.0' },
+    }, {}, [], PROJECT);
+    const record = writes
+      .find(({ path }) => {
+        return path === 'src/config/linteljs.ts';
+      });
+
+    expect(record?.content).toContain("version: '19.3.0'");
+  });
+
   it('writes no record for a share that places no config folder', () => {
     const writes = generatedOf({ gate: ['lint'] }, {}, [], PROJECT);
 

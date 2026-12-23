@@ -2961,6 +2961,26 @@ describe('three projects in one monorepo', () => {
     expect(workspace).toContain("  'tsdown': ");
   });
 
+  it.each(HOSTS)('pin the React its SDK takes in the expo project alone under $packageManager', async (host) => {
+    const tree = await sharedTreeOf(host);
+    const mobile = shareParsed(writtenOf(tree, 'apps/mobile/package.json'));
+    const web = shareParsed(writtenOf(tree, 'apps/web/package.json'));
+    const shared = host.packageManager === 'pnpm' ? 'catalog:' : VERSIONS['react'];
+
+    expect(mobile).toMatchObject({
+      dependencies: {
+        'react': '19.3.0',
+        'react-dom': '19.3.0',
+      },
+      devDependencies: {
+        '@types/react': '~19.3.0',
+        '@types/react-dom': '~19.3.0',
+      },
+    });
+
+    expect(web).toMatchObject({ dependencies: { react: shared } });
+  });
+
   it('keep the rule files of every project for each agent', async () => {
     const tree = await sharedTreeOf(HOST);
     const testing = tree.writes

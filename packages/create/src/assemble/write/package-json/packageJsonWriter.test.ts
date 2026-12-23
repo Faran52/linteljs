@@ -158,3 +158,29 @@ it('references the workspace catalog for each dependency when catalogued', () =>
 
   expect(text).toBe(expected);
 });
+
+it('writes a range the share pins over the shared one, catalogued or not', () => {
+  const share = {
+    dependencies: ['react', 'zod'],
+    versions: { react: '18.0.0' },
+  };
+  const single = packageJsonWriter(share, VERSIONS, 'pnpm', false);
+  const catalogued = packageJsonWriter(share, VERSIONS, 'pnpm', true);
+  const expectedSingle = serializedOf({
+    name: 'linteljs-project-name',
+    dependencies: {
+      react: '18.0.0',
+      zod: '^4.0.0',
+    },
+  });
+  const expectedCatalogued = serializedOf({
+    name: 'linteljs-project-name',
+    dependencies: {
+      react: '18.0.0',
+      zod: 'catalog:',
+    },
+  });
+
+  expect(single).toBe(expectedSingle);
+  expect(catalogued).toBe(expectedCatalogued);
+});
