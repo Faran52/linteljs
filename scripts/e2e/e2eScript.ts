@@ -1,0 +1,176 @@
+// Creates projects with the packed CLI, then installs, lints, checks and builds them. Runs in cloud CI only
+// (`.github/workflows/e2e.yml`); `--list` prints a job's cases and runs none.
+import { execFileSync } from 'node:child_process';
+import {
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import process, { env } from 'node:process';
+import { parseArgs } from 'node:util';
+
+import { mapAsync } from 'es-toolkit';
+
+import { MANAGER_FLOORS } from '@config/constants';
+
+import { isValueOf } from '@utils/objectUtils';
+
+import { log, logError } from '../../packages/create/templates/project/scripts/utils/loggerUtils.ts';
+
+import {
+  CONCURRENCY,
+  LOGS_DIR,
+  MS_PER_SECOND,
+  RUN_DIR,
+} from './constants.ts';
+import { casesOf, type E2eCase } from './utils/caseUtils.ts';
+import { runnerFor } from './utils/commandUtils.ts';
+import {
+  cliInstalled,
+  packagesPublished,
+  registryStarted,
+} from './utils/registryUtils.ts';
+import { caseRan, type Cli } from './utils/runUtils.ts';
+
+const { values } = parseArgs({
+  options: {
+    manager: {
+      type: 'string',
+      default: 'pnpm',
+    },
+    shard: {
+      type: 'string',
+      default: '1/1',
+    },
+    target: { type: 'string' },
+    list: { type: 'boolean' },
+  },
+});
+const { manager, target } = values;
+
+if (!isValueOf(manager, MANAGER_FLOORS)) {
+  throw new Error(`--manager is one of ${Object.keys(MANAGER_FLOORS).join(', ')}, not ${manager}`);
+}
+
+const shard = /^(?<part>[1-9]\d*)\/(?<parts>[1-9]\d*)$/.exec(values.shard)?.groups;
+const part = Number(shard?.['part']);
+const parts = Number(shard?.['parts']);
+
+if (shard === undefined || part > parts) {
+  throw new Error(`--shard is <part>/<parts>, not ${values.shard}`);
+}
+
+const every = await casesOf(manager, target);
+const cases = every
+  .filter((_item, index) => {
+    return index % parts === part - 1;
+  });
+
+const shown = ({ label, flags }: E2eCase): string => {
+  // Quoted, so an empty list survives a paste into a shell.
+  const words = flags
+    .map((flag) => {
+      return flag === '' ? "''" : flag;
+    });
+
+  return `${label}: ${words.join(' ')}`;
+};
+
+// One case in a directory of its own, removed at once: a runner's disk holds few installs. Answers whether it passed.
+const passed = async (item: E2eCase, cli: Cli, workspace: string): Promise<boolean> => {
+  const dir = join(workspace, item.label);
+  const started = Date.now();
+
+  try {
+    await caseRan(item, runnerFor(item.label), cli, dir);
+
+    const seconds = Math.round((Date.now() - started) / MS_PER_SECOND);
+
+    log(`${item.label} passed in ${String(seconds)}s`);
+
+    return true;
+  }
+  catch (error) {
+    logError(`${shown(item)}\n${error instanceof Error ? error.message : String(error)}`);
+
+    return false;
+  }
+  finally {
+    rmSync(dir, {
+      recursive: true,
+      force: true,
+    });
+  }
+};
+
+const casesRan = async (): Promise<string[]> => {
+  rmSync(RUN_DIR, {
+    recursive: true,
+    force: true,
+  });
+
+  mkdirSync(LOGS_DIR, { recursive: true });
+
+  const registry = await registryStarted();
+
+  try {
+    const setup = runnerFor('setup');
+
+    await packagesPublished(setup, process.cwd());
+
+    const bin = await cliInstalled(setup);
+    // Outside the repo, so no parent package.json, lockfile or git repository is in reach.
+    const prefix = join(tmpdir(), 'linteljs-e2e-');
+    const workspace = mkdtempSync(prefix);
+    const version = execFileSync(manager, ['--version'], {
+      cwd: workspace,
+      encoding: 'utf8',
+    })
+      .trim();
+    const cli: Cli = {
+      bin,
+      userAgent: `${manager}/${version} npm/? node/? e2e`,
+    };
+
+    log(`${String(cases.length)} cases on ${manager} ${version}`);
+
+    const results = await mapAsync(cases, async (item) => {
+      return await passed(item, cli, workspace);
+    }, { concurrency: CONCURRENCY[manager] });
+
+    return cases
+      .filter((_item, index) => {
+        return results[index] === false;
+      })
+      .map(({ label }) => {
+        return label;
+      });
+  }
+  finally {
+    registry.kill();
+  }
+};
+
+if (values.list === true) {
+  for (const item of cases) {
+    log(shown(item));
+  }
+
+  log(`${String(cases.length)} cases on ${manager}, shard ${values.shard}`);
+}
+else if (env['CI'] === undefined) {
+  throw new Error('The e2e run is cloud CI only: `gh workflow run e2e.yml`. Here, --list prints the cases.');
+}
+else {
+  const failed = await casesRan();
+
+  if (failed.length > 0) {
+    logError(`${String(failed.length)} of ${String(cases.length)} cases failed: ${failed.join(', ')}`);
+    process.exitCode = 1;
+  }
+  else {
+    log(`${String(cases.length)} cases passed`);
+  }
+}

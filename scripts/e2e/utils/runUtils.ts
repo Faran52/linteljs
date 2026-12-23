@@ -1,0 +1,273 @@
+import { mkdirSync } from 'node:fs';
+import { basename, join } from 'node:path';
+
+import { type PackageManager } from '@config/types';
+
+import { logWarn } from '../../../packages/create/templates/project/scripts/utils/loggerUtils.ts';
+import {
+  ADDED_NAME,
+  ADDED_TARGET,
+  EXPO_DOCTOR,
+  INSTALL,
+  LOCKFILES,
+  WORKSPACE_NAME,
+} from '../constants.ts';
+
+import { type E2eCase } from './caseUtils.ts';
+import { type Runner } from './commandUtils.ts';
+import {
+  changedBetween,
+  manifestRecordOf,
+  projectDirsOf,
+  snapshotOf,
+} from './projectUtils.ts';
+
+export interface Cli {
+  bin: string;
+  // What the manager under test calls itself when it runs create.
+  userAgent: string;
+}
+
+interface CaseRun {
+  run: Runner;
+  cli: Cli;
+  manager: PackageManager;
+  root: string;
+}
+
+const cliRun = async ({ run, cli }: CaseRun, step: string, cwd: string, args: readonly string[]): Promise<void> => {
+  await run({
+    step,
+    argv: [
+      'node',
+      cli.bin,
+      ...args,
+    ],
+    cwd,
+    env: { npm_config_user_agent: cli.userAgent },
+  });
+};
+
+const committed = async ({ run, root }: CaseRun, message: string): Promise<void> => {
+  const listed = await run({
+    step: 'git ls-files',
+    argv: [
+      'git',
+      'ls-files',
+      '--others',
+      '--modified',
+      '--exclude-standard',
+      '-z',
+    ],
+    cwd: root,
+  });
+  const paths = listed
+    .split('\0')
+    .filter((path) => {
+      return path !== '';
+    });
+
+  await run({
+    step: 'git add',
+    argv: [
+      'git',
+      'add',
+      '--',
+      ...paths,
+    ],
+    cwd: root,
+  });
+
+  await run({
+    step: 'commit',
+    argv: [
+      'git',
+      'commit',
+      '--message',
+      message,
+    ],
+    cwd: root,
+  });
+};
+
+const installed = async ({
+  run,
+  manager,
+  root,
+}: CaseRun): Promise<void> => {
+  await run({
+    step: 'install',
+    argv: INSTALL[manager],
+    cwd: root,
+  });
+};
+
+// What was committed is as it was, and the only new file is the lockfile.
+const expectClean = async ({
+  run,
+  manager,
+  root,
+}: CaseRun, after: string): Promise<void> => {
+  const status = await run({
+    step: `git status after ${after}`,
+    argv: [
+      'git',
+      'status',
+      '--porcelain',
+      '--untracked-files=all',
+    ],
+    cwd: root,
+  });
+  const changed = status
+    .split('\n')
+    .filter((line) => {
+      return line !== '' && !line.endsWith(` ${LOCKFILES[manager]}`);
+    });
+
+  if (changed.length > 0) {
+    throw new Error(`${after} changed the committed files\n${changed.join('\n')}`);
+  }
+};
+
+const scriptRun = async ({ run, manager }: CaseRun, script: string, dir: string): Promise<void> => {
+  const scripts = manifestRecordOf(dir, 'scripts');
+
+  if (!Object.hasOwn(scripts, script)) {
+    return;
+  }
+
+  await run({
+    step: `${script} in ${basename(dir)}`,
+    argv: [
+      manager,
+      'run',
+      script,
+    ],
+    cwd: dir,
+  });
+};
+
+// Reported, never a failure: an SDK patch days old turns it red.
+const expoDoctored = async ({ run, manager }: CaseRun, dir: string): Promise<void> => {
+  const dependencies = manifestRecordOf(dir, 'dependencies');
+
+  if (!Object.hasOwn(dependencies, 'expo')) {
+    return;
+  }
+
+  try {
+    await run({
+      step: 'expo-doctor',
+      argv: EXPO_DOCTOR[manager],
+      cwd: dir,
+    });
+  }
+  catch (error) {
+    logWarn(`${dir}: ${String(error)}`);
+  }
+};
+
+const gatePassed = async (caseRun: CaseRun, dirs: readonly string[]): Promise<void> => {
+  for (const dir of dirs) {
+    await scriptRun(caseRun, 'lint:fix', dir);
+    await scriptRun(caseRun, 'lint:css:fix', dir);
+  }
+
+  await expectClean(caseRun, 'lint:fix');
+
+  // The last is the root where there is one, and its `check` runs every project's.
+  const checked = dirs.slice(-1);
+
+  for (const dir of checked) {
+    await caseRun.run({
+      step: 'check',
+      argv: [
+        caseRun.manager,
+        'run',
+        'check',
+      ],
+      cwd: dir,
+    });
+  }
+
+  for (const dir of dirs) {
+    await scriptRun(caseRun, 'build', dir);
+    await expoDoctored(caseRun, dir);
+  }
+};
+
+const expectNothingWritten = async (
+  caseRun: CaseRun,
+  step: string,
+  cwd: string,
+  args: readonly string[],
+): Promise<void> => {
+  const before = snapshotOf(caseRun.root);
+
+  await cliRun(caseRun, step, cwd, args);
+
+  const changed = changedBetween(before, snapshotOf(caseRun.root));
+
+  if (changed.length > 0) {
+    throw new Error(`${step} wrote\n${changed.join('\n')}`);
+  }
+};
+
+const grown = async (caseRun: CaseRun): Promise<void> => {
+  const { root } = caseRun;
+
+  await cliRun(caseRun, 'create --add', root, [
+    '--add',
+    ADDED_NAME,
+    '--target',
+    ADDED_TARGET,
+    '--no-install',
+  ]);
+
+  await installed(caseRun);
+  // Through the hooks the first install set up.
+  await committed(caseRun, `feat: add the ${ADDED_NAME} project`);
+  await gatePassed(caseRun, [join(root, 'apps', ADDED_NAME)]);
+  await expectNothingWritten(caseRun, 'sync', root, ['sync']);
+};
+
+// Throws at the first step that fails.
+export const caseRan = async (item: E2eCase, run: Runner, cli: Cli, dir: string): Promise<void> => {
+  const root = join(dir, WORKSPACE_NAME);
+  const caseRun: CaseRun = {
+    run,
+    cli,
+    manager: item.manager,
+    root,
+  };
+  const args = [
+    WORKSPACE_NAME,
+    ...item.flags,
+    '--no-install',
+  ];
+
+  mkdirSync(dir, { recursive: true });
+
+  await cliRun(caseRun, 'create', dir, args);
+  await committed(caseRun, 'feat: start the project');
+
+  const dirs = projectDirsOf(root);
+
+  // Asked while the project is fresh. It runs in a single repo only.
+  if (dirs.length === 1) {
+    await expectNothingWritten(caseRun, 'create --existing', root, [
+      '--existing',
+      '--yes',
+      '--no-install',
+    ]);
+  }
+
+  await installed(caseRun);
+  await expectClean(caseRun, 'install');
+  await gatePassed(caseRun, dirs);
+  await expectNothingWritten(caseRun, 'create again', dir, args);
+
+  if (item.grows) {
+    await grown(caseRun);
+  }
+};

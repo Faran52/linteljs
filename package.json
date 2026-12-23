@@ -28,6 +28,7 @@
     "tailwind-styles": "tsx scripts/tailwind-styles/tailwindStylesScript.ts",
     "css-markup": "tsx scripts/css-markup/cssMarkupScript.ts",
     "verify:shells": "tsx scripts/verify-shells/verifyShellsScript.ts",
+    "e2e": "tsx scripts/e2e/e2eScript.ts",
     "check": "pnpm build && tsx scripts/gate/gateScript.ts",
     "prepare": "husky"
   },
