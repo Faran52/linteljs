@@ -282,7 +282,7 @@ export const checkBanned = (paths: string[], scan: BannedScan): number => {
     logError(report);
   }
 
-  logError('Fix the source: build the real type, from its owner. See type-standards.md under plugins/linteljs/.');
+  logError('Fix the source: build the real type, from its owner.');
 
   return 1;
 };

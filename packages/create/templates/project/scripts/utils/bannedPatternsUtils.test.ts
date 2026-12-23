@@ -428,6 +428,6 @@ describe('the floor and the skips', () => {
 
   it('prints the fix hint once after the reports', async () => {
     const actual = await check('const value = input as never;\n');
-    expect(actual).toMatch(/\[as never\]\n\[ERROR\] Fix the source/u);
+    expect(actual).toMatch(/\[as never\]\n\[ERROR\] Fix the source: build the real type, from its owner\.\s*$/u);
   });
 });
