@@ -2491,7 +2491,7 @@ it.each(TARGETS)('makes a %s project a private ES module, as a monorepo\'s root 
   const folder = target === 'typescript' ? 'packages' : 'apps';
 
   expect(singleModules).toEqual(['package.json']);
-  expect(monorepoModules).toEqual(['package.json', `${folder}/demo-app/package.json`]);
+  expect(monorepoModules).toEqual([`${folder}/demo-app/package.json`, 'package.json']);
 });
 
 it('gives a typescript library the version and entry points its build fills', async () => {
