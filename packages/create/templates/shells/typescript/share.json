@@ -4,6 +4,10 @@
     "testing": "vitest",
     "libraries": [
       "es-toolkit"
+    ],
+    "plugins": [
+      "ponytail",
+      "context7"
     ]
   },
   "devDependencies": [

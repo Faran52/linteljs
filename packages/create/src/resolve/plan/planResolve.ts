@@ -1,5 +1,7 @@
 import { basename } from 'node:path';
 
+import { uniq } from 'es-toolkit';
+
 import { type Layout } from '@config/vocabulary';
 
 import { projectNameOf } from '@utils/nameUtils';
@@ -36,6 +38,25 @@ const layoutOf = ({ layout }: Answered): Layout => {
   return layout;
 };
 
+// The workspace's lists are recorded once, and their default may differ by shell: each project takes what any picks.
+const sharedListsOf = (questions: readonly Question[], projects: readonly PlannedProject[]): Answered => {
+  const entries = questions
+    .filter(({ scope, kind }) => {
+      return scope === 'workspace' && kind === 'multi';
+    })
+    .map(({ key }) => {
+      const picked = projects
+        .flatMap(({ answers }) => {
+          return answers[key] ?? [];
+        });
+      const entry: [string, string[]] = [key, uniq(picked)];
+
+      return entry;
+    });
+
+  return Object.fromEntries(entries);
+};
+
 export const planResolve = (raw: RawAnswers, questions: readonly Question[], catalogOf: CatalogOf): Plan => {
   const { directory, workspaceName: givenName = basename(directory) } = raw;
   const kebabName = projectNameOf(givenName);
@@ -66,6 +87,21 @@ export const planResolve = (raw: RawAnswers, questions: readonly Question[], cat
 
   const [first, ...rest] = raw.projects;
   const planned = projectOf(first);
+  const others = rest.map(projectOf);
+  const shared = sharedListsOf(questions, [planned, ...others]);
+
+  const sharedInto = (project: PlannedProject): PlannedProject => {
+    const joined: PlannedProject = {
+      ...project,
+      answers: {
+        ...project.answers,
+        ...shared,
+      },
+    };
+
+    return joined;
+  };
+
   const steps = STEPS
     .filter((step) => {
       return raw.install || step.id !== 'install';
@@ -76,7 +112,7 @@ export const planResolve = (raw: RawAnswers, questions: readonly Question[], cat
       layout: layoutOf(planned.answers),
       ...raw.host,
     },
-    projects: [planned, ...rest.map(projectOf)],
+    projects: [sharedInto(planned), ...others.map(sharedInto)],
     steps,
   };
 

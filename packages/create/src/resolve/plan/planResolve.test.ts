@@ -10,7 +10,7 @@ import { catalogsReader } from '@choices/read/catalogs/catalogsReader';
 import { manifestReader, type Question } from '@choices/read/manifest/manifestReader';
 import { TEMPLATES_ROOT } from '@disk';
 
-import { type RawAnswers } from '../types';
+import { type RawAnswers, type RawProject } from '../types';
 
 import { planResolve } from './planResolve';
 
@@ -232,6 +232,52 @@ it('plans several projects, each under its own name, folder and answers', async 
       answers: { target: 'typescript' },
     },
   ]);
+});
+
+it.each([
+  [
+    'no frontend-design for packages alone',
+    ['typescript', 'typescript'],
+    ['ponytail', 'context7'],
+  ],
+  [
+    'one list for a package beside an app',
+    ['typescript', 'next'],
+    [
+      'ponytail',
+      'context7',
+      'frontend-design',
+    ],
+  ],
+])('gives a monorepo %s', async (_, targets, expected) => {
+  const catalogOf = await catalogsReader(questions, TEMPLATES_ROOT, targets);
+  const [first, second] = targets
+    .map((target, index) => {
+      const project: RawProject = {
+        name: `project-${String(index)}`,
+        answered: {
+          target,
+          layout: 'monorepo',
+        },
+      };
+
+      return project;
+    });
+
+  if (first === undefined || second === undefined) {
+    throw new Error('a monorepo here holds two projects');
+  }
+
+  const plan = planResolve({
+    ...RAW,
+    projects: [first, second],
+  }, questions, catalogOf);
+  const plugins = plan.projects
+    .map(({ answers }) => {
+      return answers.plugins;
+    });
+
+  expect(plugins).toEqual([expected, expected]);
 });
 
 it.each([
