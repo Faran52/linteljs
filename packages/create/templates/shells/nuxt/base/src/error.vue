@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { NAME } from '@config/linteljs';
 import { STATUSES } from '@config/statuses';
+
 import { knownStatus } from '@utils/statusUtils';
 
 import type { NuxtError } from 'nuxt/app';

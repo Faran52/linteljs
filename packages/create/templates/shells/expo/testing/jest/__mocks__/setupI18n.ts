@@ -1,6 +1,5 @@
-import type * as Expo from 'expo';
-
 import type * as I18n from '@i18n/i18n';
+import type * as Expo from 'expo';
 
 // AsyncStorage is a native module, so a map stands in; a suite that writes it clears it.
 jest.mock('@react-native-async-storage/async-storage', () => {

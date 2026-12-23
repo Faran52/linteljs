@@ -60,6 +60,20 @@ const VUE_GROUP = [
   '^@vue/',
 ];
 
+const SVELTE_GROUP = [
+  '^svelte$',
+  '^svelte/',
+  '^@sveltejs/',
+  String.raw`^\$app/`,
+  '^#lib(?:/|$)',
+];
+
+const SOLID_GROUP = [
+  '^solid-js$',
+  '^solid-js/',
+  '^@solidjs/',
+];
+
 export const PLAIN_GROUPS: ImportGroups = [
   NODE_GROUP,
   PACKAGES_GROUP,
@@ -81,13 +95,7 @@ export const ANGULAR_GROUPS: ImportGroups = [
 
 export const SVELTE_GROUPS: ImportGroups = [
   NODE_GROUP,
-  [
-    '^svelte$',
-    '^svelte/',
-    '^@sveltejs/',
-    String.raw`^\$app/`,
-    '^#lib(?:/|$)',
-  ],
+  SVELTE_GROUP,
   PACKAGES_GROUP,
   ...ALIAS_GROUPS,
   ...RELATIVE_GROUPS,
@@ -95,11 +103,7 @@ export const SVELTE_GROUPS: ImportGroups = [
 
 export const SOLID_GROUPS: ImportGroups = [
   NODE_GROUP,
-  [
-    '^solid-js$',
-    '^solid-js/',
-    '^@solidjs/',
-  ],
+  SOLID_GROUP,
   PACKAGES_GROUP,
   ...ALIAS_GROUPS,
   ...RELATIVE_GROUPS,
@@ -116,6 +120,20 @@ export const VUE_GROUPS: ImportGroups = [
 export const REACT_GROUPS: ImportGroups = [
   NODE_GROUP,
   REACT_GROUP,
+  PACKAGES_GROUP,
+  ...ALIAS_GROUPS,
+  ...RELATIVE_GROUPS,
+];
+
+// For a file whose framework is the hosted one: a project imports from one of these at most.
+export const HOSTED_GROUPS: ImportGroups = [
+  NODE_GROUP,
+  [
+    ...REACT_GROUP,
+    ...VUE_GROUP,
+    ...SVELTE_GROUP,
+    ...SOLID_GROUP,
+  ],
   PACKAGES_GROUP,
   ...ALIAS_GROUPS,
   ...RELATIVE_GROUPS,

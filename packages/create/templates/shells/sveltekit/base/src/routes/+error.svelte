@@ -3,6 +3,7 @@
   import { page } from '$app/state';
 
   import { STATUSES } from '@config/statuses';
+
   import { knownStatus } from '@utils/statusUtils';
 
   import StatusPage from '@features/status-page/StatusPage.svelte';

@@ -1,7 +1,8 @@
+import { svelte } from '@sveltejs/vite-plugin-svelte';
+
 import { crx } from '@crxjs/vite-plugin';
 import { type UserOptions } from '@stylexjs/unplugin';
 import stylexVite from '@stylexjs/unplugin/vite';
-import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { type VitePlugin } from 'unplugin';
 import { defineConfig } from 'vite';
 

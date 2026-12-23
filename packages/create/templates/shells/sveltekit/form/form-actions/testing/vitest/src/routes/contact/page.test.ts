@@ -4,9 +4,9 @@ import {
   screen,
 } from '@testing-library/svelte';
 
-import type { ContactAnswer } from '@views/contact/use-contact-form/useContactForm.svelte';
-
 import Page from './+page.svelte';
+
+import type { ContactAnswer } from '@views/contact/use-contact-form/useContactForm.svelte';
 
 const VALID = {
   email: 'someone@example.com',

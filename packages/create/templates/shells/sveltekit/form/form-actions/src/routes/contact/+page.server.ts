@@ -1,7 +1,7 @@
+import { type Actions, fail } from '@sveltejs/kit';
+
 import { type ContactValues, validateContact } from '@services/contact-form/contactFormService';
 import { submitContact } from '@apis/contact/contactEndpoints';
-
-import { type Actions, fail } from '@sveltejs/kit';
 
 import type { ContactAnswer } from '@views/contact/use-contact-form/useContactForm.svelte';
 

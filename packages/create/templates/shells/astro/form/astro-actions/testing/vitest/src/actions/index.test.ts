@@ -3,8 +3,8 @@ import { createContext } from 'astro/middleware';
 
 import { server } from './index';
 
-import type { ContactState } from './send-contact/sendContact';
 import type { SafeResult } from 'astro:actions';
+import type { ContactState } from './send-contact/sendContact';
 
 const answerOf = async (formData: FormData): Promise<SafeResult<FormData, ContactState>> => {
   return await createContext({

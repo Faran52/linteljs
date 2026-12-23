@@ -7,9 +7,9 @@ import {
 } from '@testing-library/react';
 
 import { AppProviders } from '@lib/providers/AppProviders';
+import { useSubmitContact } from '@apis/contact';
 import { languages, resources } from '@i18n/config';
 import { initI18n } from '@i18n/i18n';
-import { useSubmitContact } from '@apis/contact';
 
 import { ContactPage } from './ContactPage';
 

@@ -1,5 +1,6 @@
-import { useSubmitContact } from '@lib/apis/contact/index.ts';
 import { render } from '@testing-library/svelte';
+
+import { useSubmitContact } from '@lib/apis/contact/index.ts';
 
 import WithContactForm from '@mocks/WithContactForm.svelte';
 

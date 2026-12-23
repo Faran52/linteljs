@@ -1,5 +1,6 @@
-import { crx } from '@crxjs/vite-plugin';
 import solid from '@solidjs/vite-plugin';
+
+import { crx } from '@crxjs/vite-plugin';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 

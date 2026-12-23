@@ -1,5 +1,6 @@
 import {
   CONTACT,
+  HOSTED_GROUPS,
   MOCKING_BASE,
   PLAIN_GROUPS,
   REACT_GROUPS,
@@ -122,7 +123,7 @@ export const ASTRO_SUBJECTS: readonly Subject[] = [
       ...HOSTED_PARAMETERS,
       './styling': { question: 'styling', default: 'classes' },
     },
-    groups: PLAIN_GROUPS,
+    groups: HOSTED_GROUPS,
     plainData: [],
     pureCalls: [],
     modules: {},

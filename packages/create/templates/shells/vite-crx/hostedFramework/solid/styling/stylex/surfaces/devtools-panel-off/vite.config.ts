@@ -1,5 +1,6 @@
-import { crx } from '@crxjs/vite-plugin';
 import solid from '@solidjs/vite-plugin';
+
+import { crx } from '@crxjs/vite-plugin';
 import { type UserOptions } from '@stylexjs/unplugin';
 import stylexVite from '@stylexjs/unplugin/vite';
 import { type VitePlugin } from 'unplugin';

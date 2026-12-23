@@ -1,4 +1,5 @@
 import solid from '@solidjs/vite-plugin';
+
 import { getViteConfig } from 'astro/config';
 import { defineConfig } from 'vitest/config';
 

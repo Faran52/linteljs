@@ -1,5 +1,4 @@
 import type { ContactValues } from '@services/contact-form/contactFormService';
-
 import type { TextInputProps } from '@ui/text-input/types';
 
 export interface ContactFields {

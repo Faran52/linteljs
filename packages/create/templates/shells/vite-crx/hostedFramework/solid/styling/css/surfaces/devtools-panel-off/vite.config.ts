@@ -1,5 +1,6 @@
-import { crx } from '@crxjs/vite-plugin';
 import solid from '@solidjs/vite-plugin';
+
+import { crx } from '@crxjs/vite-plugin';
 import { defineConfig } from 'vite';
 
 import manifest from './manifest.json' with { type: 'json' };

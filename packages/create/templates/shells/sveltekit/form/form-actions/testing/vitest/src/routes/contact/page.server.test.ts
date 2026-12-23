@@ -1,8 +1,8 @@
 // @vitest-environment node
+import { fail } from '@sveltejs/kit';
+
 import { type ContactValues } from '@services/contact-form/contactFormService';
 import { type ContactResult } from '@apis/contact/contactEndpoints';
-
-import { fail } from '@sveltejs/kit';
 
 import { actions } from './+page.server';
 

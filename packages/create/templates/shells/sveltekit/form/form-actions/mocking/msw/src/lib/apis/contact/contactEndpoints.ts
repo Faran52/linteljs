@@ -1,4 +1,5 @@
 import { API_URL } from '$app/env/private';
+
 import { request } from '@utils/fetchExtendedUtils';
 
 import type { ContactValues } from '@services/contact-form/contactFormService';

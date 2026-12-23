@@ -1,9 +1,9 @@
+import { applyStyles } from '@lib/utils/elementUtils';
 import {
   detectLanguage,
   directionOf,
   t,
 } from '@i18n/i18n';
-import { applyStyles } from '@lib/utils/elementUtils';
 
 import { styles } from './panel.styles';
 

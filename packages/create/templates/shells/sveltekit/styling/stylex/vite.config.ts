@@ -1,8 +1,9 @@
+import adapter from '@sveltejs/adapter-auto';
+import { sveltekit } from '@sveltejs/kit/vite';
+
 import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import { type UserOptions } from '@stylexjs/unplugin';
 import stylexVite from '@stylexjs/unplugin/vite';
-import adapter from '@sveltejs/adapter-auto';
-import { sveltekit } from '@sveltejs/kit/vite';
 import { type VitePlugin } from 'unplugin';
 import { defineConfig } from 'vite';
 

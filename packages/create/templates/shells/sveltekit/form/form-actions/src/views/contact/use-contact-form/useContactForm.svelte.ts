@@ -6,9 +6,8 @@ import {
   validateContact,
 } from '@services/contact-form/contactFormService';
 
-import type { SubmitFunction } from '$app/forms';
-
 import type { TextInputProps } from '@ui/text-input/types';
+import type { SubmitFunction } from '$app/forms';
 
 // What the action answers a post with.
 export interface ContactAnswer {

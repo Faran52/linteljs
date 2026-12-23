@@ -1,5 +1,5 @@
-import { building, dev } from '$app/env';
 import { defineEnvVars } from '@sveltejs/kit/env';
+import { building, dev } from '$app/env';
 
 const LOCAL_API_URL = 'http://localhost:3000/api';
 

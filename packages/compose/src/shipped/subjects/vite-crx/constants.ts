@@ -1,4 +1,4 @@
-import { PLAIN_GROUPS } from '../constants';
+import { HOSTED_GROUPS, PLAIN_GROUPS } from '../constants';
 
 import type { Parameter, Subject } from '../../utils/variantUtils';
 
@@ -44,7 +44,7 @@ export const VITE_CRX_SUBJECTS: readonly Subject[] = [
     where: { styling: 'css' },
     base: 'vite-crx/vite-config/vite.config.ts',
     parameters: VITE_CONFIG_PARAMETERS,
-    groups: PLAIN_GROUPS,
+    groups: HOSTED_GROUPS,
     plainData: [],
     pureCalls: [],
     modules: {},
@@ -55,7 +55,7 @@ export const VITE_CRX_SUBJECTS: readonly Subject[] = [
     where: { styling: 'tailwind' },
     base: 'vite-crx/vite-config/vite.config.tailwind.ts',
     parameters: VITE_CONFIG_PARAMETERS,
-    groups: PLAIN_GROUPS,
+    groups: HOSTED_GROUPS,
     plainData: [],
     pureCalls: [],
     modules: {},
@@ -66,7 +66,7 @@ export const VITE_CRX_SUBJECTS: readonly Subject[] = [
     where: { styling: 'stylex' },
     base: 'vite-crx/vite-config/vite.config.stylex.ts',
     parameters: VITE_CONFIG_PARAMETERS,
-    groups: PLAIN_GROUPS,
+    groups: HOSTED_GROUPS,
     plainData: [],
     pureCalls: [],
     modules: {},
