@@ -17,6 +17,7 @@ import { setupFilesOf } from '@assemble/write/setup-tests/setupTestsWriter';
 import {
   type Finding,
   type Tree,
+  type TreeProject,
   type TreeShare,
 } from '../../constants';
 import {
@@ -184,7 +185,7 @@ const RUNNERS = new Set([
   'tsx',
 ]);
 
-const scriptFilesOf = (composed: Share): Named[] => {
+const scriptFilesOf = (dir: string, composed: Share): Named[] => {
   const scripts = shareOf(composed, 'scripts');
 
   return Object.entries(scripts)
@@ -222,7 +223,7 @@ const scriptFilesOf = (composed: Share): Named[] => {
 
               const named: Named[] = [
                 {
-                  path: file.replace(/^\.\//u, ''),
+                  path: posix.join(dir, file),
                   by: `script ${script}`,
                 },
               ];
@@ -233,21 +234,29 @@ const scriptFilesOf = (composed: Share): Named[] => {
     });
 };
 
-export const missingFileCheck = (tree: Tree): Finding[] => {
-  const files = filesOf(tree);
-  const placed = [...files.keys()];
-  const named = tree.shares
+const projectNamesOf = ({ dir, shares }: TreeProject): Named[] => {
+  const named = shares
     .flatMap((each) => {
-      return namedBy(tree.dir, each);
+      return namedBy(dir, each);
     });
-  const composed = tree.shares
+  const composed = shares
     .reduce<Share>((merged, { share }) => {
       return shareMergeOf(merged, share).merged;
     }, {});
   const everyNamed = [
     ...named,
-    ...pageFilesOf(tree.dir, composed),
-    ...scriptFilesOf(composed),
+    ...pageFilesOf(dir, composed),
+    ...scriptFilesOf(dir, composed),
+  ];
+
+  return everyNamed;
+};
+
+export const missingFileCheck = (tree: Tree): Finding[] => {
+  const files = filesOf(tree);
+  const placed = [...files.keys()];
+  const everyNamed = [
+    ...tree.projects.flatMap(projectNamesOf),
     ...entryPointsOf(files),
   ];
   const missingNamed = everyNamed

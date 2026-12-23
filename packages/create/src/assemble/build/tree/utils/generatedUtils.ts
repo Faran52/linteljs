@@ -10,6 +10,7 @@ import { parsedAs } from '@utils/objectUtils';
 import { type Answered, type Question } from '@choices/read/manifest/manifestReader';
 
 import { type TreeWrite } from '../../../../verify/constants';
+import { installShareOf } from '../../../utils/installUtils';
 import {
   isShare,
   type Share,
@@ -293,14 +294,14 @@ export const keyedOf = (share: Share): TreeWrite[] => {
     });
 };
 
-// The first share is the project's; npm reads no file of its own.
+// The install settings of every share; npm reads no file of its own.
 export const managerFilesOf = (
-  shares: readonly [Share, ...Share[]],
+  shares: readonly Share[],
   host: Host,
   packages: readonly string[],
   catalog: Readonly<Record<string, string>>,
 ): TreeWrite[] => {
-  const [share] = shares;
+  const share = installShareOf(shares);
 
   if (host.packageManager === 'pnpm') {
     const text = pnpmWorkspaceWriter(share, VERSIONS, packages, catalog);

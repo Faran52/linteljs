@@ -9,6 +9,7 @@ import {
 import {
   type Finding,
   type Tree,
+  type TreeProject,
 } from '../../constants';
 
 interface Reset {
@@ -76,16 +77,16 @@ const ancestorsOf = (source: string): string[] => {
 };
 
 /**
- * Folds the shares in order: a scalar or script set by a second folder is a finding at any value, though
+ * Folds one project's shares in order: a scalar or script set by a second folder is a finding at any value, though
  * mergedShare lets an equal one pass. An equal value set first by a folder that is not this one's ancestor passes
  * too, since neither folder can drop it.
  */
-export const shareClashCheck = (tree: Tree): Finding[] => {
+const clashesIn = ({ shares }: TreeProject): Finding[] => {
   const findings: Finding[] = [];
   const setters = new Map<string, string>();
   let merged: Share = {};
 
-  for (const { source, share } of tree.shares) {
+  for (const { source, share } of shares) {
     const step = shareMergeOf(merged, share);
     const ancestors = ancestorsOf(source);
     const resets = resetsOf(merged, share, '')
@@ -117,4 +118,8 @@ export const shareClashCheck = (tree: Tree): Finding[] => {
   }
 
   return findings;
+};
+
+export const shareClashCheck = (tree: Tree): Finding[] => {
+  return tree.projects.flatMap(clashesIn);
 };

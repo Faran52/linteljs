@@ -8,14 +8,17 @@ export type Files = ReadonlyMap<string, string>;
 
 // Every written path with its content, and every path a share's generator writes later, empty.
 export const filesOf = (tree: Tree): Files => {
-  const generated = tree.shares
-    .flatMap(({ share }) => {
-      return stringsOf(share, 'generated');
-    })
-    .map((path) => {
-      const entry: [string, string] = [posix.join(tree.dir, path), ''];
+  const generated = tree.projects
+    .flatMap(({ dir, shares }) => {
+      return shares
+        .flatMap(({ share }) => {
+          return stringsOf(share, 'generated');
+        })
+        .map((path) => {
+          const entry: [string, string] = [posix.join(dir, path), ''];
 
-      return entry;
+          return entry;
+        });
     });
   const written = tree.writes
     .map((write) => {

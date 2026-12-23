@@ -74,10 +74,14 @@ it('holds every write, and every generated path under the project directory unle
         source: 'shells/vite-react/base',
       },
     ],
-    dir: 'apps/web',
-    shares: [
-      { source: 'shells/vite-react', share: {} },
-      { source: 'shells/vite-react/router', share: { generated: ['src/routeTree.gen.ts', 'src/main.ts'] } },
+    projects: [
+      {
+        dir: 'apps/web',
+        shares: [
+          { source: 'shells/vite-react', share: {} },
+          { source: 'shells/vite-react/router', share: { generated: ['src/routeTree.gen.ts', 'src/main.ts'] } },
+        ],
+      },
     ],
   };
 
@@ -88,4 +92,22 @@ it('holds every write, and every generated path under the project directory unle
     'apps/web/src/main.ts': 'run();',
     'apps/web/src/routeTree.gen.ts': '',
   });
+});
+
+it('holds the generated paths of every project, each under its own directory', () => {
+  const shares = [
+    { source: 'shells/next', share: { generated: ['next-env.d.ts'] } },
+  ];
+  const tree = {
+    writes: [],
+    projects: [
+      { dir: 'apps/web', shares },
+      { dir: 'apps/admin', shares },
+    ],
+  };
+
+  const held = filesOf(tree);
+  const paths = [...held.keys()];
+
+  expect(paths).toEqual(['apps/web/next-env.d.ts', 'apps/admin/next-env.d.ts']);
 });

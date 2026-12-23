@@ -66,8 +66,12 @@ const CONTEXT: StepContext = {
         source: 'c',
       },
     ],
-    dir: '.',
-    shares: [],
+    projects: [
+      {
+        dir: '.',
+        shares: [],
+      },
+    ],
   },
   onNotice,
 };

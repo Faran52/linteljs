@@ -8,7 +8,7 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { omit, pick } from 'es-toolkit';
+import { pick } from 'es-toolkit';
 import {
   afterEach,
   beforeEach,
@@ -19,7 +19,7 @@ import {
 } from 'vitest';
 
 import { type Host } from '@config/types';
-import { QUESTIONS as VOCABULARY } from '@config/vocabulary';
+import { type Layout, QUESTIONS as VOCABULARY } from '@config/vocabulary';
 
 import {
   isJsonObject,
@@ -28,7 +28,6 @@ import {
 } from '@utils/objectUtils';
 import { rankOf } from '@utils/versionUtils';
 
-import { answersCheck } from '@choices/check/answers/answersCheck';
 import { type Catalog, catalogReader } from '@choices/read/catalog/catalogReader';
 import {
   type Answered,
@@ -39,7 +38,7 @@ import { configRecord } from '@choices/record/config/configRecord';
 import { shellOffersOf } from '@choices/utils/shellUtils';
 import { TEMPLATES_ROOT } from '@disk';
 import { planResolve } from '@resolve/plan/planResolve';
-import { type PlannedProject, type RawAnswers } from '@resolve/types';
+import { type Plan, type RawAnswers } from '@resolve/types';
 
 import { pathCollisionCheck } from '../../../verify/check/path-collision/pathCollisionCheck';
 import { type Tree, type TreeWrite } from '../../../verify/constants';
@@ -186,15 +185,25 @@ const HOST: RawAnswers['host'] = {
 
 const RECORD = '{\n  "recorded": true\n}\n';
 
-const craftedOf = (shell: string, answers: Answered): PlannedProject => {
-  const project: PlannedProject = {
-    name: 'demo-app',
-    dir: '.',
-    shell,
-    answers,
+const craftedOf = (shell: string, answers: Answered, layout: Layout = 'single'): Plan => {
+  const plan: Plan = {
+    workspace: {
+      name: 'demo-app',
+      layout,
+      ...HOST,
+    },
+    projects: [
+      {
+        name: 'demo-app',
+        dir: layout === 'single' ? '.' : 'apps/demo-app',
+        shell,
+        answers,
+      },
+    ],
+    steps: [],
   };
 
-  return project;
+  return plan;
 };
 
 const plannedOf = (
@@ -202,16 +211,16 @@ const plannedOf = (
   catalog: Catalog,
   answered: Answered,
   directory: string,
-): PlannedProject => {
+  host: Host = HOST,
+): Plan => {
   const raw: RawAnswers = {
     directory,
     answered,
-    host: HOST,
+    host,
     install: true,
   };
-  const [project] = planResolve(raw, questions, catalog).projects;
 
-  return project;
+  return planResolve(raw, questions, catalog);
 };
 
 const RELEASE_AGE = "minimumReleaseAge: 2880\nminimumReleaseAgeExclude:\n  - '@linteljs/*'\n";
@@ -264,11 +273,11 @@ describe('treeBuild on a crafted shell', () => {
   });
 
   it('writes the layers in order, the value-set layer last, then the shell files unplaced', async () => {
-    const tree = await treeBuild(root, QUESTIONS, HOST, RECORD, craftedOf('demo', {
+    const tree = await treeBuild(root, QUESTIONS, craftedOf('demo', {
       target: 'demo',
       styling: 'extra',
       testing: 'vitest',
-    }));
+    }), RECORD);
     const writes = tree.writes
       .map(({ path, source }) => {
         const write = [path, source.replace(`${root}/`, '')];
@@ -292,11 +301,11 @@ describe('treeBuild on a crafted shell', () => {
   });
 
   it('writes the rewritten text where a specifier moved, and the read text elsewhere', async () => {
-    const tree = await treeBuild(root, QUESTIONS, HOST, RECORD, craftedOf('demo', {
+    const tree = await treeBuild(root, QUESTIONS, craftedOf('demo', {
       target: 'demo',
       styling: 'extra',
       testing: 'vitest',
-    }));
+    }), RECORD);
     const contents = tree.writes
       .map(({ content }) => {
         return content;
@@ -318,13 +327,13 @@ describe('treeBuild on a crafted shell', () => {
   });
 
   it('keeps one share per folder read, a clash among them unthrown', async () => {
-    const tree = await treeBuild(root, QUESTIONS, HOST, RECORD, craftedOf('demo', {
+    const tree = await treeBuild(root, QUESTIONS, craftedOf('demo', {
       target: 'demo',
       styling: 'extra',
       testing: 'vitest',
-    }));
+    }), RECORD);
 
-    expect(tree.shares).toEqual([
+    expect(tree.projects[0]?.shares).toEqual([
       {
         source: 'shared',
         share: {},
@@ -357,11 +366,11 @@ describe('treeBuild on a crafted shell', () => {
   });
 
   it('reads an unanswered question\'s off folder', async () => {
-    const tree = await treeBuild(root, QUESTIONS, HOST, RECORD, craftedOf('demo', {
+    const tree = await treeBuild(root, QUESTIONS, craftedOf('demo', {
       target: 'demo',
       styling: 'forms',
       testing: 'vitest',
-    }));
+    }), RECORD);
     const sources = tree.writes
       .map(({ source }) => {
         return source.replace(`${root}/`, '');
@@ -371,11 +380,11 @@ describe('treeBuild on a crafted shell', () => {
   });
 
   it('reads no other folder of an unanswered question, as a value or as plain paths', async () => {
-    const tree = await treeBuild(root, QUESTIONS, HOST, RECORD, craftedOf('demo', {
+    const tree = await treeBuild(root, QUESTIONS, craftedOf('demo', {
       target: 'demo',
       styling: 'forms',
       testing: 'vitest',
-    }));
+    }), RECORD);
     const sources = tree.writes
       .map(({ source }) => {
         return source.replace(`${root}/`, '');
@@ -385,10 +394,10 @@ describe('treeBuild on a crafted shell', () => {
   });
 
   it('writes a shell with no layers and no place as it stands', async () => {
-    const tree = await treeBuild(root, QUESTIONS, HOST, RECORD, craftedOf('bare', {
+    const tree = await treeBuild(root, QUESTIONS, craftedOf('bare', {
       target: 'bare',
       testing: 'vitest',
-    }));
+    }), RECORD);
     const paths = tree.writes
       .map(({ path }) => {
         return path;
@@ -403,10 +412,10 @@ describe('treeBuild on a crafted shell', () => {
   });
 
   it('replaces the name token in every write with the project name', async () => {
-    const tree = await treeBuild(root, QUESTIONS, HOST, RECORD, craftedOf('bare', {
+    const tree = await treeBuild(root, QUESTIONS, craftedOf('bare', {
       target: 'bare',
       testing: 'vitest',
-    }));
+    }), RECORD);
     const contents = tree.writes
       .map(({ content }) => {
         return content;
@@ -421,11 +430,11 @@ describe('treeBuild on a crafted shell', () => {
   });
 
   it('writes each keyed generated file from the folded share, in folder order without repeats', async () => {
-    const tree = await treeBuild(root, QUESTIONS, HOST, RECORD, craftedOf('keyed', {
+    const tree = await treeBuild(root, QUESTIONS, craftedOf('keyed', {
       target: 'keyed',
       styling: 'extra',
       testing: 'vitest',
-    }));
+    }), RECORD);
     const generated = tree.writes
       .map(({
         path,
@@ -498,11 +507,11 @@ describe('treeBuild on a crafted shell', () => {
       paths: { '@lib/*': ['./src/lib/*'] },
     },
   ])('writes a folder\'s alias only when the folder is picked: $styling', async ({ styling, paths }) => {
-    const tree = await treeBuild(root, QUESTIONS, HOST, RECORD, craftedOf('aliased', {
+    const tree = await treeBuild(root, QUESTIONS, craftedOf('aliased', {
       target: 'aliased',
       styling,
       testing: 'vitest',
-    }));
+    }), RECORD);
     const content = contentOf(tree, 'tsconfig.json');
     const tsconfig: unknown = JSON.parse(String(content));
 
@@ -510,10 +519,10 @@ describe('treeBuild on a crafted shell', () => {
   });
 
   it('writes the release age policy then the overrides for a share with no builds', async () => {
-    const tree = await treeBuild(root, QUESTIONS, HOST, RECORD, craftedOf('pinned', {
+    const tree = await treeBuild(root, QUESTIONS, craftedOf('pinned', {
       target: 'pinned',
       testing: 'vitest',
-    }));
+    }), RECORD);
     const workspace = tree.writes
       .find(({ path }) => {
         return path === 'pnpm-workspace.yaml';
@@ -526,45 +535,43 @@ describe('treeBuild on a crafted shell', () => {
   });
 
   it('lists a different selection when a picked folder changes', async () => {
-    const extra = await selectionOf(root, QUESTIONS, HOST, RECORD, craftedOf('demo', {
+    const extra = await selectionOf(root, QUESTIONS, craftedOf('demo', {
       target: 'demo',
       styling: 'extra',
       testing: 'vitest',
-    }));
-    const plain = await selectionOf(root, QUESTIONS, HOST, RECORD, craftedOf('demo', {
+    }), RECORD);
+    const plain = await selectionOf(root, QUESTIONS, craftedOf('demo', {
       target: 'demo',
       styling: 'plain',
       testing: 'vitest',
-    }));
+    }), RECORD);
 
     expect(extra).not.toEqual(plain);
   });
 
   it('builds from a selection the tree treeBuild builds', async () => {
-    const project = craftedOf('demo', {
+    const plan = craftedOf('demo', {
       target: 'demo',
       styling: 'extra',
       testing: 'vitest',
     });
-    const selection = await selectionOf(root, QUESTIONS, HOST, RECORD, project);
+    const selection = await selectionOf(root, QUESTIONS, plan, RECORD);
     const built = await selectionBuild(selection);
-    const tree = await treeBuild(root, QUESTIONS, HOST, RECORD, project);
+    const tree = await treeBuild(root, QUESTIONS, plan, RECORD);
 
     expect(built).toEqual(tree);
   });
 
   it('moves a monorepo project\'s writes under its dir, the workspace and root package files at the root', async () => {
-    const single = craftedOf('demo', {
+    const answers: Answered = {
       target: 'demo',
       styling: 'extra',
       testing: 'vitest',
-    });
-    const monorepo: PlannedProject = {
-      ...single,
-      dir: 'apps/demo-app',
     };
-    const plain = await treeBuild(root, QUESTIONS, HOST, RECORD, single);
-    const moved = await treeBuild(root, QUESTIONS, HOST, RECORD, monorepo);
+    const single = craftedOf('demo', answers);
+    const monorepo = craftedOf('demo', answers, 'monorepo');
+    const plain = await treeBuild(root, QUESTIONS, single, RECORD);
+    const moved = await treeBuild(root, QUESTIONS, monorepo, RECORD);
 
     const isWorkspaceFile = ({ path }: TreeWrite): boolean => {
       return path === 'pnpm-workspace.yaml';
@@ -605,19 +612,22 @@ describe('treeBuild on a crafted shell', () => {
     expect(plainWorkspace).toBe(RELEASE_AGE);
     expect(movedWorkspace).toBe(expectedWorkspace);
     expect(rootPackageJson).toBe(PACKAGE_JSON);
-    expect(moved.shares).toEqual(plain.shares);
-    expect(plain.dir).toBe('.');
-    expect(moved.dir).toBe('apps/demo-app');
+    const [plainProject] = plain.projects;
+    const [movedProject] = moved.projects;
+
+    expect(plainProject?.dir).toBe('.');
+
+    expect(movedProject).toEqual({
+      ...plainProject,
+      dir: 'apps/demo-app',
+    });
   });
 
   it('records the config at the root of a single tree and at the workspace root of a monorepo', async () => {
     const single = craftedOf('bare', { target: 'bare' });
-    const monorepo: PlannedProject = {
-      ...single,
-      dir: 'apps/demo-app',
-    };
-    const plain = await treeBuild(root, QUESTIONS, HOST, RECORD, single);
-    const moved = await treeBuild(root, QUESTIONS, HOST, RECORD, monorepo);
+    const monorepo = craftedOf('bare', { target: 'bare' }, 'monorepo');
+    const plain = await treeBuild(root, QUESTIONS, single, RECORD);
+    const moved = await treeBuild(root, QUESTIONS, monorepo, RECORD);
     const plainRecord = plain.writes
       .find(({ path }) => {
         return path === 'linteljs.config.json';
@@ -637,10 +647,10 @@ describe('treeBuild on a crafted shell', () => {
   });
 
   it('reads every file through the reader it is given', async () => {
-    const selection = await selectionOf(root, QUESTIONS, HOST, RECORD, craftedOf('bare', {
+    const selection = await selectionOf(root, QUESTIONS, craftedOf('bare', {
       target: 'bare',
       testing: 'vitest',
-    }));
+    }), RECORD);
 
     const read = async (path: string): Promise<string> => {
       const relative = path.replace(`${root}/`, '');
@@ -681,14 +691,14 @@ describe('treeBuild on a crafted shell', () => {
         return await DISK.readIfPresent(path);
       },
     };
-    const project = craftedOf('demo', {
+    const plan = craftedOf('demo', {
       target: 'demo',
       styling: 'extra',
       testing: 'vitest',
     });
 
-    const selection = await selectionOf(root, QUESTIONS, HOST, RECORD, project, disk);
-    const plain = await selectionOf(root, QUESTIONS, HOST, RECORD, project);
+    const selection = await selectionOf(root, QUESTIONS, plan, RECORD, disk);
+    const plain = await selectionOf(root, QUESTIONS, plan, RECORD);
     const shell = join(root, 'shells/demo');
     const layer = join(root, 'kit');
 
@@ -698,7 +708,7 @@ describe('treeBuild on a crafted shell', () => {
   });
 
   it('refuses answers with no target', async () => {
-    const building = treeBuild(root, QUESTIONS, HOST, RECORD, craftedOf('demo', { target: ['demo'] }));
+    const building = treeBuild(root, QUESTIONS, craftedOf('demo', { target: ['demo'] }), RECORD);
 
     await expect(building).rejects.toThrow('the answers name no target');
   });
@@ -708,11 +718,11 @@ describe('treeBuild on a crafted shell', () => {
 
     vanished.add(gone);
 
-    const building = treeBuild(root, QUESTIONS, HOST, RECORD, craftedOf('demo', {
+    const building = treeBuild(root, QUESTIONS, craftedOf('demo', {
       target: 'demo',
       styling: 'plain',
       testing: 'vitest',
-    }));
+    }), RECORD);
 
     await expect(building).rejects.toThrow(`${gone} is gone`);
   });
@@ -721,8 +731,8 @@ describe('treeBuild on a crafted shell', () => {
 it('builds the vite-react tree from its defaults', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
-  const project = plannedOf(questions, catalog, { target: 'vite-react' }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+  const plan = plannedOf(questions, catalog, { target: 'vite-react' }, 'demo-app');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -760,12 +770,12 @@ describe.each([
   const localesOf = async (): Promise<TreeWrite[]> => {
     const questions = await manifestReader();
     const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
-    const project = plannedOf(questions, catalog, {
+    const plan = plannedOf(questions, catalog, {
       target: 'vite-react',
       mocking,
       languages: ['ar', 'zh-CN'],
     }, 'demo-app');
-    const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+    const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
 
     return tree.writes
       .filter(({ path }) => {
@@ -812,8 +822,8 @@ describe.each([
 it('builds the typescript tree with its build and test configs', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'typescript');
-  const project = plannedOf(questions, catalog, { target: 'typescript' }, 'demo-lib');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+  const plan = plannedOf(questions, catalog, { target: 'typescript' }, 'demo-lib');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -871,12 +881,12 @@ it.each([
 }) => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-vue');
-  const project = plannedOf(questions, catalog, {
+  const plan = plannedOf(questions, catalog, {
     target: 'vite-vue',
     styling,
     mocking,
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -938,12 +948,12 @@ it.each([
 }) => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-solid');
-  const project = plannedOf(questions, catalog, {
+  const plan = plannedOf(questions, catalog, {
     target: 'vite-solid',
     styling,
     mocking,
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -1005,12 +1015,12 @@ it.each([
 }) => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'next');
-  const project = plannedOf(questions, catalog, {
+  const plan = plannedOf(questions, catalog, {
     target: 'next',
     styling,
     mocking,
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -1076,12 +1086,12 @@ it.each([
 }) => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'angular-cli');
-  const project = plannedOf(questions, catalog, {
+  const plan = plannedOf(questions, catalog, {
     target: 'angular-cli',
     styling,
     mocking,
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -1158,12 +1168,12 @@ it.each([
 }) => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'nuxt');
-  const project = plannedOf(questions, catalog, {
+  const plan = plannedOf(questions, catalog, {
     target: 'nuxt',
     styling,
     mocking,
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -1242,12 +1252,12 @@ it.each([
 }) => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'sveltekit');
-  const project = plannedOf(questions, catalog, {
+  const plan = plannedOf(questions, catalog, {
     target: 'sveltekit',
     styling,
     mocking,
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -1362,13 +1372,13 @@ it.each([
 }) => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'astro');
-  const project = plannedOf(questions, catalog, {
+  const plan = plannedOf(questions, catalog, {
     target: 'astro',
     hostedFramework,
     styling,
     mocking,
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -1424,12 +1434,12 @@ it.each([
 }) => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'astro');
-  const project = plannedOf(questions, catalog, {
+  const plan = plannedOf(questions, catalog, {
     target: 'astro',
     hostedFramework,
     form,
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
   const placed = tree.writes
     .some(({ path }) => {
       return path === 'src/components/ui/index.ts';
@@ -1500,13 +1510,13 @@ it.each([
 }) => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-crx');
-  const project = plannedOf(questions, catalog, {
+  const plan = plannedOf(questions, catalog, {
     target: 'vite-crx',
     hostedFramework,
     styling,
     surfaces,
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -1533,7 +1543,10 @@ it.each([
   const lintCssScript = packageJson
     ?.match(/"lint:css": "(.*)",?$/mu)
     ?.at(1);
-  const surfacePages = tree.shares
+  const surfacePages = tree.projects
+    .flatMap(({ shares }) => {
+      return shares;
+    })
     .flatMap(({ share }) => {
       const sharePages = stringRecordOf(share, 'pages');
 
@@ -1649,13 +1662,13 @@ it.each([
 }) => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-crx');
-  const project = plannedOf(questions, catalog, {
+  const plan = plannedOf(questions, catalog, {
     target: 'vite-crx',
     browser,
     browsers,
     surfaces,
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
   const written = tree.writes
     .filter(({ path }) => {
       return path.startsWith('manifest.');
@@ -1673,8 +1686,8 @@ it.each([
 it('allows the builds the angular-cli shell carries in its pnpm-workspace.yaml', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'angular-cli');
-  const project = plannedOf(questions, catalog, { target: 'angular-cli' }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+  const plan = plannedOf(questions, catalog, { target: 'angular-cli' }, 'demo-app');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
   const workspace = tree.writes
     .find(({ path }) => {
       return path === 'pnpm-workspace.yaml';
@@ -1702,8 +1715,8 @@ it('allows the builds the angular-cli shell carries in its pnpm-workspace.yaml',
 it('allows the builds the common share carries in a shell that names none', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'typescript');
-  const project = plannedOf(questions, catalog, { target: 'typescript' }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+  const plan = plannedOf(questions, catalog, { target: 'typescript' }, 'demo-app');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
   const workspace = tree.writes
     .find(({ path }) => {
       return path === 'pnpm-workspace.yaml';
@@ -1727,8 +1740,8 @@ it('allows the builds the common share carries in a shell that names none', asyn
 it('places the project folder in every tree, its suites and what the tarball leaves out kept out', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
-  const project = plannedOf(questions, catalog, { target: 'vite-react' }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+  const plan = plannedOf(questions, catalog, { target: 'vite-react' }, 'demo-app');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
   const projectRoot = join(TEMPLATES_ROOT, 'project');
   const projectPaths = tree.writes
     .filter(({ source }) => {
@@ -1756,13 +1769,13 @@ it('places the project folder in every tree, its suites and what the tarball lea
 const typeSafetyTreeOf = async (typeSafety: string, layout: string): Promise<Tree> => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
-  const project = plannedOf(questions, catalog, {
+  const plan = plannedOf(questions, catalog, {
     target: 'vite-react',
     layout,
     typeSafety,
   }, 'demo-app');
 
-  return await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+  return await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
 };
 
 describe.each([
@@ -1817,8 +1830,7 @@ const configTreeOf = async (layout: string): Promise<[Tree, string]> => {
   const record = configRecord(plan, () => {
     return shellOffersOf(questions, catalog);
   });
-  const [project] = plan.projects;
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, record, project);
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, record);
   const recorded: [Tree, string] = [tree, record];
 
   return recorded;
@@ -1848,9 +1860,9 @@ describe('the files an agent reads', () => {
       target,
       ...answers,
     };
-    const project = plannedOf(questions, catalog, answered, 'demo-app');
+    const plan = plannedOf(questions, catalog, answered, 'demo-app');
 
-    return await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+    return await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
   };
 
   const agentPathsOf = ({ writes }: Tree): string[] => {
@@ -1943,11 +1955,11 @@ describe('the files an agent reads', () => {
 it('writes a monorepo\'s tooling and workspace files at the root, the src and lint-staged in its dir', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
-  const project = plannedOf(questions, catalog, {
+  const plan = plannedOf(questions, catalog, {
     target: 'vite-react',
     layout: 'monorepo',
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -1967,7 +1979,7 @@ it('writes a monorepo\'s tooling and workspace files at the root, the src and li
   const preCommit = contentOf(tree, '.husky/pre-commit');
   const pnpmWorkspace = contentOf(tree, 'pnpm-workspace.yaml');
 
-  expect(project.dir).toBe('apps/demo-app');
+  expect(plan.projects[0].dir).toBe('apps/demo-app');
 
   expect(paths).toEqual(expect.arrayContaining([
     '.husky/commit-msg',
@@ -1993,11 +2005,11 @@ it('writes a monorepo\'s tooling and workspace files at the root, the src and li
 it('writes a monorepo root\'s package.json and lint config from its share, the hooks off the project', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
-  const project = plannedOf(questions, catalog, {
+  const plan = plannedOf(questions, catalog, {
     target: 'vite-react',
     layout: 'monorepo',
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
   const rootPackage = contentOf(tree, 'package.json');
   const projectPackage = contentOf(tree, 'apps/demo-app/package.json');
   const rootEslint = contentOf(tree, 'eslint.config.ts');
@@ -2026,17 +2038,17 @@ const managerTreeOf = async (
 ): Promise<Tree> => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, target);
-  const project = plannedOf(questions, catalog, {
-    target,
-    layout,
-  }, 'demo-app');
   const host: Host = {
     packageManager,
     packageManagerVersion: '4.12.0',
     nodeVersion: '26.0.0',
   };
+  const plan = plannedOf(questions, catalog, {
+    target,
+    layout,
+  }, 'demo-app', host);
 
-  return await treeBuild(TEMPLATES_ROOT, questions, host, RECORD, project);
+  return await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
 };
 
 const managerPathsOf = (tree: Tree): string[] => {
@@ -2145,11 +2157,11 @@ it.each(['fetch', 'tanstack-query'])('aliases in the nuxt config what tsconfig.j
 ) => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'nuxt');
-  const project = plannedOf(questions, catalog, {
+  const plan = plannedOf(questions, catalog, {
     target: 'nuxt',
     data,
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
   const tsconfig = shareParsed(writtenOf(tree, 'tsconfig.json'));
   const compilerOptions = shareOf(tsconfig, 'compilerOptions');
   const paths = shareOf(compilerOptions, 'paths');
@@ -2180,13 +2192,13 @@ it.each(['vite-vue', 'nuxt'])('builds the %s tree with zod, playwright and story
 ) => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, target);
-  const project = plannedOf(questions, catalog, {
+  const plan = plannedOf(questions, catalog, {
     target,
     libraries: ['zod'],
     e2e: 'playwright',
     stories: 'storybook',
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
   const packageJson = shareParsed(writtenOf(tree, 'package.json'));
   const dependencies = stringRecordOf(packageJson, 'dependencies');
   const devDependencies = stringRecordOf(packageJson, 'devDependencies');
@@ -2553,8 +2565,8 @@ it('installs the inlang plugin at a sveltekit monorepo\'s root, where the projec
 it('reads no workspace folder for a single project', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
-  const project = plannedOf(questions, catalog, { target: 'vite-react' }, 'demo-app');
-  const selection = await selectionOf(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+  const plan = plannedOf(questions, catalog, { target: 'vite-react' }, 'demo-app');
+  const selection = await selectionOf(TEMPLATES_ROOT, questions, plan, RECORD);
   const tree = await selectionBuild(selection);
   const workspaceRoot = join(TEMPLATES_ROOT, 'workspace');
   const fromWorkspace = tree.writes
@@ -2566,26 +2578,22 @@ it('reads no workspace folder for a single project', async () => {
   expect(fromWorkspace).toEqual([]);
 });
 
-it('lists the same folders and share for answers that differ only in layout', async () => {
+it('picks the same folders for answers that differ only in layout', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
-  const defaults = plannedOf(questions, catalog, { target: 'vite-react' }, 'demo-app');
-  // planResolve refuses a monorepo layout until slice 5.
-  const varied: PlannedProject = {
-    ...defaults,
-    answers: answersCheck(questions, catalog, {
-      target: 'vite-react',
-      layout: 'monorepo',
-    }),
-  };
-  const defaultSelection = await selectionOf(TEMPLATES_ROOT, questions, HOST, RECORD, defaults);
-  const variedSelection = await selectionOf(TEMPLATES_ROOT, questions, HOST, RECORD, varied);
-  const defaultPicked = omit(defaultSelection, ['answers']);
-  const variedPicked = omit(variedSelection, ['answers']);
+  const single = plannedOf(questions, catalog, { target: 'vite-react' }, 'demo-app');
+  const monorepo = plannedOf(questions, catalog, {
+    target: 'vite-react',
+    layout: 'monorepo',
+  }, 'demo-app');
+  const singleSelection = await selectionOf(TEMPLATES_ROOT, questions, single, RECORD);
+  const monorepoSelection = await selectionOf(TEMPLATES_ROOT, questions, monorepo, RECORD);
+  const [singleProject] = singleSelection.projects;
+  const [monorepoProject] = monorepoSelection.projects;
 
-  expect(varied).not.toEqual(defaults);
-
-  expect(variedPicked).toEqual(defaultPicked);
+  expect(singleProject?.layers).not.toEqual([]);
+  expect(monorepoProject?.layers).toEqual(singleProject?.layers);
+  expect(monorepoProject?.shell).toEqual(singleProject?.shell);
 });
 
 const PACKAGES_DIR = join(import.meta.dirname, '..', '..', '..', '..', '..');
@@ -2785,13 +2793,13 @@ it.each([
 }) => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'expo');
-  const project = plannedOf(questions, catalog, {
+  const plan = plannedOf(questions, catalog, {
     target: 'expo',
     store,
     styling,
     data,
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, HOST, RECORD, project);
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
   const paths = tree.writes
     .map(({ path }) => {
       return path;

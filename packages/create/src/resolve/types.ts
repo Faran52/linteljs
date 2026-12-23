@@ -34,6 +34,6 @@ export interface PlannedWorkspace {
 
 export interface Plan {
   readonly workspace: PlannedWorkspace;
-  readonly projects: readonly [PlannedProject];
+  readonly projects: readonly [PlannedProject, ...PlannedProject[]];
   readonly steps: readonly Step[];
 }

@@ -9,6 +9,7 @@ import { type PackageManager } from '@config/types';
 import {
   allowedBuildsOf,
   installRecordedOf,
+  installShareOf,
   type Override,
   overridesOf,
 } from './installUtils';
@@ -20,7 +21,7 @@ const VERSIONS = {
   'lightningcss': '1.30.1',
 };
 
-const PINNED: Share = { overrides: [
+const PINS = [
   {
     parent: 'react-native-css',
     name: 'lightningcss',
@@ -33,7 +34,9 @@ const PINNED: Share = { overrides: [
     parent: '@oxc-parser/binding-wasm32-wasi',
     name: '@emnapi/core',
   },
-] };
+];
+
+const PINNED: Share = { overrides: PINS };
 
 const NESTED = { overrides: {
   '@oxc-parser/binding-wasm32-wasi': {
@@ -165,5 +168,44 @@ describe('installRecordedOf', () => {
     const recorded = installRecordedOf({}, {}, VERSIONS, manager);
 
     expect(recorded).toEqual({ package: {} });
+  });
+});
+
+describe('installShareOf', () => {
+  it('joins the install lists of every share, each entry once, and no other key', () => {
+    const first: Share = {
+      port: 1,
+      dependencies: ['react'],
+      allowBuilds: ['msw', 'sharp'],
+      releaseAgeExclude: ['expo'],
+      overrides: [
+        {
+          parent: 'react-native-css',
+          name: 'lightningcss',
+        },
+      ],
+    };
+    const second: Share = {
+      port: 2,
+      allowBuilds: ['sharp', 'esbuild'],
+      overrides: PINS,
+    };
+    const joined = installShareOf([first, second]);
+
+    expect(joined).toStrictEqual({
+      allowBuilds: [
+        'msw',
+        'sharp',
+        'esbuild',
+      ],
+      releaseAgeExclude: ['expo'],
+      overrides: PINS,
+    });
+  });
+
+  it('is empty for shares that set none', () => {
+    const joined = installShareOf([{ port: 1 }]);
+
+    expect(joined).toStrictEqual({});
   });
 });

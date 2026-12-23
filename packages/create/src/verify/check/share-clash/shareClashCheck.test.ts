@@ -8,13 +8,17 @@ import { shareClashCheck } from './shareClashCheck';
 it('finds every scalar and script set twice at different values, naming the later folder', () => {
   const tree = {
     writes: [],
-    dir: '.',
-    shares: [
-      { source: 'shells/vite-react', share: { scripts: { dev: 'vite' }, place: { naming: 'camel' } } },
-      { source: 'shells/vite-react/store/redux', share: { scripts: { dev: 'vite --host' } } },
+    projects: [
       {
-        source: 'shells/vite-react/styling/css',
-        share: { place: { naming: 'kebab' }, scripts: { dev: 'vite --open' } },
+        dir: '.',
+        shares: [
+          { source: 'shells/vite-react', share: { scripts: { dev: 'vite' }, place: { naming: 'camel' } } },
+          { source: 'shells/vite-react/store/redux', share: { scripts: { dev: 'vite --host' } } },
+          {
+            source: 'shells/vite-react/styling/css',
+            share: { place: { naming: 'kebab' }, scripts: { dev: 'vite --open' } },
+          },
+        ],
       },
     ],
   };
@@ -43,15 +47,19 @@ it('finds every scalar and script set twice at different values, naming the late
 it('finds every scalar and script set again at an equal value, inside objects too', () => {
   const tree = {
     writes: [],
-    dir: '.',
-    shares: [
+    projects: [
       {
-        source: 'shells/vite-react',
-        share: { scripts: { dev: 'vite' }, tsconfig: { compilerOptions: { jsx: 'react-jsx' } } },
-      },
-      {
-        source: 'shells/vite-react/testing/vitest',
-        share: { scripts: { dev: 'vite' }, tsconfig: { compilerOptions: { jsx: 'react-jsx' } } },
+        dir: '.',
+        shares: [
+          {
+            source: 'shells/vite-react',
+            share: { scripts: { dev: 'vite' }, tsconfig: { compilerOptions: { jsx: 'react-jsx' } } },
+          },
+          {
+            source: 'shells/vite-react/testing/vitest',
+            share: { scripts: { dev: 'vite' }, tsconfig: { compilerOptions: { jsx: 'react-jsx' } } },
+          },
+        ],
       },
     ],
   };
@@ -75,12 +83,16 @@ it('finds every scalar and script set again at an equal value, inside objects to
 it('unions lists, script lists included, and passes keys set once', () => {
   const tree = {
     writes: [],
-    dir: '.',
-    shares: [
-      { source: 'shells/vite-react', share: { scripts: { dev: 'vite', check: ['lint'] }, gitignore: ['dist'] } },
+    projects: [
       {
-        source: 'shells/vite-react/testing/vitest',
-        share: { scripts: { test: 'vitest', check: ['lint', 'test'] }, gitignore: ['dist', 'coverage'] },
+        dir: '.',
+        shares: [
+          { source: 'shells/vite-react', share: { scripts: { dev: 'vite', check: ['lint'] }, gitignore: ['dist'] } },
+          {
+            source: 'shells/vite-react/testing/vitest',
+            share: { scripts: { test: 'vitest', check: ['lint', 'test'] }, gitignore: ['dist', 'coverage'] },
+          },
+        ],
       },
     ],
   };
@@ -93,11 +105,15 @@ it('unions lists, script lists included, and passes keys set once', () => {
 it('passes a value set again at an equal value when a sibling folder set it first', () => {
   const tree = {
     writes: [],
-    dir: '.',
-    shares: [
-      { source: 'shells/vite-crx', share: { scripts: { dev: 'vite' } } },
-      { source: 'shells/vite-crx/surfaces/devtools-panel', share: { eslint: { html: true } } },
-      { source: 'shells/vite-crx/surfaces/popup', share: { eslint: { html: true } } },
+    projects: [
+      {
+        dir: '.',
+        shares: [
+          { source: 'shells/vite-crx', share: { scripts: { dev: 'vite' } } },
+          { source: 'shells/vite-crx/surfaces/devtools-panel', share: { eslint: { html: true } } },
+          { source: 'shells/vite-crx/surfaces/popup', share: { eslint: { html: true } } },
+        ],
+      },
     ],
   };
 
@@ -109,11 +125,15 @@ it('passes a value set again at an equal value when a sibling folder set it firs
 it('finds a value set again at an equal value below the ancestor that set it first, past a sibling', () => {
   const tree = {
     writes: [],
-    dir: '.',
-    shares: [
-      { source: 'shells/vite-crx', share: { eslint: { html: true } } },
-      { source: 'shells/vite-crx/surfaces/devtools-panel', share: { eslint: { html: true } } },
-      { source: 'shells/vite-crx/surfaces/popup', share: { eslint: { html: true } } },
+    projects: [
+      {
+        dir: '.',
+        shares: [
+          { source: 'shells/vite-crx', share: { eslint: { html: true } } },
+          { source: 'shells/vite-crx/surfaces/devtools-panel', share: { eslint: { html: true } } },
+          { source: 'shells/vite-crx/surfaces/popup', share: { eslint: { html: true } } },
+        ],
+      },
     ],
   };
 
@@ -129,10 +149,14 @@ it('finds a value set again at an equal value below the ancestor that set it fir
 it('finds a sibling setting a value again at a different value', () => {
   const tree = {
     writes: [],
-    dir: '.',
-    shares: [
-      { source: 'shells/vite-crx/surfaces/devtools-panel', share: { place: { naming: 'camel' } } },
-      { source: 'shells/vite-crx/surfaces/popup', share: { place: { naming: 'kebab' } } },
+    projects: [
+      {
+        dir: '.',
+        shares: [
+          { source: 'shells/vite-crx/surfaces/devtools-panel', share: { place: { naming: 'camel' } } },
+          { source: 'shells/vite-crx/surfaces/popup', share: { place: { naming: 'kebab' } } },
+        ],
+      },
     ],
   };
 
@@ -143,4 +167,42 @@ it('finds a sibling setting a value again at a different value', () => {
     path: 'shells/vite-crx/surfaces/popup',
     detail: 'place.naming is "camel" in one drawer and "kebab" in another',
   }]);
+});
+
+it('folds each project\'s shares on their own, so two projects may set one scalar differently', () => {
+  const tree = {
+    writes: [],
+    projects: [
+      {
+        dir: 'apps/web',
+        shares: [
+          {
+            source: 'shells/vite-react',
+            share: { port: 5173 },
+          },
+        ],
+      },
+      {
+        dir: 'apps/site',
+        shares: [
+          {
+            source: 'shells/next',
+            share: { port: 3000 },
+          },
+          {
+            source: 'shells/next/styling/css',
+            share: { port: 3001 },
+          },
+        ],
+      },
+    ],
+  };
+
+  const findings = shareClashCheck(tree);
+  const paths = findings
+    .map((finding) => {
+      return finding.path;
+    });
+
+  expect(paths).toEqual(['shells/next/styling/css']);
 });

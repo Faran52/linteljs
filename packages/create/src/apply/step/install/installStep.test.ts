@@ -42,8 +42,12 @@ const CONTEXT: StepContext = {
   },
   tree: {
     writes: [],
-    dir: '.',
-    shares: [],
+    projects: [
+      {
+        dir: '.',
+        shares: [],
+      },
+    ],
   },
   output: 'capture',
   onNotice,

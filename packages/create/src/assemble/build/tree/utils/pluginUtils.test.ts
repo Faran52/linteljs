@@ -60,7 +60,7 @@ const wiredFor = (agent: Agent): string[] => {
     },
   };
 
-  return agentWritesOf(project, 'pnpm', RULES, [])
+  return agentWritesOf([project], 'pnpm', RULES, [])
     .flatMap(({ content }) => {
       const scripts = content.match(/hooks\/\w+Hook\.ts/gu) ?? [];
 

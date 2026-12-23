@@ -26,18 +26,22 @@ const TREE: Tree = {
       source: 'testing/vitest/README.md',
     },
   ],
-  dir: '.',
-  shares: [
+  projects: [
     {
-      source: 'base',
-      share: {
-        framework: 'react',
-        scripts: { 'lint:types': 'node scripts/check.ts src' },
-      },
-    },
-    {
-      source: 'testing/vitest',
-      share: { framework: 'vue' },
+      dir: '.',
+      shares: [
+        {
+          source: 'base',
+          share: {
+            framework: 'react',
+            scripts: { 'lint:types': 'node scripts/check.ts src' },
+          },
+        },
+        {
+          source: 'testing/vitest',
+          share: { framework: 'vue' },
+        },
+      ],
     },
   ],
 };

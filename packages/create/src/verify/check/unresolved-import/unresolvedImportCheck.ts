@@ -172,13 +172,27 @@ const resolves = (files: Files, path: string, specifier: string): boolean => {
   return aliased ?? isDeclared(files, path, specifier);
 };
 
-// Resolves every import of every placed code file against the tree, the dependencies it declares, and the virtual
-// module prefixes and generated files a share declares.
-export const unresolvedImportCheck = (tree: Tree): Finding[] => {
-  const virtualPrefixes = tree.shares
+const isUnder = (dir: string, path: string): boolean => {
+  return dir === '.' || path.startsWith(`${dir}/`);
+};
+
+// The virtual module prefixes of the project that holds the file; another project's bundler does not serve them.
+const virtualPrefixesOf = (tree: Tree, path: string): string[] => {
+  return tree.projects
+    .filter(({ dir }) => {
+      return isUnder(dir, path);
+    })
+    .flatMap(({ shares }) => {
+      return shares;
+    })
     .flatMap(({ share }) => {
       return stringsOf(share, 'virtualModules');
     });
+};
+
+// Resolves every import of every placed code file against the tree, the dependencies it declares, and the virtual
+// module prefixes and generated files its project's shares declare.
+export const unresolvedImportCheck = (tree: Tree): Finding[] => {
   const files = filesOf(tree);
   const code = [...files];
 
@@ -188,6 +202,7 @@ export const unresolvedImportCheck = (tree: Tree): Finding[] => {
     })
     .flatMap(([path, content]) => {
       const matches = [...content.matchAll(SPECIFIER)];
+      const virtualPrefixes = virtualPrefixesOf(tree, path);
 
       return matches
         .map((match) => {

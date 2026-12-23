@@ -13,12 +13,16 @@ export interface TreeShare {
   readonly share: Readonly<Share>;
 }
 
-// What compose hands verify: every write in order, never collapsed by path, every share it read, and the project's dir
-// in the tree, where its shares' relative paths start.
-export interface Tree {
+// The shares one project read, and its dir in the tree, where their relative paths start.
+export interface TreeProject {
   readonly dir: string;
-  readonly writes: readonly TreeWrite[];
   readonly shares: readonly TreeShare[];
+}
+
+// What compose hands verify: every write in order, never collapsed by path, and every project it holds.
+export interface Tree {
+  readonly writes: readonly TreeWrite[];
+  readonly projects: readonly TreeProject[];
 }
 
 export type CheckId = 'missing-file' | 'name-token' | 'path-collision' | 'share-clash' | 'unresolved-import';

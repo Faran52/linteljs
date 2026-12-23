@@ -4,9 +4,18 @@ import {
   it,
 } from 'vitest';
 
-import { type TreeWrite } from '../../../../verify/constants';
+import { type Host, type PackageManager } from '@config/types';
 
-import { overriddenBy } from './workspaceUtils';
+import { type TreeWrite } from '../../../../verify/constants';
+import { type Drawn } from '../../../read/drawer/drawerReader';
+import { type Share } from '../../../utils/shareUtils';
+import { VERSIONS } from '../constants';
+
+import {
+  overriddenBy,
+  rootRecordedOf,
+  workspaceWritesOf,
+} from './workspaceUtils';
 
 const writeOf = (path: string, content: string): TreeWrite => {
   const write: TreeWrite = {
@@ -34,5 +43,121 @@ describe('overriddenBy', () => {
       writeOf('b.ts', 'B'),
       writeOf('d.ts', 'D'),
     ]);
+  });
+});
+
+const hostOf = (packageManager: PackageManager): Host => {
+  const host: Host = {
+    packageManager,
+    packageManagerVersion: '12.9.0',
+    nodeVersion: '26.0.0',
+  };
+
+  return host;
+};
+
+const drawnOf = (share: Share): Drawn => {
+  const drawn: Drawn = {
+    name: 'demo',
+    files: [],
+    share,
+  };
+
+  return drawn;
+};
+
+const contentsOf = (writes: readonly TreeWrite[]): Record<string, string> => {
+  const entries = writes
+    .map(({ path, content }) => {
+      const entry: [string, string] = [path, content];
+
+      return entry;
+    });
+
+  return Object.fromEntries(entries);
+};
+
+describe('rootRecordedOf', () => {
+  it('records the manager beside the install settings it reads', () => {
+    const recorded = rootRecordedOf({ package: { name: 'shop-workspace' } }, { allowBuilds: ['msw'] }, hostOf('npm'));
+
+    expect(recorded).toMatchObject({
+      package: {
+        name: 'shop-workspace',
+        packageManager: 'npm@12.9.0',
+        allowScripts: { msw: true },
+      },
+    });
+  });
+});
+
+describe('workspaceWritesOf', () => {
+  const HUSKY = drawnOf({ devDependencies: ['husky'] });
+  const PROJECTS = [
+    {
+      project: HUSKY,
+      share: {
+        port: 1,
+        dependencies: ['react'],
+        allowBuilds: ['msw'],
+      },
+    },
+    {
+      project: HUSKY,
+      share: {
+        port: 2,
+        dependencies: ['react', 'vue'],
+        allowBuilds: ['sharp'],
+      },
+    },
+  ];
+
+  const writtenBy = (packageManager: PackageManager, common: Share): Record<string, string> => {
+    const workspace = {
+      root: drawnOf({ package: { name: 'shop-workspace' } }),
+      project: drawnOf({}),
+      common,
+    };
+    const writes = workspaceWritesOf(hostOf(packageManager), workspace, PROJECTS, [writeOf('tsconfig.json', '{}')]);
+
+    return contentsOf(writes);
+  };
+
+  it('writes the root files with the dependencies and builds of every project', () => {
+    const written = writtenBy('pnpm', { gitignore: ['dist/'] });
+    const catalog = [
+      'husky',
+      'react',
+      'vue',
+    ]
+      .map((name) => {
+        return `  '${name}': '${String(VERSIONS[name])}'\n`;
+      })
+      .join('');
+    const paths = Object.keys(written);
+
+    expect(paths).toEqual([
+      'tsconfig.json',
+      '.gitignore',
+      'package.json',
+      'pnpm-workspace.yaml',
+    ]);
+
+    expect(written['.gitignore']).toContain('dist/');
+    expect(written['package.json']).toContain('"husky": "catalog:"');
+    expect(written['package.json']).not.toContain('"vue"');
+    expect(written['pnpm-workspace.yaml']).toContain(`catalog:\n${catalog}\n`);
+    expect(written['pnpm-workspace.yaml']).toContain("allowBuilds:\n  'msw': true\n  'sharp': true\n");
+  });
+
+  it('puts bun\'s catalog and npm\'s allowed scripts in package.json, with no .gitignore to share', () => {
+    const bun = writtenBy('bun', {});
+    const npm = writtenBy('npm', {});
+    const npmPaths = Object.keys(npm);
+
+    expect(bun['package.json']).toContain(`"vue": "${String(VERSIONS['vue'])}"`);
+    expect(bun['package.json']).toContain('"trustedDependencies": [\n    "msw",\n    "sharp"\n  ]');
+    expect(npm['package.json']).toContain('"allowScripts": {\n    "msw": true,\n    "sharp": true\n  }');
+    expect(npmPaths).toEqual(['tsconfig.json', 'package.json']);
   });
 });

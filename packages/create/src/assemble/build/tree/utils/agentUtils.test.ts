@@ -55,7 +55,7 @@ const contentAt = (writes: readonly TreeWrite[], path: string): string | undefin
 describe('agentWritesOf', () => {
   it('writes the rules and AGENTS.md of a project with an agent', () => {
     const project = projectOf('.', ['codex']);
-    const writes = agentWritesOf(project, 'pnpm', RULES, [manifestOf('package.json', { check: 'x' })]);
+    const writes = agentWritesOf([project], 'pnpm', RULES, [manifestOf('package.json', { check: 'x' })]);
     const named = writes
       .map(({ path, source }) => {
         const entry: [string, string] = [path, source];
@@ -75,7 +75,7 @@ describe('agentWritesOf', () => {
 
   it('writes the CLAUDE.md of a project with Claude Code after its AGENTS.md', () => {
     const project = projectOf('packages/kit', ['claude-code']);
-    const writes = agentWritesOf(project, 'pnpm', RULES, []);
+    const writes = agentWritesOf([project], 'pnpm', RULES, []);
     const last = writes.slice(-4, -1);
 
     expect(last).toMatchObject([
@@ -107,7 +107,7 @@ describe('agentWritesOf', () => {
     ],
   ])('writes the rule files of %s after AGENTS.md', (agent, path, writer) => {
     const project = projectOf('.', [agent]);
-    const writes = agentWritesOf(project, 'pnpm', RULES, []);
+    const writes = agentWritesOf([project], 'pnpm', RULES, []);
 
     expect(writes[6]).toMatchObject({
       path,
@@ -128,7 +128,7 @@ describe('agentWritesOf', () => {
     ],
   ])('wires the hooks of %s last', (agent, path, writer) => {
     const project = projectOf('.', [agent]);
-    const writes = agentWritesOf(project, 'pnpm', RULES, []);
+    const writes = agentWritesOf([project], 'pnpm', RULES, []);
     const last = writes.at(-1);
 
     expect(writes).toHaveLength(8);
@@ -141,7 +141,7 @@ describe('agentWritesOf', () => {
 
   it('points Gemini CLI at AGENTS.md', () => {
     const project = projectOf('.', ['gemini-cli']);
-    const writes = agentWritesOf(project, 'pnpm', RULES, []);
+    const writes = agentWritesOf([project], 'pnpm', RULES, []);
     const last = writes.at(-1);
 
     expect(last).toMatchObject({
@@ -152,7 +152,7 @@ describe('agentWritesOf', () => {
 
   it('writes the Claude Code settings at the root of a workspace', () => {
     const project = projectOf('packages/kit', ['claude-code']);
-    const writes = agentWritesOf(project, 'pnpm', RULES, []);
+    const writes = agentWritesOf([project], 'pnpm', RULES, []);
     const last = writes.at(-1);
 
     expect(last).toMatchObject({
@@ -163,7 +163,7 @@ describe('agentWritesOf', () => {
 
   it('reads the scripts of the root and of the project, each from its own package.json', () => {
     const project = projectOf('packages/kit', ['codex']);
-    const writes = agentWritesOf(project, 'pnpm', RULES, [
+    const writes = agentWritesOf([project], 'pnpm', RULES, [
       manifestOf('package.json', { 'lint:fix': 'x' }),
       manifestOf('packages/kit/package.json', { check: 'x' }),
     ]);
@@ -175,9 +175,21 @@ describe('agentWritesOf', () => {
     expect(own).toContain('`pnpm check` run here');
   });
 
+  it('reads the scripts of every project', () => {
+    const projects = [projectOf('packages/kit', ['codex']), projectOf('packages/tool', ['codex'])];
+    const writes = agentWritesOf(projects, 'pnpm', RULES, [
+      manifestOf('packages/tool/package.json', { check: 'x' }),
+    ]);
+    const kit = contentAt(writes, 'packages/kit/AGENTS.md');
+    const tool = contentAt(writes, 'packages/tool/AGENTS.md');
+
+    expect(kit).not.toContain('`pnpm check` run here');
+    expect(tool).toContain('`pnpm check` run here');
+  });
+
   it('names no script of a package.json that holds no object', () => {
     const project = projectOf('.', ['codex']);
-    const writes = agentWritesOf(project, 'pnpm', RULES, [writeOf('package.json', '[]', 'demo')]);
+    const writes = agentWritesOf([project], 'pnpm', RULES, [writeOf('package.json', '[]', 'demo')]);
     const content = contentAt(writes, 'AGENTS.md');
 
     expect(content).toContain('`package.json`');
@@ -186,7 +198,7 @@ describe('agentWritesOf', () => {
 
   it('writes nothing with no agent', () => {
     const project = projectOf('.', []);
-    const writes = agentWritesOf(project, 'pnpm', RULES, []);
+    const writes = agentWritesOf([project], 'pnpm', RULES, []);
 
     expect(writes).toStrictEqual([]);
   });

@@ -2,6 +2,7 @@ import { posix } from 'node:path';
 
 import {
   isString,
+  partition,
   pick,
   zipWith,
 } from 'es-toolkit';
@@ -10,11 +11,16 @@ import { type Host } from '@config/types';
 
 import { type Answered, type Question } from '@choices/read/manifest/manifestReader';
 import { readIfPresent } from '@disk';
-import { type PlannedProject } from '@resolve/types';
+import {
+  type Plan,
+  type PlannedProject,
+  type PlannedWorkspace,
+} from '@resolve/types';
 
 import {
   NAME_TOKEN,
   type Tree,
+  type TreeProject,
   type TreeWrite,
 } from '../../../verify/constants';
 import { filesPlace, type TextFile } from '../../place/files/filesPlace';
@@ -26,10 +32,7 @@ import {
   type DrawnFile,
 } from '../../read/drawer/drawerReader';
 import { type Given, layerReader } from '../../read/layer/layerReader';
-import { installRecordedOf } from '../../utils/installUtils';
 import {
-  catalogOf,
-  hostRecordedOf,
   mergedShare,
   type Share,
   shareMergeOf,
@@ -37,12 +40,10 @@ import {
   stringOf,
   stringsOf,
   underlaidShare,
-  workspacesCataloguedOf,
 } from '../../utils/shareUtils';
 import { bannedPatternsWriter } from '../../write/banned-patterns/bannedPatternsWriter';
-import { gitignoreWriter } from '../../write/gitignore/gitignoreWriter';
 import { localeWriter } from '../../write/locale/localeWriter';
-import { picksOf, type RuleProject } from '../../write/utils/ruleGroupUtils';
+import { picksOf } from '../../write/utils/ruleGroupUtils';
 
 import {
   CATALOG_MANAGERS,
@@ -52,33 +53,28 @@ import {
   PROJECT_LEFT_OUT,
   PROJECT_ROOT,
   RULES_ROOT,
-  VERSIONS,
-  WORKSPACE_GLOBS,
   WORKSPACE_ROOT,
 } from './constants';
 import { agentWritesOf } from './utils/agentUtils';
 import {
   generatedOf,
-  keyedOf,
   managerFilesOf,
   packageJsonOf,
   writeOf,
 } from './utils/generatedUtils';
 import { isShippedFor } from './utils/pluginUtils';
-import { overriddenBy } from './utils/workspaceUtils';
+import {
+  overriddenBy,
+  rootRecordedOf,
+  type WorkspaceRead,
+  workspaceWritesOf,
+} from './utils/workspaceUtils';
 
 export type TextReader = (path: string) => Promise<string | null>;
 
-// What a monorepo writes at the workspace root and into the project's dir, and the share the root .gitignore reads.
-export interface WorkspaceRead {
-  root: Drawn;
-  project: Drawn;
-  common: Share;
-}
-
 // The project folder, then every folder the answers pick, layers then the shell in read order, and the share folded
 // over those.
-export interface Selection {
+export interface ProjectSelection {
   name: string;
   dir: string;
   target: string;
@@ -87,11 +83,21 @@ export interface Selection {
   shell: Drawn[];
   share: Share;
   answers: Answered;
+}
+
+export interface Selection {
+  host: PlannedWorkspace;
   questions: readonly Question[];
-  host: Host;
   workspace: WorkspaceRead | null;
   rules: Drawn;
   record: string;
+  projects: ProjectSelection[];
+}
+
+// One project's writes at bare paths: the project folder's tooling, for the root, and the rest, under its dir.
+interface ProjectBuilt extends ProjectSelection {
+  tooling: TreeWrite[];
+  own: TreeWrite[];
 }
 
 // A clash stays for verify's share-clash check to report, so the left value is kept.
@@ -254,18 +260,19 @@ const workspaceRead = async (root: string, common: Share, host: Host, disk: Disk
 };
 
 /**
- * The shell's shares name its layers and facts; the layers then the shell are listed, in read order. The common share,
- * then the project folder's or in a monorepo the workspace project's, lies under every tree: its keys and list items
- * lead, a layer or the shell keeps its own scalar, and lists union.
+ * The shell's shares name its layers and facts; the layers then the shell are listed, in read order. `common`, then the
+ * project folder's share or in a monorepo the workspace project's, lies under every tree: its keys and list items lead,
+ * a layer or the shell keeps its own scalar, and lists union.
  */
-export const selectionOf = async (
+const projectSelectionOf = async (
   root: string,
   questions: readonly Question[],
   host: Host,
-  record: string,
   project: PlannedProject,
-  disk: DiskPort = DISK,
-): Promise<Selection> => {
+  workspace: WorkspaceRead | null,
+  common: Share,
+  disk: DiskPort,
+): Promise<ProjectSelection> => {
   const { answers } = project;
   const { target } = answers;
 
@@ -290,14 +297,11 @@ export const selectionOf = async (
   const shellDrawn = await layerReader(root, shell, given, true, disk);
   const agents = picksOf(answers, 'agents');
   const projectDrawn = await projectRead(root, answered, agents, host, disk);
-  const common = await drawerReader(root, COMMON_ROOT, false, disk);
-  const rules = await drawerReader(root, RULES_ROOT, false, disk);
   const folded = foldedShare([...layers, ...shellDrawn]);
-  const workspace = project.dir === '.' ? null : await workspaceRead(root, common.share, host, disk);
   const projectShare = workspace === null ? projectDrawn.share : workspace.project.share;
-  const under = underlaidShare(common.share, projectShare);
+  const under = underlaidShare(common, projectShare);
   const share = underlaidShare(under, folded);
-  const selection: Selection = {
+  const selection: ProjectSelection = {
     name: project.name,
     dir: project.dir,
     target,
@@ -306,11 +310,34 @@ export const selectionOf = async (
     shell: shellDrawn,
     share,
     answers,
-    questions,
+  };
+
+  return selection;
+};
+
+export const selectionOf = async (
+  root: string,
+  questions: readonly Question[],
+  plan: Plan,
+  record: string,
+  disk: DiskPort = DISK,
+): Promise<Selection> => {
+  const { workspace: host } = plan;
+  const { share: common } = await drawerReader(root, COMMON_ROOT, false, disk);
+  const rules = await drawerReader(root, RULES_ROOT, false, disk);
+  const workspace = host.layout === 'single' ? null : await workspaceRead(root, common, host, disk);
+  const reads = plan.projects
+    .map(async (project) => {
+      return await projectSelectionOf(root, questions, host, project, workspace, common, disk);
+    });
+  const projects = await Promise.all(reads);
+  const selection: Selection = {
     host,
+    questions,
     workspace,
     rules,
     record,
+    projects,
   };
 
   return selection;
@@ -369,110 +396,36 @@ const localisedOf = (writes: readonly TreeWrite[], share: Share, { mocking }: An
     });
 };
 
-const rootGitignoreOf = (common: Share): TreeWrite[] => {
-  if (!Object.hasOwn(common, 'gitignore')) {
-    const none: TreeWrite[] = [];
-
-    return none;
-  }
-
-  const text = gitignoreWriter(common);
-  const gitignore = [writeOf('.gitignore', text, 'assemble/write/gitignore')];
-
-  return gitignore;
+const isSource = ({ path }: TreeWrite): boolean => {
+  return path.startsWith('src/');
 };
 
-// The package.json at the install root: the host and the install settings of the project's share.
-const rootRecordedOf = (rootShare: Share, projectShare: Share, host: Host): Share => {
-  const hostRecorded = hostRecordedOf(rootShare, host);
-
-  return installRecordedOf(hostRecorded, projectShare, VERSIONS, host.packageManager);
-};
-
-// The project folder's tooling, the manager's files and the files generated from the root share (the workspace root's
-// and the project folder's) go to the root at bare paths, the project's src/ and every other write under its dir.
-const workspaceWritesOf = async (
-  workspace: WorkspaceRead,
-  dir: string,
-  writes: readonly TreeWrite[],
-  project: Drawn,
-  share: Share,
-  host: Host,
-  record: TreeWrite,
+// Only layer files are placed, since a project or shell file already sits at its destination.
+const projectBuild = async (
+  {
+    host,
+    questions,
+    workspace,
+  }: Selection,
+  project: ProjectSelection,
   read: TextReader,
-): Promise<TreeWrite[]> => {
-  const sources = project.files
-    .map(({ source }) => {
-      return source;
-    });
-  const projectSources = new Set(sources);
-
-  const isRoot = ({ path, source }: TreeWrite): boolean => {
-    return projectSources.has(source) && !path.startsWith('src/');
-  };
-
-  const rootFiles = await unplacedOf([workspace.root], read);
-  const projectFiles = await unplacedOf([workspace.project], read);
-  const rootGitignore = rootGitignoreOf(workspace.common);
-  const rootShare = mergedShare(workspace.root.share, project.share);
-  const catalogued = CATALOG_MANAGERS.includes(host.packageManager);
-  const catalog = catalogOf([share, rootShare], VERSIONS);
-  const rootPackageShare = host.packageManager === 'bun' ? workspacesCataloguedOf(rootShare, catalog) : rootShare;
-  const recordedRootShare = rootRecordedOf(rootPackageShare, share, host);
-  const rootGenerated = [
-    packageJsonOf(recordedRootShare, host, catalogued),
-    ...managerFilesOf([share, rootShare], host, WORKSPACE_GLOBS, catalog),
-    ...keyedOf(rootShare),
-  ];
-  const rootWrites = writes.filter(isRoot);
-  const projectWrites = writes
-    .filter((write) => {
-      return !isRoot(write);
-    });
-  const atRoot = overriddenBy(rootWrites, [
-    ...rootFiles,
-    ...rootGitignore,
-    ...rootGenerated,
-    record,
-  ]);
-  const inProject = overriddenBy(projectWrites, projectFiles)
-    .map((write) => {
-      const path = posix.join(dir, write.path);
-
-      return writeOf(path, write.content, write.source);
-    });
-  const located = [...atRoot, ...inProject];
-
-  return located;
-};
-
-// Only layer files are placed, since a project or shell file already sits at its destination. The project name then
-// replaces the token in every write, and every write moves under the project's dir, save a monorepo's root writes.
-export const selectionBuild = async (
-  selection: Selection,
-  read: TextReader = readIfPresent,
-): Promise<Tree> => {
+): Promise<ProjectBuilt> => {
   const {
     name,
     dir,
-    project,
     layers,
     shell,
     share,
     answers,
-    questions,
-    host,
-    workspace,
-    rules,
-    record,
-  } = selection;
+  } = project;
   const layerTexts = await textFilesOf(filesOf(layers), read);
   // A shell without layer files may carry no place to parse.
   const placedFiles = layerTexts.length === 0 ? [] : filesPlace(layerTexts, share);
   const placed = zipWith(placedFiles, layerTexts, (file, { text }) => {
     return writeOf(file.path, file.text ?? text, file.source);
   });
-  const projectWrites = await projectWritesOf(project, answers, read);
+  const projectWrites = await projectWritesOf(project.project, answers, read);
+  const [sources, tooling] = partition(projectWrites, isSource);
   const shellWrites = await unplacedOf(shell, read);
   const managerFiles = workspace === null ? managerFilesOf([share], host, [], {}) : [];
   const catalogued = workspace !== null && CATALOG_MANAGERS.includes(host.packageManager);
@@ -484,47 +437,109 @@ export const selectionBuild = async (
     host,
     questions,
   });
-  const recordWrite = writeOf('linteljs.config.json', record, 'choices/record/config');
-  const built = [
-    ...localisedOf(placed, share, answers),
-    ...projectWrites,
-    ...shellWrites,
-    ...generated,
-  ];
-  const located = workspace === null
-    ? [...built, recordWrite]
-        .map((write) => {
-          const path = posix.join(dir, write.path);
-
-          return writeOf(path, write.content, write.source);
-        })
-    : await workspaceWritesOf(workspace, dir, built, project, share, host, recordWrite, read);
-  const ruleProject: RuleProject = {
-    name,
-    dir,
-    answers,
+  const built: ProjectBuilt = {
+    ...project,
+    tooling,
+    own: [
+      ...localisedOf(placed, share, answers),
+      ...sources,
+      ...shellWrites,
+      ...generated,
+    ],
   };
-  const ruleTexts = await textFilesOf(rules.files, read);
-  const agentWrites = agentWritesOf(ruleProject, host.packageManager, ruleTexts, located);
-  const writes = [...located, ...agentWrites]
+
+  return built;
+};
+
+// The name token in the root's files is the workspace's name, and in a project's its own.
+const namedOf = (writes: readonly TreeWrite[], name: string): TreeWrite[] => {
+  return writes
     .map((write) => {
       const content = write.content.replaceAll(NAME_TOKEN, name);
 
       return writeOf(write.path, content, write.source);
     });
+};
+
+const memberWritesOf = (
+  {
+    name,
+    dir,
+    own,
+  }: ProjectBuilt,
+  projectFiles: readonly TreeWrite[],
+): TreeWrite[] => {
+  const moved = overriddenBy(own, projectFiles)
+    .map((write) => {
+      const path = posix.join(dir, write.path);
+
+      return writeOf(path, write.content, write.source);
+    });
+
+  return namedOf(moved, name);
+};
+
+const treeProjectOf = ({
+  dir,
+  layers,
+  shell,
+}: ProjectSelection): TreeProject => {
   const shares = [...layers, ...shell]
-    .map(({ name, share: folderShare }) => {
+    .map(({ name, share }) => {
       const folderRead = {
         source: name,
-        share: folderShare,
+        share,
       };
 
       return folderRead;
     });
-  const tree: Tree = {
+  const project: TreeProject = {
     dir,
-    writes,
     shares,
+  };
+
+  return project;
+};
+
+// Every project's own writes under its dir, then the tooling, the workspace's files, the record and the agent files at
+// the root.
+export const selectionBuild = async (
+  selection: Selection,
+  read: TextReader = readIfPresent,
+): Promise<Tree> => {
+  const {
+    host,
+    workspace,
+    rules,
+    record,
+    projects,
+  } = selection;
+  const builds = projects
+    .map(async (project) => {
+      return await projectBuild(selection, project, read);
+    });
+  const built = await Promise.all(builds);
+  const tooling = built
+    .flatMap((project) => {
+      return project.tooling;
+    });
+  const rootFiles = workspace === null ? [] : await unplacedOf([workspace.root], read);
+  const workspaceWrites = workspace === null ? [] : workspaceWritesOf(host, workspace, projects, rootFiles);
+  const projectFiles = workspace === null ? [] : await unplacedOf([workspace.project], read);
+  const atRoot = overriddenBy(tooling, [
+    ...workspaceWrites,
+    writeOf('linteljs.config.json', record, 'choices/record/config'),
+  ]);
+  const members = built
+    .flatMap((project) => {
+      return memberWritesOf(project, projectFiles);
+    });
+  const located = [...members, ...namedOf(atRoot, host.name)];
+  const ruleTexts = await textFilesOf(rules.files, read);
+  const agentWrites = agentWritesOf(projects, host.packageManager, ruleTexts, located);
+  const tree: Tree = {
+    writes: [...located, ...namedOf(agentWrites, host.name)],
+    projects: projects.map(treeProjectOf),
   };
 
   return tree;
@@ -533,11 +548,10 @@ export const selectionBuild = async (
 export const treeBuild = async (
   root: string,
   questions: readonly Question[],
-  host: Host,
+  plan: Plan,
   record: string,
-  project: PlannedProject,
 ): Promise<Tree> => {
-  const selection = await selectionOf(root, questions, host, record, project);
+  const selection = await selectionOf(root, questions, plan, record);
 
   return await selectionBuild(selection);
 };

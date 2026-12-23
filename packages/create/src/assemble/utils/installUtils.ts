@@ -1,7 +1,10 @@
+import { pick } from 'es-toolkit';
+
 import { type PackageManager } from '@config/types';
 
 import {
   isShare,
+  mergedShare,
   type Share,
   shareOf,
   stringOf,
@@ -13,6 +16,21 @@ export interface Override {
   name: string;
   version: string;
 }
+
+// The lists a manager reads from the install root alone, so a monorepo's root carries every project's.
+const INSTALL_KEYS = [
+  'allowBuilds',
+  'overrides',
+  'releaseAgeExclude',
+];
+
+export const installShareOf = (shares: readonly Share[]): Share => {
+  return shares
+    .map((share) => {
+      return pick(share, INSTALL_KEYS);
+    })
+    .reduce(mergedShare, {});
+};
 
 // Each dependency the share pins under one parent, at its catalog version, sorted by parent then name.
 export const overridesOf = (share: Share, versions: Readonly<Record<string, string>>): Override[] => {
@@ -146,10 +164,10 @@ const allowedBuildFieldsOf = (share: Share, manager: PackageManager): Share => {
   return fields;
 };
 
-// The install settings a manager reads from the root package.json alone, so a monorepo's root carries its project's.
+// The install settings npm, yarn and bun read from the root package.json alone.
 export const installRecordedOf = (
   rootShare: Share,
-  projectShare: Share,
+  installShare: Share,
   versions: Readonly<Record<string, string>>,
   manager: PackageManager,
 ): Share => {
@@ -157,8 +175,8 @@ export const installRecordedOf = (
     ...rootShare,
     package: {
       ...shareOf(rootShare, 'package'),
-      ...overrideFieldsOf(projectShare, versions, manager),
-      ...allowedBuildFieldsOf(projectShare, manager),
+      ...overrideFieldsOf(installShare, versions, manager),
+      ...allowedBuildFieldsOf(installShare, manager),
     },
   };
 

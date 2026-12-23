@@ -48,6 +48,10 @@ const scriptsIn = (writes: readonly TreeWrite[], dir: string): string[] => {
     });
 };
 
+const dirOf = ({ dir }: RuleProject): string => {
+  return dir;
+};
+
 const writtenBy = (writer: string, files: readonly RuleFile[]): TreeWrite[] => {
   return files
     .map(({ path, content }) => {
@@ -57,12 +61,17 @@ const writtenBy = (writer: string, files: readonly RuleFile[]): TreeWrite[] => {
 
 // What an agent reads, from the answers and the package.json files as they were written; nothing with no agent picked.
 export const agentWritesOf = (
-  project: RuleProject,
+  projects: readonly RuleProject[],
   manager: PackageManager,
   ruleTexts: readonly RuleText[],
   writes: readonly TreeWrite[],
 ): TreeWrite[] => {
-  if (picksOf(project.answers, 'agents').length === 0) {
+  const agents = projects
+    .flatMap(({ answers }) => {
+      return picksOf(answers, 'agents');
+    });
+
+  if (agents.length === 0) {
     const none: TreeWrite[] = [];
 
     return none;
@@ -74,27 +83,30 @@ export const agentWritesOf = (
 
       return entry;
     });
-  const scripts = new Map([
-    ['.', scriptsIn(writes, '.')],
-    [project.dir, scriptsIn(writes, project.dir)],
-  ]);
+  const scriptEntries = ['.', ...projects.map(dirOf)]
+    .map((dir) => {
+      const entry: [string, string[]] = [dir, scriptsIn(writes, dir)];
+
+      return entry;
+    });
+  const scripts = new Map(scriptEntries);
   const fragmentTexts = new Map(fragments);
-  const references = ruleReferencesWriter([project], fragmentTexts);
+  const references = ruleReferencesWriter(projects, fragmentTexts);
   const agentsMd = agentsMdWriter({
     manager,
-    projects: [project],
+    projects,
     scripts,
   });
-  const claudeMd = claudeMdWriter([project]);
-  const copilotRules = copilotRulesWriter([project], fragmentTexts);
-  const cursorRules = cursorRulesWriter([project], fragmentTexts);
-  const antigravityRules = antigravityRulesWriter([project], fragmentTexts);
-  const claudeSettings = claudeSettingsWriter([project]);
-  const codexMarketplace = codexMarketplaceWriter([project]);
-  const codexHooks = codexHooksWriter([project]);
-  const copilotHooks = copilotHooksWriter([project]);
-  const cursorHooks = cursorHooksWriter([project]);
-  const geminiSettings = geminiSettingsWriter([project]);
+  const claudeMd = claudeMdWriter(projects);
+  const copilotRules = copilotRulesWriter(projects, fragmentTexts);
+  const cursorRules = cursorRulesWriter(projects, fragmentTexts);
+  const antigravityRules = antigravityRulesWriter(projects, fragmentTexts);
+  const claudeSettings = claudeSettingsWriter(projects);
+  const codexMarketplace = codexMarketplaceWriter(projects);
+  const codexHooks = codexHooksWriter(projects);
+  const copilotHooks = copilotHooksWriter(projects);
+  const cursorHooks = cursorHooksWriter(projects);
+  const geminiSettings = geminiSettingsWriter(projects);
   const agentWrites = [
     ...writtenBy('rule-references', references),
     ...writtenBy('agents-md', agentsMd),

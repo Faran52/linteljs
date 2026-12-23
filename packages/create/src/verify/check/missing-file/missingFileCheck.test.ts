@@ -45,8 +45,12 @@ it('finds every setup file and alias target the tree lacks', () => {
       write('src/lib/apisClient.ts'),
       write('tsconfig.json', tsconfig),
     ],
-    dir: '.',
-    shares: [{ source: 'shells/vite-react/testing/vitest', share }],
+    projects: [
+      {
+        dir: '.',
+        shares: [{ source: 'shells/vite-react/testing/vitest', share }],
+      },
+    ],
   };
 
   const findings = missingFileCheck(tree);
@@ -85,10 +89,14 @@ it('passes a tree holding every file its shares name', () => {
       write('src/components/ui/index.ts'),
       write('tsconfig.json', tsconfig),
     ],
-    dir: '.',
-    shares: [
-      { source: 'shells/vite-react/testing/vitest', share },
-      { source: 'shells/vite-react', share: { scripts: { dev: 'vite' } } },
+    projects: [
+      {
+        dir: '.',
+        shares: [
+          { source: 'shells/vite-react/testing/vitest', share },
+          { source: 'shells/vite-react', share: { scripts: { dev: 'vite' } } },
+        ],
+      },
     ],
   };
 
@@ -106,8 +114,12 @@ it('reads each alias target from its tsconfig.json directory and skips a tsconfi
       write('src/components/ui/index.ts'),
       write('tsconfig.json', '{ // comment\n}'),
     ],
-    dir: '.',
-    shares: [],
+    projects: [
+      {
+        dir: '.',
+        shares: [],
+      },
+    ],
   };
 
   const findings = missingFileCheck(tree);
@@ -134,8 +146,12 @@ it('finds a tailwind entryPoint missing beside the eslint.config.ts that passes 
       write('eslint.config.ts', eslintConfig),
       write('apps/web/src/app/globals.css'),
     ],
-    dir: '.',
-    shares: [],
+    projects: [
+      {
+        dir: '.',
+        shares: [],
+      },
+    ],
   };
 
   const findings = missingFileCheck(tree);
@@ -181,10 +197,14 @@ it('finds every pages directory and page file the tree lacks, not a surface page
         source: 'app/react',
       },
     ],
-    dir: '.',
-    shares: [
-      { source: 'shells/vite-react', share: shell },
-      { source: 'shells/vite-react/router/client-side', share: { place: { pages: '{dir}/{Page}Page' } } },
+    projects: [
+      {
+        dir: '.',
+        shares: [
+          { source: 'shells/vite-react', share: shell },
+          { source: 'shells/vite-react/router/client-side', share: { place: { pages: '{dir}/{Page}Page' } } },
+        ],
+      },
     ],
   };
 
@@ -212,20 +232,24 @@ it('reads setup files and pages from the project dir', () => {
       write('apps/web/src/pages/home/HomePage.tsx'),
       write('src/pages/about/AboutPage.tsx'),
     ],
-    dir: 'apps/web',
-    shares: [
-      { source: 'shells/vite-react/testing/vitest', share },
+    projects: [
       {
-        source: 'shells/vite-react',
-        share: {
-          place: {
-            pages: '{dir}/{Page}Page',
+        dir: 'apps/web',
+        shares: [
+          { source: 'shells/vite-react/testing/vitest', share },
+          {
+            source: 'shells/vite-react',
+            share: {
+              place: {
+                pages: '{dir}/{Page}Page',
+              },
+              pages: {
+                home: 'src/pages/home',
+                about: 'src/pages/about',
+              },
+            },
           },
-          pages: {
-            home: 'src/pages/home',
-            about: 'src/pages/about',
-          },
-        },
+        ],
       },
     ],
   };
@@ -256,17 +280,21 @@ it('resolves the home page of a file route to its directory index', () => {
     writes: [
       write('src/app/(tabs)/index.tsx'),
     ],
-    dir: '',
-    shares: [
+    projects: [
       {
-        source: 'shells/expo',
-        share: {
-          place: { pages: '{dir}/{page}' },
-          pages: {
-            home: 'src/app/(tabs)',
-            about: 'src/app/(tabs)',
+        dir: '',
+        shares: [
+          {
+            source: 'shells/expo',
+            share: {
+              place: { pages: '{dir}/{page}' },
+              pages: {
+                home: 'src/app/(tabs)',
+                about: 'src/app/(tabs)',
+              },
+            },
           },
-        },
+        ],
       },
     ],
   };
@@ -285,14 +313,18 @@ it('resolves the home page of a file route to its directory index', () => {
 it('keeps the home page of its own directory named for it', () => {
   const tree = {
     writes: [write('src/app/home/index.ts')],
-    dir: '',
-    shares: [
+    projects: [
       {
-        source: 'shells/angular-cli',
-        share: {
-          place: { pages: '{dir}/{page}' },
-          pages: { home: 'src/app/home' },
-        },
+        dir: '',
+        shares: [
+          {
+            source: 'shells/angular-cli',
+            share: {
+              place: { pages: '{dir}/{page}' },
+              pages: { home: 'src/app/home' },
+            },
+          },
+        ],
       },
     ],
   };
@@ -317,11 +349,15 @@ it('passes a script whose node or tsx file the tree holds', () => {
         source: 'shells/vite-react/base',
       },
     ],
-    dir: '.',
-    shares: [
+    projects: [
       {
-        source: 'shells/vite-react',
-        share: { scripts: { 'lint:types': 'node scripts/checkBannedPatterns.ts src' } },
+        dir: '.',
+        shares: [
+          {
+            source: 'shells/vite-react',
+            share: { scripts: { 'lint:types': 'node scripts/checkBannedPatterns.ts src' } },
+          },
+        ],
       },
     ],
   };
@@ -334,8 +370,17 @@ it('passes a script whose node or tsx file the tree holds', () => {
 it('finds a script file the tree lacks, skipping flags before it', () => {
   const tree = {
     writes: [],
-    dir: '.',
-    shares: [{ source: 'shells/vite-react', share: { scripts: { seed: 'node --env-file=.env ./scripts/seed.ts' } } }],
+    projects: [
+      {
+        dir: '.',
+        shares: [
+          {
+            source: 'shells/vite-react',
+            share: { scripts: { seed: 'node --env-file=.env ./scripts/seed.ts' } },
+          },
+        ],
+      },
+    ],
   };
 
   const findings = missingFileCheck(tree);
@@ -358,16 +403,20 @@ it('finds the missing file of a later command in a chain', () => {
         source: 'shells/vite-react/base',
       },
     ],
-    dir: '.',
-    shares: [
+    projects: [
       {
-        source: 'shells/vite-react',
-        share: {
-          scripts: {
-            release: 'vite build && tsx scripts/build.ts; node scripts/publish.ts',
-            prepare: ['husky', 'node scripts/prepare.ts'],
+        dir: '.',
+        shares: [
+          {
+            source: 'shells/vite-react',
+            share: {
+              scripts: {
+                release: 'vite build && tsx scripts/build.ts; node scripts/publish.ts',
+                prepare: ['husky', 'node scripts/prepare.ts'],
+              },
+            },
           },
-        },
+        ],
       },
     ],
   };
@@ -391,18 +440,22 @@ it('finds the missing file of a later command in a chain', () => {
 it('ignores a script that runs no file through node or tsx, or runs node on no file', () => {
   const tree = {
     writes: [],
-    dir: '.',
-    shares: [
+    projects: [
       {
-        source: 'shells/react-router',
-        share: {
-          scripts: {
-            start: 'react-router-serve ./build/server/index.js',
-            debug: 'node --inspect',
-            prepare: ['husky', 'react-router typegen'],
-            typecheck: 'node --run typegen && tsc --noEmit',
+        dir: '.',
+        shares: [
+          {
+            source: 'shells/react-router',
+            share: {
+              scripts: {
+                start: 'react-router-serve ./build/server/index.js',
+                debug: 'node --inspect',
+                prepare: ['husky', 'react-router typegen'],
+                typecheck: 'node --run typegen && tsc --noEmit',
+              },
+            },
           },
-        },
+        ],
       },
     ],
   };
@@ -415,14 +468,18 @@ it('ignores a script that runs no file through node or tsx, or runs node on no f
 it('counts a file a share declares as generated as present', () => {
   const tree = {
     writes: [],
-    dir: '.',
-    shares: [
+    projects: [
       {
-        source: 'shells/vite-react',
-        share: {
-          scripts: { build: 'node scripts/generated.js && node scripts/absent.js' },
-          generated: ['scripts/generated.js'],
-        },
+        dir: '.',
+        shares: [
+          {
+            source: 'shells/vite-react',
+            share: {
+              scripts: { build: 'node scripts/generated.js && node scripts/absent.js' },
+              generated: ['scripts/generated.js'],
+            },
+          },
+        ],
       },
     ],
   };
@@ -434,4 +491,48 @@ it('counts a file a share declares as generated as present', () => {
     });
 
   expect(paths).toEqual(['scripts/absent.js']);
+});
+
+it('looks for what each project names under that project\'s dir', () => {
+  const shares = [
+    {
+      source: 'shells/demo',
+      share: {
+        scripts: { seed: 'node ./scripts/seed.ts' },
+        pages: { home: 'src/pages' },
+      },
+    },
+  ];
+  const tree = {
+    writes: [
+      {
+        path: 'apps/web/scripts/seed.ts',
+        content: '',
+        source: 'shells/demo',
+      },
+      {
+        path: 'apps/site/src/pages/home.ts',
+        content: '',
+        source: 'shells/demo',
+      },
+    ],
+    projects: [
+      {
+        dir: 'apps/web',
+        shares,
+      },
+      {
+        dir: 'apps/site',
+        shares,
+      },
+    ],
+  };
+
+  const findings = missingFileCheck(tree);
+  const paths = findings
+    .map((finding) => {
+      return finding.path;
+    });
+
+  expect(paths).toEqual(['apps/web/src/pages/*', 'apps/site/scripts/seed.ts']);
 });

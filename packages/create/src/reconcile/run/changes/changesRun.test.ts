@@ -30,8 +30,12 @@ const writeOf = (path: string, content: string): TreeWrite => {
 const changesOf = (path: string, content: string, current: string | null): Change[] => {
   const tree: Tree = {
     writes: [writeOf(path, content)],
-    dir: '.',
-    shares: [],
+    projects: [
+      {
+        dir: '.',
+        shares: [],
+      },
+    ],
   };
   const world: World = new Map([[path, current]]);
 
@@ -55,8 +59,12 @@ describe('changesRun', () => {
   it('creates a file the World never read', () => {
     const tree: Tree = {
       writes: [writeOf('README.md', 'r\n')],
-      dir: '.',
-      shares: [],
+      projects: [
+        {
+          dir: '.',
+          shares: [],
+        },
+      ],
     };
     const changes = changesRun(tree, new Map());
     const kinds = changes
@@ -332,8 +340,12 @@ describe('changesRun', () => {
         writeOf('b.txt', 'b\n'),
         writeOf('a.txt', 'c\n'),
       ],
-      dir: '.',
-      shares: [],
+      projects: [
+        {
+          dir: '.',
+          shares: [],
+        },
+      ],
     };
     const world: World = new Map();
 
@@ -348,8 +360,12 @@ describe('changesRun', () => {
     const rule = '.cursor/rules/linteljs-testing.mdc';
     const tree: Tree = {
       writes: [writeOf(rule, 'a\n'), writeOf('README.md', 'r\n')],
-      dir: '.',
-      shares: [],
+      projects: [
+        {
+          dir: '.',
+          shares: [],
+        },
+      ],
     };
     const world: World = new Map([
       ['.cursor/rules/mine.mdc', 'mine\n'],
@@ -466,8 +482,12 @@ describe('changesRun', () => {
         writeOf('b.txt', 'b\n'),
         writeOf('a.txt', 'a\n'),
       ],
-      dir: '.',
-      shares: [],
+      projects: [
+        {
+          dir: '.',
+          shares: [],
+        },
+      ],
     };
     const world: World = new Map([['b.txt', null], ['a.txt', null]]);
     const paths = changesRun(tree, world)

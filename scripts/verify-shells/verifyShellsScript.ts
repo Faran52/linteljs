@@ -108,8 +108,7 @@ for (const target of targets) {
     const record = configRecord(plan, () => {
       return shellOffersOf(questions, catalog);
     });
-    const [project] = plan.projects;
-    const selection = await selectionOf(TEMPLATES_ROOT, questions, runHost, record, project, disk);
+    const selection = await selectionOf(TEMPLATES_ROOT, questions, plan, record, disk);
     const key = selectionKeyOf(selection);
 
     if (!built.has(key)) {

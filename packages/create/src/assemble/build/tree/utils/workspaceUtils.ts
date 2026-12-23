@@ -1,4 +1,41 @@
+import { type Host } from '@config/types';
+
 import { type TreeWrite } from '../../../../verify/constants';
+import { type Drawn } from '../../../read/drawer/drawerReader';
+import { installRecordedOf, installShareOf } from '../../../utils/installUtils';
+import {
+  catalogOf,
+  hostRecordedOf,
+  mergedShare,
+  type Share,
+  workspacesCataloguedOf,
+} from '../../../utils/shareUtils';
+import { gitignoreWriter } from '../../../write/gitignore/gitignoreWriter';
+import {
+  CATALOG_MANAGERS,
+  VERSIONS,
+  WORKSPACE_GLOBS,
+} from '../constants';
+
+import {
+  keyedOf,
+  managerFilesOf,
+  packageJsonOf,
+  writeOf,
+} from './generatedUtils';
+
+// What a monorepo writes at the workspace root and into each project's dir, and the share the root .gitignore reads.
+export interface WorkspaceRead {
+  root: Drawn;
+  project: Drawn;
+  common: Share;
+}
+
+// The project folder as one project reads it, and that project's folded share.
+interface WorkspaceProject {
+  project: Drawn;
+  share: Share;
+}
 
 const pathsOf = (writes: readonly TreeWrite[]): Set<string> => {
   const paths = writes
@@ -20,4 +57,56 @@ export const overriddenBy = (writes: readonly TreeWrite[], overrides: readonly T
   const replaced = [...kept, ...overrides];
 
   return replaced;
+};
+
+const rootGitignoreOf = (common: Share): TreeWrite[] => {
+  if (!Object.hasOwn(common, 'gitignore')) {
+    const none: TreeWrite[] = [];
+
+    return none;
+  }
+
+  const text = gitignoreWriter(common);
+  const gitignore = [writeOf('.gitignore', text, 'assemble/write/gitignore')];
+
+  return gitignore;
+};
+
+// The package.json at the install root: the host and the install settings of the projects' share.
+export const rootRecordedOf = (rootShare: Share, installShare: Share, host: Host): Share => {
+  const hostRecorded = hostRecordedOf(rootShare, host);
+
+  return installRecordedOf(hostRecorded, installShare, VERSIONS, host.packageManager);
+};
+
+// The workspace root's files, the manager's, and those generated from the root share: the workspace root's and the
+// project folder's.
+export const workspaceWritesOf = (
+  host: Host,
+  { root, common }: WorkspaceRead,
+  projects: readonly WorkspaceProject[],
+  rootFiles: readonly TreeWrite[],
+): TreeWrite[] => {
+  const rootShare = projects
+    .map(({ project }) => {
+      return project.share;
+    })
+    .reduce(mergedShare, root.share);
+  const shares = projects
+    .map(({ share }) => {
+      return share;
+    });
+  const catalogued = CATALOG_MANAGERS.includes(host.packageManager);
+  const catalog = catalogOf([...shares, rootShare], VERSIONS);
+  const rootPackageShare = host.packageManager === 'bun' ? workspacesCataloguedOf(rootShare, catalog) : rootShare;
+  const recordedRootShare = rootRecordedOf(rootPackageShare, installShareOf(shares), host);
+  const workspaceWrites = [
+    ...rootFiles,
+    ...rootGitignoreOf(common),
+    packageJsonOf(recordedRootShare, host, catalogued),
+    ...managerFilesOf([...shares, rootShare], host, WORKSPACE_GLOBS, catalog),
+    ...keyedOf(rootShare),
+  ];
+
+  return workspaceWrites;
 };

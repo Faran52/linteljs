@@ -76,8 +76,12 @@ const files = {
 it('resolves relative, root, builtin, host, alias, package import and declared dependency specifiers', () => {
   const tree = {
     writes: written(files),
-    dir: '.',
-    shares: [],
+    projects: [
+      {
+        dir: '.',
+        shares: [],
+      },
+    ],
   };
 
   const findings = unresolvedImportCheck(tree);
@@ -100,8 +104,12 @@ it('finds every specifier that names no placed file and no declared dependency',
       'packages/lib/src/index.ts': 'import { g } from \'react\';',
       'packages/lib/package.json': '{"name":"lib"}',
     }),
-    dir: '.',
-    shares: [],
+    projects: [
+      {
+        dir: '.',
+        shares: [],
+      },
+    ],
   };
 
   const findings = unresolvedImportCheck(tree);
@@ -133,8 +141,12 @@ it('finds every specifier that names no placed file and no declared dependency',
 it('finds a bare specifier in a tree with no package.json or tsconfig.json', () => {
   const tree = {
     writes: written({ 'src/main.ts': 'import { useState } from \'react\';' }),
-    dir: '.',
-    shares: [],
+    projects: [
+      {
+        dir: '.',
+        shares: [],
+      },
+    ],
   };
 
   const findings = unresolvedImportCheck(tree);
@@ -148,8 +160,12 @@ it('accepts a specifier under a virtual module prefix a share declares, and only
       'package.json': manifest,
       'src/routes/+page.ts': 'import { goto } from \'$app/navigation\';\nimport { env } from \'$env/static/public\';',
     }),
-    dir: '.',
-    shares: [{ source: 'shells/sveltekit', share: { virtualModules: ['$app/'] } }],
+    projects: [
+      {
+        dir: '.',
+        shares: [{ source: 'shells/sveltekit', share: { virtualModules: ['$app/'] } }],
+      },
+    ],
   };
 
   const findings = unresolvedImportCheck(tree);
@@ -166,8 +182,17 @@ it('resolves an import of a file a share declares as generated, and only that fi
     writes: written({
       'src/App.tsx': 'import { routeTree } from \'./routeTree.gen\';\nimport { other } from \'./other.gen\';',
     }),
-    dir: '.',
-    shares: [{ source: 'shells/vite-react/router/tanstack-router', share: { generated: ['src/routeTree.gen.ts'] } }],
+    projects: [
+      {
+        dir: '.',
+        shares: [
+          {
+            source: 'shells/vite-react/router/tanstack-router',
+            share: { generated: ['src/routeTree.gen.ts'] },
+          },
+        ],
+      },
+    ],
   };
 
   const findings = unresolvedImportCheck(tree);
@@ -177,4 +202,36 @@ it('resolves an import of a file a share declares as generated, and only that fi
     });
 
   expect(details).toEqual(['./other.gen resolves to no placed file and no declared dependency']);
+});
+
+it('takes a virtual module only in the project whose share declares it', () => {
+  const tree = {
+    writes: written({
+      'apps/kit/src/env.ts': 'import { page } from \'$app/state\';',
+      'apps/kit-docs/src/env.ts': 'import { page } from \'$app/state\';',
+    }),
+    projects: [
+      {
+        dir: 'apps/kit',
+        shares: [
+          {
+            source: 'shells/sveltekit',
+            share: { virtualModules: ['$app/'] },
+          },
+        ],
+      },
+      {
+        dir: 'apps/kit-docs',
+        shares: [],
+      },
+    ],
+  };
+
+  const findings = unresolvedImportCheck(tree);
+  const paths = findings
+    .map((finding) => {
+      return finding.path;
+    });
+
+  expect(paths).toEqual(['apps/kit-docs/src/env.ts']);
 });

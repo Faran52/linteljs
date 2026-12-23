@@ -55,25 +55,28 @@ export const perLayoutOf = (answerSets: readonly Answered[]): Answered[] => {
 };
 
 // Two answer sets that pick the same folders for the same target, layout and manager build the same Tree.
-export const selectionKeyOf = (selection: Selection): string => {
-  const { layout } = selection.answers;
+export const selectionKeyOf = ({ host, projects }: Selection): string => {
+  const picked = projects
+    .flatMap(({
+      target,
+      layers,
+      shell,
+    }) => {
+      const folders = [...layers, ...shell]
+        .map(({ name }) => {
+          return name;
+        });
+      const parts = [target, ...folders];
 
-  if (typeof layout !== 'string') {
-    throw new TypeError('the answers name no layout');
-  }
-
-  const folders = [...selection.layers, ...selection.shell]
-    .map(({ name }) => {
-      return name;
+      return parts;
     });
-  const parts = [
-    selection.target,
-    layout,
-    selection.host.packageManager,
-    ...folders,
+  const key = [
+    host.layout,
+    host.packageManager,
+    ...picked,
   ];
 
-  return parts.join('\n');
+  return key.join('\n');
 };
 
 const cachedByPath = <T>(read: (path: string) => Promise<T>): ((path: string) => Promise<T>) => {

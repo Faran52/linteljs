@@ -34,8 +34,12 @@ it('finds every path written twice, equal bytes included, naming each writer', (
         source: 'shells/vite-react/base',
       },
     ],
-    dir: '.',
-    shares: [],
+    projects: [
+      {
+        dir: '.',
+        shares: [],
+      },
+    ],
   };
 
   const findings = pathCollisionCheck(tree);
@@ -68,8 +72,12 @@ it('passes a tree that writes each path once', () => {
         source: 'shells/vite-react/base',
       },
     ],
-    dir: '.',
-    shares: [],
+    projects: [
+      {
+        dir: '.',
+        shares: [],
+      },
+    ],
   };
 
   const findings = pathCollisionCheck(tree);

@@ -173,8 +173,7 @@ export const main = async (argv: readonly string[], given: Partial<MainDeps> = {
     const record = configRecord(resolved, () => {
       return shellOffersOf(questions, catalog);
     });
-    const [project] = resolved.projects;
-    const built = await treeBuild(TEMPLATES_ROOT, questions, host, record, project);
+    const built = await treeBuild(TEMPLATES_ROOT, questions, resolved, record);
     const planned = {
       plan: resolved,
       tree: built,

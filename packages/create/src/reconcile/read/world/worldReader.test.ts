@@ -52,8 +52,12 @@ const TREE: Tree = {
       source: 'shared/base',
     },
   ],
-  dir: '.',
-  shares: [],
+  projects: [
+    {
+      dir: '.',
+      shares: [],
+    },
+  ],
 };
 
 const MINE = '{"name":"mine"}\n';
@@ -139,8 +143,12 @@ describe('worldReader', () => {
 
     const tree: Tree = {
       writes: [],
-      dir: '.',
-      shares: [],
+      projects: [
+        {
+          dir: '.',
+          shares: [],
+        },
+      ],
     };
     const read = vi.fn((path: string) => {
       const shown = relative(root, path);
