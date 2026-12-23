@@ -893,10 +893,10 @@ on disk, and `apply/` writes the difference.
 - `create --existing` compares what `STANDARD` lists and the agent files, each under its `POLICY`. The rest is a
   starter's, and a starter planted in a project that has its own source would only be deleted. Recorded answers win over
   answer flags, which the run names as not used.
-- `sync` builds the same Tree from the recorded answers, for every project, so no other project's rule reads as
-  stale, and compares the plugin and the agent files (`reconcile/run/agent-files/`), then the `@linteljs/*` ranges,
-  the lint peers and the ESLint configs. No script, other dependency, `tsconfig.json`, workflow or build config is
-  compared, since each is the project's after its birth.
+- `sync` builds the same Tree from the recorded answers, for every project, so no other project's rule reads as stale,
+  and compares the plugin and the agent files (`reconcile/run/agent-files/`), then the `@linteljs/*` ranges and the
+  lint peers, in each manifest and the root catalog, and the ESLint configs. No script, other dependency,
+  `tsconfig.json`, workflow or build config is compared, since each is the project's after its birth.
 - `sync --add <name>` is a birth: `create --add <name>` under another name ([Monorepo layout](#monorepo-layout)).
 
 `sync` reads `linteljs.config.json` and, but for `--add`, never writes it, so a reformatted config keeps its bytes.
@@ -925,6 +925,10 @@ The runner-switch refusal runs first. Then:
 - **The `@linteljs/*` versions missing or behind** are shown, then a y/N. A non-version range like `workspace:*` or
   `catalog:` never moves; a lint peer a monorepo's project lacks is written as its version, since the catalog may
   lack it too.
+- **The root catalog of a pnpm or Bun monorepo** is offered in the root's own steps, by the same comparison: it holds the
+  version behind every `catalog:`, so a sync that read the manifests alone would call an old one current. Only a
+  range that is behind changes, in place, since a YAML or JSON round-trip would reformat the project's lines. A name
+  the catalog lacks is not added, and a named catalog is the project's.
 - **The lint dependencies missing or behind** get their own y/N. Every other dependency stays the project's.
 - **The ESLint config** is written unasked when none exists; one that differs gets a y/N and is moved to the first
   free `.bak`, so nothing is lost. Every other spelling ESLint loads moves with it, since `eslint.config.js` is read
@@ -937,7 +941,7 @@ writes nothing.
 ### Birth-only and merged files
 
 Every file outside `plugins/linteljs/`, the agent files and the ESLint config is the project's once written, and
-`sync` writes none.
+`sync` writes none but for the ranges it asks about.
 
 **The build and framework configs are birth-only**: `vite.config`, `vitest.config`, `astro.config`, `next.config`,
 `nuxt.config`, `react-router.config`, `metro.config`, `.babelrc`, `jest.config` and `tsdown.config`,

@@ -49,6 +49,12 @@ export interface RangeMove {
   readonly to: string;
 }
 
+// What a sync may change: linteljs's own packages, and the peers its lint config needs.
+export interface DependencyMoves {
+  readonly upgrades: readonly RangeMove[];
+  readonly peers: readonly RangeMove[];
+}
+
 // An ESLint config found in a project's dir, in any spelling ESLint loads.
 export interface LintConfig {
   readonly path: string;

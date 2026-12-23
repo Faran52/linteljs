@@ -2,45 +2,108 @@ import { posix } from 'node:path';
 
 import { isNil, uniq } from 'es-toolkit';
 
+import { bunCatalogMerge } from '@reconcile/merge/bun-catalog/bunCatalogMerge';
+import { pnpmCatalogMerge } from '@reconcile/merge/pnpm-catalog/pnpmCatalogMerge';
+import { rangesMerge } from '@reconcile/merge/ranges/rangesMerge';
 import { lintConfigsReader } from '@reconcile/read/lint-configs/lintConfigsReader';
-import { dependenciesRun, type DependencyMoves } from '@reconcile/run/dependencies/dependenciesRun';
+import { bunCatalogRun } from '@reconcile/run/bun-catalog/bunCatalogRun';
+import { dependenciesRun } from '@reconcile/run/dependencies/dependenciesRun';
 import { lintConfigRun } from '@reconcile/run/lint-config/lintConfigRun';
-import { type World, type WrittenChange } from '@reconcile/types';
+import { pnpmCatalogRun } from '@reconcile/run/pnpm-catalog/pnpmCatalogRun';
+import {
+  type DependencyMoves,
+  type RangeMove,
+  type World,
+  type WrittenChange,
+} from '@reconcile/types';
 
-import { type Tree } from '../../../verify/constants';
+import { type Tree, type TreeWrite } from '../../../verify/constants';
+
+type MovesMerge = (text: string, moves: readonly RangeMove[], path: string) => string;
+
+interface RangeField {
+  readonly file: string;
+  readonly run: (planned: string, current: string, path: string) => DependencyMoves;
+  readonly merge: MovesMerge;
+}
+
+// The moves for one place that holds ranges.
+export interface RangeDraft extends DependencyMoves {
+  readonly path: string;
+  // The file as it is on disk.
+  readonly text: string;
+  readonly merge: MovesMerge;
+}
 
 // What a sync offers in one directory: the root's or a project's.
-export interface Draft extends DependencyMoves {
+export interface Draft {
   readonly dir: string;
-  // The package.json the moves are for, as it is on disk.
-  readonly manifest: string;
+  readonly ranges: readonly RangeDraft[];
   readonly lintConfig: readonly WrittenChange[];
 }
 
-const NO_MOVES: DependencyMoves = {
-  upgrades: [],
-  peers: [],
+// Only the root of a monorepo is planned with a catalog.
+const RANGE_FIELDS: readonly RangeField[] = [
+  {
+    file: 'package.json',
+    run: dependenciesRun,
+    merge: rangesMerge,
+  },
+  {
+    file: 'package.json',
+    run: bunCatalogRun,
+    merge: bunCatalogMerge,
+  },
+  {
+    file: 'pnpm-workspace.yaml',
+    run: pnpmCatalogRun,
+    merge: pnpmCatalogMerge,
+  },
+];
+
+const plannedAt = (tree: Tree, dir: string, name: string): TreeWrite | undefined => {
+  return tree.writes
+    .find(({ path }) => {
+      return path === posix.join(dir, name);
+    });
+};
+
+const rangeDraftsOf = (tree: Tree, world: World, dir: string): RangeDraft[] => {
+  const drafts: RangeDraft[] = [];
+
+  for (const {
+    file,
+    run,
+    merge,
+  } of RANGE_FIELDS) {
+    const planned = plannedAt(tree, dir, file);
+    const text = planned === undefined ? null : world.get(planned.path);
+
+    if (planned !== undefined && !isNil(text)) {
+      const { path, content } = planned;
+      const { upgrades, peers } = run(content, text, path);
+
+      if (upgrades.length > 0 || peers.length > 0) {
+        drafts.push({
+          path,
+          text,
+          merge,
+          upgrades,
+          peers,
+        });
+      }
+    }
+  }
+
+  return drafts;
 };
 
 const draftOf = async (tree: Tree, world: World, root: string, dir: string): Promise<Draft> => {
-  const plannedAt = (name: string) => {
-    return tree.writes
-      .find(({ path }) => {
-        return path === posix.join(dir, name);
-      });
-  };
-
-  const manifestWrite = plannedAt('package.json');
-  const manifest = manifestWrite === undefined ? null : world.get(manifestWrite.path);
-  const moves = manifestWrite === undefined || isNil(manifest)
-    ? NO_MOVES
-    : dependenciesRun(manifestWrite.content, manifest, manifestWrite.path);
-  const lintWrite = plannedAt('eslint.config.ts');
+  const lintWrite = plannedAt(tree, dir, 'eslint.config.ts');
   const found = await lintConfigsReader(root, dir);
   const draft: Draft = {
     dir,
-    manifest: manifest ?? '',
-    ...moves,
+    ranges: rangeDraftsOf(tree, world, dir),
     lintConfig: lintWrite === undefined ? [] : lintConfigRun(lintWrite, found),
   };
 
@@ -61,10 +124,6 @@ export const draftsOf = async (tree: Tree, world: World, root: string): Promise<
   return await Promise.all(drafts);
 };
 
-export const isSettled = ({
-  upgrades,
-  peers,
-  lintConfig,
-}: Draft): boolean => {
-  return upgrades.length === 0 && peers.length === 0 && lintConfig.length === 0;
+export const isSettled = ({ ranges, lintConfig }: Draft): boolean => {
+  return ranges.length === 0 && lintConfig.length === 0;
 };

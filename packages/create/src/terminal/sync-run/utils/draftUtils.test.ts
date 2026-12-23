@@ -14,6 +14,9 @@ import {
   it,
 } from 'vitest';
 
+import { bunCatalogMerge } from '@reconcile/merge/bun-catalog/bunCatalogMerge';
+import { pnpmCatalogMerge } from '@reconcile/merge/pnpm-catalog/pnpmCatalogMerge';
+import { rangesMerge } from '@reconcile/merge/ranges/rangesMerge';
 import { type World } from '@reconcile/types';
 
 import { type Tree, type TreeWrite } from '../../../verify/constants';
@@ -22,6 +25,7 @@ import {
   type Draft,
   draftsOf,
   isSettled,
+  type RangeDraft,
 } from './draftUtils';
 
 const LINT = '{"devDependencies":{"eslint":"^10.0.0"}}';
@@ -30,9 +34,7 @@ const BEHIND = '{"devDependencies":{"eslint":"^9.0.0"}}';
 
 const SETTLED: Draft = {
   dir: '.',
-  manifest: LINT,
-  upgrades: [],
-  peers: [],
+  ranges: [],
   lintConfig: [],
 };
 
@@ -40,6 +42,14 @@ const PEER = {
   name: 'eslint',
   from: '^9.0.0',
   to: '^10.0.0',
+};
+
+const MANIFEST: RangeDraft = {
+  path: 'apps/web/package.json',
+  text: BEHIND,
+  merge: rangesMerge,
+  upgrades: [],
+  peers: [PEER],
 };
 
 const writeOf = (path: string, content: string): TreeWrite => {
@@ -97,13 +107,11 @@ describe('draftsOf', () => {
       {
         ...SETTLED,
         dir: 'apps/web',
-        manifest: BEHIND,
-        peers: [PEER],
+        ranges: [MANIFEST],
       },
       {
         ...SETTLED,
         dir: 'packages/core',
-        manifest: '',
       },
       SETTLED,
     ]);
@@ -122,13 +130,49 @@ describe('draftsOf', () => {
 
     expect(drafts).toStrictEqual([{
       ...SETTLED,
-      manifest: '',
       lintConfig: [{
         kind: 'create',
         path: 'eslint.config.ts',
         content: 'planned\n',
         needsApproval: false,
       }],
+    }]);
+  });
+
+  it('drafts the root\'s catalog after its own manifest, wherever the manager keeps it', async () => {
+    const planned = '{"workspaces":{"catalog":{"eslint":"^10.0.0"}},"devDependencies":{"eslint":"^10.0.0"}}';
+    const manifest = '{"workspaces":{"catalog":{"eslint":"^9.0.0"}},"devDependencies":{"eslint":"^9.0.0"}}';
+    const workspace = 'catalog:\n  eslint: ^9.0.0\n';
+    const tree: Tree = {
+      writes: [
+        writeOf('package.json', planned),
+        writeOf('pnpm-workspace.yaml', 'catalog:\n  eslint: ^10.0.0\n'),
+      ],
+      projects: [],
+    };
+    const world: World = new Map([['package.json', manifest], ['pnpm-workspace.yaml', workspace]]);
+    const drafts = await draftsOf(tree, world, root);
+    const rootManifest: RangeDraft = {
+      ...MANIFEST,
+      path: 'package.json',
+      text: manifest,
+    };
+
+    expect(drafts).toStrictEqual([{
+      ...SETTLED,
+      ranges: [
+        rootManifest,
+        {
+          ...rootManifest,
+          merge: bunCatalogMerge,
+        },
+        {
+          ...rootManifest,
+          path: 'pnpm-workspace.yaml',
+          text: workspace,
+          merge: pnpmCatalogMerge,
+        },
+      ],
     }]);
   });
 });
@@ -141,13 +185,8 @@ describe('isSettled', () => {
       true,
     ],
     [
-      'an upgrade',
-      { upgrades: [PEER] },
-      false,
-    ],
-    [
-      'a peer',
-      { peers: [PEER] },
+      'a range',
+      { ranges: [MANIFEST] },
       false,
     ],
     [

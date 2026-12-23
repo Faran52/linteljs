@@ -35,21 +35,21 @@ const tableOf = (moves: readonly RangeMove[]): string => {
     .join('\n');
 };
 
-export const upgradesOffer = (dir: string, moves: readonly RangeMove[]): Offer => {
+export const upgradesOffer = (dir: string, moves: readonly RangeMove[], files: readonly string[]): Offer => {
   const prefix = prefixOf(dir);
   const offer: Offer = {
     heading: `${prefix}@linteljs/* versions behind:\n${tableOf(moves)}`,
-    question: `${prefix}Update them in package.json?`,
+    question: `${prefix}Update them in ${files.join(' and ')}?`,
   };
 
   return offer;
 };
 
-export const peersOffer = (dir: string, moves: readonly RangeMove[]): Offer => {
+export const peersOffer = (dir: string, moves: readonly RangeMove[], files: readonly string[]): Offer => {
   const prefix = prefixOf(dir);
   const offer: Offer = {
     heading: `${prefix}lint dependencies missing or behind:\n${tableOf(moves)}`,
-    question: `${prefix}Add or update them in package.json?`,
+    question: `${prefix}Add or update them in ${files.join(' and ')}?`,
   };
 
   return offer;

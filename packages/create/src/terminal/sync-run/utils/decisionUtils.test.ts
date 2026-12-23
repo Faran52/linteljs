@@ -15,12 +15,15 @@ import {
   it,
 } from 'vitest';
 
+import { bunCatalogMerge } from '@reconcile/merge/bun-catalog/bunCatalogMerge';
+import { pnpmCatalogMerge } from '@reconcile/merge/pnpm-catalog/pnpmCatalogMerge';
+import { rangesMerge } from '@reconcile/merge/ranges/rangesMerge';
 import { type Change, type WrittenChange } from '@reconcile/types';
 
 import { type MainDeps } from '../../types';
 
 import { type Decision, decisionOf } from './decisionUtils';
-import { type Draft } from './draftUtils';
+import { type Draft, type RangeDraft } from './draftUtils';
 
 const UPGRADE = 'Update them in package.json?';
 
@@ -36,9 +39,10 @@ const REPLACED: WrittenChange = {
   replaces: 'eslint.config.ts',
 };
 
-const DRAFT: Draft = {
-  dir: '.',
-  manifest: '{"devDependencies":{"@linteljs/eslint-config":"^1.0.0"}}',
+const MANIFEST: RangeDraft = {
+  path: 'package.json',
+  text: '{"devDependencies":{"@linteljs/eslint-config":"^1.0.0"}}',
+  merge: rangesMerge,
   upgrades: [{
     name: '@linteljs/eslint-config',
     from: '^1.0.0',
@@ -48,6 +52,11 @@ const DRAFT: Draft = {
     name: 'jiti',
     to: '^2.7.0',
   }],
+};
+
+const DRAFT: Draft = {
+  dir: '.',
+  ranges: [MANIFEST],
   lintConfig: [REPLACED],
 };
 
@@ -179,9 +188,7 @@ it('writes a config the project lacks unasked, and asks for nothing it was not o
   const deps = depsOf({ isTerminal: false });
   const decision = await decisionOf({
     dir: 'apps/web',
-    manifest: '{}',
-    upgrades: [],
-    peers: [],
+    ranges: [],
     lintConfig: [created],
   }, false, deps);
 
@@ -193,4 +200,80 @@ it('writes a config the project lacks unasked, and asks for nothing it was not o
   });
 
   expect(deps.printer.notice).not.toHaveBeenCalled();
+});
+
+it('asks once for a manifest and its catalog, and writes each file', async () => {
+  const both = 'Update them in package.json and pnpm-workspace.yaml?';
+  const { prompter, messages } = scriptedPrompter({ [both]: ['yes'] });
+  const decision = await decisionOf({
+    dir: '.',
+    ranges: [MANIFEST, {
+      path: 'pnpm-workspace.yaml',
+      text: "catalog:\n  '@linteljs/eslint-config': '^1.0.0' # mine\n",
+      merge: pnpmCatalogMerge,
+      upgrades: MANIFEST.upgrades,
+      peers: [],
+    }],
+    lintConfig: [],
+  }, false, depsOf({ prompter }));
+
+  expect(messages).toStrictEqual([both, PEERS]);
+
+  expect(decision.changes).toStrictEqual([
+    manifestOf({ '@linteljs/eslint-config': '^2.0.0' }),
+    {
+      kind: 'update',
+      path: 'pnpm-workspace.yaml',
+      content: "catalog:\n  '@linteljs/eslint-config': '^2.0.0' # mine\n",
+      needsApproval: true,
+    },
+  ]);
+});
+
+it('writes one package.json for a root whose catalog is in it', async () => {
+  const text = JSON.stringify({
+    workspaces: { catalog: { eslint: '^9.0.0' } },
+    devDependencies: { '@linteljs/eslint-config': '^1.0.0' },
+  });
+  const { prompter, messages } = scriptedPrompter({
+    [UPGRADE]: ['yes'],
+    [PEERS]: ['yes'],
+  });
+  const decision = await decisionOf({
+    dir: '.',
+    ranges: [
+      {
+        ...MANIFEST,
+        text,
+      },
+      {
+        path: 'package.json',
+        text,
+        merge: bunCatalogMerge,
+        upgrades: [],
+        peers: [{
+          name: 'eslint',
+          from: '^9.0.0',
+          to: '^10.0.0',
+        }],
+      },
+    ],
+    lintConfig: [],
+  }, false, depsOf({ prompter }));
+  const content = JSON.stringify({
+    workspaces: { catalog: { eslint: '^10.0.0' } },
+    devDependencies: {
+      '@linteljs/eslint-config': '^2.0.0',
+      'jiti': '^2.7.0',
+    },
+  }, null, 2);
+
+  expect(messages).toStrictEqual([UPGRADE, PEERS]);
+
+  expect(decision.changes).toStrictEqual([{
+    kind: 'update',
+    path: 'package.json',
+    content: `${content}\n`,
+    needsApproval: true,
+  }]);
 });

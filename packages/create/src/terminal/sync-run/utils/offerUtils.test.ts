@@ -49,17 +49,17 @@ const depsOf = (overrides: Partial<MainDeps> = {}): MainDeps => {
   return deps;
 };
 
-it('shows the @linteljs versions as a table, one aligned row each', () => {
-  const offer = upgradesOffer('.', MOVES);
+it('shows the @linteljs versions as a table, one aligned row each, and names every file they are in', () => {
+  const offer = upgradesOffer('.', MOVES, ['package.json', 'pnpm-workspace.yaml']);
 
   expect(offer).toStrictEqual({
     heading: `@linteljs/* versions behind:\n${TABLE}`,
-    question: 'Update them in package.json?',
+    question: 'Update them in package.json and pnpm-workspace.yaml?',
   });
 });
 
 it('shows the lint peers of a project under its dir', () => {
-  const offer = peersOffer('apps/web', MOVES);
+  const offer = peersOffer('apps/web', MOVES, ['package.json']);
 
   expect(offer).toStrictEqual({
     heading: `apps/web: lint dependencies missing or behind:\n${TABLE}`,

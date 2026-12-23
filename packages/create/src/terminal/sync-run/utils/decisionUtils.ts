@@ -1,8 +1,13 @@
 import { posix } from 'node:path';
 
+import { uniq } from 'es-toolkit';
+
 import { freeBackup } from '@disk';
-import { rangesMerge } from '@reconcile/merge/ranges/rangesMerge';
-import { type Change, type RangeMove } from '@reconcile/types';
+import {
+  type Change,
+  type DependencyMoves,
+  type RangeMove,
+} from '@reconcile/types';
 
 import { type MainDeps } from '../../types';
 
@@ -46,9 +51,7 @@ const asidesOf = async ({ lintConfig }: Draft, root: string): Promise<Aside[]> =
 export const decisionOf = async (draft: Draft, isYes: boolean, deps: MainDeps): Promise<Decision> => {
   const {
     dir,
-    manifest,
-    upgrades,
-    peers,
+    ranges,
     lintConfig,
   } = draft;
   const approvals: Approval[] = [];
@@ -62,28 +65,55 @@ export const decisionOf = async (draft: Draft, isYes: boolean, deps: MainDeps): 
     return approval === 'approved';
   };
 
-  const movesOf = async (
-    offered: readonly RangeMove[],
-    offerOf: (dir: string, moves: readonly RangeMove[]) => Offer,
-  ): Promise<readonly RangeMove[]> => {
+  // One step for the directory, whichever of its files hold the ranges.
+  const isMoved = async (
+    kind: keyof DependencyMoves,
+    offerOf: (dir: string, moves: readonly RangeMove[], files: readonly string[]) => Offer,
+  ): Promise<boolean> => {
+    const offered = ranges
+      .filter(({ [kind]: moves }) => {
+        return moves.length > 0;
+      });
+
     if (offered.length === 0) {
-      return offered;
+      return false;
     }
 
-    const offer = offerOf(dir, offered);
-    const isAccepted = await isApproved(offer);
+    const files = offered
+      .map(({ path }) => {
+        return posix.basename(path);
+      });
+    const moves = offered
+      .flatMap(({ [kind]: found }) => {
+        return found;
+      });
+    const offer = offerOf(dir, moves, uniq(files));
 
-    return isAccepted ? offered : [];
+    return await isApproved(offer);
   };
 
-  const upgraded = await movesOf(upgrades, upgradesOffer);
-  const added = await movesOf(peers, peersOffer);
-  const moves = [...upgraded, ...added];
+  const isUpgraded = await isMoved('upgrades', upgradesOffer);
+  const addsPeers = await isMoved('peers', peersOffer);
+  // By path, since a Bun root keeps its catalog in the package.json its own ranges are in.
+  const contents = new Map<string, string>();
 
-  if (moves.length > 0) {
-    const path = posix.join(dir, 'package.json');
-    const content = rangesMerge(manifest, moves, path);
+  for (const {
+    path,
+    text,
+    merge,
+    upgrades,
+    peers,
+  } of ranges) {
+    const moves = [...(isUpgraded ? upgrades : []), ...(addsPeers ? peers : [])];
 
+    if (moves.length > 0) {
+      const content = merge(contents.get(path) ?? text, moves, path);
+
+      contents.set(path, content);
+    }
+  }
+
+  for (const [path, content] of contents) {
     changes.push({
       kind: 'update',
       path,
@@ -104,7 +134,7 @@ export const decisionOf = async (draft: Draft, isYes: boolean, deps: MainDeps): 
     changes: [...changes, ...written],
     asides: isWritten ? asides : [],
     isBlocked: approvals.includes('blocked'),
-    addsPeers: added.length > 0,
+    addsPeers,
   };
 
   return decision;

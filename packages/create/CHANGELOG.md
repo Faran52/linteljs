@@ -53,7 +53,8 @@ when a version's change lives in a sibling it is described there instead:
     yours; one that held linteljs's alone is deleted. A `CLAUDE.md` that says only `@AGENTS.md` goes with the
     `AGENTS.md` it imports.
   - The `@linteljs/*` versions missing or behind are shown as a table, then a y/N. The `@linteljs/eslint-config` peers
-    and `jiti` missing or behind get their own y/N, then the `<pm> install` to run is printed.
+    and `jiti` missing or behind get their own y/N, then the `<pm> install` to run is printed. In a pnpm or Bun
+    monorepo the root's tables also show the ones behind in the root catalog, and only those versions change there.
   - A missing ESLint config is written. One that differs gets a y/N that moves it to the first free `.bak`,
     `.bak.1` and so on, then writes `eslint.config.ts`.
   - `--yes` accepts every step. Without a terminal and without `--yes`, a step writes nothing, says so on stderr,

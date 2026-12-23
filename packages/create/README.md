@@ -218,9 +218,13 @@ would strand are yours to port. Otherwise it takes four steps:
    the `AGENTS.md` it imports; with any other text, or beside an `AGENTS.md` that stays, it is never touched. The
    folders of `plugins/linteljs/` this empties go too. No other file or folder is ever deleted.
 2. The `@linteljs/*` versions in `package.json` that are missing or behind are shown as a table, then a y/N. A range
-   that is not a version, such as `workspace:*` or the `catalog:` a pnpm or Bun monorepo writes, is never moved.
-3. The peers `@linteljs/eslint-config` needs that are missing or behind get their own y/N; on yes they are
-   written to `package.json` and the `<pm> install` to run is printed.
+   that is not a version, such as `workspace:*` or `catalog:`, is never moved. In a pnpm or Bun monorepo the version
+   behind `catalog:` is in the root's catalog, so the root's own table shows the ones behind there too, and on yes
+   they change in `pnpm-workspace.yaml`, or in `workspaces.catalog` of the root `package.json` on Bun. Only those
+   versions change in the catalog, and a named catalog (`catalogs`) is never touched.
+3. The peers `@linteljs/eslint-config` needs that are missing or behind get their own y/N, the root's with those
+   behind in its catalog; on yes a missing one is written to `package.json`, one behind is updated where it stands,
+   and the `<pm> install` to run is printed.
 4. A missing ESLint config is written without asking. One that differs from what linteljs would write gets a
    y/N; on yes it moves to the first free `.bak`, `.bak.1` and so on, in whichever spelling ESLint loads it, and a
    fresh `eslint.config.ts` is written.

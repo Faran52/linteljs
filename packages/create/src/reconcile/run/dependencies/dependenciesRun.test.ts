@@ -10,10 +10,11 @@ import {
 import { VERSIONS } from '@assemble/build/tree/constants';
 import { type Share } from '@assemble/utils/shareUtils';
 
+import { type DependencyMoves } from '../../types';
 import { jsonObjectOf, objectAt } from '../../utils/jsonUtils';
 
 import { ESLINT_CONFIG_PEERS } from './constants';
-import { dependenciesRun, type DependencyMoves } from './dependenciesRun';
+import { dependenciesRun } from './dependenciesRun';
 
 const PLANNED: Share = {
   dependencies: { react: '^19.0.0' },

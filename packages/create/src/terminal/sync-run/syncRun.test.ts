@@ -357,3 +357,54 @@ it('names no directory in the refusal of a single repo', async () => {
 
   await expect(syncing).rejects.toThrow(/^nothing was written: /u);
 });
+
+it.each([
+  [
+    'pnpm/12.0.0',
+    'pnpm-workspace.yaml',
+    /('@linteljs\/eslint-config': ')[^']+(')/u,
+  ],
+  [
+    'bun/1.4.0',
+    'package.json',
+    /("@linteljs\/eslint-config": ")\^[^"]+(")/u,
+  ],
+])('offers the root catalog of a %s monorepo, under the root\'s own step', async (agent, file, entry) => {
+  vi.stubEnv('npm_config_user_agent', `${agent} node/v26.0.0 darwin arm64`);
+
+  await main([
+    'mono',
+    '--no-install',
+    '--project',
+    'web',
+    '--target',
+    'next',
+    '--project',
+    'core',
+    '--target',
+    'typescript',
+  ], depsOf({ cwd: parent }));
+
+  root = join(parent, 'mono');
+
+  const planned = await textAt(file);
+
+  await replaceIn(file, entry, '$1^1.0.0$2');
+
+  const question = `Update them in ${file}?`;
+  const { prompter, messages } = scriptedPrompter({ [question]: ['yes'] });
+  const deps = depsOf({ prompter });
+
+  await syncRun(false, questions, deps);
+
+  const synced = await textAt(file);
+  const notices = noticesOf(deps);
+
+  expect(messages).toStrictEqual([question]);
+  expect(synced).toBe(planned);
+
+  expect(notices).toStrictEqual([
+    '@linteljs/* versions behind:\n  @linteljs/eslint-config  ^1.0.0 -> ^2.0.0',
+    `Wrote ${file}`,
+  ]);
+});
