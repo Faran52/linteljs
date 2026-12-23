@@ -7,7 +7,8 @@ export const USAGE_HEAD = `@linteljs/create [name] [options]
   --no-install      skip the install
   --yes, -y         accept the defaults, ask nothing; sync: accept every step
   --add <name>      in a monorepo's root: write one more project, record it in linteljs.config.json
-                    and install it; it takes the project answers
+                    and install it; it takes the project answers;
+                    sync --add is the same run
   --project <name>  open a monorepo project (repeatable); the project answers after it apply
                     to it alone
   --version, -v

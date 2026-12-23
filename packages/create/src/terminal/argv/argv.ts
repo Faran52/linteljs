@@ -65,6 +65,7 @@ export const parseCliArgs = (argv: readonly string[], questions: readonly Questi
   const answered = Object.keys(answers).length > 0;
   const [first = '', ...unexpectedArguments] = positionals;
   const command = first === 'sync' ? 'sync' : 'create';
+  const isBareSync = command === 'sync' && values.add === undefined;
   const workspaceFlags = questions
     .filter(({ key, scope }) => {
       return scope === 'workspace' && Object.hasOwn(answers, key);
@@ -82,8 +83,8 @@ export const parseCliArgs = (argv: readonly string[], questions: readonly Questi
     ...(values.add === undefined ? {} : { add: values.add }),
     workspaceFlags,
     unexpectedArguments,
-    // An answer flag answers no step of a sync, so it must not stand in for the confirmation.
-    yes: values.yes || (answered && command === 'create'),
+    // An answer flag answers no step of a bare sync, so it must not stand in for the confirmation.
+    yes: values.yes || (answered && !isBareSync),
     install: !values['no-install'],
     help: values.help,
     version: values.version,

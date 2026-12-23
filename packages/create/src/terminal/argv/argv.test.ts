@@ -93,6 +93,24 @@ describe('parseCliArgs', () => {
     expect(accepted.yes).toBe(true);
   });
 
+  it('reads sync --add as create --add', () => {
+    const argv = [
+      '--add',
+      'ui',
+      '--target',
+      'expo',
+    ];
+    const synced = parsed('sync', ...argv);
+    const created = parsed(...argv);
+
+    expect(synced).toEqual({
+      ...created,
+      command: 'sync',
+    });
+
+    expect(synced.yes).toBe(true);
+  });
+
   it('skips the install on --no-install', () => {
     const options = parsed('--no-install');
 
@@ -299,6 +317,14 @@ describe('argumentError', () => {
     const error = errorOf(...argv);
 
     expect(error).toMatch(PROJECT_DIR_NAME_RULE);
+  });
+
+  it('refuses a bad sync --add name, and any other argument', () => {
+    const scoped = errorOf('sync', '--add', '@scope/ui');
+    const stray = errorOf('sync', 'shop', '--add', 'ui');
+
+    expect(scoped).toMatch(/^Package name must be/u);
+    expect(stray).toBe('Unexpected argument: shop');
   });
 
   it('refuses a scoped --add name', () => {

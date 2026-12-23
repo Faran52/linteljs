@@ -135,7 +135,7 @@ npx @linteljs/create my-app --target sveltekit --libraries zod,es-toolkit
   --no-install      skip the install and the eslint --fix pass that needs it
   --yes, -y         accept the defaults, ask nothing; sync: accept every step
   --add <name>      in a monorepo's root: write one more project, record it in linteljs.config.json
-                    and install it; it takes the project answers
+                    and install it; it takes the project answers; sync --add is the same run
   --project <name>  open a monorepo project (repeatable); the answer flags after it, but --layout,
                     --type-safety, --agents and --plugins, apply to it alone
   --version, -v
@@ -221,14 +221,16 @@ starter source are yours after `create`. A project from 1.x, whose answers sit i
 move them; `sync` refuses it until then.
 
 In a monorepo, `sync` syncs every project, then the root, each with its own questions.
-`create --add <name>` or `sync --add <name>` writes a new project: a TypeScript package to `packages/<name>/` for `--target typescript`, any other target's app to `apps/<name>/`. It writes
-the project's own files, appends the project to the `projects` of `linteljs.config.json`, adds what the project needs to
-the root files every project shares (the root `package.json`, `.gitignore` and the package manager's own file), rewrites
-the agent files for every project, then runs `<pm> install` so the lockfile takes it (`--no-install` skips that) and
-`eslint --fix` over the new project alone. No other project's source or config is touched. A `.yarnrc.yml` or
-`bunfig.toml` that has to change is replaced after a y/N, or under `--yes`, and the old file is kept as a `.bak`.
-`<name>` is kebab-case, and the run refuses a directory with no `linteljs.config.json`, a single repo, a name the config
-already records or `apps/` or `packages/` already holds, the root package's name, and a 21st project.
+
+`create --add <name>` or `sync --add <name>` writes a new project: a TypeScript package to `packages/<name>/` for
+`--target typescript`, any other target's app to `apps/<name>/`. It writes the project's own files, appends the project
+to the `projects` of `linteljs.config.json`, adds what the project needs to the root files every project shares (the
+root `package.json`, `.gitignore` and the package manager's own file), rewrites the agent files for every project, then
+runs `<pm> install` so the lockfile takes it (`--no-install` skips that) and `eslint --fix` over the new project alone.
+No other project's source or config is touched. A `.yarnrc.yml` or `bunfig.toml` that has to change is replaced after a
+y/N, or under `--yes`, and the old file is kept as a `.bak`. `<name>` is kebab-case, and the run refuses a directory
+with no `linteljs.config.json`, a single repo, a name the config already records or `apps/` or `packages/` already
+holds, the root package's name, and a 21st project.
 
 ## Agents
 

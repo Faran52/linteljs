@@ -300,7 +300,10 @@ describe('the command line', () => {
     await expect(run).rejects.toThrow('Unexpected argument: stray');
   });
 
-  it('hands --add to the add run, in the working directory', async () => {
+  it.each([['create', []], ['sync', ['sync']]])('hands %s --add to the add run, in the working directory', async (
+    _,
+    command,
+  ) => {
     await main([
       'shop',
       '--no-install',
@@ -311,6 +314,7 @@ describe('the command line', () => {
     const shop = join(root, 'shop');
 
     await main([
+      ...command,
       '--add',
       'core',
       '--no-install',
