@@ -1302,7 +1302,7 @@ holds the options each extends. Every linted file is owned by its nearest `tscon
 one the tsgo project service opens for it (and the references of a solution). Each mod's `hooks/tsconfig.json` is a
 solution over the mod config (`..`) and `tsconfig.node.json`, which holds the Node hook commands, so both kinds in
 one folder resolve with no composite or emit; `customTypes.d.ts` has a config extending `create`'s. `pnpm typecheck` is `tsc -b` over the root, then `typecheck:mods`; the root `tsc` bin is
-`@typescript/native`'s, so that is tsgo 7.1.1-rc. The
+`@typescript/native`'s, so that is tsgo 7.1.2. The
 ESLint-ignored template trees get an editor-only config each, referenced by nothing and kept out of the tarball. The solution
 extends `tsconfig.root.json` for its options only (`include: []` keeps it owning no file), so a plain `tsx` resolves
 the `@` aliases from it; a `tsx --tsconfig` flag would leak `TSX_TSCONFIG_PATH` into package scripts the root spawns
@@ -1423,7 +1423,7 @@ skips a failed guard and lets the call through. The rule reads that as a promise
 
 ### tsgo
 
-The workspace lint takes its type information from TypeScript 7.1.1-rc (`@typescript/native`) through
+The workspace lint takes its type information from TypeScript 7.1.2 (`@typescript/native`) through
 `projectService: { EXPERIMENTAL_backend: 'tsgo' }`; `typescript` 6 still parses, and generated projects stay on 6.
 Each block below was measured by removing it and running `pnpm lint`.
 
@@ -1431,7 +1431,7 @@ Each block below was measured by removing it and running `pnpm lint`.
 `TypeError: checker.getSuggestionDiagnostics is not a function` (sonarjs `cjs/S1874/rule.js:75`), first at
 `.claude/skills/linteljs/hooks/constants.ts:1`. `sonarjs/function-return-type` throws
 `TypeError: Cannot read properties of undefined (reading 'kind')` from typescript-estree's
-`native/nativeNodeAdapter.js:196` (`isHeritageTypeReference`), first at `.claude/skills/linteljs/hooks/ciBand.tsx:73`.
+`native/nativeNodeAdapter.js:204` (`isHeritageTypeReference`), first at `.claude/skills/linteljs/hooks/ciBand.tsx:72`.
 
 No file stays on the classic backend: tsgo's project service finds a file only through its nearest tsconfig (and
 that config's references), so the tsconfig layout gives every linted file one (below). Measured before it, the 7 files

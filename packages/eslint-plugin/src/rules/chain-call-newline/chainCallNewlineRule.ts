@@ -266,7 +266,7 @@ export const chainCallNewline = createRule('chain-call-newline', {
 
       for (
         let current = sourceCode.getTokenByRangeStart(mustFind(token.range)[0]);
-        current !== null && current.loc.start.line === line;
+        current?.loc.start.line === line;
         current = sourceCode.getTokenBefore(current)
       ) {
         const gap = breakAt(plan, current);

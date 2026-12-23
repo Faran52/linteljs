@@ -162,7 +162,7 @@ when a version's change lives in a sibling it is described there instead:
 - `tailwind()` lets a class string run past `base`'s 120-column limit in `*.styles.ts`. A line there is still reported
   when the code around its strings is over the limit.
 - `vitest/expect-expect` counts `expectTypeOf` and `assertType`, so a suite asserting only over types passes.
-- `typescript-eslint` moves to ^8.71.0 and `eslint-plugin-sonarjs` to ^4.2.2.
+- `typescript-eslint` moves to ^8.77.0 and `eslint-plugin-sonarjs` to ^4.2.3.
 - `es-toolkit` is bundled into `dist/`, so it adds no runtime dependency.
 - `astro-eslint-parser` and `svelte-eslint-parser` are no longer optional peers: `eslint-plugin-astro` and
   `eslint-plugin-svelte` depend on them, so installing the plugin is enough.
