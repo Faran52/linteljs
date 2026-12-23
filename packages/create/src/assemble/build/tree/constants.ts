@@ -191,7 +191,7 @@ export const VERSIONS: Record<string, string> = {
   'stylelint-config-tailwindcss': '^1.0.1',
   // A peer of stylelint-config-recess-order that pnpm does not install on its own.
   'stylelint-order': '^9.0.0',
-  'svelte': '^5.60.2',
+  'svelte': '^5.63.0',
   // Its own template installs the kit and the adapter rather than inheriting them from `sv create`.
   '@sveltejs/kit': '^3.5.2',
   '@sveltejs/adapter-auto': '^10.0.0',
