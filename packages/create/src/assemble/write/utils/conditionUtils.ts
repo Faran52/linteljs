@@ -1,3 +1,5 @@
+import { difference } from 'es-toolkit';
+
 import { CONDITIONS } from '../constants';
 
 import { picksOf, type RuleProject } from './ruleGroupUtils';
@@ -17,9 +19,16 @@ const holds = (condition: string, { answers }: RuleProject): boolean => {
     throw new Error(`Unknown rule condition: ${condition}`);
   }
 
-  const picks = picksOf(answers, known.key);
+  const {
+    key,
+    values,
+    except,
+  } = known;
+  const picks = picksOf(answers, key);
+  const isExcepted = except !== undefined && except.target === answers.target;
+  const counted = isExcepted ? difference(values, except.values) : values;
 
-  return known.values
+  return counted
     .some((value) => {
       return picks.includes(value);
     });

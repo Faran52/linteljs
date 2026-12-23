@@ -14,9 +14,16 @@ interface ShellRules {
   state: readonly string[];
 }
 
+interface ConditionException {
+  target: TargetId;
+  values: readonly string[];
+}
+
 interface ConditionAnswers {
   key: keyof Answered;
   values: readonly string[];
+  // The values that do not count on one target.
+  except?: ConditionException;
 }
 
 export const PLUGIN_DIR = 'plugins/linteljs';
@@ -156,6 +163,7 @@ export const SHELL_RULES: Readonly<Record<TargetId, ShellRules>> = {
 
 // A rule line ending in `<!-- when <condition> -->` holds only where the answer is one of these.
 export const CONDITIONS: ReadonlyMap<string, ConditionAnswers> = new Map<string, ConditionAnswers>([
+  // The answers that ship a file under lib/store/: nanostores ships none, and expo only redux-toolkit's.
   ['store', {
     key: 'store',
     values: [
@@ -164,8 +172,11 @@ export const CONDITIONS: ReadonlyMap<string, ConditionAnswers> = new Map<string,
       'tanstack-store',
       'pinia',
       'ngrx-signals',
-      'nanostores',
     ],
+    except: {
+      target: 'expo',
+      values: ['zustand', 'tanstack-store'],
+    },
   }],
   ['no-store', {
     key: 'store',

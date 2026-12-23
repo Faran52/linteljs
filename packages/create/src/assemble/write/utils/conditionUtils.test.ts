@@ -127,6 +127,46 @@ describe('forProjects', () => {
       false,
     ],
     [
+      'store',
+      {
+        target: 'astro',
+        store: 'nanostores',
+      },
+      false,
+    ],
+    [
+      'store',
+      {
+        target: 'expo',
+        store: 'zustand',
+      },
+      false,
+    ],
+    [
+      'store',
+      {
+        target: 'expo',
+        store: 'tanstack-store',
+      },
+      false,
+    ],
+    [
+      'store',
+      {
+        target: 'expo',
+        store: 'redux-toolkit',
+      },
+      true,
+    ],
+    [
+      'store',
+      {
+        target: 'next',
+        store: 'tanstack-store',
+      },
+      true,
+    ],
+    [
       'no-store',
       { store: 'runes' },
       true,
