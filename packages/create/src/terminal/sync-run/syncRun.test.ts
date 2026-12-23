@@ -23,6 +23,7 @@ import { filesUnder } from '@disk';
 import { main } from '../main/main';
 import { type MainDeps } from '../types';
 
+import { SYNC_NEEDS_YES, UP_TO_DATE } from './constants';
 import { syncRun } from './syncRun';
 
 vi.mock('@spawns', () => {
@@ -42,7 +43,7 @@ vi.mock('@spawns', () => {
 
 const questions = await manifestReader();
 
-const UP_TO_DATE = 'Everything is already up to date.';
+const LINT_CONFIG = /("@linteljs\/eslint-config": ")[^"]+"/u;
 
 let parent = '';
 let root = '';
@@ -133,11 +134,11 @@ afterEach(async () => {
   });
 });
 
-it('writes nothing where every agent file is current', async () => {
+it('writes nothing where everything is current', async () => {
   const before = await textsUnder();
   const deps = depsOf();
 
-  await syncRun(questions, deps);
+  await syncRun(false, questions, deps);
 
   const after = await textsUnder();
   const notices = noticesOf(deps);
@@ -158,7 +159,7 @@ it('rewrites the plugin and the agent files of every project, names each, and le
   const before = await textsUnder();
   const deps = depsOf();
 
-  await syncRun(questions, deps);
+  await syncRun(false, questions, deps);
 
   const after = await textsUnder();
   const changed = changedBetween(before, after);
@@ -179,7 +180,7 @@ it('deletes the files of an agent the config no longer names, and names each', a
   const before = await textsUnder();
   const deps = depsOf();
 
-  await syncRun(questions, deps);
+  await syncRun(false, questions, deps);
 
   const after = await textsUnder();
   const removed = [...before.keys()]
@@ -202,12 +203,134 @@ it('deletes the files of an agent the config no longer names, and names each', a
   expect(misnamed).toStrictEqual([]);
 });
 
+// One step behind in each manifest, and a lint config of the project's own.
+const fallBehind = async (): Promise<void> => {
+  await replaceIn('apps/web/package.json', LINT_CONFIG, '$1^1.0.0"');
+  await replaceIn('packages/core/package.json', / {4}"jiti": "[^"]+",\n/u, '');
+  await replaceIn('package.json', LINT_CONFIG, '$1^1.0.0"');
+  await writeFile(join(root, 'packages/core/eslint.config.js'), 'mine\n');
+  await writeFile(join(root, 'eslint.config.ts'), 'mine\n');
+};
+
+const STEPS = [
+  'apps/web: Update them in package.json?',
+  'packages/core: Add or update them in package.json?',
+  'Move packages/core/eslint.config.js to packages/core/eslint.config.js.bak and write packages/core/eslint.config.ts?',
+  'Update them in package.json?',
+  'Move eslint.config.ts to eslint.config.ts.bak and write eslint.config.ts?',
+];
+
+it('brings every project and the root back to the planned files on yes, and settles', async () => {
+  const planned = await textsUnder();
+
+  await fallBehind();
+
+  const accepted = STEPS
+    .map((step) => {
+      const answer: [string, string[]] = [step, ['yes']];
+
+      return answer;
+    });
+  const answers = Object.fromEntries(accepted);
+  const { prompter, messages } = scriptedPrompter(answers);
+  const deps = depsOf({ prompter });
+
+  await syncRun(false, questions, deps);
+
+  const after = await textsUnder();
+  const changed = changedBetween(planned, after);
+  const notices = noticesOf(deps);
+  const backup = await textAt('eslint.config.ts.bak');
+  const reported = notices.slice(STEPS.length);
+
+  expect(messages).toStrictEqual(STEPS);
+  expect(changed).toHaveLength(2);
+  expect(changed).toEqual(expect.arrayContaining(['eslint.config.ts.bak', 'packages/core/eslint.config.js.bak']));
+  expect(backup).toBe('mine\n');
+
+  expect(reported).toStrictEqual([
+    'Moved packages/core/eslint.config.js to packages/core/eslint.config.js.bak',
+    'Moved eslint.config.ts to eslint.config.ts.bak',
+    'Wrote apps/web/package.json',
+    'Wrote packages/core/package.json',
+    'Wrote packages/core/eslint.config.ts',
+    'Wrote package.json',
+    'Wrote eslint.config.ts',
+    'Install the lint dependencies:\n  npm install',
+  ]);
+
+  const again = depsOf();
+
+  await syncRun(false, questions, again);
+
+  const settled = noticesOf(again);
+
+  expect(settled).toStrictEqual([UP_TO_DATE]);
+});
+
+it('writes nothing and passes where every step is declined', async () => {
+  await fallBehind();
+
+  const before = await textsUnder();
+  const deps = depsOf();
+
+  await syncRun(false, questions, deps);
+
+  const after = await textsUnder();
+
+  expect(after).toStrictEqual(before);
+  expect(deps.printer.stage).toHaveBeenCalledExactlyOnceWith('Plan');
+});
+
+it('writes the agent files and fails where nobody can answer the steps', async () => {
+  await fallBehind();
+  await writeFile(join(root, 'plugins/linteljs/hooks/hooks.json'), 'edited\n');
+
+  const before = await textsUnder();
+  const syncing = syncRun(false, questions, depsOf({ isTerminal: false }));
+
+  await expect(syncing).rejects.toThrow(SYNC_NEEDS_YES);
+
+  const after = await textsUnder();
+  const changed = changedBetween(before, after);
+
+  expect(changed).toStrictEqual(['plugins/linteljs/hooks/hooks.json']);
+});
+
+it('takes every step under --yes with no terminal', async () => {
+  await fallBehind();
+  await syncRun(true, questions, depsOf({ isTerminal: false }));
+
+  const deps = depsOf();
+
+  await syncRun(false, questions, deps);
+
+  const notices = noticesOf(deps);
+
+  expect(notices).toStrictEqual([UP_TO_DATE]);
+});
+
+it('writes nothing at all where a step is cancelled', async () => {
+  await fallBehind();
+  await writeFile(join(root, 'plugins/linteljs/hooks/hooks.json'), 'edited\n');
+
+  const before = await textsUnder();
+  const { prompter } = scriptedPrompter({}, STEPS[4]);
+  const syncing = syncRun(false, questions, depsOf({ prompter }));
+
+  await expect(syncing).rejects.toThrow('Cancelled: nothing was written.');
+
+  const after = await textsUnder();
+
+  expect(after).toStrictEqual(before);
+});
+
 it('refuses a project on another test runner before any write', async () => {
   await replaceIn('apps/web/package.json', '"vitest":', '"jest":');
   await rm(join(root, 'plugins/linteljs/hooks/hooks.json'));
 
   const before = await textsUnder();
-  const syncing = syncRun(questions, depsOf());
+  const syncing = syncRun(false, questions, depsOf());
 
   await expect(syncing).rejects.toThrow(
     'apps/web: nothing was written: this project runs its suites on jest, and linteljs now runs them on vitest.',
@@ -230,7 +353,7 @@ it('names no directory in the refusal of a single repo', async () => {
 
   await replaceIn('package.json', '"vitest":', '"jest":');
 
-  const syncing = syncRun(questions, depsOf());
+  const syncing = syncRun(false, questions, depsOf());
 
   await expect(syncing).rejects.toThrow(/^nothing was written: /u);
 });

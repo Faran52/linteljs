@@ -912,13 +912,17 @@ The runner-switch refusal runs first. Then:
   `<!-- linteljs:end -->`, and appends the block to a file with neither marker. One marker alone, the two reversed or
   a repeat is refused, since where the user's text starts would be a guess.
 - **`CLAUDE.md` is written once**, as `@AGENTS.md`, and is the user's from then on.
-- **The `@linteljs/*` versions behind** are shown, then a y/N. A non-version range like `workspace:*` never moves.
+- **The `@linteljs/*` versions missing or behind** are shown, then a y/N. A non-version range like `workspace:*` or
+  `catalog:` never moves; a lint peer a monorepo's project lacks is written as its version, since the catalog may
+  lack it too.
 - **The lint dependencies missing or behind** get their own y/N. Every other dependency stays the project's.
 - **The ESLint config** is written unasked when none exists; one that differs gets a y/N and is moved to the first
-  free `.bak`, so nothing is lost.
+  free `.bak`, so nothing is lost. Every other spelling ESLint loads moves with it, since `eslint.config.js` is read
+  before `eslint.config.ts`.
 
 `--yes` accepts every step. With no terminal and no `--yes`, a step that would ask writes nothing and the run exits
-1, so CI cannot read a skip as a pass. Declining exits 0.
+1, so CI cannot read a skip as a pass. Declining exits 0. Every step is asked before the first write, so a cancelled run
+writes nothing.
 
 ### Birth-only and merged files
 

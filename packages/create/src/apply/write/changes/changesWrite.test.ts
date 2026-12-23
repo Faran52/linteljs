@@ -10,6 +10,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { byName } from '@mocks/byName';
 import {
   afterEach,
   beforeEach,
@@ -115,6 +116,27 @@ describe('changesWrite', () => {
     const older = await textAt('a.ts.bak');
     const backup = await textAt('a.ts.bak.1');
     expect(older).toBe('older\n');
+    expect(backup).toBe('mine\n');
+  });
+
+  it('backs up the file a conflict replaces, where that is another', async () => {
+    await writeFile(join(root, 'a.js'), 'mine\n');
+    const changes: Change[] = [{
+      kind: 'conflict',
+      path: 'a.ts',
+      content: 'theirs\n',
+      needsApproval: true,
+      replaces: 'a.js',
+    }];
+
+    await changesWrite(changes, root, approveAll, vi.fn());
+
+    const files = await readdir(root);
+    const text = await textAt('a.ts');
+    const backup = await textAt('a.js.bak');
+    const sorted = files.toSorted(byName);
+    expect(sorted).toEqual(['a.js.bak', 'a.ts']);
+    expect(text).toBe('theirs\n');
     expect(backup).toBe('mine\n');
   });
 

@@ -48,7 +48,7 @@ when a version's change lives in a sibling it is described there instead:
     rule file no project needs now is deleted and named in the output; a rule file of your own never is.
     A dropped agent's settings file, and `AGENTS.md` once no agent is left, loses linteljs's entries and keeps
     yours; one that held linteljs's alone is deleted.
-  - The `@linteljs/*` versions behind are shown as a table, then a y/N. The `@linteljs/eslint-config` peers
+  - The `@linteljs/*` versions missing or behind are shown as a table, then a y/N. The `@linteljs/eslint-config` peers
     and `jiti` missing or behind get their own y/N, then the `<pm> install` to run is printed.
   - A missing ESLint config is written. One that differs gets a y/N that moves it to the first free `.bak`,
     `.bak.1` and so on, then writes `eslint.config.ts`.

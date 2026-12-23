@@ -30,6 +30,8 @@ export interface WrittenChange {
   readonly path: string;
   readonly content: string;
   readonly needsApproval: boolean;
+  // The file a conflict moves aside, where that is not the one at `path`.
+  readonly replaces?: string;
 }
 
 export interface Removal {
@@ -39,3 +41,16 @@ export interface Removal {
 }
 
 export type Change = WrittenChange | Removal;
+
+export interface RangeMove {
+  readonly name: string;
+  // Absent for a dependency the project lacks.
+  readonly from?: string;
+  readonly to: string;
+}
+
+// An ESLint config found in a project's dir, in any spelling ESLint loads.
+export interface LintConfig {
+  readonly path: string;
+  readonly text: string;
+}

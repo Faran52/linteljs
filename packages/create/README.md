@@ -204,22 +204,24 @@ would strand are yours to port. Otherwise it takes four steps:
    you share with linteljs (`.claude/settings.json`, `.cursor/hooks.json`, `.gemini/settings.json`,
    `.agents/plugins/marketplace.json`) and `AGENTS.md` lose linteljs's entries once no agent you kept reads them,
    and keep yours; one that held linteljs's alone is deleted. No other file is ever deleted.
-2. The `@linteljs/*` versions in `package.json` that are behind are shown as a table, then a y/N. A range that is
-   not a version, such as `workspace:*`, is never moved.
+2. The `@linteljs/*` versions in `package.json` that are missing or behind are shown as a table, then a y/N. A range
+   that is not a version, such as `workspace:*` or the `catalog:` a pnpm or Bun monorepo writes, is never moved.
 3. The peers `@linteljs/eslint-config` needs that are missing or behind get their own y/N; on yes they are
    written to `package.json` and the `<pm> install` to run is printed.
 4. A missing ESLint config is written without asking. One that differs from what linteljs would write gets a
-   y/N; on yes it moves to the first free `.bak`, `.bak.1` and so on, and a fresh `eslint.config.ts` is written.
+   y/N; on yes it moves to the first free `.bak`, `.bak.1` and so on, in whichever spelling ESLint loads it, and a
+   fresh `eslint.config.ts` is written.
 
-`--yes` accepts every step. Without a terminal and without `--yes`, a step that would ask writes nothing, says so
-on stderr, and the run exits 1. Declining a step exits 0. Nothing else is touched: your other dependencies and
-scripts, `tsconfig.json`, `.github/workflows/ci.yml`, the build and test configs, every `CLAUDE.md`, the text of an
-`AGENTS.md` outside its linteljs block, `linteljs.config.json`, your README and the starter source are yours
-after `create`. A project from 1.x, whose answers sit in `lintel.config.json`, runs `create --existing` once to
+Every step is asked before the first write, so Ctrl+C at one leaves the workspace as it was. `--yes` accepts every
+step. Without a terminal and without `--yes`, a step that would ask writes nothing, the run says so on stderr and
+exits 1. Declining a step exits 0. Nothing else is touched: your other dependencies and
+scripts, `tsconfig.json`, `.github/workflows/ci.yml`, the build and test configs, every `CLAUDE.md` you have (a missing
+one is written), the text of an `AGENTS.md` outside its linteljs block, `linteljs.config.json`, your README and the
+starter source are yours after `create`. A project from 1.x, whose answers sit in `lintel.config.json`, runs `create --existing` once to
 move them; `sync` refuses it until then.
 
-In a monorepo, `sync` syncs every project, and `create --add <name>` or `sync --add <name>` writes a new one: a
-TypeScript package to `packages/<name>/` for `--target typescript`, any other target's app to `apps/<name>/`. It writes
+In a monorepo, `sync` syncs every project, then the root, each with its own questions.
+`create --add <name>` or `sync --add <name>` writes a new project: a TypeScript package to `packages/<name>/` for `--target typescript`, any other target's app to `apps/<name>/`. It writes
 the project's own files, appends the project to the `projects` of `linteljs.config.json`, adds what the project needs to
 the root files every project shares (the root `package.json`, `.gitignore` and the package manager's own file), rewrites
 the agent files for every project, then runs `<pm> install` so the lockfile takes it (`--no-install` skips that) and

@@ -5,7 +5,7 @@ export const USAGE_HEAD = `@linteljs/create [name] [options]
 @linteljs/create sync [options]
 
   --no-install      skip the install
-  --yes, -y         accept the defaults, ask nothing
+  --yes, -y         accept the defaults, ask nothing; sync: accept every step
   --add <name>      in a monorepo's root: write one more project, record it in linteljs.config.json
                     and install it; it takes the project answers
   --project <name>  open a monorepo project (repeatable); the project answers after it apply
@@ -23,7 +23,10 @@ Without a terminal, create needs --yes or an answer flag; a name alone exits 1.
 With no name it takes the directory's.
 
 sync, run in the root of a workspace linteljs wrote, rewrites plugins/linteljs/ and
-the agent files without asking. Run it through the project's own manager:
+the agent files without asking. It asks before each of: the @linteljs/* versions
+in package.json, the lint dependencies missing or behind, and an ESLint config that
+differs, which it backs up first; a missing one is written. Without a terminal these
+need --yes. Run it through the project's own manager:
 pnpm dlx, npx, yarn dlx or bunx @linteljs/create sync.
 `;
 

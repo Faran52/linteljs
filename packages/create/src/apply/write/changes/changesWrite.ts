@@ -32,10 +32,12 @@ export const changesWrite = async (
         continue;
       }
 
-      const backup = await freeBackup(root, change.path);
+      const { replaces = change.path } = change;
+      const replacedPath = await safeProjectPath(root, replaces);
+      const backup = await freeBackup(root, replaces);
       const backupPath = await safeProjectPath(root, backup);
 
-      await fileRename(path, backupPath);
+      await fileRename(replacedPath, backupPath);
     }
 
     await projectFileWriter(root, change.path, change.content);

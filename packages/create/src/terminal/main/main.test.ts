@@ -3,6 +3,7 @@ import {
   readdir,
   readFile,
   rm,
+  writeFile,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -329,11 +330,21 @@ describe('the command line', () => {
     const reference = join(app, 'plugins/linteljs/hooks/hooks.json');
 
     await rm(reference);
-    await main(['sync'], depsOf({ cwd: app }));
+    await writeFile(join(app, 'eslint.config.ts'), 'edited\n');
+
+    const syncing = main(['sync'], depsOf({ cwd: app }));
+
+    await expect(syncing).rejects.toThrow('sync asks before it writes a step');
 
     const written = await filesUnder(app);
 
     expect(written).toContain('plugins/linteljs/hooks/hooks.json');
+
+    await main(['sync', '--yes'], depsOf({ cwd: app }));
+
+    const synced = await filesUnder(app);
+
+    expect(synced).toContain('eslint.config.ts.bak');
   });
 
   it('refuses an --add with no terminal, no --yes and no answer flag', async () => {

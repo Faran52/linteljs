@@ -82,7 +82,8 @@ export const parseCliArgs = (argv: readonly string[], questions: readonly Questi
     ...(values.add === undefined ? {} : { add: values.add }),
     workspaceFlags,
     unexpectedArguments,
-    yes: values.yes || answered,
+    // An answer flag answers no step of a sync, so it must not stand in for the confirmation.
+    yes: values.yes || (answered && command === 'create'),
     install: !values['no-install'],
     help: values.help,
     version: values.version,

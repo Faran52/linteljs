@@ -113,7 +113,7 @@ export const main = async (argv: readonly string[], given: Partial<MainDeps> = {
   }
 
   if (options.command === 'sync' && options.add === undefined) {
-    await syncRun(questions, deps);
+    await syncRun(options.yes, questions, deps);
 
     return;
   }

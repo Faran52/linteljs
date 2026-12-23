@@ -85,6 +85,14 @@ describe('parseCliArgs', () => {
     expect(options[key]).toBe(true);
   });
 
+  it('takes no answer flag of a sync for --yes', () => {
+    const flagged = parsed('sync', '--target', 'next');
+    const accepted = parsed('sync', '--yes');
+
+    expect(flagged.yes).toBe(false);
+    expect(accepted.yes).toBe(true);
+  });
+
   it('skips the install on --no-install', () => {
     const options = parsed('--no-install');
 
