@@ -324,6 +324,32 @@ describe('changesRun', () => {
     }).toThrow(new TypeError('.claude/settings.json must hold an object'));
   });
 
+  it.each([
+    [
+      '.yarnrc.yml',
+      'enableScripts: true\n',
+      'yarnPath: a.cjs\n',
+      'yarnPath: a.cjs\nenableScripts: true\n',
+    ],
+    [
+      'bunfig.toml',
+      '[install]\nexact = true\n',
+      '[install]\nauto = "x"\n',
+      '[install]\nauto = "x"\nexact = true\n',
+    ],
+  ])('updates the merged %s without asking', (path, content, current, merged) => {
+    const changes = changesOf(path, content, current);
+
+    expect(changes).toStrictEqual([
+      {
+        kind: 'update',
+        path,
+        content: merged,
+        needsApproval: false,
+      },
+    ]);
+  });
+
   it('updates the merged pnpm-workspace.yaml with the merged workspace', () => {
     const changes = changesOf('pnpm-workspace.yaml', "overrides:\n  'a': '1'\n", 'linkWorkspacePackages: true\n');
 

@@ -230,11 +230,11 @@ In a monorepo, `sync` syncs every project, then the root, each with its own ques
 to the `projects` of `linteljs.config.json`, adds what the project needs to the root files every project shares (the
 root `package.json`, `.gitignore` and the package manager's own file), rewrites the agent files for every project, then
 runs `<pm> install` so the lockfile takes it (`--no-install` skips that) and `eslint --fix` over the new project alone.
-No other project's source or config is touched. The root `package.json` only gains what it lacks: every
-script, dependency and field it has keeps its value. A `.yarnrc.yml` or `bunfig.toml` that has to change is replaced after a
-y/N, or under `--yes`, and the old file is kept as a `.bak`. `<name>` is kebab-case, and the run refuses a directory
-with no `linteljs.config.json`, a single repo, a name the config already records or `apps/` or `packages/` already
-holds, the root package's name, and a 21st project.
+No other project's source or config is touched. The root `package.json` only gains what it lacks: every script,
+dependency and field it has keeps its value. A `.yarnrc.yml` or `bunfig.toml` is merged the same way, without asking: it
+takes the keys and list entries it lacks. `<name>` is kebab-case, and the run refuses a directory with no
+`linteljs.config.json`, a single repo, a name the config already records or `apps/` or `packages/` already holds, the root
+package's name, and a 21st project.
 
 ## Agents
 

@@ -154,12 +154,38 @@ it('writes the new project and what it shares, and leaves the edits of every oth
 
   expect(sorted).toStrictEqual([
     '.yarnrc.yml',
-    '.yarnrc.yml.bak',
     'AGENTS.md',
     'linteljs.config.json',
   ]);
 
   expect(removed).toStrictEqual([]);
+});
+
+it('asks nothing about an edited .yarnrc.yml, and keeps the edits', async () => {
+  const path = join(root, '.yarnrc.yml');
+  const written = await readFile(path, 'utf8');
+  const edited = written.replace('nodeLinker: node-modules', 'nodeLinker: pnp # ours');
+
+  await writeFile(path, `${edited}yarnPath: .yarn/releases/yarn.cjs\n`);
+
+  const { prompter, messages } = scriptedPrompter({ Framework: ['expo'] });
+
+  await addRun({
+    ...MOBILE,
+    answers: {},
+    yes: false,
+  }, questions, depsOf({ prompter }));
+
+  const merged = await readFile(path, 'utf8');
+  const replaces = messages
+    .filter((message) => {
+      return message.startsWith('Replace');
+    });
+
+  expect(merged).toContain('nodeLinker: pnp # ours\n');
+  expect(merged).toContain('\nyarnPath: .yarn/releases/yarn.cjs\n');
+  expect(merged).toContain('\n  "react-native-worklets@*":\n');
+  expect(replaces).toStrictEqual([]);
 });
 
 it('records the project after the others, on the workspace\'s answers and manager', async () => {
@@ -213,8 +239,7 @@ it('takes the default framework under --yes', async () => {
 
 it('asks for the project\'s own answers in a terminal, and none of the workspace\'s', async () => {
   const { prompter, messages } = scriptedPrompter({
-    'Framework': ['typescript'],
-    'Replace .yarnrc.yml? The current file is kept as .yarnrc.yml.bak.': ['yes'],
+    Framework: ['typescript'],
   });
 
   await addRun({

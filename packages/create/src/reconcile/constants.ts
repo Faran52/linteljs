@@ -1,6 +1,7 @@
 import { HOOKS_DIR, PLUGIN_FILES } from '@assemble/write/constants';
 import { REFERENCES_DIR } from '@assemble/write/rule-references/constants';
 
+import { bunfigMerge } from './merge/bunfig/bunfigMerge';
 import { claudeSettingsMerge } from './merge/claude-settings/claudeSettingsMerge';
 import { codexMarketplaceMerge } from './merge/codex-marketplace/codexMarketplaceMerge';
 import { cursorHooksMerge } from './merge/cursor-hooks/cursorHooksMerge';
@@ -10,6 +11,7 @@ import { markedBlockMerge } from './merge/marked-block/markedBlockMerge';
 import { packageJsonMerge } from './merge/package-json/packageJsonMerge';
 import { packageJsonAdditionMerge } from './merge/package-json-addition/packageJsonAdditionMerge';
 import { pnpmWorkspaceMerge } from './merge/pnpm-workspace/pnpmWorkspaceMerge';
+import { yarnrcMerge } from './merge/yarnrc/yarnrcMerge';
 import { claudeSettingsStrip } from './strip/claude-settings/claudeSettingsStrip';
 import { codexMarketplaceStrip } from './strip/codex-marketplace/codexMarketplaceStrip';
 import { cursorHooksStrip } from './strip/cursor-hooks/cursorHooksStrip';
@@ -146,6 +148,16 @@ export const POLICY: readonly PolicyEntry[] = [
     pattern: 'pnpm-workspace.yaml',
     kind: 'merged',
     merge: pnpmWorkspaceMerge,
+  },
+  {
+    pattern: '.yarnrc.yml',
+    kind: 'merged',
+    merge: yarnrcMerge,
+  },
+  {
+    pattern: 'bunfig.toml',
+    kind: 'merged',
+    merge: bunfigMerge,
   },
 ];
 

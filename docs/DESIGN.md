@@ -937,8 +937,9 @@ Every file outside `plugins/linteljs/`, the agent files and the ESLint config is
 **`.github/workflows/ci.yml` is birth-only too.** A project's CI grows its own jobs, and the workflow and the
 scripts it calls stay the project's together.
 
-**`package.json`, `.gitignore` and `pnpm-workspace.yaml` are merged artifacts**: missing entries added, the rest
-kept. Since no scaffolder runs, `.gitignore` carries the whole list, the target's official scaffolder entries
+**`package.json`, `.gitignore`, `pnpm-workspace.yaml`, `.yarnrc.yml` and `bunfig.toml` are merged artifacts**: missing
+entries added, the rest kept. The last three are merged line by line, since a parse and a rewrite would drop comments and
+reformat what the user wrote. A Yarn mapping or a Bun table written in braces is refused, not rewritten. Since no scaffolder runs, `.gitignore` carries the whole list, the target's official scaffolder entries
 copied verbatim so an `--existing` project born from it gains nothing twice.
 
 ### What `sync` may delete
