@@ -5,7 +5,8 @@ export const USAGE_HEAD = `@linteljs/create [name] [options]
 @linteljs/create sync [options]
 
   --existing        run in this directory, which already exists, rather than making <name>/; it writes
-                    the tooling and never the starter, in a single repo, so it asks no layout
+                    the tooling and never the starter, in a single repo, so it asks no layout;
+                    a 1.x lintel.config.json is not read: answer again, then delete it
   --no-install      skip the install
   --yes, -y         accept the defaults, ask nothing; sync: accept every step
   --add <name>      in a monorepo's root: write one more project, record it in linteljs.config.json

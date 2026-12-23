@@ -132,7 +132,8 @@ npx @linteljs/create my-app --target sveltekit --libraries zod,es-toolkit
 @linteljs/create sync [options]
 
   --existing        run in this directory, which already exists, rather than making <name>/;
-                    a single repo, so it asks no layout
+                    a single repo, so it asks no layout;
+                    a 1.x lintel.config.json is not read: answer again, then delete it
   --no-install      skip the install and the eslint --fix pass that needs it
   --yes, -y         accept the defaults, ask nothing; sync: accept every step
   --add <name>      in a monorepo's root: write one more project, record it in linteljs.config.json
@@ -228,8 +229,8 @@ step. Without a terminal and without `--yes`, a step that would ask writes nothi
 exits 1. Declining a step exits 0. Nothing else is touched: your other dependencies and
 scripts, `tsconfig.json`, `.github/workflows/ci.yml`, the build and test configs, a `CLAUDE.md` with text of your own (a
 missing one is written), the text of an `AGENTS.md` outside its linteljs block, `linteljs.config.json`, your README and the
-starter source are yours after `create`. A project from 1.x, whose answers sit in `lintel.config.json`, runs `create --existing` once to
-move them; `sync` refuses it until then.
+starter source are yours after `create`. A project from 1.x has no `linteljs.config.json`, so `sync` refuses it: run
+`create --existing` once and answer again, then delete `lintel.config.json` yourself. No run reads, changes or deletes it.
 
 In a monorepo, `sync` syncs every project, then the root, each with its own questions.
 

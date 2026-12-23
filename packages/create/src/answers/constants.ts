@@ -3,7 +3,7 @@ import type { OptionalKey } from './types';
 
 export const CONFIG_PATH = 'linteljs.config.json';
 
-// Where 1.x recorded the answers.
+// Where 1.x recorded the answers; named in a refusal, never read.
 export const LEGACY_CONFIG_PATH = 'lintel.config.json';
 export const CONFIG_SCHEMA_URL
   = 'https://raw.githubusercontent.com/Faran52/linteljs/main/schemas/linteljs.config.v2.schema.json';

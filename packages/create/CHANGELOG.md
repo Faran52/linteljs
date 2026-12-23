@@ -22,11 +22,11 @@ when a version's change lives in a sibling it is described there instead:
   below its floor is refused, never upgraded: pnpm 10.26, npm 9.6.5, Yarn 4, Bun 1.4. Yarn 1 is refused too.
 - **The recorded answers are `linteljs.config.json`, schema version 2.** The workspace answers sit at the top
   once: `layout`, the package manager and its version, the Node version, `typeSafety`, `agents` and `plugins`.
-  Every other answer belongs to a project under `projects`, one in a single repo. A `lintel.config.json` is still
-  read by `create --existing`, which writes its answers under the new name and then removes the old one; `sync`
-  does not. A v1 file is migrated on read, as one unnamed project: the form library, `tailwind` and
-  `tanstack-query` move out of `libraries` into `form`, `styling` and `data`, and `store: true` becomes the
-  target's first store.
+  Every other answer belongs to a project under `projects`, one in a single repo. A 1.x
+  `lintel.config.json` is not migrated: run `create --existing`, answer again, then delete the old file yourself.
+  The form library, `tailwind` and `tanstack-query` are answers of their own now, `form`, `styling` and `data`, and
+  `store` names a store. `aliases`, `ignores` and `resolveConditions` are not recorded: an alias goes in
+  `tsconfig.json`, the other two in the `linteljs()` options in `eslint.config.ts`.
 - **The generated ESLint config is `eslint.config.ts`, calling `linteljs` from `@linteljs/eslint-config`.**
   `jiti` is a new dev dependency, which ESLint loads a TypeScript config through. `sync` offers to move the old
   `eslint.config.js` to `.bak` and write the new file, and offers `jiti` with the `@linteljs/eslint-config`
@@ -394,7 +394,7 @@ when a version's change lives in a sibling it is described there instead:
 - `testing` records the runner a project runs: `jest` on React Native, where `linteljs.config.json` and the
   Version page read `vitest`. The answer and the config schema take `jest`; React Native offers Jest or None,
   every other target Vitest or None. `vitest` on React Native is refused, as `jest` is on any other target;
-  a 1.x React Native config's `vitest` reads as `jest`, and React Native with no `--testing` records `jest`.
+  React Native with no `--testing` records `jest`.
 - The Version page's answer labels speak the chosen language. With languages, each row is recorded by its
   locale key, and every locale carries the seventeen labels, where they stayed English.
 - Angular's header colours the tab of the page it is on. `routerLinkActive` set `is-current`, a class the
@@ -456,9 +456,8 @@ when a version's change lives in a sibling it is described there instead:
   into `dist/`.
 - An extension without the popup surface writes no `index.html`, `src/main.ts`, `src/popup/` or `src/lib/mark/`,
   since its manifest names no popup; one with no page at all gets no html layer.
-- Emitted files stay within `max-len` and still parse on unusual values: a long project name, a long gate command
-  and a recorded `resolveConditions` wrap, and an ignore or alias path ending in a backslash or holding a newline
-  no longer breaks `eslint.config.ts` or `nuxt.config.ts`.
+- Emitted files stay within `max-len` and still parse on unusual values: a long project name and a long gate
+  command wrap.
 - The emitted `checkBannedPatterns.ts` accepts a type guard's own type, `(value: unknown) => value is T`, as a
   parameter or an alias, so a parse helper that takes its guard as an argument passes the floor.
 - A config whose single choice names an inherited property, such as `"target": "toString"`, is refused, and an

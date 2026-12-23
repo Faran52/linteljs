@@ -528,8 +528,8 @@ Anything that changes what is emitted, or of which at most one can be installed,
 (`form`, `styling`, `data`, `mocking`, `router`, `store`); a single select hidden in a multi-select makes every
 consumer re-impose the exclusion.
 
-**A `schemaVersion: 1` config is migrated, never refused**, and `lintel.config.v1.schema.json` stays published
-because old files name it in `$schema`.
+**A 1.x `lintel.config.json` is not migrated**, and no run reads, changes or deletes it: its project answers again with
+`create --existing`. `lintel.config.v1.schema.json` stays published because old files name it in `$schema`.
 
 ### Form, bindings, and the React test
 
@@ -691,9 +691,9 @@ whose record carries `i18n` parts is asked.
 
 ### Recorded answers
 
-`aliases`, `ignores` and `resolveConditions` are recorded, not asked: facts found after generation and
-edited into `linteljs.config.json`. `aliases` exists because `eslint.config.ts` is emitted whole; one recorded line
-reaches ESLint, the tsconfig and the resolver. `browsers` (how many manifests, asked as "Package for") is separate from `browser` (the
+`linteljs.config.json` holds answers alone. 1.x's `aliases`, `ignores` and `resolveConditions` are not recorded: an alias
+belongs to the project's `tsconfig.json`, which ESLint reads its aliases from, and the other two to the `linteljs()`
+options in its `eslint.config.ts`. `browsers` (how many manifests, asked as "Package for") is separate from `browser` (the
 background shape and types): one bundle, the manifest swapped at package time. `packageManager`,
 `packageManagerVersion` and `nodeVersion` are read off the host that ran `create`, see
 [The executor's manager and Node](#the-executors-manager-and-node).
@@ -852,8 +852,7 @@ writes the bytes it always did.
 
 - **Workspace keys and project keys.** `layout`, the manager and its version, the Node version, `typeSafety`,
   `agents` and `plugins` are asked once and sit at the top of `linteljs.config.json`; every other answer belongs
-  to a project under `projects`. `plugins` is offered when any project offers it. A v1 config reads as one unnamed
-  project.
+  to a project under `projects`. `plugins` is offered when any project offers it.
 - **Names.** The workspace name follows the npm-name rule and names the root `<name>-workspace`. A project name is
   kebab-case, unique, and not the root's, since it is both the directory and the package name.
 - **A terminal asks one project after another**: the layout, how many projects, then each one's name, framework and
@@ -895,8 +894,8 @@ on disk, and `apply/` writes the difference.
 - `sync --add <name>` is a birth: `create --add <name>` under another name ([Monorepo layout](#monorepo-layout)).
 
 `sync` reads `linteljs.config.json` and, but for `--add`, never writes it, so a reformatted config keeps its bytes.
-A 1.x project moves `lintel.config.json` with `create --existing`, which removes the old file only after the new
-one is on disk; `sync` names that command and stops.
+A 1.x project has no recorded answers, so `sync` stops, and says to answer again with `create --existing` and then
+delete `lintel.config.json`.
 
 ### What `sync` writes, and what it asks first
 

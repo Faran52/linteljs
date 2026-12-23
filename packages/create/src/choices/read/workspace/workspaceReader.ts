@@ -73,7 +73,7 @@ export const workspaceReader = async (
     const hasLegacy = await entryExists(join(root, LEGACY_CONFIG_PATH));
 
     throw new Refused(hasLegacy
-      ? `${LEGACY_CONFIG_PATH} is from 1.x: run create --existing once, which moves its answers to ${CONFIG_PATH}`
+      ? `${LEGACY_CONFIG_PATH} is from 1.x and is not read: run create --existing and answer again, then delete it`
       : `there is no ${CONFIG_PATH} here: run this in the root of a workspace linteljs wrote`);
   }
 

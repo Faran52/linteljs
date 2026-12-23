@@ -158,5 +158,16 @@ it('names create --existing for a 1.x config', async () => {
 
   const reading = workspaceReader(root, questions, catalogOf);
 
-  await expect(reading).rejects.toThrow('lintel.config.json is from 1.x: run create --existing once');
+  await expect(reading).rejects.toThrow('run create --existing and answer again, then delete it');
+});
+
+it('reads linteljs.config.json while a 1.x config is still beside it', async () => {
+  const text = await written({});
+
+  await writeFile(join(root, 'linteljs.config.json'), text);
+  await writeFile(join(root, 'lintel.config.json'), '{}\n');
+
+  const { answers } = await workspaceReader(root, questions, catalogOf);
+
+  expect(answers.layout).toBe('monorepo');
 });

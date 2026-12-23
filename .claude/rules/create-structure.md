@@ -86,7 +86,7 @@ in `src/` imports it.
 - `registry.ts` holds what derives from `QUESTIONS`: `ANSWER_KEYS` in ask order, `DEFAULT_ANSWERS` and
   `LinteljsConfig`.
 - `answers/utils/`: `readUtils.ts` (parsed JSON read against its question, `questionOf`, `isAnswerKey`),
-  `recordUtils.ts` (`unmetOf`), `configUtils.ts` (`parseLinteljsConfig`, v1 read as one unnamed project),
+  `recordUtils.ts` (`unmetOf`), `configUtils.ts` (`parseLinteljsConfig`),
   `projectUtils.ts` (`workspaceConfigOf`, flat answers to the v2 shape, and `projectAnswersOf`, one project's flat
   answers), `schemaUtils.ts` (the published JSON schema, generated from `QUESTIONS`), `vocabularyUtils.ts` (writes
   `vocabulary.ts`).
