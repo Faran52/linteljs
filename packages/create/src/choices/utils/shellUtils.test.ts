@@ -8,7 +8,11 @@ import { type Catalog, catalogReader } from '../read/catalog/catalogReader';
 import { manifestReader, type Question } from '../read/manifest/manifestReader';
 import { configRecord } from '../record/config/configRecord';
 
-import { shellOf, shellOffersOf } from './shellUtils';
+import {
+  shellOf,
+  shellOffersOf,
+  targetOf,
+} from './shellUtils';
 
 const target = (values: Question['values']): Question => {
   const question: Question = {
@@ -44,6 +48,17 @@ it('refuses a target that is no value, or no target question', () => {
 
   expect(unknown).toThrow('target gone has no folder under templates/shells/');
   expect(none).toThrow('target vite-react has no folder under templates/shells/');
+});
+
+it('reads the one target answered, and refuses a list', () => {
+  const answered = targetOf({ target: 'next' });
+
+  const listed = () => {
+    return targetOf({ target: ['next', 'expo'] });
+  };
+
+  expect(answered).toBe('next');
+  expect(listed).toThrow('--target names one shell');
 });
 
 it('offers per question what the shell covers, nothing where it has no folder, and leaves the always-asked out', () => {

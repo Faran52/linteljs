@@ -22,8 +22,6 @@ Without a terminal, create needs --yes or an answer flag; a name alone exits 1.
 With no name it takes the directory's.
 `;
 
-export const MAX_PROJECTS = 20;
-
 export const PROJECT_NEEDS_MONOREPO = '--project opens a monorepo project, so it takes no --layout single.';
 
 export const PROJECT_NAME_RULE

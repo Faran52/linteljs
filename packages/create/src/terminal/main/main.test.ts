@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { stdout } from 'node:process';
 
+import { scriptedPrompter } from '@mocks/scriptedPrompter';
 import {
   afterEach,
   beforeEach,
@@ -294,6 +295,30 @@ describe('a monorepo of three projects', () => {
     ]));
 
     expect(recorded).toMatch(/"name": "web"[^]*"name": "mobile"[^]*"name": "core"/u);
+  });
+
+  it('asks for each project in a terminal, refusing the name of the root package', async () => {
+    const { prompter, messages } = scriptedPrompter({
+      'Repository layout': ['monorepo'],
+      'How many projects?': ['2'],
+      'Project 1 name': ['shop-workspace', 'web'],
+      'Project 2 name': ['core'],
+      'Framework': ['next', 'typescript'],
+    });
+
+    await main(['shop', '--no-install'], depsOf({
+      prompter,
+      isTerminal: true,
+    }));
+
+    const recorded = await readFile(join(root, 'shop', 'linteljs.config.json'), 'utf8');
+    const namings = messages
+      .filter((message) => {
+        return message === 'Project 1 name';
+      });
+
+    expect(recorded).toMatch(/"name": "web"[^]*"name": "core"/u);
+    expect(namings).toHaveLength(2);
   });
 
   it('writes nothing on a second identical run', async () => {

@@ -1,12 +1,13 @@
 import { parseArgs } from 'node:util';
 
+import { MAX_PROJECTS } from '@config/constants';
+
 import { type Answered, type Question } from '@choices/read/manifest/manifestReader';
 
 import packageJson from '../../../package.json' with { type: 'json' };
 
 import {
   CLI_OPTIONS,
-  MAX_PROJECTS,
   PACKAGE_NAME_RULE,
   PROJECT_DIR_NAME_RULE,
   PROJECT_NAME_RULE,
@@ -85,7 +86,11 @@ const projectNameError = (name: string): string | undefined => {
   return `Project name must be ${PROJECT_NAME_RULE}.`;
 };
 
-const projectDirError = (name: string, workspaceName: string, taken: readonly string[]): string | undefined => {
+export const projectDirError = (
+  name: string,
+  workspaceName: string,
+  taken: readonly string[],
+): string | undefined => {
   return isValidProjectDirName(name, workspaceName, taken)
     ? undefined
     : `Project name ${name} must be ${PROJECT_DIR_NAME_RULE}.`;

@@ -233,8 +233,9 @@ when a version's change lives in a sibling it is described there instead:
   and keeps the git, agent and CI tooling at the root: a root `package.json` named `<name>-workspace` declares
   `apps/*` and `packages/*` as workspaces (`pnpm-workspace.yaml` for pnpm), lints and typechecks its own
   `scripts/`, and its `check` runs every package's `check`. Each package lints, typechecks and tests itself. The
-  workspace name follows the npm-name rule; a project name is kebab-case, so `my_app` lands in `apps/my-app`. A
-  package asks nothing beyond its name and kind, and the type safety, agents and plugins questions come once.
+  workspace name follows the npm-name rule; a project name is kebab-case, so `my_app` lands in `apps/my-app`. Each
+  project is asked its name, framework and questions in turn, and the type safety, agents and plugins questions
+  come once.
   `--existing` stays a single repo: it asks no layout, and refuses `--layout monorepo`.
 - `--project <name>`, up to 20 times, writes a monorepo in one run: the answer flags after a `--project` apply to
   that project, and the run asks nothing, with or without `--yes`. `--target typescript` opens a package, any other

@@ -7,8 +7,9 @@ import {
 
 import { answersCheck } from '../check/answers/answersCheck';
 import { ALWAYS_OFFERED } from '../check/offers/offersCheck';
+import { Refused } from '../errors/refused/refusedError';
 import { type Catalog } from '../read/catalog/catalogReader';
-import { type Question } from '../read/manifest/manifestReader';
+import { type Answered, type Question } from '../read/manifest/manifestReader';
 
 // A target is named for its folder under templates/shells/.
 export const shellOf = (questions: readonly Question[], target: string): string => {
@@ -20,6 +21,14 @@ export const shellOf = (questions: readonly Question[], target: string): string 
 
   if (known === undefined) {
     throw new Error(`target ${target} has no folder under templates/shells/`);
+  }
+
+  return target;
+};
+
+export const targetOf = ({ target }: Answered): string => {
+  if (typeof target !== 'string') {
+    throw new Refused('--target names one shell');
   }
 
   return target;

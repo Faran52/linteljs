@@ -10,7 +10,7 @@ import {
 } from '@choices/utils/defaultUtils';
 import { type Prompter } from '@terminal';
 
-import { Cancelled } from '../../errors/cancelled/cancelledError';
+import { uncancelled } from '../../utils/cancelUtils';
 
 const answerOf = async (
   prompter: Prompter,
@@ -52,11 +52,7 @@ const answerOf = async (
       });
   const answer = await asking;
 
-  if (prompter.isCancel(answer)) {
-    throw new Cancelled('Cancelled: nothing was written.');
-  }
-
-  return answer;
+  return uncancelled(prompter, answer);
 };
 
 // In manifest order, so each question's offers see the answers before it; a given key is never asked.

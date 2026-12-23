@@ -16,6 +16,8 @@ export const MANAGER_FLOORS: Record<PackageManager, string> = {
 // The CLI and the project it writes share it, so a machine that runs `create` also runs the project.
 export const NODE_FLOOR = '22.18.0';
 
+export const MAX_PROJECTS = 20;
+
 export const RUN_PREFIX: Record<PackageManager, string> = {
   pnpm: 'pnpm',
   npm: 'npm run',

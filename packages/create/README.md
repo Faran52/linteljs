@@ -152,6 +152,9 @@ A monorepo holds 1 to 20 projects, each an app in `apps/<name>/` or a TypeScript
 The run's name is the workspace's, and names the root package `<name>-workspace`. Without `--project`, a monorepo
 starts with one project under that same name. A project name is kebab-case, unique, and not the root package's.
 
+In a terminal, a monorepo asks how many projects it holds, then each one's name, framework and questions in turn,
+and the type safety, agents and plugins questions once. A count of 1 is that one project under the run's name.
+
 ```bash
 npx @linteljs/create shop --layout monorepo --project web --target next --styling tailwind \
   --project mobile --target expo --project core --target typescript
