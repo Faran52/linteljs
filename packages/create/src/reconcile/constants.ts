@@ -8,6 +8,7 @@ import { geminiSettingsMerge } from './merge/gemini-settings/geminiSettingsMerge
 import { gitignoreMerge } from './merge/gitignore/gitignoreMerge';
 import { markedBlockMerge } from './merge/marked-block/markedBlockMerge';
 import { packageJsonMerge } from './merge/package-json/packageJsonMerge';
+import { packageJsonAdditionMerge } from './merge/package-json-addition/packageJsonAdditionMerge';
 import { pnpmWorkspaceMerge } from './merge/pnpm-workspace/pnpmWorkspaceMerge';
 import { claudeSettingsStrip } from './strip/claude-settings/claudeSettingsStrip';
 import { codexMarketplaceStrip } from './strip/codex-marketplace/codexMarketplaceStrip';
@@ -146,6 +147,16 @@ export const POLICY: readonly PolicyEntry[] = [
     kind: 'merged',
     merge: pnpmWorkspaceMerge,
   },
+];
+
+// Under --add the root is a project's already, so its package.json only gains what it lacks.
+export const ADDITION_POLICY: readonly PolicyEntry[] = [
+  {
+    pattern: 'package.json',
+    kind: 'merged',
+    merge: packageJsonAdditionMerge,
+  },
+  ...POLICY,
 ];
 
 // Our own names, relative to the workspace root; a file outside them is never deleted, one beside ours included.

@@ -18,14 +18,14 @@ import {
 } from '../../types';
 import { isRemovable, matches } from '../../utils/patternUtils';
 
-const policyOf = (local: string): PolicyEntry | undefined => {
-  return POLICY
+const policyOf = (local: string, policy: readonly PolicyEntry[]): PolicyEntry | undefined => {
+  return policy
     .find(({ pattern }) => {
       return matches(local, pattern);
     });
 };
 
-const changeOf = (write: TreeWrite, world: World): Change | null => {
+const changeOf = (write: TreeWrite, world: World, policy: readonly PolicyEntry[]): Change | null => {
   const { path, content } = write;
   const current = world.get(path);
 
@@ -45,7 +45,7 @@ const changeOf = (write: TreeWrite, world: World): Change | null => {
   }
 
   const local = path.replace(PROJECT_DIR, '');
-  const entry = policyOf(local);
+  const entry = policyOf(local, policy);
 
   if (entry?.kind === 'birth-only') {
     return null;
@@ -179,12 +179,12 @@ const removalsOf = (paths: ReadonlySet<string>, world: World): Change[] => {
     .map(removalOf);
 };
 
-export const changesRun = (tree: Tree, world: World): Change[] => {
+export const changesRun = (tree: Tree, world: World, policy: readonly PolicyEntry[] = POLICY): Change[] => {
   assertOnce(tree);
 
   const written = tree.writes
     .map((write) => {
-      return changeOf(write, world);
+      return changeOf(write, world, policy);
     })
     .filter((change) => {
       return change !== null;

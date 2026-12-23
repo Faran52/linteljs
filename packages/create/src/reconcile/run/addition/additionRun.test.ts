@@ -57,3 +57,35 @@ it('keeps the changes to the new project, the shared root files and the agent fi
 
   expect(paths).toStrictEqual([...KEPT, REFERENCE]);
 });
+
+it('adds to the root package.json only what it lacks', () => {
+  const content = JSON.stringify({
+    scripts: {
+      check: 'ours',
+      lint: 'ours',
+    },
+  });
+  const tree: Tree = {
+    writes: [{
+      ...writeOf('package.json'),
+      content,
+    }],
+    projects: [],
+  };
+  const current = JSON.stringify({
+    scripts: { lint: 'edited' },
+    devDependencies: { prettier: '3' },
+  });
+  const world: World = new Map([['package.json', current]]);
+  const [change] = additionRun(tree, world, 'apps/mobile');
+  const written = change?.kind === 'update' ? change.content : '';
+  const manifest: unknown = JSON.parse(written);
+
+  expect(manifest).toStrictEqual({
+    scripts: {
+      lint: 'edited',
+      check: 'ours',
+    },
+    devDependencies: { prettier: '3' },
+  });
+});

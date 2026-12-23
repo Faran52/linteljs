@@ -1,5 +1,5 @@
 import { type Tree } from '../../../verify/constants';
-import { UNIONS } from '../../constants';
+import { ADDITION_POLICY, UNIONS } from '../../constants';
 import { type Change, type World } from '../../types';
 import { isAgentFile } from '../../utils/patternUtils';
 import { changesRun } from '../changes/changesRun';
@@ -15,5 +15,5 @@ export const additionRun = (tree: Tree, world: World, dir: string): Change[] => 
   return changesRun({
     ...tree,
     writes,
-  }, world);
+  }, world, ADDITION_POLICY);
 };
