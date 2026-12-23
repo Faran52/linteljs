@@ -1,0 +1,73 @@
+name: e2e
+
+# Real installs on every case keep it off pull requests. The harness is scripts/e2e/.
+
+on:
+  push:
+    branches: [main, 'v*']
+  schedule:
+    # Daily at noon UTC, so an upstream release that breaks a fresh install fails here within a day, not for a user.
+    - cron: '0 12 * * *'
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Run one target alone, such as next. Empty runs them all.
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  projects:
+    name: created projects pass their gate (${{ matrix.manager }}, shard ${{ matrix.shard }} of ${{ matrix.of }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      # Every manager reports: one failing project must not hide a second on another manager.
+      fail-fast: false
+      matrix:
+        # pnpm runs the covering set, every other manager each target's defaults.
+        include:
+          - { manager: pnpm, shard: 1, of: 8 }
+          - { manager: pnpm, shard: 2, of: 8 }
+          - { manager: pnpm, shard: 3, of: 8 }
+          - { manager: pnpm, shard: 4, of: 8 }
+          - { manager: pnpm, shard: 5, of: 8 }
+          - { manager: pnpm, shard: 6, of: 8 }
+          - { manager: pnpm, shard: 7, of: 8 }
+          - { manager: pnpm, shard: 8, of: 8 }
+          - { manager: npm, shard: 1, of: 1 }
+          - { manager: yarn, shard: 1, of: 1 }
+          - { manager: bun, shard: 1, of: 1 }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+
+      # Node 26 bundles no corepack. Installed ahead of time, so no case waits on a download.
+      - if: matrix.manager == 'yarn'
+        run: npm install --global corepack@0.37.0 && corepack enable yarn && corepack install --global yarn@4.19.0
+
+      - if: matrix.manager == 'bun'
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.5.0
+
+      - run: pnpm e2e --manager "$MANAGER" --shard "$SHARD" ${TARGET:+--target "$TARGET"}
+        env:
+          MANAGER: ${{ matrix.manager }}
+          SHARD: ${{ matrix.shard }}/${{ matrix.of }}
+          TARGET: ${{ inputs.target }}
+
+      # A log per step of every case. A failure prints its last lines in the job as well.
+      - if: '!cancelled()'
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-${{ matrix.manager }}-${{ matrix.shard }}
+          path: .e2e/logs/
+          include-hidden-files: true
+          retention-days: 7
