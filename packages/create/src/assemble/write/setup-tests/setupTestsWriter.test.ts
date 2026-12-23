@@ -22,14 +22,14 @@ const ROUTER = {
 };
 
 describe('setupTestsWriter', () => {
-  it('re-exports each listed file without its extension, by order', () => {
+  it('imports each listed file without its extension, by order', () => {
     const text = setupTestsWriter({ setupFiles: [
       MSW,
       I18N,
       ROUTER,
     ] });
 
-    expect(text).toBe("export * from './setupRouter';\nexport * from './setupI18n';\nexport * from './setupMsw';\n");
+    expect(text).toBe("import './setupRouter';\nimport './setupI18n';\nimport './setupMsw';\n");
   });
 
   it('writes an empty module for an empty list', () => {

@@ -1132,7 +1132,7 @@ it.each([
 
   expect(angularJson).toContain('"buildTarget": "demo-app:build:production"');
   expect(vitestConfig).toContain('pool: \'forks\'');
-  expect(firstSetup).toBe('export * from \'./setupAngular\';');
+  expect(firstSetup).toBe('import \'./setupAngular\';');
   expect(eslintConfig).toContain('framework: \'angular\'');
   expect(gitignore).toContain(angularIgnores);
   expect(mswInit).toBe(msw);
@@ -1145,7 +1145,7 @@ it.each([
     sheets: true,
     stylex: false,
     setup: [
-      'export * from \'./setupI18n\';',
+      'import \'./setupI18n\';',
       '',
     ],
     prepare: '"prepare": "husky && nuxt prepare"',
@@ -1156,8 +1156,8 @@ it.each([
     sheets: false,
     stylex: true,
     setup: [
-      'export * from \'./setupI18n\';',
-      'export * from \'./setupMsw\';',
+      'import \'./setupI18n\';',
+      'import \'./setupMsw\';',
       '',
     ],
     prepare: '"prepare": "husky && nuxt prepare && msw init"',
@@ -1229,7 +1229,7 @@ it.each([
     sheets: true,
     stylex: false,
     setup: [
-      'export * from \'./setupRouter\';',
+      'import \'./setupRouter\';',
       '',
     ],
     prepare: '"prepare": "husky && node --run paraglide && svelte-kit sync"',
@@ -1240,8 +1240,8 @@ it.each([
     sheets: false,
     stylex: true,
     setup: [
-      'export * from \'./setupRouter\';',
-      'export * from \'./setupMsw\';',
+      'import \'./setupRouter\';',
+      'import \'./setupMsw\';',
       '',
     ],
     prepare: '"prepare": "husky && node --run paraglide && svelte-kit sync && msw init"',
@@ -1332,7 +1332,7 @@ it.each([
       '  vite: { plugins: [tailwindcss()] },',
     ].join('\n'),
     vitestShape: 'export default factoryConfig;',
-    setup: 'export * from \'./setupMsw\';\n',
+    setup: 'import \'./setupMsw\';\n',
     sheets: true,
     islands: 'islands: [\'react\'],',
     prepare: '"prepare": "husky && astro sync && msw init"',
@@ -2781,8 +2781,8 @@ it.each([
     unignore: false,
     tailwind: false,
     setup: [
-      'export * from \'./setupReactNative\';',
-      'export * from \'./setupI18n\';',
+      'import \'./setupReactNative\';',
+      'import \'./setupI18n\';',
       '',
     ],
   },
@@ -2793,9 +2793,9 @@ it.each([
     unignore: true,
     tailwind: true,
     setup: [
-      'export * from \'./setupReactNative\';',
-      'export * from \'./setupI18n\';',
-      'export * from \'./setupQuery\';',
+      'import \'./setupReactNative\';',
+      'import \'./setupI18n\';',
+      'import \'./setupQuery\';',
       '',
     ],
   },
@@ -2806,9 +2806,9 @@ it.each([
     unignore: false,
     tailwind: false,
     setup: [
-      'export * from \'./setupReactNative\';',
-      'export * from \'./setupI18n\';',
-      'export * from \'./setupQuery\';',
+      'import \'./setupReactNative\';',
+      'import \'./setupI18n\';',
+      'import \'./setupQuery\';',
       '',
     ],
   },

@@ -60,7 +60,7 @@ export const setupFilesOf = (share: Share): SetupFile[] => {
   return setupFiles;
 };
 
-// A re-export runs each setup file for its side effects and passes on what it exports, such as a navigation mock.
+// Bare imports, which the import sorting leaves in this order. A mock is imported from its own setup file.
 export const setupTestsWriter = (share: Share): string => {
   const setupFiles = setupFilesOf(share);
 
@@ -72,7 +72,7 @@ export const setupTestsWriter = (share: Share): string => {
     .map(({ file }) => {
       const specifier = file.replace(/\.tsx?$/u, '');
 
-      return `export * from './${specifier}';`;
+      return `import './${specifier}';`;
     });
 
   return `${lines.join('\n')}\n`;

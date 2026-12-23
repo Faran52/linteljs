@@ -15,7 +15,7 @@ import {
 } from '@i18n/config';
 import { storedLanguage } from '@i18n/utils/cookieUtils';
 
-import { pathnameMock } from '@mocks/setupTests';
+import { pathnameMock } from '@mocks/setupRouter';
 
 import { AppHeader } from './AppHeader';
 

@@ -14,9 +14,9 @@ Use these rules when touching tests, mocks, or test setup.
 - Vitest with `happy-dom` and `@testing-library/svelte`. Tests colocate as `X.test.ts` beside the
   `.svelte` file they cover.
 - Vitest globals are available without import. Do not mix bare and imported styles in one file.
-- `__mocks__/setupTests.ts` is the run's `setupFiles`, wired from `vitest.config.ts`. It ships the
-  `$app/state` mock, so `pageMock` is what a test sets to stand on a route. Every other global stub is
-  registered here.
+- `__mocks__/setupTests.ts` is the run's `setupFiles`, wired from `vitest.config.ts`. It runs
+  `setupRouter.ts`, the `$app/state` mock: a test imports `pageMock` from `@mocks/setupRouter` and sets
+  it to stand on a route. Every other global stub is registered here.
 - Global mocks belong beside the setup file under `__mocks__/`, registered from it, and exist
   for **determinism, not for gaps**.
   `happy-dom` supplies `matchMedia` and `requestAnimationFrame`, but its `matchMedia` answers every
