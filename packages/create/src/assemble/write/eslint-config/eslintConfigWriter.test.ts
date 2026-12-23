@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 
 import { eslintConfigWriter } from './eslintConfigWriter';
 
-it('writes each option as source', () => {
+it('writes the root, then each option as source', () => {
   const text = eslintConfigWriter({
     target: 'vite-react',
     strict: true,
@@ -14,6 +14,7 @@ it('writes each option as source', () => {
     "import { linteljs } from '@linteljs/eslint-config';",
     '',
     'const config = await linteljs({',
+    '  root: import.meta.dirname,',
     "  target: 'vite-react',",
     '  strict: true,',
     '  width: 120,',

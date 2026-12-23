@@ -456,6 +456,7 @@ describe('treeBuild on a crafted shell', () => {
       "import { linteljs } from '@linteljs/eslint-config';",
       '',
       'const config = await linteljs({',
+      '  root: import.meta.dirname,',
       "  framework: 'react',",
       '});',
       '',

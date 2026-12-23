@@ -37,6 +37,9 @@ const sourceOf = (options: Share, key: string, value: ShareValue): string => {
   throw new Error(`eslint option ${key} cannot be null`);
 };
 
+// Without it the layers read neither the tsconfig paths nor .gitignore.
+const ROOT_ROW: [string, string] = ['root', 'import.meta.dirname'];
+
 // The `eslint` share is the options `linteljs` takes, each written as source.
 export const eslintConfigWriter = (options: Share): string => {
   const rows = Object.entries(options)
@@ -46,5 +49,5 @@ export const eslintConfigWriter = (options: Share): string => {
       return row;
     });
 
-  return configSource(rows);
+  return configSource([ROOT_ROW, ...rows]);
 };
