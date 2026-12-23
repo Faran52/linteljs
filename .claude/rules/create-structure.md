@@ -87,6 +87,6 @@ in `src/` imports it.
   `LinteljsConfig`.
 - `answers/utils/`: `readUtils.ts` (parsed JSON read against its question, `questionOf`, `isAnswerKey`),
   `recordUtils.ts` (`unmetOf`), `configUtils.ts` (`parseLinteljsConfig`, v1 read as one unnamed project),
-  `projectUtils.ts` (`configOf`, flat answers to the v2 shape, and `projectAnswersOf`, one project's flat answers),
-  `schemaUtils.ts` (the published JSON schema, generated from `QUESTIONS`), `vocabularyUtils.ts` (writes
+  `projectUtils.ts` (`workspaceConfigOf`, flat answers to the v2 shape, and `projectAnswersOf`, one project's flat
+  answers), `schemaUtils.ts` (the published JSON schema, generated from `QUESTIONS`), `vocabularyUtils.ts` (writes
   `vocabulary.ts`).

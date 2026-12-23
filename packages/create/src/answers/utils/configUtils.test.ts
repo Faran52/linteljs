@@ -7,7 +7,7 @@ import {
 } from '../constants';
 
 import { parseLinteljsConfig } from './configUtils';
-import { configOf, projectAnswersOf } from './projectUtils';
+import { projectAnswersOf, workspaceConfigOf } from './projectUtils';
 
 import type { Answers, TargetId } from '@config/types';
 import type { AnswerKey } from '@config/vocabulary';
@@ -56,7 +56,7 @@ const ANSWERS: Answers = {
 };
 
 const v2 = (fields: object): object => {
-  return configOf({ ...fields }, 'app');
+  return workspaceConfigOf([[{ ...fields }, 'app']]);
 };
 
 // What each shell offers, as far as the cases below need; a target missing here is held to nothing.

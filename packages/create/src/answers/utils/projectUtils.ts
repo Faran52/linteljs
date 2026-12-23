@@ -47,10 +47,6 @@ export const isWorkspaceKey = (key: string): boolean => {
     });
 };
 
-export const configOf = (flat: FlatConfig, name: string): FlatConfig => {
-  return workspaceConfigOf([[flat, name]]);
-};
-
 export const projectAnswersOf = (config: LinteljsConfig, project: ProjectConfig): Answers => {
   const answers: Answers = {
     ...omit(project, ['name']),

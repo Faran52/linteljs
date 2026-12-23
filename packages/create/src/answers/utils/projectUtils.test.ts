@@ -8,7 +8,6 @@ import {
 import { type LinteljsConfig } from '../registry';
 
 import {
-  configOf,
   isWorkspaceKey,
   projectAnswersOf,
   workspaceConfigOf,
@@ -39,9 +38,9 @@ describe('isWorkspaceKey', () => {
   });
 });
 
-describe('configOf', () => {
+describe('workspaceConfigOf, for one project', () => {
   it('lifts the workspace answers above one unnamed project in a single layout', () => {
-    const actual = configOf({ ...ANSWERS }, '@acme/web');
+    const actual = workspaceConfigOf([[{ ...ANSWERS }, '@acme/web']]);
     const expected = {
       $schema: CONFIG_SCHEMA_URL,
       schemaVersion: CURRENT_SCHEMA_VERSION,
@@ -53,10 +52,10 @@ describe('configOf', () => {
   });
 
   it('keeps a monorepo project\'s name as its directory has it', () => {
-    const actual = configOf({
+    const actual = workspaceConfigOf([[{
       ...ANSWERS,
       layout: 'monorepo',
-    }, 'web2');
+    }, 'web2']]);
 
     expect(actual).toHaveProperty('projects.0.name', 'web2');
   });
