@@ -1,0 +1,32 @@
+# The gate in front of every push, written by @linteljs/create. It runs exactly what `yarn check`
+# runs locally, so a green commit here means the same checks passed. It is yours: sync never rewrites it.
+name: ci
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: linteljs-node-major
+
+      # Node 25 and later bundle no corepack, and the runner's own yarn is 1.x. Corepack's reads package.json.
+      - run: npm install --global corepack@0.37.0
+
+      # Asks yarn for its cache folder, so it runs once that yarn is there.
+      - uses: actions/setup-node@v7
+        with:
+          cache: yarn
+
+      - run: yarn install --immutable
+
+      - run: yarn check

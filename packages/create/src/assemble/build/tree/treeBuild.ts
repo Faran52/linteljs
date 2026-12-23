@@ -42,6 +42,7 @@ import {
   underlaidShare,
 } from '../../utils/shareUtils';
 import { bannedPatternsWriter } from '../../write/banned-patterns/bannedPatternsWriter';
+import { ciWorkflowWriter } from '../../write/ci-workflow/ciWorkflowWriter';
 import { localeWriter } from '../../write/locale/localeWriter';
 import { standardPathsWriter } from '../../write/standard-paths/standardPathsWriter';
 import { picksOf } from '../../write/utils/ruleGroupUtils';
@@ -49,6 +50,7 @@ import { picksOf } from '../../write/utils/ruleGroupUtils';
 import {
   CATALOG_MANAGERS,
   CHECKER_PATH,
+  CI_WORKFLOW_PATH,
   COMMON_ROOT,
   FACTS,
   PROJECT_LEFT_OUT,
@@ -362,19 +364,26 @@ const unplacedOf = async (drawn: readonly Drawn[], read: TextReader): Promise<Tr
 const projectWritesOf = async (
   project: Drawn,
   { typeSafety }: Answered,
+  { nodeVersion }: Host,
   read: TextReader,
 ): Promise<TreeWrite[]> => {
   const writes = await unplacedOf([project], read);
 
   return writes
     .map((write) => {
-      if (write.path !== CHECKER_PATH) {
-        return write;
+      if (write.path === CHECKER_PATH) {
+        const content = bannedPatternsWriter(write.content, typeSafety);
+
+        return writeOf(write.path, content, write.source);
       }
 
-      const content = bannedPatternsWriter(write.content, typeSafety);
+      if (write.path === CI_WORKFLOW_PATH) {
+        const content = ciWorkflowWriter(write.content, nodeVersion);
 
-      return writeOf(write.path, content, write.source);
+        return writeOf(write.path, content, write.source);
+      }
+
+      return write;
     });
 };
 
@@ -450,7 +459,7 @@ const projectBuild = async (
     return writeOf(file.path, file.text ?? text, file.source);
   });
   const localised = localisedOf(placed, share, answers);
-  const projectWrites = await projectWritesOf(project.project, answers, read);
+  const projectWrites = await projectWritesOf(project.project, answers, host, read);
   const [sources, tooling] = partition(projectWrites, isSource);
   const shellWrites = await unplacedOf(shell, read);
   const managerFiles = workspace === null ? managerFilesOf([share], host, [], {}) : [];

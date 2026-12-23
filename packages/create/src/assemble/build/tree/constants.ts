@@ -19,6 +19,9 @@ export const RULES_ROOT = 'fragments/claude-rules';
 // The project folder's checker, whose floor the `typeSafety` answer sets.
 export const CHECKER_PATH = 'scripts/checkBannedPatterns.ts';
 
+// The package manager folder's workflow, which runs on the major of the Node that made the project.
+export const CI_WORKFLOW_PATH = '.github/workflows/ci.yml';
+
 // Read only for a monorepo: `root/` is written at the workspace root, `project/` into each project's dir.
 export const WORKSPACE_ROOT = 'workspace';
 

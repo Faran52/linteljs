@@ -78,7 +78,7 @@ the last two out:
 
 The generated `eslint.config.ts` calls `linteljs` from `@linteljs/eslint-config`, one key per layer, which fixes
 the layer order. `check` runs lint, the banned-pattern check, Stylelint, the typecheck, coverage at 100%, and
-the build.
+the build. `.github/workflows/ci.yml` runs that same `check` on every push, on the Node major that ran `create`.
 
 The starter is linteljs's own, not a framework scaffolder's. Every app target but the web extension gets a header with
 tabs, Home, About, Version and Contact pages, and a status page for each 403, 404 and crash the target can produce.

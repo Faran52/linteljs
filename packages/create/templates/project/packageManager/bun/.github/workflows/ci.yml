@@ -1,0 +1,26 @@
+# The gate in front of every push, written by @linteljs/create. It runs exactly what `bun run check`
+# runs locally, so a green commit here means the same checks passed. It is yours: sync never rewrites it.
+name: ci
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: linteljs-node-major
+
+      - run: bun install --frozen-lockfile
+
+      - run: bun run check

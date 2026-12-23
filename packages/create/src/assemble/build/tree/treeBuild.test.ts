@@ -2156,6 +2156,46 @@ it.each(ROOT_CHECKS)('runs a %s monorepo root\'s check through that manager', as
   expect(rootPackage).toContain(`"check": "${check}"`);
 });
 
+const CI_RUNS: [Host['packageManager'], string[]][] = [
+  ['pnpm', ['pnpm install --frozen-lockfile', 'pnpm check']],
+  ['npm', ['npm ci', 'npm run check']],
+  ['yarn', [
+    'npm install --global corepack@0.37.0',
+    'yarn install --immutable',
+    'yarn check',
+  ]],
+  ['bun', ['bun install --frozen-lockfile', 'bun run check']],
+];
+
+describe.each(['single', 'monorepo'])('the CI workflow in a %s tree', (layout) => {
+  it.each(CI_RUNS)('runs on the Node that made the project and gates through %s, once', async (manager, commands) => {
+    const tree = await managerTreeOf(manager, 'vite-react', layout);
+    const paths = tree.writes
+      .map(({ path }) => {
+        return path;
+      })
+      .filter((path) => {
+        return path.endsWith('ci.yml');
+      });
+    const workflow = contentOf(tree, '.github/workflows/ci.yml');
+    const runs = workflow
+      ?.split('\n')
+      .filter((line) => {
+        return line.includes('- run: ');
+      })
+      .map((line) => {
+        return line
+          .replace('- run: ', '')
+          .trim();
+      });
+
+    expect(paths).toEqual(['.github/workflows/ci.yml']);
+    expect(workflow).toContain('node-version: 26\n');
+    expect(workflow).toMatch(/^on:\n {2}push:\n {2}workflow_dispatch:\n$/mu);
+    expect(runs).toEqual(commands);
+  });
+});
+
 const LISTING_MANAGERS: Host['packageManager'][] = [
   'npm',
   'yarn',

@@ -837,6 +837,11 @@ Node is `>=22.18.0` for a generated project and this CLI, one `NODE_FLOOR`: type
 there, and the shipped scripts and hooks run as plain `node file.ts`. A machine that runs `create` should run the
 project it writes. CI runs the major recorded in `nodeVersion`.
 
+The CI workflow is a plain file in each `templates/project/packageManager/<manager>/`, whose one slot is that major. Its
+third-party actions are pinned to a commit, since a tag can move; GitHub's own go by major tag. The Yarn one runs
+`setup-node` twice: Node 25 and later bundle no corepack and a runner's own yarn is 1.x, so corepack is installed onto
+the project's Node first, and `cache: yarn` asks the yarn it brings for the cache folder.
+
 ### Yarn 1 is not supported
 
 `yarn` means Berry, floor 4.0.0. Yarn 1 reads no `.yarnrc.yml`, has no `packageExtensions`, no `dlx` and no

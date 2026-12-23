@@ -415,6 +415,8 @@ when a version's change lives in a sibling it is described there instead:
   > /tmp/check.log 2>&1` count; an assignment whose value is computed (`CI="$()" pnpm check`), an
   assignment chained before the check (`CI=1; pnpm check`) and a wrapper (`env`, `time`) no longer do.
 
+- A Yarn project's `.github/workflows/ci.yml` installs corepack before it asks for yarn's cache. Node 25 and later
+  bundle none, so the runner's yarn 1 answered and refused the project's `packageManager`.
 - The husky hooks run lint-staged and commitlint through the project's own manager (`pnpm exec`, `yarn`,
   `bunx`), where `npx` was refused by npm in a project whose `devEngines` names another manager, so no commit
   went through. An existing project edits its two `.husky/` files the same way.
