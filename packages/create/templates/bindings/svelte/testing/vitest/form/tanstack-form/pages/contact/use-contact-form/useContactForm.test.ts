@@ -4,9 +4,10 @@ import { useSubmitContact } from '@lib/apis/contact/index.ts';
 
 import WithContactForm from '@mocks/WithContactForm.svelte';
 
+import { type ContactForm, useContactForm } from './useContactForm';
+
 import type { ContactResult } from '@lib/apis/contact/contactEndpoints.ts';
 import type { ContactKey } from '@lib/services/contact-form/contactFormService.ts';
-import type { ContactForm } from './useContactForm';
 
 vi.mock('@lib/apis/contact/index.ts', { spy: true });
 
@@ -25,9 +26,8 @@ const renderForm = (): ContactForm => {
   let captured: ContactForm | undefined;
 
   render(WithContactForm, {
-    translate,
-    capture: (form: ContactForm) => {
-      captured = form;
+    run: () => {
+      captured = useContactForm(translate);
     },
   });
 

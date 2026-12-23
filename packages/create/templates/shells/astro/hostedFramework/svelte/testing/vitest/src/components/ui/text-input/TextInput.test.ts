@@ -78,6 +78,7 @@ describe('TextInput', () => {
       error: 'Enter a valid email address.',
       onChange: ignored,
     });
+
     render(TextInput, {
       id: 'message',
       label: 'Message',

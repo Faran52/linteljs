@@ -80,9 +80,10 @@ describe('nuxtConfigWriter', () => {
     const opening = [
       'import { join } from \'node:path\';',
       '',
+      'import { defineNuxtConfig } from \'nuxt/config\';',
+      '',
       'import { type UserOptions } from \'@stylexjs/unplugin\';',
       'import stylexVite from \'@stylexjs/unplugin/vite\';',
-      'import { defineNuxtConfig } from \'nuxt/config\';',
       'import { type VitePlugin } from \'unplugin\';',
       '',
       'const stylex: (options: Partial<UserOptions>) => VitePlugin = stylexVite;',
@@ -131,8 +132,9 @@ describe('nuxtConfigWriter', () => {
     const opening = [
       'import { join } from \'node:path\';',
       '',
-      'import tailwindcss from \'@tailwindcss/vite\';',
       'import { defineNuxtConfig } from \'nuxt/config\';',
+      '',
+      'import tailwindcss from \'@tailwindcss/vite\';',
       '',
       'export default defineNuxtConfig({',
     ].join('\n');

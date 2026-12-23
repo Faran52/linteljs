@@ -1,4 +1,3 @@
-import { useSubmitContact } from '@lib/apis/contact/index.ts';
 import {
   fireEvent,
   render,
@@ -6,6 +5,7 @@ import {
   waitFor,
 } from '@testing-library/svelte';
 
+import { useSubmitContact } from '@lib/apis/contact/index.ts';
 import { t } from '@i18n/i18n';
 
 import WithPhrase from '@mocks/WithPhrase.svelte';

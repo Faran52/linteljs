@@ -30,8 +30,12 @@ const { t } = useI18n();
           :key="entry.name"
           v-bind="styles.row"
         >
-          <dt v-bind="styles.key">{{ entry.name }}</dt>
-          <dd v-bind="styles.value">{{ entry.version }}</dd>
+          <dt v-bind="styles.key">
+            {{ entry.name }}
+          </dt>
+          <dd v-bind="styles.value">
+            {{ entry.version }}
+          </dd>
         </div>
       </dl>
     </section>
@@ -46,8 +50,12 @@ const { t } = useI18n();
           :key="entry.label"
           v-bind="styles.row"
         >
-          <dt v-bind="styles.key">{{ t(entry.label) }}</dt>
-          <dd v-bind="styles.value">{{ entry.value }}</dd>
+          <dt v-bind="styles.key">
+            {{ t(entry.label) }}
+          </dt>
+          <dd v-bind="styles.value">
+            {{ entry.value }}
+          </dd>
         </div>
       </dl>
       <p v-bind="styles.note">

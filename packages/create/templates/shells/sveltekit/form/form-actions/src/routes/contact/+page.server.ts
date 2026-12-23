@@ -5,13 +5,13 @@ import { submitContact } from '@apis/contact/contactEndpoints';
 
 import type { ContactAnswer } from '@views/contact/use-contact-form/useContactForm.svelte';
 
-const UNPROCESSABLE = 422;
-const BAD_GATEWAY = 502;
-
 // What the action reads of SvelteKit's event, so a suite can hand it a plain request.
 interface ContactEvent {
   request: Request;
 }
+
+const UNPROCESSABLE = 422;
+const BAD_GATEWAY = 502;
 
 // A field that is missing or sent as a file reads as empty, which the rules refuse.
 const textOf = (formData: FormData, name: keyof ContactValues): string => {

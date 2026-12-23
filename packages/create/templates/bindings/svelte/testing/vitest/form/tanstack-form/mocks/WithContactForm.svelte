@@ -5,9 +5,9 @@
 
   import type { ComponentProps } from 'svelte';
 
-  const { translate, capture }: ComponentProps<typeof ContactFormProbe> = $props();
+  const { run }: ComponentProps<typeof ContactFormProbe> = $props();
 </script>
 
 <DataProvider>
-  <ContactFormProbe {translate} {capture} />
+  <ContactFormProbe {run} />
 </DataProvider>

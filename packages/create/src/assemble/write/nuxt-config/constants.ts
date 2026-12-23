@@ -47,9 +47,10 @@ export const CSS_PARTS: StylingParts = {
 export const STYLING_PARTS: Record<string, StylingParts> = {
   stylex: {
     imports: [
+      'import { defineNuxtConfig } from \'nuxt/config\';',
+      '',
       'import { type UserOptions } from \'@stylexjs/unplugin\';',
       'import stylexVite from \'@stylexjs/unplugin/vite\';',
-      'import { defineNuxtConfig } from \'nuxt/config\';',
       'import { type VitePlugin } from \'unplugin\';',
     ],
     declarations: [
@@ -80,8 +81,9 @@ export const STYLING_PARTS: Record<string, StylingParts> = {
   },
   tailwind: {
     imports: [
-      'import tailwindcss from \'@tailwindcss/vite\';',
       'import { defineNuxtConfig } from \'nuxt/config\';',
+      '',
+      'import tailwindcss from \'@tailwindcss/vite\';',
     ],
     declarations: [],
     development: [],

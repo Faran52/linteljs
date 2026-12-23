@@ -98,9 +98,10 @@ describe('sendContact', () => {
   it('lets a configuration error through', async () => {
     const formData = formDataOf(VALID);
 
-    create.mockImplementation(() => {
-      throw new Error('API_URL is not set');
-    });
+    create
+      .mockImplementation(() => {
+        throw new Error('API_URL is not set');
+      });
 
     const sending = sendContact(formData);
 

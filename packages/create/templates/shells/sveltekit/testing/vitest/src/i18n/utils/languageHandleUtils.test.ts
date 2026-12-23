@@ -1,6 +1,6 @@
 // @vitest-environment node
-import { languages } from '@i18n/config';
-import { directionOf } from '@i18n/i18n';
+import { languages } from '../config';
+import { directionOf } from '../i18n';
 
 import { languageCookie } from './cookieUtils';
 import { languageHandle } from './languageHandleUtils';

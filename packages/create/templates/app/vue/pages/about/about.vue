@@ -56,8 +56,12 @@ const { t } = useI18n();
           :key="entry.path"
           v-bind="styles.row"
         >
-          <dt v-bind="styles.key"><code>{{ entry.path }}</code></dt>
-          <dd v-bind="styles.value">{{ t(entry.holds) }}</dd>
+          <dt v-bind="styles.key">
+            <code>{{ entry.path }}</code>
+          </dt>
+          <dd v-bind="styles.value">
+            {{ t(entry.holds) }}
+          </dd>
         </div>
       </dl>
     </section>

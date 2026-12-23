@@ -4,7 +4,7 @@ export default defineVitestConfig({
   test: {
     globals: true,
     environment: 'nuxt',
-      teardownTimeout: 2000,
+    teardownTimeout: 2000,
     setupFiles: ['./__mocks__/setupTests.ts'],
     execArgv: ['--no-experimental-webstorage'],
     coverage: {

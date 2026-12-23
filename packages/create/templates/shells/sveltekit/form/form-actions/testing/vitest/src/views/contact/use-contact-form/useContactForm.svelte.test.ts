@@ -12,6 +12,10 @@ type SendInput = Parameters<SubmitFunction>[0];
 type Settle = Exclude<Awaited<ReturnType<SubmitFunction>>, void>;
 type SettleInput = Parameters<Settle>[0];
 
+interface Page {
+  answer: ContactAnswer | null;
+}
+
 const VALID = {
   email: 'someone@example.com',
   message: 'Ten characters, at least.',
@@ -34,10 +38,6 @@ const FAILED: ContactAnswer = {
   stage: 'failed',
   values: VALID,
 };
-
-interface Page {
-  answer: ContactAnswer | null;
-}
 
 const translate = (key: ContactKey): string => {
   return `t:${key}`;

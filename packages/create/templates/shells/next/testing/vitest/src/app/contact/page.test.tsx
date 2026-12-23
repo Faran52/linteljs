@@ -18,11 +18,11 @@ import { chooseLanguage } from '@i18n/i18n';
 import ContactPage from './page';
 import { useContactForm } from './use-contact-form/useContactForm';
 
-vi.mock('./use-contact-form/useContactForm', { spy: true });
-
 interface ContactFormModule {
   useContactForm: typeof useContactForm;
 }
+
+vi.mock('./use-contact-form/useContactForm', { spy: true });
 
 const last = languages.at(-1)?.id ?? 'en';
 
@@ -104,14 +104,16 @@ describe('the contact route', () => {
   it('says a send failed, with Send open to try again', async () => {
     const actual = await vi.importActual<ContactFormModule>('./use-contact-form/useContactForm');
 
-    vi.mocked(useContactForm).mockImplementation((translate) => {
-      const form = {
-        ...actual.useContactForm(translate),
-        failed: true,
-      };
+    vi.mocked(useContactForm)
+      .mockImplementation((translate) => {
+        const form = {
+          ...actual.useContactForm(translate),
+          failed: true,
+        };
 
-      return form;
-    });
+        return form;
+      });
+
     open();
 
     const alert = screen.getByRole('alert');
