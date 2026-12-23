@@ -13,8 +13,12 @@ const BLOCK = '<!-- linteljs:begin -->\nours\n<!-- linteljs:end -->\n';
 
 const EMPTY: Tree = {
   writes: [],
-  dir: '.',
-  shares: [],
+  projects: [
+    {
+      dir: '.',
+      shares: [],
+    },
+  ],
 };
 
 const writeOf = (path: string, content: string): TreeWrite => {
@@ -414,8 +418,12 @@ describe('changesRun', () => {
     const path = 'AGENTS.md';
     const tree: Tree = {
       writes: [writeOf('README.md', 'r\n')],
-      dir: '.',
-      shares: [],
+      projects: [
+        {
+          dir: '.',
+          shares: [],
+        },
+      ],
     };
     const world: World = new Map([[rule, 'a\n'], [path, `# Mine\n\n${BLOCK}`]]);
     const changes = changesRun(tree, world);
@@ -447,8 +455,12 @@ describe('changesRun', () => {
   it('leaves the AGENTS.md of a project the Tree does not write while the root one is written', () => {
     const tree: Tree = {
       writes: [writeOf('AGENTS.md', BLOCK)],
-      dir: '.',
-      shares: [],
+      projects: [
+        {
+          dir: '.',
+          shares: [],
+        },
+      ],
     };
     const world: World = new Map([['AGENTS.md', BLOCK], ['apps/web/AGENTS.md', BLOCK]]);
     const changes = changesRun(tree, world);
