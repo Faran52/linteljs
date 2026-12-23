@@ -163,6 +163,42 @@ describe('workspaceWritesOf', () => {
   });
 });
 
+describe('workspaceWritesOf with inlang', () => {
+  const NONE = drawnOf({});
+  const PLAIN = {
+    project: NONE,
+    share: { devDependencies: ['vite'] },
+  };
+  const TRANSLATED = {
+    project: NONE,
+    share: { devDependencies: ['@inlang/plugin-message-format'] },
+  };
+
+  it.each([
+    [
+      'installs the plugin when one project lists it',
+      [PLAIN, TRANSLATED],
+      true,
+    ],
+    [
+      'installs none when no project lists it',
+      [PLAIN, PLAIN],
+      false,
+    ],
+  ])('%s', (_, projects, isInstalled) => {
+    const workspace = {
+      root: NONE,
+      project: NONE,
+      common: {},
+    };
+    const writes = workspaceWritesOf(hostOf('npm'), workspace, projects, []);
+    const packageJson = contentsOf(writes)['package.json'];
+    const installed = packageJson?.includes('"@inlang/plugin-message-format"');
+
+    expect(installed).toBe(isInstalled);
+  });
+});
+
 describe('rootToolingOf', () => {
   const HOOK = writeOf('.husky/pre-commit', 'pnpm check\n');
 

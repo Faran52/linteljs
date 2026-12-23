@@ -8,9 +8,11 @@ import {
   hostRecordedOf,
   mergedShare,
   type Share,
+  stringsOf,
   workspacesCataloguedOf,
 } from '../../../utils/shareUtils';
 import { gitignoreWriter } from '../../../write/gitignore/gitignoreWriter';
+import { INLANG_PLUGIN } from '../../../write/inlang-settings/constants';
 import {
   CATALOG_MANAGERS,
   VERSIONS,
@@ -110,6 +112,22 @@ const rootGitignoreOf = (common: Share): TreeWrite[] => {
   return gitignore;
 };
 
+// Inlang reads its plugin by path from the workspace root, so a project that lists it installs it there too.
+const inlangShareOf = (shares: readonly Share[]): Share => {
+  const isListed = shares
+    .some((share) => {
+      return stringsOf(share, 'devDependencies').includes(INLANG_PLUGIN);
+    });
+
+  if (!isListed) {
+    return {};
+  }
+
+  const inlang = { devDependencies: [INLANG_PLUGIN] };
+
+  return inlang;
+};
+
 // The package.json at the install root: the host and the install settings of the projects' share.
 export const rootRecordedOf = (rootShare: Share, installShare: Share, host: Host): Share => {
   const hostRecorded = hostRecordedOf(rootShare, host);
@@ -125,15 +143,16 @@ export const workspaceWritesOf = (
   projects: readonly WorkspaceProject[],
   rootFiles: readonly TreeWrite[],
 ): TreeWrite[] => {
-  const rootShare = projects
-    .map(({ project }) => {
-      return project.share;
-    })
-    .reduce(mergedShare, root.share);
   const shares = projects
     .map(({ share }) => {
       return share;
     });
+  const installedShare = mergedShare(root.share, inlangShareOf(shares));
+  const rootShare = projects
+    .map(({ project }) => {
+      return project.share;
+    })
+    .reduce(mergedShare, installedShare);
   const catalogued = CATALOG_MANAGERS.includes(host.packageManager);
   const catalog = catalogOf([...shares, rootShare], VERSIONS);
   const rootPackageShare = host.packageManager === 'bun' ? workspacesCataloguedOf(rootShare, catalog) : rootShare;

@@ -2571,6 +2571,14 @@ it('installs the inlang plugin at a sveltekit monorepo\'s root, where the projec
   expect(settings).toContain('"../../node_modules/@inlang/plugin-message-format/dist/index.js"');
 });
 
+it('installs no inlang plugin at the root of a monorepo with no project that reads it', async () => {
+  const tree = await managerTreeOf('npm', 'vite-react', 'monorepo');
+  const rootPackage = contentOf(tree, 'package.json');
+
+  expect(rootPackage).toContain('"typescript"');
+  expect(rootPackage).not.toContain('inlang');
+});
+
 it('reads no workspace folder for a single project', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
