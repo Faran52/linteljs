@@ -691,9 +691,9 @@ whose record carries `i18n` parts is asked.
 
 ### Recorded answers
 
-`aliases`, `ignores`, `resolveConditions` and `browsers` are recorded, not asked: facts found after generation and
+`aliases`, `ignores` and `resolveConditions` are recorded, not asked: facts found after generation and
 edited into `linteljs.config.json`. `aliases` exists because `eslint.config.ts` is emitted whole; one recorded line
-reaches ESLint, the tsconfig and the resolver. `browsers` (how many manifests) is separate from `browser` (the
+reaches ESLint, the tsconfig and the resolver. `browsers` (how many manifests, asked as "Package for") is separate from `browser` (the
 background shape and types): one bundle, the manifest swapped at package time. `packageManager`,
 `packageManagerVersion` and `nodeVersion` are read off the host that ran `create`, see
 [The executor's manager and Node](#the-executors-manager-and-node).

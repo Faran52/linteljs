@@ -102,6 +102,7 @@ the target offers it. Passing any answer flag makes the run non-interactive, wit
 | Project name | positional | a valid npm package name, scoped or not; the directory drops the scope | the name `package.json` records, else the directory's |
 | Framework | `--target` | `vite-react`, `next`, `vite-vue`, `nuxt`, `sveltekit`, `vite-solid`, `angular-cli`, `astro`, `vite-crx`, `expo`, `typescript` | `vite-react` |
 | Browser | `--browser` | `chrome`, `firefox` (vite-crx) | `chrome` |
+| Package for | `--browsers` | `chrome`, `firefox` (vite-crx); each one past the main browser gets its own manifest | the main browser |
 | Surfaces | `--surfaces` | `popup`, `background`, `devtools-panel` (vite-crx) | `popup,background` |
 | UI framework | `--hosted` | `react`, `vue`, `svelte`, `solid` (vite-crx, astro) | none |
 | Repository layout | `--layout` | `single`, `monorepo` (1 to 20 projects under `apps/` and `packages/`; not with `--existing`) | `single` |

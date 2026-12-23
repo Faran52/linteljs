@@ -41,13 +41,20 @@ const isKind = (value: unknown): value is Question['kind'] => {
   return value === 'choice' || value === 'multi';
 };
 
-const isQuestion = (value: unknown): value is Question => {
-  if (!isJsonObject(value) || !('key' in value) || !('kind' in value) || !('values' in value)) {
-    return false;
-  }
+const isAnswered = (value: object): boolean => {
+  return 'key' in value && typeof value.key === 'string' && isAnswerKey(value.key);
+};
 
-  return typeof value.key === 'string' && isAnswerKey(value.key) && isKind(value.kind)
-    && isJsonObject(value.values);
+const isShown = (value: object): boolean => {
+  return 'prompt' in value && typeof value.prompt === 'string';
+};
+
+const isListed = (value: object): boolean => {
+  return 'kind' in value && isKind(value.kind) && 'values' in value && isJsonObject(value.values);
+};
+
+const isQuestion = (value: unknown): value is Question => {
+  return isJsonObject(value) && isAnswered(value) && isShown(value) && isListed(value);
 };
 
 // Every target value is the name of its shell folder, which the catalog reads.

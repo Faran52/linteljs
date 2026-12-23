@@ -48,6 +48,16 @@ describe('the shipped questions', () => {
     expect(e2e?.prompt).toBe('E2E testing');
   });
 
+  it('asks which browsers an extension ships to as Package for', async () => {
+    const questions = await manifestReader();
+    const browsers = questions
+      .find((question) => {
+        return question.key === 'browsers';
+      });
+
+    expect(browsers?.prompt).toBe('Package for');
+  });
+
   it('scopes to the workspace exactly the workspace keys', async () => {
     const questions = await manifestReader();
     const workspace = questions
@@ -123,11 +133,13 @@ describe('a manifest on disk', () => {
     const body = [{
       key: 'target',
       flag: 'target',
+      prompt: 'Target',
       kind: 'choice',
       values: { 'vite-react': { label: 'React' } },
     }, {
       key: 'testing',
       flag: 'testing',
+      prompt: 'Testing',
       kind: 'choice',
       values: { vitest: { label: 'Vitest' } },
     }];
@@ -144,6 +156,7 @@ describe('a manifest on disk', () => {
     const asked = {
       key: 'testing',
       flag: 'testing',
+      prompt: 'Testing',
       kind: 'choice',
       values: { vitest: { label: 'Vitest' } },
     };
@@ -180,40 +193,53 @@ describe('a manifest on disk', () => {
     ['not an object', [1]],
     ['no key', [{
       flag: 'target',
+      prompt: 'Target',
       kind: 'choice',
       values: {},
     }]],
     ['a key that is no answer', [{
       key: 'colour',
       flag: 'colour',
+      prompt: 'Colour',
       kind: 'choice',
       values: {},
     }]],
     ['a key that is no string', [{
       key: 1,
       flag: 'target',
+      prompt: 'Target',
       kind: 'choice',
       values: {},
     }]],
     ['no kind', [{
       key: 'target',
       flag: 'target',
+      prompt: 'Target',
       values: {},
     }]],
     ['a list kind', [{
       key: 'target',
       flag: 'target',
+      prompt: 'Target',
       kind: 'list',
       values: {},
     }]],
     ['no values', [{
       key: 'target',
       flag: 'target',
+      prompt: 'Target',
       kind: 'multi',
+    }]],
+    ['a flag and no prompt', [{
+      key: 'target',
+      flag: 'target',
+      kind: 'choice',
+      values: {},
     }]],
     ['values that are no object', [{
       key: 'target',
       flag: 'target',
+      prompt: 'Target',
       kind: 'choice',
       values: [],
     }]],
@@ -231,6 +257,7 @@ describe('a manifest on disk', () => {
     const body = [{
       key: 'target',
       flag: 'target',
+      prompt: 'Target',
       kind: 'choice',
       values: {
         demo: { label: 'Demo' },

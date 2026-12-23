@@ -135,6 +135,7 @@ export const QUESTIONS = [
     key: 'browsers',
     type: 'Browser',
     flag: 'browsers',
+    prompt: 'Package for',
     description: 'The browsers this extension is packaged for, where that is more than the one its code targets. '
       + 'Absent means just `browser`. A second manifest is emitted per extra browser, because Chrome rejects '
       + 'browser_specific_settings and AMO requires it.',
