@@ -1,6 +1,6 @@
 import { basename } from 'node:path';
 
-import { uniq } from 'es-toolkit';
+import { isString, uniq } from 'es-toolkit';
 
 import { type Layout } from '@config/vocabulary';
 
@@ -47,8 +47,9 @@ const sharedListsOf = (questions: readonly Question[], projects: readonly Planne
     .map(({ key }) => {
       const picked = projects
         .flatMap(({ answers }) => {
-          return answers[key] ?? [];
-        });
+          return answers[key];
+        })
+        .filter(isString);
       const entry: [string, string[]] = [key, uniq(picked)];
 
       return entry;
