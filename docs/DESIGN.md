@@ -932,7 +932,8 @@ writes nothing.
 Every file outside `plugins/linteljs/`, the agent files and the ESLint config is the project's once written, and
 `sync` writes none.
 
-**The build configs are birth-only** (`preserve`): every real project outgrows them inside its first feature.
+**The build configs are birth-only**: `vite.config`, `vitest.config`, `astro.config`, `jest.config` and `tsdown.config`,
+with the test setup beside them. Every real project outgrows them inside its first feature.
 
 **`.github/workflows/ci.yml` is birth-only too.** A project's CI grows its own jobs, and the workflow and the
 scripts it calls stay the project's together.

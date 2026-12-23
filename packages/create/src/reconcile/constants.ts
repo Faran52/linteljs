@@ -66,6 +66,26 @@ export const POLICY: readonly PolicyEntry[] = [
     kind: 'birth-only',
   },
   {
+    pattern: 'vite.config.*',
+    kind: 'birth-only',
+  },
+  {
+    pattern: 'vitest.config.*',
+    kind: 'birth-only',
+  },
+  {
+    pattern: 'astro.config.*',
+    kind: 'birth-only',
+  },
+  {
+    pattern: '.github/workflows/ci.yml',
+    kind: 'birth-only',
+  },
+  {
+    pattern: '__mocks__/setupTests.*',
+    kind: 'birth-only',
+  },
+  {
     pattern: 'manifest.json',
     kind: 'birth-only',
   },
