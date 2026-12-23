@@ -363,14 +363,14 @@ describe('hostRecordedOf', () => {
   it('writes no packageManager field for bun', () => {
     const share = hostRecordedOf({}, {
       packageManager: 'bun',
-      packageManagerVersion: '1.3.0',
+      packageManagerVersion: '1.4.0',
       nodeVersion: '26.0.0',
     });
     const recorded = shareOf(share, 'package');
     const expected = {
       engines: {
         node: '>=22.18.0',
-        bun: '>=1.2.0',
+        bun: '>=1.4.0',
       },
       devEngines: {
         packageManager: {

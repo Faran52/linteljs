@@ -81,7 +81,7 @@ describe('hostOf: the manager that ran it', () => {
       'bun.lock',
       '',
       'bun',
-      '1.3.14',
+      '1.4.0',
       'bun',
     ],
     [
@@ -89,7 +89,7 @@ describe('hostOf: the manager that ran it', () => {
       'bun.lockb',
       '',
       'bun',
-      '1.3.14',
+      '1.4.0',
       'bun',
     ],
   ])('reads %s as the manager that wrote it where no agent set one', async (

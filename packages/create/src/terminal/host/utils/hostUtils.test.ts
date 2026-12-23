@@ -94,9 +94,9 @@ describe('acceptsManager', () => {
     expect(acceptsCurrentYarn).toBe(true);
     const acceptsYarnBelowFloor = acceptsManager('yarn', '2.4.3');
     expect(acceptsYarnBelowFloor).toBe(false);
-    const acceptsBunFloor = acceptsManager('bun', '1.2.0');
+    const acceptsBunFloor = acceptsManager('bun', '1.4.0');
     expect(acceptsBunFloor).toBe(true);
-    const acceptsBunBelowFloor = acceptsManager('bun', '1.1.0');
+    const acceptsBunBelowFloor = acceptsManager('bun', '1.3.14');
     expect(acceptsBunBelowFloor).toBe(false);
   });
 });
@@ -114,7 +114,7 @@ describe('managerRefusal', () => {
       'npm 9.6.4 ran this, and a project this CLI writes needs npm 9.6.5 or newer. Upgrade it and run this again.',
     );
 
-    expect(managerRefusal('bun', '1.1.0') ?? '').toContain('needs bun 1.2.0 or newer');
+    expect(managerRefusal('bun', '1.3.14') ?? '').toContain('needs bun 1.4.0 or newer');
   });
 });
 

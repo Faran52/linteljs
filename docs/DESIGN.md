@@ -804,8 +804,8 @@ name). Yarn needs none: `.yarnrc.yml` sets `enableScripts`.
 
 A share's `overrides` pin a dependency under one parent, never everywhere: npm and bun nest `overrides` by parent,
 yarn's `resolutions` take `parent/name`, pnpm's `overrides` take `parent>name`. Each manager reads them at the
-install root only, so a monorepo's root carries its project's. Bun reads the nested form from 1.4.0; an older bun
-warns and installs unpinned, measured on 1.2.0 to 1.3.14.
+install root only, so a monorepo's root carries its project's. Bun reads the nested form from 1.4.0, which is
+its floor: an older bun warns and installs unpinned, measured on 1.2.0 to 1.3.14.
 
 Every manager with a release-age gate gets two days, linteljs exempt: pnpm `minimumReleaseAge`, bun
 `install.minimumReleaseAge`, Yarn `npmMinimalAgeGate` (only when the recorded Yarn is 4.10.1+, which reads it). A

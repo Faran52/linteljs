@@ -96,7 +96,7 @@ const resolutionsOf = (overrides: readonly Override[]): Share => {
   return fields;
 };
 
-// pnpm reads its own from pnpm-workspace.yaml. Bun reads a nested override from 1.4; an older one warns and skips it.
+// pnpm reads its own from pnpm-workspace.yaml.
 const OVERRIDE_FIELDS: Record<Exclude<PackageManager, 'pnpm'>, (overrides: readonly Override[]) => Share> = {
   npm: nestedOf,
   yarn: resolutionsOf,

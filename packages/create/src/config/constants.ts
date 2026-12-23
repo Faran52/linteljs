@@ -9,7 +9,7 @@ export const MANAGER_FLOORS: Record<PackageManager, string> = {
   pnpm: '10.26.0',
   npm: '9.6.5',
   yarn: '4.0.0',
-  bun: '1.2.0',
+  bun: '1.4.0',
 };
 
 // 22.18.0 is the first 22.x release that strips types by default, which the shipped scripts and hooks need.

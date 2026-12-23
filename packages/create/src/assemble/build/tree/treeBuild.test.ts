@@ -2399,7 +2399,7 @@ const recordedOf = (manager: Host['packageManager']): Share => {
     pnpm: '>=10.26.0',
     npm: '>=9.6.5',
     yarn: '>=4.0.0',
-    bun: '>=1.2.0',
+    bun: '>=1.4.0',
   };
   const recorded = {
     ...packageManager,

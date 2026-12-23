@@ -1,6 +1,6 @@
 import { releaseAgeExcludedOf, type Share } from '../../utils/shareUtils';
 
-// pnpm's two days, in seconds. Bun 1.2 ignores the keys, 1.3.0 honours them; an exclusion is a name or name@version.
+// pnpm's two days, in seconds; an exclusion is a name or name@version.
 export const bunfigWriter = (share: Share, versions: Readonly<Record<string, string>>): string => {
   const excludes = [
     '@linteljs/eslint-config',
