@@ -1,13 +1,16 @@
+import { hooksStrip } from '../../utils/hookUtils';
 import {
   filledWith,
   jsonObjectOf,
   mergedTextOf,
   objectAt,
-} from '../utils/jsonUtils';
+} from '../../utils/jsonUtils';
 
 // The project's own answers win, a plugin it turned off included; only where our marketplaces are read from is ours.
+// The plugin carries its hooks, so one of ours in the settings is an older run's.
 export const claudeSettingsMerge = (world: string, tree: string, path: string): string => {
-  const theirs = jsonObjectOf(world, path);
+  const current = jsonObjectOf(world, path);
+  const theirs = hooksStrip(current, path);
   const ours = jsonObjectOf(tree, path);
   const theirPlugins = objectAt(theirs, 'enabledPlugins', path);
   const ourPlugins = objectAt(ours, 'enabledPlugins', path);
@@ -20,5 +23,5 @@ export const claudeSettingsMerge = (world: string, tree: string, path: string): 
     },
   };
 
-  return mergedTextOf(world, theirs, merged);
+  return mergedTextOf(world, current, merged);
 };

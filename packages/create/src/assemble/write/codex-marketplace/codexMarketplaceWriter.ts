@@ -9,6 +9,7 @@ import {
 
 import {
   LINTELJS,
+  MARKETPLACE,
   POLICY,
   THIRD_PARTY,
 } from './constants';
@@ -46,8 +47,7 @@ export const codexMarketplaceWriter = (projects: readonly RuleProject[]): JsonFi
     ...LINTELJS,
   };
   const marketplace = {
-    name: 'linteljs',
-    interface: { displayName: 'LintelJS project plugins' },
+    ...MARKETPLACE,
     plugins: [ours, ...thirdParty],
   };
   const files = [jsonFileOf('.agents/plugins/marketplace.json', marketplace)];

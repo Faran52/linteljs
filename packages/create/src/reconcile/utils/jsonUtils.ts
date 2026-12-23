@@ -63,3 +63,17 @@ export const filledWith = (theirs: Share, ours: Share): Share => {
 export const mergedTextOf = (text: string, parsed: Share, merged: Share): string => {
   return isEqual(parsed, merged) ? text : `${JSON.stringify(merged, null, 2)}\n`;
 };
+
+// Null where all that is left is what we write under no name of ours, which is `shape`: the file held nothing else.
+export const strippedTextOf = (text: string, parsed: Share, stripped: Share, shape: Share): string | null => {
+  const isShapeAlone = Object.entries(stripped)
+    .every(([key, value]) => {
+      return isEqual(value, shape[key]);
+    });
+
+  if (isShapeAlone && !isEqual(parsed, stripped)) {
+    return null;
+  }
+
+  return mergedTextOf(text, parsed, stripped);
+};

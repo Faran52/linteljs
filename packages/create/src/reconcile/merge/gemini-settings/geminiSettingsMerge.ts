@@ -2,12 +2,12 @@ import { isString } from 'es-toolkit';
 
 import { type Share } from '@assemble/utils/shareUtils';
 
-import { hooksMerge } from '../utils/hookUtils';
+import { hooksMerge } from '../../utils/hookUtils';
 import {
   jsonObjectOf,
   mergedTextOf,
   objectAt,
-} from '../utils/jsonUtils';
+} from '../../utils/jsonUtils';
 
 // Gemini CLI takes one name or a list.
 const namesOf = ({ fileName }: Share): string[] => {

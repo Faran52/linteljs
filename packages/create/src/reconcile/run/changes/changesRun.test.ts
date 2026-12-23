@@ -9,6 +9,14 @@ import { type Change, type World } from '../../types';
 
 import { changesRun } from './changesRun';
 
+const BLOCK = '<!-- linteljs:begin -->\nours\n<!-- linteljs:end -->\n';
+
+const EMPTY: Tree = {
+  writes: [],
+  dir: '.',
+  shares: [],
+};
+
 const writeOf = (path: string, content: string): TreeWrite => {
   const write: TreeWrite = {
     path,
@@ -364,6 +372,92 @@ describe('changesRun', () => {
         needsApproval: false,
       },
     ]);
+  });
+
+  it.each([
+    ['.claude/settings.json', '{"enabledPlugins":{"linteljs@linteljs":true}}'],
+    ['.cursor/hooks.json', '{"version":1,"hooks":{"stop":[{"command":"node plugins/linteljs/hooks/a.ts"}]}}'],
+    ['.gemini/settings.json', '{"hooks":{"stop":[{"command":"node plugins/linteljs/hooks/a.ts"}]}}'],
+    ['.agents/plugins/marketplace.json', '{"plugins":[{"name":"linteljs"}]}'],
+    ['AGENTS.md', BLOCK],
+    ['apps/web/AGENTS.md', BLOCK],
+  ])('removes a %s that holds ours alone once its agent is dropped', (path, current) => {
+    const changes = changesRun(EMPTY, new Map([[path, current]]));
+
+    expect(changes).toStrictEqual([
+      {
+        kind: 'remove',
+        path,
+        needsApproval: false,
+      },
+    ]);
+  });
+
+  it('takes our entries out of the file of a dropped agent once, between the writes and the removals', () => {
+    const rule = '.cursor/rules/linteljs-testing.mdc';
+    const path = 'AGENTS.md';
+    const tree: Tree = {
+      writes: [writeOf('README.md', 'r\n')],
+      dir: '.',
+      shares: [],
+    };
+    const world: World = new Map([[rule, 'a\n'], [path, `# Mine\n\n${BLOCK}`]]);
+    const changes = changesRun(tree, world);
+    const again = changesRun(EMPTY, new Map([[path, '# Mine\n']]));
+
+    expect(changes).toStrictEqual([
+      {
+        kind: 'create',
+        path: 'README.md',
+        content: 'r\n',
+        needsApproval: false,
+      },
+      {
+        kind: 'update',
+        path,
+        content: '# Mine\n',
+        needsApproval: false,
+      },
+      {
+        kind: 'remove',
+        path: rule,
+        needsApproval: false,
+      },
+    ]);
+
+    expect(again).toStrictEqual([]);
+  });
+
+  it('leaves the AGENTS.md of a project the Tree does not write while the root one is written', () => {
+    const tree: Tree = {
+      writes: [writeOf('AGENTS.md', BLOCK)],
+      dir: '.',
+      shares: [],
+    };
+    const world: World = new Map([['AGENTS.md', BLOCK], ['apps/web/AGENTS.md', BLOCK]]);
+    const changes = changesRun(tree, world);
+
+    expect(changes).toStrictEqual([]);
+  });
+
+  it('leaves an AGENTS.md the Tree writes below the root alone', () => {
+    const path = 'apps/web/AGENTS.md';
+    const changes = changesOf(path, BLOCK, BLOCK);
+
+    expect(changes).toStrictEqual([]);
+  });
+
+  it('never reads a commented settings file that does not name linteljs', () => {
+    const world: World = new Map([['.gemini/settings.json', '{ // mine\n}'], ['.cursor/hooks.json', null]]);
+    const changes = changesRun(EMPTY, world);
+
+    expect(changes).toStrictEqual([]);
+  });
+
+  it('keeps a file that names linteljs and holds no entry of ours', () => {
+    const changes = changesRun(EMPTY, new Map([['AGENTS.md', 'Uses linteljs.\n']]));
+
+    expect(changes).toStrictEqual([]);
   });
 
   it('answers one Change per write, in Tree order', () => {

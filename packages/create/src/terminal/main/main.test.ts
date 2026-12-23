@@ -201,7 +201,7 @@ describe('a create run', () => {
 });
 
 describe('a dropped agent', () => {
-  it('has its rule files deleted and named, and the project\'s own rule beside them kept', async () => {
+  it('has its files deleted and named, and the project\'s own rule beside them kept', async () => {
     const sink = silentPrinter();
     const rules = join(root, 'app', '.cursor', 'rules');
 
@@ -221,9 +221,13 @@ describe('a dropped agent', () => {
     ], depsOf({ printer: sink }));
 
     const left = await readdir(rules);
-    const notices = written
+    const rulePaths = written
       .map((name) => {
-        return `Removed .cursor/rules/${name}: linteljs no longer writes it`;
+        return `.cursor/rules/${name}`;
+      });
+    const notices = ['.cursor/hooks.json', ...rulePaths]
+      .map((path) => {
+        return `Removed ${path}: linteljs no longer writes it`;
       });
     const removed = vi.mocked(sink.notice)
       .mock.calls

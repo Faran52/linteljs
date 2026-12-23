@@ -1,10 +1,15 @@
 import { isNil } from 'es-toolkit';
 
 import { type Tree, type TreeWrite } from '../../../verify/constants';
-import { POLICY, PROJECT_DIR } from '../../constants';
+import {
+  POLICY,
+  PROJECT_DIR,
+  STRIPPED,
+} from '../../constants';
 import {
   type Change,
   type PolicyEntry,
+  type Strip,
   type World,
 } from '../../types';
 import { isRemovable, matches } from '../../utils/patternUtils';
@@ -81,29 +86,72 @@ const assertOnce = (tree: Tree): void => {
   }
 };
 
-// A file of ours that this Tree does not write: the agent was dropped, or the rule holds for no project now.
-const removalsOf = (tree: Tree, world: World): Change[] => {
-  const written = tree.writes
-    .map(({ path }) => {
-      return path;
-    });
-  const paths = new Set(written);
+const removalOf = (path: string): Change => {
+  const removal: Change = {
+    kind: 'remove',
+    path,
+    needsApproval: false,
+  };
 
+  return removal;
+};
+
+const strippedOf = (path: string, current: string, strip: Strip): Change | null => {
+  // Each entry of ours names linteljs, and a file that never does may be one its merge would refuse to read.
+  if (!current.includes('linteljs')) {
+    return null;
+  }
+
+  const content = strip(current, path);
+
+  if (content === null) {
+    return removalOf(path);
+  }
+
+  if (content === current) {
+    return null;
+  }
+
+  const updated: Change = {
+    kind: 'update',
+    path,
+    content,
+    needsApproval: false,
+  };
+
+  return updated;
+};
+
+// Our entries in the merged file of a dropped agent. The root AGENTS.md is written while any agent is left, so its
+// absence is what frees a project's own of the block.
+const stripsOf = (paths: ReadonlySet<string>, world: World): Change[] => {
+  const files = [...world];
+
+  return files
+    .map(([path, current]) => {
+      const local = path.replace(PROJECT_DIR, '');
+      const entry = STRIPPED
+        .find((stripped) => {
+          return stripped.path === local;
+        });
+      const isStale = entry !== undefined && !paths.has(local) && !paths.has(path);
+
+      return isStale && !isNil(current) ? strippedOf(path, current, entry.strip) : null;
+    })
+    .filter((change) => {
+      return change !== null;
+    });
+};
+
+// A file of ours that this Tree does not write: the agent was dropped, or the rule holds for no project now.
+const removalsOf = (paths: ReadonlySet<string>, world: World): Change[] => {
   const found = [...world.keys()];
 
   return found
     .filter((path) => {
       return isRemovable(path) && !paths.has(path);
     })
-    .map((path) => {
-      const removal: Change = {
-        kind: 'remove',
-        path,
-        needsApproval: false,
-      };
-
-      return removal;
-    });
+    .map(removalOf);
 };
 
 export const changesRun = (tree: Tree, world: World): Change[] => {
@@ -116,8 +164,18 @@ export const changesRun = (tree: Tree, world: World): Change[] => {
     .filter((change) => {
       return change !== null;
     });
-  const removals = removalsOf(tree, world);
-  const changes = [...written, ...removals];
+  const writtenPaths = tree.writes
+    .map(({ path }) => {
+      return path;
+    });
+  const paths = new Set(writtenPaths);
+  const strips = stripsOf(paths, world);
+  const removals = removalsOf(paths, world);
+  const changes = [
+    ...written,
+    ...strips,
+    ...removals,
+  ];
 
   return changes;
 };

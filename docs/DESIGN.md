@@ -905,7 +905,8 @@ The runner-switch refusal runs first. Then:
 - **The agent files are written without asking**: the rules in the plugin's `references/`, and the
   `linteljs-*` files in `.cursor/rules/`, `.github/instructions/` and `.agents/rules/`.
   One no project needs now is deleted without asking, and the run names it. Only those names are: `linteljs-*` directly
-  in the three folders, and anything in `references/`. A merged or birth-only file of a dropped agent stays.
+  in the three folders, and anything in `references/`. A birth-only file of a dropped agent stays; a merged one loses our entries
+  (What `sync` may delete).
 - **`AGENTS.md` is a marked block**: sync rewrites what stands between `<!-- linteljs:begin -->` and
   `<!-- linteljs:end -->`, and appends the block to a file with neither marker. One marker alone, the two reversed or
   a repeat is refused, since where the user's text starts would be a guess.
@@ -940,7 +941,12 @@ write goes, so a dropped agent's files do, whatever the earlier answers were. A 
 path, so a project's own file beside ours stays. A plugin file renamed or no longer shipped leaves `PLUGIN_FILES`, and
 its old path has to be added to `REMOVABLE` for a sync to delete it.
 
-A merged file is never deleted, since it may hold the project's own entries.
+A merged file the Tree does not write loses our entries and keeps the project's (`STRIPPED`, `reconcile/strip/`). An
+entry is ours by its `linteljs` name, by a command under `plugins/linteljs/`, or by the markers of `AGENTS.md`; one
+with neither, such as a third-party plugin or `includeCoAuthoredBy`, stays. A file goes only when it held an entry of
+ours and nothing is left but what we write unnamed. One that never says `linteljs` is not parsed, so a project's own
+settings with comments fail no run. The block in a project's `AGENTS.md` goes only when the root one is not written:
+no agent is left then.
 
 ## The agent hooks
 

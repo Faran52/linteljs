@@ -5,7 +5,7 @@ import {
   type ShareValue,
 } from '@assemble/utils/shareUtils';
 
-import { jsonObjectOf } from '../utils/jsonUtils';
+import { jsonObjectOf } from '../../utils/jsonUtils';
 
 import {
   KEPT,

@@ -54,3 +54,8 @@ export const POLICY = {
   installation: 'INSTALLED_BY_DEFAULT',
   authentication: 'ON_INSTALL',
 };
+
+export const MARKETPLACE = {
+  name: 'linteljs',
+  interface: { displayName: 'LintelJS project plugins' },
+};

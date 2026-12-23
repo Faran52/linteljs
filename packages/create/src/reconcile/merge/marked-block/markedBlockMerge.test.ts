@@ -45,7 +45,7 @@ describe('markedBlockMerge', () => {
       `See ${BEGIN}\n\n${TREE}`,
     ],
   ])('appends the block to %s', (_name, world, expected) => {
-    const merged = markedBlockMerge(world, TREE);
+    const merged = markedBlockMerge(world, TREE, 'AGENTS.md');
 
     expect(merged).toBe(expected);
   });
@@ -72,26 +72,26 @@ describe('markedBlockMerge', () => {
       `${NEW}\nafter\n`,
     ],
   ])('replaces the block %s and nothing else', (_name, world, expected) => {
-    const merged = markedBlockMerge(world, TREE);
+    const merged = markedBlockMerge(world, TREE, 'AGENTS.md');
 
     expect(merged).toBe(expected);
   });
 
   it('leaves a file that holds the block already as it is', () => {
     const world = `# Mine\n\n${NEW}\n\nafter\n`;
-    const merged = markedBlockMerge(world, TREE);
+    const merged = markedBlockMerge(world, TREE, 'AGENTS.md');
 
     expect(merged).toBe(world);
   });
 
   it('writes a replaced block in the line endings of a CRLF file', () => {
-    const merged = markedBlockMerge(`# Mine\r\n\r\n${BEGIN}\r\nold\r\n${END}\r\nafter\r\n`, TREE);
+    const merged = markedBlockMerge(`# Mine\r\n\r\n${BEGIN}\r\nold\r\n${END}\r\nafter\r\n`, TREE, 'AGENTS.md');
 
     expect(merged).toBe(`# Mine\r\n\r\n${BEGIN}\r\nnew $& line\r\n${END}\r\nafter\r\n`);
   });
 
   it('writes an appended block in the line endings of a CRLF file', () => {
-    const merged = markedBlockMerge('# Mine\r\n', TREE);
+    const merged = markedBlockMerge('# Mine\r\n', TREE, 'AGENTS.md');
 
     expect(merged).toBe(`# Mine\r\n\r\n${BEGIN}\r\nnew $& line\r\n${END}\r\n`);
   });
@@ -104,7 +104,7 @@ describe('markedBlockMerge', () => {
     ['a second end', `${OLD}\n${END}\n`],
   ])('refuses a file with %s', (_name, world) => {
     expect(() => {
-      return markedBlockMerge(world, TREE);
+      return markedBlockMerge(world, TREE, 'AGENTS.md');
     }).toThrow(new TypeError(`AGENTS.md must hold one ${BEGIN} line before one ${END} line`));
   });
 });

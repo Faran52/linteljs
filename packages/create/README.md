@@ -191,7 +191,8 @@ would strand are yours to port. Otherwise it takes four steps:
    linteljs ships in `plugins/linteljs/`, anything in the plugin's `references/`, a `linteljs-*` file in
    `.github/instructions/`, `.cursor/rules/` or `.agents/rules/`, and `.github/hooks/linteljs.json`. A settings file
    you share with linteljs (`.claude/settings.json`, `.cursor/hooks.json`, `.gemini/settings.json`,
-   `.agents/plugins/marketplace.json`) stays, so take linteljs's entries out of a dropped agent's yourself. No other file is ever deleted.
+   `.agents/plugins/marketplace.json`) and `AGENTS.md` lose linteljs's entries once no agent you kept reads them,
+   and keep yours; one that held linteljs's alone is deleted. No other file is ever deleted.
 2. The `@linteljs/*` versions in `package.json` that are behind are shown as a table, then a y/N. A range that is
    not a version, such as `workspace:*`, is never moved.
 3. The peers `@linteljs/eslint-config` needs that are missing or behind get their own y/N; on yes they are

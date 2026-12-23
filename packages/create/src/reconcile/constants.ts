@@ -9,7 +9,12 @@ import { gitignoreMerge } from './merge/gitignore/gitignoreMerge';
 import { markedBlockMerge } from './merge/marked-block/markedBlockMerge';
 import { packageJsonMerge } from './merge/package-json/packageJsonMerge';
 import { pnpmWorkspaceMerge } from './merge/pnpm-workspace/pnpmWorkspaceMerge';
-import { type PolicyEntry } from './types';
+import { claudeSettingsStrip } from './strip/claude-settings/claudeSettingsStrip';
+import { codexMarketplaceStrip } from './strip/codex-marketplace/codexMarketplaceStrip';
+import { cursorHooksStrip } from './strip/cursor-hooks/cursorHooksStrip';
+import { geminiSettingsStrip } from './strip/gemini-settings/geminiSettingsStrip';
+import { markedBlockStrip } from './strip/marked-block/markedBlockStrip';
+import { type PolicyEntry, type StripEntry } from './types';
 
 // Relative to the workspace root or a project dir, first match wins; a path none matches is ask-backup.
 export const POLICY: readonly PolicyEntry[] = [
@@ -152,6 +157,30 @@ export const REMOVABLE: readonly string[] = [
   `${REFERENCES_DIR}/**`,
   `${HOOKS_DIR}/codexHooks.json`,
   ...Object.values(PLUGIN_FILES).flat(),
+];
+
+// The merged files an agent reads, relative to the workspace root; a project's own AGENTS.md goes by the root's.
+export const STRIPPED: readonly StripEntry[] = [
+  {
+    path: 'AGENTS.md',
+    strip: markedBlockStrip,
+  },
+  {
+    path: '.claude/settings.json',
+    strip: claudeSettingsStrip,
+  },
+  {
+    path: '.cursor/hooks.json',
+    strip: cursorHooksStrip,
+  },
+  {
+    path: '.agents/plugins/marketplace.json',
+    strip: codexMarketplaceStrip,
+  },
+  {
+    path: '.gemini/settings.json',
+    strip: geminiSettingsStrip,
+  },
 ];
 
 export const PROJECT_DIR = /^(?:apps|packages)\/[^/]+\//u;

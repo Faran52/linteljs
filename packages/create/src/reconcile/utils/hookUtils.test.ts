@@ -4,7 +4,11 @@ import {
   it,
 } from 'vitest';
 
-import { hooksMerge } from './hookUtils';
+import {
+  hooksMerge,
+  hooksStrip,
+  isOurs,
+} from './hookUtils';
 
 const OLD = { command: 'node plugins/linteljs/hooks/oldHook.ts' };
 
@@ -89,5 +93,55 @@ describe('hooksMerge', () => {
     expect(() => {
       return hooksMerge({ before: {} }, { before: [OURS] }, 'a.json');
     }).toThrow(new TypeError('before in a.json must hold a list'));
+  });
+});
+
+describe('hooksStrip', () => {
+  it('takes ours out and keeps the rest of the settings in place', () => {
+    const stripped = hooksStrip({
+      hooks: { before: [OLD, OWN] },
+      ui: 'dark',
+    }, 'a.json');
+    const text = JSON.stringify(stripped);
+
+    expect(text).toBe('{"hooks":{"before":[{"command":"node own.ts"}]},"ui":"dark"}');
+  });
+
+  it('drops hooks that held ours alone', () => {
+    const stripped = hooksStrip({
+      hooks: { before: [OLD] },
+      ui: 'dark',
+    }, 'a.json');
+
+    expect(stripped).toStrictEqual({ ui: 'dark' });
+  });
+
+  it.each([
+    [{ hooks: {} }],
+    [{ hooks: { before: [OWN] } }],
+    [{}],
+  ])('answers %j itself, which holds none of ours', (settings) => {
+    const stripped = hooksStrip(settings, 'a.json');
+
+    expect(stripped).toBe(settings);
+  });
+
+  it('refuses hooks that are no object, naming the file', () => {
+    expect(() => {
+      return hooksStrip({ hooks: [] }, 'a.json');
+    }).toThrow(new TypeError('hooks in a.json must hold an object'));
+  });
+});
+
+describe('isOurs', () => {
+  it.each([
+    [OLD, true],
+    [OWN, false],
+    [undefined, false],
+    [{ command: 1 }, false],
+  ])('answers for %j: %s', (hook, expected) => {
+    const answer = isOurs(hook);
+
+    expect(answer).toBe(expected);
   });
 });

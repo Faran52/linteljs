@@ -1,4 +1,9 @@
-import { isEqual, isString } from 'es-toolkit';
+import {
+  isEmptyObject,
+  isEqual,
+  isString,
+  omit,
+} from 'es-toolkit';
 
 import {
   isShare,
@@ -7,9 +12,10 @@ import {
 } from '@assemble/utils/shareUtils';
 import { HOOKS_DIR } from '@assemble/write/constants';
 
-import { listAt } from './jsonUtils';
+import { listAt, objectAt } from './jsonUtils';
 
-const isOurs = (hook: ShareValue): boolean => {
+// Known by the script it runs, which sits in our plugin.
+export const isOurs = (hook: ShareValue | undefined): boolean => {
   if (!isShare(hook)) {
     return false;
   }
@@ -45,9 +51,8 @@ const ownOf = (list: readonly ShareValue[]): ShareValue[] => {
   return own;
 };
 
-// Every entry an earlier run wrote is taken out, an event that held nothing else with it, and the current ones go
-// once after the project's own.
-export const hooksMerge = (theirs: Share, ours: Share, path: string): Share => {
+// An event that held our entries alone goes with them; one the project left empty stays.
+const ownHooksOf = (theirs: Share): Share => {
   const own = Object.entries(theirs)
     .map(([event, list]) => {
       const entry: [string, ShareValue] = [event, Array.isArray(list) ? ownOf(list) : list];
@@ -57,11 +62,36 @@ export const hooksMerge = (theirs: Share, ours: Share, path: string): Share => {
     .filter(([event, list]) => {
       return !isEqual(list, []) || isEqual(theirs[event], []);
     });
-  const merged: Share = Object.fromEntries(own);
+
+  return Object.fromEntries(own);
+};
+
+// Every entry an earlier run wrote is taken out, and the current ones go once after the project's own.
+export const hooksMerge = (theirs: Share, ours: Share, path: string): Share => {
+  const merged = ownHooksOf(theirs);
 
   for (const event of Object.keys(ours)) {
     merged[event] = [...listAt(merged, event, path), ...listAt(ours, event, path)];
   }
 
   return merged;
+};
+
+// The settings without our hooks, and without `hooks` where it held nothing else.
+export const hooksStrip = (settings: Share, path: string): Share => {
+  const theirs = objectAt(settings, 'hooks', path);
+  const own = ownHooksOf(theirs);
+
+  if (isEqual(own, theirs)) {
+    return settings;
+  }
+
+  const stripped: Share = isEmptyObject(own)
+    ? omit(settings, ['hooks'])
+    : {
+        ...settings,
+        hooks: own,
+      };
+
+  return stripped;
 };

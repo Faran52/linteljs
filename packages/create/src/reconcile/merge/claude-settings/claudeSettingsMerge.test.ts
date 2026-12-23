@@ -12,12 +12,14 @@ const textOf = (settings: object): string => {
   return `${JSON.stringify(settings, null, 2)}\n`;
 };
 
-const TREE = textOf({
+const SETTINGS = {
   includeCoAuthoredBy: false,
   statusLine: { command: 'ours' },
   enabledPlugins: { 'linteljs@linteljs': true },
   extraKnownMarketplaces: { linteljs: { source: 'ours' } },
-});
+};
+
+const TREE = textOf(SETTINGS);
 
 describe('claudeSettingsMerge', () => {
   it('keeps every setting of the project and adds ours after them', () => {
@@ -62,6 +64,22 @@ describe('claudeSettingsMerge', () => {
     const expected = textOf({
       ...own,
       extraKnownMarketplaces: { linteljs: { source: 'ours' } },
+    });
+
+    expect(merged).toBe(expected);
+  });
+
+  it('takes out a hook of ours, which the plugin carries, and keeps one of the project', () => {
+    const own = { command: 'own' };
+    const old = { command: 'node plugins/linteljs/hooks/oldHook.ts' };
+    const world = textOf({
+      ...SETTINGS,
+      hooks: { Stop: [{ hooks: [old, own] }], PreToolUse: [{ hooks: [old] }] },
+    });
+    const merged = claudeSettingsMerge(world, TREE, PATH);
+    const expected = textOf({
+      ...SETTINGS,
+      hooks: { Stop: [{ hooks: [own] }] },
     });
 
     expect(merged).toBe(expected);

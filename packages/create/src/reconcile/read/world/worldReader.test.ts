@@ -107,7 +107,30 @@ describe('worldReader', () => {
       'plugins/linteljs/hooks/mineHook.ts',
     ];
 
-    for (const file of files) {
+    const merged = [
+      'AGENTS.md',
+      '.claude/settings.json',
+      '.cursor/hooks.json',
+      '.agents/plugins/marketplace.json',
+      '.gemini/settings.json',
+      'apps/web/AGENTS.md',
+      'packages/ui/AGENTS.md',
+    ];
+    const others = [
+      'apps/AGENTS.md',
+      'apps/web/src/AGENTS.md',
+      'docs/AGENTS.md',
+      'apps/web/.claude/settings.json',
+      'packages/kit/README.md',
+    ];
+
+    const planted = [
+      ...files,
+      ...merged,
+      ...others,
+    ];
+
+    for (const file of planted) {
       const folder = dirname(file);
 
       await mkdir(join(root, folder), { recursive: true });
@@ -137,6 +160,7 @@ describe('worldReader', () => {
       `${references}/testing.md`,
       'plugins/linteljs/hooks/gitSafetyGuardHook.ts',
       'plugins/linteljs/hooks/utils/hostUtils.ts',
+      ...merged,
     ]);
   });
 });

@@ -1,10 +1,10 @@
-import { hooksMerge } from '../utils/hookUtils';
+import { hooksMerge } from '../../utils/hookUtils';
 import {
   filledWith,
   jsonObjectOf,
   mergedTextOf,
   objectAt,
-} from '../utils/jsonUtils';
+} from '../../utils/jsonUtils';
 
 export const cursorHooksMerge = (world: string, tree: string, path: string): string => {
   const theirs = jsonObjectOf(world, path);

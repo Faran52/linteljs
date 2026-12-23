@@ -2,7 +2,11 @@ import { HOOKS_DIR } from '../constants';
 import { type JsonFile, jsonFileOf } from '../utils/jsonFileUtils';
 import { projectsWith, type RuleProject } from '../utils/ruleGroupUtils';
 
-import { EDIT, SHELL } from './constants';
+import {
+  CONTEXT,
+  EDIT,
+  SHELL,
+} from './constants';
 
 interface GeminiCommand {
   type: 'command';
@@ -39,10 +43,7 @@ export const geminiSettingsWriter = (projects: readonly RuleProject[]): JsonFile
   }
 
   const settings = {
-    // Gemini CLI reads GEMINI.md alone until it is told otherwise; that stays listed, so a project's own still loads.
-    context: {
-      fileName: ['AGENTS.md', 'GEMINI.md'],
-    },
+    context: CONTEXT,
     // No commit gate: the AfterTool payload documents no exit status to record a check by.
     hooks: {
       BeforeTool: [hookOf('gitSafetyGuard', SHELL), hookOf('generatedFileGuard', EDIT)],

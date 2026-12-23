@@ -11,7 +11,7 @@ import {
   jsonObjectOf,
   listAt,
   mergedTextOf,
-} from '../utils/jsonUtils';
+} from '../../utils/jsonUtils';
 
 const named = (plugins: readonly ShareValue[], plugin: Share): Share | undefined => {
   return plugins

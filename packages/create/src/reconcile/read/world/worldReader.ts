@@ -7,12 +7,19 @@ import {
 import { uniq, zip } from 'es-toolkit';
 
 import { type TextReader } from '@assemble/build/tree/treeBuild';
-import { filesUnder, readIfPresent } from '@disk';
+import {
+  directoriesIn,
+  entryExists,
+  filesUnder,
+  readIfPresent,
+} from '@disk';
 
 import { type Tree } from '../../../verify/constants';
-import { REMOVABLE } from '../../constants';
+import { REMOVABLE, STRIPPED } from '../../constants';
 import { type World } from '../../types';
 import { isRemovable } from '../../utils/patternUtils';
+
+const PROJECT_PARENTS = ['apps', 'packages'];
 
 // What an earlier run wrote under our names, which this Tree may no longer hold.
 const removableIn = async (root: string): Promise<string[]> => {
@@ -38,13 +45,47 @@ const removableIn = async (root: string): Promise<string[]> => {
     .filter(isRemovable);
 };
 
+// The merged files an earlier run may have left entries in, a project's own AGENTS.md included.
+const strippedIn = async (root: string): Promise<string[]> => {
+  const parents = PROJECT_PARENTS
+    .map(async (parent) => {
+      const names = await directoriesIn(join(root, parent));
+
+      return names
+        .map((name) => {
+          return posix.join(parent, name, 'AGENTS.md');
+        });
+    });
+  const perParent = await Promise.all(parents);
+  const shared = STRIPPED
+    .map(({ path }) => {
+      return path;
+    });
+  const paths = [...shared, ...perParent.flat()];
+  const lookups = paths
+    .map(async (path) => {
+      return await entryExists(join(root, path));
+    });
+  const present = await Promise.all(lookups);
+
+  return paths
+    .filter((_path, index) => {
+      return present[index];
+    });
+};
+
 export const worldReader = async (tree: Tree, root: string, read: TextReader = readIfPresent): Promise<World> => {
   const written = tree.writes
     .map((write) => {
       return write.path;
     });
   const removable = await removableIn(root);
-  const paths = uniq([...written, ...removable]);
+  const stripped = await strippedIn(root);
+  const paths = uniq([
+    ...written,
+    ...removable,
+    ...stripped,
+  ]);
   const texts = await Promise.all(paths
     .map(async (path) => {
       const full = join(root, path);

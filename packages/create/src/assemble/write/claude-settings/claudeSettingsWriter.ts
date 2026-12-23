@@ -8,7 +8,11 @@ import {
   type RuleProject,
 } from '../utils/ruleGroupUtils';
 
-import { MARKETPLACE_REPOS, PLUGIN_MARKETPLACES } from './constants';
+import {
+  MARKETPLACE_REPOS,
+  PLUGIN_MARKETPLACES,
+  UNNAMED_SETTINGS,
+} from './constants';
 
 interface StatusLine {
   type: 'command';
@@ -79,8 +83,7 @@ export const claudeSettingsWriter = (projects: readonly RuleProject[]): JsonFile
       return entry;
     });
   const settings = {
-    // Claude Code appends `Co-Authored-By` by default, and the generated rules ban rewriting a commit.
-    includeCoAuthoredBy: false,
+    ...UNNAMED_SETTINGS,
     statusLine: {
       ...statusLineOf('mainStatusLineHook.ts'),
       refreshInterval: 5,

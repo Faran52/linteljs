@@ -10,6 +10,7 @@ import {
   listAt,
   mergedTextOf,
   objectAt,
+  strippedTextOf,
 } from './jsonUtils';
 
 describe('jsonObjectOf', () => {
@@ -118,5 +119,37 @@ describe('mergedTextOf', () => {
     const text = mergedTextOf('{}', {}, { a: 1 });
 
     expect(text).toBe('{\n  "a": 1\n}\n');
+  });
+});
+
+describe('strippedTextOf', () => {
+  const SHAPE = { version: 1 };
+
+  it('answers null where no more than the shape is left', () => {
+    const emptied = strippedTextOf('text', { ours: 1 }, {}, SHAPE);
+    const shaped = strippedTextOf('text', {
+      version: 1,
+      ours: 1,
+    }, { version: 1 }, SHAPE);
+
+    expect(emptied).toBeNull();
+    expect(shaped).toBeNull();
+  });
+
+  it('answers the rest where it holds more, or another value under a key of the shape', () => {
+    const more = strippedTextOf('text', { ours: 1 }, {
+      version: 1,
+      own: 1,
+    }, SHAPE);
+    const other = strippedTextOf('text', { ours: 1 }, { version: 2 }, SHAPE);
+
+    expect(more).toBe('{\n  "version": 1,\n  "own": 1\n}\n');
+    expect(other).toBe('{\n  "version": 2\n}\n');
+  });
+
+  it('keeps the text where nothing was taken out, the shape alone included', () => {
+    const text = strippedTextOf('text', { version: 1 }, { version: 1 }, SHAPE);
+
+    expect(text).toBe('text');
   });
 });
