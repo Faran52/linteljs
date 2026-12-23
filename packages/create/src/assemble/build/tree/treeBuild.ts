@@ -43,6 +43,7 @@ import {
 } from '../../utils/shareUtils';
 import { bannedPatternsWriter } from '../../write/banned-patterns/bannedPatternsWriter';
 import { localeWriter } from '../../write/locale/localeWriter';
+import { standardPathsWriter } from '../../write/standard-paths/standardPathsWriter';
 import { picksOf } from '../../write/utils/ruleGroupUtils';
 
 import {
@@ -397,6 +398,28 @@ const localisedOf = (writes: readonly TreeWrite[], share: Share, { mocking }: An
     });
 };
 
+const standardOf = (writes: readonly TreeWrite[], share: Share, answers: Answered): readonly TreeWrite[] => {
+  const { config } = shareOf(share, 'place');
+
+  if (!isString(config)) {
+    return writes;
+  }
+
+  const standard = posix.join(config, 'standard.ts');
+  const agents = picksOf(answers, 'agents');
+
+  return writes
+    .map((write) => {
+      if (write.path !== standard) {
+        return write;
+      }
+
+      const content = standardPathsWriter(write.content, agents);
+
+      return writeOf(write.path, content, write.source);
+    });
+};
+
 const isSource = ({ path }: TreeWrite): boolean => {
   return path.startsWith('src/');
 };
@@ -425,6 +448,7 @@ const projectBuild = async (
   const placed = zipWith(placedFiles, layerTexts, (file, { text }) => {
     return writeOf(file.path, file.text ?? text, file.source);
   });
+  const localised = localisedOf(placed, share, answers);
   const projectWrites = await projectWritesOf(project.project, answers, read);
   const [sources, tooling] = partition(projectWrites, isSource);
   const shellWrites = await unplacedOf(shell, read);
@@ -442,7 +466,7 @@ const projectBuild = async (
     ...project,
     tooling,
     own: [
-      ...localisedOf(placed, share, answers),
+      ...standardOf(localised, share, answers),
       ...sources,
       ...shellWrites,
       ...generated,

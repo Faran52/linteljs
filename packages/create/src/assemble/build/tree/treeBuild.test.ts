@@ -1947,6 +1947,17 @@ describe('the files an agent reads', () => {
     expect(plugin).toStrictEqual([]);
   });
 
+  it.each([
+    [['codex'], true],
+    [[], false],
+  ])('are named on the About page with %s: %s', async (agents, isNamed) => {
+    const tree = await agentTreeOf('vite-react', { agents });
+    const standard = contentOf(tree, 'src/config/standard.ts');
+
+    expect(standard).toContain("path: 'eslint.config.ts'");
+    expect(standard?.includes('plugins/linteljs')).toBe(isNamed);
+  });
+
   it.each(['single', 'monorepo'])('come with the plugin files of the one agent in a %s tree', async (layout) => {
     const tree = await agentTreeOf('vite-react', {
       layout,
