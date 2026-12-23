@@ -15,7 +15,8 @@ when a version's change lives in a sibling it is described there instead:
   scaffolder wrote: dependencies, env files, `.DS_Store`, Yarn's state on Yarn, and the build and cache output of
   the target's official scaffolder.
 - **`--skip-scaffold` is now `--existing`, and `--fresh` is gone.** `--existing` runs in the directory that already
-  exists rather than making `<name>/`.
+  exists rather than making `<name>/`. It writes the tooling and never a starter file, takes no name, and refuses
+  a run that asks nothing and names no `--target`.
 - **The package manager is no longer asked.** The manager that runs `create` is the project's, read from
   `npm_config_user_agent`, else a lockfile in the directory, else npm, and recorded with its exact version. One
   below its floor is refused, never upgraded: pnpm 10.26, npm 9.6.5, Yarn 4, Bun 1.4. Yarn 1 is refused too.

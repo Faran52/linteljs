@@ -48,12 +48,13 @@ export const changesWrite = async (
     }
 
     if (change.kind === 'conflict') {
+      const { replaces = change.path } = change;
+
       if (!approved(change.path)) {
-        onNotice(`Kept ${change.path} as it is: replacing it was declined`);
+        onNotice(`Kept ${replaces} as it is: replacing it was declined`);
         continue;
       }
 
-      const { replaces = change.path } = change;
       const replacedPath = await safeProjectPath(root, replaces);
       const backup = await freeBackup(root, replaces);
       const backupPath = await safeProjectPath(root, backup);

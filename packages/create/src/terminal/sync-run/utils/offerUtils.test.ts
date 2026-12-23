@@ -15,7 +15,6 @@ import {
   lintConfigOffer,
   type Offer,
   peersOffer,
-  prefixOf,
   upgradesOffer,
 } from './offerUtils';
 
@@ -49,14 +48,6 @@ const depsOf = (overrides: Partial<MainDeps> = {}): MainDeps => {
 
   return deps;
 };
-
-it('prefixes a project\'s lines with its dir, and the root\'s with nothing', () => {
-  const web = prefixOf('apps/web');
-  const root = prefixOf('.');
-
-  expect(web).toBe('apps/web: ');
-  expect(root).toBe('');
-});
 
 it('shows the @linteljs versions as a table, one aligned row each', () => {
   const offer = upgradesOffer('.', MOVES);

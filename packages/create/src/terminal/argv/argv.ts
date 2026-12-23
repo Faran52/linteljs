@@ -9,6 +9,9 @@ import packageJson from '../../../package.json' with { type: 'json' };
 import {
   ADD_BESIDE_PROJECT,
   CLI_OPTIONS,
+  EXISTING_BESIDE_ADD,
+  EXISTING_BESIDE_SYNC,
+  EXISTING_LAYOUT,
   PACKAGE_NAME_RULE,
   PROJECT_DIR_NAME_RULE,
   PROJECT_NAME_RULE,
@@ -31,6 +34,7 @@ export interface CliOptions {
   answers: Answered;
   projects: ProjectFlags[];
   strayFlags: string[];
+  existing: boolean;
   add?: string;
   // The workspace answer flags given, which an --add takes from the config.
   workspaceFlags: string[];
@@ -80,6 +84,7 @@ export const parseCliArgs = (argv: readonly string[], questions: readonly Questi
     answers,
     projects,
     strayFlags: strays,
+    existing: values.existing,
     ...(values.add === undefined ? {} : { add: values.add }),
     workspaceFlags,
     unexpectedArguments,
@@ -144,6 +149,32 @@ const addError = ({
   return addNameError(add);
 };
 
+const existingError = ({
+  command,
+  existing,
+  add,
+  name,
+  answers,
+}: CliOptions): string | undefined => {
+  if (!existing) {
+    return undefined;
+  }
+
+  if (command === 'sync') {
+    return EXISTING_BESIDE_SYNC;
+  }
+
+  if (add !== undefined) {
+    return EXISTING_BESIDE_ADD;
+  }
+
+  if (answers.layout === 'monorepo') {
+    return EXISTING_LAYOUT;
+  }
+
+  return name === '' ? undefined : `--existing runs in this directory and takes no name: ${name}`;
+};
+
 const projectsError = (options: CliOptions): string | undefined => {
   const { projects, strayFlags } = options;
 
@@ -184,7 +215,7 @@ export const argumentError = (options: CliOptions): string | undefined => {
     return `Unexpected argument${plural}: ${unexpectedArguments.join(', ')}`;
   }
 
-  return addError(options) ?? projectsError(options) ?? projectNameError(options.name);
+  return existingError(options) ?? addError(options) ?? projectsError(options) ?? projectNameError(options.name);
 };
 
 export const usage = (questions: readonly Question[]): string => {

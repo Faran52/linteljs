@@ -327,6 +327,20 @@ describe('the command line', () => {
     expect(recorded).toMatch(/"name": "web"[^]*"name": "core"/u);
   });
 
+  it('hands --existing to the existing run, in the working directory', async () => {
+    await main([
+      '--existing',
+      '--no-install',
+      '--target',
+      'typescript',
+    ], depsOf());
+
+    const written = await filesUnder(root);
+
+    expect(written).toContain('linteljs.config.json');
+    expect(written).not.toContain('src/index.ts');
+  });
+
   it('hands sync to the sync run, with no terminal, in the working directory', async () => {
     await main(CREATE, depsOf());
 

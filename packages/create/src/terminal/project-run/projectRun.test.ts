@@ -8,6 +8,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { byName } from '@mocks/byName';
 import { scriptedPrompter } from '@mocks/scriptedPrompter';
 import { silentPrinter } from '@mocks/silentPrinter';
 import {
@@ -22,6 +23,7 @@ import {
 import { catalogsReader } from '@choices/read/catalogs/catalogsReader';
 import { type Answered, manifestReader } from '@choices/read/manifest/manifestReader';
 import { TEMPLATES_ROOT } from '@disk';
+import { type Change } from '@reconcile/types';
 import { type RawAnswers } from '@resolve/types';
 import { runSpawn } from '@spawns';
 
@@ -193,6 +195,69 @@ describe('a conflict', () => {
 
     expect(after).not.toBe(CHANGED);
     expect(messages).toStrictEqual([]);
+  });
+});
+
+describe('a run with an outline of its own', () => {
+  const outlined = (isYes: boolean): ProjectRun => {
+    const replacing = ['eslint.config.js', 'eslint.config.ts']
+      .map((replaces) => {
+        const change: Change = {
+          kind: 'conflict',
+          path: 'eslint.config.ts',
+          content: 'ours\n',
+          needsApproval: true,
+          replaces,
+        };
+
+        return change;
+      });
+
+    return singleOf({}, {
+      isYes,
+      outlineOf: async () => {
+        const outline = {
+          changes: replacing,
+          notices: ['Said after'],
+        };
+
+        return await Promise.resolve(outline);
+      },
+    });
+  };
+
+  beforeEach(async () => {
+    await writeFile(join(root, 'eslint.config.js'), 'js\n');
+    await writeFile(join(root, 'eslint.config.ts'), 'ts\n');
+  });
+
+  it('writes that alone, then says its notices', async () => {
+    const deps = depsOf();
+
+    await projectRun(outlined(true), deps);
+
+    const files = await readdir(root);
+    const sorted = files.toSorted(byName);
+    const notices = noticesOf(deps);
+
+    expect(sorted).toStrictEqual([
+      'eslint.config.js.bak',
+      'eslint.config.ts',
+      'eslint.config.ts.bak',
+    ]);
+
+    expect(notices[0]).toBe('Said after');
+  });
+
+  it('asks once for a file that several move aside for', async () => {
+    const { prompter, messages } = scriptedPrompter();
+
+    await projectRun(outlined(false), depsOf({ prompter }));
+
+    expect(messages).toStrictEqual([
+      'Replace eslint.config.js, eslint.config.ts with eslint.config.ts? The current files are kept as '
+      + 'eslint.config.js.bak, eslint.config.ts.bak.',
+    ]);
   });
 });
 

@@ -16,6 +16,9 @@ import {
 } from './argv';
 import {
   ADD_BESIDE_PROJECT,
+  EXISTING_BESIDE_ADD,
+  EXISTING_BESIDE_SYNC,
+  EXISTING_LAYOUT,
   PROJECT_DIR_NAME_RULE,
   PROJECT_NEEDS_MONOREPO,
   USAGE_HEAD,
@@ -48,6 +51,7 @@ describe('parseCliArgs', () => {
       answers: {},
       projects: [],
       strayFlags: [],
+      existing: false,
       workspaceFlags: [],
       unexpectedArguments: [],
       yes: false,
@@ -276,6 +280,38 @@ describe('argumentError', () => {
     const error = errorOf('--target', 'next', '--languages', 'en', '--project', 'web');
 
     expect(error).toBe("--target, --languages before the first --project: a project's flags follow its --project.");
+  });
+
+  it('takes --existing with the answers of a single repo', () => {
+    const { existing } = parsed('--existing', '--target', 'next');
+    const error = errorOf('--existing', '--target', 'next', '--layout', 'single');
+
+    expect(existing).toBe(true);
+    expect(error).toBeUndefined();
+  });
+
+  it.each([
+    [['sync', '--existing'], EXISTING_BESIDE_SYNC],
+    [[
+      '--existing',
+      '--add',
+      'ui',
+    ], EXISTING_BESIDE_ADD],
+    [[
+      '--existing',
+      '--layout',
+      'monorepo',
+    ], EXISTING_LAYOUT],
+    [[
+      '--existing',
+      '--project',
+      'web',
+    ], EXISTING_LAYOUT],
+    [['my-app', '--existing'], '--existing runs in this directory and takes no name: my-app'],
+  ])('refuses %j', (argv, message) => {
+    const error = errorOf(...argv);
+
+    expect(error).toBe(message);
   });
 
   it('refuses --project with --layout single', () => {

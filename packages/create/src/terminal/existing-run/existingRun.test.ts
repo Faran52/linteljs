@@ -1,0 +1,290 @@
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { scriptedPrompter } from '@mocks/scriptedPrompter';
+import { silentPrinter } from '@mocks/silentPrinter';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
+
+import { manifestReader } from '@choices/read/manifest/manifestReader';
+import { filesUnder } from '@disk';
+import { packageManagerSpawn, runSpawn } from '@spawns';
+
+import { main } from '../main/main';
+import { type MainDeps } from '../types';
+
+import { EXISTING_MONOREPO, EXISTING_NEEDS_TARGET } from './constants';
+import { type Existing, existingRun } from './existingRun';
+
+vi.mock('@spawns', () => {
+  const error = new Error('git is stubbed');
+  const missing = { error };
+  const spawns = {
+    gitSpawn: vi.fn(() => {
+      return missing;
+    }),
+    nodeSpawn: vi.fn(),
+    packageManagerSpawn: vi.fn(),
+    runSpawn: vi.fn(),
+  };
+
+  return spawns;
+});
+
+const questions = await manifestReader();
+
+const SETUP_NOTICE = 'vitest.config.ts runs __mocks__/setupTests.ts';
+
+const YES: Existing = {
+  answers: { target: 'vite-react' },
+  yes: true,
+  install: false,
+};
+
+let parent = '';
+let root = '';
+
+const depsOf = (overrides: Partial<MainDeps> = {}): MainDeps => {
+  const deps: MainDeps = {
+    prompter: scriptedPrompter().prompter,
+    printer: silentPrinter(),
+    cwd: root,
+    isTerminal: true,
+    ...overrides,
+  };
+
+  return deps;
+};
+
+const textOf = async (path: string): Promise<string> => {
+  return await readFile(join(root, path), 'utf8');
+};
+
+const textsUnder = async (): Promise<Record<string, string>> => {
+  const files = await filesUnder(root);
+  const reads = files
+    .map(async (file) => {
+      const text = await textOf(file);
+      const entry: [string, string] = [file, text];
+
+      return entry;
+    });
+  const entries = await Promise.all(reads);
+
+  return Object.fromEntries(entries);
+};
+
+const noticesOf = ({ printer }: MainDeps): string[] => {
+  return vi.mocked(printer.notice)
+    .mock.calls
+    .map(([message]) => {
+      return message;
+    });
+};
+
+beforeEach(async () => {
+  const prefix = join(tmpdir(), 'linteljs-existing-');
+
+  parent = await mkdtemp(prefix);
+  root = join(parent, 'checkout');
+  await mkdir(root);
+  vi.stubEnv('npm_config_user_agent', 'pnpm/12.5.1 npm/? node/? darwin arm64');
+});
+
+afterEach(async () => {
+  vi.unstubAllEnvs();
+  vi.clearAllMocks();
+
+  await rm(parent, {
+    recursive: true,
+    force: true,
+  });
+});
+
+describe('a project with no config of ours', () => {
+  beforeEach(async () => {
+    await mkdir(join(root, 'src'));
+    await writeFile(join(root, 'src', 'main.tsx'), 'mine\n');
+    await writeFile(join(root, 'vite.config.ts'), 'mine\n');
+    await writeFile(join(root, 'eslint.config.js'), 'mine\n');
+    await writeFile(join(root, 'package.json'), '{ "name": "@acme/shop", "scripts": { "deploy": "./deploy.sh" } }\n');
+  });
+
+  it('takes the standard and keeps its source, build config, name and scripts', async () => {
+    await existingRun(YES, questions, depsOf());
+
+    const texts = await textsUnder();
+    const source = Object.keys(texts)
+      .filter((path) => {
+        return /^(?:src|public|__mocks__)\//u.test(path);
+      });
+
+    expect(source).toStrictEqual([
+      'src/config/linteljs.ts',
+      'src/main.tsx',
+    ]);
+
+    expect(texts['src/main.tsx']).toBe('mine\n');
+    expect(texts['vite.config.ts']).toBe('mine\n');
+    expect(texts['eslint.config.js.bak']).toBe('mine\n');
+    expect(texts['eslint.config.js']).toBeUndefined();
+    expect(texts['eslint.config.ts']).toContain('linteljs(');
+    expect(texts['linteljs.config.json']).toContain('"layout": "single"');
+    expect(texts['package.json']).toMatch(/"name": "@acme\/shop"[^]*"deploy": "\.\/deploy\.sh"[^]*"lint:fix"/u);
+    expect(texts['src/config/linteljs.ts']).toContain('NAME = \'shop\'');
+  });
+
+  it('names the setup file the new Vitest config runs, and only where it is missing', async () => {
+    const without = depsOf();
+    const again = depsOf();
+
+    await existingRun(YES, questions, without);
+    await existingRun(YES, questions, again);
+
+    const first = noticesOf(without)
+      .filter((notice) => {
+        return notice.startsWith(SETUP_NOTICE);
+      });
+    const second = noticesOf(again)
+      .filter((notice) => {
+        return notice.startsWith(SETUP_NOTICE);
+      });
+
+    expect(first).toHaveLength(1);
+    expect(second).toStrictEqual([]);
+  });
+
+  it('asks the framework first and never the layout', async () => {
+    const { prompter, messages } = scriptedPrompter({ Framework: ['typescript'] });
+
+    await existingRun({
+      ...YES,
+      answers: {},
+      yes: false,
+    }, questions, depsOf({ prompter }));
+
+    const recorded = await textOf('linteljs.config.json');
+
+    expect(messages[0]).toBe('Framework');
+    expect(messages).not.toContain('Repository layout');
+
+    expect(messages).toContain('Replace eslint.config.js with eslint.config.ts? The current file is kept as '
+      + 'eslint.config.js.bak.');
+
+    expect(recorded).toContain('"target": "typescript"');
+  });
+
+  it('refuses --yes with no framework named, writing nothing', async () => {
+    const before = await textsUnder();
+    const running = existingRun({
+      ...YES,
+      answers: { styling: 'tailwind' },
+    }, questions, depsOf());
+
+    await expect(running).rejects.toThrow(EXISTING_NEEDS_TARGET);
+
+    const after = await textsUnder();
+
+    expect(after).toStrictEqual(before);
+  });
+
+  it('refuses a test runner the framework no longer runs on, writing nothing', async () => {
+    await writeFile(join(root, 'package.json'), '{ "devDependencies": { "jest": "^30.0.0" } }\n');
+
+    const before = await textsUnder();
+    const running = existingRun(YES, questions, depsOf());
+
+    await expect(running).rejects.toThrow('create --existing changes no runner');
+
+    const after = await textsUnder();
+
+    expect(after).toStrictEqual(before);
+  });
+
+  it('throws the host refusal', async () => {
+    vi.stubEnv('npm_config_user_agent', '');
+    vi.mocked(packageManagerSpawn).mockReturnValueOnce(undefined);
+
+    const running = existingRun(YES, questions, depsOf());
+
+    await expect(running).rejects.toThrow('npm');
+  });
+});
+
+it('takes the directory\'s name where package.json records none', async () => {
+  await writeFile(join(root, 'package.json'), '{ "name": "Not A Name" }\n');
+  await existingRun(YES, questions, depsOf());
+
+  const record = await textOf('src/config/linteljs.ts');
+
+  expect(record).toContain('NAME = \'checkout\'');
+});
+
+describe('a workspace linteljs wrote', () => {
+  const createIn = async (...argv: string[]): Promise<void> => {
+    await main([
+      'shop',
+      '--no-install',
+      ...argv,
+    ], depsOf({ cwd: parent }));
+
+    root = join(parent, 'shop');
+  };
+
+  it('changes nothing in a project it has just created, on its recorded answers', async () => {
+    await createIn('--target', 'next', '--styling', 'tailwind');
+
+    const before = await textsUnder();
+
+    vi.stubEnv('npm_config_user_agent', 'npm/12.0.0 node/v26.0.0 darwin arm64');
+
+    await existingRun({
+      ...YES,
+      answers: {},
+    }, questions, depsOf());
+
+    const after = await textsUnder();
+
+    expect(after).toStrictEqual(before);
+  });
+
+  it('installs on the recorded manager unless told not to', async () => {
+    vi.mocked(runSpawn).mockResolvedValue({
+      status: 0,
+      output: '',
+    });
+
+    await createIn('--target', 'vite-react');
+    vi.stubEnv('npm_config_user_agent', 'npm/12.0.0 node/v26.0.0 darwin arm64');
+
+    await existingRun({
+      ...YES,
+      install: true,
+    }, questions, depsOf());
+
+    const [first] = vi.mocked(runSpawn).mock.calls;
+
+    expect(first?.slice(0, 2)).toStrictEqual(['pnpm', ['install']]);
+  });
+
+  it('refuses a monorepo', async () => {
+    await createIn('--project', 'web');
+
+    const running = existingRun(YES, questions, depsOf());
+
+    await expect(running).rejects.toThrow(EXISTING_MONOREPO);
+  });
+});

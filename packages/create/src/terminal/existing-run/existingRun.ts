@@ -1,0 +1,148 @@
+import { basename, join } from 'node:path';
+
+import { isJsonObject, parsedAs } from '@utils/objectUtils';
+
+import { CONFIG_PATH } from '@answers/constants';
+import { Refused } from '@choices/errors/refused/refusedError';
+import { catalogsReader } from '@choices/read/catalogs/catalogsReader';
+import { type Answered, type Question } from '@choices/read/manifest/manifestReader';
+import { targetOf } from '@choices/utils/shellUtils';
+import {
+  entryExists,
+  readIfPresent,
+  TEMPLATES_ROOT,
+} from '@disk';
+import { projectAsk } from '@prompt/ask/project/projectAsk';
+import { lintConfigsReader } from '@reconcile/read/lint-configs/lintConfigsReader';
+import { standardRun } from '@reconcile/run/standard/standardRun';
+import { type RawAnswers } from '@resolve/types';
+
+import { isValidProjectName } from '../argv/utils/projectNameUtils';
+import { defaultsPrompter } from '../defaults-prompter/defaultsPrompter';
+import { hostOf } from '../host/host';
+import { type Planning } from '../project-plan/projectPlan';
+import { projectRun } from '../project-run/projectRun';
+import { type MainDeps } from '../types';
+import { recordedRawOf, recordedRead } from '../utils/recordedUtils';
+import { runnerCheck } from '../utils/runnerUtils';
+
+import { EXISTING_MONOREPO, EXISTING_NEEDS_TARGET } from './constants';
+import { setupNoticesOf } from './utils/setupUtils';
+
+export interface Existing {
+  answers: Answered;
+  yes: boolean;
+  install: boolean;
+}
+
+interface NamedManifest {
+  name: string;
+}
+
+const isNamed = (value: unknown): value is NamedManifest => {
+  return isJsonObject(value) && 'name' in value && typeof value.name === 'string' && isValidProjectName(value.name);
+};
+
+const nameOf = async (root: string): Promise<string> => {
+  const text = await readIfPresent(join(root, 'package.json'));
+  const manifest = parsedAs(text, isNamed);
+
+  return manifest?.name ?? basename(root);
+};
+
+// On the manager and the answers the config records.
+const recordedPlanning = async (
+  { install }: Existing,
+  questions: readonly Question[],
+  { cwd }: MainDeps,
+): Promise<Planning> => {
+  const { workspace, catalogOf } = await recordedRead(cwd, questions);
+
+  if (workspace.answers.layout === 'monorepo') {
+    throw new Refused(EXISTING_MONOREPO);
+  }
+
+  const planning: Planning = {
+    raw: recordedRawOf(cwd, workspace, workspace.projects, install),
+    questions,
+    catalogOf,
+  };
+
+  return planning;
+};
+
+const askedPlanning = async (
+  {
+    answers,
+    yes,
+    install,
+  }: Existing,
+  questions: readonly Question[],
+  { cwd, prompter }: MainDeps,
+): Promise<Planning> => {
+  if (yes && answers.target === undefined) {
+    throw new Refused(EXISTING_NEEDS_TARGET);
+  }
+
+  const host = await hostOf(cwd);
+
+  if (typeof host === 'string') {
+    throw new Refused(host);
+  }
+
+  const answered = await projectAsk(yes ? defaultsPrompter : prompter, questions, {
+    ...answers,
+    layout: 'single',
+  });
+  const target = targetOf(answered);
+  const raw: RawAnswers = {
+    directory: cwd,
+    projects: [{ answered }],
+    host,
+    install,
+  };
+  const catalogOf = await catalogsReader(questions, TEMPLATES_ROOT, [target]);
+  const planning: Planning = {
+    raw,
+    questions,
+    catalogOf,
+  };
+
+  return planning;
+};
+
+// Brings the single project at `deps.cwd` under the standard, and leaves its source alone.
+export const existingRun = async (
+  existing: Existing,
+  questions: readonly Question[],
+  deps: MainDeps,
+): Promise<void> => {
+  const { cwd } = deps;
+  const isRecorded = await entryExists(join(cwd, CONFIG_PATH));
+  const { raw, catalogOf } = isRecorded
+    ? await recordedPlanning(existing, questions, deps)
+    : await askedPlanning(existing, questions, deps);
+  const workspaceName = await nameOf(cwd);
+
+  await projectRun({
+    raw: {
+      ...raw,
+      workspaceName,
+    },
+    questions,
+    catalogOf,
+    isYes: existing.yes,
+    outlineOf: async (tree, world) => {
+      runnerCheck(tree, world, 'create --existing');
+
+      const lintConfigs = await lintConfigsReader(cwd, '.');
+      const changes = standardRun(tree, world, lintConfigs);
+      const outline = {
+        changes,
+        notices: setupNoticesOf(tree, world, changes),
+      };
+
+      return outline;
+    },
+  }, deps);
+};

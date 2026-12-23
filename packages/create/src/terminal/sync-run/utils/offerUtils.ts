@@ -2,6 +2,7 @@ import { type RangeMove } from '@reconcile/types';
 
 import { confirm } from '../../confirm/confirm';
 import { type MainDeps } from '../../types';
+import { prefixOf } from '../../utils/prefixUtils';
 
 export interface Offer {
   readonly heading: string;
@@ -15,11 +16,6 @@ export interface Aside {
 
 // `blocked` where nobody can answer: the step writes nothing and the run fails, so a script notices.
 export type Approval = 'approved' | 'declined' | 'blocked';
-
-// The root's own lines name no directory.
-export const prefixOf = (dir: string): string => {
-  return dir === '.' ? '' : `${dir}: `;
-};
 
 const tableOf = (moves: readonly RangeMove[]): string => {
   const widths = moves

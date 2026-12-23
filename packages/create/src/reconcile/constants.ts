@@ -202,6 +202,38 @@ export const REMOVABLE: readonly string[] = [
   ...Object.values(PLUGIN_FILES).flat(),
 ];
 
+// What --existing writes beside the agent files, each under its POLICY. Any other file is a starter's: its source, its
+// assets and the configs only it needs.
+export const STANDARD: readonly string[] = [
+  '.claude/**',
+  '.github/workflows/ci.yml',
+  '.gitignore',
+  '.husky/**',
+  '.yarnrc.yml',
+  'README.md',
+  'angular.json',
+  'astro.config.*',
+  'bunfig.toml',
+  'commitlint.config.js',
+  'index.html',
+  'jest.config.*',
+  'lint-staged.config.js',
+  'linteljs.config.json',
+  'nuxt.config.ts',
+  'package.json',
+  'plugins/linteljs/**',
+  'pnpm-workspace.yaml',
+  'react-router.config.ts',
+  'scripts/**',
+  'src/config/linteljs.ts',
+  'src/typings/**',
+  'stylelint.config.js',
+  'tsconfig.json',
+  'tsdown.config.ts',
+  'vite.config.*',
+  'vitest.config.*',
+];
+
 // The merged files an agent reads, relative to the workspace root; a project's own AGENTS.md goes by the root's.
 export const STRIPPED: readonly StripEntry[] = [
   {
