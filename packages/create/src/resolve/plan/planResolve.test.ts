@@ -222,6 +222,15 @@ it.each([
     'project name "Web" does not match',
   ],
   [
+    'a project named like the root package',
+    'my-app-workspace',
+    {
+      target: 'vite-react',
+      layout: 'monorepo',
+    },
+    'project name "my-app-workspace" is the root package\'s',
+  ],
+  [
     'answers with no target',
     'web',
     {},

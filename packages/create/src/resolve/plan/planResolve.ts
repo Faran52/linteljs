@@ -47,6 +47,10 @@ export const planResolve = (raw: RawAnswers, questions: readonly Question[], cat
       throw new Refused('the answers name no single target');
     }
 
+    if (name === `${workspaceName}-workspace`) {
+      throw new Refused(`project name "${name}" is the root package's`);
+    }
+
     const answers = answersCheck(questions, catalogOf(target), answered);
     const group = target === 'typescript' ? 'packages' : 'apps';
     const project: PlannedProject = {
