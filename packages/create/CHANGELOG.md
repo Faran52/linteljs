@@ -58,7 +58,8 @@ when a version's change lives in a sibling it is described there instead:
   - `--yes` accepts every step. Without a terminal and without `--yes`, a step writes nothing, says so on stderr,
     and the run exits 1. Declining exits 0.
   - Every other file, `.github/workflows/ci.yml`, `scripts/` and the manager files included, is the project's after `create`;
-    `create --existing` reapplies them, but for the build configs, the test setup and `ci.yml`, which are written once.
+    `create --existing` reapplies them, but for the build and framework configs, the test setup and `ci.yml`, which are
+    written once.
 - **The web extension asks no form, data or mocking question.** It renders no contact page, so those answers
   wrote dependencies nothing used. A `linteljs.config.json` for `webextension` that carries `form`, `data` or
   `mocking` is now refused; remove the key. The hosted framework still brings its plugin, `tsconfig` and lint layer.

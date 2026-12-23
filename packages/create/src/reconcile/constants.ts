@@ -82,6 +82,26 @@ export const POLICY: readonly PolicyEntry[] = [
     kind: 'birth-only',
   },
   {
+    pattern: 'next.config.*',
+    kind: 'birth-only',
+  },
+  {
+    pattern: 'nuxt.config.*',
+    kind: 'birth-only',
+  },
+  {
+    pattern: 'react-router.config.*',
+    kind: 'birth-only',
+  },
+  {
+    pattern: 'metro.config.*',
+    kind: 'birth-only',
+  },
+  {
+    pattern: '.babelrc',
+    kind: 'birth-only',
+  },
+  {
     pattern: '.github/workflows/ci.yml',
     kind: 'birth-only',
   },

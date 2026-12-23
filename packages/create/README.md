@@ -195,7 +195,7 @@ exists, else on your flags or the questions. It never guesses a framework, so a 
 It takes no name: the project keeps the one `package.json` records, else the directory's.
 
 It writes the tooling and never a starter file. `package.json`, `.gitignore` and the package manager's file are merged; a
-build config, test setup, `README.md` or CI workflow you have stays as it is; any other file that differs, such as
+build or framework config, test setup, `README.md` or CI workflow you have stays as it is; any other file that differs, such as
 `tsconfig.json`, is replaced after a y/N, or under `--yes`, with yours kept as a `.bak`, and an ESLint config in another
 spelling moves aside the same way. Test setup in `__mocks__/` is yours to write: where the run adds a Vitest or Jest
 config that names a setup file you do not have, it says so. A project on another test runner than the target's is refused
