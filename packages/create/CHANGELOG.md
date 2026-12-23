@@ -11,11 +11,11 @@ when a version's change lives in a sibling it is described there instead:
 ### Breaking
 
 - **No official scaffolder runs.** Every target writes linteljs's own starter tree, and the `scaffold` stage is
-  gone: `--skip` takes `lint`, `package`, `standard`, `install` and `fix`. `.gitignore` carries the list the
+  gone. `--skip` is gone with it: `--no-install` leaves out the install and the fix. `.gitignore` carries the list the
   scaffolder wrote: dependencies, env files, `.DS_Store`, Yarn's state on Yarn, and the build and cache output of
   the target's official scaffolder.
-- **`--skip-scaffold` is now `--existing`, and `--fresh` is now `--seed`.** `--existing` runs in the directory that
-  already exists rather than making `<name>/`; `--seed` plants the starter and seed files a new project gets.
+- **`--skip-scaffold` is now `--existing`, and `--fresh` is gone.** `--existing` runs in the directory that already
+  exists rather than making `<name>/`.
 - **The package manager is no longer asked.** The manager that runs `create` is the project's, read from
   `npm_config_user_agent`, else a lockfile in the directory, else npm, and recorded with its exact version. One
   below its floor is refused, never upgraded: pnpm 10.26, npm 9.6.5, Yarn 4, Bun 1.4. Yarn 1 is refused too.
@@ -43,7 +43,7 @@ when a version's change lives in a sibling it is described there instead:
   - A test-runner switch is refused first: it writes nothing and exits 1.
   - `plugins/linteljs/` is rewritten. A path recorded there and no longer written is deleted, and the directories
     left empty with it. Outside `plugins/linteljs/` only a rule file of ours is.
-  - The agent files are rewritten: the rules, each agent's `linteljs-*` rule files,
+  - The agent files are rewritten: the rules, each agent's `linteljs-*` rule files, linteljs's entries in its settings,
     and the marked block in each `AGENTS.md`, whose other text stays yours. A `linteljs-*`
     rule file no project needs now is deleted and named in the output; a rule file of your own never is.
     A dropped agent's settings file, and `AGENTS.md` once no agent is left, loses linteljs's entries and keeps
@@ -54,8 +54,7 @@ when a version's change lives in a sibling it is described there instead:
     `.bak.1` and so on, then writes `eslint.config.ts`.
   - `--yes` accepts every step. Without a terminal and without `--yes`, a step writes nothing, says so on stderr,
     and the run exits 1. Declining exits 0.
-  - Every other file, `.github/workflows/ci.yml`, `.claude/settings.json`, `scripts/` and the manager files
-    included, is the project's after `create`; `create --existing` reapplies them.
+  - Every other file, `.github/workflows/ci.yml`, `scripts/` and the manager files included, is the project's after `create`; `create --existing` reapplies them.
 - **The web extension asks no form, data or mocking question.** It renders no contact page, so those answers
   wrote dependencies nothing used. A `linteljs.config.json` for `webextension` that carries `form`, `data` or
   `mocking` is now refused; remove the key. The hosted framework still brings its plugin, `tsconfig` and lint layer.

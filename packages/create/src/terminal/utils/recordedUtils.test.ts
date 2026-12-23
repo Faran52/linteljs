@@ -1,0 +1,81 @@
+import {
+  mkdtemp,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { expect, it } from 'vitest';
+
+import { CONFIG_SCHEMA_URL, CURRENT_SCHEMA_VERSION } from '@answers';
+import { manifestReader } from '@choices/read/manifest/manifestReader';
+import { type RecordedWorkspace } from '@choices/read/workspace/workspaceReader';
+
+import { recordedRawOf, recordedRead } from './recordedUtils';
+
+const WORKSPACE: RecordedWorkspace = {
+  host: {
+    packageManager: 'yarn',
+    packageManagerVersion: '4.9.0',
+    nodeVersion: '26.0.0',
+  },
+  answers: {},
+  projects: [{ answered: { target: 'next' } }],
+};
+
+const RECORD = JSON.stringify({
+  $schema: CONFIG_SCHEMA_URL,
+  schemaVersion: CURRENT_SCHEMA_VERSION,
+  layout: 'single',
+  ...WORKSPACE.host,
+  typeSafety: 'strict',
+  agents: [],
+  plugins: [],
+  projects: [{
+    target: 'typescript',
+    testing: 'vitest',
+    libraries: [],
+    languages: [],
+  }],
+});
+
+it('takes the name of the root package, less the suffix a monorepo gives it', () => {
+  const raw = recordedRawOf('/work/checkout', {
+    ...WORKSPACE,
+    rootName: 'shop-workspace',
+  }, WORKSPACE.projects, true);
+
+  expect(raw).toStrictEqual({
+    directory: '/work/checkout',
+    workspaceName: 'shop',
+    projects: WORKSPACE.projects,
+    host: WORKSPACE.host,
+    install: true,
+  });
+});
+
+it('leaves the name to the directory where the root has none', () => {
+  const raw = recordedRawOf('/work/checkout', WORKSPACE, WORKSPACE.projects, false);
+
+  expect(raw).not.toHaveProperty('workspaceName');
+});
+
+it('reads the workspace of a directory, and knows every target', async () => {
+  const prefix = join(tmpdir(), 'linteljs-recorded-');
+  const root = await mkdtemp(prefix);
+  const questions = await manifestReader();
+  const reading = recordedRead(root, questions);
+
+  await expect(reading).rejects.toThrow('there is no linteljs.config.json here');
+
+  await writeFile(join(root, 'linteljs.config.json'), RECORD);
+
+  const { workspace, catalogOf } = await recordedRead(root, questions);
+  const catalog = catalogOf('expo');
+
+  await rm(root, { recursive: true });
+
+  expect(workspace.projects[0].answered.target).toBe('typescript');
+  expect(catalog.values.testing).toContain('jest');
+});

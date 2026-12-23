@@ -1,43 +1,22 @@
 import { stepsRun } from '@apply/run/steps/stepsRun';
 import { changesWrite } from '@apply/write/changes/changesWrite';
-import { treeBuild } from '@assemble/build/tree/treeBuild';
-import { type CatalogOf } from '@choices/read/catalogs/catalogsReader';
-import { type Question } from '@choices/read/manifest/manifestReader';
-import { configRecord } from '@choices/record/config/configRecord';
-import { shellOffersOf } from '@choices/utils/shellUtils';
-import { freeBackup, TEMPLATES_ROOT } from '@disk';
+import { freeBackup } from '@disk';
 import { worldReader } from '@reconcile/read/world/worldReader';
 import { additionRun } from '@reconcile/run/addition/additionRun';
 import { changesRun } from '@reconcile/run/changes/changesRun';
 import { type Change } from '@reconcile/types';
-import { planResolve } from '@resolve/plan/planResolve';
-import { type Plan, type RawAnswers } from '@resolve/types';
+import { type Plan } from '@resolve/types';
 
-import { checksRun } from '../../verify/run/checks/checksRun';
 import { confirm } from '../confirm/confirm';
-import { type Printer } from '../printer/printer';
+import { type Planning, projectPlan } from '../project-plan/projectPlan';
 import { type MainDeps, type Prompter } from '../types';
+import { staged } from '../utils/stageUtils';
 
-export interface ProjectRun {
-  raw: RawAnswers;
-  questions: readonly Question[];
-  catalogOf: CatalogOf;
+export interface ProjectRun extends Planning {
   isYes: boolean;
   // The one project an --add writes; every other is planned, and left as it is.
   added?: string;
 }
-
-const staged = async <T>(sink: Printer, label: string, run: () => Promise<T>): Promise<T> => {
-  const started = performance.now();
-
-  sink.stage(label);
-
-  const done = await run();
-
-  sink.stageDone(label, performance.now() - started);
-
-  return done;
-};
 
 // A sync predicate for changesWrite, so every conflict is asked before the first write.
 const approvalOf = async (
@@ -86,32 +65,11 @@ export const projectRun = async (
 ): Promise<void> => {
   const sink = deps.printer;
 
-  const { plan, tree } = await staged(sink, 'Plan', async () => {
-    const resolved = planResolve(raw, questions, catalogOf);
-    const record = configRecord(resolved, (recorded) => {
-      const catalog = catalogOf(recorded);
-
-      return shellOffersOf(questions, catalog);
-    });
-    const built = await treeBuild(TEMPLATES_ROOT, questions, resolved, record);
-    const planned = {
-      plan: resolved,
-      tree: built,
-    };
-
-    return planned;
-  });
-
-  const findings = checksRun(tree);
-
-  if (findings.length > 0) {
-    for (const finding of findings) {
-      sink.notice(`${finding.check} ${finding.path}: ${finding.detail}`);
-    }
-
-    throw new Error(`The planned tree failed ${String(findings.length)} check(s): nothing was written.`);
-  }
-
+  const { plan, tree } = await projectPlan({
+    raw,
+    questions,
+    catalogOf,
+  }, sink);
   const { directory } = raw;
   const addition = plan.projects
     .find(({ name }) => {

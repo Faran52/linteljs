@@ -1,13 +1,11 @@
 import { additionCheck } from '@choices/check/addition/additionCheck';
-import { catalogsReader } from '@choices/read/catalogs/catalogsReader';
 import { type Answered, type Question } from '@choices/read/manifest/manifestReader';
-import { workspaceReader } from '@choices/read/workspace/workspaceReader';
-import { TEMPLATES_ROOT } from '@disk';
 import { projectAsk } from '@prompt/ask/project/projectAsk';
 
 import { defaultsPrompter } from '../defaults-prompter/defaultsPrompter';
 import { projectRun } from '../project-run/projectRun';
 import { type MainDeps } from '../types';
+import { recordedRawOf, recordedRead } from '../utils/recordedUtils';
 
 export interface Addition {
   name: string;
@@ -28,15 +26,7 @@ export const addRun = async (
   questions: readonly Question[],
   deps: MainDeps,
 ): Promise<void> => {
-  const targets = questions
-    .filter((question) => {
-      return question.key === 'target';
-    })
-    .flatMap(({ values }) => {
-      return Object.keys(values);
-    });
-  const catalogOf = await catalogsReader(questions, TEMPLATES_ROOT, targets);
-  const workspace = await workspaceReader(deps.cwd, questions, catalogOf);
+  const { workspace, catalogOf } = await recordedRead(deps.cwd, questions);
 
   await additionCheck(deps.cwd, name, workspace);
 
@@ -51,13 +41,7 @@ export const addRun = async (
   };
 
   await projectRun({
-    raw: {
-      directory: deps.cwd,
-      ...(workspace.rootName === undefined ? {} : { workspaceName: workspace.rootName.replace(/-workspace$/u, '') }),
-      projects: [...workspace.projects, added],
-      host: workspace.host,
-      install,
-    },
+    raw: recordedRawOf(deps.cwd, workspace, [...workspace.projects, added], install),
     questions,
     catalogOf,
     isYes: yes,

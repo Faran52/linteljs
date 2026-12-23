@@ -25,6 +25,7 @@ import { isValidProjectDirName, isValidProjectName } from './utils/projectNameUt
 import { answerUsage } from './utils/usageUtils';
 
 export interface CliOptions {
+  command: 'create' | 'sync';
   name: string;
   // With `projects`, the workspace answers alone.
   answers: Answered;
@@ -62,7 +63,8 @@ export const parseCliArgs = (argv: readonly string[], questions: readonly Questi
     strays,
   } = walkedAnswers(tokens, questions);
   const answered = Object.keys(answers).length > 0;
-  const [name = '', ...unexpectedArguments] = positionals;
+  const [first = '', ...unexpectedArguments] = positionals;
+  const command = first === 'sync' ? 'sync' : 'create';
   const workspaceFlags = questions
     .filter(({ key, scope }) => {
       return scope === 'workspace' && Object.hasOwn(answers, key);
@@ -72,7 +74,8 @@ export const parseCliArgs = (argv: readonly string[], questions: readonly Questi
     });
 
   const options: CliOptions = {
-    name,
+    command,
+    name: command === 'sync' ? '' : first,
     answers,
     projects,
     strayFlags: strays,

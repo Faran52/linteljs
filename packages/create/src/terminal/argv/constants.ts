@@ -2,6 +2,7 @@ import { type ParseArgsOptionsConfig } from 'node:util';
 
 // The answer lines go between the two halves, built from the manifest when the usage is printed.
 export const USAGE_HEAD = `@linteljs/create [name] [options]
+@linteljs/create sync [options]
 
   --no-install      skip the install
   --yes, -y         accept the defaults, ask nothing
@@ -20,6 +21,10 @@ A list is comma-separated or the flag repeated.
 
 Without a terminal, create needs --yes or an answer flag; a name alone exits 1.
 With no name it takes the directory's.
+
+sync, run in the root of a workspace linteljs wrote, rewrites plugins/linteljs/ and
+the agent files without asking. Run it through the project's own manager:
+pnpm dlx, npx, yarn dlx or bunx @linteljs/create sync.
 `;
 
 export const ADD_BESIDE_PROJECT = '--add writes one project into an existing monorepo, so it takes no --project.';

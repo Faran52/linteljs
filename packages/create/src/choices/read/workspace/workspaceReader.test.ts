@@ -152,3 +152,11 @@ it('refuses a config the strict parser refuses', async () => {
 
   await expect(reading).rejects.toThrow('layout must be one of');
 });
+
+it('names create --existing for a 1.x config', async () => {
+  await writeFile(join(root, 'lintel.config.json'), '{}\n');
+
+  const reading = workspaceReader(root, questions, catalogOf);
+
+  await expect(reading).rejects.toThrow('lintel.config.json is from 1.x: run create --existing once');
+});

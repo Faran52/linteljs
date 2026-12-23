@@ -28,6 +28,7 @@ import { hostOf } from '../host/host';
 import { inquirerPrompter } from '../inquirer-prompter/inquirerPrompter';
 import { printer } from '../printer/printer';
 import { projectRun } from '../project-run/projectRun';
+import { syncRun } from '../sync-run/syncRun';
 import { type MainDeps } from '../types';
 
 import { NOTHING_ANSWERED } from './constants';
@@ -109,6 +110,12 @@ export const main = async (argv: readonly string[], given: Partial<MainDeps> = {
 
   if (refusal !== undefined) {
     throw new Refused(refusal);
+  }
+
+  if (options.command === 'sync' && options.add === undefined) {
+    await syncRun(questions, deps);
+
+    return;
   }
 
   // Measured: four of seven agents piped `/dev/null` and silently took the default target.

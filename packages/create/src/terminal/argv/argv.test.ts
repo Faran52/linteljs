@@ -43,6 +43,7 @@ describe('parseCliArgs', () => {
     const options = parsed();
 
     expect(options).toEqual({
+      command: 'create',
       name: '',
       answers: {},
       projects: [],
@@ -61,6 +62,14 @@ describe('parseCliArgs', () => {
 
     expect(options.name).toBe('my-app');
     expect(options.unexpectedArguments).toEqual(['extra', 'more']);
+  });
+
+  it('takes a first positional of sync as the command, which has no name', () => {
+    const options = parsed('sync', 'extra');
+
+    expect(options.command).toBe('sync');
+    expect(options.name).toBe('');
+    expect(options.unexpectedArguments).toEqual(['extra']);
   });
 
   it.each([

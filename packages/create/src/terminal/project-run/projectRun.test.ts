@@ -25,7 +25,6 @@ import { TEMPLATES_ROOT } from '@disk';
 import { type RawAnswers } from '@resolve/types';
 import { runSpawn } from '@spawns';
 
-import { checksRun } from '../../verify/run/checks/checksRun';
 import { type MainDeps } from '../types';
 
 import { type ProjectRun, projectRun } from './projectRun';
@@ -48,14 +47,6 @@ vi.mock('@spawns', () => {
   };
 
   return spawns;
-});
-
-vi.mock('../../verify/run/checks/checksRun', async (importOriginal) => {
-  const real = await importOriginal<typeof import('../../verify/run/checks/checksRun')>();
-
-  const mocked = { checksRun: vi.fn(real.checksRun) };
-
-  return mocked;
 });
 
 const CHANGED = 'changed by hand\n';
@@ -132,27 +123,6 @@ const noticesOf = ({ printer }: MainDeps): string[] => {
       return message;
     });
 };
-
-it('prints each finding and writes nothing when the tree fails a check', async () => {
-  const finding = {
-    check: 'missing-file',
-    path: 'src/main.tsx',
-    detail: 'gone',
-  } satisfies ReturnType<typeof checksRun>[number];
-
-  vi.mocked(checksRun).mockReturnValueOnce([finding]);
-
-  const deps = depsOf();
-  const running = projectRun(singleOf(), deps);
-
-  await expect(running).rejects.toThrow('failed 1 check(s): nothing was written');
-
-  const written = await readdir(root);
-  const notices = noticesOf(deps);
-
-  expect(notices).toStrictEqual(['missing-file src/main.tsx: gone']);
-  expect(written).toStrictEqual([]);
-});
 
 it('deletes and names a dropped agent\'s files, and keeps the project\'s own rule beside them', async () => {
   const rules = join(root, '.cursor', 'rules');

@@ -877,25 +877,22 @@ writes the bytes it always did.
 
 ## What a project owns
 
-Every file this CLI owns reaches disk as an `Artifact` through `artifactWriter`; `pipelineRun.ts` holds no
-`projectFileWriter` call (its suite pins that). A conditional file is an emitter, never an orchestrator edit.
+Every run builds the whole Tree, every file of every project, from the answers; `reconcile/` compares it with what is
+on disk, and `apply/` writes the difference.
 
-### Two artifact lists, and why `sync` sees only part of one
+### One Tree, and why `sync` compares only part of it
 
-- `buildArtifacts` is the toolchain linteljs maintains; `create` writes all of it. `sync` writes its
-  `plugins/linteljs/` entries and the agent files unasked, and the ESLint config and the `@linteljs/*`
-  dependencies each behind its own y/N.
-- `seedArtifacts` is what `create` plants and `sync` never touches: the config, README, manifest and starter
-  source.
-- `sync --add <name>` is a birth: both lists for the new project, kept to what lands under its directory, then
-  the project appended to the config, its builds unioned into `allowBuilds`, the agent files rewritten, and an
-  install with pnpm's `frozen-lockfile` and Yarn's immutable installs off, since both turn on under `CI` and
-  refuse the lockfile change that is the point.
+- `create` compares every path, each under its `POLICY` (`reconcile/constants.ts`): `owned` is rewritten, `birth-only`
+  is written once, `merged` keeps the project's entries, and `ask-backup` asks before it replaces.
+- `sync` builds the same Tree from the recorded answers, for every project, so no other project's rule reads as
+  stale, and compares the plugin and the agent files (`reconcile/run/agent-files/`), then the `@linteljs/*` ranges,
+  the lint peers and the ESLint configs. No script, other dependency, `tsconfig.json`, workflow or build config is
+  compared, since each is the project's after its birth.
+- `sync --add <name>` is a birth: `create --add <name>` under another name ([Monorepo layout](#monorepo-layout)).
 
 `sync` reads `linteljs.config.json` and, but for `--add`, never writes it, so a reformatted config keeps its bytes.
 A 1.x project moves `lintel.config.json` with `create --existing`, which removes the old file only after the new
-one is on disk. `seed: true` is birth only, `requires` skips a starter test whose file was moved, and an existing
-`preserve` file is the project's on every `create --existing`.
+one is on disk; `sync` names that command and stops.
 
 ### What `sync` writes, and what it asks first
 
@@ -906,7 +903,8 @@ The runner-switch refusal runs first. Then:
 
 - **`plugins/linteljs/` is written without asking**: the one tree no project edits.
 - **The agent files are written without asking**: the rules in the plugin's `references/`, and the
-  `linteljs-*` files in `.cursor/rules/`, `.github/instructions/` and `.agents/rules/`.
+  `linteljs-*` files in `.cursor/rules/`, `.github/instructions/` and `.agents/rules/`. The settings files of the
+  chosen agents take our entries by their merge, and keep the project's.
   One no project needs now is deleted without asking, and the run names it. Only those names are: `linteljs-*` directly
   in the three folders, and anything in `references/`. A birth-only file of a dropped agent stays; a merged one loses our entries
   (What `sync` may delete).

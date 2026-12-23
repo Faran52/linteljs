@@ -322,6 +322,20 @@ describe('the command line', () => {
     expect(recorded).toMatch(/"name": "web"[^]*"name": "core"/u);
   });
 
+  it('hands sync to the sync run, with no terminal, in the working directory', async () => {
+    await main(CREATE, depsOf());
+
+    const app = join(root, 'app');
+    const reference = join(app, 'plugins/linteljs/hooks/hooks.json');
+
+    await rm(reference);
+    await main(['sync'], depsOf({ cwd: app }));
+
+    const written = await filesUnder(app);
+
+    expect(written).toContain('plugins/linteljs/hooks/hooks.json');
+  });
+
   it('refuses an --add with no terminal, no --yes and no answer flag', async () => {
     const run = main(['--add', 'web'], depsOf());
 

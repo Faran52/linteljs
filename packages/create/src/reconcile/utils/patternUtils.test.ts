@@ -4,7 +4,11 @@ import {
   it,
 } from 'vitest';
 
-import { isRemovable, matches } from './patternUtils';
+import {
+  isAgentFile,
+  isRemovable,
+  matches,
+} from './patternUtils';
 
 describe('matches', () => {
   it.each([
@@ -89,5 +93,33 @@ describe('isRemovable', () => {
     const removable = isRemovable(path);
 
     expect(removable).toBe(false);
+  });
+});
+
+describe('isAgentFile', () => {
+  it.each([
+    'AGENTS.md',
+    'CLAUDE.md',
+    'apps/web/AGENTS.md',
+    'packages/core/CLAUDE.md',
+    '.claude/settings.json',
+    '.cursor/rules/linteljs-testing.mdc',
+    'plugins/linteljs/hooks/hooks.json',
+  ])('takes %s', (path) => {
+    const taken = isAgentFile(path);
+
+    expect(taken).toBe(true);
+  });
+
+  it.each([
+    'package.json',
+    'src/AGENTS.md',
+    '.cursor/rules/mine.mdc',
+    '.husky/pre-commit',
+    'eslint.config.ts',
+  ])('leaves %s', (path) => {
+    const taken = isAgentFile(path);
+
+    expect(taken).toBe(false);
   });
 });

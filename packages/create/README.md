@@ -65,7 +65,8 @@ Either line works: the first is the manager's `create` alias, the second runs th
 
 ## What a run does
 
-It asks the questions below, then runs five stages, each skippable with `--skip <stage>`:
+It asks the questions below, plans and checks every file, writes them, then installs and fixes. `--no-install` leaves
+the last two out:
 
 1. **lint:** ESLint and Stylelint config.
 2. **package:** `package.json`, TypeScript config, `.gitignore`, `linteljs.config.json`, and the manager's
@@ -132,8 +133,6 @@ npx @linteljs/create my-app --target sveltekit --libraries zod,es-toolkit
   --existing        run in this directory, which already exists, rather than making <name>/;
                     a single repo, so it asks no layout
   --no-install      skip the install and the eslint --fix pass that needs it
-  --seed            with --existing, plant the starter and seed files a new project is born with
-  --skip <stage>    skip a stage: lint, package, standard, install, fix (repeatable)
   --yes, -y         accept the defaults, ask nothing; sync: accept every step
   --add <name>      in a monorepo's root: write one more project, record it in linteljs.config.json
                     and install it; it takes the project answers
@@ -144,7 +143,7 @@ npx @linteljs/create my-app --target sveltekit --libraries zod,es-toolkit
 ```
 
 Without a terminal, a run needs `--yes` or an answer flag; a name alone writes nothing and exits 1. With no name
-it takes the directory's. Ctrl+C writes nothing.
+it takes the directory's. A first argument of `sync` is the command, never a project's name. Ctrl+C writes nothing.
 
 ## Monorepos
 
@@ -197,7 +196,7 @@ Native project from before 2.0 does: it writes nothing and exits 1, since the su
 would strand are yours to port. Otherwise it takes four steps:
 
 1. `plugins/linteljs/` and the agent files are linteljs's, so they are rewritten without asking: the rules and
-   each agent's `linteljs-*` rule files, and the block
+   each agent's `linteljs-*` rule files, linteljs's entries in the settings files you share with it, and the block
    between `<!-- linteljs:begin -->` and `<!-- linteljs:end -->` in every `AGENTS.md`, whose other text is yours.
    A file of ours that nothing needs now, such as a dropped agent's, is deleted, and the run names each one: a file
    linteljs ships in `plugins/linteljs/`, anything in the plugin's `references/`, a `linteljs-*` file in
@@ -217,7 +216,7 @@ on stderr, and the run exits 1. Declining a step exits 0. Nothing else is touche
 scripts, `tsconfig.json`, `.github/workflows/ci.yml`, the build and test configs, every `CLAUDE.md`, the text of an
 `AGENTS.md` outside its linteljs block, `linteljs.config.json`, your README and the starter source are yours
 after `create`. A project from 1.x, whose answers sit in `lintel.config.json`, runs `create --existing` once to
-move them.
+move them; `sync` refuses it until then.
 
 In a monorepo, `sync` syncs every project, and `create --add <name>` or `sync --add <name>` writes a new one: a
 TypeScript package to `packages/<name>/` for `--target typescript`, any other target's app to `apps/<name>/`. It writes

@@ -7,8 +7,8 @@ import { type Host } from '@config/types';
 import { isJsonObject, parsedAs } from '@utils/objectUtils';
 
 import { parseLinteljsConfig, WORKSPACE_KEYS } from '@answers';
-import { CONFIG_PATH } from '@answers/constants';
-import { readIfPresent } from '@disk';
+import { CONFIG_PATH, LEGACY_CONFIG_PATH } from '@answers/constants';
+import { entryExists, readIfPresent } from '@disk';
 
 import { Refused } from '../../errors/refused/refusedError';
 import { shellOffersOf } from '../../utils/shellUtils';
@@ -70,7 +70,11 @@ export const workspaceReader = async (
   const record = parsedAs(text, isRecord);
 
   if (record === null) {
-    throw new Refused(`there is no ${CONFIG_PATH} here: run this in the root of a workspace linteljs wrote`);
+    const hasLegacy = await entryExists(join(root, LEGACY_CONFIG_PATH));
+
+    throw new Refused(hasLegacy
+      ? `${LEGACY_CONFIG_PATH} is from 1.x: run create --existing once, which moves its answers to ${CONFIG_PATH}`
+      : `there is no ${CONFIG_PATH} here: run this in the root of a workspace linteljs wrote`);
   }
 
   const answers = pick(record, WORKSPACE_KEYS);
