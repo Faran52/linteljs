@@ -250,8 +250,8 @@ package's name, and a 21st project.
 
 `plugins/linteljs/` holds one plugin every chosen agent reads: the rules as skill references, and hooks that deny
 banned git operations, warn when ESLint runs without `--fix`, check each file an agent writes for banned
-patterns, deny an edit to a file whose first line marks it generated, and ask you before a dependency is added or
-removed. The hooks inspect commands, never run them. In Claude Code a commit is held until the project's `check`
+patterns, and deny an edit to a file whose first line marks it generated. The hooks inspect commands, never run them.
+In Claude Code a commit is held until the project's `check`
 has passed on the work tree it would commit: run on its own, after a leading `cd <dir> &&`, or redirected to a
 file outside the work tree (`check > /tmp/check.log 2>&1`), never piped or chained; a change only to `.md` files
 needs none. Until then the commit asks you, and you can allow that one commit; a session with nobody to answer
