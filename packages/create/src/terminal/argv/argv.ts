@@ -7,6 +7,7 @@ import { type Answered, type Question } from '@choices/read/manifest/manifestRea
 import packageJson from '../../../package.json' with { type: 'json' };
 
 import {
+  ADD_BESIDE_PROJECT,
   CLI_OPTIONS,
   PACKAGE_NAME_RULE,
   PROJECT_DIR_NAME_RULE,
@@ -30,6 +31,8 @@ export interface CliOptions {
   projects: ProjectFlags[];
   strayFlags: string[];
   add?: string;
+  // The workspace answer flags given, which an --add takes from the config.
+  workspaceFlags: string[];
   // Kept rather than thrown on, so every argv problem is reported the same way.
   unexpectedArguments: string[];
   yes: boolean;
@@ -60,6 +63,13 @@ export const parseCliArgs = (argv: readonly string[], questions: readonly Questi
   } = walkedAnswers(tokens, questions);
   const answered = Object.keys(answers).length > 0;
   const [name = '', ...unexpectedArguments] = positionals;
+  const workspaceFlags = questions
+    .filter(({ key, scope }) => {
+      return scope === 'workspace' && Object.hasOwn(answers, key);
+    })
+    .map(({ flag }) => {
+      return `--${flag}`;
+    });
 
   const options: CliOptions = {
     name,
@@ -67,6 +77,7 @@ export const parseCliArgs = (argv: readonly string[], questions: readonly Questi
     projects,
     strayFlags: strays,
     ...(values.add === undefined ? {} : { add: values.add }),
+    workspaceFlags,
     unexpectedArguments,
     yes: values.yes || answered,
     install: !values['no-install'],
@@ -97,14 +108,35 @@ export const projectDirError = (
 };
 
 // The name becomes a path under apps/ or packages/, so nothing that could leave it gets that far.
-const addError = (add: string | undefined): string | undefined => {
+const addNameError = (add: string): string | undefined => {
+  const isPackageName = isValidProjectName(add) && !add.startsWith('@');
+
+  return isPackageName ? projectDirError(add, '', []) : `Package name must be ${PACKAGE_NAME_RULE}.`;
+};
+
+const addError = ({
+  add,
+  name,
+  projects,
+  workspaceFlags,
+}: CliOptions): string | undefined => {
   if (add === undefined) {
     return undefined;
   }
 
-  const isPackageName = isValidProjectName(add) && !add.startsWith('@');
+  if (projects.length > 0) {
+    return ADD_BESIDE_PROJECT;
+  }
 
-  return isPackageName ? projectDirError(add, '', []) : `Package name must be ${PACKAGE_NAME_RULE}.`;
+  if (name !== '') {
+    return `--add runs in the workspace root and takes no other name: ${name}`;
+  }
+
+  if (workspaceFlags.length > 0) {
+    return `${workspaceFlags.join(', ')} beside --add: linteljs.config.json records the workspace's answers.`;
+  }
+
+  return addNameError(add);
 };
 
 const projectsError = (options: CliOptions): string | undefined => {
@@ -147,7 +179,7 @@ export const argumentError = (options: CliOptions): string | undefined => {
     return `Unexpected argument${plural}: ${unexpectedArguments.join(', ')}`;
   }
 
-  return projectsError(options) ?? addError(options.add) ?? projectNameError(options.name);
+  return addError(options) ?? projectsError(options) ?? projectNameError(options.name);
 };
 
 export const usage = (questions: readonly Question[]): string => {

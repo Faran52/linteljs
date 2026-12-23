@@ -42,7 +42,10 @@ export const answersCheck = (questions: readonly Question[], catalog: Catalog, g
       const value = given[question.key];
 
       if (first === undefined) {
-        if (value !== undefined) {
+        // A record keeps an empty list for what went unasked.
+        const isEmpty = Array.isArray(value) && value.length === 0;
+
+        if (value !== undefined && !isEmpty) {
           throw new Refused(`--${question.flag} is not asked here`);
         }
 

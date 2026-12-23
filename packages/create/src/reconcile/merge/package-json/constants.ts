@@ -32,3 +32,9 @@ export const SPREAD: readonly string[] = [
   'resolutions',
   'allowScripts',
 ];
+
+// Joined at every depth: the workspace globs, with Bun's catalog inside, and the packages Bun lets build.
+export const UNITED: readonly string[] = [
+  'workspaces',
+  'trustedDependencies',
+];

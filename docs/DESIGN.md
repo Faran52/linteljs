@@ -867,9 +867,11 @@ writes the bytes it always did.
 - **The root lints like a single repo**, over its own `scripts/`.
 - **An app copies msw's worker itself**, from its own install script ([The api edge](#the-api-edge)).
 - **`sync` syncs every project**, each in its own directory, and the agent files for all of them at once.
-- **`sync --add <name>` writes a Package by default**, an App with `--kind app`, and is the one `sync` path that
-  writes the config: the new project must be on record for the next `sync`. It unions the new project's builds
-  into an existing `allowBuilds`.
+- **`--add <name>` plans every recorded project and the new one**, so no rule file of another project is taken for
+  stale, then compares only what the new project brings: its own directory, the root files that hold every project's
+  entries (`UNIONS` in `reconcile/constants.ts`) and the agent files. The fix step runs on the new project alone. It
+  reads the recorded answers as written, since the parsed config drops each `none`, and takes the workspace's name
+  from the root `package.json`, since a clone can sit in any directory.
 - **Single only for `--existing`**, which never moves files and cannot infer N frameworks without guessing;
   `--layout monorepo` is refused there.
 

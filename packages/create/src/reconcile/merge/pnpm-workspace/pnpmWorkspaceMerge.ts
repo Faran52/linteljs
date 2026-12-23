@@ -35,7 +35,7 @@ const stopOf = (lines: readonly string[], start: number): number => {
 
   return ended
     .findIndex((line, index) => {
-      return index > start && !/^\s+\S/u.test(line);
+      return index > start && !/^(?:\s+|- )\S/u.test(line);
     });
 };
 
@@ -60,6 +60,7 @@ const hasKey = (text: string, key: string): boolean => {
 const keyOf = (entry: string): string => {
   return entry
     .trim()
+    .replace(/^- /u, '')
     .replace(/^'([^']*)'.*$|^([^:]*):.*$/u, '$1$2');
 };
 
@@ -84,6 +85,18 @@ const unionOf = (first: readonly string[], second: readonly string[]): string[] 
     });
 };
 
+// At the depth of the file's own entries, since YAML takes one depth per block.
+const alignedTo = (own: readonly string[], entries: readonly string[]): string[] => {
+  const [first = '  '] = own;
+  const depth = first.length - first.trimStart().length;
+  const indent = first.slice(0, depth);
+
+  return entries
+    .map((entry) => {
+      return `${indent}${entry.trim()}`;
+    });
+};
+
 // The union of the file's entries and the Tree's, prepended when the file lacks the block.
 const withUnion = (remainder: string, tree: readonly string[], key: string, winner: 'file' | 'tree'): string => {
   const block = blockOf(tree, key);
@@ -92,7 +105,6 @@ const withUnion = (remainder: string, tree: readonly string[], key: string, winn
     return remainder;
   }
 
-  const theirs = block.slice(1);
   const lines = remainder.split('\n');
   const start = startOf(lines, key);
 
@@ -102,6 +114,7 @@ const withUnion = (remainder: string, tree: readonly string[], key: string, winn
 
   const stop = stopOf(lines, start);
   const own = lines.slice(start + 1, stop);
+  const theirs = alignedTo(own, block.slice(1));
   const entries = winner === 'tree' ? unionOf(theirs, own) : unionOf(own, theirs);
   const merged = [
     ...lines.slice(0, start + 1),
@@ -132,7 +145,12 @@ export const pnpmWorkspaceMerge = (world: string, tree: string): string => {
   const catalog = withUnion(builds, lines, 'catalog', 'tree');
   const releaseAge = [...blockOf(lines, 'minimumReleaseAge'), ...blockOf(lines, 'minimumReleaseAgeExclude')];
   const withAge = appended(catalog, releaseAge, 'minimumReleaseAge');
-  const withOverrides = appended(withAge, blockOf(lines, 'overrides'), 'overrides');
+  const excluded = hasKey(withAge, 'minimumReleaseAgeExclude')
+    ? withUnion(withAge, lines, 'minimumReleaseAgeExclude', 'file')
+    : withAge;
+  const withOverrides = hasKey(excluded, 'overrides')
+    ? withUnion(excluded, lines, 'overrides', 'file')
+    : appended(excluded, blockOf(lines, 'overrides'), 'overrides');
   const packages = blockOf(lines, 'packages');
   const withPackages = packages.length === 0 || hasKey(withOverrides, 'packages')
     ? withOverrides

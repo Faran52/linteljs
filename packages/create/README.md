@@ -135,8 +135,8 @@ npx @linteljs/create my-app --target sveltekit --libraries zod,es-toolkit
   --seed            with --existing, plant the starter and seed files a new project is born with
   --skip <stage>    skip a stage: lint, package, standard, install, fix (repeatable)
   --yes, -y         accept the defaults, ask nothing; sync: accept every step
-  --add <name>      sync, in a monorepo: write a new project, record it in linteljs.config.json and
-                    install it; with --kind app it takes the answer flags or asks the App questions
+  --add <name>      in a monorepo's root: write one more project, record it in linteljs.config.json
+                    and install it; it takes the project answers
   --project <name>  open a monorepo project (repeatable); the answer flags after it, but --layout,
                     --type-safety, --agents and --plugins, apply to it alone
   --version, -v
@@ -164,6 +164,16 @@ Each `--project <name>` opens a project, and the answer flags after it apply to 
 `--type-safety`, `--agents` and `--plugins` apply to the workspace wherever they sit. A run with `--project`
 takes every answer from its flags and the defaults and asks nothing, with or without `--yes`. `--target typescript`
 opens a package, and a `--project` with no `--target` is a `vite-react` app.
+
+`create --add <name>`, run in the workspace root, writes one more project:
+
+```bash
+npx @linteljs/create --add admin --target next --styling tailwind
+```
+
+It takes the answer flags, or `--yes` for a `vite-react` app, or asks the framework and its questions in a terminal.
+The workspace's answers and its package manager are the ones `linteljs.config.json` records, so `--layout`,
+`--type-safety`, `--agents` and `--plugins` are refused beside it.
 
 The root holds one version catalog (pnpm and Bun), one set of install settings, one `linteljs.config.json` and
 one set of agent files, each for every project.
@@ -209,14 +219,15 @@ scripts, `tsconfig.json`, `.github/workflows/ci.yml`, the build and test configs
 after `create`. A project from 1.x, whose answers sit in `lintel.config.json`, runs `create --existing` once to
 move them.
 
-In a monorepo, `sync` syncs every project, and `sync --add <name>` writes a new one: a TypeScript package to
-`packages/<name>/` by default, or with `--kind app` an app to `apps/<name>/`, which takes the answer flags, or
-`--yes` for React, or asks the App questions in a terminal. It writes the project's own files, seeds and all, on
-the workspace answers `linteljs.config.json` records, appends the project to that file's `projects` (the one sync
-path that writes it), adds the builds it needs to an existing `allowBuilds`, rewrites the agent files for every
-project, then runs `<pm> install` so the lockfile takes it (`--no-install` skips that). `<name>` is an unscoped
-package name, and the run refuses a single repo, a name the config already records and one `apps/` or
-`packages/` already holds.
+In a monorepo, `sync` syncs every project, and `create --add <name>` or `sync --add <name>` writes a new one: a
+TypeScript package to `packages/<name>/` for `--target typescript`, any other target's app to `apps/<name>/`. It writes
+the project's own files, appends the project to the `projects` of `linteljs.config.json`, adds what the project needs to
+the root files every project shares (the root `package.json`, `.gitignore` and the package manager's own file), rewrites
+the agent files for every project, then runs `<pm> install` so the lockfile takes it (`--no-install` skips that) and
+`eslint --fix` over the new project alone. No other project's source or config is touched. A `.yarnrc.yml` or
+`bunfig.toml` that has to change is replaced after a y/N, or under `--yes`, and the old file is kept as a `.bak`.
+`<name>` is kebab-case, and the run refuses a directory with no `linteljs.config.json`, a single repo, a name the config
+already records or `apps/` or `packages/` already holds, the root package's name, and a 21st project.
 
 ## Agents
 

@@ -1,3 +1,5 @@
+import { uniq } from 'es-toolkit';
+
 import { serializedPackageJson } from '@assemble/utils/packageJsonUtils';
 import {
   isShare,
@@ -11,6 +13,7 @@ import {
   KEPT,
   SPREAD,
   SUPERSEDED,
+  UNITED,
 } from './constants';
 
 type Manifest = Map<string, ShareValue>;
@@ -35,6 +38,29 @@ const ownOf = (theirs: Share): Manifest => {
   return own;
 };
 
+const unionOf = (current: ShareValue | undefined, value: ShareValue): ShareValue => {
+  if (Array.isArray(current) && Array.isArray(value)) {
+    return uniq([...current, ...value]);
+  }
+
+  if (!isShare(current) || !isShare(value)) {
+    return value;
+  }
+
+  const entries = Object.entries(value)
+    .map(([key, item]) => {
+      const entry: [string, ShareValue] = [key, unionOf(current[key], item)];
+
+      return entry;
+    });
+  const joined = {
+    ...current,
+    ...Object.fromEntries(entries),
+  };
+
+  return joined;
+};
+
 const fieldOf = (key: string, own: Manifest, value: ShareValue): ShareValue => {
   const current = own.get(key);
 
@@ -51,7 +77,7 @@ const fieldOf = (key: string, own: Manifest, value: ShareValue): ShareValue => {
     return joined;
   }
 
-  return value;
+  return UNITED.includes(key) ? unionOf(current, value) : value;
 };
 
 // The project's fields keep their place; the Tree's fields replace or join them.

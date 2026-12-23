@@ -244,15 +244,15 @@ when a version's change lives in a sibling it is described there instead:
   `<rule>.package`, the other rules one copy each, globbed over the project directories they serve. Each project
   gets its own `AGENTS.md` with its facts, and each root adapter a projects block that `sync`
   keeps current. A single repo keeps `repo-structure.md`.
-- `sync` syncs every project of a monorepo, and `sync --add <name>` writes a new one: a TypeScript package to
-  `packages/<name>/` by default, or with `--kind app` an app to `apps/<name>/` from the answer flags, `--yes`
-  (React) or the App questions in a terminal. It writes the project's own files on the recorded workspace
-  answers, appends it to the config's `projects` (the one `sync` path that writes the config), adds the builds it
-  needs to an existing `allowBuilds` with every entry and value you wrote kept, rewrites every project's agent
-  files, then installs, so the lockfile takes it and a frozen CI install passes (`--no-install` leaves it to
-  you). It refuses a single repo, a scoped or invalid name, a name the config records, and a name `apps/` or
-  `packages/` already holds.
-- An install `create` or `sync --add` runs under `CI` no longer fails on pnpm's frozen lockfile when it changes
+- `sync` syncs every project of a monorepo, and `create --add <name>` or `sync --add <name>` writes a new one: a
+  TypeScript package to `packages/<name>/` for `--target typescript`, any other target's app to `apps/<name>/`, from
+  the answer flags, `--yes` or the questions in a terminal. It writes the project's own files on the recorded
+  workspace answers and package manager, appends it to the config's `projects`, adds what it needs to the root files
+  every project shares with every entry you wrote kept, rewrites every project's agent files, then installs, so the
+  lockfile takes it and a frozen CI install passes (`--no-install` leaves it to you). It refuses a single repo, an
+  invalid name, the root package's name, a name the config records or `apps/` or `packages/` already holds, a 21st
+  project, and the workspace's flags (`--layout`, `--type-safety`, `--agents`, `--plugins`).
+- An install `create`, `create --add` or `sync --add` runs under `CI` no longer fails on pnpm's frozen lockfile when it changes
   one, as Yarn's already did not.
 - Angular with `--store ngrx-signals` gets an NgRx Signals `CounterStore` in `src/lib/store/counter/` and a home
   page that counts up through it.

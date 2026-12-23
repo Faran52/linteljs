@@ -183,4 +183,14 @@ export const STRIPPED: readonly StripEntry[] = [
   },
 ];
 
+// The root files that hold every project's entries.
+export const UNIONS: readonly string[] = [
+  'linteljs.config.json',
+  'package.json',
+  'pnpm-workspace.yaml',
+  '.yarnrc.yml',
+  'bunfig.toml',
+  '.gitignore',
+];
+
 export const PROJECT_DIR = /^(?:apps|packages)\/[^/]+\//u;

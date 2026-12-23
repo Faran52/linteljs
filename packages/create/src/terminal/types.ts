@@ -1,3 +1,5 @@
+import { type Printer } from './printer/printer';
+
 export interface PromptOption {
   value: string;
   label: string;
@@ -29,4 +31,11 @@ export interface Prompter {
   multiselect: (request: MultiSelectRequest) => Promise<string[] | symbol>;
   text: (request: TextRequest) => Promise<string | symbol>;
   isCancel: (value: string | readonly string[] | symbol) => value is symbol;
+}
+
+export interface MainDeps {
+  prompter: Prompter;
+  printer: Printer;
+  cwd: string;
+  isTerminal: boolean;
 }

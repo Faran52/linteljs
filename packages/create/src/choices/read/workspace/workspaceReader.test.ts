@@ -1,0 +1,154 @@
+import {
+  mkdtemp,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import {
+  afterEach,
+  beforeEach,
+  expect,
+  it,
+} from 'vitest';
+
+import { TEMPLATES_ROOT } from '@disk';
+import { planResolve } from '@resolve/plan/planResolve';
+import { type Plan, type RawAnswers } from '@resolve/types';
+
+import { configRecord } from '../../record/config/configRecord';
+import { shellOffersOf } from '../../utils/shellUtils';
+import { catalogsReader } from '../catalogs/catalogsReader';
+import { type Answered, manifestReader } from '../manifest/manifestReader';
+
+import { workspaceReader } from './workspaceReader';
+
+const HOST: RawAnswers['host'] = {
+  packageManager: 'npm',
+  packageManagerVersion: '12.0.0',
+  nodeVersion: '26.0.0',
+};
+
+const questions = await manifestReader();
+const targets = questions
+  .filter((question) => {
+    return question.key === 'target';
+  })
+  .flatMap(({ values }) => {
+    return Object.keys(values);
+  });
+const catalogOf = await catalogsReader(questions, TEMPLATES_ROOT, targets);
+
+const recordOf = (plan: Plan): string => {
+  return configRecord(plan, (target) => {
+    const catalog = catalogOf(target);
+
+    return shellOffersOf(questions, catalog);
+  });
+};
+
+let root = '';
+
+beforeEach(async () => {
+  const prefix = join(tmpdir(), 'linteljs-workspace-');
+
+  root = await mkdtemp(prefix);
+});
+
+afterEach(async () => {
+  await rm(root, {
+    recursive: true,
+    force: true,
+  });
+});
+
+const written = async (workspace: Answered): Promise<string> => {
+  const [first = '', ...rest] = targets;
+
+  const projectOf = (target: string) => {
+    const project = {
+      name: target,
+      answered: {
+        ...workspace,
+        target,
+        layout: 'monorepo',
+      },
+    };
+
+    return project;
+  };
+
+  const plan = planResolve({
+    directory: '/work/shop',
+    projects: [projectOf(first), ...rest.map(projectOf)],
+    host: HOST,
+    install: false,
+  }, questions, catalogOf);
+  const text = recordOf(plan);
+
+  await writeFile(join(root, 'linteljs.config.json'), text);
+
+  return text;
+};
+
+it.each<[string, Answered]>([
+  ['the default workspace answers', {}],
+  [
+    'no agent',
+    {
+      agents: [],
+      typeSafety: 'relaxed',
+    },
+  ],
+])('reads every shell with %s back into answers that plan the same record', async (_, given) => {
+  const text = await written(given);
+
+  const {
+    host,
+    answers,
+    projects,
+  } = await workspaceReader(root, questions, catalogOf);
+  const plan = planResolve({
+    directory: root,
+    workspaceName: 'shop',
+    projects,
+    host,
+    install: false,
+  }, questions, catalogOf);
+  const again = recordOf(plan);
+
+  expect(host).toStrictEqual(HOST);
+  expect(answers).toMatchObject(given);
+  expect(again).toBe(text);
+});
+
+it('reads the name of the root package.json, and none where there is no manifest', async () => {
+  await written({});
+
+  const unnamed = await workspaceReader(root, questions, catalogOf);
+
+  await writeFile(join(root, 'package.json'), '{ "name": "shop-workspace" }\n');
+
+  const named = await workspaceReader(root, questions, catalogOf);
+
+  expect(unnamed).not.toHaveProperty('rootName');
+  expect(named.rootName).toBe('shop-workspace');
+});
+
+it('refuses a directory with no config', async () => {
+  const reading = workspaceReader(root, questions, catalogOf);
+
+  await expect(reading).rejects.toThrow('there is no linteljs.config.json here');
+});
+
+it('refuses a config the strict parser refuses', async () => {
+  const text = await written({});
+  const broken = text.replace('"monorepo"', '"nested"');
+
+  await writeFile(join(root, 'linteljs.config.json'), broken);
+
+  const reading = workspaceReader(root, questions, catalogOf);
+
+  await expect(reading).rejects.toThrow('layout must be one of');
+});

@@ -151,6 +151,26 @@ it('places a monorepo app under apps/ and names the workspace for the directory'
   expect(project.dir).toBe('apps/my-app');
 });
 
+it('names the workspace as it is given, not for the directory', () => {
+  const plan = planResolve({
+    ...RAW,
+    workspaceName: '@acme/shop',
+    projects: [
+      {
+        name: 'web',
+        answered: {
+          target: 'vite-react',
+          layout: 'monorepo',
+        },
+      },
+    ],
+  }, questions, () => {
+    return catalog;
+  });
+
+  expect(plan.workspace.name).toBe('shop');
+});
+
 it('places a monorepo typescript project under packages/', async () => {
   const typescript = await catalogReader(questions, TEMPLATES_ROOT, 'typescript');
   const plan = planResolve({

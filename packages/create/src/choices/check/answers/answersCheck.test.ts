@@ -190,6 +190,15 @@ it.each<[string, Answered, RegExp]>([
   await expect(checking).rejects.toThrow(message);
 });
 
+it('takes the empty list a record keeps for a question that went unasked', async () => {
+  const answered = await checkedFor({
+    agents: [],
+    plugins: [],
+  });
+
+  expect(answered.plugins).toStrictEqual([]);
+});
+
 it('refuses testing none, and takes none where the shell\'s catalog offers it', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');

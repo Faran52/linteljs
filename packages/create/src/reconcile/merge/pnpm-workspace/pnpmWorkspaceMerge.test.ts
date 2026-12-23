@@ -61,7 +61,7 @@ describe('pnpmWorkspaceMerge', () => {
     expect(merged).toBe(expected);
   });
 
-  it('keeps the file blocks and values, adding the catalog and the allowBuilds entries it lacks, in key order', () => {
+  it('keeps the file blocks and values, adding the catalog, builds and overrides it lacks, in key order', () => {
     const world = [
       'packages:',
       "  - 'libs/*'",
@@ -84,6 +84,7 @@ describe('pnpmWorkspaceMerge', () => {
       "  'sharp': false",
       'minimumReleaseAge: 60',
       'overrides:',
+      "  'a>b': '1.0.0'",
       "  'x': '1'",
       '',
     ].join('\n');
@@ -120,6 +121,60 @@ describe('pnpmWorkspaceMerge', () => {
       'minimumReleaseAge: 2880',
       'minimumReleaseAgeExclude:',
       "  - '@linteljs/*'",
+      '',
+    ].join('\n');
+
+    expect(merged).toBe(expected);
+  });
+
+  it('keeps the value the file pins for an override the Tree has too', () => {
+    const world = [
+      'overrides:',
+      '  a>b: 0.9.0',
+      '',
+    ].join('\n');
+    const tree = [
+      'overrides:',
+      "  'a>b': '1.0.0'",
+      "  'c>d': '2.0.0'",
+      '',
+    ].join('\n');
+    const merged = pnpmWorkspaceMerge(world, tree);
+    const expected = [
+      'overrides:',
+      '  a>b: 0.9.0',
+      "  'c>d': '2.0.0'",
+      '',
+    ].join('\n');
+
+    expect(merged).toBe(expected);
+  });
+
+  it.each([
+    ['indented', '  '],
+    ['unindented', ''],
+  ])('adds a release age exclusion at the depth of an %s list', (_, indent) => {
+    const world = [
+      'minimumReleaseAge: 60',
+      'minimumReleaseAgeExclude:',
+      `${indent}- '@linteljs/*'`,
+      `${indent}- mine`,
+      '',
+    ].join('\n');
+    const tree = [
+      'minimumReleaseAge: 2880',
+      'minimumReleaseAgeExclude:',
+      "  - '@linteljs/*'",
+      "  - 'nuxt@4.7.1'",
+      '',
+    ].join('\n');
+    const merged = pnpmWorkspaceMerge(world, tree);
+    const expected = [
+      'minimumReleaseAge: 60',
+      'minimumReleaseAgeExclude:',
+      `${indent}- '@linteljs/*'`,
+      `${indent}- mine`,
+      `${indent}- 'nuxt@4.7.1'`,
       '',
     ].join('\n');
 

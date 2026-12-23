@@ -5,8 +5,8 @@ export const USAGE_HEAD = `@linteljs/create [name] [options]
 
   --no-install      skip the install
   --yes, -y         accept the defaults, ask nothing
-  --add <name>      in a monorepo: write a new project, record it in linteljs.config.json and
-                    install it
+  --add <name>      in a monorepo's root: write one more project, record it in linteljs.config.json
+                    and install it; it takes the project answers
   --project <name>  open a monorepo project (repeatable); the project answers after it apply
                     to it alone
   --version, -v
@@ -21,6 +21,8 @@ A list is comma-separated or the flag repeated.
 Without a terminal, create needs --yes or an answer flag; a name alone exits 1.
 With no name it takes the directory's.
 `;
+
+export const ADD_BESIDE_PROJECT = '--add writes one project into an existing monorepo, so it takes no --project.';
 
 export const PROJECT_NEEDS_MONOREPO = '--project opens a monorepo project, so it takes no --layout single.';
 

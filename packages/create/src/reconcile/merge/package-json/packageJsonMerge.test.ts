@@ -90,14 +90,59 @@ describe('packageJsonMerge', () => {
         node: '>=18',
         yarn: '>=1',
       },
+    }), textOf({ engines: { node: '>=26' } }));
+    const expected = textOf({ engines: { node: '>=26' } });
+
+    expect(merged).toBe(expected);
+  });
+
+  it('unites the workspace globs and the builds, the project entries first', () => {
+    const merged = mergeOf(textOf({
+      workspaces: ['libs/*', 'apps/*'],
       trustedDependencies: ['old'],
     }), textOf({
-      engines: { node: '>=26' },
+      workspaces: ['apps/*', 'packages/*'],
       trustedDependencies: ['esbuild'],
     }));
     const expected = textOf({
-      engines: { node: '>=26' },
-      trustedDependencies: ['esbuild'],
+      workspaces: [
+        'libs/*',
+        'apps/*',
+        'packages/*',
+      ],
+      trustedDependencies: ['old', 'esbuild'],
+    });
+
+    expect(merged).toBe(expected);
+  });
+
+  it('unites the catalog inside the workspaces Bun reads, the Tree winning a shared version', () => {
+    const merged = mergeOf(textOf({
+      workspaces: {
+        packages: ['apps/*'],
+        catalog: {
+          dayjs: '^1.0.0',
+          vite: '^7.0.0',
+        },
+      },
+    }), textOf({
+      workspaces: {
+        packages: ['apps/*', 'packages/*'],
+        catalog: {
+          expo: '~58.0.0',
+          vite: '^8.0.0',
+        },
+      },
+    }));
+    const expected = textOf({
+      workspaces: {
+        packages: ['apps/*', 'packages/*'],
+        catalog: {
+          dayjs: '^1.0.0',
+          vite: '^8.0.0',
+          expo: '~58.0.0',
+        },
+      },
     });
 
     expect(merged).toBe(expected);

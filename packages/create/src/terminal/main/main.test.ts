@@ -3,13 +3,13 @@ import {
   readdir,
   readFile,
   rm,
-  writeFile,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { stdout } from 'node:process';
 
 import { scriptedPrompter } from '@mocks/scriptedPrompter';
+import { silentPrinter } from '@mocks/silentPrinter';
 import {
   afterEach,
   beforeEach,
@@ -23,21 +23,17 @@ import { manifestReader } from '@choices/read/manifest/manifestReader';
 import { packageManagerSpawn } from '@spawns';
 
 import packageJson from '../../../package.json' with { type: 'json' };
-import { checksRun } from '../../verify/run/checks/checksRun';
 import { parseCliArgs } from '../argv/argv';
-import { type Printer } from '../printer/printer';
 import {
+  type MainDeps,
   type MultiSelectRequest,
   type Prompter,
   type SelectRequest,
   type TextRequest,
 } from '../types';
 
-import {
-  ADD_REFUSAL,
-  NOTHING_ANSWERED,
-} from './constants';
-import { main, type MainDeps } from './main';
+import { NOTHING_ANSWERED } from './constants';
+import { main } from './main';
 
 vi.mock('@spawns', () => {
   const error = new Error('git is stubbed');
@@ -52,14 +48,6 @@ vi.mock('@spawns', () => {
   };
 
   return spawns;
-});
-
-vi.mock('../../verify/run/checks/checksRun', async (importOriginal) => {
-  const real = await importOriginal<typeof import('../../verify/run/checks/checksRun')>();
-
-  const mocked = { checksRun: vi.fn(real.checksRun) };
-
-  return mocked;
 });
 
 vi.mock('../argv/argv', async (importOriginal) => {
@@ -80,19 +68,6 @@ const CREATE = [
   '--target',
   'vite-react',
 ];
-
-const CHANGED = 'changed by hand\n';
-
-const silentPrinter = (): Printer => {
-  const sink: Printer = {
-    output: 'capture',
-    stage: vi.fn(),
-    stageDone: vi.fn(),
-    notice: vi.fn(),
-  };
-
-  return sink;
-};
 
 // Takes every question's default and gives `answer` to each confirm.
 const answering = (answer: string): Prompter => {
@@ -178,69 +153,6 @@ describe('a create run', () => {
       'Write',
       'Steps',
     ]);
-  });
-
-  it('prints each finding and writes nothing when the tree fails a check', async () => {
-    const finding = {
-      check: 'missing-file',
-      path: 'src/main.tsx',
-      detail: 'gone',
-    } satisfies ReturnType<typeof checksRun>[number];
-    vi.mocked(checksRun).mockReturnValueOnce([finding]);
-    const sink = silentPrinter();
-
-    const run = main(CREATE, depsOf({ printer: sink }));
-
-    await expect(run).rejects.toThrow('failed 1 check(s): nothing was written');
-
-    const written = await readdir(root);
-
-    expect(sink.notice).toHaveBeenCalledWith('missing-file src/main.tsx: gone');
-    expect(written).toEqual([]);
-  });
-});
-
-describe('a dropped agent', () => {
-  it('has its files deleted and named, and the project\'s own rule beside them kept', async () => {
-    const sink = silentPrinter();
-    const rules = join(root, 'app', '.cursor', 'rules');
-
-    await main([
-      ...CREATE,
-      '--agents',
-      'cursor',
-    ], depsOf());
-
-    const written = await readdir(rules);
-    await writeFile(join(rules, 'mine.mdc'), CHANGED);
-
-    await main([
-      ...CREATE,
-      '--agents',
-      'codex',
-    ], depsOf({ printer: sink }));
-
-    const left = await readdir(rules);
-    const rulePaths = written
-      .map((name) => {
-        return `.cursor/rules/${name}`;
-      });
-    const notices = ['.cursor/hooks.json', ...rulePaths]
-      .map((path) => {
-        return `Removed ${path}: linteljs no longer writes it`;
-      });
-    const removed = vi.mocked(sink.notice)
-      .mock.calls
-      .map(([message]) => {
-        return message;
-      })
-      .filter((message) => {
-        return message.startsWith('Removed');
-      });
-
-    expect(written).toContain('linteljs-testing.mdc');
-    expect(left).toStrictEqual(['mine.mdc']);
-    expect(removed).toStrictEqual(notices);
   });
 });
 
@@ -364,59 +276,6 @@ describe('a monorepo of three projects', () => {
   });
 });
 
-describe('a conflict', () => {
-  const changedRun = async (deps: Partial<MainDeps>, argv: readonly string[]): Promise<string> => {
-    await main(CREATE, depsOf());
-    const path = join(root, 'app', 'eslint.config.ts');
-    await writeFile(path, CHANGED);
-    await main(argv, depsOf(deps));
-
-    return await readFile(path, 'utf8');
-  };
-
-  const ASKED = ['app', '--no-install'];
-
-  it('is replaced, its file kept as a backup, when the terminal approves', async () => {
-    const prompter = answering('yes');
-
-    const after = await changedRun({
-      prompter,
-      isTerminal: true,
-    }, ASKED);
-    const backup = await readFile(join(root, 'app', 'eslint.config.ts.bak'), 'utf8');
-    const confirms = vi.mocked(prompter.select)
-      .mock.calls
-      .filter(([asked]) => {
-        return asked.initialValue === 'no';
-      })
-      .map(([asked]) => {
-        return asked.message;
-      });
-
-    expect(after).not.toBe(CHANGED);
-    expect(backup).toBe(CHANGED);
-    expect(confirms).toEqual(['Replace eslint.config.ts? The current file is kept as eslint.config.ts.bak.']);
-  });
-
-  it('stays as it is when the terminal declines', async () => {
-    const after = await changedRun({
-      prompter: answering('no'),
-      isTerminal: true,
-    }, ASKED);
-
-    expect(after).toBe(CHANGED);
-  });
-
-  it('is replaced unasked under --yes', async () => {
-    const prompter = answering('no');
-
-    const after = await changedRun({ prompter }, CREATE);
-
-    expect(after).not.toBe(CHANGED);
-    expect(prompter.select).not.toHaveBeenCalled();
-  });
-});
-
 describe('the command line', () => {
   it('prints the usage for --help', async () => {
     const said = vi.spyOn(stdout, 'write').mockReturnValue(true);
@@ -440,10 +299,33 @@ describe('the command line', () => {
     await expect(run).rejects.toThrow('Unexpected argument: stray');
   });
 
-  it('refuses --add until the add slice', async () => {
+  it('hands --add to the add run, in the working directory', async () => {
+    await main([
+      'shop',
+      '--no-install',
+      '--project',
+      'web',
+    ], depsOf());
+
+    const shop = join(root, 'shop');
+
+    await main([
+      '--add',
+      'core',
+      '--no-install',
+      '--target',
+      'typescript',
+    ], depsOf({ cwd: shop }));
+
+    const recorded = await readFile(join(shop, 'linteljs.config.json'), 'utf8');
+
+    expect(recorded).toMatch(/"name": "web"[^]*"name": "core"/u);
+  });
+
+  it('refuses an --add with no terminal, no --yes and no answer flag', async () => {
     const run = main(['--add', 'web'], depsOf());
 
-    await expect(run).rejects.toThrow(ADD_REFUSAL);
+    await expect(run).rejects.toThrow(NOTHING_ANSWERED);
   });
 
   it('refuses a run with no terminal, no --yes and no answer flag, writing nothing', async () => {

@@ -21,6 +21,8 @@ export type RawProjects = readonly [RawProject, ...RawProject[]];
 
 export interface RawAnswers {
   readonly directory: string;
+  // An existing workspace's, since a clone may sit in any directory; the directory's by default.
+  readonly workspaceName?: string;
   readonly projects: RawProjects;
   readonly host: Host;
   readonly install: boolean;

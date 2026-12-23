@@ -15,6 +15,7 @@ import {
   usage,
 } from './argv';
 import {
+  ADD_BESIDE_PROJECT,
   PROJECT_DIR_NAME_RULE,
   PROJECT_NEEDS_MONOREPO,
   USAGE_HEAD,
@@ -46,6 +47,7 @@ describe('parseCliArgs', () => {
       answers: {},
       projects: [],
       strayFlags: [],
+      workspaceFlags: [],
       unexpectedArguments: [],
       yes: false,
       install: true,
@@ -176,9 +178,50 @@ describe('argumentError', () => {
   });
 
   it('passes a well-formed run', () => {
-    const error = errorOf('my-app', '--project', 'web', '--project', 'lib', '--add', 'ui');
+    const error = errorOf('my-app', '--project', 'web', '--project', 'lib');
 
     expect(error).toBeUndefined();
+  });
+
+  it('passes an --add with its project answers', () => {
+    const error = errorOf('--add', 'ui', '--target', 'expo', '--languages', 'en');
+
+    expect(error).toBeUndefined();
+  });
+
+  it.each([
+    [
+      ['--project', 'web'],
+      ADD_BESIDE_PROJECT,
+    ],
+    [
+      ['shop'],
+      '--add runs in the workspace root and takes no other name: shop',
+    ],
+    [
+      [
+        '--layout',
+        'monorepo',
+        '--type-safety',
+        'strict',
+        '--target',
+        'next',
+      ],
+      "--layout, --type-safety beside --add: linteljs.config.json records the workspace's answers.",
+    ],
+    [
+      [
+        '--agents',
+        '',
+        '--plugins',
+        'ponytail',
+      ],
+      "--agents, --plugins beside --add: linteljs.config.json records the workspace's answers.",
+    ],
+  ])('refuses %j beside --add', (argv, message) => {
+    const error = errorOf('--add', 'ui', ...argv);
+
+    expect(error).toBe(message);
   });
 
   it.each([

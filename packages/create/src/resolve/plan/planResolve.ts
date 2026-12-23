@@ -37,8 +37,9 @@ const layoutOf = ({ layout }: Answered): Layout => {
 };
 
 export const planResolve = (raw: RawAnswers, questions: readonly Question[], catalogOf: CatalogOf): Plan => {
-  const directoryName = projectNameOf(basename(raw.directory));
-  const workspaceName = checkedName(directoryName);
+  const { directory, workspaceName: givenName = basename(directory) } = raw;
+  const kebabName = projectNameOf(givenName);
+  const workspaceName = checkedName(kebabName);
 
   const projectOf = ({ name = workspaceName, answered }: RawProject): PlannedProject => {
     const { target } = answered;
