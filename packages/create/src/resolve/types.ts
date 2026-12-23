@@ -10,9 +10,16 @@ export interface Step {
   readonly needs: readonly StepId[];
 }
 
+// Unnamed, it takes the directory's name.
+export interface RawProject {
+  readonly name?: string;
+  readonly answered: Answered;
+}
+
+// Every project's answers carry the workspace's.
 export interface RawAnswers {
   readonly directory: string;
-  readonly answered: Answered;
+  readonly projects: readonly [RawProject, ...RawProject[]];
   readonly host: Host;
   readonly install: boolean;
 }

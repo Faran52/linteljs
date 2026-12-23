@@ -6,6 +6,7 @@ import {
 import { answersCheck } from '@choices/check/answers/answersCheck';
 import { Refused } from '@choices/errors/refused/refusedError';
 import { catalogReader } from '@choices/read/catalog/catalogReader';
+import { catalogsReader } from '@choices/read/catalogs/catalogsReader';
 import { manifestReader, type Question } from '@choices/read/manifest/manifestReader';
 import { TEMPLATES_ROOT } from '@disk';
 
@@ -21,7 +22,7 @@ const HOST: RawAnswers['host'] = {
 
 const RAW: RawAnswers = {
   directory: '/work/My App',
-  answered: { target: 'vite-react' },
+  projects: [{ answered: { target: 'vite-react' } }],
   host: HOST,
   install: true,
 };
@@ -30,7 +31,9 @@ const questions = await manifestReader();
 const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
 
 it('plans one project in the target directory with every default filled and all three steps', () => {
-  const plan = planResolve(RAW, questions, catalog);
+  const plan = planResolve(RAW, questions, () => {
+    return catalog;
+  });
   const filled = answersCheck(questions, catalog, { target: 'vite-react' });
 
   expect(plan).toEqual({
@@ -74,7 +77,9 @@ it('leaves install out without dropping the fix that needs it', () => {
   const plan = planResolve({
     ...RAW,
     install: false,
-  }, questions, catalog);
+  }, questions, () => {
+    return catalog;
+  });
   const ids = plan.steps
     .map((step) => {
       return step.id;
@@ -88,7 +93,9 @@ it('refuses a directory whose name is no project name', () => {
     planResolve({
       ...RAW,
       directory: '/work/___',
-    }, questions, catalog);
+    }, questions, () => {
+      return catalog;
+    });
   };
 
   expect(resolving).toThrow(Refused);
@@ -98,13 +105,19 @@ it('refuses a directory whose name is no project name', () => {
 it('takes the host keys from the host, not from the answers', () => {
   const plan = planResolve({
     ...RAW,
-    answered: {
-      target: 'vite-react',
-      packageManager: 'npm',
-      packageManagerVersion: '1.0.0',
-      nodeVersion: '1.0.0',
-    },
-  }, questions, catalog);
+    projects: [
+      {
+        answered: {
+          target: 'vite-react',
+          packageManager: 'npm',
+          packageManagerVersion: '1.0.0',
+          nodeVersion: '1.0.0',
+        },
+      },
+    ],
+  }, questions, () => {
+    return catalog;
+  });
 
   expect(plan.workspace).toEqual({
     name: 'my-app',
@@ -116,11 +129,17 @@ it('takes the host keys from the host, not from the answers', () => {
 it('places a monorepo app under apps/ and names the workspace for the directory', () => {
   const plan = planResolve({
     ...RAW,
-    answered: {
-      target: 'vite-react',
-      layout: 'monorepo',
-    },
-  }, questions, catalog);
+    projects: [
+      {
+        answered: {
+          target: 'vite-react',
+          layout: 'monorepo',
+        },
+      },
+    ],
+  }, questions, () => {
+    return catalog;
+  });
   const [project] = plan.projects;
 
   expect(plan.workspace).toEqual({
@@ -136,14 +155,95 @@ it('places a monorepo typescript project under packages/', async () => {
   const typescript = await catalogReader(questions, TEMPLATES_ROOT, 'typescript');
   const plan = planResolve({
     ...RAW,
-    answered: {
-      target: 'typescript',
-      layout: 'monorepo',
-    },
-  }, questions, typescript);
+    projects: [
+      {
+        answered: {
+          target: 'typescript',
+          layout: 'monorepo',
+        },
+      },
+    ],
+  }, questions, () => {
+    return typescript;
+  });
   const [project] = plan.projects;
 
   expect(project.dir).toBe('packages/my-app');
+});
+
+it('plans several projects, each under its own name, folder and answers', async () => {
+  const catalogOf = await catalogsReader(questions, TEMPLATES_ROOT, ['next', 'typescript']);
+  const plan = planResolve({
+    ...RAW,
+    projects: [
+      {
+        name: 'web',
+        answered: {
+          target: 'next',
+          layout: 'monorepo',
+        },
+      },
+      {
+        name: 'core',
+        answered: {
+          target: 'typescript',
+          layout: 'monorepo',
+        },
+      },
+    ],
+  }, questions, catalogOf);
+
+  expect(plan.workspace).toMatchObject({
+    name: 'my-app',
+    layout: 'monorepo',
+  });
+
+  expect(plan.projects).toMatchObject([
+    {
+      name: 'web',
+      dir: 'apps/web',
+      shell: 'next',
+      answers: { target: 'next' },
+    },
+    {
+      name: 'core',
+      dir: 'packages/core',
+      shell: 'typescript',
+      answers: { target: 'typescript' },
+    },
+  ]);
+});
+
+it.each([
+  [
+    'a project whose name is no project name',
+    'Web',
+    { target: 'vite-react' },
+    'project name "Web" does not match',
+  ],
+  [
+    'answers with no target',
+    'web',
+    {},
+    'the answers name no single target',
+  ],
+])('refuses %s', (_, name, answered, message) => {
+  const resolving = (): void => {
+    planResolve({
+      ...RAW,
+      projects: [
+        {
+          name,
+          answered,
+        },
+      ],
+    }, questions, () => {
+      return catalog;
+    });
+  };
+
+  expect(resolving).toThrow(Refused);
+  expect(resolving).toThrow(message);
 });
 
 it('refuses a layout the manifest names but this code does not know', () => {
@@ -167,13 +267,19 @@ it('refuses a layout the manifest names but this code does not know', () => {
   const resolving = (): void => {
     planResolve({
       ...RAW,
-      answered: {
-        target: 'vite-react',
-        layout: 'flat',
-      },
-    }, flat, catalog);
+      projects: [
+        {
+          answered: {
+            target: 'vite-react',
+            layout: 'flat',
+          },
+        },
+      ],
+    }, flat, () => {
+      return catalog;
+    });
   };
 
   expect(resolving).toThrow(Refused);
-  expect(resolving).toThrow('the answers name no single target and known layout');
+  expect(resolving).toThrow('the answers name no known layout');
 });

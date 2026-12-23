@@ -104,14 +104,16 @@ it.each([
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, shell);
   const plan = planResolve({
     directory: '/work/app',
-    answered: { target: shell },
+    projects: [{ answered: { target: shell } }],
     host: {
       packageManager: 'pnpm',
       packageManagerVersion: '12.9.0',
       nodeVersion: '26.0.0',
     },
     install: true,
-  }, questions, catalog);
+  }, questions, () => {
+    return catalog;
+  });
   const [project] = plan.projects;
   const expected = new Set([...Object.keys(project.answers), ...WORKSPACE_KEYS]);
 
@@ -141,17 +143,23 @@ it('records an astro project hosting Solid, which has no store', async () => {
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'astro');
   const plan = planResolve({
     directory: '/work/app',
-    answered: {
-      target: 'astro',
-      hostedFramework: 'solid',
-    },
+    projects: [
+      {
+        answered: {
+          target: 'astro',
+          hostedFramework: 'solid',
+        },
+      },
+    ],
     host: {
       packageManager: 'pnpm',
       packageManagerVersion: '12.9.0',
       nodeVersion: '26.0.0',
     },
     install: true,
-  }, questions, catalog);
+  }, questions, () => {
+    return catalog;
+  });
 
   const offersOf = () => {
     return shellOffersOf(questions, catalog);

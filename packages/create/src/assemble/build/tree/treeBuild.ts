@@ -66,6 +66,7 @@ import { isShippedFor } from './utils/pluginUtils';
 import {
   overriddenBy,
   rootRecordedOf,
+  rootToolingOf,
   type WorkspaceRead,
   workspaceWritesOf,
 } from './utils/workspaceUtils';
@@ -519,14 +520,10 @@ export const selectionBuild = async (
       return await projectBuild(selection, project, read);
     });
   const built = await Promise.all(builds);
-  const tooling = built
-    .flatMap((project) => {
-      return project.tooling;
-    });
   const rootFiles = workspace === null ? [] : await unplacedOf([workspace.root], read);
   const workspaceWrites = workspace === null ? [] : workspaceWritesOf(host, workspace, projects, rootFiles);
   const projectFiles = workspace === null ? [] : await unplacedOf([workspace.project], read);
-  const atRoot = overriddenBy(tooling, [
+  const atRoot = overriddenBy(rootToolingOf(built), [
     ...workspaceWrites,
     writeOf('linteljs.config.json', record, 'choices/record/config'),
   ]);

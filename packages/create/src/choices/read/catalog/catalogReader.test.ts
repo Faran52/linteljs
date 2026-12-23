@@ -41,14 +41,16 @@ const SCHEMA_FILE = 'linteljs.config.v2.schema.json';
 const defaultPlanOf = (shell: string, questions: readonly Question[], catalog: Catalog): Plan => {
   const plan = planResolve({
     directory: '/work/app',
-    answered: { target: shell },
+    projects: [{ answered: { target: shell } }],
     host: {
       packageManager: 'pnpm',
       packageManagerVersion: '12.9.0',
       nodeVersion: '26.0.0',
     },
     install: true,
-  }, questions, catalog);
+  }, questions, () => {
+    return catalog;
+  });
 
   return plan;
 };

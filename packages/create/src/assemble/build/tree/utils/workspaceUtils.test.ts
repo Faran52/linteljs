@@ -14,6 +14,7 @@ import { VERSIONS } from '../constants';
 import {
   overriddenBy,
   rootRecordedOf,
+  rootToolingOf,
   workspaceWritesOf,
 } from './workspaceUtils';
 
@@ -159,5 +160,44 @@ describe('workspaceWritesOf', () => {
     expect(bun['package.json']).toContain('"trustedDependencies": [\n    "msw",\n    "sharp"\n  ]');
     expect(npm['package.json']).toContain('"allowScripts": {\n    "msw": true,\n    "sharp": true\n  }');
     expect(npmPaths).toEqual(['tsconfig.json', 'package.json']);
+  });
+});
+
+describe('rootToolingOf', () => {
+  const HOOK = writeOf('.husky/pre-commit', 'pnpm check\n');
+
+  it('writes a file every project has once', () => {
+    const checker = writeOf('scripts/check.ts', 'check();\n');
+    const tooling = rootToolingOf([
+      {
+        name: 'web',
+        tooling: [HOOK],
+      },
+      {
+        name: 'core',
+        tooling: [HOOK, checker],
+      },
+    ]);
+
+    expect(tooling).toEqual([HOOK, checker]);
+  });
+
+  it('refuses two texts for one path, naming both projects', () => {
+    const other = writeOf('.husky/pre-commit', 'npm run check\n');
+
+    const writing = (): void => {
+      rootToolingOf([
+        {
+          name: 'web',
+          tooling: [HOOK],
+        },
+        {
+          name: 'core',
+          tooling: [other],
+        },
+      ]);
+    };
+
+    expect(writing).toThrow('web and core each write their own .husky/pre-commit at the root');
   });
 });

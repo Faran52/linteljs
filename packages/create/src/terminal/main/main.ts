@@ -9,7 +9,7 @@ import { stepsRun } from '@apply/run/steps/stepsRun';
 import { changesWrite } from '@apply/write/changes/changesWrite';
 import { treeBuild } from '@assemble/build/tree/treeBuild';
 import { Refused } from '@choices/errors/refused/refusedError';
-import { catalogReader } from '@choices/read/catalog/catalogReader';
+import { catalogsReader } from '@choices/read/catalogs/catalogsReader';
 import { manifestReader } from '@choices/read/manifest/manifestReader';
 import { configRecord } from '@choices/record/config/configRecord';
 import { shellOffersOf } from '@choices/utils/shellUtils';
@@ -158,19 +158,21 @@ export const main = async (argv: readonly string[], given: Partial<MainDeps> = {
     throw new Refused('--target names one shell');
   }
 
-  const catalog = await catalogReader(questions, TEMPLATES_ROOT, target);
-  const answered = await questionsAsk(prompter, questions, catalog, targeted);
+  const catalogOf = await catalogsReader(questions, TEMPLATES_ROOT, [target]);
+  const answered = await questionsAsk(prompter, questions, catalogOf(target), targeted);
   const directory = resolve(deps.cwd, options.name);
   const sink = deps.printer;
 
   const { plan, tree } = await staged(sink, 'Plan', async () => {
     const resolved = planResolve({
       directory,
-      answered,
+      projects: [{ answered }],
       host,
       install: options.install,
-    }, questions, catalog);
-    const record = configRecord(resolved, () => {
+    }, questions, catalogOf);
+    const record = configRecord(resolved, (recorded) => {
+      const catalog = catalogOf(recorded);
+
       return shellOffersOf(questions, catalog);
     });
     const built = await treeBuild(TEMPLATES_ROOT, questions, resolved, record);

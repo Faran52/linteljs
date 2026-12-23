@@ -29,6 +29,7 @@ import {
 import { rankOf } from '@utils/versionUtils';
 
 import { type Catalog, catalogReader } from '@choices/read/catalog/catalogReader';
+import { catalogsReader } from '@choices/read/catalogs/catalogsReader';
 import {
   type Answered,
   manifestReader,
@@ -215,12 +216,14 @@ const plannedOf = (
 ): Plan => {
   const raw: RawAnswers = {
     directory,
-    answered,
+    projects: [{ answered }],
     host,
     install: true,
   };
 
-  return planResolve(raw, questions, catalog);
+  return planResolve(raw, questions, () => {
+    return catalog;
+  });
 };
 
 const RELEASE_AGE = "minimumReleaseAge: 2880\nminimumReleaseAgeExclude:\n  - '@linteljs/*'\n";
@@ -1819,14 +1822,20 @@ const configTreeOf = async (layout: string): Promise<[Tree, string]> => {
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
   const raw: RawAnswers = {
     directory: 'demo-app',
-    answered: {
-      target: 'vite-react',
-      layout,
-    },
+    projects: [
+      {
+        answered: {
+          target: 'vite-react',
+          layout,
+        },
+      },
+    ],
     host: HOST,
     install: true,
   };
-  const plan = planResolve(raw, questions, catalog);
+  const plan = planResolve(raw, questions, () => {
+    return catalog;
+  });
   const record = configRecord(plan, () => {
     return shellOffersOf(questions, catalog);
   });
@@ -2854,4 +2863,125 @@ it.each([
   expect(packageJson).toContain('"android": "expo start --android"');
   expect(packageJson).toContain('"test:coverage": "jest --coverage"');
   expect(packageJson).toContain('"lint:css": "stylelint \\"src/**/*.css\\" --allow-empty-input"');
+});
+
+describe('three projects in one monorepo', () => {
+  const HOSTS: Host[] = [
+    HOST,
+    {
+      packageManager: 'npm',
+      packageManagerVersion: '11.7.0',
+      nodeVersion: '26.0.0',
+    },
+  ];
+
+  const sharedTreeOf = async (host: Host): Promise<Tree> => {
+    const questions = await manifestReader();
+    const catalogOf = await catalogsReader(questions, TEMPLATES_ROOT, [
+      'next',
+      'expo',
+      'typescript',
+    ]);
+    const workspace: Answered = {
+      layout: 'monorepo',
+      agents: ['claude-code', 'cursor'],
+    };
+    const plan = planResolve({
+      directory: 'shop',
+      projects: [
+        {
+          name: 'web',
+          answered: {
+            ...workspace,
+            target: 'next',
+          },
+        },
+        {
+          name: 'mobile',
+          answered: {
+            ...workspace,
+            target: 'expo',
+          },
+        },
+        {
+          name: 'core',
+          answered: {
+            ...workspace,
+            target: 'typescript',
+          },
+        },
+      ],
+      host,
+      install: true,
+    }, questions, catalogOf);
+    const record = configRecord(plan, (target) => {
+      const catalog = catalogOf(target);
+
+      return shellOffersOf(questions, catalog);
+    });
+
+    return await treeBuild(TEMPLATES_ROOT, questions, plan, record);
+  };
+
+  it.each(HOSTS)('pass every check and write each path once under $packageManager', async (host) => {
+    const tree = await sharedTreeOf(host);
+    const findings = checksRun(tree);
+
+    expect(findings).toEqual([]);
+  });
+
+  it('name the root for the workspace and each package.json for its project', async () => {
+    const tree = await sharedTreeOf(HOST);
+    const names = [
+      'package.json',
+      'apps/web/package.json',
+      'apps/mobile/package.json',
+      'packages/core/package.json',
+    ]
+      .map((path) => {
+        const manifest = shareParsed(writtenOf(tree, path));
+
+        return manifest['name'];
+      });
+
+    expect(names).toEqual([
+      'shop-workspace',
+      'web',
+      'mobile',
+      'core',
+    ]);
+  });
+
+  it('share one catalog that holds every project\'s packages', async () => {
+    const tree = await sharedTreeOf(HOST);
+    const workspace = writtenOf(tree, 'pnpm-workspace.yaml');
+
+    expect(workspace).toContain("  'next': ");
+    expect(workspace).toContain("  'expo': ");
+    expect(workspace).toContain("  'tsdown': ");
+  });
+
+  it('keep the rule files of every project for each agent', async () => {
+    const tree = await sharedTreeOf(HOST);
+    const testing = tree.writes
+      .map(({ path }) => {
+        return path;
+      })
+      .filter((path) => {
+        return path.startsWith('.cursor/rules/linteljs-testing.');
+      });
+
+    expect(testing).toEqual([
+      '.cursor/rules/linteljs-testing.next.mdc',
+      '.cursor/rules/linteljs-testing.react-native.mdc',
+      '.cursor/rules/linteljs-testing.package.mdc',
+    ]);
+  });
+
+  it('are each listed in the root AGENTS.md', async () => {
+    const tree = await sharedTreeOf(HOST);
+    const agents = writtenOf(tree, 'AGENTS.md');
+
+    expect(agents).toContain('- `apps/web` - app, next\n- `apps/mobile` - app, expo\n- `packages/core` - package');
+  });
 });

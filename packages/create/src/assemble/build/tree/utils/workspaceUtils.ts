@@ -37,6 +37,16 @@ interface WorkspaceProject {
   share: Share;
 }
 
+interface ProjectTooling {
+  name: string;
+  tooling: readonly TreeWrite[];
+}
+
+interface HeldWrite {
+  name: string;
+  write: TreeWrite;
+}
+
 const pathsOf = (writes: readonly TreeWrite[]): Set<string> => {
   const paths = writes
     .map(({ path }) => {
@@ -57,6 +67,34 @@ export const overriddenBy = (writes: readonly TreeWrite[], overrides: readonly T
   const replaced = [...kept, ...overrides];
 
   return replaced;
+};
+
+// The project folder's tooling, written at the root once for every project; one path at two texts has no owner.
+export const rootToolingOf = (projects: readonly ProjectTooling[]): TreeWrite[] => {
+  const held = new Map<string, HeldWrite>();
+
+  for (const { name, tooling } of projects) {
+    for (const write of tooling) {
+      const earlier = held.get(write.path);
+
+      if (earlier === undefined) {
+        held.set(write.path, {
+          name,
+          write,
+        });
+      }
+      else if (earlier.write.content !== write.content) {
+        throw new Error(`${earlier.name} and ${name} each write their own ${write.path} at the root`);
+      }
+    }
+  }
+
+  const heldWrites = [...held.values()];
+
+  return heldWrites
+    .map(({ write }) => {
+      return write;
+    });
 };
 
 const rootGitignoreOf = (common: Share): TreeWrite[] => {

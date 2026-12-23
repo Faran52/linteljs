@@ -52,22 +52,13 @@ describe('configOf', () => {
     expect(actual).toStrictEqual(expected);
   });
 
-  it('names a monorepo project for its directory, without the scope', () => {
+  it('keeps a monorepo project\'s name as its directory has it', () => {
     const actual = configOf({
       ...ANSWERS,
       layout: 'monorepo',
-    }, '@acme/web');
+    }, 'web2');
 
-    expect(actual).toHaveProperty('projects.0.name', 'web');
-  });
-
-  it('kebab-cases a monorepo project name', () => {
-    const actual = configOf({
-      ...ANSWERS,
-      layout: 'monorepo',
-    }, '@acme/my_app');
-
-    expect(actual).toHaveProperty('projects.0.name', 'my-app');
+    expect(actual).toHaveProperty('projects.0.name', 'web2');
   });
 });
 

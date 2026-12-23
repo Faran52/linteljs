@@ -24,8 +24,12 @@ const entryOf = (workspace: Plan['workspace'], { name, answers }: PlannedProject
 
 // The text is read back once so a record the reader refuses is never written.
 export const configRecord = (plan: Plan, offersOf: (target: Answers['target']) => ShellOffers): string => {
-  const [project] = plan.projects;
-  const config = workspaceConfigOf([entryOf(plan.workspace, project)]);
+  const [first, ...rest] = plan.projects;
+  const others = rest
+    .map((project) => {
+      return entryOf(plan.workspace, project);
+    });
+  const config = workspaceConfigOf([entryOf(plan.workspace, first), ...others]);
   const text = `${JSON.stringify(config, null, 2)}\n`;
 
   parseLinteljsConfig(text, offersOf);

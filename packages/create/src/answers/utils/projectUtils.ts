@@ -1,7 +1,5 @@
 import { omit, pick } from 'es-toolkit';
 
-import { projectNameOf } from '@utils/nameUtils';
-
 import {
   CONFIG_SCHEMA_URL,
   CURRENT_SCHEMA_VERSION,
@@ -23,13 +21,13 @@ const projectConfigOf = ([flat, name]: ConfigEntry): FlatConfig => {
     return project;
   }
 
-  const named = { name: projectNameOf(name), ...project };
+  const named = { name, ...project };
 
   return named;
 };
 
-// A v2 config: the first project's workspace answers on top, then flat answers per project; a monorepo's project is
-// named for its directory.
+// A v2 config: the first project's workspace answers on top, then flat answers per project; a monorepo's project
+// keeps its name, which is also its directory.
 export const workspaceConfigOf = (entries: readonly [ConfigEntry, ...ConfigEntry[]]): FlatConfig => {
   const [[workspace]] = entries;
   const body: FlatConfig = {

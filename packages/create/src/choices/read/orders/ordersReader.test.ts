@@ -24,14 +24,16 @@ const planOf = async (target: TargetId): Promise<Plan> => {
 
   return planResolve({
     directory: '/work/app',
-    answered: { target },
+    projects: [{ answered: { target } }],
     host: {
       packageManager: 'pnpm',
       packageManagerVersion: '12.9.0',
       nodeVersion: '26.0.0',
     },
     install: true,
-  }, questions, catalog);
+  }, questions, () => {
+    return catalog;
+  });
 };
 
 let offersOf: OffersOf;

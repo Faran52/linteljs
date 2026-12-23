@@ -15,6 +15,7 @@ import { configRecord } from '@choices/record/config/configRecord';
 import { shellOffersOf } from '@choices/utils/shellUtils';
 import { TEMPLATES_ROOT } from '@disk';
 import { planResolve } from '@resolve/plan/planResolve.ts';
+import { type RawAnswers } from '@resolve/types.ts';
 import { hostOf } from '@terminal/host/host.ts';
 
 import { checksRun } from '../../packages/create/src/verify/run/checks/checksRun.ts';
@@ -98,13 +99,15 @@ for (const target of targets) {
   const gaps = new Map<string, Gap>();
 
   for (const [runHost, answers] of runs) {
-    const raw = {
+    const raw: RawAnswers = {
       directory: PROJECT_NAME,
-      answered: answers,
+      projects: [{ answered: answers }],
       host: runHost,
       install: true,
     };
-    const plan = planResolve(raw, questions, catalog);
+    const plan = planResolve(raw, questions, () => {
+      return catalog;
+    });
     const record = configRecord(plan, () => {
       return shellOffersOf(questions, catalog);
     });

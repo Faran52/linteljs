@@ -39,14 +39,16 @@ const planOf = async (target: TargetId): Promise<Plan> => {
 
   return planResolve({
     directory: '/work/app',
-    answered: { target },
+    projects: [{ answered: { target } }],
     host: {
       packageManager: 'pnpm',
       packageManagerVersion: '12.9.0',
       nodeVersion: '26.0.0',
     },
     install: true,
-  }, questions, catalog);
+  }, questions, () => {
+    return catalog;
+  });
 };
 
 const isRecorded = (value: unknown): value is Recorded => {
@@ -149,17 +151,23 @@ it('records a resolved monorepo plan that reads back with the project under its 
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
   const plan = planResolve({
     directory: '/work/app',
-    answered: {
-      target: 'vite-react',
-      layout: 'monorepo',
-    },
+    projects: [
+      {
+        answered: {
+          target: 'vite-react',
+          layout: 'monorepo',
+        },
+      },
+    ],
     host: {
       packageManager: 'pnpm',
       packageManagerVersion: '12.9.0',
       nodeVersion: '26.0.0',
     },
     install: true,
-  }, questions, catalog);
+  }, questions, () => {
+    return catalog;
+  });
 
   const text = configRecord(plan, offersOf);
   const config = parseLinteljsConfig(text, offersOf);
@@ -168,6 +176,52 @@ it('records a resolved monorepo plan that reads back with the project under its 
   expect(config.layout).toBe('monorepo');
   expect(project.name).toBe('app');
   expect(text).not.toContain('"dir"');
+});
+
+it('records every project of a plan, in order, under one set of workspace answers', async () => {
+  const web = await planOf('next');
+  const core = await planOf('typescript');
+  const plan: Plan = {
+    ...web,
+    workspace: {
+      ...web.workspace,
+      layout: 'monorepo',
+    },
+    projects: [
+      {
+        ...web.projects[0],
+        name: 'web',
+        answers: {
+          ...web.projects[0].answers,
+          layout: 'monorepo',
+        },
+      },
+      {
+        ...core.projects[0],
+        name: 'core',
+        answers: {
+          ...core.projects[0].answers,
+          layout: 'monorepo',
+        },
+      },
+    ],
+  };
+
+  const text = configRecord(plan, offersOf);
+  const config = parseLinteljsConfig(text, offersOf);
+
+  expect(config.projects).toMatchObject([
+    {
+      name: 'web',
+      target: 'next',
+    },
+    {
+      name: 'core',
+      target: 'typescript',
+    },
+  ]);
+
+  expect(config.projects[1]).not.toHaveProperty('agents');
 });
 
 it('refuses a plan whose project lacks a key its shell offers, naming it', async () => {
