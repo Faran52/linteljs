@@ -709,7 +709,7 @@ the plugin ships no eslintrc presets. CI's `oldest-runtime` holds those floors w
 
 The Solid target and a Solid island in Astro or the extension install `solid-js` and `@solidjs/web` 2, with
 `@solidjs/vite-plugin` and `@astrojs/solid-js` 8. Two prereleases are taken because no stable release peers Solid 2:
-`@tanstack/solid-query` 6.0.0-rc.6 and `@solidjs/testing-library` 1.0.0-rc.2, each pinned exactly. An alpha is
+`@tanstack/solid-query` 6.0.0-rc.7 and `@solidjs/testing-library` 1.0.0-rc.2, each pinned exactly. An alpha is
 not taken. `eslint-plugin-solid` ships `configs/v2`, so the layer will switch on the version rather than fork.
 
 Three answers are not offered where Solid is the UI, on the Solid target or in Astro hosting Solid, because their
@@ -745,7 +745,7 @@ first pick) takes the target's runner. `Platform.OS` is a runtime read, so `jest
 The accepted costs:
 
 - Suites compile to CommonJS, so no top-level `await`: setup takes modules through `jest.requireActual`.
-- Jest is pinned to `^29.7.0`, jest-expo's own major; Jest 30 works but puts two majors in the tree.
+- Jest stays on `^30`, the major jest-expo 58 depends on; another one puts two majors in the tree.
 - Slower than Vitest; `testTimeout: 15_000`, since a first render transforms React Native lazily.
 
 No worklets Jest resolver: under pnpm it strips native extensions from expo-modules-core's path, and a web file
