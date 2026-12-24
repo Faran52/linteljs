@@ -1,12 +1,14 @@
 import { execFileSync } from 'node:child_process';
 import {
-  existsSync,
+  cpSync,
   mkdirSync,
+  mkdtempSync,
   readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { execPath } from 'node:process';
 
@@ -73,13 +75,28 @@ it.each([
   expect(isEqual).toBe(true);
 });
 
+const PLUGIN = 'templates/project/plugins/linteljs';
+
 // `pnpm mod-types` has the engine write both beside the band; neither belongs in the tarball.
 it('packs neither the engine-written mod types nor the tsconfig that reads them', () => {
-  const typesDir = join(import.meta.dirname, '..', '.claude-plugin/types');
-  const probe = join(typesDir, 'packProbe.txt');
-  const hadTypes = existsSync(typesDir);
+  // A copy, since other suites read the shipped folder at the same time.
+  const prefix = join(tmpdir(), 'linteljs-pack-');
+  const root = mkdtempSync(prefix);
+  const packageRoot = join(import.meta.dirname, '../../../../..');
+  const typesDir = join(root, PLUGIN, '.claude-plugin/types');
+
+  cpSync(join(packageRoot, 'package.json'), join(root, 'package.json'));
+
+  // Without the types the engine wrote here, whose own .gitignore would hide the probe.
+  cpSync(join(packageRoot, PLUGIN), join(root, PLUGIN), {
+    recursive: true,
+    filter: (source) => {
+      return !source.endsWith('types');
+    },
+  });
+
   mkdirSync(typesDir, { recursive: true });
-  writeFileSync(probe, '');
+  writeFileSync(join(typesDir, 'packProbe.txt'), '');
 
   // npm, not pnpm: it lists the same files, and pnpm cannot resolve `catalog:` in Stryker's sandbox.
   const npm = join(dirname(execPath), 'npm');
@@ -89,11 +106,11 @@ it('packs neither the engine-written mod types nor the tsconfig that reads them'
     '--ignore-scripts',
     '--json',
   ], {
-    cwd: join(import.meta.dirname, '../../../../..'),
+    cwd: root,
     encoding: 'utf8',
   });
 
-  rmSync(hadTypes ? probe : typesDir, {
+  rmSync(root, {
     recursive: true,
     force: true,
   });
