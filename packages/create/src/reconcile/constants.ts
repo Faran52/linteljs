@@ -25,19 +25,11 @@ import { geminiSettingsStrip } from './strip/gemini-settings/geminiSettingsStrip
 import { markedBlockStrip } from './strip/marked-block/markedBlockStrip';
 import { type PolicyEntry, type StripEntry } from './types';
 
-const CHECKER_ENTRY: PolicyEntry = {
-  pattern: CHECKER_PATH,
-  kind: 'merged',
-  merge: bannedPatternsMerge,
-};
-
-// Relative to the workspace root or a project dir, first match wins.
+// Relative to the workspace root or a project dir, first match wins. A path that may be the project's own work has no
+// kind or no entry, `scripts/` and `.husky/` among them; an owned one is ours by name or records the answers.
 export const POLICY: readonly PolicyEntry[] = [
   { pattern: 'src/typings/**' },
-  {
-    pattern: 'src/config/linteljs.ts',
-    kind: 'owned',
-  },
+  { pattern: 'src/config/linteljs.ts' },
   {
     pattern: 'src/**',
     kind: 'birth-only',
@@ -151,14 +143,10 @@ export const POLICY: readonly PolicyEntry[] = [
     pattern: '.agents/rules/linteljs-*',
     kind: 'owned',
   },
-  CHECKER_ENTRY,
   {
-    pattern: 'scripts/**',
-    kind: 'owned',
-  },
-  {
-    pattern: '.husky/**',
-    kind: 'owned',
+    pattern: CHECKER_PATH,
+    kind: 'merged',
+    merge: bannedPatternsMerge,
   },
   {
     pattern: 'linteljs.config.json',
@@ -218,16 +206,6 @@ export const ADDITION_POLICY: readonly PolicyEntry[] = [
     kind: 'merged',
     merge: packageJsonAdditionMerge,
   },
-  ...POLICY,
-];
-
-// Under --existing the paths with no kind may be the project's own work. Every other owned path is ours by name, where
-// a sync would delete a `.bak`, or linteljs.config.json, whose answers the run read and writes back.
-export const EXISTING_POLICY: readonly PolicyEntry[] = [
-  CHECKER_ENTRY,
-  { pattern: 'src/config/linteljs.ts' },
-  { pattern: 'scripts/**' },
-  { pattern: '.husky/**' },
   ...POLICY,
 ];
 

@@ -93,8 +93,6 @@ describe('changesRun', () => {
   it.each([
     'plugins/linteljs/.claude-plugin/plugin.json',
     '.claude/rules/testing.md',
-    'scripts/lib/build.ts',
-    '.husky/pre-commit',
     'linteljs.config.json',
     'apps/web/.claude/rules/testing.md',
     '.github/instructions/linteljs-testing.instructions.md',
@@ -102,9 +100,6 @@ describe('changesRun', () => {
     'plugins/linteljs/hooks/codexHooks.json',
     '.cursor/rules/linteljs-testing.mdc',
     '.agents/rules/linteljs-testing.md',
-    'packages/ui/scripts/build.ts',
-    'src/config/linteljs.ts',
-    'apps/web/src/config/linteljs.ts',
   ])('updates the owned %s without asking', (path) => {
     const changes = changesOf(path, 'new\n', 'old\n');
 
@@ -168,6 +163,11 @@ describe('changesRun', () => {
     'srcfile.ts',
     'manifest.json.bak',
     'public/manifest.json',
+    'scripts/lib/build.ts',
+    '.husky/pre-commit',
+    'packages/ui/scripts/build.ts',
+    'src/config/linteljs.ts',
+    'apps/web/src/config/linteljs.ts',
     // Its merge answers null: neither text holds the project's lists.
     'scripts/checkBannedPatterns.ts',
   ])('asks before replacing %s', (path) => {

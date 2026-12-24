@@ -1,5 +1,5 @@
 import { type Tree } from '../../../verify/constants';
-import { EXISTING_POLICY, STANDARD } from '../../constants';
+import { STANDARD } from '../../constants';
 import {
   type Change,
   type LintConfig,
@@ -35,7 +35,7 @@ export const standardRun = (tree: Tree, world: World, lintConfigs: readonly Lint
   const standard = changesRun({
     ...tree,
     writes,
-  }, world, EXISTING_POLICY);
+  }, world);
 
   const changes = [...lintChanges, ...standard];
 

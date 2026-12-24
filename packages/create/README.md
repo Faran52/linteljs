@@ -202,6 +202,9 @@ declares, or a list is missing, it is asked about like the rest. Test setup in `
 config that names a setup file you do not have, it says so. A project on another test runner than the target's is refused
 before anything is written, as `sync` refuses it.
 
+`create <name>` over a directory that already holds files rewrites, merges, keeps and asks by the same rules, and also
+writes each starter file it lacks.
+
 `sync` refuses first where `package.json` installs one test runner and the target now runs another, as a React
 Native project from before 2.0 does: it writes nothing and exits 1, since the suites, setup and test scripts it
 would strand are yours to port. Otherwise it takes four steps:
