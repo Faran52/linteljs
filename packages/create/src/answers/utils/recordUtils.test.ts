@@ -126,6 +126,22 @@ describe('unmetOf', () => {
     ]);
   });
 
+  it('names the first unmet answer in ask order, whichever the value lists first', () => {
+    const question = {
+      values: {
+        demo: {
+          label: 'Demo',
+          requires: { data: 'fetch', store: 'zustand' },
+          excludes: { target: 'next' },
+        },
+      },
+    };
+    const excluded = unmetOf(question, 'demo', { target: 'next' }, asksAll);
+    const required = unmetOf(question, 'demo', { target: 'nuxt' }, asksAll);
+
+    expect([excluded, required]).toEqual(['target', 'store']);
+  });
+
   it('requires nothing of a value without requires, one the question lacks, or a text', () => {
     const form = questionOf('form');
     const plain = unmetOf(form, 'react-actions', {}, asksAll);

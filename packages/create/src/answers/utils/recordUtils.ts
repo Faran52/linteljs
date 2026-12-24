@@ -1,3 +1,7 @@
+import { minBy } from 'es-toolkit';
+
+import { keysOf } from '@utils/objectUtils';
+
 import { ANSWER_KEYS } from '../registry';
 
 import type { AnswerKey } from '@config/vocabulary';
@@ -33,8 +37,11 @@ const hasAny = (given: readonly string[], wanted: string | readonly string[] | u
     });
 };
 
-// The first key whose answer rules the value out: one it requires and lacks, or one it excludes. `*` wants any answer
-// but none, and a question the shell does not ask counts as met.
+/**
+ * The first key, in ask order, whose answer rules the value out: one it requires and lacks, or one it excludes. `*`
+ * wants any answer but none, and a question the shell does not ask counts as met. Only the keys the value names are
+ * read: this runs for each offer of every legal combo.
+ */
 export const unmetOf = (
   question: QuestionData | Valued,
   value: string,
@@ -48,9 +55,9 @@ export const unmetOf = (
   }
 
   const { requires = {}, excludes = {} } = data;
-
-  return ANSWER_KEYS
-    .find((key) => {
+  const named = keysOf({ ...requires, ...excludes });
+  const ruling = named
+    .filter((key) => {
       if (!isAsked(key)) {
         return false;
       }
@@ -68,4 +75,8 @@ export const unmetOf = (
 
       return wanted === '*' ? given.length === 0 : !hasAny(given, wanted);
     });
+
+  return minBy(ruling, (key) => {
+    return ANSWER_KEYS.indexOf(key);
+  });
 };

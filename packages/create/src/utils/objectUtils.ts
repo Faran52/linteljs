@@ -6,7 +6,7 @@ export const isJsonObject = (value: unknown): value is object => {
 };
 
 // `for...in` types a record's key as its key union, so neither a cast nor a filter is needed.
-export const keysOf = <V extends string>(values: Record<V, unknown>): V[] => {
+export const keysOf = <V extends string>(values: Partial<Record<V, unknown>>): V[] => {
   const keys: V[] = [];
 
   for (const key in values) {
