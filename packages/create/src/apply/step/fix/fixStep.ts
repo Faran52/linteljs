@@ -12,29 +12,44 @@ interface ScriptedManifest {
   scripts: object;
 }
 
+interface Fixer {
+  script: string;
+  // What the script runs, as its line names it.
+  command: string;
+}
+
+const ESLINT: Fixer = {
+  script: 'lint:fix',
+  command: 'eslint --fix',
+};
+
+const STYLELINT: Fixer = {
+  script: 'lint:css:fix',
+  command: 'stylelint --fix',
+};
+
 const isScriptedManifest = (value: unknown): value is ScriptedManifest => {
   return isShare(value) && isShare(value['scripts']);
 };
 
-const changedFiles = (fixed: number): string => {
+const outcomeOf = (fixed: number): string => {
   const files = `${String(fixed)} file${fixed === 1 ? '' : 's'}`;
 
-  return fixed === 0 ? 'fix --fix: nothing to fix' : `fix --fix: ${files} changed`;
+  return fixed === 0 ? 'nothing to fix' : `${files} changed`;
 };
 
 const snapshotOf = async (paths: readonly string[]): Promise<(string | null)[]> => {
   return await Promise.all(paths.map(readIfPresent));
 };
 
-const scriptsIn = async (dir: string): Promise<string[]> => {
+const fixersIn = async (dir: string): Promise<Fixer[]> => {
   const manifestText = await readIfPresent(join(dir, 'package.json'));
   const manifest = parsedAs(manifestText, isScriptedManifest);
+  const fixers = manifest !== null && Object.hasOwn(manifest.scripts, STYLELINT.script)
+    ? [ESLINT, STYLELINT]
+    : [ESLINT];
 
-  const scripts = manifest !== null && Object.hasOwn(manifest.scripts, 'lint:css:fix')
-    ? ['lint:fix', 'lint:css:fix']
-    : ['lint:fix'];
-
-  return scripts;
+  return fixers;
 };
 
 // Never fatal: what a fixer leaves is the project's to finish.
@@ -53,24 +68,24 @@ export const fixStep: StepRunner = async ({
   for (const project of plan.projects) {
     const dir = join(cwd, project.dir);
     const prefix = layout === 'monorepo' ? `${project.name}: ` : '';
-    const before = await snapshotOf(paths);
-    const scripts = await scriptsIn(dir);
+    const fixers = await fixersIn(dir);
 
-    for (const script of scripts) {
+    for (const { script, command } of fixers) {
+      const before = await snapshotOf(paths);
       const { status } = await runSpawn(packageManager, ['run', script], dir, 'capture');
 
       if (status !== 0) {
         onNotice(`${prefix}${script} left findings; run it yourself`);
       }
+
+      const after = await snapshotOf(paths);
+      const changed = after
+        .filter((content, index) => {
+          return content !== before[index];
+        });
+
+      onNotice(`${prefix}${command}: ${outcomeOf(changed.length)}`);
     }
-
-    const after = await snapshotOf(paths);
-    const changed = after
-      .filter((content, index) => {
-        return content !== before[index];
-      });
-
-    onNotice(`${prefix}${changedFiles(changed.length)}`);
   }
 
   return 'ran';

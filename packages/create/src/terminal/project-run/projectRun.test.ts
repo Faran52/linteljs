@@ -327,7 +327,8 @@ it('names each stage of a fresh project, lints it, and says nothing but what its
   expect(notices).toStrictEqual([
     'git unavailable, skipping repository setup: git is stubbed',
     'installing with pnpm',
-    'fix --fix: nothing to fix',
+    'eslint --fix: nothing to fix',
+    'stylelint --fix: nothing to fix',
   ]);
 
   expect(spawned).toStrictEqual([

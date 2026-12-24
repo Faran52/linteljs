@@ -161,7 +161,10 @@ describe('fixStep', () => {
       ],
     ]);
 
-    expect(onNotice).toHaveBeenCalledExactlyOnceWith('fix --fix: nothing to fix');
+    expect(onNotice.mock.calls).toStrictEqual([
+      ['eslint --fix: nothing to fix'],
+      ['stylelint --fix: nothing to fix'],
+    ]);
   });
 
   it('skips lint:css:fix silently when the project declares none', async () => {
@@ -171,6 +174,7 @@ describe('fixStep', () => {
     await fixStep(CONTEXT);
 
     expect(run).toHaveBeenCalledExactlyOnceWith('bun', ['run', 'lint:fix'], '/work/app', 'capture');
+    expect(onNotice).toHaveBeenCalledExactlyOnceWith('eslint --fix: nothing to fix');
   });
 
   it('runs lint:fix alone without a readable package.json', async () => {
@@ -201,8 +205,9 @@ describe('fixStep', () => {
 
     expect(onNotice.mock.calls).toStrictEqual([
       ['lint:fix left findings; run it yourself'],
+      ['eslint --fix: nothing to fix'],
       ['lint:css:fix left findings; run it yourself'],
-      ['fix --fix: nothing to fix'],
+      ['stylelint --fix: nothing to fix'],
     ]);
   });
 
@@ -211,15 +216,16 @@ describe('fixStep', () => {
 
     await fixStep(CONTEXT);
 
-    expect(onNotice).toHaveBeenCalledExactlyOnceWith('fix --fix: 1 file changed');
+    expect(onNotice).toHaveBeenCalledExactlyOnceWith('eslint --fix: 1 file changed');
   });
 
-  it('counts the written paths whose content changed across both scripts', async () => {
+  it('counts for each tool the written paths it changed', async () => {
     files.set('/work/app/package.json', manifestWith({ 'lint:css:fix': 'stylelint --fix' }));
 
     run.mockImplementation(exitingWith(0, {
       'lint:fix': {
         '/work/app/src/a.ts': 'a2',
+        '/work/app/src/c.ts': 'c2',
         '/work/app/src/unwritten.ts': 'x',
       },
       'lint:css:fix': { '/work/app/src/b.css': 'b2' },
@@ -227,7 +233,10 @@ describe('fixStep', () => {
 
     await fixStep(CONTEXT);
 
-    expect(onNotice).toHaveBeenCalledExactlyOnceWith('fix --fix: 2 files changed');
+    expect(onNotice.mock.calls).toStrictEqual([
+      ['eslint --fix: 2 files changed'],
+      ['stylelint --fix: 1 file changed'],
+    ]);
   });
 
   it('runs the scripts in each monorepo project dir from its own package.json', async () => {
@@ -265,7 +274,7 @@ describe('fixStep', () => {
 
     expect(onNotice.mock.calls).toStrictEqual([
       ['web: lint:fix left findings; run it yourself'],
-      ['web: fix --fix: 1 file changed'],
+      ['web: eslint --fix: 1 file changed'],
     ]);
   });
 });
