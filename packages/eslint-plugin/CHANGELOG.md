@@ -15,14 +15,14 @@ when a version's change lives in a sibling it is described there instead:
   `configs.recommended` and `configs['flat/all']` is now `configs.all`.
 - **`newline-destructuring` is now `member-newline`.** Rename the id wherever it is configured. The message id
   `consistNewline` is now `membersOnNewline`, and the messages say "Members".
-- **`member-newline` covers object literals, interfaces and type literals too**, at one threshold: three or more
-  members go one per line, and two or fewer sit on one line or go fully one per line. A half-split pair such as
-  `const { alpha,\n  bravo }` is fixed to one per line, and a split pair is no longer joined. A rest element
-  counts like any other member, and a one-line object pattern holding a multi-line member goes one member per
+- **`member-newline` covers object literals too**, at one threshold with patterns, interfaces and type
+  literals: three or more members go one per line, and two or fewer sit on one line or go fully one per
+  line. A half-split pair such as `const { alpha,\n  bravo }` is fixed to one per line, and a split pair
+  is no longer joined. A rest element counts like any other member, and a one-line object pattern holding a multi-line member goes one member per
   line. The base layer of `@linteljs/eslint-config` turns `@stylistic/object-property-newline` off to match.
-- **`member-newline` loses `maxPropertiesWithRest` and `maxLineLength`**, and its `multilineMember` message.
+- **`member-newline` loses `maxPropertiesWithRest`**, and its `multilineProperty` message.
   The fix is whitespace only, so a comment inside a pattern no longer blocks it and a trailing comma is left
-  for `comma-dangle`. Remove both options from your config.
+  for `comma-dangle`. Remove the option from your config.
 - **`destructuring-property-newline` is removed.** `member-newline` now reports a half-split object pattern,
   and `array-newline` an array pattern. Remove the id from your config.
 - **`import-newlines` and `export-specifier-newline` merge into `specifier-newline`.** Replace both ids with
@@ -38,8 +38,7 @@ when a version's change lives in a sibling it is described there instead:
   `preferTryCatchOverCatch` and `preferTryCatchOverThenHandler`. A call gets one report at most, so under
   `strict` an awaited `.catch(handle)` reports `preferTryCatch` alone, where both rules fired.
 - **The category presets are gone.** `configs.layout`, `ordering`, `imports`, `functions` and `promises`, and
-  their `flat/` forms, give way to `configs.all` and `configs['flat/all']`, which carry every rule.
-  `configs.recommended` stays.
+  their `flat/` forms, give way to `configs.all`, which carries every rule.
 - **`meta.docs.category` is replaced by `meta.docs.fixShape`**, and the exports `RULE_CATEGORIES` and
   `RuleCategory` by `FIX_SHAPES` and `FixShape`. `whitespace` leaves the tokens identical, `reorder` only
   reorders them, and an absent shape may rewrite code.
@@ -73,8 +72,9 @@ when a version's change lives in a sibling it is described there instead:
   TypeScript merges silently. Augmenting a global or a module stays allowed. Report-only, in `recommended`.
 - `no-eslint-disable` reports every directive that disables a rule: `eslint-disable`, `eslint-disable-line`,
   `eslint-disable-next-line`, and inline configuration such as `/* eslint no-console: "off" */`.
-  `allowRules` names the rule ids a directive may carry; a bare directive is never allowed. Report-only, in
-  `recommended`.
+  `allowRules` names the rule ids a directive may carry; a bare directive is never allowed. A bare
+  `/* eslint-disable */` turns this rule off with the rest, which `linterOptions.noInlineConfig` closes.
+  Report-only, in `recommended`.
 - `no-inline-object-types` (TypeScript only) reports a type literal with members anywhere but directly under a
   type alias. `allowIn` names generics whose arguments may stay inline, such as `Extract`, matched by the last
   segment of a qualified name. Report-only, in `recommended`.
