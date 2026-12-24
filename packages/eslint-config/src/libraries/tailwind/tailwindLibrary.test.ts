@@ -1,6 +1,10 @@
 import { join } from 'node:path';
 
-import { ruleIdsFor, startsWith } from '@mocks/lintText';
+import {
+  ownBlockNames,
+  ruleIdsFor,
+  startsWith,
+} from '@mocks/lintText';
 import { layerWithoutConfig } from '@mocks/presets';
 import {
   describe,
@@ -121,6 +125,20 @@ describe('tailwind', () => {
 
     const pluginReported = ruleIds.some(startsWith('better-tailwindcss/'));
     expect(pluginReported).toBe(false);
+  });
+
+  it('holds a styles file to the line limit without base', async () => {
+    const code = `export const value = ${LONG_CODE};\n`;
+    const ruleIds = await ruleIdsFor(tailwind(), code, STYLES_FILE);
+
+    expect(ruleIds).toContain('@stylistic/max-len');
+  });
+
+  it('names every block it writes', () => {
+    const actual = ownBlockNames(tailwind());
+    const expected = ['linteljs/tailwind/rules', 'linteljs/tailwind/styles'];
+
+    expect(actual).toEqual(expected);
   });
 
   it('leaves a class the theme does not know alone', async () => {

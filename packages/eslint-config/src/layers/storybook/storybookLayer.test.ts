@@ -9,6 +9,7 @@ import {
   it,
 } from 'vitest';
 
+import { STORY_FILES } from '../../config/constants';
 import base from '../base/baseLayer';
 
 import storybook from './storybookLayer';
@@ -41,6 +42,21 @@ describe('storybook', () => {
   it('leaves a component alone', async () => {
     const ruleIds = await ruleIdsFor(layer(), NO_DEFAULT, 'src/components/button/buttonModel.ts');
     expect(ruleIds).not.toContain('storybook/default-exports');
+  });
+
+  it('exports a glob that scopes a block to the stories', async () => {
+    const scoped: Layer = [{
+      files: STORY_FILES,
+      rules: { '@stylistic/quotes': 'off' },
+    }];
+    const config = [...layer(), ...scoped];
+    const doubleQuoted = 'export const value = "x";\n';
+
+    const story = await ruleIdsFor(config, doubleQuoted, STORY_PATH);
+    const component = await ruleIdsFor(config, doubleQuoted, 'src/components/button/Button.ts');
+
+    expect(story).not.toContain('@stylistic/quotes');
+    expect(component).toContain('@stylistic/quotes');
   });
 
   it('enables no framework rule on a story file', async () => {
