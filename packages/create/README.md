@@ -53,8 +53,9 @@ Either line works: the first is the manager's `create` alias, the second runs th
 
 ## Requirements
 
-- Node 22.18.0 or newer, both to run `create` and in the project it writes: the first 22.x release that strips
-  types by default, so the project's TypeScript scripts and hooks run with plain `node`.
+- Node `^22.22.2 || ^24.15.0 || >=26` to run `create`, which refuses any other.
+- Node 22.18.0 or newer in the project it writes: the first 22.x release that strips types by default, so the
+  project's TypeScript scripts and hooks run with plain `node`.
 - The manager that runs `create` becomes the project's, at its exact version: pnpm 10.26+, npm 9.6.5+, Yarn 4+,
   or Bun 1.4+. A manager below its floor is refused, never upgraded; Yarn 1 is refused as not supported.
 - With pnpm's `minimumReleaseAge` set, the project starts on the newest versions older than the window. To start

@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { env, versions } from 'node:process';
 
-import { NODE_FLOOR } from '@config/constants';
+import { CREATE_NODE_RANGE } from '@config/constants';
 
 import { entryExists } from '@disk';
 import { nodeSpawn, packageManagerSpawn } from '@spawns';
@@ -78,7 +78,7 @@ export const hostOf = async (cwd: string): Promise<Host | string> => {
 
   if (nodeVersion === undefined) {
     return 'bun ran this, and the project it writes runs on Node. '
-      + `Install Node ${NODE_FLOOR} or newer and run this again.`;
+      + `Install Node ${CREATE_NODE_RANGE} and run this again.`;
   }
 
   const host: Host = {

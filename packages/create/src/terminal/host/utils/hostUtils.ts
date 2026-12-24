@@ -1,7 +1,4 @@
-import {
-  MANAGER_FLOORS,
-  NODE_FLOOR,
-} from '@config/constants';
+import { CREATE_NODE_RANGE, MANAGER_FLOORS } from '@config/constants';
 
 import { isValueOf } from '@utils/objectUtils';
 import { rankOf } from '@utils/versionUtils';
@@ -66,9 +63,24 @@ export const managerRefusal = (pm: PackageManager, version: string): string | un
     + 'newer. Upgrade it and run this again.';
 };
 
+// One `^` or `>=` of `CREATE_NODE_RANGE`.
+const isWithin = (version: string, comparator: string): boolean => {
+  const floor = comparator.replace(/^\D+/u, '');
+  const isAbove = rankOf(version) >= rankOf(floor);
+  const isSameMajor = Number.parseInt(version, 10) === Number.parseInt(floor, 10);
+
+  return isAbove && (isSameMajor || comparator.startsWith('>='));
+};
+
 export const nodeRefusal = (running: string): string | undefined => {
-  return rankOf(running) < rankOf(NODE_FLOOR)
-    ? `Node ${running} is running this, and @linteljs/create needs Node ${NODE_FLOOR} or newer. `
-    + 'Install it from https://nodejs.org and run this again.'
-    : undefined;
+  const isAccepted = CREATE_NODE_RANGE
+    .split(' || ')
+    .some((comparator) => {
+      return isWithin(running, comparator);
+    });
+
+  return isAccepted
+    ? undefined
+    : `Node ${running} is running this, and @linteljs/create needs Node ${CREATE_NODE_RANGE}. `
+      + 'Install it from https://nodejs.org and run this again.';
 };

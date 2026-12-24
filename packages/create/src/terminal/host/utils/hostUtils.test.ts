@@ -4,6 +4,10 @@ import {
   it,
 } from 'vitest';
 
+import { CREATE_NODE_RANGE } from '@config/constants';
+
+import { engines } from '../../../../package.json';
+
 import {
   acceptsManager,
   managerFromUserAgent,
@@ -129,26 +133,35 @@ describe('unversionedRefusal', () => {
 });
 
 describe('nodeRefusal', () => {
-  it('says nothing on the floor this CLI runs on, or above it', () => {
-    const floorRefusal = nodeRefusal('22.18.0');
-    expect(floorRefusal).toBeUndefined();
-    const currentRefusal = nodeRefusal('26.9.0');
-    expect(currentRefusal).toBeUndefined();
+  it.each([
+    '22.22.2',
+    '22.23.0',
+    '24.15.0',
+    '26.0.0',
+    '27.1.0',
+  ])('says nothing on %s', (version) => {
+    const refusal = nodeRefusal(version);
+
+    expect(refusal).toBeUndefined();
   });
 
-  it('names both versions and where to get one', () => {
-    const refusal = nodeRefusal('22.17.0') ?? '';
+  it.each([
+    '20.20.0',
+    '22.22.1',
+    '23.11.0',
+    '24.14.9',
+    '25.9.0',
+  ])('refuses %s, naming the range and where to get one', (version) => {
+    const refusal = nodeRefusal(version);
 
-    expect(refusal).toContain('Node 22.17.0 is running this');
-    expect(refusal).toContain('needs Node 22.18.0 or newer');
-    expect(refusal).toContain('https://nodejs.org');
+    expect(refusal).toBe(
+      `Node ${version} is running this, and @linteljs/create needs Node ^22.22.2 || ^24.15.0 || >=26. `
+      + 'Install it from https://nodejs.org and run this again.',
+    );
   });
 
-  it('compares the minor and the patch, not the major alone', () => {
-    const majorOnlyRefusal = nodeRefusal('22.0.0');
-    expect(majorOnlyRefusal).toBeDefined();
-    const belowPatchRefusal = nodeRefusal('22.12.99');
-    expect(belowPatchRefusal).toBeDefined();
+  it('reads the range package.json declares', () => {
+    expect(CREATE_NODE_RANGE).toBe(engines.node);
   });
 });
 

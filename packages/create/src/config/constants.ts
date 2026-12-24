@@ -12,8 +12,11 @@ export const MANAGER_FLOORS: Record<PackageManager, string> = {
 };
 
 // 22.18.0 is the first 22.x release that strips types by default, which the shipped scripts and hooks need.
-// The CLI and the project it writes share it, so a machine that runs `create` also runs the project.
+// Of the project alone: every Node in `CREATE_NODE_RANGE` also runs the project it writes.
 export const NODE_FLOOR = '22.18.0';
+
+// `engines.node`, which `@inquirer/prompts` sets.
+export const CREATE_NODE_RANGE = '^22.22.2 || ^24.15.0 || >=26';
 
 export const MAX_PROJECTS = 20;
 

@@ -846,9 +846,9 @@ to one patch, and `devEngines.packageManager` with `onFail: 'error'`, the one th
 gets no `packageManager`, since corepack and pnpm do not know it; `engines.bun` says it instead. pnpm's floor is
 10.26.0, where `allowBuilds` exists.
 
-Node is `>=22.18.0` for a generated project and this CLI, one `NODE_FLOOR`: type stripping is on by default from
-there, and the shipped scripts and hooks run as plain `node file.ts`. A machine that runs `create` should run the
-project it writes. CI runs the major recorded in `nodeVersion`.
+Node is `>=22.18.0` for a generated project (`NODE_FLOOR`): type stripping is on by default from there, and the
+shipped scripts and hooks run as plain `node file.ts`. This CLI takes `^22.22.2 || ^24.15.0 || >=26`
+(`CREATE_NODE_RANGE`), which `@inquirer/prompts` sets, so a machine that runs `create` runs the project it writes. CI runs the major recorded in `nodeVersion`.
 
 The CI workflow is a plain file in each `templates/project/packageManager/<manager>/`, whose one slot is that major. Its
 third-party actions are pinned to a commit, since a tag can move; GitHub's own go by major tag. The Yarn one runs

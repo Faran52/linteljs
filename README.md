@@ -21,7 +21,7 @@ CSS lint, the typecheck, coverage at 100%, and the build, and passes on the firs
 
 ## Quick start
 
-Node 22.18 or newer.
+Node `^22.22.2 || ^24.15.0 || >=26`.
 
 <details open>
 <summary>npm</summary>

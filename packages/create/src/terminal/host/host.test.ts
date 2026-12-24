@@ -19,7 +19,7 @@ import {
   vi,
 } from 'vitest';
 
-import { NODE_FLOOR } from '@config/constants';
+import { CREATE_NODE_RANGE } from '@config/constants';
 
 import { hosted, hostOf } from './host';
 
@@ -182,14 +182,14 @@ describe('hostOf: the Node a project records', () => {
     expect(host).toMatchObject(expected);
   });
 
-  it('refuses under bun with no Node on PATH, and names the floor to install', async () => {
+  it('refuses under bun with no Node on PATH, and names the range to install', async () => {
     vi.stubEnv('PATH', '');
     asBun();
 
     const refusal = await hostOf(cwd);
 
     expect(refusal).toContain('bun ran this');
-    expect(refusal).toContain(NODE_FLOOR);
+    expect(refusal).toContain(CREATE_NODE_RANGE);
   });
 });
 

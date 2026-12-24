@@ -291,8 +291,10 @@ when a version's change lives in a sibling it is described there instead:
 - The fix stage reports per tool: `eslint --fix: 3 files changed` or `eslint --fix: nothing to fix`, and the same for
   `stylelint --fix`, which said nothing unless it could not run. In a monorepo of several projects each line names its
   project (`web: eslint --fix: nothing to fix`), since the stage runs once per project.
-- Node `>=22.18.0`, down from `>=26.8.1`, for both the CLI and the project it writes: the first 22.x release that
-  strips types by default, so the project's TypeScript scripts and hooks run with plain `node`.
+- The CLI runs on Node `^22.22.2 || ^24.15.0 || >=26`, where 1.5.3 needed `>=26.8.1`: the range `@inquirer/prompts`
+  sets. It refuses any other, 23 and 25 among them, naming the range.
+- The project it writes needs Node `>=22.18.0`, down from `>=26.8.1`: the first 22.x release that strips types by
+  default, so its TypeScript scripts and hooks run with plain `node`.
 - Dependencies move to current releases, and a project carries only the peer overrides still refused upstream.
   React Native follows Expo SDK 58's own pins (expo 58.1.4, expo-router 58.1.1, react-native 0.88.2, React 19.3.0),
   declares `@react-native/metro-config` and tests on Jest 30. A web extension takes `@crxjs/vite-plugin` 3, which ships ESM only; the
