@@ -12,7 +12,7 @@ import { unionOf } from '../../utils/unionUtils';
 
 import {
   KEPT,
-  LINT_CONFIGS,
+  LINT_ONLY,
   SPREAD,
   SUPERSEDED,
   UNITED,
@@ -29,7 +29,7 @@ const ownOf = (theirs: Share, listed: ShareValue | undefined): Manifest => {
   own.delete('linteljs');
 
   if (isShare(dependencies)) {
-    own.set('dependencies', omit(dependencies, LINT_CONFIGS));
+    own.set('dependencies', omit(dependencies, LINT_ONLY));
   }
 
   if (isShare(devDependencies)) {

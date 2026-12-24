@@ -243,8 +243,9 @@ when a version's change lives in a sibling it is described there instead:
   you keep, such as `jest-expo` with your Expo SDK, at that version, and keeps your scripts and fields but for `lint`,
   `lint:*`, `typecheck`, `test:coverage` and `check`; `prepare` runs both, less a `husky install` where Husky 9 goes in,
   and a hook that still loads Husky 8's `husky.sh` is named.
-- `--existing` removes a lint config that npm refuses beside ESLint 10, such as `eslint-config-next`, and names it, with
-  the `.eslintrc*` file or `eslintConfig` field that ESLint no longer reads.
+- `--existing` removes a lint config that npm refuses beside ESLint 10, such as `eslint-config-next`, or a plugin with
+  no release for it, such as `eslint-plugin-react`, and names each, with the `.eslintrc*` file or `eslintConfig` field
+  that ESLint no longer reads.
 - `--existing --e2e playwright` installs Playwright and writes its config, and says to add a spec under `e2e/` and which
   line to change where your scripts cannot serve the app.
 - `--existing` keeps the build settings of your `tsconfig.json` and adds only the standard's checks, so a library whose

@@ -251,8 +251,9 @@ yours it changed or removed.
 
 The packages `@linteljs/eslint-config` replaces go: Prettier and its ESLint packages, `typescript-eslint`, `globals`,
 and a whole lint config that npm refuses beside ESLint 10 in some release, such as `eslint-config-next`,
-`eslint-config-airbnb` or `@vue/eslint-config-typescript`. An `.eslintrc*` file or an `eslintConfig` field stays,
-unread, and the run names it, so you can carry over what you still want and delete it.
+`eslint-config-airbnb` or `@vue/eslint-config-typescript`, and a lint plugin with no release for ESLint 10, such as
+`eslint-plugin-react`, `eslint-plugin-import` or `eslint-plugin-jsx-a11y`. An `.eslintrc*` file or an `eslintConfig`
+field stays, unread, and the run names it, so you can carry over what you still want and delete it.
 
 `create <name>` over a directory that already holds files rewrites, merges, keeps and asks by the same rules, and also
 writes each starter file it lacks.

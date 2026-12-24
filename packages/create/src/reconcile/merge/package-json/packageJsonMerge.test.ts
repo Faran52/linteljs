@@ -231,20 +231,26 @@ describe('packageJsonMerge', () => {
     expect(merged).toBe(expected);
   });
 
-  it('drops a lint config ours replaces from either field, and no other package from dependencies', () => {
+  it('drops an old lint config or plugin from either field, and no other package from dependencies', () => {
     const merged = mergeOf(textOf({
       dependencies: {
         'eslint-config-next': '^15.5.0',
+        'eslint-plugin-import': '^2.32.0',
         'jsdom': '^26.0.0',
       },
       devDependencies: {
         '@vue/eslint-config-typescript': '^13.0.0',
+        'eslint-plugin-promise': '^7.3.0',
+        'eslint-plugin-react': '^7.37.5',
         'vite': '^7.0.0',
       },
     }), textOf({ private: true }));
     const expected = textOf({
       dependencies: { jsdom: '^26.0.0' },
-      devDependencies: { vite: '^7.0.0' },
+      devDependencies: {
+        'eslint-plugin-promise': '^7.3.0',
+        'vite': '^7.0.0',
+      },
       private: true,
     });
 

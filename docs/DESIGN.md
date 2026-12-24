@@ -957,11 +957,12 @@ on disk, and `apply/` writes the difference.
   asks for more. A package released in step with one the project keeps goes in at that one's release (`RELEASED_WITH`):
   `@vitest/coverage-v8` by Vitest, `jest-expo` by the Expo SDK, Angular's compiler and build by `@angular/core`,
   `@react-router/*` by `react-router`.
-- A lint config in `LINT_CONFIGS` (`reconcile/merge/package-json/constants.ts`) goes by name and not by version, from
-  `dependencies` as well, where some projects list it. Each has a release whose peer range stops before ESLint
-  10. `eslint-config-next` 16 takes any ESLint from 9, but it brings plugins that stop at 9, and the Next layer runs the
-  same `@next/next` rules through the plugin itself. The project's own config, the one reader, has moved aside. The
-  other superseded packages go from `devDependencies` alone, since an app may run on `jsdom`.
+- A lint config or plugin in `LINT_ONLY` (`reconcile/merge/package-json/constants.ts`) goes by name and not by version,
+  from `dependencies` as well, where some projects list it. Each config has a release whose peer range stops before
+  ESLint 10, and no plugin there has a current one that takes it. `eslint-config-next` 16 takes any ESLint from 9, but
+  it brings plugins that stop at 9, and the Next layer runs the same `@next/next` rules through the plugin itself. The
+  project's own config, the one reader, has moved aside. The other superseded packages go from `devDependencies` alone,
+  since an app may run on `jsdom`.
 - The gates look where a project under `--existing` keeps its source (`reconcile/run/source/`): the root folders and files
   that hold tracked source, less configs, tests, tools and assets. `lint:types`, `lint:css` and the coverage list all take
   that one answer, since each passed over a missing `src/` in silence. With `src/` alone they stay as a created
