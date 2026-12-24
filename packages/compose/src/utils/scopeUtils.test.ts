@@ -252,6 +252,14 @@ describe('declarationOf', () => {
     expect(isClass).toBe(true);
   });
 
+  it('resolves the class a class extends as a value, over an interface of its name declared first', () => {
+    const { checker, base } = scopedOf('interface Base {}\nconst Base = class {};\nclass C extends Base {}\n', '');
+    const extended = declarationOf(checker, nameAt(base, 'Base', 2));
+    const isValue = extended !== undefined && ts.isVariableDeclaration(extended);
+
+    expect(isValue).toBe(true);
+  });
+
   it('resolves a type read and a value read of one name to the type and to the value in their own scopes', () => {
     const text = [
       'type T = number;',
@@ -445,6 +453,7 @@ describe('declaredBy', () => {
       "import L, { M as N } from 'm';",
       "import * as O from 'o';",
       "import 'bare';",
+      'import W = P.X;',
       "import Q, * as T from 't';",
       "import U from 'u';",
       'const a = 1;',
@@ -509,6 +518,7 @@ describe('declaredBy', () => {
       'T',
       'U',
       'V',
+      'W',
     ]);
   });
 });

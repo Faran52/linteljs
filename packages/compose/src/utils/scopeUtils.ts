@@ -6,7 +6,8 @@ import {
   VALUE_ONLY_DECLARATIONS,
 } from '../constants';
 
-import { isReference } from './sourceUtils';
+import { entryOf, localsOf } from './bindingUtils';
+import { collect, isReference } from './sourceUtils';
 
 /**
  * No lib is loaded, so a global such as `location` resolves to nothing, as does an import of a module that is neither
@@ -18,6 +19,11 @@ interface ModuleFile {
   specifier: string;
   name: string;
   file: ts.SourceFile;
+}
+
+// A statement read for the name it may declare.
+interface Naming extends ts.Node {
+  name?: ts.DeclarationName;
 }
 
 interface Scope {
@@ -52,7 +58,11 @@ const programOf = (
     }));
   const targets = new Map(named
     .map(({ specifier, name }) => {
-      const pair: [string, string] = [specifier, name];
+      const target: ts.ResolvedModuleFull = {
+        resolvedFileName: name,
+        extension: ts.Extension.Tsx,
+      };
+      const pair: [string, ts.ResolvedModuleFull] = [specifier, target];
 
       return pair;
     }));
@@ -67,14 +77,8 @@ const programOf = (
     resolveModuleNameLiterals: (literals) => {
       return literals
         .map((literal) => {
-          const resolvedFileName = targets.get(literal.text);
           const resolution: ts.ResolvedModuleWithFailedLookupLocations = {
-            resolvedModule: resolvedFileName === undefined
-              ? undefined
-              : {
-                  resolvedFileName,
-                  extension: ts.Extension.Tsx,
-                },
+            resolvedModule: targets.get(literal.text),
           };
 
           return resolution;
@@ -159,23 +163,10 @@ export const referencesTo = (
   declaration: ts.Declaration,
   within: ts.Node,
 ): ts.Identifier[] => {
-  const name = ts.getNameOfDeclaration(declaration);
-  const text = name !== undefined && ts.isIdentifier(name) ? name.text : undefined;
-  const found: ts.Identifier[] = [];
-
-  const visit = (node: ts.Node): void => {
-    const isRead = ts.isIdentifier(node) && node.text === text && isReference(node);
-
-    if (isRead && declarationOf(checker, node) === declaration) {
-      found.push(node);
-    }
-
-    node.forEachChild(visit);
-  };
-
-  visit(within);
-
-  return found;
+  return collect(within, ts.isIdentifier)
+    .filter((identifier) => {
+      return isReference(identifier) && declarationOf(checker, identifier) === declaration;
+    });
 };
 
 // The declaration a read's name, in the read's meaning, would resolve to if it were written at another node.
@@ -225,36 +216,6 @@ const hoistedIn = (node: ts.Node): string[] => {
   return found;
 };
 
-const importedOf = (statement: ts.ImportDeclaration): (ts.Identifier | undefined)[] => {
-  const clause = statement.importClause;
-  const bindings = clause?.namedBindings;
-
-  if (bindings !== undefined && ts.isNamedImports(bindings)) {
-    const named = bindings.elements
-      .map((element) => {
-        return element.name;
-      });
-    const all = [clause?.name, ...named];
-
-    return all;
-  }
-
-  const whole = [clause?.name, bindings?.name];
-
-  return whole;
-};
-
-const ownNameOf = (statement: ts.Statement): ts.Identifier | undefined => {
-  if (ts.isModuleDeclaration(statement)) {
-    return ts.isIdentifier(statement.name) ? statement.name : undefined;
-  }
-
-  const isValue = ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement);
-  const isType = ts.isInterfaceDeclaration(statement) || ts.isTypeAliasDeclaration(statement);
-
-  return isValue || isType || ts.isEnumDeclaration(statement) ? statement.name : undefined;
-};
-
 const ownNamesOf = (statement: ts.Statement): string[] => {
   if (ts.isVariableStatement(statement)) {
     return statement.declarationList.declarations
@@ -263,15 +224,15 @@ const ownNamesOf = (statement: ts.Statement): string[] => {
       });
   }
 
-  const names = ts.isImportDeclaration(statement) ? importedOf(statement) : [ownNameOf(statement)];
+  if (ts.isImportDeclaration(statement)) {
+    const entry = entryOf(statement);
 
-  return names
-    .filter((name) => {
-      return name !== undefined;
-    })
-    .map((name) => {
-      return name.text;
-    });
+    return localsOf(entry);
+  }
+
+  const { name }: Naming = statement;
+
+  return name !== undefined && ts.isIdentifier(name) ? bindingNamesOf(name) : [];
 };
 
 // The names statements declare in their own scope, values and types alike, with every `var` they hold.

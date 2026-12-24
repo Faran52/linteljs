@@ -182,6 +182,16 @@ describe('filledOnce', () => {
       [['m', 's']],
     ],
     [
+      'the argument of a call, after a member of its statement',
+      'y = f(v, m.a);\n',
+      [['m'], ['v']],
+    ],
+    [
+      'a call read as a value, in turn with a member of its statement',
+      'z = [k(), m.a];\n',
+      [['k'], ['m']],
+    ],
+    [
       'an argument of a case, with the others',
       'f(v);\nz = m.a;\n',
       [['m', 'v']],
