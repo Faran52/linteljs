@@ -43,7 +43,7 @@ it('reads each spelling present, in the order ESLint looks for them', async () =
     await writeFile(join(root, name), `${name}\n`);
   }
 
-  const configs = await lintConfigsReader(root, '.');
+  const configs = await lintConfigsReader(root);
 
   expect(configs).toStrictEqual([
     {

@@ -25,7 +25,7 @@ export interface RawAnswers {
   readonly workspaceName?: string;
   readonly projects: RawProjects;
   readonly host: Host;
-  readonly install: boolean;
+  readonly install?: boolean;
 }
 
 export interface PlannedProject {

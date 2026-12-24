@@ -32,14 +32,12 @@ export const recordedRawOf = (
   directory: string,
   { rootName, host }: RecordedWorkspace,
   projects: RawProjects,
-  install: boolean,
 ): RawAnswers => {
   const raw: RawAnswers = {
     directory,
     ...(rootName === undefined ? {} : { workspaceName: rootName.replace(/-workspace$/u, '') }),
     projects,
     host,
-    install,
   };
 
   return raw;

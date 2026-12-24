@@ -41,7 +41,10 @@ export const addRun = async (
   };
 
   await projectRun({
-    raw: recordedRawOf(deps.cwd, workspace, [...workspace.projects, added], install),
+    raw: {
+      ...recordedRawOf(deps.cwd, workspace, [...workspace.projects, added]),
+      install,
+    },
     questions,
     catalogOf,
     isYes: yes,

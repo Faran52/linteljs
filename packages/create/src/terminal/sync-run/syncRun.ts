@@ -21,7 +21,7 @@ import { draftsOf, isSettled } from './utils/draftUtils';
 export const syncRun = async (isYes: boolean, questions: readonly Question[], deps: MainDeps): Promise<void> => {
   const { cwd, printer: sink } = deps;
   const { workspace, catalogOf } = await recordedRead(cwd, questions);
-  const raw = recordedRawOf(cwd, workspace, workspace.projects, false);
+  const raw = recordedRawOf(cwd, workspace, workspace.projects);
   const { plan, tree } = await projectPlan({
     raw,
     questions,

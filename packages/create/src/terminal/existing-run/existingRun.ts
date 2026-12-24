@@ -1,8 +1,11 @@
 import { basename, join } from 'node:path';
 
-import { isJsonObject, parsedAs } from '@utils/objectUtils';
+import { isString } from 'es-toolkit';
+
+import { parsedAs } from '@utils/objectUtils';
 
 import { CONFIG_PATH } from '@answers/constants';
+import { isShare } from '@assemble/utils/shareUtils';
 import { Refused } from '@choices/errors/refused/refusedError';
 import { catalogsReader } from '@choices/read/catalogs/catalogsReader';
 import { type Answered, type Question } from '@choices/read/manifest/manifestReader';
@@ -35,19 +38,11 @@ export interface Existing {
   install: boolean;
 }
 
-interface NamedManifest {
-  name: string;
-}
-
-const isNamed = (value: unknown): value is NamedManifest => {
-  return isJsonObject(value) && 'name' in value && typeof value.name === 'string' && isValidProjectName(value.name);
-};
-
 const nameOf = async (root: string): Promise<string> => {
   const text = await readIfPresent(join(root, 'package.json'));
-  const manifest = parsedAs(text, isNamed);
+  const name = parsedAs(text, isShare)?.['name'];
 
-  return manifest?.name ?? basename(root);
+  return isString(name) && isValidProjectName(name) ? name : basename(root);
 };
 
 // On the manager and the answers the config records.
@@ -75,7 +70,10 @@ const recordedPlanning = async (
   }
 
   const planning: Planning = {
-    raw: recordedRawOf(cwd, workspace, workspace.projects, install),
+    raw: {
+      ...recordedRawOf(cwd, workspace, workspace.projects),
+      install,
+    },
     questions,
     catalogOf,
   };
@@ -147,7 +145,7 @@ export const existingRun = async (
     outlineOf: async (tree, world) => {
       runnerCheck(tree, world, 'create --existing');
 
-      const lintConfigs = await lintConfigsReader(cwd, '.');
+      const lintConfigs = await lintConfigsReader(cwd);
       const changes = standardRun(tree, world, lintConfigs);
       const outline = {
         changes,

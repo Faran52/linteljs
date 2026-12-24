@@ -14,11 +14,12 @@ const SPELLINGS = [
   'eslint.config.cts',
 ];
 
-export const lintConfigsReader = async (root: string, dir: string): Promise<LintConfig[]> => {
+// The root's own, or those of the project in `dir`.
+export const lintConfigsReader = async (root: string, dir?: string): Promise<LintConfig[]> => {
   const found: LintConfig[] = [];
 
   for (const spelling of SPELLINGS) {
-    const path = posix.join(dir, spelling);
+    const path = dir === undefined ? spelling : posix.join(dir, spelling);
     const text = await readIfPresent(join(root, path));
 
     if (text !== null) {

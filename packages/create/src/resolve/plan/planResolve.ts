@@ -105,7 +105,7 @@ export const planResolve = (raw: RawAnswers, questions: readonly Question[], cat
 
   const steps = STEPS
     .filter((step) => {
-      return raw.install || step.id !== 'install';
+      return raw.install === true || step.id !== 'install';
     });
   const plan: Plan = {
     workspace: {

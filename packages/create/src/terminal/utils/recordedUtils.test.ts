@@ -44,19 +44,27 @@ it('takes the name of the root package, less the suffix a monorepo gives it', ()
   const raw = recordedRawOf('/work/checkout', {
     ...WORKSPACE,
     rootName: 'shop-workspace',
-  }, WORKSPACE.projects, true);
+  }, WORKSPACE.projects);
 
   expect(raw).toStrictEqual({
     directory: '/work/checkout',
     workspaceName: 'shop',
     projects: WORKSPACE.projects,
     host: WORKSPACE.host,
-    install: true,
   });
 });
 
+it('keeps a -workspace that does not end the name', () => {
+  const { workspaceName } = recordedRawOf('/work/checkout', {
+    ...WORKSPACE,
+    rootName: 'shop-workspace-tools',
+  }, WORKSPACE.projects);
+
+  expect(workspaceName).toBe('shop-workspace-tools');
+});
+
 it('leaves the name to the directory where the root has none', () => {
-  const raw = recordedRawOf('/work/checkout', WORKSPACE, WORKSPACE.projects, false);
+  const raw = recordedRawOf('/work/checkout', WORKSPACE, WORKSPACE.projects);
 
   expect(raw).not.toHaveProperty('workspaceName');
 });

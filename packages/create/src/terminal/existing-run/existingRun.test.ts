@@ -26,7 +26,6 @@ import { packageManagerSpawn, runSpawn } from '@spawns';
 import { main } from '../main/main';
 import { type MainDeps } from '../types';
 
-import { EXISTING_MONOREPO, EXISTING_NEEDS_TARGET } from './constants';
 import { type Existing, existingRun } from './existingRun';
 
 vi.mock('@spawns', () => {
@@ -194,7 +193,7 @@ describe('a project with no config of ours', () => {
       answers: { styling: 'tailwind' },
     }, questions, depsOf());
 
-    await expect(running).rejects.toThrow(EXISTING_NEEDS_TARGET);
+    await expect(running).rejects.toThrow('--existing never guesses a framework: name yours with --target.');
 
     const after = await textsUnder();
 
@@ -224,8 +223,15 @@ describe('a project with no config of ours', () => {
   });
 });
 
-it('takes the directory\'s name where package.json records none', async () => {
-  await writeFile(join(root, 'package.json'), '{ "name": "Not A Name" }\n');
+it.each([
+  ['no package.json', undefined],
+  ['a package.json with no name', '{ "private": true }\n'],
+  ['a name npm refuses', '{ "name": "Not A Name" }\n'],
+])('takes the directory\'s name for %s', async (_, manifest) => {
+  if (manifest !== undefined) {
+    await writeFile(join(root, 'package.json'), manifest);
+  }
+
   await existingRun(YES, questions, depsOf());
 
   const record = await textOf('src/config/linteljs.ts');
@@ -316,6 +322,9 @@ describe('a workspace linteljs wrote', () => {
 
     const running = existingRun(YES, questions, depsOf());
 
-    await expect(running).rejects.toThrow(EXISTING_MONOREPO);
+    await expect(running).rejects.toThrow(
+      '--existing runs in a single repo, and linteljs.config.json here records a monorepo: '
+      + 'sync updates it, and --add writes one more project.',
+    );
   });
 });
