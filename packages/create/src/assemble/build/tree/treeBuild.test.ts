@@ -1327,6 +1327,51 @@ it.each([
 });
 
 it.each([
+  [
+    'css',
+    'local',
+    'server: { port: 3000 },',
+  ],
+  [
+    'stylex',
+    'local',
+    'server: { port: 3000 },',
+  ],
+  [
+    'tailwind',
+    'local',
+    'server: { port: 3000 },',
+  ],
+  [
+    'css',
+    'msw',
+    'server: { port: 3000, fs: { allow: [\'__mocks__\'] } },',
+  ],
+  [
+    'stylex',
+    'msw',
+    'server: { port: 3000, fs: { allow: [\'__mocks__\'] } },',
+  ],
+  [
+    'tailwind',
+    'msw',
+    'server: { port: 3000, fs: { allow: [\'__mocks__\'] } },',
+  ],
+])('serves the mocks in sveltekit dev only with msw: %s, %s', async (styling, mocking, server) => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'sveltekit');
+  const plan = plannedOf(questions, catalog, {
+    target: 'sveltekit',
+    styling,
+    mocking,
+  }, 'demo-app');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const viteConfig = contentOf(tree, 'vite.config.ts');
+
+  expect(viteConfig).toContain(server);
+});
+
+it.each([
   {
     hostedFramework: 'none',
     styling: 'css',
