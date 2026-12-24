@@ -16,14 +16,14 @@ when a version's change lives in a sibling it is described there instead:
 - **`defineConfig` is now `linteljs`, on the root export.** The `./define-config` subpath and
   `DefineConfigOptions` are gone, and there is no default export. Its options become the named options under
   Added, the answers `@linteljs/create` asks: `{ framework: 'react', libraries: ['tailwind'] }` is
-  `{ framework: 'react', styling: 'tailwind' }`, `framework: 'react-native'` is `framework: 'expo'`, and
+  `{ framework: 'react', styling: 'tailwind' }`, a React Native project's `framework: 'react'` is `framework: 'expo'`, and
   `tailwindEntryPoint` is `tailwind: { entryPoint }`. An unknown option, or a value an option does not take, throws.
 - **`typescript` `>=5 <6.1.0` is a required peer.** The ceiling is the bundled `typescript-eslint`'s, so a fresh
   install no longer resolves a TypeScript 7 that every typed layer would refuse.
 - **`react()` takes its accessibility rules from `eslint-plugin-jsx-a11y-x`**, a maintained fork, in place of
   `eslint-plugin-jsx-a11y`. Install the new peer and rename `jsx-a11y/*` overrides to `jsx-a11y-x/*`.
 - **`base` carries no framework rule.** `@stylistic`'s fourteen JSX layout rules move to `react()`,
-  `react-native()`, `next()`, `solid()` and the `.astro` template. There, `jsx-max-props-per-line` allows two
+  `reactNative()`, `next()`, `solid()` and the `.astro` template. There, `jsx-max-props-per-line` allows two
   props on a one-line tag. sonarjs's React rules (`jsx-no-leaked-render`, `no-hook-setter-in-body`,
   `no-useless-react-setstate`, `no-uniq-key`, `prefer-read-only-props`, `no-debounce-throttle-in-render`) move to
   the React frameworks, its Vue rules (`no-vue-class-component`, `no-vue-mixins`,
@@ -43,8 +43,7 @@ when a version's change lives in a sibling it is described there instead:
   `framework: 'vite-crx'` adds a `linteljs/vite-crx/ignores` block with `dist/**`.
 - **`base` lays out lists at three or more.** `@linteljs/member-newline` owns object literals, object patterns,
   interfaces and type literals, and `@linteljs/array-newline` arrays: three or more items go one per line, two or
-  fewer stay as written unless half split. `@stylistic/object-property-newline`, which split at two, is off, and
-  `@stylistic/object-curly-newline` keeps only `consistent`.
+  fewer stay as written unless half split. `@stylistic/object-property-newline`, which split at two, is off.
 - **`base` caps size**, in lines of code with blank lines and comments free: `max-lines-per-function` at 350, and
   `max-lines` at 500, a component file included, and 800 under a `utils/` directory. Tests, `__mocks__/` and
   `e2e/` are exempt.
@@ -58,21 +57,21 @@ when a version's change lives in a sibling it is described there instead:
     `@typescript-eslint/no-require-imports`, which keeps its asset allowance.
   - `@stylistic/padding-line-between-statements`: a blank line before and after every function, block-like
     statement and multi-line expression statement.
-  - `@stylistic/function-call-argument-newline` (`consistent`) and `function-paren-newline`
-    (`multiline-arguments`): `fn(a,\n  b)` goes to one argument per line, with the parens on their own lines.
+  - `@stylistic/list-style`, from the preset of `@stylistic` 6.1: a half-split list follows its first gap, so
+    `fn(\n  a, b)` goes to one argument per line and `fn(a,\n  b)` is joined.
   - `@stylistic/semi-style` (`last`), `no-extra-semi`, `switch-colon-spacing`, `function-call-spacing` (`never`)
     and `linebreak-style` (`unix`), and core `no-debugger` and `object-shorthand` (`always`, with `avoidQuotes`).
   - `es-toolkit/compat` is a restricted import.
 - **`typescript()` reports more.** `@typescript-eslint/prefer-destructuring` replaces the core rule on TypeScript
   files, with the same options. `@typescript-eslint/parameter-properties` (`prefer: 'class-property'`) reports
   `constructor(private readonly value: number)`; declare the property in the class body. It has no fix.
-- **The React frameworks report more.** `react()`, `react-native()` and `next()` add `@eslint-react`'s
+- **The React frameworks report more.** `react()`, `reactNative()` and `next()` add `@eslint-react`'s
   `no-class-component`, `no-misused-capture-owner-stack`, `no-unstable-context-value`, `no-unstable-default-props`
   and `jsx-no-useless-fragment`, `react-hooks/void-use-memo`, `@stylistic/jsx-self-closing-comp` and
   `jsx-pascal-case`, and `@linteljs/react-no-global-namespace`. `jsx-no-children-prop` and `use-state` go from
   warning to error. `react()` and `next()` also report, at error, a `<button>` with no `type`, an `<iframe>` with no
   `sandbox`, a `target="_blank"` link to another origin with no `rel="noreferrer noopener"`, and a `javascript:`
-  URL. `react-native()` does not add these four.
+  URL. `reactNative()` does not add these four.
 - **`solid()` reports more:** `sonarjs/jsx-no-leaked-render`, so a number rendered through `&&`, which shows a `0`,
   is reported. It needs type information, so it runs beside `typescript()`. `@stylistic/jsx-self-closing-comp` and
   `jsx-pascal-case` are on too.
@@ -125,32 +124,29 @@ when a version's change lives in a sibling it is described there instead:
   - `nuxt()` at `./nuxt` (`framework: 'nuxt'`).
   - `tanstackRouter()` at `./tanstack-router` (`router: 'tanstack-router'`), over the optional peer
     `@tanstack/eslint-plugin-router`.
-  - `stylex()` at `./stylex` (`stylex`), over the optional peer `@stylexjs/eslint-plugin`. It
+  - `stylex()` at `./stylex` (`styling: 'stylex'`), over the optional peer `@stylexjs/eslint-plugin`. It
     validates styles in scripts, `.vue`, `.svelte` and `.astro` files, bans the shorthands StyleX compiles to no
     CSS (`background`, `border` and its side and logical forms, `animation`), and reports unused styles, legacy
     pseudo-class keys, `className` or `style` beside a `stylex.props` spread, and tokens outside a `.stylex.ts`
     file.
-  - `jest()` at `./jest` (`jest`), over the optional peer `eslint-plugin-jest` `>=29`: its
+  - `jest()` at `./jest` (`testing: 'jest'`), over the optional peer `eslint-plugin-jest` `>=29`: its
     `flat/recommended` rules on test files, the counterpart of `vitest` for a project on Jest, such as React
     Native on `jest-expo`.
-  - `playwright()` at `./playwright` (`playwright`), over the optional peer `eslint-plugin-playwright`
+  - `playwright()` at `./playwright` (`e2e: 'playwright'`), over the optional peer `eslint-plugin-playwright`
     `>=2`: its `flat/recommended` rules on `*.e2e.*` files and `e2e/`.
-  - `storybook()` at `./storybook` (`storybook`), over the optional peer `eslint-plugin-storybook`
+  - `storybook()` at `./storybook` (`stories: 'storybook'`), over the optional peer `eslint-plugin-storybook`
     `>=10`: its `flat/recommended` rules on story files and `.storybook/main.*`.
 - `nuxtGroup` and `reactNativeGroup` sit on their layers' subpaths, and `TypescriptOptions` joins the types.
-- `typescript()` turns on `@linteljs/prefer-alias` over `.ts`, `.tsx`, `.mts`, `.cts`, `.vue` and `.svelte`, and
-  takes `aliasExempt` and `enforceRelativeImports` for it, as does `linteljs`.
-- Astro projects lint `.astro` files as scripts. `base({ astro: true })`, which `linteljs` sets for `framework: 'astro'`, gives the frontmatter and template every rule a script gets, including the 350-line component
-  cap. The Tailwind layer reaches `.astro` class attributes too. `@stylistic/jsx-one-expression-per-line` stays
+- `base` turns on `@linteljs/prefer-alias` over `.ts`, `.tsx`, `.mts`, `.cts`, `.vue` and `.svelte`, and
+  `typescript()` takes `aliasExempt` and `enforceRelativeImports` for it, as does `linteljs`.
+- Astro projects lint `.astro` files as scripts. `base({ astro: true })`, which `linteljs` sets for
+  `framework: 'astro'`, gives the frontmatter and template every rule a script gets, the size caps included. The Tailwind layer reaches `.astro` class attributes too. `@stylistic/jsx-one-expression-per-line` stays
   off in `.astro`, where a line break in text renders as a space.
 - `resolver.noWarnOnMultipleProjects` passes through to the import resolver, for a workspace whose `project` is a
   glob.
 
 ### Changed
 
-- The 350-line cap is a markup-file policy: `base` holds `.tsx`, `.vue`, `.svelte` (and `.astro` on request) to
-  it, story files excepted, and no longer `.jsx`. `reactNative()` adds `.js` and `.jsx`, where React Native keeps
-  its markup, outside suites, stories and `utils/`.
 - `react()`, `solid()` and `reactNative()` run `@linteljs/no-duplicate-jsx-props` over `.js` and `.jsx` only:
   TypeScript reports a duplicate JSX prop in `.tsx` itself (TS17001).
 - `react()`, `reactNative()` and `solid()` parse JSX in `.js` and `.jsx` files, so a project no longer sets
