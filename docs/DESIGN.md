@@ -1354,9 +1354,11 @@ then installs, lints, checks and builds them. It never runs on a pull request or
 - One Playwright case a target, and one a router, runs its suite, and so does every manager's monorepo. They take turns,
   as two apps would serve on one port.
 - Every manager takes one monorepo, which then grows by `create --add` and must leave `sync` nothing to write.
-- pnpm takes one project create never made, the small Vite app in `scripts/e2e/existing-project/`: `--existing` runs in
-  it under `--yes`, which takes ESLint 10 and TypeScript 6 and keeps its Vitest 4. Its own `check` must then pass on
-  its own source, suite and test config. It is the `existing` case, which a `target` of `vite-react` reaches too.
+- pnpm takes two projects create never made, both the small Vite app in `scripts/e2e/existing-project/`: `--existing`
+  runs in each under `--yes`, which takes ESLint 10 and TypeScript 6 and keeps its Vitest 4. Its own `check` must then
+  pass on its own source, suite and test config. `existing` has a root tsconfig that only references, and no package
+  installed before the run. `existing-built` has a root with files that `tsc -b` builds, and Husky 8, with its packages
+  installed, since the run asks its TypeScript what the root reads. A `target` of `vite-react` reaches both.
 - Nothing in a project is edited to reach the local packages. The registry comes from the environment, and what create
   writes already exempts `@linteljs/*` from the release-age gate.
 - A second create and `create --existing` are held to no write at all, by each file's time and size: `git status`

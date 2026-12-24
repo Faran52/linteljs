@@ -21,6 +21,15 @@ import {
   PROJECT_NAME,
   WIDENED,
 } from '../constants.ts';
+import { BUILT_PROJECT, EXISTING_PROJECT } from '../existing-project/constants.ts';
+
+export interface Adopted {
+  files: Readonly<Record<string, string>>;
+  // Whether its packages are there before the run, which then asks its own TypeScript.
+  isInstalled: boolean;
+  // What a script of it runs after, by name.
+  scripts: Readonly<Record<string, string>>;
+}
 
 export interface E2eCase {
   label: string;
@@ -29,8 +38,8 @@ export interface E2eCase {
   flags: string[];
   // Whether `create --add` and `sync` follow.
   grows: boolean;
-  // Whether `--existing` brings a project create never made under the standard, in place of a create.
-  adopts: boolean;
+  // The project create never made that `--existing` brings under the standard, in place of a create.
+  adopts: Adopted | null;
   // Whether its Playwright suite runs, which takes a browser and one more build.
   browses: boolean;
 }
@@ -107,7 +116,7 @@ const coveringCases = async (questions: readonly Question[], target: string): Pr
         manager: 'pnpm',
         flags: flagsOf(questions, answers),
         grows: false,
-        adopts: false,
+        adopts: null,
         browses: browsing.includes(answered),
       };
 
@@ -123,7 +132,7 @@ const defaultCases = (targets: readonly string[], manager: PackageManager): E2eC
         manager,
         flags: ['--target', target],
         grows: false,
-        adopts: false,
+        adopts: null,
         browses: false,
       };
 
@@ -149,7 +158,7 @@ export const casesOf = async (manager: PackageManager, target: string | undefine
     manager,
     flags: MONOREPO,
     grows: true,
-    adopts: false,
+    adopts: null,
     browses: true,
   };
   const monorepos = target === undefined ? [monorepo] : [];
@@ -163,10 +172,23 @@ export const casesOf = async (manager: PackageManager, target: string | undefine
     manager,
     flags: ['--target', EXISTING_TARGET],
     grows: false,
-    adopts: true,
+    adopts: {
+      files: EXISTING_PROJECT,
+      isInstalled: false,
+      scripts: { build: 'tsc -b tsconfig.app.json && vite build' },
+    },
     browses: false,
   };
-  const adopted = manager === 'pnpm' && targets.includes(EXISTING_TARGET) ? [existing] : [];
+  const built: E2eCase = {
+    ...existing,
+    label: 'existing-built',
+    adopts: {
+      files: BUILT_PROJECT,
+      isInstalled: true,
+      scripts: { build: 'tsc -b tsconfig.build.json && vite build' },
+    },
+  };
+  const adopted = manager === 'pnpm' && targets.includes(EXISTING_TARGET) ? [existing, built] : [];
   const cases = [
     ...monorepos,
     ...own.flat(),

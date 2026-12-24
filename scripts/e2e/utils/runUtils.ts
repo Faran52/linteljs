@@ -13,7 +13,7 @@ import {
 } from '../constants.ts';
 
 import { browsed } from './browserUtils.ts';
-import { type E2eCase } from './caseUtils.ts';
+import { type Adopted, type E2eCase } from './caseUtils.ts';
 import { type Runner } from './commandUtils.ts';
 import { nativeLanguagesDeclared } from './nativeUtils.ts';
 import {
@@ -247,11 +247,46 @@ const grown = async (caseRun: CaseRun): Promise<void> => {
   await expectNothingWritten(caseRun, 'sync', root, ['sync']);
 };
 
+const expectScripts = (root: string, expected: Adopted['scripts']): void => {
+  const scripts = manifestRecordOf(root, 'scripts');
+
+  for (const [name, command] of Object.entries(expected)) {
+    if (scripts[name] !== command) {
+      throw new Error(`the ${name} script is ${String(scripts[name])}, not ${command}`);
+    }
+  }
+};
+
+// Husky 8 takes the command of 9, sets nothing and exits 0.
+const expectHooks = async ({ run, root }: CaseRun): Promise<void> => {
+  const folder = await run({
+    step: 'git config core.hooksPath',
+    argv: [
+      'git',
+      'config',
+      'core.hooksPath',
+    ],
+    cwd: root,
+  });
+
+  if (folder.trim() !== '.husky/_') {
+    throw new Error(`git runs the hooks of ${folder.trim()}, not those of Husky 9`);
+  }
+};
+
 // Its own commit first, so what `--existing` moves and what the fix rewrites is in the history, as its owner has it.
-const adopted = async (caseRun: CaseRun, flags: readonly string[]): Promise<void> => {
+const adopted = async (
+  caseRun: CaseRun,
+  flags: readonly string[],
+  {
+    files,
+    isInstalled,
+    scripts,
+  }: Adopted,
+): Promise<void> => {
   const { run, root } = caseRun;
 
-  existingProjectWritten(root);
+  existingProjectWritten(root, files);
 
   await run({
     step: 'git init',
@@ -261,6 +296,10 @@ const adopted = async (caseRun: CaseRun, flags: readonly string[]): Promise<void
 
   await committed(caseRun, 'feat: start the project');
 
+  if (isInstalled) {
+    await installed(caseRun);
+  }
+
   await cliRun(caseRun, 'create --existing', root, [
     '--existing',
     ...flags,
@@ -268,7 +307,9 @@ const adopted = async (caseRun: CaseRun, flags: readonly string[]): Promise<void
     '--no-install',
   ]);
 
+  expectScripts(root, scripts);
   await installed(caseRun);
+  await expectHooks(caseRun);
   await scriptRun(caseRun, 'lint:fix', root);
   await scriptRun(caseRun, 'lint:css:fix', root);
   // Through the hooks that install set up.
@@ -292,8 +333,8 @@ export const caseRan = async (item: E2eCase, run: Runner, cli: Cli, dir: string)
     root,
   };
 
-  if (item.adopts) {
-    await adopted(caseRun, item.flags);
+  if (item.adopts !== null) {
+    await adopted(caseRun, item.flags, item.adopts);
 
     return;
   }

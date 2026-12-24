@@ -165,3 +165,25 @@ it('names the shop', () => {
 })
 `,
 };
+
+const { 'tsconfig.app.json': APP_CONFIG = '', ...SHARED } = EXISTING_PROJECT;
+
+const BUILT_MANIFEST = {
+  ...MANIFEST,
+  scripts: {
+    ...MANIFEST.scripts,
+    prepare: 'husky install',
+  },
+  devDependencies: {
+    ...MANIFEST.devDependencies,
+    husky: '^8.0.3',
+  },
+};
+
+// The same app with one tsconfig.json, which holds its files and its build runs `tsc -b` on, and the hooks of Husky 8.
+export const BUILT_PROJECT: Readonly<Record<string, string>> = {
+  ...SHARED,
+  'package.json': `${JSON.stringify(BUILT_MANIFEST, null, 2)}\n`,
+  'tsconfig.json': APP_CONFIG,
+  '.husky/pre-commit': '#!/usr/bin/env sh\n. "$(dirname -- "$0")/_/husky.sh"\n\nnpm test\n',
+};

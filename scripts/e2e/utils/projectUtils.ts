@@ -14,14 +14,12 @@ import { parsedAs } from '@utils/objectUtils';
 
 import { isShare, stringRecordOf } from '@assemble/utils/shareUtils';
 
-import { EXISTING_PROJECT } from '../existing-project/constants.ts';
-
 // Each file's time and size, so a rewrite with the same content shows too.
 export type Snapshot = ReadonlyMap<string, string>;
 
 // The project somebody already has, at `root`.
-export const existingProjectWritten = (root: string): void => {
-  for (const [path, text] of Object.entries(EXISTING_PROJECT)) {
+export const existingProjectWritten = (root: string, files: Readonly<Record<string, string>>): void => {
+  for (const [path, text] of Object.entries(files)) {
     const file = join(root, path);
     const folder = dirname(file);
 
