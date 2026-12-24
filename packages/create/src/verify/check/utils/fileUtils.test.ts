@@ -111,3 +111,42 @@ it('holds the generated paths of every project, each under its own directory', (
 
   expect(paths).toEqual(['apps/web/next-env.d.ts', 'apps/admin/next-env.d.ts']);
 });
+
+it.each([
+  '.ts',
+  '.tsx',
+  '.d.ts',
+  '.mts',
+  '.cts',
+  '.js',
+  '.jsx',
+  '.mjs',
+  '.cjs',
+])('finds a file whose %s the path leaves out', (extension) => {
+  const found = isFile(new Map([[`src/page${extension}`, '']]), 'src/page');
+
+  expect(found).toBe(true);
+});
+
+it.each([
+  [
+    'a module spelling of its source',
+    'src/page.mjs',
+    'src/page.mts',
+  ],
+  [
+    'the types beside a script',
+    'src/legacy.js',
+    'src/legacy.js.d.ts',
+  ],
+])('finds %s', (_name, base, path) => {
+  const found = isFile(new Map([[path, '']]), base);
+
+  expect(found).toBe(true);
+});
+
+it('reads .js as a spelling only at the end of the path', () => {
+  const found = isFile(new Map([['src/chart/legend.ts', '']]), 'src/chart.js/legend');
+
+  expect(found).toBe(false);
+});

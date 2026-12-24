@@ -235,3 +235,96 @@ it('takes a virtual module only in the project whose share declares it', () => {
 
   expect(paths).toEqual(['apps/kit-docs/src/env.ts']);
 });
+
+const specifiersOf = (tested: Record<string, string>): string[] => {
+  const tree = {
+    writes: written(tested),
+    projects: [
+      {
+        dir: '.',
+        shares: [],
+      },
+    ],
+  };
+
+  return unresolvedImportCheck(tree)
+    .map(({ path, detail }) => {
+      const specifier = detail.slice(0, detail.indexOf(' '));
+
+      return `${path}: ${specifier}`;
+    });
+};
+
+it('reads an import with no space or several before its quote, in code files alone', () => {
+  const unresolved = specifiersOf({
+    'src/lazy.ts': 'const near = import(\'near\');\nconst far = import (  \'far\');\nimport"bare";',
+    'scripts/run.mjs': 'import \'absent\';',
+    'src/fixture.json': '["import \'absent\'"]',
+  });
+
+  expect(unresolved).toEqual([
+    'src/lazy.ts: near',
+    'src/lazy.ts: far',
+    'src/lazy.ts: bare',
+    'scripts/run.mjs: absent',
+  ]);
+});
+
+it('fills the star of an alias from between its prefix and its suffix', () => {
+  const unresolved = specifiersOf({
+    'tsconfig.json': JSON.stringify({
+      compilerOptions: { paths: { '@pages/*/page': ['./src/pages/*/view'] } },
+    }),
+    'src/pages/home/view.ts': '',
+    'src/main.ts': [
+      'import \'@pages/home/page\';',
+      'import \'@pages/about/page\';',
+      'import \'@pages/home/pages\';',
+      'import \'@pages/page\';',
+    ].join('\n'),
+  });
+
+  expect(unresolved).toEqual([
+    'src/main.ts: @pages/about/page',
+    'src/main.ts: @pages/home/pages',
+    'src/main.ts: @pages/page',
+  ]);
+});
+
+it('resolves through any one target of an alias and any one pattern of the package imports', () => {
+  const unresolved = specifiersOf({
+    'tsconfig.json': JSON.stringify({
+      compilerOptions: { paths: { '@ui/*': ['./src/ui/*', './src/kit/*'] } },
+    }),
+    'package.json': JSON.stringify({
+      imports: {
+        '#mocks/*': './__mocks__/*.ts',
+        '#env': './src/env.ts',
+      },
+    }),
+    'src/kit/button.ts': '',
+    'src/main.ts': 'import \'@ui/button\';\nimport \'#env\';',
+  });
+
+  expect(unresolved).toEqual([]);
+});
+
+it('takes the types of a scoped package for the package', () => {
+  const unresolved = specifiersOf({
+    'package.json': JSON.stringify({ devDependencies: { '@types/babel__core': '^7.0.0' } }),
+    'src/main.ts': 'import type { Node } from \'@babel/core\';\nimport \'@babel/parser\';',
+  });
+
+  expect(unresolved).toEqual(['src/main.ts: @babel/parser']);
+});
+
+it('reads the nearest package.json that parses, and no other file beside it', () => {
+  const unresolved = specifiersOf({
+    'package.json': JSON.stringify({ dependencies: { react: '^19.0.0' } }),
+    'components.json': '{}',
+    'apps/web/package.json': '{ // comment\n}',
+    'apps/web/main.ts': 'import \'react\';\nimport \'vue\';',
+  });
+
+  expect(unresolved).toEqual(['apps/web/main.ts: vue']);
+});

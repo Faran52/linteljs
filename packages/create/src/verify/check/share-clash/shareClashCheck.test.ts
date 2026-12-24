@@ -206,3 +206,22 @@ it('folds each project\'s shares on their own, so two projects may set one scala
 
   expect(paths).toEqual(['shells/next/styling/css']);
 });
+
+it('passes a list a folder sets again as its ancestor set it', () => {
+  const tree = {
+    writes: [],
+    projects: [
+      {
+        dir: '.',
+        shares: [
+          { source: 'shells/vite-crx', share: { gitignore: ['dist'] } },
+          { source: 'shells/vite-crx/surfaces/popup', share: { gitignore: ['dist'] } },
+        ],
+      },
+    ],
+  };
+
+  const findings = shareClashCheck(tree);
+
+  expect(findings).toEqual([]);
+});

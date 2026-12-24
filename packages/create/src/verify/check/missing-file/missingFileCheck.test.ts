@@ -367,7 +367,7 @@ it('passes a script whose node or tsx file the tree holds', () => {
   expect(findings).toEqual([]);
 });
 
-it('finds a script file the tree lacks, skipping flags before it', () => {
+it.each(['node', 'tsx'])('finds a script file of %s the tree lacks, skipping flags before it', (runner) => {
   const tree = {
     writes: [],
     projects: [
@@ -376,7 +376,7 @@ it('finds a script file the tree lacks, skipping flags before it', () => {
         shares: [
           {
             source: 'shells/vite-react',
-            share: { scripts: { seed: 'node --env-file=.env ./scripts/seed.ts' } },
+            share: { scripts: { seed: `${runner} --env-file=.env ./scripts/seed.ts` } },
           },
         ],
       },
@@ -450,8 +450,9 @@ it('ignores a script that runs no file through node or tsx, or runs node on no f
               scripts: {
                 start: 'react-router-serve ./build/server/index.js',
                 debug: 'node --inspect',
+                inspect: 'node --inspect && vite',
                 prepare: ['husky', 'react-router typegen'],
-                typecheck: 'node --run typegen && tsc --noEmit',
+                typecheck: 'node  --run typegen && tsc --noEmit',
               },
             },
           },
@@ -535,4 +536,83 @@ it('looks for what each project names under that project\'s dir', () => {
     });
 
   expect(paths).toEqual(['apps/web/src/pages/*', 'apps/site/scripts/seed.ts']);
+});
+
+it('finds a file the tree holds only under a longer name', () => {
+  const tree = {
+    writes: [write('scripts/seed.tsx')],
+    projects: [
+      {
+        dir: '.',
+        shares: [{ source: 'shells/vite-react', share: { scripts: { seed: 'node scripts/seed.ts' } } }],
+      },
+    ],
+  };
+
+  const findings = missingFileCheck(tree);
+
+  expect(findings).toEqual([
+    {
+      check: 'missing-file',
+      path: 'scripts/seed.ts',
+      detail: 'named by script seed, absent from the tree',
+    },
+  ]);
+});
+
+it('names the home page for itself beside pages in directories of their own', () => {
+  const tree = {
+    writes: [
+      write('src/app/home/home.ts'),
+      write('src/app/about/about.ts'),
+    ],
+    projects: [
+      {
+        dir: '.',
+        shares: [
+          {
+            source: 'shells/angular-cli',
+            share: {
+              place: { pages: '{dir}/{page}' },
+              pages: {
+                home: 'src/app/home',
+                about: 'src/app/about',
+              },
+            },
+          },
+        ],
+      },
+    ],
+  };
+
+  const findings = missingFileCheck(tree);
+
+  expect(findings).toEqual([]);
+});
+
+it('reads aliases from a tsconfig.json alone, and an entryPoint from an eslint.config.ts alone', () => {
+  const entryPoint = 'export default { entryPoint:\n  \'./absent.css\' };';
+  const tree = {
+    writes: [
+      write('eslint.config.ts', entryPoint),
+      write('src/config.ts', entryPoint),
+      write('fixtures/aliases.json', tsconfig),
+    ],
+    projects: [
+      {
+        dir: '.',
+        shares: [],
+      },
+    ],
+  };
+
+  const findings = missingFileCheck(tree);
+
+  expect(findings).toEqual([
+    {
+      check: 'missing-file',
+      path: 'absent.css',
+      detail: 'named by eslint.config.ts tailwind entryPoint, absent from the tree',
+    },
+  ]);
 });

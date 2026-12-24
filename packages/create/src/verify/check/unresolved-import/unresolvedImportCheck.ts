@@ -32,12 +32,35 @@ interface Found {
   json: Share;
 }
 
-// The closest `name` at or above the directory, parsed.
-const nearestJson = (files: Files, directory: string, name: string): Found | undefined => {
-  const text = files.get(posix.join(directory, name));
-  const json = text === undefined ? null : parsedAs(text, isShare);
+type Jsons = ReadonlyMap<string, Share>;
 
-  if (json !== null) {
+interface Configs {
+  tsconfigs: Jsons;
+  manifests: Jsons;
+}
+
+// Every `name` in the tree that parses, by its directory.
+const jsonsOf = (files: Files, name: string): Jsons => {
+  const jsons = new Map<string, Share>();
+
+  for (const [path, text] of files) {
+    const json = posix.basename(path) === name ? parsedAs(text, isShare) : null;
+
+    if (json !== null) {
+      const directory = posix.dirname(path);
+
+      jsons.set(directory, json);
+    }
+  }
+
+  return jsons;
+};
+
+// The closest one at or above the directory.
+const nearestJson = (jsons: Jsons, directory: string): Found | undefined => {
+  const json = jsons.get(directory);
+
+  if (json !== undefined) {
     const found: Found = {
       directory,
       json,
@@ -48,30 +71,26 @@ const nearestJson = (files: Files, directory: string, name: string): Found | und
 
   const parent = posix.dirname(directory);
 
-  return directory === '.' ? undefined : nearestJson(files, parent, name);
+  return directory === '.' ? undefined : nearestJson(jsons, parent);
 };
 
+// What the `*` stands for, empty for a pattern that has none and is the specifier.
 const patternMatch = (pattern: string, specifier: string): string | undefined => {
   const star = pattern.indexOf('*');
+  const suffixLength = pattern.length - star - 1;
+  const middle = specifier.slice(star, specifier.length - suffixLength);
+  const filled = pattern
+    .replace('*', () => {
+      return middle;
+    });
 
-  if (star === -1) {
-    const exact = pattern === specifier ? '' : undefined;
-
-    return exact;
-  }
-
-  const prefix = pattern.slice(0, star);
-  const suffix = pattern.slice(star + 1);
-  const fits = specifier.startsWith(prefix) && specifier.endsWith(suffix) && specifier.length >= pattern.length - 1;
-  const middle = specifier.slice(prefix.length, specifier.length - suffix.length);
-
-  return fits ? middle : undefined;
+  return filled === specifier ? middle : undefined;
 };
 
 // `true` resolved, `false` an alias matched and named no file, `undefined` no alias matched.
-const throughAlias = (files: Files, path: string, specifier: string): boolean | undefined => {
+const throughAlias = (files: Files, tsconfigs: Jsons, path: string, specifier: string): boolean | undefined => {
   const directory = posix.dirname(path);
-  const tsconfig = nearestJson(files, directory, 'tsconfig.json');
+  const tsconfig = nearestJson(tsconfigs, directory);
 
   if (tsconfig === undefined) {
     return undefined;
@@ -115,9 +134,9 @@ const packageNameOf = (specifier: string): string => {
     .join('/');
 };
 
-const isDeclared = (files: Files, path: string, specifier: string): boolean => {
+const isDeclared = (manifests: Jsons, path: string, specifier: string): boolean => {
   const directory = posix.dirname(path);
-  const manifest = nearestJson(files, directory, 'package.json');
+  const manifest = nearestJson(manifests, directory);
 
   if (manifest === undefined) {
     return false;
@@ -134,7 +153,7 @@ const isDeclared = (files: Files, path: string, specifier: string): boolean => {
 
   const name = packageNameOf(specifier);
   const typesName = `@types/${name
-    .replace(/^@/u, '')
+    .replace('@', '')
     .replace('/', '__')}`;
   const dependencies = DEPENDENCY_KEYS
     .flatMap((key) => {
@@ -146,7 +165,7 @@ const isDeclared = (files: Files, path: string, specifier: string): boolean => {
   return manifest.json['name'] === name || dependencies.includes(name) || dependencies.includes(typesName);
 };
 
-const resolves = (files: Files, path: string, specifier: string): boolean => {
+const resolves = (files: Files, { tsconfigs, manifests }: Configs, path: string, specifier: string): boolean => {
   const directory = posix.dirname(path);
 
   if (specifier.startsWith('.')) {
@@ -167,9 +186,9 @@ const resolves = (files: Files, path: string, specifier: string): boolean => {
     return true;
   }
 
-  const aliased = throughAlias(files, path, specifier);
+  const aliased = throughAlias(files, tsconfigs, path, specifier);
 
-  return aliased ?? isDeclared(files, path, specifier);
+  return aliased ?? isDeclared(manifests, path, specifier);
 };
 
 const isUnder = (dir: string, path: string): boolean => {
@@ -195,6 +214,10 @@ const virtualPrefixesOf = (tree: Tree, path: string): string[] => {
 export const unresolvedImportCheck = (tree: Tree): Finding[] => {
   const files = filesOf(tree);
   const code = [...files];
+  const configs: Configs = {
+    tsconfigs: jsonsOf(files, 'tsconfig.json'),
+    manifests: jsonsOf(files, 'package.json'),
+  };
 
   return code
     .filter(([path]) => {
@@ -214,7 +237,7 @@ export const unresolvedImportCheck = (tree: Tree): Finding[] => {
               return specifier.startsWith(prefix);
             });
 
-          return !isVirtual && !resolves(files, path, specifier);
+          return !isVirtual && !resolves(files, configs, path, specifier);
         })
         .map((specifier) => {
           const finding: Finding = {
