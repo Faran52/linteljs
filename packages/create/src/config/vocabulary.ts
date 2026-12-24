@@ -342,7 +342,7 @@ export const QUESTIONS = [
         label: 'React Router, framework mode',
         hint: 'Server rendered, route modules and generated types',
       },
-      'tanstack-router': { label: 'TanStack Router', hint: 'Type-safe routes built in src/App.tsx' },
+      'tanstack-router': { label: 'TanStack Router', hint: 'Type-safe routes, from the files in src/routes/' },
       'single-page': { label: 'Single page', hint: 'A single page, or a router added later' },
     },
   },

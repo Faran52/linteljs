@@ -11,7 +11,6 @@ interface Props {
 
 defineProps<Props>();
 
-// Imported, not auto-imported: vitest runs outside Nuxt's build and has no auto-import to resolve.
 const route = useRoute();
 const { t } = useI18n();
 </script>

@@ -388,7 +388,7 @@
       },
       "tanstack-router": {
         "label": "TanStack Router",
-        "hint": "Type-safe routes built in src/App.tsx"
+        "hint": "Type-safe routes, from the files in src/routes/"
       },
       "single-page": {
         "label": "Single page",

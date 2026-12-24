@@ -109,7 +109,7 @@ const config = [
       '**/reports/**',
       '**/__mocks__/fixtures/**',
       'packages/eslint-config/src/typegen.d.ts',
-      'packages/create/templates/{app,bindings,codegen,kit,shared,ui,shells}/**',
+      'packages/create/templates/{app,bindings,codegen,kit,shared,shells}/**',
       ...UNTYPED_MODS,
     ],
     naming: {

@@ -73,6 +73,7 @@ const SHAPES: RingShape[] = [
     name: 'assemble',
     suffixes: {
       build: 'Build',
+      place: 'Place',
       read: 'Reader',
       write: 'Writer',
     },
@@ -108,6 +109,7 @@ const SHAPES: RingShape[] = [
       read: 'Reader',
       merge: 'Merge',
       run: 'Run',
+      strip: 'Strip',
     },
   },
   {
@@ -195,6 +197,24 @@ describe.each(fileRings)('$name', (ring) => {
       });
     expect(subjects).toEqual([]);
   });
+});
+
+const groupedRings = RINGED
+  .filter((ring) => {
+    return !Object.hasOwn(ring.suffixes, '');
+  });
+
+it.each(groupedRings)('gives every group of $name a suffix', (ring) => {
+  const ringDir = join(srcDir, ring.name);
+  const groups = directoriesIn(ringDir)
+    .filter((name) => {
+      return !SHARED.has(name);
+    })
+    .toSorted(byName);
+  const suffixed = Object.keys(ring.suffixes)
+    .toSorted(byName);
+
+  expect(suffixed).toEqual(groups);
 });
 
 describe.each(RINGED)('$name', (ring) => {
