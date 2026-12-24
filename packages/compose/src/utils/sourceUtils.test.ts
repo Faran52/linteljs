@@ -15,6 +15,7 @@ import {
   indentAt,
   indentOf,
   isAsync,
+  isBefore,
   isConverting,
   isLooking,
   isPlainElement,
@@ -424,6 +425,33 @@ describe('keyOf, memberIn and isPrototype', () => {
     const isSet = property !== undefined && isPrototype(property);
 
     expect(isSet).toBe(expected);
+  });
+});
+
+describe('isBefore', () => {
+  it.each([
+    [
+      'a',
+      'b',
+      true,
+    ],
+    [
+      'b',
+      'a',
+      false,
+    ],
+    [
+      'a',
+      'a',
+      false,
+    ],
+  ])('answers whether %s ends before %s starts', (first, second, expected) => {
+    const file = parse('x = [a,b];');
+    const [one] = referencesIn(file, first);
+    const [other] = referencesIn(file, second);
+    const answer = one !== undefined && other !== undefined && isBefore(one, other);
+
+    expect(answer).toBe(expected);
   });
 });
 

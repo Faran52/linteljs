@@ -66,6 +66,8 @@ const component = (signature: string, ...root: string[]): string => {
   return lines(`export const X = (${signature}) => {`, '  return (', ...root, '  );', '};');
 };
 
+const ON = 'export const X = ({ on }: P) => <li onClick={on} />;\n';
+
 describe('inlineElement', () => {
   it.each([
     [
@@ -97,6 +99,24 @@ describe('inlineElement', () => {
       'y = <X key={next()} />;\n',
       'export const X = () => <hr />;\n',
       'y = <hr key={next()} />;\n',
+    ],
+    [
+      'children that name an attribute as the option binds a name around {children}',
+      'y = <X><a item="b" /></X>;\n',
+      'export const X = ({ children }: P) => <ul>{[1].map((item) => <li>{children}</li>)}</ul>;\n',
+      'y = <ul>{[1].map((item) => <li><a item="b" /></li>)}</ul>;\n',
+    ],
+    [
+      'two children with an effect, which run in their place',
+      'y = <X>{f()}{g()}</X>;\n',
+      'export const X = ({ children }: P) => <li>{children}</li>;\n',
+      'y = <li>{f()}{g()}</li>;\n',
+    ],
+    [
+      'a key over lines, moved to the line it lands on',
+      lines('y = (', '  <X', '    key={[', '      a,', '    ].join()}', '  />', ');'),
+      'export const X = () => <hr />;\n',
+      lines('y = (', '  <hr key={[', '    a,', '  ].join()} />', ');'),
     ],
     [
       'a fragment',
@@ -205,21 +225,22 @@ describe('inlineElement', () => {
     expect(written).toBe('y = ({ current }) => <ul><li hidden={current} />{[1].map((current) => current)}</ul>;\n');
   });
 
-  it('binds what a component reads from a rest still spread, in the layout of a pattern written over lines', () => {
-    const body = lines('y = ({', '  id,', '  ...rest', '}) => <ul><X {...rest} />{id}<X {...rest} /></ul>;');
-    const option = 'export const X = ({ current, on }: P) => <li hidden={current} onClick={on} />;\n';
-    const sources = sourcesOf(`import { X } from './p';\n\n${body}`, { './p': option }, {}, NO_TRUST);
+  it.each([
+    [
+      'written over lines',
+      lines('y = ({', '  id,', '  ...rest', '}) => <ul><X {...rest} />{id}<X {...rest} /></ul>;'),
+      lines('y = ({', '  id,', '  on,', '  ...rest', '}) => <ul><li onClick={on} />{id}<X {...rest} /></ul>;'),
+    ],
+    [
+      'written on one line',
+      'y = ({ id, ...rest }) => <ul><X {...rest} />{id}<X {...rest} /></ul>;\n',
+      'y = ({ id, on, ...rest }) => <ul><li onClick={on} />{id}<X {...rest} /></ul>;\n',
+    ],
+  ])('binds what a component reads from a rest still spread, a pattern %s', (_name, body, expected) => {
+    const sources = sourcesOf(`import { X } from './p';\n\n${body}`, { './p': ON }, {}, NO_TRUST);
     const file = parse(sources.body);
     const edits = filledOnce(sources.body, file, sources);
     const once = edits === undefined ? undefined : applied(sources.body, edits);
-    const expected = lines(
-      'y = ({',
-      '  id,',
-      '  current,',
-      '  on,',
-      '  ...rest',
-      '}) => <ul><li hidden={current} onClick={on} />{id}<X {...rest} /></ul>;',
-    );
 
     expect(once).toBe(expected);
   });
@@ -265,6 +286,20 @@ describe('inlineElement', () => {
     expect(fill).toThrow('"item" is also bound around {children} in the option\'s code, which would capture it: item');
   });
 
+  it('carries an attribute\'s value as a run of the base, and a string as text the engine wrote', () => {
+    const body = 'y = <X on={() => a} label="b" />;\n';
+    const option = 'export const X = ({ on, label }: P) => <li onClick={on} title={label} />;\n';
+    const sources = sourcesOf(`import { X } from './p';\n\n${body}`, { './p': option }, {}, NO_TRUST);
+    const file = parse(sources.body);
+    const [edit] = filledOnce(sources.body, file, sources) ?? [];
+    const runs = edit?.copies
+      .map(({ from, length }) => {
+        return sources.body.slice(from, from + length);
+      });
+
+    expect(runs).toStrictEqual(['() => a']);
+  });
+
   it('places children that read a name the option binds only outside its root', () => {
     const body = 'y = (title) => <X title="a">{title}</X>;';
     const option = 'export const X = ({ title, children }: P) => <h1 title={title}>{children}</h1>;\n';
@@ -307,6 +342,26 @@ describe('inlineElement', () => {
       'y = <X label="a" />;',
       'export const X = ({ label = \'b\' }: P) => <li>{label}</li>;\n',
       /must destructure plain props/u,
+    ],
+    [
+      'y = <X id="a" label="a" />;',
+      'export const X = ({ id, label = \'b\' }: P) => <li id={id}>{label}</li>;\n',
+      /must destructure plain props/u,
+    ],
+    [
+      'y = <X>{f()}</X>;',
+      'export const X = () => <li />;\n',
+      /must render \{children\} once/u,
+    ],
+    [
+      'y = <X />;',
+      'const helper = 1;\n\nexport const X = () => <li id={helper} />;\n',
+      /"helper" is declared in an option module and read by code that left it behind/u,
+    ],
+    [
+      'y = ({ ...on }) => <X {...on} />;',
+      ON,
+      /reads "on" from "on", and the base binds that name too/u,
     ],
     [
       'y = <X label="a" />;',

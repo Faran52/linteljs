@@ -40,6 +40,7 @@ import {
   expressionOf,
   indentAt,
   indentOf,
+  isBefore,
   isPlainElement,
   isReference,
   isWithin,
@@ -69,7 +70,7 @@ interface Placed {
 
 // A rest binding of a parameter, and the spread that reads it at the site.
 interface Rest {
-  read: ts.Identifier;
+  read: ts.Expression;
   element: ts.BindingElement;
   pattern: ts.ObjectBindingPattern;
   owner: ts.SignatureDeclaration;
@@ -164,12 +165,11 @@ const restOf = (checker: ts.TypeChecker, head: JsxHead): Rest | undefined => {
     throw refusal(head, 'One rest spread at most on an option component');
   }
 
-  const { expression } = spread;
+  const { expression: read } = spread;
   const reason = 'Only a rest binding can be spread onto an option component, and one a parameter destructures';
-  const read = ts.isIdentifier(expression) ? expression : undefined;
-  const element = read === undefined ? undefined : declarationOf(checker, read);
+  const element = declarationOf(checker, read);
 
-  if (read === undefined || element === undefined || !ts.isBindingElement(element)) {
+  if (element === undefined || !ts.isBindingElement(element)) {
     throw refusal(spread, reason);
   }
 
@@ -190,11 +190,10 @@ const restOf = (checker: ts.TypeChecker, head: JsxHead): Rest | undefined => {
   return rest;
 };
 
-// Each placeholder takes its text, moved to the indentation of the line it lands on.
-const withPlaced = (body: string, placed: readonly Placed[]): Written => {
-  const start = plain(body);
-
-  return placed
+// Each placeholder takes its text, moved to the indentation of the line it lands on; `lead` is the first line's own.
+const withPlaced = (body: string, lead: string, placed: readonly Placed[]): Written => {
+  const start = plain(lead + body);
+  const whole = placed
     .reduce((current, {
       token,
       text,
@@ -219,6 +218,12 @@ const withPlaced = (body: string, placed: readonly Placed[]): Written => {
 
       return writtenWith(current, [landed]);
     }, start);
+  const own: Span = {
+    start: lead.length,
+    end: whole.insert.length,
+  };
+
+  return sliced(whole, own);
 };
 
 const siteOf = (checker: ts.TypeChecker, text: string, head: JsxHead): Site => {
@@ -256,7 +261,7 @@ const siteOf = (checker: ts.TypeChecker, text: string, head: JsxHead): Site => {
   const spread = head.attributes.properties.find(ts.isJsxSpreadAttribute);
   const overridden = attributes
     .filter((attribute) => {
-      return spread !== undefined && attribute.getStart() < spread.getStart();
+      return spread !== undefined && isBefore(attribute, spread);
     })
     .map((attribute) => {
       return textOf(attribute.name);
@@ -353,6 +358,14 @@ const placeProps = (
   return needs;
 };
 
+// The binding of a component's `children`, when it reads them.
+const childrenOf = (wanted: readonly ts.BindingElement[]): ts.BindingElement[] => {
+  return wanted
+    .filter((element) => {
+      return textOf(element.name) === 'children';
+    });
+};
+
 // The base's children land in the slot, so no binding the option's code makes around it may take one of their reads.
 const childrenCheck = (
   checker: ts.TypeChecker,
@@ -361,14 +374,15 @@ const childrenCheck = (
   slots: readonly ts.JsxExpression[],
 ): void => {
   const passed = ts.isJsxElement(site.element) ? site.element.children : [];
-  const captured = passed
+  const reads = passed
     .flatMap((child) => {
       return collect(child, ts.isIdentifier);
     })
-    .filter(isReference)
-    .find((read) => {
-      return slots
-        .some((slot) => {
+    .filter(isReference);
+  const [captured] = slots
+    .flatMap((slot) => {
+      return reads
+        .filter((read) => {
           const found = resolvedAt(checker, read, slot);
 
           return found !== undefined && isWithin(found, root);
@@ -389,11 +403,10 @@ const placeChildren = (
   wanted: readonly ts.BindingElement[],
   site: Site,
 ): void => {
-  const children = wanted
-    .find((element) => {
-      return textOf(element.name) === 'children';
+  const reads = childrenOf(wanted)
+    .flatMap((element) => {
+      return referencesTo(checker, element, root);
     });
-  const reads = children === undefined ? [] : referencesTo(checker, children, root);
   const slots = reads
     .map((read) => {
       if (!ts.isJsxExpression(read.parent) || ts.isJsxAttribute(read.parent.parent)) {
@@ -445,13 +458,14 @@ const placeKey = (placement: Placement, root: JsxRoot, site: Site): void => {
 
   const at = head.tagName.getEnd();
   const indent = indentOf(root.getSourceFile().text, root);
+  const origin = indentOf(site.key.getSourceFile().text, site.key);
   const lead = textOf(head).includes('\n') ? `\n${indent}  ` : ' ';
   const span: Span = {
     start: at,
     end: at,
   };
 
-  placement.put(span, copyOf(site.key), '', lead);
+  placement.put(span, copyOf(site.key), origin, lead);
 };
 
 const ignoredCheck = (proof: Proof, wanted: readonly ts.BindingElement[], site: Site): void => {
@@ -485,7 +499,9 @@ const spreadOnlyCheck = (
     });
 
   if (other !== undefined) {
-    throw refusal(other, `"${read.text}" is still read after composing; a rest binding is only for option components`);
+    const name = textOf(read);
+
+    throw refusal(other, `"${name}" is still read after composing; a rest binding is only for option components`);
   }
 
   return reads
@@ -499,7 +515,7 @@ const needCheck = (checker: ts.TypeChecker, rest: Rest, need: ts.Identifier, lan
   const { pattern, owner } = rest;
   const found = resolvedAt(checker, need, landing);
   const isPattern = found?.parent === pattern && found !== rest.element;
-  const reason = `The option's component reads "${need.text}" from "${rest.read.text}"`;
+  const reason = `The option's component reads "${need.text}" from "${textOf(rest.read)}"`;
 
   if (isPattern) {
     return;
@@ -613,29 +629,26 @@ const passedOf = (proof: Proof, wanted: readonly ts.BindingElement[], site: Site
 // The children run where the base renders the element, after its attributes: with an effect, they are one more
 // argument, read at the {children} slot.
 const childrenPassed = (proof: Proof, wanted: readonly ts.BindingElement[], site: Site): Passed[] => {
-  const element = wanted
-    .find((each) => {
-      return textOf(each.name) === 'children';
-    });
-  const passed = ts.isJsxElement(site.element) ? site.element.children : [];
-  const [acting] = passed
+  const nodes = ts.isJsxElement(site.element) ? site.element.children : [];
+  const acting = nodes
     .flatMap((child) => {
       return actsIn(proof, child);
+    })
+    .slice(0, 1);
+
+  return childrenOf(wanted)
+    .flatMap((declaration) => {
+      return acting
+        .map((shown) => {
+          const each: Passed = {
+            declaration,
+            kind: 'effect',
+            shown,
+          };
+
+          return each;
+        });
     });
-
-  if (element === undefined || acting === undefined) {
-    return [];
-  }
-
-  const each: Passed[] = [
-    {
-      declaration: element,
-      kind: 'effect',
-      shown: acting,
-    },
-  ];
-
-  return each;
 };
 
 // `<X ...>children</X>`: the option component's returned element replaces the element that renders it.
@@ -682,7 +695,7 @@ export const inlineElement = (
   const to = indentOf(text, site.element);
   const edited = applied(textOf(root), placement.edits);
   const moved = reindent(edited, from, to);
-  const body = withPlaced(moved, placement.placed);
+  const body = withPlaced(moved, to, placement.placed);
   const inlined = editOf(spanOf(site.element), body);
   const { rest } = site;
 

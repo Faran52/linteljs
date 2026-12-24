@@ -30,6 +30,7 @@ import {
   expressionOf,
   indentOf,
   isAsync,
+  isBefore,
   isReference,
   isValueMember,
   isWithin,
@@ -216,15 +217,6 @@ const isDeferred = (node: ts.Node, inner: ts.Node, isSkippable: boolean): boolea
   }
 
   return isDeferred(parent, inner, isSkippable);
-};
-
-// Whether one node of a file ends before another starts: two such nodes always have text between them.
-const isBefore = (first: ts.Node, second: ts.Node): boolean => {
-  const { text } = first.getSourceFile();
-
-  const between = text.slice(first.getEnd(), second.getStart());
-
-  return between !== '';
 };
 
 // The first thing of the option's code not proven to act on nothing that runs before a read, as code runs left to

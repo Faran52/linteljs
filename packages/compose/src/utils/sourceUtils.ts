@@ -307,6 +307,15 @@ export const isWithin = (node: ts.Node, outer: ts.Node): boolean => {
   return isSameFile && node.getStart() >= outer.getStart() && node.getEnd() <= outer.getEnd();
 };
 
+// Whether one node of a file ends before another starts: two such nodes always have text between them.
+export const isBefore = (first: ts.Node, second: ts.Node): boolean => {
+  const { text } = first.getSourceFile();
+
+  const between = text.slice(first.getEnd(), second.getStart());
+
+  return between !== '';
+};
+
 export const isValueMember = (property: ts.ObjectLiteralElementLike): property is ValueMember => {
   return ts.isPropertyAssignment(property) || ts.isShorthandPropertyAssignment(property);
 };

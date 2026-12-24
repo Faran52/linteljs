@@ -116,7 +116,7 @@ export const scopeOf = (
   return checker;
 };
 
-const meaningOf = (read: ts.Identifier): ts.SymbolFlags => {
+const meaningOf = (read: ts.Expression): ts.SymbolFlags => {
   const { parent } = read;
   const clause = ts.isExpressionWithTypeArguments(parent) ? parent.parent : undefined;
   const isHeritage = clause !== undefined && ts.isHeritageClause(clause);
@@ -127,7 +127,7 @@ const meaningOf = (read: ts.Identifier): ts.SymbolFlags => {
 };
 
 // Of a type and a value merged under one name, the declaration that gives the name the meaning its read takes.
-const meantOf = (symbol: ts.Symbol | undefined, read: ts.Identifier): ts.Declaration | undefined => {
+const meantOf = (symbol: ts.Symbol | undefined, read: ts.Expression): ts.Declaration | undefined => {
   const excluded = meaningOf(read) === ts.SymbolFlags.Type ? VALUE_ONLY_DECLARATIONS : TYPE_ONLY_DECLARATIONS;
 
   return symbol?.declarations
@@ -137,13 +137,13 @@ const meantOf = (symbol: ts.Symbol | undefined, read: ts.Identifier): ts.Declara
 };
 
 // The declaration a name resolves to where it is written; a shorthand member is read as the value it names.
-export const declarationOf = (checker: ts.TypeChecker, identifier: ts.Identifier): ts.Declaration | undefined => {
-  const { parent } = identifier;
+export const declarationOf = (checker: ts.TypeChecker, read: ts.Expression): ts.Declaration | undefined => {
+  const { parent } = read;
   const symbol = ts.isShorthandPropertyAssignment(parent)
     ? checker.getShorthandAssignmentValueSymbol(parent)
-    : checker.getSymbolAtLocation(identifier);
+    : checker.getSymbolAtLocation(read);
 
-  return meantOf(symbol, identifier);
+  return meantOf(symbol, read);
 };
 
 // What an imported name stands for in the module the program holds for it; undefined for any other name.
