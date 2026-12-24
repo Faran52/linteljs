@@ -57,7 +57,7 @@ describe('on a terminal', () => {
     expect(lines).toEqual([
       '\u001B[K  ⠙ install\r',
       '\u001B[K  ⠹ install\r',
-      '\u001B[K  ✓ install  1.2s\n',
+      '\u001B[K  install  done in 1.2s\n',
     ]);
   });
 

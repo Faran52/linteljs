@@ -42,7 +42,7 @@ const livePrinter = (): Printer => {
     },
     stageDone: (label, milliseconds) => {
       clearInterval(turning);
-      say(`\u001B[K  ✓ ${label}  ${secondsOf(milliseconds)}`);
+      say(`\u001B[K  ${label}  done in ${secondsOf(milliseconds)}`);
     },
     notice: (message) => {
       say(`\u001B[K  ${message}`);
