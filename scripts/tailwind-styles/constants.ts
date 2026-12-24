@@ -216,11 +216,7 @@ export const TARGETS: readonly Target[] = [
     root: 'shells/nuxt',
     attribute: 'class',
     files: [
-      {
-        table: homePage,
-        path: 'styling/tailwind/src/views/home/HomeView.styles.ts',
-        keys: HOME_DATA_KEYS,
-      },
+      { table: homePage, path: 'styling/tailwind/src/views/home/HomeView.styles.ts' },
     ],
   },
   {

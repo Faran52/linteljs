@@ -216,6 +216,7 @@ export const VERSIONS: Record<string, string> = {
   // A Vue application routes, and this target asks no router question.
   'vue-router': '^5.7.6',
   'pinia': '^4.1.1',
+  '@pinia/nuxt': '^1.0.4',
   '@vue/devtools-api': '^8.2.1',
   'vue-eslint-parser': '^10.5.1',
   'vue-tsc': '^3.4.4',

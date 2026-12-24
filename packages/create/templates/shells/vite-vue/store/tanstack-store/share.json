@@ -1,5 +1,12 @@
 {
   "$schema": "../../../../schemas/share.schema.json",
+  "providers": [
+    {
+      "from": "./store/storeProvider",
+      "name": "storeProvider",
+      "order": 200
+    }
+  ],
   "tsconfig": {
     "compilerOptions": {
       "paths": {

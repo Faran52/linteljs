@@ -39,6 +39,19 @@ describe('HomeView', () => {
     expect(command).toBe(CHECK);
   });
 
+  it('adds one to the stored count on each press', async () => {
+    const home = mount(HomeView);
+    const count = home.find('[aria-live]');
+    const before = Number(count.text());
+
+    await home
+      .find('button')
+      .trigger('click');
+
+    const after = Number(count.text());
+    expect(after).toBe(before + 1);
+  });
+
   it('speaks the language chosen', async () => {
     const view = mount(HomeView);
 

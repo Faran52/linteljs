@@ -1,0 +1,8 @@
+{
+  "groups": {
+    "app-state": [
+      "nuxt-state",
+      "pinia"
+    ]
+  }
+}

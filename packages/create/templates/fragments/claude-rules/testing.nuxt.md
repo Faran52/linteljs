@@ -15,7 +15,7 @@ Use these rules when touching tests, mocks, or test setup.
   file they cover.
 - Vitest globals are available without import. Do not mix bare and imported styles in one file.
 - `__mocks__/setupTests.ts` is the run's `setupFiles`, wired from `vitest.config.ts`. It
-  installs i18n on every mount, and is where a global stub is registered.
+  installs i18n on every mount, and the store library where there is one, and is where a global stub is registered.
 - It also starts the MSW server, which fails a test on a request no handler answers. <!-- when msw -->
 - Global mocks belong beside the setup file under `__mocks__/`, registered from it, and exist
   for **determinism, not for gaps**.

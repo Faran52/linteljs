@@ -29,7 +29,7 @@ src/
     ui/           primitives, reusable by nature
     features/     reusable domain features
   lib/
-    store/        cross-cutting state, over Nuxt's useState
+    store/        cross-cutting state, read through one composable per subject
     utils/        pure *Utils.ts helpers, no domain type in the signature
     services/     domain logic, may never touch HTTP
     providers/    provide/inject wrappers
@@ -38,7 +38,7 @@ src/
   views/<kebab>/  {Name}View.vue, one per route, and its private slots
   pages/          the routes themselves, one file per route
   app.vue  error.vue  the shell and the error page
-  plugins/        plugins Nuxt registers itself: data, i18n and msw.client, as selected
+  plugins/        plugins Nuxt registers itself: counter, data, i18n and msw.client, as selected
   i18n/           the languages and their messages
 ```
 
@@ -58,6 +58,9 @@ the typechecker the second, so an alias is added to or removed from both.
 Components rely on Nuxt's auto-imports: `computed`, `ref`, `useRoute` and every component under
 `components/` are used unimported, and `components` in `nuxt.config.ts` registers each by its file name
 alone (`<AppButton>`), `.vue` files only. A type and the view a page names are still imported.
+
+Pinia stores live in `lib/store/`, not the `src/stores/` that `@pinia/nuxt` auto-imports from, so a store <!-- when pinia -->
+is imported like any other module. The module installs Pinia: never call `createPinia` in `src/`. <!-- when pinia -->
 
 `.nuxt/` and `.output/` are generated. Never edit either, and never commit a fix into one.
 

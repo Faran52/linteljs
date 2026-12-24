@@ -152,6 +152,9 @@
         "@lib/*": [
           "./src/lib/*"
         ],
+        "@store/*": [
+          "./src/lib/store/*"
+        ],
         "@utils/*": [
           "./src/lib/utils/*"
         ],

@@ -10,6 +10,7 @@ import {
 import {
   CSS_PARTS,
   HEAD,
+  MODULES,
   STYLING_PARTS,
   type StylingParts,
 } from './constants';
@@ -49,6 +50,18 @@ const aliasLinesOf = (paths: Share, pattern: string): string[] => {
   return lines;
 };
 
+const moduleLinesOf = (share: Share): string[] => {
+  const dependencies = stringsOf(share, 'dependencies');
+  const names = MODULES
+    .filter((name) => {
+      return dependencies.includes(name);
+    })
+    .map(quote);
+  const lines = names.length === 0 ? [] : [`  modules: [${names.join(', ')}],`];
+
+  return lines;
+};
+
 export const nuxtConfigWriter = (share: Share): string => {
   const {
     imports,
@@ -70,6 +83,8 @@ export const nuxtConfigWriter = (share: Share): string => {
     ...imports,
     '',
     ...declared,
+    'export default defineNuxtConfig({',
+    ...moduleLinesOf(share),
     ...HEAD,
     ...development,
     '  css: [\'~/styles/main.css\'],',

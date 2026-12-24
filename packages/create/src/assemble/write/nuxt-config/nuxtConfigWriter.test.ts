@@ -154,6 +154,25 @@ describe('nuxtConfigWriter', () => {
     expect(closes).toBe(true);
   });
 
+  it('lists the Nuxt module the share depends on, and no other dependency', () => {
+    const share = {
+      ...shareWith({}, LIB_PATHS),
+      dependencies: [
+        'nuxt',
+        '@pinia/nuxt',
+        'pinia',
+      ],
+    };
+    const text = nuxtConfigWriter(share);
+
+    const opening = [
+      'export default defineNuxtConfig({',
+      '  modules: [\'@pinia/nuxt\'],',
+      '  compatibilityDate: \'2025-07-15\',',
+    ].join('\n');
+    expect(text).toContain(opening);
+  });
+
   it.each(['sass', true])('refuses the styling %s, which it has no parts for', (styling) => {
     const share = shareWith({ styling }, LIB_PATHS);
 

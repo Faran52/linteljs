@@ -148,9 +148,14 @@ describe('forProjects', () => {
       true,
     ],
     [
-      'no-store',
+      'store',
       { store: 'nuxt-state' },
       true,
+    ],
+    [
+      'no-store',
+      { store: 'nuxt-state' },
+      false,
     ],
     [
       'no-store',

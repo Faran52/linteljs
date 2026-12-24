@@ -1,19 +1,20 @@
-import { Store, useSelector } from '@tanstack/vue-store';
+import { inject, type Ref } from 'vue';
+import { useSelector } from '@tanstack/vue-store';
 
-import type { Ref } from 'vue';
-
-export interface CounterState {
-  count: number;
-}
+import { counterKey } from '@lib/providers/store/storeProvider';
 
 export interface Counter {
   count: Readonly<Ref<number>>;
   add: () => void;
 }
 
-const store = new Store<CounterState>({ count: 0 });
-
 export const useCounter = (): Counter => {
+  const store = inject(counterKey, null);
+
+  if (store === null) {
+    throw new Error('useCounter needs storeProvider installed on the app');
+  }
+
   const count = useSelector(store, (state) => {
     return state.count;
   });

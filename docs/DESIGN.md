@@ -421,7 +421,7 @@ one that swaps view state is a `<button>`, so the no-router build renders button
 ### Layout, routes and components
 
 A header with the name and the routes, and a centred hero. Routes: Home (mark, name, lede, a counter under a store
-library), Contact, About (the gate, the standard, `sync`), Version (the stack and the
+library, and on Nuxt under every store), Contact, About (the gate, the standard, `sync`), Version (the stack and the
 recorded answers). The form is a page, not a hero control: two fields turn the hero into a dashboard.
 
 The components (`Button`, `TextInput`, `Mark`, `AppHeader`, `StatusPage`) are derived from those pages, not chosen
@@ -600,6 +600,11 @@ state among them. The extension is not asked: an MV3
 service worker dies between events, so state belongs in `chrome.storage`. Angular offers SignalStore only: it is
 NgRx's signal-first API, and its Events plugin covers the Flux style, so classic `@ngrx/store` would be a second
 vocabulary.
+
+On Vue, TanStack Store is made per app and provided through `storeProvider`, since a Nuxt server makes one app per
+request and a store in a module would be shared by every visitor. Vite installs it with the other providers, Nuxt
+through `plugins/counter.ts`. Pinia comes to Nuxt as the `@pinia/nuxt` module, which also carries its state to the
+client.
 
 ### The router answer
 

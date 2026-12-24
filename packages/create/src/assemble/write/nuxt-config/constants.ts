@@ -7,8 +7,10 @@ export interface StylingParts {
   vite: string[];
 }
 
+// The Nuxt modules a share can depend on.
+export const MODULES = ['@pinia/nuxt'];
+
 export const HEAD = [
-  'export default defineNuxtConfig({',
   '  compatibilityDate: \'2025-07-15\',',
   '  srcDir: \'src/\',',
   '  components: [{',
