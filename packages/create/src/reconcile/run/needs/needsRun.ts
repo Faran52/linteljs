@@ -33,14 +33,18 @@ const wordsIn = (command: string): string[] => {
     });
 };
 
-const packageIn = (text: string): string => {
-  return PACKAGE.exec(text)?.[0] ?? text;
+// A path from the root names none.
+const packagesOf = (texts: readonly string[]): string[] => {
+  return texts
+    .flatMap((text) => {
+      return PACKAGE.exec(text) ?? [];
+    });
 };
 
 // `types` names a type root by the name its package takes under `@types/`.
 const configNamesOf = ({ path, content }: TreeWrite): string[] => {
-  const names = textsIn(content, STRING)
-    .map(packageIn);
+  const strings = textsIn(content, STRING);
+  const names = packagesOf(strings);
   const typed = names
     .flatMap((name) => {
       const pair = [name, `@types/${name}`];
@@ -55,7 +59,7 @@ const namesIn = (write: TreeWrite): string[] => {
   const { path, content } = write;
   const configured = isOneOf(path, CONFIGS) ? configNamesOf(write) : [];
   const imports = textsIn(content, IMPORT);
-  const imported = isOneOf(path, MODULES) ? imports.map(packageIn) : [];
+  const imported = isOneOf(path, MODULES) ? packagesOf(imports) : [];
   const run = isOneOf(path, COMMANDS) ? wordsIn(content) : [];
   // The config names a layer, and the layer loads its plugin.
   const isLint = path === 'eslint.config.ts';
