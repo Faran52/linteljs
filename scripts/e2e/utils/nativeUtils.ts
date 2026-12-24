@@ -7,6 +7,7 @@ import { isEqual, union } from 'es-toolkit';
 import { type E2eCase } from './caseUtils.ts';
 import { type Runner } from './commandUtils.ts';
 import { manifestRecordOf } from './projectUtils.ts';
+import { toolIn } from './toolUtils.ts';
 
 // Apple's codes name Chinese by script.
 const IOS_CODES: Readonly<Record<string, string>> = {
@@ -84,7 +85,12 @@ const androidDeclared = (dir: string, languages: readonly string[]): void => {
 };
 
 // The last step of a case: prebuild changes package.json.
-export const nativeLanguagesDeclared = async (item: E2eCase, run: Runner, dirs: readonly string[]): Promise<void> => {
+export const nativeLanguagesDeclared = async (
+  item: E2eCase,
+  run: Runner,
+  dirs: readonly string[],
+  root: string,
+): Promise<void> => {
   const languages = languagesOf(item);
   const dir = dirs
     .find((project) => {
@@ -100,8 +106,7 @@ export const nativeLanguagesDeclared = async (item: E2eCase, run: Runner, dirs: 
   await run({
     step: 'expo prebuild',
     argv: [
-      // Not npx, which a project that names another manager in devEngines refuses.
-      'node_modules/.bin/expo',
+      toolIn(dir, root, 'expo'),
       'prebuild',
       '--no-install',
       '--platform',

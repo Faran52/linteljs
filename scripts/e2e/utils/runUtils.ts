@@ -207,7 +207,7 @@ const suitesPassed = async (caseRun: CaseRun, dirs: readonly string[]): Promise<
   }
 
   for (const dir of suited) {
-    await browsed(caseRun.run, dir, async () => {
+    await browsed(caseRun.run, dir, caseRun.root, async () => {
       await scriptRun(caseRun, 'e2e', dir);
     });
   }
@@ -336,5 +336,5 @@ export const caseRan = async (item: E2eCase, run: Runner, cli: Cli, dir: string)
     await grown(caseRun);
   }
 
-  await nativeLanguagesDeclared(item, run, dirs);
+  await nativeLanguagesDeclared(item, run, dirs, root);
 };
