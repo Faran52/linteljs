@@ -511,6 +511,15 @@ describe('TypeScript no config of the project takes in', () => {
     expect(uncovered).toStrictEqual([]);
   });
 
+  it('is read under the root where that references nothing of the project', () => {
+    const text = '{ "files": [], "references": [{ "path": "./tsconfig.linteljs.json" }] }';
+    const { contents } = ranOn({ 'tsconfig.json': text }, new Map(), [], TRACKED);
+    const tooling = configIn(contents, 'tsconfig.linteljs.json');
+
+    expect(tooling).toMatchObject({ extends: './tsconfig.json' });
+    expect(tooling['include']).toContain('src/**/*');
+  });
+
   it('knows the globals its tests were written with', () => {
     const world: World = new Map([['package.json', '{ "devDependencies": { "@types/jest": "^30.0.0" } }']]);
     const { contents } = ranOn(LIBRARY_ALONE, world, [], TRACKED, LISTED);
