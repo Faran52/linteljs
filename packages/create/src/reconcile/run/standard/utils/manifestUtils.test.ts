@@ -52,6 +52,7 @@ const FILES: StandardFiles = {
   isMoved: () => {
     return true;
   },
+  builds: {},
 };
 
 const manifestOf = (own: Share | null, files = FILES): Share | null => {
@@ -124,6 +125,28 @@ it.each([
   const manifest = parsedAs(text, isShare);
 
   expect(manifest).toHaveProperty('scripts', { prepare });
+});
+
+it('takes the scripts that change to build what they did, one of ours to its place', () => {
+  const manifest = manifestOf({
+    scripts: {
+      'dev': 'tsc -b -w',
+      'types:app': 'tsc -b',
+    },
+  }, {
+    ...FILES,
+    builds: {
+      'dev': 'tsc -b app.json -w',
+      'types:app': 'tsc -b app.json',
+    },
+  });
+
+  expect(manifest).toMatchObject({
+    scripts: {
+      'dev': 'tsc -b app.json -w',
+      'types:app': 'tsc -b app.json',
+    },
+  });
 });
 
 it('leaves out a section nothing needs', () => {

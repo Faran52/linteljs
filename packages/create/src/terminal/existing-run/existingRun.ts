@@ -212,11 +212,12 @@ export const existingRun = async (
         found: configs,
         notices: replaced,
         uncovered,
+        builds,
       } = tsconfigRun(sourced, found, tsconfigs, tracked);
       const whole = new Map([...found, ...configs]);
 
       const changesWith = (isTaken: (name: string) => boolean): Change[] => {
-        return standardRun(adapted, whole, lintConfigs, named, isTaken);
+        return standardRun(adapted, whole, lintConfigs, named, isTaken, builds);
       };
 
       const changesTaking: ChangesTaking = (taken) => {

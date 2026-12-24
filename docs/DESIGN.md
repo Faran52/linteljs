@@ -981,6 +981,15 @@ on disk, and `apply/` writes the difference.
   references others, the linter looks at what each `include` names and not at imports, so that reading is the answer. A
   root with files that a script builds with `tsc -b` covers nothing: a composite config refuses the source `tests/`
   imports (TS6307), and holding that source too fails the root (TS6305). A folder with a `tsconfig.json` answers for itself.
+  Naming the root's references cannot open that case, since the root itself has files to build: it would take a second
+  config for the build, which moves the build's `.tsbuildinfo`.
+- Where the root only references others, a bare `tsc -b` in a script would now build `tsconfig.linteljs.json` too, and a
+  type error in a test would stop a build that passed. `tsconfig.json` serves lint and the editor, and a build names its
+  own configs, so the run writes what the root referenced before into the command (`buildScriptUtils.ts`). That goes for
+  every script but the gate's own, a watcher and create-vue's `type-check` among them: the first watches what it did, and
+  that project's `build` runs the second. `typecheck` stays bare and checks every config. `--clean` stays too. A call
+  that names the root, sits in quotes, follows a `cd` or has a runner we do not know stays as it is, and the run says
+  what it now checks.
 - `sync` builds the same Tree from the recorded answers, for every project, so no other project's rule reads as stale,
   and compares the plugin and the agent files (`reconcile/run/agent-files/`), then the `@linteljs/*` ranges and the
   lint peers, in each manifest and the root catalog, and the ESLint configs. No script, other dependency,

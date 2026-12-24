@@ -215,6 +215,11 @@ finds types for it; what your config takes in and builds stays. The run asks you
 install your packages first. Where a script runs `tsc -b` on a `tsconfig.json` with files of its own, that build would
 refuse them, and the run says to give the folder a `tsconfig.json`. An alias is added only for a folder you have, where
 your bundler follows `tsconfig` paths.
+
+Where your `tsconfig.json` only references others, a script with a bare `tsc -b` is changed to name those, such as
+`tsc -b tsconfig.app.json tsconfig.node.json && vite build`, so `typecheck` covers your tests and a type error in one
+does not stop your build. The run prints each script it changes, and names any it had to leave.
+
 `typecheck` never emits.
 
 Where your source is not in `src/`, such as an `app/` at the root, `lint:types`, `lint:css` and the coverage of a test config

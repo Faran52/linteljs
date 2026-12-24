@@ -71,6 +71,7 @@ const filesOf = (
   world: World,
   answered: Answered,
   isMoved: StandardFiles['isMoved'],
+  builds: StandardFiles['builds'],
 ): StandardFiles => {
   const written = standard
     .filter(({ path, content }) => {
@@ -106,6 +107,7 @@ const filesOf = (
     missing,
     named: namedPackagesOf(tree, answered),
     isMoved,
+    builds,
   };
 
   return files;
@@ -119,6 +121,7 @@ export const standardRun = (
   lintConfigs: readonly LintConfig[],
   named: Answered,
   isMoved: StandardFiles['isMoved'],
+  builds: StandardFiles['builds'],
 ): Change[] => {
   const [lintWrites, others] = partition(tree.writes, ({ path }) => {
     return path === LINT_CONFIG;
@@ -128,7 +131,7 @@ export const standardRun = (
       return isStandard(write, world);
     });
   const compared = [...lintWrites, ...standard];
-  const files = filesOf(tree, compared, world, named, isMoved);
+  const files = filesOf(tree, compared, world, named, isMoved, builds);
   const writes = standard
     .map((write) => {
       const current = world.get(MANIFEST);

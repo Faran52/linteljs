@@ -69,6 +69,38 @@ export const UNLINTED = /(?:^|\/)node_modules\/|^(?:\.agents|\.claude|coverage|d
 // A script that builds the configs the root one references, ours among them.
 export const BUILDS_REFERENCES = /\btsc\s(?:.*\s)?(?:-b|--build)\b/u;
 
+// The root config, as a build may name it.
+export const ROOT_PROJECTS: readonly string[] = [
+  '.',
+  './',
+  TSCONFIG,
+];
+
+export const COMMAND_SEPARATOR = /(&&|\|\||[;&|\n])/u;
+
+// Closes every quote it opens, so no separator sat inside one.
+export const QUOTED_WHOLE = /^(?:[^"'`\\]|"[^"`\\]*"|'[^']*')*$/u;
+
+export const CHANGES_FOLDER = /(?:^|[\s(])(?:cd|pushd)\s/u;
+
+export const CLEANS = /\s--clean\b/u;
+
+// A build at the project root, its variables and its runner before it.
+const PLAIN_BUILD_SOURCE = [
+  String.raw`^(?<head>\s*(?:cross-env\s+)?(?:\w+=[\w./:-]*\s+)*`,
+  String.raw`(?:(?:npx|bunx|bun|pnpm|yarn)\s+(?:(?:exec|run|x|--bun|--no-install|--yes|-y)\s+)*|npm\s+exec\s+--\s+)?`,
+  String.raw`(?:(?:\./)?node_modules/\.bin/)?(?:vue-)?tsc\s+(?:-b|--build))(?<rest>(?:\s.*)?)$`,
+].join('');
+
+export const PLAIN_BUILD = new RegExp(PLAIN_BUILD_SOURCE, 'u');
+
+export const BUILD_FLAG = /^(?:--?[a-z]+|true|false)$/iu;
+
+export const BUILD_VALUE = /\s--(?:builders|checkers|generateCpuProfile|generateTrace|locale)\s+[\w./-]+/gu;
+
+// Needs no quotes in a command, and reads as no flag.
+export const PLAIN_PATH = /^[\w.@][\w.@/+-]*$/u;
+
 // The globals of these come from a package TypeScript 5 found by itself.
 export const GLOBAL_TYPES: readonly string[] = [
   'jasmine',

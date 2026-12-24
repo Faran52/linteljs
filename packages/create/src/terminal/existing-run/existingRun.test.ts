@@ -340,6 +340,36 @@ describe('a tsconfig.json of its own', () => {
     expect(isSaidAgain).toBe(false);
   });
 
+  it('has a build of what it references name those, and says so once', async () => {
+    const first = depsOf();
+    const second = depsOf();
+
+    await writeFile(join(root, 'package.json'), '{ "scripts": { "build": "tsc -b && vite build" } }\n');
+    await writeFile(join(root, 'tsconfig.app.json'), LIBRARY);
+
+    await writeFile(
+      join(root, 'tsconfig.json'),
+      '{ "files": [], "references": [{ "path": "./tsconfig.app.json" }] }\n',
+    );
+
+    await existingRun(YES, questions, first);
+
+    const before = await textsUnder();
+
+    await existingRun(YES, questions, second);
+
+    const after = await textsUnder();
+    const said = 'build: tsc -b && vite build -> tsc -b tsconfig.app.json && vite build';
+    const notices = noticesOf(first);
+    const again = noticesOf(second);
+
+    expect(before['package.json']).toContain('"build": "tsc -b tsconfig.app.json && vite build"');
+    expect(before['package.json']).toContain('"typecheck": "tsc -b --noEmit"');
+    expect(notices).toContainEqual(expect.stringContaining(said));
+    expect(after).toStrictEqual(before);
+    expect(again).not.toContainEqual(expect.stringContaining('build:'));
+  });
+
   it.each([['yes', true], ['no', false]])('says so where the question is answered %s', async (answer, isSaid) => {
     const { prompter } = scriptedPrompter({ [QUESTION]: [answer] });
     const deps = depsOf({ prompter });

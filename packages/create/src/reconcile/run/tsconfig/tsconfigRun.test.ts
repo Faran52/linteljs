@@ -511,6 +511,38 @@ describe('TypeScript no config of the project takes in', () => {
     expect(uncovered).toStrictEqual([]);
   });
 
+  it('stops no build that names what a solution referenced before', () => {
+    const configs = {
+      'tsconfig.json': SOLUTION,
+      'tsconfig.app.json': '{ "include": ["src"] }',
+    };
+    const world = scriptsOf({
+      build: 'tsc -b && vite build',
+      dev: 'concurrently "tsc -b -w" "vite"',
+    });
+    const { builds, notices } = ranOn(configs, world, [], TRACKED);
+    const notice = notices.get('tsconfig.json');
+    const appNotice = notices.get('tsconfig.app.json');
+
+    expect(appNotice).toBe('tsconfig.app.json keeps your build settings, and gains strict.');
+    expect(builds).toStrictEqual({ build: 'tsc -b tsconfig.node.json tsconfig.app.json && vite build' });
+
+    expect(notice).toBe(
+      'tsconfig.json keeps your build settings, and references tsconfig.linteljs.json, where ESLint finds linteljs\'s '
+      + 'own files, tests/**/*. The `tsc -b` in your dev script stays as it is: where it builds tsconfig.json, it now '
+      + 'checks linteljs\'s own files, tests/**/* too, and a type error there stops it. Name the configs it should '
+      + 'build.',
+    );
+  });
+
+  it('leaves the build of a root with files as it is', () => {
+    const { builds, notices } = ranOn(LIBRARY_ALONE, scriptsOf({ build: 'tsc -b' }), [], TRACKED, LISTED);
+    const notice = notices.get('tsconfig.json');
+
+    expect(builds).toStrictEqual({});
+    expect(notice).not.toContain('stays as it is');
+  });
+
   it('is read under the root where that references nothing of the project', () => {
     const text = '{ "files": [], "references": [{ "path": "./tsconfig.linteljs.json" }] }';
     const { contents } = ranOn({ 'tsconfig.json': text }, new Map(), [], TRACKED);

@@ -38,6 +38,7 @@ import {
   TSCONFIG,
 } from './constants';
 import { aliasesFor } from './utils/aliasUtils';
+import { type BuildScripts, buildScriptsOf } from './utils/buildScriptUtils';
 import {
   type Configs,
   isInput,
@@ -64,6 +65,8 @@ export interface TsconfigOutline {
   readonly uncovered: readonly string[];
   // What a config gains, by its path.
   readonly notices: ReadonlyMap<string, string>;
+  // The project's scripts that change to build what they did, by name.
+  readonly builds: BuildScripts['rewritten'];
 }
 
 const serializedOf = (config: Share): string => {
@@ -109,12 +112,21 @@ const configsOf = ({ texts }: Tsconfigs): Configs => {
   return configs;
 };
 
+const leftNoticeOf = (scripts: readonly string[], covered: readonly string[]): string => {
+  const checked = ["linteljs's own files", ...covered].join(', ');
+  const notice = ` The \`tsc -b\` in your ${scripts.join(', ')} script stays as it is: where it builds ${TSCONFIG}, it `
+    + `now checks ${checked} too, and a type error there stops it. Name the configs it should build.`;
+
+  return scripts.length === 0 ? '' : notice;
+};
+
 const noticeOf = (
   path: string,
   text: string,
   before: Share,
   after: Share,
   covered: readonly string[],
+  scripts: readonly string[],
 ): string => {
   const options = changedOptionsOf(before, after);
   const gained = options.length === 0 ? [] : [`gains ${options.join(', ')}`];
@@ -128,9 +140,10 @@ const noticeOf = (
     ...left,
     ...linked,
   ];
+  const unnamed = path === TSCONFIG ? leftNoticeOf(scripts, covered) : '';
   const lost = isCommented(text) ? ' Its comments are in the .bak alone.' : '';
 
-  return `${path} keeps your build settings, and ${parts.join('; ')}.${lost}`;
+  return `${path} keeps your build settings, and ${parts.join('; ')}.${unnamed}${lost}`;
 };
 
 // `tsc` alone checks nothing in a config that only references others.
@@ -186,6 +199,7 @@ const freshOf = (tree: Tree, base: Share, aliases: Share): TsconfigOutline => {
     found: new Map(),
     uncovered: [],
     notices: new Map(),
+    builds: {},
   };
 
   return outline;
@@ -242,6 +256,13 @@ const buildersOf = (world: World): string[] => {
     .map(([name]) => {
       return name;
     });
+};
+
+const namingOf = (world: World, root: Share): BuildScripts => {
+  const manifest = packageJsonOf(world);
+  const scripts = isSolution(root) ? stringRecordOf(manifest, 'scripts') : {};
+
+  return buildScriptsOf(scripts, root);
 };
 
 const globalsOf = (world: World): string[] => {
@@ -360,6 +381,7 @@ const mergedOf = (
     return path === TSCONFIG && !isHeld ? withTooling(strict) : strict;
   };
 
+  const { rewritten, left } = namingOf(world, root);
   const notices = new Map<string, string>();
   const writes: TreeWrite[] = [];
   const paths = union([TSCONFIG], owners);
@@ -379,7 +401,7 @@ const mergedOf = (
     writes.push(write);
 
     if (isChanged) {
-      const notice = noticeOf(path, text, config, merged, covered);
+      const notice = noticeOf(path, text, config, merged, covered, left);
 
       notices.set(path, notice);
     }
@@ -398,6 +420,7 @@ const mergedOf = (
     found: tsconfigs.texts,
     uncovered: uncoveredOf(outside, builders, isListed),
     notices,
+    builds: rewritten,
   };
 
   return outline;
@@ -420,6 +443,7 @@ export const tsconfigRun = (
     found: new Map(),
     uncovered: [],
     notices: new Map(),
+    builds: {},
   };
 
   if (write === undefined) {

@@ -52,6 +52,8 @@ export interface StandardFiles {
   named: readonly string[];
   // Whether a package may cross a major, or go down.
   isMoved: (name: string) => boolean;
+  // The project's own scripts that change, as they would read.
+  builds: Readonly<Record<string, string>>;
 }
 
 const isKept = (held: ShareValue | undefined, range: ShareValue | undefined, isMoved: boolean): held is string => {
@@ -132,7 +134,10 @@ const settledField = (key: string, held: ShareValue | undefined, value: ShareVal
 export const standardManifestOf = (write: TreeWrite, current: string | null, files: StandardFiles): TreeWrite => {
   const manifest = jsonObjectOf(textOf(write.content), MANIFEST);
   const own = current === null ? {} : jsonObjectOf(current, MANIFEST);
-  const ownScripts = objectAt(own, 'scripts', MANIFEST);
+  const ownScripts: Share = {
+    ...objectAt(own, 'scripts', MANIFEST),
+    ...files.builds,
+  };
   const ownRuntime = objectAt(own, 'dependencies', MANIFEST);
   const ownDevelopment = objectAt(own, 'devDependencies', MANIFEST);
   const runtime = objectAt(manifest, 'dependencies', MANIFEST);
@@ -179,7 +184,7 @@ export const standardManifestOf = (write: TreeWrite, current: string | null, fil
     return needed.has(name) && !isRuntime(name);
   });
   const sections: Share = {
-    scripts,
+    scripts: filledWith(scripts, files.builds),
     dependencies: entriesWhere(offered, (name) => {
       return needed.has(name) && isRuntime(name);
     }),
