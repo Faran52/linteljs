@@ -218,6 +218,7 @@ describe('pnpmWorkspaceMerge', () => {
   it.each([
     ['its own line', 'ignoredBuiltDependencies: [sharp]'],
     ['an unindented list at the end of the file', 'ignoredBuiltDependencies:\n- sharp'],
+    ['brackets over several lines', 'ignoredBuiltDependencies: [\n  sharp,\n]'],
   ])('drops ignoredBuiltDependencies in %s', (_, ignored) => {
     const merged = mergeOf(`linkWorkspacePackages: true\n${ignored}`, '');
 
@@ -228,6 +229,19 @@ describe('pnpmWorkspaceMerge', () => {
     const merged = mergeOf('overrides:\nlinkWorkspacePackages: true\n', "overrides:\n  'a': '1'\n");
 
     expect(merged).toBe("overrides:\n  'a': '1'\nlinkWorkspacePackages: true\n");
+  });
+
+  it('leaves a key the file gives a plain value as it is', () => {
+    const world = 'overrides: ~\nlinkWorkspacePackages: true\n';
+    const merged = mergeOf(world, "overrides:\n  'a': '1'\n");
+
+    expect(merged).toBe(world);
+  });
+
+  it.each(['# mine', '&shared'])('joins the entries under a key with %s beside it', (beside) => {
+    const merged = mergeOf(`catalog: ${beside}\n  'a': '1'\n`, "catalog:\n  'a': '2'\n");
+
+    expect(merged).toBe(`catalog: ${beside}\n  'a': '2'\n`);
   });
 
   it('reads one key in either quotes, a colon inside them included', () => {

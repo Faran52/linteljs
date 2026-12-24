@@ -6,7 +6,7 @@ import { yarnrcMerge } from '../yarnrc/yarnrcMerge';
 type Union = (own: readonly string[], theirs: readonly string[]) => string[];
 
 // create-next-app opts out of exactly the builds linteljs opts into; left in, pnpm refuses the install.
-const SUPERSEDED = /^ignoredBuiltDependencies:.*(?:\n(?![^\s-]).*)*\n?/mu;
+const SUPERSEDED = /^ignoredBuiltDependencies:.*(?:\n(?![^\s\]\-]).*)*\n?/mu;
 
 const startOf = (lines: readonly string[], key: string): number => {
   return lines
@@ -121,8 +121,8 @@ const withUnion = (
     .slice(key.length + 1)
     .trimStart();
 
-  // The yarnrc merge reads brackets and braces, and joins the one key it is given.
-  if (value.startsWith('[') || value.startsWith('{')) {
+  // The yarnrc merge reads a value beside its key, past a comment or an anchor, and joins the one key it is given.
+  if (/^[^#&]/u.test(value)) {
     const added = block.join('\n');
 
     return yarnrcMerge(remainder, added, path);
