@@ -72,6 +72,8 @@ const unionOf = (first: readonly string[], second: readonly string[]): string[] 
     });
 };
 
+export const fileFirst: Union = unionOf;
+
 const treeFirst: Union = (own, theirs) => {
   return unionOf(theirs, own);
 };
@@ -145,23 +147,23 @@ const appended = (text: string, block: readonly string[]): string => {
   return above === '' ? added : `${above}\n\n${added}`;
 };
 
-// Line-based: a YAML round-trip would reformat every line the user wrote.
-export const pnpmWorkspaceMerge = (world: string, tree: string, path: string): string => {
+// Line-based: a YAML round-trip would reformat every line the user wrote. `catalogUnion` settles a version both have.
+export const pnpmWorkspaceUnion = (world: string, tree: string, path: string, catalogUnion: Union): string => {
   const lines = tree.split('\n');
   const remainder = world
     .replace(SUPERSEDED, '')
     .replace(/^\n+/u, '');
-  const builds = withUnion(remainder, lines, 'allowBuilds', unionOf, path);
-  const catalog = withUnion(builds, lines, 'catalog', treeFirst, path);
+  const builds = withUnion(remainder, lines, 'allowBuilds', fileFirst, path);
+  const catalog = withUnion(builds, lines, 'catalog', catalogUnion, path);
   const exclusions = hasKey(catalog, 'minimumReleaseAgeExclude') ? [] : blockOf(lines, 'minimumReleaseAgeExclude');
   const withAge = hasKey(catalog, 'minimumReleaseAge')
     ? catalog
     : appended(catalog, [...blockOf(lines, 'minimumReleaseAge'), ...exclusions]);
   const excluded = hasKey(withAge, 'minimumReleaseAgeExclude')
-    ? withUnion(withAge, lines, 'minimumReleaseAgeExclude', unionOf, path)
+    ? withUnion(withAge, lines, 'minimumReleaseAgeExclude', fileFirst, path)
     : withAge;
   const withOverrides = hasKey(excluded, 'overrides')
-    ? withUnion(excluded, lines, 'overrides', unionOf, path)
+    ? withUnion(excluded, lines, 'overrides', fileFirst, path)
     : appended(excluded, blockOf(lines, 'overrides'));
   const packages = blockOf(lines, 'packages');
   const withPackages = packages.length === 0 || hasKey(withOverrides, 'packages')
@@ -170,4 +172,8 @@ export const pnpmWorkspaceMerge = (world: string, tree: string, path: string): s
 
   // `trimEnd`: an anchored `\n+$` is the shape `sonarjs/super-linear-regex` reports.
   return `${withPackages.trimEnd()}\n`;
+};
+
+export const pnpmWorkspaceMerge = (world: string, tree: string, path: string): string => {
+  return pnpmWorkspaceUnion(world, tree, path, treeFirst);
 };

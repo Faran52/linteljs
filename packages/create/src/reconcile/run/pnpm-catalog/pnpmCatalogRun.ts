@@ -3,7 +3,7 @@ import { catalogLinesOf } from '../../utils/catalogUtils';
 import { unquoted } from '../../utils/listUtils';
 import { catalogMovesOf, type Ranges } from '../utils/moveUtils';
 
-const catalogIn = (text: string): Ranges => {
+export const pnpmCatalogIn = (text: string): Ranges => {
   const entries = catalogLinesOf(text)
     .map(({ name, range }) => {
       const entry: [string, string] = [name, unquoted(range)];
@@ -15,8 +15,8 @@ const catalogIn = (text: string): Ranges => {
 };
 
 export const pnpmCatalogRun = (planned: string, current: string): DependencyMoves => {
-  const offered = catalogIn(planned);
-  const installed = catalogIn(current);
+  const offered = pnpmCatalogIn(planned);
+  const installed = pnpmCatalogIn(current);
 
   return catalogMovesOf(offered, installed);
 };

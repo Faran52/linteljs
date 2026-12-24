@@ -7,6 +7,7 @@ import {
 import {
   catalogMovesOf,
   isBehind,
+  isCapped,
   isVersion,
   movesOf,
   rangesOf,
@@ -43,6 +44,19 @@ describe('isBehind', () => {
     ],
   ])('compares %s with %s', (range, than, expected) => {
     const answer = isBehind(range, than);
+
+    expect(answer).toBe(expected);
+  });
+});
+
+describe('isCapped', () => {
+  it.each([
+    ['2.0.0-rc.1', true],
+    ['~6.0.3', true],
+    ['^8.4.5', false],
+    ['catalog:', false],
+  ])('reads %s', (range, expected) => {
+    const answer = isCapped(range);
 
     expect(answer).toBe(expected);
   });

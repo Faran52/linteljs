@@ -18,7 +18,11 @@ import {
   objectAt,
 } from '../../../utils/jsonUtils';
 import { needsRun } from '../../needs/needsRun';
-import { isBehind, isVersion } from '../../utils/moveUtils';
+import {
+  isBehind,
+  isCapped,
+  isVersion,
+} from '../../utils/moveUtils';
 import { MANIFEST, STARTER_FIELDS } from '../constants';
 
 import {
@@ -36,11 +40,6 @@ export interface StandardFiles {
   // The starter paths the project does not have.
   missing: readonly string[];
 }
-
-// Any but a caret range stops short of a version something here refuses.
-const isCapped = (range: string): boolean => {
-  return /^[~\d]/u.test(range);
-};
 
 // The project's range, unless ours is ahead of it or holds it back.
 const settledRange = (held: ShareValue | undefined, range: ShareValue): ShareValue => {

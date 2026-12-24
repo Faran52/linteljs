@@ -17,6 +17,7 @@ import { markedBlockMerge } from './merge/marked-block/markedBlockMerge';
 import { packageJsonMerge } from './merge/package-json/packageJsonMerge';
 import { packageJsonAdditionMerge } from './merge/package-json-addition/packageJsonAdditionMerge';
 import { pnpmWorkspaceMerge } from './merge/pnpm-workspace/pnpmWorkspaceMerge';
+import { pnpmWorkspaceAdditionMerge } from './merge/pnpm-workspace-addition/pnpmWorkspaceAdditionMerge';
 import { yarnrcMerge } from './merge/yarnrc/yarnrcMerge';
 import { claudeSettingsStrip } from './strip/claude-settings/claudeSettingsStrip';
 import { codexMarketplaceStrip } from './strip/codex-marketplace/codexMarketplaceStrip';
@@ -199,12 +200,17 @@ export const POLICY: readonly PolicyEntry[] = [
   },
 ];
 
-// Under --add the root is a project's already, so its package.json only gains what it lacks.
+// Under --add the root is a project's already, so its package.json and its catalog only gain what they lack.
 export const ADDITION_POLICY: readonly PolicyEntry[] = [
   {
     pattern: 'package.json',
     kind: 'merged',
     merge: packageJsonAdditionMerge,
+  },
+  {
+    pattern: 'pnpm-workspace.yaml',
+    kind: 'merged',
+    merge: pnpmWorkspaceAdditionMerge,
   },
   ...POLICY,
 ];

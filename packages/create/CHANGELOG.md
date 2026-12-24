@@ -238,7 +238,7 @@ when a version's change lives in a sibling it is described there instead:
   TypeScript package to `packages/<name>/` for `--target typescript`, any other target's app to `apps/<name>/`, from
   the answer flags, `--yes` or the questions in a terminal. It writes the project's own files on the recorded
   workspace answers and package manager, appends it to the config's `projects`, adds what it needs to the root files
-  every project shares (the root `package.json`, `.yarnrc.yml` and `bunfig.toml` keep every value they have), rewrites every project's agent files, then installs, so the
+  every project shares (the root `package.json`, the pnpm or Bun catalog, `.yarnrc.yml` and `bunfig.toml` keep every value they have), rewrites every project's agent files, then installs, so the
   lockfile takes it and a frozen CI install passes (`--no-install` leaves it to you). It refuses a single repo, an
   invalid name, the root package's name, a name the config records or `apps/` or `packages/` already holds, a 21st
   project, and the workspace's flags (`--layout`, `--type-safety`, `--agents`, `--plugins`).

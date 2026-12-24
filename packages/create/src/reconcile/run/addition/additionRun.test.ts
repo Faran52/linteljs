@@ -92,3 +92,28 @@ it('adds to the root package.json only what it lacks', () => {
     devDependencies: { prettier: '3' },
   });
 });
+
+it('keeps the version the catalog holds, and has the new project say the one it cannot share', () => {
+  const tree: Tree = {
+    writes: [
+      {
+        ...writeOf('pnpm-workspace.yaml'),
+        content: "catalog:\n  'typescript': '~6.0.3'\n",
+      },
+      {
+        ...writeOf('apps/mobile/package.json'),
+        content: '{ "devDependencies": { "typescript": "catalog:" } }',
+      },
+    ],
+    projects: [],
+  };
+  const world: World = new Map([['pnpm-workspace.yaml', "catalog:\n  'typescript': '^5.9.0'\n"]]);
+  const changes = additionRun(tree, world, 'apps/mobile');
+
+  expect(changes).toStrictEqual([{
+    kind: 'create',
+    path: 'apps/mobile/package.json',
+    content: '{\n  "devDependencies": {\n    "typescript": "~6.0.3"\n  }\n}\n',
+    needsApproval: false,
+  }]);
+});

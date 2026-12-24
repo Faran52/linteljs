@@ -883,7 +883,9 @@ moved under its directory, so nothing that writes a file knows the layout. A sin
 - **`--add <name>` plans every recorded project and the new one**, so no rule file of another project is taken for
   stale, then compares only what the new project brings: its own directory, the root files that hold every project's
   entries (`UNIONS` in `reconcile/constants.ts`) and the agent files. The root `package.json` only gains what it lacks
-  (`ADDITION_POLICY`): `create`'s merge would reset an edited script and drop a `prettier` added on purpose. The fix step runs on the new project alone. It
+  (`ADDITION_POLICY`): `create`'s merge would reset an edited script and drop a `prettier` added on purpose. The catalog
+  too, since the other projects run on it, so an exact or tilde version it contradicts is in the new project`s own
+  `package.json` (`reconcile/run/addition/utils/`). The fix step runs on the new project alone. It
   reads the recorded answers as written, since the parsed config drops each `none`, and takes the workspace's name
   from the root `package.json`, since a clone can sit in any directory.
 - **Single only for `--existing`**, which never moves files and cannot infer N frameworks without guessing;

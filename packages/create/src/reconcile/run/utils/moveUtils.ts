@@ -27,6 +27,11 @@ export const isVersion = (range: string): boolean => {
   return !Number.isNaN(rank);
 };
 
+// Any but a caret range stops short of a version something here refuses.
+export const isCapped = (range: string): boolean => {
+  return /^[~\d]/u.test(range);
+};
+
 export const isBehind = (range: string, than: string): boolean => {
   return rankOfRange(range) < rankOfRange(than);
 };

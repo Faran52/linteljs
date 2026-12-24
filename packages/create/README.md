@@ -255,8 +255,9 @@ In a monorepo, `sync` syncs every project, then the root, each with its own ques
 to the `projects` of `linteljs.config.json`, adds what the project needs to the root files every project shares (the
 root `package.json`, `.gitignore` and the package manager's own file), rewrites the agent files for every project, then
 runs `<pm> install` so the lockfile takes it (`--no-install` skips that) and `eslint --fix` over the new project alone.
-No other project's source or config is touched. The root `package.json` only gains what it lacks: every script,
-dependency and field it has keeps its value. A `.yarnrc.yml` or `bunfig.toml` is merged the same way, without asking: it
+No other project's source or config is touched. The root `package.json` and the catalog of a pnpm or Bun workspace only gain what they lack: every
+script, dependency, field and catalog version keeps its value. Where the new project needs an exact or tilde version and
+your catalog holds another, as with Expo's, its own `package.json` says that version instead of `catalog:`. A `.yarnrc.yml` or `bunfig.toml` is merged the same way, without asking: it
 takes the keys and list entries it lacks. `<name>` is kebab-case, and the run refuses a directory with no
 `linteljs.config.json`, a single repo, a name the config already records or `apps/` or `packages/` already holds, the root
 package's name, and a 21st project.
