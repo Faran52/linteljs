@@ -9,7 +9,9 @@ export interface Counter {
   add: () => void;
 }
 
-export type RootState = ReturnType<typeof store.getState>;
+export type AppStore = ReturnType<typeof makeStore>;
+
+export type RootState = ReturnType<AppStore['getState']>;
 
 const counterSlice = createSlice({
   name: 'counter',
@@ -22,15 +24,17 @@ const counterSlice = createSlice({
 });
 
 // The middleware gives an endpoint its cache and invalidation; the reducer alone leaves the hooks inert.
-export const store = configureStore({
-  reducer: {
-    counter: counterSlice.reducer,
-    [baseApi.reducerPath]: baseApi.reducer,
-  },
-  middleware: (getDefaultMiddleware) => {
-    return getDefaultMiddleware().concat(baseApi.middleware);
-  },
-});
+export const makeStore = () => {
+  return configureStore({
+    reducer: {
+      counter: counterSlice.reducer,
+      [baseApi.reducerPath]: baseApi.reducer,
+    },
+    middleware: (getDefaultMiddleware) => {
+      return getDefaultMiddleware().concat(baseApi.middleware);
+    },
+  });
+};
 
 export const useCounter = (): Counter => {
   const count = useSelector((state: RootState) => {

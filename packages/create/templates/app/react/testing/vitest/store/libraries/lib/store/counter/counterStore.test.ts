@@ -22,4 +22,12 @@ describe('useCounter', () => {
     expect(result.current.one.count).toBe(1);
     expect(result.current.two.count).toBe(1);
   });
+
+  it('names the provider it needs', () => {
+    const reading = () => {
+      return renderHook(useCounter);
+    };
+
+    expect(reading).toThrow(/Provider/u);
+  });
 });

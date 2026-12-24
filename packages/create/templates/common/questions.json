@@ -408,7 +408,7 @@
     "values": {
       "zustand": {
         "label": "Zustand",
-        "hint": "A hook and a store, with no provider"
+        "hint": "A small store read through a hook"
       },
       "redux-toolkit": {
         "label": "Redux Toolkit",

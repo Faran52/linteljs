@@ -69,6 +69,7 @@ Imports run one way: `pages → components → store → utils / services / hook
 - `config/*` imports only sibling config, assets, and third-party modules.
 - `utils/*`, `services/*`, `hooks/*` and `providers/*` do not import from `pages/`, `components/`
   or `store/`.
+- `StoreProvider` alone reads `store/` from `providers/`: it makes one store per mounted app, since every visitor of a server would share a store in a module. <!-- when store -->
 - `store/*` does not import from `pages/` or `components/`.
 - `components/*` does not import from `pages/`.
 - `router/*` imports pages and config. The header links every page `ROUTES` lists, the one import

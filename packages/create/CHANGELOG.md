@@ -367,6 +367,9 @@ when a version's change lives in a sibling it is described there instead:
 - On Yarn, Next and Astro projects with Vitest list the `vite` it peers on, so their suites run.
 - With TanStack Query, a server render on Next, React Router's framework mode or an Astro island gets a query cache of
   its own, where every visitor shared one. The browser still keeps one.
+- With Redux Toolkit, Zustand or TanStack Store, a server render on Next or React Router's framework mode gets a store of
+  its own, RTK Query's cache with it, where every visitor shared one. `counterStore.ts` exports `makeStore`, and
+  `StoreProvider` holds the store it makes.
 - `stylelint-order` is an explicit dev dependency, since `stylelint-config-recess-order` peers on it.
 - The generated CI workflow pins `oven-sh/setup-bun` to a commit, as it already did `pnpm/action-setup`.
 

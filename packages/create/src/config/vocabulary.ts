@@ -356,7 +356,7 @@ export const QUESTIONS = [
     scope: 'project',
     default: 'react-state',
     values: {
-      'zustand': { label: 'Zustand', hint: 'A hook and a store, with no provider' },
+      'zustand': { label: 'Zustand', hint: 'A small store read through a hook' },
       'redux-toolkit': { label: 'Redux Toolkit', hint: 'Slices, and RTK Query for data fetching' },
       'tanstack-store': {
         label: 'TanStack Store',

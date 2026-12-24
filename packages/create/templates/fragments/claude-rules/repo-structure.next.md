@@ -69,6 +69,7 @@ Imports run one way: `app → components → store → utils / services / hooks 
 - `config/*` imports only sibling config, assets, and third-party modules.
 - `utils/*`, `services/*`, `hooks/*` and `providers/*` do not import from `app/`, `components/` or
   `store/`.
+- `StoreProvider` alone reads `store/` from `providers/`: it makes one store per mounted app, since every visitor of a server would share a store in a module. <!-- when store -->
 - `components/*` does not import from `app/`.
 - One route domain does not import from another. Lift the shared part instead.
 - `'use client'` marks a boundary, not a file type. Push it as far down the tree as it will go: a
