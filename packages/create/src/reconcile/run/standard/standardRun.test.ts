@@ -158,6 +158,31 @@ it('packs with tsdown only where the project has no build of its own', () => {
   expect(ours).toStrictEqual(['tsdown.config.ts']);
 });
 
+it('leaves a package in the field the project lists it in', () => {
+  const tree: Tree = {
+    writes: [
+      {
+        path: 'package.json',
+        content: JSON.stringify({
+          scripts: { check: 'eslint .' },
+          devDependencies: { eslint: '^10.0.0' },
+        }),
+        source: 'assemble/write/package-json',
+      },
+    ],
+    projects: [],
+  };
+  const current = JSON.stringify({ dependencies: { eslint: '^10.0.0' } });
+  const [change] = standardRun(tree, new Map([['package.json', current]]), []);
+  const text = change?.kind === 'update' ? textOf(change.content) : '';
+  const manifest: unknown = JSON.parse(text);
+
+  expect(manifest).toStrictEqual({
+    scripts: { check: 'eslint .' },
+    dependencies: { eslint: '^10.0.0' },
+  });
+});
+
 it('adds what the written test config and the setup it names import, not what a kept one would', () => {
   const setup = '__mocks__/setupTests.ts';
   const writes = [

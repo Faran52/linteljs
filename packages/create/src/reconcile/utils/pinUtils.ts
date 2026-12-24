@@ -1,11 +1,9 @@
-import { isString } from 'es-toolkit';
-
+import { textOf } from '@utils/contentUtils';
 import { parsedAs } from '@utils/objectUtils';
 
 import {
   isShare,
   pinnedVersionsOf,
-  type Share,
   stringRecordOf,
 } from '@assemble/utils/shareUtils';
 
@@ -29,8 +27,9 @@ export const pinsOf = ({ shares }: TreeProject): Pins => {
 
 // The ranges the project's package.json on disk lists; none where it has none to read.
 export const listedIn = (world: World, dir: string): Pins => {
-  const text = world.get(`${dir}/package.json`);
-  const manifest: Share | null = isString(text) ? parsedAs(text, isShare) : null;
+  const content = world.get(`${dir}/package.json`);
+  const text = textOf(content);
+  const manifest = parsedAs(text, isShare);
   const listed: Pins = manifest === null
     ? {}
     : {

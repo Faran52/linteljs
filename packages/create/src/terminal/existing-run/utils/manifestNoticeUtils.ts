@@ -1,5 +1,3 @@
-import { isString } from 'es-toolkit';
-
 import { textOf } from '@utils/contentUtils';
 
 import { type Share, stringRecordOf } from '@assemble/utils/shareUtils';
@@ -40,11 +38,11 @@ export const manifestNoticesOf = (world: World, changes: readonly Change[]): str
 
   return changes
     .flatMap((change) => {
-      if (!isString(current) || change.kind !== 'update' || change.path !== MANIFEST) {
+      if (change.kind !== 'update' || change.path !== MANIFEST) {
         return [];
       }
 
-      const before = jsonObjectOf(current, MANIFEST);
+      const before = jsonObjectOf(textOf(current), MANIFEST);
       const after = jsonObjectOf(textOf(change.content), MANIFEST);
       const scripts = noticeOf(
         'package.json scripts changed:',
