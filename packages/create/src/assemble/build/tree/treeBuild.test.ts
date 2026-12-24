@@ -2156,6 +2156,31 @@ it('extends at a monorepo root the packages the root and the project install, be
   expect(yarnrc).toContain('  "nuxt@*":\n');
 });
 
+const YARN_IGNORES = [
+  '.pnp.*',
+  '.yarn/*',
+  '!.yarn/patches',
+  '!.yarn/plugins',
+  '!.yarn/releases',
+  '!.yarn/sdks',
+  '!.yarn/versions',
+];
+
+it.each(['single', 'monorepo'])('keeps yarn\'s state out of git in a %s tree, not its releases', async (layout) => {
+  const yarn = await managerTreeOf('yarn', 'vite-react', layout);
+  const npm = await managerTreeOf('npm', 'vite-react', layout);
+  const yarnLines = contentOf(yarn, '.gitignore')?.split('\n');
+  const npmIgnores = contentOf(npm, '.gitignore');
+  const states = yarnLines
+    ?.filter((line) => {
+      return line.includes('.yarn/') || line.startsWith('.pnp');
+    });
+
+  expect(yarnLines?.[0]).toBe('node_modules/');
+  expect(states).toEqual(YARN_IGNORES);
+  expect(npmIgnores).not.toContain('.yarn/');
+});
+
 it('excludes the project\'s early releases in a bun root\'s release age', async () => {
   const tree = await managerTreeOf('bun', 'nuxt', 'monorepo');
   const bunfig = contentOf(tree, 'bunfig.toml');

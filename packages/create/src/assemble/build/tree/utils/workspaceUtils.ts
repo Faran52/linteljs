@@ -1,3 +1,5 @@
+import { pick } from 'es-toolkit';
+
 import { type Host } from '@config/types';
 
 import { type TreeWrite } from '../../../../verify/constants';
@@ -11,7 +13,6 @@ import {
   stringsOf,
   workspacesCataloguedOf,
 } from '../../../utils/shareUtils';
-import { gitignoreWriter } from '../../../write/gitignore/gitignoreWriter';
 import { INLANG_PLUGIN } from '../../../write/inlang-settings/constants';
 import {
   CATALOG_MANAGERS,
@@ -23,7 +24,6 @@ import {
   keyedOf,
   managerFilesOf,
   packageJsonOf,
-  writeOf,
 } from './generatedUtils';
 
 // What a monorepo writes at the workspace root and into each project's dir, and the share the root .gitignore reads.
@@ -99,19 +99,6 @@ export const rootToolingOf = (projects: readonly ProjectTooling[]): TreeWrite[] 
     });
 };
 
-const rootGitignoreOf = (common: Share): TreeWrite[] => {
-  if (!Object.hasOwn(common, 'gitignore')) {
-    const none: TreeWrite[] = [];
-
-    return none;
-  }
-
-  const text = gitignoreWriter(common);
-  const gitignore = [writeOf('.gitignore', text, 'assemble/write/gitignore')];
-
-  return gitignore;
-};
-
 // Inlang reads its plugin by path from the workspace root, so a project that lists it installs it there too.
 const inlangShareOf = (shares: readonly Share[]): Share => {
   const isListed = shares
@@ -147,7 +134,8 @@ export const workspaceWritesOf = (
     .map(({ share }) => {
       return share;
     });
-  const installedShare = mergedShare(root.share, inlangShareOf(shares));
+  const ignoredShare = mergedShare(pick(common, ['gitignore']), root.share);
+  const installedShare = mergedShare(ignoredShare, inlangShareOf(shares));
   const rootShare = projects
     .map(({ project }) => {
       return project.share;
@@ -159,7 +147,6 @@ export const workspaceWritesOf = (
   const recordedRootShare = rootRecordedOf(rootPackageShare, installShareOf(shares), host);
   const workspaceWrites = [
     ...rootFiles,
-    ...rootGitignoreOf(common),
     packageJsonOf(recordedRootShare, host, catalogued),
     ...managerFilesOf([...shares, rootShare], host, WORKSPACE_GLOBS, catalog),
     ...keyedOf(rootShare),

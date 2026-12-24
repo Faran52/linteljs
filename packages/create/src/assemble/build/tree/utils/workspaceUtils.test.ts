@@ -139,9 +139,9 @@ describe('workspaceWritesOf', () => {
 
     expect(paths).toEqual([
       'tsconfig.json',
-      '.gitignore',
       'package.json',
       'pnpm-workspace.yaml',
+      '.gitignore',
     ]);
 
     expect(written['.gitignore']).toContain('dist/');
