@@ -1,6 +1,7 @@
+import { difference } from 'es-toolkit';
 import { expect, it } from 'vitest';
 
-import { WORKSPACE_KEYS } from '@answers';
+import { parseLinteljsConfig, WORKSPACE_KEYS } from '@answers';
 import { TEMPLATES_ROOT } from '@disk';
 import { planResolve } from '@resolve/plan/planResolve';
 
@@ -115,10 +116,10 @@ it('offers per question what the shell covers, nothing where it has no folder, a
 });
 
 it.each([
-  'vite-react',
-  'vite-crx',
-  'expo',
-])('requires of %s the keys of its default plan\'s answers and the workspace keys', async (shell) => {
+  ['vite-react', []],
+  ['vite-crx', ['languages']],
+  ['expo', []],
+])('requires of %s the keys of its default plan and the workspace\'s, less %j', async (shell, conditional) => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, shell);
   const plan = planResolve({
@@ -134,7 +135,8 @@ it.each([
     return catalog;
   });
   const [project] = plan.projects;
-  const expected = new Set([...Object.keys(project.answers), ...WORKSPACE_KEYS]);
+  const kept = difference(Object.keys(project.answers), conditional);
+  const expected = new Set([...kept, ...WORKSPACE_KEYS]);
 
   const { required } = shellOffersOf(questions, catalog);
 
@@ -189,4 +191,41 @@ it('records an astro project hosting Solid, which has no store', async () => {
 
   expect(project.answers.store).toBeUndefined();
   expect(text).not.toContain('nanostores');
+});
+
+it('records an extension with no popup, which has no languages, and refuses one that names some', async () => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-crx');
+  const plan = planResolve({
+    directory: '/work/app',
+    projects: [
+      {
+        answered: {
+          target: 'vite-crx',
+          surfaces: ['background'],
+        },
+      },
+    ],
+    host: {
+      packageManager: 'pnpm',
+      packageManagerVersion: '12.9.0',
+      nodeVersion: '26.0.0',
+    },
+    install: true,
+  }, questions, () => {
+    return catalog;
+  });
+
+  const offersOf = () => {
+    return shellOffersOf(questions, catalog);
+  };
+
+  const text = configRecord(plan, offersOf);
+  const edited = text.replace('"surfaces"', '"languages": ["ar"], "surfaces"');
+
+  expect(text).not.toContain('languages');
+
+  expect(() => {
+    parseLinteljsConfig(edited, offersOf);
+  }).toThrow('ar is not an answer for vite-crx');
 });

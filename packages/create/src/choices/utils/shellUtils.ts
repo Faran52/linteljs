@@ -1,4 +1,5 @@
 import {
+  ANSWER_KEYS,
   type AnswerKey,
   type ShellOffers,
   WORKSPACE_KEYS,
@@ -33,14 +34,21 @@ export const targetOf = ({ target }: Answered): string => {
   return target;
 };
 
-// Whether another answer can exclude every value the shell offers, so a record may lack the question.
-const canGoUnasked = (question: Question, catalog: Catalog): boolean => {
-  const isExcludable = catalog.values[question.key]
+// Whether other answers the shell asks can rule out every value it offers, so a record may lack the question.
+const canGoUnasked = (question: Question, offered: ShellOffers['offered']): boolean => {
+  const isConditional = offered[question.key]
     ?.every((value) => {
-      return question.values[value]?.excludes !== undefined;
+      const rule = question.values[value];
+
+      return ANSWER_KEYS
+        .some((key) => {
+          const isRuling = rule?.requires?.[key] !== undefined || rule?.excludes?.[key] !== undefined;
+
+          return isRuling && offered[key] !== undefined && offered[key].length > 0;
+        });
     });
 
-  return isExcludable === true;
+  return isConditional === true;
 };
 
 // What the shell offers per question, empty where it has no folder for one, for the config reader to hold a record to.
@@ -55,18 +63,19 @@ export const shellOffersOf = (questions: readonly Question[], catalog: Catalog):
 
       return entry;
     });
+  const offered: ShellOffers['offered'] = Object.fromEntries(entries);
   // The keys a default record keeps, by answersCheck's own rule, and the workspace answers every record carries.
   const defaults = answersCheck(questions, catalog, {});
   const kept = questions
     .filter((question) => {
-      return defaults[question.key] !== undefined && !canGoUnasked(question, catalog);
+      return defaults[question.key] !== undefined && !canGoUnasked(question, offered);
     })
     .map((question) => {
       return question.key;
     });
   const required = [...new Set([...kept, ...WORKSPACE_KEYS])];
   const offers: ShellOffers = {
-    offered: Object.fromEntries(entries),
+    offered,
     defaults: catalog.defaults,
     required,
   };

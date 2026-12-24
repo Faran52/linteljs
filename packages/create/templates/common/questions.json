@@ -517,23 +517,41 @@
     "default": [],
     "values": {
       "en": {
-        "label": "English"
+        "label": "English",
+        "requires": {
+          "surfaces": "popup"
+        }
       },
       "ar": {
         "label": "Arabic",
-        "hint": "Right to left"
+        "hint": "Right to left",
+        "requires": {
+          "surfaces": "popup"
+        }
       },
       "ja": {
-        "label": "Japanese"
+        "label": "Japanese",
+        "requires": {
+          "surfaces": "popup"
+        }
       },
       "ko": {
-        "label": "Korean"
+        "label": "Korean",
+        "requires": {
+          "surfaces": "popup"
+        }
       },
       "zh-CN": {
-        "label": "Chinese, Simplified"
+        "label": "Chinese, Simplified",
+        "requires": {
+          "surfaces": "popup"
+        }
       },
       "zh-TW": {
-        "label": "Chinese, Traditional"
+        "label": "Chinese, Traditional",
+        "requires": {
+          "surfaces": "popup"
+        }
       }
     }
   },

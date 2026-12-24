@@ -487,8 +487,7 @@
                 "testing",
                 "e2e",
                 "libraries",
-                "styling",
-                "languages"
+                "styling"
               ]
             }
           },

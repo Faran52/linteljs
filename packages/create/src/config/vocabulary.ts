@@ -421,12 +421,31 @@ export const QUESTIONS = [
     scope: 'project',
     default: [],
     values: {
-      'en': { label: 'English' },
-      'ar': { label: 'Arabic', hint: 'Right to left' },
-      'ja': { label: 'Japanese' },
-      'ko': { label: 'Korean' },
-      'zh-CN': { label: 'Chinese, Simplified' },
-      'zh-TW': { label: 'Chinese, Traditional' },
+      'en': {
+        label: 'English',
+        requires: { surfaces: 'popup' },
+      },
+      'ar': {
+        label: 'Arabic',
+        hint: 'Right to left',
+        requires: { surfaces: 'popup' },
+      },
+      'ja': {
+        label: 'Japanese',
+        requires: { surfaces: 'popup' },
+      },
+      'ko': {
+        label: 'Korean',
+        requires: { surfaces: 'popup' },
+      },
+      'zh-CN': {
+        label: 'Chinese, Simplified',
+        requires: { surfaces: 'popup' },
+      },
+      'zh-TW': {
+        label: 'Chinese, Traditional',
+        requires: { surfaces: 'popup' },
+      },
     },
   },
   {

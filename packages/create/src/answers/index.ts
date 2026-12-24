@@ -3,6 +3,7 @@ export {
   CURRENT_SCHEMA_VERSION,
   WORKSPACE_KEYS,
 } from './constants';
+export { ANSWER_KEYS } from './registry';
 export type {
   Requires,
   ShellOffers,

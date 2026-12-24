@@ -172,6 +172,30 @@ it('asks no typescript library for languages, and refuses the flag', async () =>
   }).toThrow('--languages is not asked here');
 });
 
+it('asks an extension for languages only beside a popup, and refuses the flag without one', async () => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-crx');
+  const popup = answersCheck(questions, catalog, {
+    target: 'vite-crx',
+    languages: ['ar'],
+  });
+  const background = answersCheck(questions, catalog, {
+    target: 'vite-crx',
+    surfaces: ['background'],
+  });
+
+  expect(popup.languages).toEqual(['ar']);
+  expect(background).not.toHaveProperty('languages');
+
+  expect(() => {
+    answersCheck(questions, catalog, {
+      target: 'vite-crx',
+      surfaces: ['background', 'devtools-panel'],
+      languages: ['ar'],
+    });
+  }).toThrow('--languages is not asked here');
+});
+
 it('records browsers alone where no browser is asked', async () => {
   const questions = await manifestReader();
   const browsers = questions
