@@ -10,8 +10,6 @@ export interface CatalogLine {
   readonly after: string;
 }
 
-const CATALOG_KEY = /^(?<quote>["']?)catalog\k<quote>\s*:/u;
-
 const ENTRY_KEY = /^\s+(?<key>'[^']*'|"[^"]*"|[^\s"'#:][^\s:]*)\s*:\s+/u;
 
 const ENTRY_RANGE = /^(?:'[^']*'|"[^"]*"|[^\s"'#][^#]*)/u;
@@ -49,7 +47,7 @@ export const catalogLinesOf = (text: string): CatalogLine[] => {
     .split('\n')
     .entries()) {
     if (/^[^\s#]/u.test(line)) {
-      isInside = CATALOG_KEY.test(line);
+      isInside = /^(?<quote>["']?)catalog\k<quote>\s*:/u.test(line);
     }
 
     const entry = isInside ? catalogLineOf(line, index) : null;
