@@ -1,5 +1,28 @@
+// Whole lint configs with a release npm refuses beside ESLint 10, which some projects list as a dependency.
+export const LINT_CONFIGS: readonly string[] = [
+  '@nuxt/eslint-config',
+  '@nuxtjs/eslint-config',
+  '@nuxtjs/eslint-config-typescript',
+  '@react-native/eslint-config',
+  '@vue/eslint-config-airbnb',
+  '@vue/eslint-config-airbnb-with-typescript',
+  '@vue/eslint-config-standard',
+  '@vue/eslint-config-standard-with-typescript',
+  '@vue/eslint-config-typescript',
+  'eslint-config-airbnb',
+  'eslint-config-airbnb-base',
+  'eslint-config-airbnb-typescript',
+  'eslint-config-expo',
+  'eslint-config-next',
+  'eslint-config-preact',
+  'eslint-config-react-app',
+  'eslint-config-standard',
+  'eslint-config-standard-with-typescript',
+];
+
 // Superseded by @linteljs/eslint-config.
-export const SUPERSEDED = [
+export const SUPERSEDED: readonly string[] = [
+  ...LINT_CONFIGS,
   'prettier',
   'eslint-config-prettier',
   'eslint-plugin-prettier',

@@ -167,6 +167,29 @@ describe('a project with no config of ours', () => {
     expect(notices).toContainEqual(expect.stringMatching(/husky\.sh, .+ take it out of \.husky\/pre-push\.$/u));
   });
 
+  it.each([true, false])('removes and names the old lint config and what extends it, under yes=%s', async (yes) => {
+    await writeFile(join(root, '.eslintrc.json'), '{ "extends": "next/core-web-vitals" }\n');
+
+    await writeFile(join(root, 'package.json'), JSON.stringify({
+      dependencies: { 'eslint-config-next': '^15.5.0' },
+      devDependencies: { eslint: '^9.39.0' },
+    }));
+
+    const deps = depsOf();
+
+    await existingRun({
+      ...YES,
+      yes,
+    }, questions, deps);
+
+    const manifest = await textOf('package.json');
+    const notices = noticesOf(deps);
+
+    expect(manifest).not.toContain('eslint-config-next');
+    expect(notices).toContainEqual(expect.stringContaining('eslint-config-next: ^15.5.0 -> removed'));
+    expect(notices).toContainEqual(expect.stringContaining('takes the place of .eslintrc.json'));
+  });
+
   it('names the setup file the new Vitest config runs, and only where it is missing', async () => {
     const without = depsOf();
     const again = depsOf();

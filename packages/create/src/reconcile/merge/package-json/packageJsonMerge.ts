@@ -1,4 +1,4 @@
-import { difference } from 'es-toolkit';
+import { difference, omit } from 'es-toolkit';
 
 import { serializedPackageJson } from '@assemble/utils/packageJsonUtils';
 import {
@@ -12,6 +12,7 @@ import { unionOf } from '../../utils/unionUtils';
 
 import {
   KEPT,
+  LINT_CONFIGS,
   SPREAD,
   SUPERSEDED,
   UNITED,
@@ -22,21 +23,19 @@ type Manifest = Map<string, ShareValue>;
 // A superseded package the Tree lists is one the project still needs, and keeps its place.
 const ownOf = (theirs: Share, listed: ShareValue | undefined): Manifest => {
   const own: Manifest = new Map(Object.entries(theirs));
+  const dependencies = own.get('dependencies');
   const devDependencies = own.get('devDependencies');
 
   own.delete('linteljs');
 
-  if (isShare(devDependencies)) {
-    const entries = Object.entries(devDependencies);
-    const kept = new Map(entries);
+  if (isShare(dependencies)) {
+    own.set('dependencies', omit(dependencies, LINT_CONFIGS));
+  }
 
+  if (isShare(devDependencies)) {
     const dropped = isShare(listed) ? difference(SUPERSEDED, Object.keys(listed)) : SUPERSEDED;
 
-    for (const name of dropped) {
-      kept.delete(name);
-    }
-
-    own.set('devDependencies', Object.fromEntries(kept));
+    own.set('devDependencies', omit(devDependencies, dropped));
   }
 
   return own;

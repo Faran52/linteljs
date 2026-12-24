@@ -351,6 +351,8 @@ export const HUSKY_HOOK = /^\.husky\/[^/]+$/u;
 
 export const HUSKY_SOURCING = /^(?:\.|source) .*husky\.sh/mu;
 
+export const OLD_LINT_CONFIG = /(?:^|\/)\.eslintrc(?:\.\w+)?$/u;
+
 export const PLAYWRIGHT_CONFIG = 'playwright.config.ts';
 
 export const PLAYWRIGHT_SPEC = /^e2e\/.*\.e2e\.ts$/u;

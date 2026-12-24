@@ -241,6 +241,11 @@ scripts and fields stay, but for `lint`, `lint:*`, `typecheck`, `test:coverage` 
 your `prepare` runs after ours, less a `husky install` where Husky 9 goes in. A hook of yours that still loads Husky 8's
 `husky.sh` stays, and the run names it. The run prints each script and package of yours it changed or removed.
 
+The packages `@linteljs/eslint-config` replaces go: Prettier and its ESLint packages, `typescript-eslint`, `globals`, and
+a whole lint config that npm refuses beside ESLint 10 in some release, such as `eslint-config-next`,
+`eslint-config-airbnb` or `@vue/eslint-config-typescript`. An `.eslintrc*` file or an `eslintConfig` field stays, unread,
+and the run names it, so you can carry over what you still want and delete it.
+
 `create <name>` over a directory that already holds files rewrites, merges, keeps and asks by the same rules, and also
 writes each starter file it lacks.
 

@@ -52,6 +52,7 @@ import {
   requiredRunOf,
 } from './utils/keptVersionUtils';
 import { manifestNoticesOf } from './utils/manifestNoticeUtils';
+import { oldLintConfigNoticesOf } from './utils/oldLintConfigUtils';
 import { playwrightNoticesOf } from './utils/playwrightNoticeUtils';
 import { setupNoticesOf } from './utils/setupUtils';
 import { trackedPaths } from './utils/trackedUtils';
@@ -256,6 +257,7 @@ export const existingRun = async (
           ...setupNoticesOf(tree, found, changes),
           ...playwrightNoticesOf(world, changes, tracked),
           ...sourcing,
+          ...oldLintConfigNoticesOf(world, tracked),
           ...uncovered,
           ...manifestNoticesOf(world, changes, taken),
           ...emptyGatesOf(adapted, tracked, sources),

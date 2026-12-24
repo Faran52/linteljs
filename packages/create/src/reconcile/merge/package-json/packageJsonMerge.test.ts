@@ -231,6 +231,26 @@ describe('packageJsonMerge', () => {
     expect(merged).toBe(expected);
   });
 
+  it('drops a lint config ours replaces from either field, and no other package from dependencies', () => {
+    const merged = mergeOf(textOf({
+      dependencies: {
+        'eslint-config-next': '^15.5.0',
+        'jsdom': '^26.0.0',
+      },
+      devDependencies: {
+        '@vue/eslint-config-typescript': '^13.0.0',
+        'vite': '^7.0.0',
+      },
+    }), textOf({ private: true }));
+    const expected = textOf({
+      dependencies: { jsdom: '^26.0.0' },
+      devDependencies: { vite: '^7.0.0' },
+      private: true,
+    });
+
+    expect(merged).toBe(expected);
+  });
+
   it('keeps a superseded devDependency the Tree lists, in its place', () => {
     const world = '{ "devDependencies": { "jsdom": "^27.0.0", "vite": "^8.0.0" } }';
     const tree = '{ "devDependencies": { "vite": "^8.0.0", "jsdom": "^27.0.0" } }';
