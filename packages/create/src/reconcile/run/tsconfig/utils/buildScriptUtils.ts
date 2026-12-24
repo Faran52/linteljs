@@ -27,6 +27,8 @@ import { gateCallRewrite } from './gateCallUtils';
 export interface GateCall {
   readonly name: string;
   readonly gate: string;
+  // What takes the place of the call.
+  readonly command: string;
 }
 
 export interface BuildScripts {
@@ -168,9 +170,12 @@ export const buildScriptsOf = (
       const { text, isLeft } = buildRewrite(inlined.text, projects);
       const calls = inlined.calls
         .map((gate) => {
+          const { [gate]: own = '' } = scripts;
+          const { text: command } = buildRewrite(own, projects);
           const call: GateCall = {
             name,
             gate,
+            command,
           };
 
           return call;

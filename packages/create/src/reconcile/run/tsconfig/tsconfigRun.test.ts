@@ -544,7 +544,7 @@ describe('TypeScript no config of the project takes in', () => {
     [
       'no config',
       {},
-      'npm run typecheck && vite build',
+      'tsc -b --noEmit && vite build',
     ],
   ])('checks in a build what its typecheck did, with %s', (_, texts, expected) => {
     const scripts = {
@@ -555,6 +555,15 @@ describe('TypeScript no config of the project takes in', () => {
 
     expect(builds).toStrictEqual({ build: expected });
     expect(calling).toStrictEqual([]);
+  });
+
+  it('keeps in a build of a solution a typecheck that read no config of it', () => {
+    const { builds } = ranOn({ 'tsconfig.json': SOLUTION }, scriptsOf({
+      build: 'npm run typecheck',
+      typecheck: 'vue-tsc --noEmit',
+    }), [], TRACKED);
+
+    expect(builds).toStrictEqual({ build: 'vue-tsc --noEmit' });
   });
 
   it('says what a script of the gate does to a build that still runs it', () => {
@@ -568,10 +577,10 @@ describe('TypeScript no config of the project takes in', () => {
     expect(builds).toStrictEqual({});
 
     expect(calling).toStrictEqual([
-      'Your build script runs check, which is linteljs\'s now and runs your build in turn, so the two never end. It '
-      + 'ran `biome ci` before: put that in the place of the call.',
+      'Your build script runs check, which is linteljs\'s now and runs your build in turn, so the two never end. Put '
+      + '`biome ci`, which it ran before, in the place of the call.',
       'Your dev script runs typecheck, which is linteljs\'s now and may check more, such as your tests, so a type '
-      + 'error there stops it. It ran `tsc` before: put that in the place of the call.',
+      + 'error there stops it. Put `tsc`, which it ran before, in the place of the call.',
     ]);
   });
 

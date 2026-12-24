@@ -248,13 +248,17 @@ const buildersOf = (world: World): string[] => {
     });
 };
 
-const callNoticeOf = ({ name, gate }: GateCall, own = ''): string => {
+const callNoticeOf = ({
+  name,
+  gate,
+  command,
+}: GateCall): string => {
   const effect = gate === 'check'
     ? 'runs your build in turn, so the two never end'
     : 'may check more, such as your tests, so a type error there stops it';
 
-  return `Your ${name} script runs ${gate}, which is linteljs's now and ${effect}. It ran `
-    + `\`${own}\` before: put that in the place of the call.`;
+  return `Your ${name} script runs ${gate}, which is linteljs's now and ${effect}. Put `
+    + `\`${command}\`, which it ran before, in the place of the call.`;
 };
 
 // None in a project a run has been through, whose scripts of those names are ours.
@@ -292,7 +296,7 @@ const namingOf = (tree: Tree, world: World, root: Share): Naming => {
     left,
     calling: calls
       .map((call) => {
-        return callNoticeOf(call, scripts[call.gate]);
+        return callNoticeOf(call);
       }),
   };
 

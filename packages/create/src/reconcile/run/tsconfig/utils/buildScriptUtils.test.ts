@@ -154,15 +154,16 @@ it('names a call it cannot replace, and leaves the check of a script that is no 
     build: 'run-p typecheck bundle',
     ci: 'npm run check',
     check: 'biome ci',
-    typecheck: 'tsc -p app.json',
+    typecheck: 'tsc -b',
   };
-  const { rewritten, calls } = buildScriptsOf(scripts, null, OURS);
+  const { rewritten, calls } = buildScriptsOf(scripts, ROOT, OURS);
 
   expect(rewritten).toStrictEqual({});
 
   expect(calls).toStrictEqual([{
     name: 'build',
     gate: 'typecheck',
+    command: 'tsc -b app.json packages/node',
   }]);
 });
 
