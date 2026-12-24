@@ -2015,6 +2015,7 @@ it('writes a monorepo\'s tooling and workspace files at the root, the src and li
   const projectLintStaged = contentOf(tree, 'apps/demo-app/lint-staged.config.js');
   const rootGitignore = contentOf(tree, '.gitignore');
   const preCommit = contentOf(tree, '.husky/pre-commit');
+  const commitMsg = contentOf(tree, '.husky/commit-msg');
   const pnpmWorkspace = contentOf(tree, 'pnpm-workspace.yaml');
 
   expect(plan.projects[0].dir).toBe('apps/demo-app');
@@ -2032,7 +2033,8 @@ it('writes a monorepo\'s tooling and workspace files at the root, the src and li
 
   expect(misplaced).toEqual([]);
   expect(collisions).toEqual([]);
-  expect(preCommit).toBe('npx lint-staged\n');
+  expect(preCommit).toBe('lint-staged\n');
+  expect(commitMsg).toBe('commitlint --edit "$1"\n');
   expect(rootLintStaged).not.toContain('stylelint');
   expect(projectLintStaged).toContain('node ../../scripts/checkBannedPatterns.ts');
   expect(projectLintStaged).toContain('stylelint --fix');

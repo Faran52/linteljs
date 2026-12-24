@@ -418,8 +418,8 @@ when a version's change lives in a sibling it is described there instead:
 
 - A Yarn project's `.github/workflows/ci.yml` installs corepack before it asks for yarn's cache. Node 25 and later
   bundle none, so the runner's yarn 1 answered and refused the project's `packageManager`.
-- The husky hooks run lint-staged and commitlint through the project's own manager (`pnpm exec`, `yarn`,
-  `bunx`), where `npx` was refused by npm in a project whose `devEngines` names another manager, so no commit
+- The husky hooks call lint-staged and commitlint by name, from the `node_modules/.bin` husky puts on the path,
+  where `npx` was refused by npm in a project whose `devEngines` names another manager, so no commit
   went through. An existing project edits its two `.husky/` files the same way.
 - `linteljs.config.json` records only the answers its target asks. Every target but a web extension recorded
   `"browser": "chrome"`, an answer it never prompts for; reading a config fills it back in, so an existing one
