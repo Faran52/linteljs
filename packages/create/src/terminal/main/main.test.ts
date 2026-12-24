@@ -33,7 +33,6 @@ import {
   type TextRequest,
 } from '../types';
 
-import { NOTHING_ANSWERED } from './constants';
 import { main } from './main';
 
 vi.mock('@spawns', () => {
@@ -368,13 +367,15 @@ describe('the command line', () => {
   it('refuses an --add with no terminal, no --yes and no answer flag', async () => {
     const run = main(['--add', 'web'], depsOf());
 
-    await expect(run).rejects.toThrow(NOTHING_ANSWERED);
+    await expect(run).rejects.toThrow(
+      'Nothing was written: answer every question, or pass --yes to accept the defaults.',
+    );
   });
 
   it('refuses a run with no terminal, no --yes and no answer flag, writing nothing', async () => {
     const run = main(['app', '--no-install'], depsOf());
 
-    await expect(run).rejects.toThrow(NOTHING_ANSWERED);
+    await expect(run).rejects.toThrow('Nothing was written: answer every question');
 
     const written = await readdir(root);
 

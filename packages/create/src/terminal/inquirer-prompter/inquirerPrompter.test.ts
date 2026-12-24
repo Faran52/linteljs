@@ -57,7 +57,11 @@ describe('select', () => {
 
     expect(picked).toBe('vue');
 
-    expect(select).toHaveBeenCalledWith({
+    const requests = vi.mocked(select)
+      .mock.calls
+      .flat();
+
+    expect(requests).toStrictEqual([{
       message: 'Framework',
       default: 'react',
       pageSize: 2,
@@ -72,7 +76,7 @@ describe('select', () => {
           name: 'Vue',
         },
       ],
-    });
+    }]);
   });
 
   it('keeps a window of one when there is no option', async () => {

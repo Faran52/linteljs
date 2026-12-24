@@ -9,6 +9,11 @@ import { staged } from './stageUtils';
 
 it('prints the label before the run and the time it took after, and answers what the run did', async () => {
   const sink = silentPrinter();
+  const clock = vi.spyOn(performance, 'now');
+
+  clock.mockReturnValueOnce(1000);
+  clock.mockReturnValueOnce(1250);
+
   const order: string[] = [];
 
   vi.mocked(sink.stage)
@@ -35,5 +40,5 @@ it('prints the label before the run and the time it took after, and answers what
     'done Plan',
   ]);
 
-  expect(sink.stageDone).toHaveBeenCalledExactlyOnceWith('Plan', expect.any(Number));
+  expect(sink.stageDone).toHaveBeenCalledExactlyOnceWith('Plan', 250);
 });
