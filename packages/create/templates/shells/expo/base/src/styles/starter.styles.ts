@@ -1,8 +1,12 @@
+import { useTranslation } from 'react-i18next';
 import {
   type ColorSchemeName,
   StyleSheet,
+  type TextStyle,
   useColorScheme,
 } from 'react-native';
+
+import { directionOf } from '@i18n/i18n';
 
 export interface Palette {
   readonly background: string;
@@ -15,6 +19,8 @@ export interface Palette {
   readonly destructive: string;
   readonly input: string;
 }
+
+export type Direction = ReturnType<typeof directionOf>;
 
 export type StarterStyles = ReturnType<typeof sheetsFor>;
 
@@ -47,8 +53,16 @@ const PALETTES = {
   },
 } satisfies Record<'light' | 'dark', Palette>;
 
+// iOS lays a paragraph out by its first strong letter, so an Arabic one that opens on a Latin name would run left to
+// right. A key or a value may be code, which keeps its own direction. Android reads no `writingDirection`.
+const PROSE: Record<Direction, TextStyle> = {
+  ltr: {},
+  rtl: { writingDirection: 'rtl' },
+};
+
 // Two sheets: `StyleSheet.create` infers one kind for the whole call, so text and view rules would clash.
-const sheetsFor = (colors: Palette) => {
+const sheetsFor = (colors: Palette, direction: Direction) => {
+  const prose = PROSE[direction];
   const layout = StyleSheet.create({
     screen: {
       flex: 1,
@@ -164,17 +178,20 @@ const sheetsFor = (colors: Palette) => {
       color: colors.foreground,
     },
     lede: {
+      ...prose,
       fontSize: 15,
       color: colors.muted,
       textAlign: 'center',
     },
     hint: {
+      ...prose,
       fontSize: 13,
       color: colors.muted,
       textAlign: 'center',
     },
     // 36 is the action's height inside its border, so a link's label sits centred as a button's does.
     action: {
+      ...prose,
       color: colors.primaryForeground,
       fontSize: 15,
       fontWeight: '600',
@@ -188,6 +205,7 @@ const sheetsFor = (colors: Palette) => {
       color: colors.foreground,
     },
     statusMessage: {
+      ...prose,
       marginTop: 14,
       fontSize: 18,
       color: colors.muted,
@@ -195,26 +213,31 @@ const sheetsFor = (colors: Palette) => {
     },
     actionOutline: { color: colors.foreground },
     label: {
+      ...prose,
       color: colors.foreground,
       fontSize: 13,
       fontWeight: '600',
     },
     error: {
+      ...prose,
       color: colors.destructive,
       fontSize: 13,
     },
     sent: {
+      ...prose,
       marginTop: 16,
       color: colors.foreground,
       fontSize: 15,
     },
     pageTitle: {
+      ...prose,
       fontSize: 22,
       fontWeight: '600',
       color: colors.foreground,
       marginBottom: 8,
     },
     sectionTitle: {
+      ...prose,
       fontSize: 13,
       fontWeight: '600',
       color: colors.muted,
@@ -244,16 +267,26 @@ const sheetsFor = (colors: Palette) => {
 };
 
 const SHEETS = {
-  light: sheetsFor(PALETTES.light),
-  dark: sheetsFor(PALETTES.dark),
+  light: {
+    ltr: sheetsFor(PALETTES.light, 'ltr'),
+    rtl: sheetsFor(PALETTES.light, 'rtl'),
+  },
+  dark: {
+    ltr: sheetsFor(PALETTES.dark, 'ltr'),
+    rtl: sheetsFor(PALETTES.dark, 'rtl'),
+  },
 };
 
-export const stylesFor = (scheme: ColorSchemeName | null): StarterStyles => {
-  return scheme === 'dark' ? SHEETS.dark : SHEETS.light;
+export const stylesFor = (scheme: ColorSchemeName | null, direction: Direction): StarterStyles => {
+  const sheets = scheme === 'dark' ? SHEETS.dark : SHEETS.light;
+
+  return sheets[direction];
 };
 
 export const useStarterStyles = (): StarterStyles => {
+  const { i18n } = useTranslation();
   const scheme = useColorScheme();
+  const direction = directionOf(i18n.language);
 
-  return stylesFor(scheme);
+  return stylesFor(scheme, direction);
 };

@@ -157,6 +157,7 @@ when a version's change lives in a sibling it is described there instead:
 - React Native's `app.config.ts` sets `supportsRTL` of the expo-localization plugin: true with Arabic, else false, so an
   app without Arabic stays left to right on a phone set to Arabic. After you add a language to `linteljs.config.json`,
   `sync` prints the lines `app.config.ts` lacks for it, and never edits the file.
+- React Native's Arabic sentences read right to left on iOS and the web where they open on a Latin name.
 - **Aliases.** Every target gains `@styles` onto `src/styles/`; `@apis` comes with `src/lib/apis/` and `@i18n` with a
   language. The page folder gets one too, `@pages` on React and Solid, `@views` on Vue, Nuxt, Svelte and Astro, with
   `@layouts` on Astro, and `@router` where the project holds a route table. A folder with an index imports by its bare

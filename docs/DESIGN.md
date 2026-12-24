@@ -706,6 +706,10 @@ fallback, through the same library and `LanguageSelect`, so a language added lat
   Expo Go resets a forced direction each time it opens a project (Expo's localization guide), so there the app
   forces nothing and both systems lay out by the device's language. A non-goal: mirroring every style by hand to
   fake a direction Expo Go will not set.
+- **The starter's sentences take the chosen language's direction, through `writingDirection` in the text sheet.** iOS and
+  the web lay a paragraph out by its first strong letter, so Arabic that opens on "Expo" ran left to right. `key` and
+  `value` keep their own, since `.husky/` or a command set right to left would move its punctuation. Android 0.88 drops
+  the property (`TA_KEY_BEST_WRITING_DIRECTION`) and builds every text layout first-strong, so no style reaches it.
 - **The extension popup takes no library, not `chrome.i18n`**, which follows the browser's language and cannot
   switch at runtime. Only an extension with a popup is asked; the popup is translated, since it is the whole
   interface.
