@@ -34,6 +34,8 @@ export interface Question {
   kind: 'choice' | 'multi';
   scope: 'project' | 'workspace';
   default: string | string[];
+  // A multi whose prompt takes no empty pick; a flag or a record may still give one.
+  required?: boolean;
   none?: Label;
   values: Record<string, Value>;
 }

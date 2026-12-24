@@ -153,6 +153,7 @@ export const QUESTIONS = [
     type: 'Surface',
     flag: 'surfaces',
     prompt: 'Surfaces',
+    required: true,
     kind: 'multi',
     scope: 'project',
     default: [],

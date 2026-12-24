@@ -4,8 +4,9 @@ import {
   it,
 } from 'vitest';
 
-import { type Catalog } from '@choices/read/catalog/catalogReader';
-import { type Question } from '@choices/read/manifest/manifestReader';
+import { type Catalog, catalogReader } from '@choices/read/catalog/catalogReader';
+import { manifestReader, type Question } from '@choices/read/manifest/manifestReader';
+import { TEMPLATES_ROOT } from '@disk';
 import { type Prompter } from '@terminal';
 
 import { Cancelled } from '../../errors/cancelled/cancelledError';
@@ -215,6 +216,24 @@ describe('questionsAsk', () => {
     });
 
     expect(messages).toStrictEqual(['Testing']);
+  });
+
+  it('needs a pick of the surfaces an extension has, and of no other list', async () => {
+    const { prompter, multiselects } = askedWith();
+    const questions = await manifestReader();
+    const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-crx');
+
+    await questionsAsk(prompter, questions, catalog, { target: 'vite-crx' });
+
+    const needed = multiselects
+      .filter(({ required }) => {
+        return required;
+      })
+      .map(({ message }) => {
+        return message;
+      });
+
+    expect(needed).toStrictEqual(['Surfaces']);
   });
 
   it('starts from the shell defaults where the shell names one', async () => {

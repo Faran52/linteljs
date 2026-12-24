@@ -49,7 +49,7 @@ const answerOf = async (
     : prompter.multiselect({
         message: question.prompt,
         initialValues: multiDefaultOf(question, offers),
-        required: false,
+        required: question.required === true,
         options,
       });
   const answer = await asking;
