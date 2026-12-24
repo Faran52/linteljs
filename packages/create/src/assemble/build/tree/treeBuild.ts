@@ -58,6 +58,7 @@ import {
 } from './constants';
 import { agentWritesOf } from './utils/agentUtils';
 import {
+  expoConfiguredOf,
   generatedOf,
   managerFilesOf,
   packageJsonOf,
@@ -472,7 +473,7 @@ const projectBuild = async (
     own: [
       ...standardOf(localised, share, answers),
       ...sources,
-      ...shellWrites,
+      ...expoConfiguredOf(shellWrites, answers),
       ...generated,
     ],
   };

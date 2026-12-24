@@ -17,6 +17,7 @@ import {
 } from '../../../utils/shareUtils';
 import { bunfigWriter } from '../../../write/bunfig/bunfigWriter';
 import { eslintConfigWriter } from '../../../write/eslint-config/eslintConfigWriter';
+import { expoConfigWriter } from '../../../write/expo-config/expoConfigWriter';
 import { gitignoreWriter } from '../../../write/gitignore/gitignoreWriter';
 import { i18nConfigWriter } from '../../../write/i18n-config/i18nConfigWriter';
 import { INLANG_PLUGIN, INLANG_SETTINGS } from '../../../write/inlang-settings/constants';
@@ -30,8 +31,9 @@ import { pnpmWorkspaceWriter } from '../../../write/pnpm-workspace/pnpmWorkspace
 import { providersPathOf, providersWriter } from '../../../write/providers/providersWriter';
 import { setupTestsWriter } from '../../../write/setup-tests/setupTestsWriter';
 import { tsconfigWriter } from '../../../write/tsconfig/tsconfigWriter';
+import { picksOf } from '../../../write/utils/ruleGroupUtils';
 import { yarnrcWriter } from '../../../write/yarnrc/yarnrcWriter';
-import { VERSIONS } from '../constants';
+import { EXPO_CONFIG_PATH, VERSIONS } from '../constants';
 
 import { rootScriptsIn } from './scriptUtils';
 
@@ -155,6 +157,25 @@ const languagesOf = (answers: Answered): Language[] => {
   const ordered: Language[] = ['en', ...others];
 
   return ordered;
+};
+
+export const expoConfiguredOf = (writes: readonly TreeWrite[], answers: Answered): readonly TreeWrite[] => {
+  if (picksOf(answers, 'languages').length === 0) {
+    return writes;
+  }
+
+  const languages = languagesOf(answers);
+
+  return writes
+    .map((write) => {
+      if (write.path !== EXPO_CONFIG_PATH) {
+        return write;
+      }
+
+      const content = expoConfigWriter(write.content, languages);
+
+      return writeOf(write.path, content, write.source);
+    });
 };
 
 // Inlang's settings go beside the config for a share that lists its plugin.

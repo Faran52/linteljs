@@ -3093,6 +3093,35 @@ it.each([
   expect(packageJson).toContain('"lint:css": "stylelint \\"src/**/*.css\\" --allow-empty-input"');
 });
 
+describe('the app config of an expo tree', () => {
+  const appConfigOf = async (languages: string[]): Promise<string | undefined> => {
+    const questions = await manifestReader();
+    const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'expo');
+    const plan = plannedOf(questions, catalog, {
+      target: 'expo',
+      languages,
+    }, 'demo-app');
+    const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+
+    return contentOf(tree, 'app.config.ts');
+  };
+
+  it('declares the languages chosen', async () => {
+    const appConfig = await appConfigOf(['ar']);
+
+    expect(appConfig).toContain("'expo-localization'");
+    expect(appConfig).toContain('supportsRTL: true,');
+  });
+
+  it('is the template, named, without languages', async () => {
+    const appConfig = await appConfigOf([]);
+    const template = await readFile(join(TEMPLATES_ROOT, 'shells/expo/base/app.config.ts'), 'utf8');
+    const named = template.replace('linteljs-project-name', 'demo-app');
+
+    expect(appConfig).toBe(named);
+  });
+});
+
 describe('three projects in one monorepo', () => {
   const HOSTS: Host[] = [
     HOST,

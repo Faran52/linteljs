@@ -10,6 +10,7 @@ import { type Question } from '@choices/read/manifest/manifestReader';
 
 import { bunfigWriter } from '../../../write/bunfig/bunfigWriter';
 import { eslintConfigWriter } from '../../../write/eslint-config/eslintConfigWriter';
+import { expoConfigWriter } from '../../../write/expo-config/expoConfigWriter';
 import { gitignoreWriter } from '../../../write/gitignore/gitignoreWriter';
 import { i18nConfigWriter } from '../../../write/i18n-config/i18nConfigWriter';
 import { inlangSettingsWriter } from '../../../write/inlang-settings/inlangSettingsWriter';
@@ -25,6 +26,7 @@ import { yarnrcWriter } from '../../../write/yarnrc/yarnrcWriter';
 import { VERSIONS } from '../constants';
 
 import {
+  expoConfiguredOf,
   generatedOf,
   keyedOf,
   managerFilesOf,
@@ -273,6 +275,25 @@ describe('generatedOf i18n config', () => {
     };
 
     expect(building).toThrow('the answers name an unknown language xx');
+  });
+});
+
+describe('expoConfiguredOf', () => {
+  const config = writeOf('app.config.ts', "    'expo-router',\n", 'shells/expo/base/app.config.ts');
+  const page = writeOf('src/app/index.tsx', "    'expo-router',\n", 'shells/expo/base/src/app/index.tsx');
+
+  it('declares the languages in the app config alone, English first', () => {
+    const writes = expoConfiguredOf([config, page], { languages: ['ar'] });
+    const text = expoConfigWriter(config.content, ['en', 'ar']);
+
+    const expected = [writeOf(config.path, text, config.source), page];
+    expect(writes).toEqual(expected);
+  });
+
+  it.each([{}, { languages: [] }])('leaves the app config as it is for %o', (answers) => {
+    const writes = expoConfiguredOf([config, page], answers);
+
+    expect(writes).toEqual([config, page]);
   });
 });
 

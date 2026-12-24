@@ -662,19 +662,21 @@ fallback, through the same library and `LanguageSelect`, so a language added lat
 - **React Native keeps the choice in AsyncStorage 2.2.0**, the version Expo's SDK pins (381 KB); 3.x is 52 MB and
   expo-sqlite 78 MB.
 - **The device language comes from expo-localization, not `Intl`**: iOS resolves `Intl` against the app's own
-  localizations, so Arabic reads as `en-SA` in Expo Go. Its plugin's `supportedLocales` lists the languages a build
-  needs.
+  localizations, so Arabic reads as `en-SA` in Expo Go. `expoConfigWriter` adds its plugin to
+  `app.config.ts` for a project with languages: `supportedLocales` names them to each system, Chinese by script on
+  iOS.
 - **The first render is English**, matching the static web export; the stored language switches in an effect.
 - **The picker is a button opening a `Modal`**: React Native has no select.
 - **Native direction follows the chosen language in a build, and the device in Expo Go.** Native lays out
   direction at launch, so in a dev build or a release a switch or a cold launch whose language runs the other way
   calls `allowRTL` and `forceRTL`, then `reloadAppAsync` from `expo`; a stored key allows one reload per direction.
-  Android's own check never reads the device's language, so a cold launch in Arabic needs that forced reload too.
-  The expo-localization plugin takes `supportsRTL: null`: it reads `extra` as well, and the iOS default it would
-  write resets the direction to the device's language at every launch, undoing the choice.
+  A device already in Arabic needs none of it: both systems read its language at launch.
+  With a right-to-left language the expo-localization plugin takes `supportsRTL: true`. A build writes nothing for
+  it, so what the app forced survives a cold launch; `null`, which older SDKs needed for that, now reads as false
+  and turns right to left off. The plugin copies `true` into `extra`, without which Android's Expo Go reads false.
   Expo Go resets a forced direction each time it opens a project (Expo's localization guide), so there the app
-  forces nothing: iOS lays out by the device's language under `extra.supportsRTL`, and Android stays left to
-  right. A non-goal: mirroring every style by hand to fake a direction Expo Go will not set.
+  forces nothing and both systems lay out by the device's language. A non-goal: mirroring every style by hand to
+  fake a direction Expo Go will not set.
 - **The extension popup takes no library, not `chrome.i18n`**, which follows the browser's language and cannot
   switch at runtime. Only an extension with a popup is asked; the popup is translated, since it is the whole
   interface.
