@@ -99,7 +99,7 @@ when a version's change lives in a sibling it is described there instead:
   | `form` | TanStack Form, or React Hook Form where the target renders with React |
   | `mocking` | MSW |
   | `router` | on React (Vite): React Router or TanStack Router, both declared in code, or React Router's framework mode, with its own build, route modules and generated types |
-  | `store` | Zustand, Redux Toolkit or TanStack Store on React, Next and React Native; Pinia or TanStack Store on Vue; TanStack Store on Svelte; NgRx Signals on Angular; Nano Stores on Astro, but not hosting Solid |
+  | `store` | Zustand, Redux Toolkit or TanStack Store on React, Next and React Native; Pinia or TanStack Store on Vue and Nuxt; TanStack Store on Svelte; NgRx Signals on Angular; Nano Stores on Astro, but not hosting Solid |
   | `libraries` | es-toolkit (the default), ts-pattern and t3-env beside Zod |
 
 - **Languages.** `--languages` takes any of `en`, `ar`, `ja`, `ko`, `zh-CN`, `zh-TW`, off by default, with English
@@ -223,6 +223,7 @@ when a version's change lives in a sibling it is described there instead:
   project is asked its name, framework and questions in turn, and the type safety, agents and plugins questions
   come once.
   `--existing` stays a single repo: it asks no layout, and refuses `--layout monorepo`.
+- `--existing` brings `src/config/linteljs.ts` up to date where the project has one, and never adds it.
 - `--project <name>`, up to 20 times, writes a monorepo in one run: the answer flags after a `--project` apply to
   that project, and the run asks nothing, with or without `--yes`. `--target typescript` opens a package, any other
   target an app.

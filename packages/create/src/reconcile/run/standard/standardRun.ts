@@ -1,5 +1,7 @@
+import { isNil } from 'es-toolkit';
+
 import { type Tree } from '../../../verify/constants';
-import { STANDARD } from '../../constants';
+import { REFRESHED, STANDARD } from '../../constants';
 import {
   type Change,
   type LintConfig,
@@ -11,11 +13,15 @@ import { lintConfigRun } from '../lint-config/lintConfigRun';
 
 const LINT_CONFIG = 'eslint.config.ts';
 
-const isStandard = (path: string): boolean => {
-  return isAgentFile(path) || STANDARD
+const isStandard = (path: string, world: World): boolean => {
+  const isListed = isAgentFile(path) || STANDARD
     .some((pattern) => {
       return matches(path, pattern);
     });
+  const current = world.get(path);
+  const isRefreshed = !isNil(current) && REFRESHED.includes(path);
+
+  return isListed || isRefreshed;
 };
 
 // What a project that already has its source takes: the tooling, and never a starter file. ESLint loads one config, so
@@ -23,7 +29,7 @@ const isStandard = (path: string): boolean => {
 export const standardRun = (tree: Tree, world: World, lintConfigs: readonly LintConfig[]): Change[] => {
   const writes = tree.writes
     .filter(({ path }) => {
-      return isStandard(path);
+      return isStandard(path, world);
     });
   const lintChanges = tree.writes
     .filter(({ path }) => {

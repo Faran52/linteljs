@@ -43,7 +43,6 @@ it('writes the tooling and the agent files, and no starter file', () => {
     'package.json',
     'plugins/linteljs/hooks/hooks.json',
     'react-router.config.ts',
-    'src/config/linteljs.ts',
     'src/typings/customTypes.d.ts',
     'vite.config.ts',
   ];
@@ -52,6 +51,7 @@ it('writes the tooling and the agent files, and no starter file', () => {
     '__mocks__/setupTests.ts',
     'next.config.ts',
     'public/favicon.svg',
+    'src/config/linteljs.ts',
     'src/index.css',
     'src/main.tsx',
   );

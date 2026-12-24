@@ -131,10 +131,7 @@ describe('a project with no config of ours', () => {
         return /^(?:src|public|__mocks__)\//u.test(path);
       });
 
-    expect(source).toStrictEqual([
-      'src/config/linteljs.ts',
-      'src/main.tsx',
-    ]);
+    expect(source).toStrictEqual(['src/main.tsx']);
 
     expect(texts['src/main.tsx']).toBe('mine\n');
     expect(texts['vite.config.ts']).toBe('mine\n');
@@ -143,7 +140,7 @@ describe('a project with no config of ours', () => {
     expect(texts['eslint.config.ts']).toContain('linteljs(');
     expect(texts['linteljs.config.json']).toContain('"layout": "single"');
     expect(texts['package.json']).toMatch(/"name": "@acme\/shop"[^]*"deploy": "\.\/deploy\.sh"[^]*"lint:fix"/u);
-    expect(texts['src/config/linteljs.ts']).toContain('NAME = \'shop\'');
+    expect(texts['README.md']).toContain('# shop\n');
   });
 
   it('names the setup file the new Vitest config runs, and only where it is missing', async () => {
@@ -256,9 +253,9 @@ it.each([
 
   await existingRun(YES, questions, depsOf());
 
-  const record = await textOf('src/config/linteljs.ts');
+  const readme = await textOf('README.md');
 
-  expect(record).toContain('NAME = \'checkout\'');
+  expect(readme).toContain('# checkout\n');
 });
 
 describe('a workspace linteljs wrote', () => {

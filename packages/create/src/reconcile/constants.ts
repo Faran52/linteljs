@@ -248,7 +248,6 @@ export const STANDARD: readonly string[] = [
   'pnpm-workspace.yaml',
   'react-router.config.ts',
   'scripts/**',
-  'src/config/linteljs.ts',
   'src/typings/**',
   'stylelint.config.js',
   'tsconfig.json',
@@ -256,6 +255,9 @@ export const STANDARD: readonly string[] = [
   'vite.config.*',
   'vitest.config.*',
 ];
+
+// What --existing brings up to date and never adds: a starter page alone reads it.
+export const REFRESHED: readonly string[] = ['src/config/linteljs.ts'];
 
 // The merged files an agent reads, relative to the workspace root; a project's own AGENTS.md goes by the root's.
 export const STRIPPED: readonly StripEntry[] = [
