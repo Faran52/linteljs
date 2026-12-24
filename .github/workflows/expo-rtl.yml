@@ -36,7 +36,7 @@ jobs:
       - name: read the app's identifier
         working-directory: ${{ runner.temp }}/rtl/shop
         run: |
-          app_id=$(npx expo config --json | jq --exit-status --raw-output .android.package)
+          app_id=$(pnpm exec expo config --json | jq --exit-status --raw-output .android.package)
           echo "APP_ID=$app_id" >> "$GITHUB_ENV"
 
       # Before the emulator starts, which would share the runner's memory. The template signs a release with its debug key.
@@ -90,7 +90,7 @@ jobs:
       - name: read the app's identifier
         working-directory: ${{ runner.temp }}/rtl/shop
         run: |
-          app_id=$(npx expo config --json | jq --exit-status --raw-output .ios.bundleIdentifier)
+          app_id=$(pnpm exec expo config --json | jq --exit-status --raw-output .ios.bundleIdentifier)
           echo "APP_ID=$app_id" >> "$GITHUB_ENV"
 
       - name: start a simulator

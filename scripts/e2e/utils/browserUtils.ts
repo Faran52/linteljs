@@ -10,8 +10,8 @@ const browserInstalled = once(async (run: Runner, dir: string): Promise<void> =>
   await run({
     step: 'playwright install',
     argv: [
-      'npx',
-      'playwright',
+      // Not npx, which a project that names another manager in devEngines refuses.
+      'node_modules/.bin/playwright',
       'install',
       '--with-deps',
       'chromium',

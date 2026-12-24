@@ -164,6 +164,7 @@ export const casesOf = async (manager: PackageManager, target: string | undefine
     flags: ['--target', EXISTING_TARGET],
     grows: false,
     adopts: true,
+    browses: false,
   };
   const adopted = manager === 'pnpm' && targets.includes(EXISTING_TARGET) ? [existing] : [];
   const cases = [
