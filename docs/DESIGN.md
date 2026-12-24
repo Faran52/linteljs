@@ -993,7 +993,8 @@ on disk, and `apply/` writes the difference.
   resolution depends on what runs the code.
 - TypeScript the project's configs leave out, such as `tests/`, goes into `tsconfig.linteljs.json` as well
   (`outsideUtils.ts`), since the linter fails on a file in no config. That config then extends the project's main one,
-  for its `jsx`, `paths`, `lib` and `types`. Under a root with files, one its source imports must stay out (TS6305), so
+  for its `jsx`, `paths`, `lib` and `types`, and takes in the declarations beside the source, such as a
+  `vite-env.d.ts`, since no import leads to them and a declaration may sit in two configs. Under a root with files, one its source imports must stay out (TS6305), so
   the project's own `tsc --listFilesOnly` says what is read, or `vue-tsc`, which follows a component. Our reading of
   `include` cannot see an import, and without the project's packages nothing is covered and the run says so. Under a
   root that only references others, the linter looks at what each `include` names and not at imports, so that reading is

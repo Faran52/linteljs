@@ -653,6 +653,15 @@ describe('TypeScript no config of the project takes in', () => {
     expect(tooling['include']).toContain('src/**/*');
   });
 
+  it('gives its tests the declarations beside its source', () => {
+    const declaration = 'src/vite-env.d.ts';
+    const tracked = [...TRACKED, declaration];
+    const { contents } = ranOn(LIBRARY_ALONE, new Map(), [], tracked, [...LISTED, declaration]);
+    const { include } = configIn(contents, 'tsconfig.linteljs.json');
+
+    expect(include).toContain(declaration);
+  });
+
   it('knows the globals its tests were written with', () => {
     const world: World = new Map([['package.json', '{ "devDependencies": { "@types/jest": "^30.0.0" } }']]);
     const { contents } = ranOn(LIBRARY_ALONE, world, [], TRACKED, LISTED);

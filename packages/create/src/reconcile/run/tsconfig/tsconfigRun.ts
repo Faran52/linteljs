@@ -31,6 +31,7 @@ import { isBirthOnly } from '../changes/changesRun';
 
 import {
   BUILD_TSCONFIG,
+  DECLARATION,
   GLOBAL_TYPES,
   LINT_CONFIG,
   OLDEST_TARGET,
@@ -331,6 +332,15 @@ const mainOwnerOf = (configs: Configs, owners: readonly string[], tracked: reado
   return main ?? TSCONFIG;
 };
 
+// The declarations beside the source, such as a `vite-env.d.ts`: a test that imports the source needs them too, and no
+// import leads there.
+const declaredIn = (configs: Configs, owner: string, tracked: readonly string[]): string[] => {
+  return tracked
+    .filter((path) => {
+      return DECLARATION.test(path) && isInput(configs, owner, path);
+    });
+};
+
 const uncoveredOf = (outside: readonly string[], builders: readonly string[], isListed: boolean): string[] => {
   if (outside.length === 0) {
     return [];
@@ -498,9 +508,10 @@ const mergedOf = (
 
   const tooling = toolingOf(base, ours, owners, configs);
   const mainOwner = mainOwnerOf(configs, owners, tracked);
+  const declared = declaredIn(configs, mainOwner, tracked);
   const covering = covered.length === 0
     ? tooling
-    : coveringOf(tooling, covered, mainOwner, configs, globalsOf(world));
+    : coveringOf(tooling, [...declared, ...covered], mainOwner, configs, globalsOf(world));
   const toolingText = serializedOf(covering);
   const toolingWrite = writeOf(TOOLING_TSCONFIG, toolingText);
   const splitWrites = split === null ? [] : splitWritesOf(split);
