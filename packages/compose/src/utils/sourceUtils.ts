@@ -1,6 +1,7 @@
 import ts from 'typescript';
 
 import {
+  BASE_FILE,
   BINARY_LEVELS,
   CALLED_FROM,
   COERCING_OPERATORS,
@@ -45,7 +46,7 @@ export interface Purity {
 
 // TSX for every module, so one parser reads a base and its option modules alike.
 export const parse = (text: string): ts.SourceFile => {
-  return ts.createSourceFile('module.tsx', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  return ts.createSourceFile(BASE_FILE, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 };
 
 export const spanOf = (node: ts.Node): Span => {
@@ -127,9 +128,8 @@ export const linesGone = (text: string, span: Span): Span => {
   const isClosing = lines.end === text.length || next
     .trimStart()
     .startsWith('}');
-  const isBlankBefore = before === '' && previous < lines.start;
   const gone: Span = {
-    start: isBlankBefore && isClosing ? previous : lines.start,
+    start: before === '' && isClosing ? previous : lines.start,
     end,
   };
 
@@ -241,9 +241,8 @@ export const collect = <TNode extends ts.Node>(root: ts.Node, test: (node: ts.No
 
 const isTagName = (node: ts.Identifier): boolean => {
   const { parent } = node;
-  const isTag = ts.isJsxOpeningElement(parent) || ts.isJsxSelfClosingElement(parent) || ts.isJsxClosingElement(parent);
 
-  return isTag && parent.tagName === node;
+  return ts.isJsxOpeningElement(parent) || ts.isJsxSelfClosingElement(parent) || ts.isJsxClosingElement(parent);
 };
 
 // An identifier that reads a value or names a type, not one that only spells a member, a key or an HTML tag.
@@ -514,9 +513,9 @@ const isTarget = (node: ts.Node): boolean => {
 export const isWritten = (node: ts.Expression): boolean => {
   const whole = wrappedOf(node);
   const { parent } = whole;
-  const isUpdate = ts.isPrefixUnaryExpression(parent) || ts.isPostfixUnaryExpression(parent);
+  const isPrefixed = ts.isPrefixUnaryExpression(parent) && UPDATES.has(parent.operator);
 
-  return isTarget(whole) || ts.isDeleteExpression(parent) || (isUpdate && UPDATES.has(parent.operator));
+  return isTarget(whole) || ts.isDeleteExpression(parent) || isPrefixed || ts.isPostfixUnaryExpression(parent);
 };
 
 // What a read, a non-null assertion or a tag continues: the chain before it.
@@ -646,7 +645,7 @@ export const fittingOf = (replaced: ts.Node, expression: ts.Expression): Fitting
     return named;
   }
 
-  if (ts.isArrowFunction(parent) && parent.body === replaced) {
+  if (ts.isArrowFunction(parent)) {
     const isWhole = !ts.isObjectLiteralExpression(expression) && levelOf(expression) >= LEVEL.assignment;
 
     return isWhole ? bare : wrapped;

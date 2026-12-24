@@ -195,6 +195,7 @@ describe('linesGone', () => {
     ['a\n\nb\n\nc', 'a\n\nc'],
     ['a\n\nb\nc', 'a\n\nc'],
     ['{\n  b\n\nc', '{\nc'],
+    ['{\n  b\n  \nc', '{\nc'],
     ['b\n\nc', 'c'],
     ['a\nb', 'a\n'],
     ['{\nb', '{\n'],
@@ -221,6 +222,12 @@ describe('reindent', () => {
     expect(moved).toBe('a\n\n  b\n c');
   });
 
+  it('leaves a line of spaces alone as it is', () => {
+    const moved = reindent('a\n      \n    b', '    ', '  ');
+
+    expect(moved).toBe('a\n      \n  b');
+  });
+
   it('answers an empty text as it is', () => {
     const moved = reindent('', '  ', '');
 
@@ -237,6 +244,11 @@ describe('reindent', () => {
       'a template whose later part runs over lines',
       'x = `${a}\n    b ${c}\n    d`\n    + e;',
       'x = `${a}\n    b ${c}\n    d`\n  + e;',
+    ],
+    [
+      'a template with a long first line',
+      'x = [\n    a,\n    `a long first line of text\n    b`,\n    e,\n];',
+      'x = [\n  a,\n  `a long first line of text\n    b`,\n  e,\n];',
     ],
     [
       'a string continued over lines',
@@ -310,6 +322,7 @@ describe('walk and collect', () => {
 describe('isReference and referencesIn', () => {
   it.each([
     ['const { a: b } = c;', ['c']],
+    ['const { a = b } = c;', ['b', 'c']],
     ['x = a.b.c;', ['x', 'a']],
     ['type T = N.M;', ['N']],
     ['x = { a, b: c };', [
@@ -580,6 +593,7 @@ describe('isPure', () => {
     ['a[f()]', false],
     ['f()[0]', false],
     ['`a${f()}`', false],
+    ['`${a}${f()}`', false],
     ['f() ? 1 : 2', false],
     ['a ? f() : 2', false],
     ['a ? 1 : f()', false],
@@ -894,6 +908,11 @@ describe('fittingOf', () => {
       'x = !A;',
       'b.c',
       'b.c',
+    ],
+    [
+      'x = !A;',
+      'b(c)',
+      'b(c)',
     ],
     [
       'x = A ?? 1;',

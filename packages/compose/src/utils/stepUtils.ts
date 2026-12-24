@@ -1,5 +1,7 @@
 import ts from 'typescript';
 
+import { BASE_FILE } from '../constants';
+
 import {
   localsOf,
   resolved,
@@ -297,7 +299,7 @@ export const checked = (file: ts.SourceFile, sources: Sources): ts.SourceFile =>
 export const wellFormed = (text: string): string => {
   const { diagnostics } = ts.transpileModule(text, {
     reportDiagnostics: true,
-    fileName: 'module.tsx',
+    fileName: BASE_FILE,
   });
   const [fault] = [diagnostics].flat();
 
