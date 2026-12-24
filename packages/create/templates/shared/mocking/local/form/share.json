@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../schemas/share.schema.json",
+  "groups": {
+    "create-submit-contact": [
+      "astro-actions",
+      "server-actions"
+    ],
+    "submit-contact": [
+      "form-actions",
+      "react-actions",
+      "react-hook-form",
+      "reactive-forms",
+      "solid-actions",
+      "tanstack-form",
+      "v-model"
+    ]
+  }
+}
