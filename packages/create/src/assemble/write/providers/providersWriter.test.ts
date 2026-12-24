@@ -172,19 +172,33 @@ describe('providersWriter', () => {
     }).toThrow('providers StoreProvider and DataProvider share order 200');
   });
 
-  it('fails a provider without an integer order', () => {
-    const fractional = {
-      ...DATA,
-      order: 1.5,
-    };
-
+  it.each([
+    [
+      'an import',
+      {
+        name: 'DataProvider',
+        order: 300,
+      },
+    ],
+    [
+      'a name',
+      {
+        from: '@lib/providers/data/DataProvider',
+        order: 300,
+      },
+    ],
+    [
+      'an integer order',
+      {
+        ...DATA,
+        order: 1.5,
+      },
+    ],
+    ['any key', 'DataProvider'],
+  ])('fails a provider without %s', (_, provider) => {
     expect(() => {
-      return providersWriter({ providers: [fractional] });
-    }).toThrow('needs a from, a name and an integer order');
-
-    expect(() => {
-      return providersWriter({ providers: ['DataProvider'] });
-    }).toThrow('needs a from, a name and an integer order');
+      return providersWriter({ providers: [provider] });
+    }).toThrow(`provider ${JSON.stringify(provider)} needs a from, a name and an integer order`);
   });
 
   it('fails providers that are not a list', () => {

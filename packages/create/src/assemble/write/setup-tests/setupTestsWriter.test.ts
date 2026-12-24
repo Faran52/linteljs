@@ -68,6 +68,12 @@ describe('setupFilesOf', () => {
     }).toThrow('setup file {"file":"setupI18n.ts","order":1.5} needs a file and an integer order');
   });
 
+  it('fails an entry without a file', () => {
+    expect(() => {
+      return setupFilesOf({ setupFiles: [{ order: 300 }] });
+    }).toThrow('setup file {"order":300} needs a file and an integer order');
+  });
+
   it('fails an entry that is not an object', () => {
     expect(() => {
       return setupFilesOf({ setupFiles: ['setupI18n.ts'] });

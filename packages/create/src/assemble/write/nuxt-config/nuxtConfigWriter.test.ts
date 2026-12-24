@@ -150,7 +150,7 @@ describe('nuxtConfigWriter', () => {
     const closes = text.endsWith(closing);
 
     expect(opens).toBe(true);
-    expect(text).not.toContain('$development');
+    expect(text).toContain("    },\n  },\n  css: ['~/styles/main.css'],");
     expect(closes).toBe(true);
   });
 

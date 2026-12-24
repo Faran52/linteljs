@@ -25,6 +25,10 @@ export const isShare = (value: unknown): value is Share => {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 };
 
+export const isInteger = (value: unknown): value is number => {
+  return Number.isInteger(value);
+};
+
 // Objects merge deep and lists join without repeats, the left's keys and items first; one key at two different
 // values is a clash, the left kept, unless the right overrides.
 const mergeOf = (left: Share, right: Share, rightOverrides: boolean, at = ''): ShareMerge => {

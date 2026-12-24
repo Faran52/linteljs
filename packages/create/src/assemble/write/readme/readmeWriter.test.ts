@@ -119,6 +119,8 @@ describe('readmeWriter on a single project', () => {
     const start = readme.slice(0, opening.length);
 
     expect(start).toBe(opening);
+    expect(readme).toContain('## Where the standard lives\n\n- `eslint.config.ts` calls `linteljs`');
+    expect(readme).toContain('## Git hooks\n\n`pnpm install` installs the git hooks.');
     expect(readme).toMatch(/[^\n]\n$/u);
     expect(readme).not.toContain('{');
     expect(readme).not.toContain('## Native builds');
@@ -131,8 +133,8 @@ describe('readmeWriter on a single project', () => {
     });
 
     expect(readme).toContain('| lint | `pnpm lint:fix`, then `pnpm lint` |\n| build | `pnpm build` |\n| full gate |');
-    expect(readme).not.toContain('`check` runs');
-    expect(readme).not.toContain('stylelint');
+    expect(readme).toContain('| full gate | `pnpm check` |\n\n## Where the standard lives');
+    expect(readme).toContain('`eslint --fix` and a typecheck');
   });
 
   it('promises coverage only where the project measures it', () => {
@@ -203,7 +205,8 @@ describe('readmeWriter on a monorepo', () => {
     ]);
 
     expect(readme).toContain('# shop\n\nA monorepo, created with');
-    expect(readme).toContain('| --- | --- |\n| full gate | `pnpm check` |\n\n`check` runs `root check`.');
+    expect(readme).toContain('## Commands\n\n| what | command |\n| --- | --- |\n| full gate | `pnpm check` |\n\n');
+    expect(readme).toContain('`check` runs `root check`.');
     expect(readme).toContain('It passes on a new project.\n');
     expect(readme).toContain('every project\'s `check`.\n\n### mobile\n\nReact Native (Expo), in `apps/mobile/`.');
     expect(readme).toContain('### core\n\nTypeScript package, no framework, in `packages/core/`.');
@@ -232,6 +235,52 @@ describe('readmeWriter on the agents', () => {
     expect(readme).toContain('`pnpm dlx @linteljs/create sync` rewrites `plugins/linteljs/`');
   });
 
+  it.each([
+    [
+      'claude-code',
+      'Claude Code',
+      '.claude/settings.json',
+    ],
+    [
+      'codex',
+      'Codex',
+      '.agents/plugins/marketplace.json',
+    ],
+    [
+      'copilot',
+      'Copilot',
+      '.github/instructions/',
+    ],
+    [
+      'cursor',
+      'Cursor',
+      '.cursor/rules/',
+    ],
+    [
+      'gemini-cli',
+      'Gemini CLI',
+      '.gemini/settings.json',
+    ],
+    [
+      'antigravity',
+      'Antigravity',
+      '.agents/rules/',
+    ],
+  ])('names the files %s reads', (agent, title, file) => {
+    const readme = singleOf(withAgents([agent]));
+    const section = readme
+      .split(`### ${title}\n\n`)
+      .at(1);
+
+    expect(section).toContain(`\`${file}\``);
+  });
+
+  it('tells what the hooks do where one of the agents runs them', () => {
+    const readme = singleOf(withAgents(['cursor', 'antigravity']));
+
+    expect(readme).toContain('## Agents\n\nThe hooks in `plugins/linteljs/hooks/` deny');
+  });
+
   it('claims no hooks for Antigravity alone', () => {
     const readme = singleOf(withAgents(['antigravity']));
 
@@ -241,8 +290,8 @@ describe('readmeWriter on the agents', () => {
   it('names no agent file where none is picked', () => {
     const readme = singleOf(withAgents([]));
 
-    expect(readme).toContain('- `pnpm dlx @linteljs/create sync` asks before');
-    expect(readme).not.toContain('## Agents');
+    expect(readme).toContain('reaches this project on update.\n- `pnpm dlx @linteljs/create sync` asks before');
+    expect(readme).toMatch(/commitlint checks the message\.\n$/u);
     expect(readme).not.toContain('plugins/linteljs');
   });
 });

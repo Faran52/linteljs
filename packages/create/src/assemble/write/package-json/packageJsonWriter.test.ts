@@ -91,9 +91,12 @@ it('writes the install script as postinstall on yarn, which never runs prepare',
   expect(text).toBe(expected);
 });
 
-it('refuses a script that is neither a string nor a list of strings', () => {
+it.each([
+  ['a number', 1],
+  ['a list holding a number', ['vite', 1]],
+])('refuses a script that is %s, neither a string nor a list of strings', (_, dev) => {
   const writing = (): string => {
-    return packageJsonWriter({ scripts: { dev: 1 } }, VERSIONS, 'pnpm', false);
+    return packageJsonWriter({ scripts: { dev } }, VERSIONS, 'pnpm', false);
   };
 
   expect(writing).toThrow('script dev must be a string or a list of strings');

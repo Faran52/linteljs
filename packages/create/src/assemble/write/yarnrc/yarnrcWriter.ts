@@ -1,4 +1,4 @@
-import { isString, uniq } from 'es-toolkit';
+import { uniq } from 'es-toolkit';
 
 import { rankOf } from '@utils/versionUtils';
 
@@ -23,8 +23,7 @@ export const yarnrcWriter = (shares: readonly Share[], version: string): string 
     .flatMap(installedBy)
     .map((name) => {
       return PEER_EXTENSIONS[name];
-    })
-    .filter(isString);
+    });
   const blocks = uniq(peerExtensions).join('');
   const ageGate = rankOf(version) >= rankOf(AGE_GATE_FLOOR) ? AGE_GATE : '';
 

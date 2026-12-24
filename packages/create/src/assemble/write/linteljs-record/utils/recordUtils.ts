@@ -68,32 +68,37 @@ export const gateRowsOf = (
 };
 
 // The page states what was recorded, not a range to resolve.
-const plain = (range: string | undefined): string | undefined => {
-  return range?.replace(/^[\^~]/u, '');
+const recordedOf = (versions: Readonly<Record<string, string>>, name: string): string => {
+  const range = versions[name];
+
+  if (range === undefined) {
+    throw new Error(`${name} has no version`);
+  }
+
+  return range.replace(/^[\^~]/u, '');
 };
 
-// A row whose version is unknown is left out rather than printed empty.
 export const stackRowsOf = (
   framework: string | undefined,
   host: Host,
   versions: Readonly<Record<string, string>>,
 ): RecordRow[] => {
-  const frameworkRows: [string, string | undefined][] = framework === undefined
+  const frameworkRows: [string, string][] = framework === undefined
     ? []
-    : [[framework, plain(versions[FRAMEWORK_PACKAGES[framework] ?? framework])]];
-  const rows: [string, string | undefined][] = [
-    ['linteljs', plain(versions['@linteljs/eslint-config'])],
+    : [[framework, recordedOf(versions, FRAMEWORK_PACKAGES[framework] ?? framework)]];
+  const rows: [string, string][] = [
+    ['linteljs', recordedOf(versions, '@linteljs/eslint-config')],
     ...frameworkRows,
-    ['typescript', plain(versions['typescript'])],
+    ['typescript', recordedOf(versions, 'typescript')],
     ['node', host.nodeVersion],
     [host.packageManager, host.packageManagerVersion],
   ];
 
   return rows
-    .flatMap(([name, version]) => {
-      const entryRows: RecordRow[] = version === undefined ? [] : [[`name: '${name}'`, `version: '${version}'`]];
+    .map(([name, version]) => {
+      const row: RecordRow = [`name: '${name}'`, `version: '${version}'`];
 
-      return entryRows;
+      return row;
     });
 };
 

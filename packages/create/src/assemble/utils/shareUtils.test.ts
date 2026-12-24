@@ -7,6 +7,7 @@ import {
 import {
   catalogOf,
   hostRecordedOf,
+  isInteger,
   isShare,
   mergedShare,
   pinnedVersionsOf,
@@ -29,6 +30,19 @@ describe('isShare', () => {
     expect(object).toBe(true);
     expect(list).toBe(false);
     expect(empty).toBe(false);
+  });
+});
+
+describe('isInteger', () => {
+  it.each([
+    [300, true],
+    [1.5, false],
+    ['300', false],
+    [undefined, false],
+  ])('reads %s as %s', (value, expected) => {
+    const read = isInteger(value);
+
+    expect(read).toBe(expected);
   });
 });
 

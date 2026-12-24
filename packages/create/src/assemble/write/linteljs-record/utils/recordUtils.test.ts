@@ -80,7 +80,10 @@ describe('stackRowsOf', () => {
   });
 
   it('strips only a leading range sigil from a recorded version', () => {
-    const rows = stackRowsOf(undefined, HOST, { '@linteljs/eslint-config': 'workspace:^' });
+    const rows = stackRowsOf(undefined, HOST, {
+      ...VERSIONS,
+      '@linteljs/eslint-config': 'workspace:^',
+    });
 
     const expected = ['name: \'linteljs\'', 'version: \'workspace:^\''];
     expect(rows).toContainEqual(expected);
@@ -92,6 +95,7 @@ describe('stackRowsOf', () => {
     ['vue', '3.5.0'],
   ])('reads the %s row from the package the framework ships as', (framework, version) => {
     const versions = {
+      ...VERSIONS,
       'solid': '0.0.1',
       'solid-js': '1.9.0',
       'angular': '0.0.1',
@@ -104,14 +108,10 @@ describe('stackRowsOf', () => {
     expect(rows).toContainEqual(expected);
   });
 
-  it('leaves out a row whose version is unknown', () => {
-    const rows = stackRowsOf('react', HOST, {});
-
-    const expected = [
-      ['name: \'node\'', 'version: \'26.9.0\''],
-      ['name: \'pnpm\'', 'version: \'12.4.1\''],
-    ];
-    expect(rows).toEqual(expected);
+  it('refuses a framework with no version', () => {
+    expect(() => {
+      return stackRowsOf('angular', HOST, VERSIONS);
+    }).toThrow('@angular/core has no version');
   });
 });
 

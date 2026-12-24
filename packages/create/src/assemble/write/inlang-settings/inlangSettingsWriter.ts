@@ -6,7 +6,7 @@ import { INLANG_PLUGIN } from './constants';
 
 // Inlang reads its plugin by path, not Node resolution, and a monorepo installs it at the root.
 export const inlangSettingsWriter = (languages: readonly Language[], i18n: string, dir: string): string => {
-  const root = dir === '.' ? '.' : posix.relative(dir, '.');
+  const root = dir === '.' ? '.' : posix.relative(dir, '');
   const settings = {
     '$schema': 'https://inlang.com/schema/project-settings',
     'baseLocale': 'en',

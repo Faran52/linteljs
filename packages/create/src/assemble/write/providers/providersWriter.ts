@@ -2,6 +2,7 @@ import { isString } from 'es-toolkit';
 
 import { quote } from '../../utils/quoteUtils';
 import {
+  isInteger,
   isShare,
   type Share,
   type ShareValue,
@@ -30,9 +31,8 @@ const providerOf = (value: ShareValue): Provider => {
     name,
     order,
   } = entry;
-  const named = isString(from) && isString(name);
 
-  if (!named || typeof order !== 'number' || !Number.isInteger(order)) {
+  if (!isString(from) || !isString(name) || !isInteger(order)) {
     throw new Error(`provider ${JSON.stringify(value)} needs a from, a name and an integer order`);
   }
 

@@ -1,6 +1,9 @@
+import { extname } from 'node:path';
+
 import { isString } from 'es-toolkit';
 
 import {
+  isInteger,
   isShare,
   type Share,
   type ShareValue,
@@ -18,7 +21,7 @@ const setupFileOf = (value: ShareValue): SetupFile => {
     order,
   } = entry;
 
-  if (!isString(file) || typeof order !== 'number' || !Number.isInteger(order)) {
+  if (!isString(file) || !isInteger(order)) {
     throw new Error(`setup file ${JSON.stringify(value)} needs a file and an integer order`);
   }
 
@@ -70,7 +73,7 @@ export const setupTestsWriter = (share: Share): string => {
 
   const lines = setupFiles
     .map(({ file }) => {
-      const specifier = file.replace(/\.tsx?$/u, '');
+      const specifier = file.slice(0, file.length - extname(file).length);
 
       return `import './${specifier}';`;
     });

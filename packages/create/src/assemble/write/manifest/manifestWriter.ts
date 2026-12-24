@@ -1,7 +1,8 @@
+import { pick } from 'es-toolkit';
+
 import {
   type Share,
   shareOf,
-  type ShareValue,
   underlaidShare,
 } from '../../utils/shareUtils';
 
@@ -22,22 +23,7 @@ const orderedOf = (manifest: Share): Share => {
     throw new Error(`manifest key ${unplaced} has no place in the written order`);
   }
 
-  const entries = MANIFEST_KEYS
-    .flatMap((key) => {
-      const value = manifest[key];
-
-      if (value === undefined) {
-        const none: [string, ShareValue][] = [];
-
-        return none;
-      }
-
-      const entry: [string, ShareValue][] = [[key, value]];
-
-      return entry;
-    });
-
-  return Object.fromEntries(entries);
+  return pick(manifest, MANIFEST_KEYS);
 };
 
 // The first browser's manifest is manifest.json; each other browser gets its own, its piece laid over the common keys.
