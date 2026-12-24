@@ -12,6 +12,8 @@ import { execPath } from 'node:process';
 import { run, unpackTarball } from '../../../../scripts/utils/processUtils.ts';
 import { log } from '../../templates/project/scripts/utils/loggerUtils.ts';
 
+import { assertHelp, assertPacked } from './utils/packedUtils.ts';
+
 const root = resolve(import.meta.dirname, '../..');
 const smokeDir = join(root, '.smoke');
 
@@ -20,10 +22,16 @@ log('packing and extracting the tarball');
 const pkgDir = unpackTarball(root, smokeDir);
 const bin = join(pkgDir, 'dist', 'create-linteljs.mjs');
 
+log('comparing the packed templates with the repo');
+
+const packed = assertPacked(root, pkgDir);
+
 log('running the packed binary');
 
 // `run` throws on a non-zero exit.
-run(execPath, [bin, '--help'], smokeDir);
+const help = run(execPath, [bin, '--help'], smokeDir);
+
+assertHelp(help, pkgDir);
 
 // Outside the workspace, so no parent package.json or lockfile is in reach.
 const prefix = join(tmpdir(), 'linteljs-smoke-');
@@ -51,4 +59,4 @@ for (const dir of scratchDirs) {
   });
 }
 
-log('packed artifact smoke test passed: --help and a typescript project with its linteljs.config.json');
+log(`packed artifact smoke test passed: ${String(packed)} templates, every flag in --help, and a typescript project`);
