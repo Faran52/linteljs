@@ -85,13 +85,90 @@ it('adds to a list in brackets', () => {
   expect(merged).toBe('npmPreapprovedPackages: ["@acme/*", "@linteljs/*"] # ours\nenableScripts: false\n');
 });
 
+it('adds to a list in brackets over several lines', () => {
+  const merged = mergeOf('npmPreapprovedPackages: [\n  "@acme/*"\n]\nenableScripts: false\n', `npmPreapprovedPackages:
+  - "@linteljs/*"
+`);
+
+  expect(merged).toBe('npmPreapprovedPackages: [\n  "@acme/*",\n  "@linteljs/*",\n]\nenableScripts: false\n');
+});
+
 it.each([
-  ['bare', 'packageExtensions:'],
-  ['empty', 'packageExtensions: {}'],
-])('fills a %s mapping', (_name, world) => {
+  [
+    'bare',
+    'packageExtensions:',
+    'packageExtensions:',
+  ],
+  [
+    'bare and commented',
+    'packageExtensions: # mine',
+    'packageExtensions: # mine',
+  ],
+  [
+    'empty',
+    'packageExtensions: {}',
+    'packageExtensions:',
+  ],
+  [
+    'spaced and commented',
+    'packageExtensions: {  } # mine',
+    'packageExtensions:  # mine',
+  ],
+])('fills a %s mapping', (_name, world, head) => {
   const merged = mergeOf(world, 'packageExtensions:\n  "a@*":\n    dependencies:\n      b: "1"\n');
 
-  expect(merged).toBe('packageExtensions:\n  "a@*":\n    dependencies:\n      b: "1"\n');
+  expect(merged).toBe(`${head}\n  "a@*":\n    dependencies:\n      b: "1"\n`);
+});
+
+it('fills a bare list', () => {
+  const list = 'npmPreapprovedPackages:\n  - "@linteljs/*"\n';
+  const merged = mergeOf('npmPreapprovedPackages:\n', list);
+
+  expect(merged).toBe(list);
+});
+
+it('reads an entry past the comment and the dash in its line', () => {
+  const world = `npmPreapprovedPackages:
+  - '@linteljs/*' # ours
+nodeLinker: pnp - for now
+`;
+  const merged = mergeOf(world, 'nodeLinker: node-modules\nnpmPreapprovedPackages:\n  - "@linteljs/*"\n');
+
+  expect(merged).toBe(world);
+});
+
+it('takes no commented key for a key, and the depth of a block from its first key', () => {
+  const merged = mergeOf(`#nodeLinker: pnp
+packageExtensions:
+# mine
+    "b@*":
+        dependencies: {}
+# nodeLinker: pnpm
+`, 'nodeLinker: node-modules\npackageExtensions:\n  "a@*":\n    dependencies: {}\n');
+
+  expect(merged).toBe(`#nodeLinker: pnp
+packageExtensions:
+# mine
+    "b@*":
+        dependencies: {}
+    "a@*":
+      dependencies: {}
+nodeLinker: node-modules
+# nodeLinker: pnpm
+`);
+});
+
+it('keeps the bytes of a file that lacks nothing and has no last newline', () => {
+  const merged = mergeOf('enableScripts: false', 'enableScripts: true\n');
+
+  expect(merged).toBe('enableScripts: false');
+});
+
+it('keeps a mapping where the Tree has a value', () => {
+  const world = 'enableScripts: { mine: 1 }\n';
+  const merged = mergeOf(world, 'enableScripts: true\n');
+
+  expect(merged).toBe(world);
 });
 
 it.each([

@@ -1,9 +1,15 @@
 import { unquoted, withListItems } from '../../utils/listUtils';
 
-interface Entry {
+interface Opening {
   key: string;
-  // The key's line, then all that sits under it and the blank lines and comments after.
-  lines: string[];
+  // What stands beside the key, without its comment.
+  value: string;
+}
+
+interface Entry extends Opening {
+  head: string;
+  // All that sits under the head, and the blank lines and comments after.
+  below: string[];
 }
 
 interface Block {
@@ -13,74 +19,98 @@ interface Block {
   indent: number;
 }
 
-const KEY = /^(?<key>"[^"]*"|'[^']*'|[^\s"'#][^#]*?):(?:\s(?<value>.*))?$/u;
+const KEY = /^(?:"[^"]*"|'[^']*'|[^\s"'#][^#]*?):(?!\S)/u;
+
+const EMPTY = /\{\s*\}/u;
 
 const isContent = (line: string): boolean => {
-  const text = line.trim();
-
-  return text !== '' && !text.startsWith('#');
+  return /^\s*[^\s#]/u.test(line);
 };
 
 const isItem = (line: string): boolean => {
-  return /^\s*-(?:\s|$)/u.test(line);
+  return /^\s*-(?!\S)/u.test(line);
 };
 
 const indentOf = (line: string): number => {
   return line.length - line.trimStart().length;
 };
 
+// Of what follows a dash or a colon, so a comment has a space before it.
 const withoutComment = (text: string): string => {
   return text
-    .replace(/(?:^|\s)#.*$/u, '')
+    .replace(/\s#.*/u, '')
     .trim();
 };
 
-const keyOf = (line: string): string => {
+const openingOf = (line: string): Opening | undefined => {
   const text = line.trim();
 
   if (isItem(line)) {
     const item = withoutComment(text.slice(1));
+    const listed: Opening = {
+      key: unquoted(item),
+      value: item,
+    };
 
-    return unquoted(item);
+    return listed;
   }
 
-  const key = KEY.exec(text)?.groups?.['key'] ?? text;
+  const head = KEY.exec(text)?.[0];
 
-  return unquoted(key);
+  if (head === undefined) {
+    return undefined;
+  }
+
+  const key = head.slice(0, -1);
+  const beside = text.slice(head.length);
+  const opening: Opening = {
+    key: unquoted(key),
+    value: withoutComment(beside),
+  };
+
+  return opening;
 };
 
-const valueOf = (line: string): string => {
-  const text = line.trim();
-  const value = KEY.exec(text)?.groups?.['value'] ?? '';
+const linesOf = ({ head, below }: Entry): string[] => {
+  const lines = [head, ...below];
 
-  return withoutComment(value);
+  return lines;
 };
 
 const blockOf = (lines: readonly string[]): Block => {
-  const first = lines.find(isContent) ?? '';
+  const openings = lines
+    .filter((line) => {
+      return openingOf(line) !== undefined;
+    });
+  const [indent = 0] = openings.map(indentOf);
+  const isList = openings
+    .slice(0, 1)
+    .some(isItem);
   const block: Block = {
     lead: [],
     entries: [],
-    isList: isItem(first),
-    indent: indentOf(first),
+    isList,
+    indent,
   };
 
   for (const line of lines) {
     // A list may sit at its own key's depth, so its items open no entry of the mapping around it.
-    const isHead = isContent(line) && indentOf(line) === block.indent && isItem(line) === block.isList;
+    const isBeside = indentOf(line) === indent && isItem(line) === isList;
+    const opening = isBeside ? openingOf(line) : undefined;
     const open = block.entries.at(-1);
 
-    if (isHead) {
+    if (opening !== undefined) {
       block.entries.push({
-        key: keyOf(line),
-        lines: [line],
+        ...opening,
+        head: line,
+        below: [],
       });
     }
     else if (open === undefined) {
       block.lead.push(line);
     }
     else {
-      open.lines.push(line);
+      open.below.push(line);
     }
   }
 
@@ -104,56 +134,57 @@ const inserted = (lines: readonly string[], added: readonly string[]): string[] 
 };
 
 const entryMerge = (own: Entry, tree: Entry, path: string): string[] => {
-  const [head = '', ...children] = own.lines;
-  const ours = tree.lines
-    .slice(1)
-    .filter(isContent);
+  const {
+    value,
+    head,
+    below,
+  } = own;
+  const ours = tree.below.filter(isContent);
 
   // The value of a plain key is the project's.
   if (ours.length === 0) {
-    return own.lines;
+    return linesOf(own);
   }
 
   const block = blockOf(ours);
-  const value = valueOf(head);
+  const isEmpty = value.replace(EMPTY, '') === '';
+
+  if (isEmpty && below.some(isContent)) {
+    const merged = [head, ...blockMerge(below, ours, path)];
+
+    return merged;
+  }
+
+  if (isEmpty) {
+    const opened = head
+      .replace(EMPTY, '')
+      .trimEnd();
+    const filled = [
+      opened,
+      ...shifted(ours, block.indent, indentOf(head) + 2),
+      ...below,
+    ];
+
+    return filled;
+  }
 
   if (value.startsWith('[') && block.isList) {
     const keys = block.entries
       .map(({ key }) => {
         return key;
       });
-    const text = own.lines.join('\n');
+    const text = linesOf(own).join('\n');
     const open = text.indexOf('[');
 
     return withListItems(text, open, keys, path)
       .split('\n');
   }
 
-  if (value.startsWith('{') && !/^\{\s*\}$/u.test(value)) {
+  if (value.startsWith('{')) {
     throw new TypeError(`${path} keeps ${own.key} in braces: write it one key to a line, and run this again`);
   }
 
-  if (value !== '' && !value.startsWith('{')) {
-    return own.lines;
-  }
-
-  if (value === '' && children.some(isContent)) {
-    const merged = [head, ...blockMerge(children, ours, path)];
-
-    return merged;
-  }
-
-  const opened = head
-    .replace(/\{\s*\}/u, '')
-    .trimEnd();
-  const below = shifted(ours, block.indent, indentOf(head) + 2);
-  const filled = [
-    opened,
-    ...below,
-    ...children,
-  ];
-
-  return filled;
+  return linesOf(own);
 };
 
 const blockMerge = (own: string[], tree: readonly string[], path: string): string[] => {
@@ -176,11 +207,11 @@ const blockMerge = (own: string[], tree: readonly string[], path: string): strin
 
       byKey.delete(entry.key);
 
-      return match === undefined ? entry.lines : entryMerge(entry, match, path);
+      return match === undefined ? linesOf(entry) : entryMerge(entry, match, path);
     });
   const missing = [...byKey.values()]
-    .flatMap(({ lines }) => {
-      const said = lines.filter(isContent);
+    .flatMap((entry) => {
+      const said = linesOf(entry).filter(isContent);
 
       return shifted(said, ours.indent, theirs.indent);
     });
