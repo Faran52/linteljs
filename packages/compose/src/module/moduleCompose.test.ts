@@ -1520,9 +1520,27 @@ const MORE_CASES: Case[] = [
     option: 'export const x = 1;\n',
     expected: 'import { size } from \'pkg\';\n\nexport const y = { size: 1 };\n',
   },
+  {
+    name: 'an import the base never reads, kept when the fills drop another binding of its name',
+    base: [
+      'import { size } from \'pkg\';',
+      'import { x } from \'./p\';',
+      '',
+      'export const y = x ? 1 : [2].map((size) => size);',
+      '',
+    ].join('\n'),
+    option: 'export const x = true;\n',
+    expected: 'import { size } from \'pkg\';\n\nexport const y = 1;\n',
+  },
 ];
 
 const MORE_REFUSALS: Refusal[] = [
+  {
+    name: 'a comment directive after another comment on its line, which is no directive',
+    base: 'import { x } from \'./p\';\n\n/* a */ // @lintel:comment ./p#note\nexport const y = x;\n',
+    option: 'export const x = 1;\nexport const note = \'why\';\n',
+    message: /Something of the parameters is left after composing: @lintel:/u,
+  },
   {
     name: 'an attribute written before a rest spread (F15)',
     base: 'import { Card } from \'./p\';\n\nexport const A = ({ id, ...rest }: Props) => '

@@ -1,12 +1,13 @@
-import ts from 'typescript';
-
 import {
+  applied,
   type Copy,
   type Edit,
-  type Written,
-  writtenWith,
+  editOf,
+  plain,
 } from './editUtils';
 import { type Span, spanOf } from './sourceUtils';
+
+import type ts from 'typescript';
 
 // An edit and where what it writes starts in the text it makes.
 interface Placed {
@@ -16,50 +17,51 @@ interface Placed {
 
 const WRITTEN = /\S/u;
 
-const pointAt = (position: number): Span => {
-  const point: Span = {
-    start: position,
-    end: position,
-  };
+const WRITTEN_CHARACTERS = /\S/gu;
 
-  return point;
+// What stands for a character an edit wrote: no source holds it.
+const MARK = '\u0000';
+
+// A token as a map holds it: its length, once for each of its characters, so no part of it and nothing grown from it
+// reads as a token.
+const shapeOf = (length: number): string => {
+  return String
+    .fromCodePoint(length)
+    .repeat(length);
 };
 
-// The runs of what one edit wrote that hold more than whitespace, each trimmed to it. A written text's copies are
-// disjoint and in the order they stand in it, as editUtils builds every one.
-const writtenOf = (edit: Edit, at: number): Span[] => {
-  const end: Copy = {
-    from: 0,
-    to: edit.insert.length,
-    length: 0,
-  };
-  const gaps: Span[] = [];
-  let from = 0;
+// What an edit writes, as a map of it: each character but whitespace marked.
+const markedOf = (insert: string): string => {
+  return insert
+    .replaceAll(WRITTEN_CHARACTERS, (character) => {
+      return MARK.repeat(character.length);
+    });
+};
 
-  const stops = [...edit.copies, end];
-
-  for (const copy of stops) {
-    const gap = edit.insert.slice(from, copy.to);
-    const first = gap.search(WRITTEN);
-
-    if (first !== -1) {
-      const last = gap.length - gap.trimEnd().length;
+// A map of a text, one character for each of its own, as an edit leaves it: `written` stands for what the edit wrote,
+// but the runs the edit copies keep what the map has for them.
+const mappedBy = (map: string, edit: Edit, written: string): Edit => {
+  const kept = edit.copies
+    .map(({
+      from,
+      to,
+      length,
+    }) => {
       const span: Span = {
-        start: at + from + first,
-        end: at + copy.to - last,
+        start: to,
+        end: to + length,
       };
+      const held = plain(map.slice(from, from + length));
 
-      gaps.push(span);
-    }
+      return editOf(span, held);
+    });
+  const mapped = plain(applied(written, kept));
 
-    from = copy.to + copy.length;
-  }
-
-  return gaps;
+  return editOf(edit, mapped);
 };
 
 // Where an edit took out more than whitespace: right after the copy before what it took, else where it starts.
-const removedOf = (text: string, edit: Edit, at: number): Span[] => {
+const removedOf = (text: string, edit: Edit, at: number): number[] => {
   const ordered = edit.copies
     .toSorted((left, right) => {
       return left.from - right.from;
@@ -69,24 +71,29 @@ const removedOf = (text: string, edit: Edit, at: number): Span[] => {
     to: 0,
     length: 0,
   };
-  const points: Span[] = [];
   let from = edit.start;
   let point = at;
 
   const stops = [...ordered, end];
 
-  for (const copy of stops) {
-    const taken = text.slice(from, copy.from);
+  return stops
+    .map((copy) => {
+      const gap = {
+        taken: text.slice(from, copy.from),
+        point,
+      };
 
-    if (WRITTEN.test(taken)) {
-      points.push(pointAt(point));
-    }
+      from = Math.max(from, copy.from + copy.length);
+      point = at + copy.to + copy.length;
 
-    from = Math.max(from, copy.from + copy.length);
-    point = at + copy.to + copy.length;
-  }
-
-  return points;
+      return gap;
+    })
+    .filter(({ taken }) => {
+      return WRITTEN.test(taken);
+    })
+    .map((gap) => {
+      return gap.point;
+    });
 };
 
 // Where a position lands: past every edit before it, and inside one, where a copy carries it or where the edit starts.
@@ -110,76 +117,55 @@ const pointIn = (placed: readonly Placed[], position: number): number => {
   return landed;
 };
 
-// Each piece of a span that runs carry unchanged, where it lands.
-const spansIn = (runs: readonly Copy[], span: Span): Span[] => {
-  return runs
-    .flatMap((run) => {
-      const start = Math.max(span.start, run.from);
-      const end = Math.min(span.end, run.from + run.length);
-      const kept: Span[] = end > start
-        ? [{
-            start: run.to + start - run.from,
-            end: run.to + end - run.from,
-          }]
-        : [];
-
-      return kept;
-    });
-};
-
-const isPoint = (mark: Span): boolean => {
-  return mark.start === mark.end;
-};
-
-const isSame = (left: Span, right: Span): boolean => {
-  return left.start === right.start && left.end === right.end;
-};
-
 /**
  * Tokens and what filling wrote, carried through every edit of a text exactly: a token keeps its identity while no
  * edit covers it or an edit carries it whole, and a span is touched when an edit wrote into it or took something out
  * of it. Whitespace alone, as a reindent writes, is not written.
  */
 export class Follower {
-  private tracked: Span[] = [];
+  // The text with each tracked token in its shape.
+  private tracked: string;
 
-  private marks: Span[] = [];
+  // The text with each character an edit wrote marked.
+  private written: string;
+
+  // Where edits took something out.
+  private removed = new Set<number>();
+
+  public constructor(text: string) {
+    this.tracked = text;
+    this.written = text;
+  }
 
   // A token of the text as it now stands.
   public track(node: ts.Node): void {
-    this.tracked.push(spanOf(node));
+    const { start, end } = spanOf(node);
+
+    this.tracked = this.tracked.slice(0, start) + shapeOf(end - start) + this.tracked.slice(end);
   }
 
   // Whether a node is, whole, a token that was tracked.
   public has(node: ts.Node): boolean {
-    const span = spanOf(node);
+    const { start, end } = spanOf(node);
 
-    return this.tracked
-      .some((tracked) => {
-        return isSame(tracked, span);
-      });
+    return this.tracked.slice(start, end) === shapeOf(end - start);
   }
 
   // Whether edits wrote into a node, or took something out from inside it.
   public isTouched(node: ts.Node): boolean {
     const { start, end } = spanOf(node);
-
-    return this.marks
-      .some((mark) => {
-        return isPoint(mark) ? mark.start > start && mark.start < end : mark.start < end && mark.end > start;
+    const isCut = this.removed
+      .values()
+      .some((point) => {
+        return point > start && point < end;
       });
+
+    return isCut || this.written
+      .slice(start, end)
+      .includes(MARK);
   }
 
   public readonly follow = (text: string, edits: readonly Edit[]): void => {
-    const whole: Written = {
-      insert: text,
-      copies: [{
-        from: 0,
-        to: 0,
-        length: text.length,
-      }],
-    };
-    const runs = writtenWith(whole, edits).copies;
     const placed: Placed[] = [];
     let shift = 0;
 
@@ -195,41 +181,27 @@ export class Follower {
       shift += edit.insert.length - edit.end + edit.start;
     }
 
-    const tracked = this.tracked
-      .flatMap((span) => {
-        return spansIn(runs, span)
-          .filter((landed) => {
-            return landed.end - landed.start === span.end - span.start;
-          });
-      });
-    const moved = this.marks
-      .filter(isPoint)
-      .map((mark) => {
-        const landed = pointIn(placed, mark.start);
-
-        return pointAt(landed);
-      });
-    const carried = this.marks
-      .filter((mark) => {
-        return !isPoint(mark);
-      })
-      .flatMap((mark) => {
-        return spansIn(runs, mark);
+    const moved = [...this.removed]
+      .map((point) => {
+        return pointIn(placed, point);
       });
     const added = placed
       .flatMap(({ edit, at }) => {
-        const written = writtenOf(edit, at);
-        const removed = removedOf(text, edit, at);
+        return removedOf(text, edit, at);
+      });
+    const tracked = edits
+      .map((edit) => {
+        return mappedBy(this.tracked, edit, edit.insert);
+      });
+    const written = edits
+      .map((edit) => {
+        const marked = markedOf(edit.insert);
 
-        return written.concat(removed);
+        return mappedBy(this.written, edit, marked);
       });
 
-    this.tracked = tracked;
-
-    this.marks = [
-      ...moved,
-      ...carried,
-      ...added,
-    ];
+    this.removed = new Set([...moved, ...added]);
+    this.tracked = applied(this.tracked, tracked);
+    this.written = applied(this.written, written);
   };
 }

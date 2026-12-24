@@ -136,7 +136,7 @@ const withComments = (text: string, sources: Sources): string => {
 
 const beforeOf = (base: string, file: ts.SourceFile, sources: Sources): Before => {
   const checker = scopeOf(file, sources.modules, sources.held);
-  const follower = new Follower();
+  const follower = new Follower(file.text);
 
   trackRead(file, checker, follower);
 

@@ -91,7 +91,7 @@ const nodeAt = (file: ts.SourceFile, shown: string, from = 0): ts.Node => {
 
 // Each identifier from `$` tracked, one edit list applied, and where each tracked one is still followed.
 const followed = (before: string, edits: readonly Edit[]): number[] => {
-  const follower = new Follower();
+  const follower = new Follower(before);
 
   const identifiers = collect(parse(before), ts.isIdentifier);
 
@@ -116,7 +116,7 @@ const followed = (before: string, edits: readonly Edit[]): number[] => {
 
 describe('Follower', () => {
   it('follows nothing it was not asked to', () => {
-    const follower = new Follower();
+    const follower = new Follower('a;');
     const file = parse('a;');
 
     follower.follow('a;', []);
@@ -203,7 +203,7 @@ describe('Follower', () => {
 
   it('follows the token itself, never another of its name a diff would pair it with', () => {
     const text = 'f($a); f($a);';
-    const follower = new Follower();
+    const follower = new Follower(text);
     const file = parse(text);
     const [first] = collect(file, ts.isIdentifier)
       .filter((identifier) => {
@@ -223,10 +223,23 @@ describe('Follower', () => {
     expect(isFollowed).toBe(false);
   });
 
+  it('takes no node that only ends as a token does for that token', () => {
+    const file = parse('f.$a;');
+    const follower = new Follower(file.text);
+    const token = nodeAt(file, '$a');
+
+    follower.track(token);
+
+    const whole = nodeAt(file, 'f.$a');
+    const isFollowed = follower.has(whole);
+
+    expect(isFollowed).toBe(false);
+  });
+
   it('follows a token through two edit lists in turn', () => {
     const first = 'f($a);';
     const middle = 'g(1); f($a);';
-    const follower = new Follower();
+    const follower = new Follower(first);
 
     const tracked = nodeAt(parse(first), '$a');
 
@@ -243,7 +256,7 @@ describe('Follower', () => {
 
 // Whether an edit list touched the first node of the text it makes that reads `node`.
 const touched = (before: string, edits: readonly Edit[], node: string): boolean => {
-  const follower = new Follower();
+  const follower = new Follower(before);
 
   follower.follow(before, edits);
 
@@ -413,7 +426,7 @@ describe('Follower.isTouched', () => {
     const first = 'x = a; y = 1;';
     const second = 'x = f(b); y = 1;';
     const third = 'z = 0; x = g(f(b)); y = 1;';
-    const follower = new Follower();
+    const follower = new Follower(first);
 
     follower.follow(first, [swap(first, 'a', 'f(b)')]);
     follower.follow(second, [swap(second, '', 'z = 0; '), wrap(second, 'f(b)', 'g(', ')')]);
@@ -441,7 +454,7 @@ describe('Follower.isTouched', () => {
     const third = 'q; x = [a, c];';
     const fourth = 'q; x = ([a, c]);';
     const fifth = 'q; x = ([d, c]);';
-    const follower = new Follower();
+    const follower = new Follower(first);
 
     follower.follow(first, [swap(first, ', b', '')]);
     follower.follow(second, [swap(second, '', 'q; ')]);
@@ -473,7 +486,7 @@ describe('Follower.isTouched', () => {
 
 // Where something was taken out of `before`, then where that lands as `next` is rewritten from `start` to `end`.
 const landedOf = (before: string, taken: string, start: number, end: number, parts: [number, number][]): Follower => {
-  const follower = new Follower();
+  const follower = new Follower(before);
   const next = applied(before, [swap(before, taken, '')]);
 
   follower.follow(before, [swap(before, taken, '')]);
@@ -481,6 +494,89 @@ const landedOf = (before: string, taken: string, start: number, end: number, par
 
   return follower;
 };
+
+// A text two edit lists make, something taken out of the first, the second moving where that was.
+const MOVED: [string, string, (text: string) => Edit[], string, boolean][] = [
+  [
+    'before an edit that grows the text',
+    'q([a, z, b], c);',
+    (text) => {
+      const edits = [swap(text, 'c', 'long')];
+
+      return edits;
+    },
+    '[a, b]',
+    true,
+  ],
+  [
+    'after an edit past the start of the text that shrinks it',
+    'q(long, [a, z, b]);',
+    (text) => {
+      const edits = [swap(text, 'long', 'c')];
+
+      return edits;
+    },
+    '[a, b]',
+    true,
+  ],
+  [
+    'after an edit that shrinks the text, in a node before one of its own length',
+    'q(long, [a, z, b], [d, e]);',
+    (text) => {
+      const edits = [swap(text, 'long', 'c')];
+
+      return edits;
+    },
+    '[d, e]',
+    false,
+  ],
+  [
+    'inside an edit that carries neither side of it',
+    'q(long, [a z  b]);',
+    (text) => {
+      const edits = [swap(text, 'long', 'c'), rewritten(text, 10, 13, [' '])];
+
+      return edits;
+    },
+    '[a b]',
+    true,
+  ],
+  [
+    'inside a run an edit carries after another run',
+    'q(k, abz.cd);',
+    (text) => {
+      const edits = [
+        rewritten(text, 2, 10, [
+          [2, 3],
+          '     ',
+          [3, 10],
+        ]),
+      ];
+
+      return edits;
+    },
+    'ab.cd',
+    true,
+  ],
+];
+
+describe('Follower.isTouched, where a later edit list moves a place something was taken out', () => {
+  it.each(MOVED)('follows it %s', (_name, before, editsOf, node, expected) => {
+    const follower = new Follower(before);
+    const taken = before.includes('z, ') ? 'z, ' : 'z';
+    const first = [swap(before, taken, '')];
+    const next = applied(before, first);
+    const second = editsOf(next);
+
+    follower.follow(before, first);
+    follower.follow(next, second);
+
+    const file = parse(applied(next, second));
+    const isTouched = follower.isTouched(nodeAt(file, node));
+
+    expect(isTouched).toBe(expected);
+  });
+});
 
 // The whitespace an edit writes beside `c`, and the runs a later edit carries to put it inside `d .e`.
 const SPACED: [string, string, [number, number][]][] = [
@@ -555,7 +651,7 @@ describe('Follower.isTouched, where an edit that carries runs moves a place some
     parts,
   ) => {
     const first = 'f(a, d.e);';
-    const follower = new Follower();
+    const follower = new Follower(first);
     const second = applied(first, [swap(first, 'a', insert)]);
     const end = second.indexOf(')');
 
@@ -571,7 +667,7 @@ describe('Follower.isTouched, where an edit that carries runs moves a place some
   it('carries no part of what an edit wrote that no run holds', () => {
     const first = 'q(v.n, k);';
     const second = 'q(w.n, k);';
-    const follower = new Follower();
+    const follower = new Follower(first);
 
     follower.follow(first, [swap(first, 'v', 'w')]);
 

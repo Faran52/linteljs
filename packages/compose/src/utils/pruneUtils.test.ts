@@ -27,7 +27,7 @@ const prunedAfter = (base: string, from: string, to: string, options: Record<str
   });
   const start = parse(sources.body);
   const checker = scopeOf(start, sources.modules, sources.held);
-  const follower = new Follower();
+  const follower = new Follower(start.text);
 
   trackRead(start, checker, follower);
 
