@@ -10,6 +10,7 @@ import { parsedAs } from '@utils/objectUtils';
 import { rankOf } from '@utils/versionUtils';
 
 import { isShare, stringRecordOf } from '@assemble/utils/shareUtils';
+import { Refused } from '@choices/errors/refused/refusedError';
 import { readIfPresent } from '@disk';
 import { type Change, type World } from '@reconcile/types';
 
@@ -172,9 +173,14 @@ describe('requiredRunOf', () => {
     '@angular/build': '~22.3.2',
     '@angular/compiler-cli': '^22.3.4',
     '@angular/core': '^22.3.4',
+    '@vitejs/plugin-react': '^6.3.1',
     '@vitest/eslint-plugin': '^1.6.28',
     'next': '^16.5.3',
+    'react': '^19.3.1',
+    'react-router': '^8.5.5',
     'typescript': '~6.0.3',
+    'vite': '^8.4.5',
+    'vitest': '^5.1.2',
   };
 
   const takenFrom = (held: Record<string, string>) => {
@@ -208,31 +214,58 @@ describe('requiredRunOf', () => {
     });
   };
 
-  it('moves what a package of ours needs, what that brings, and what is released with it', () => {
+  it('moves the tools a package of ours needs, and what that brings', () => {
     const { changes, notices } = takenFrom({
-      '@angular/build': '^21.1.0',
-      '@angular/compiler-cli': '^21.1.0',
-      '@angular/core': '^21.1.0',
+      '@vitejs/plugin-react': '^4.3.0',
       'next': '^15.5.0',
       'typescript': '~5.9.2',
+      'vite': '^5.4.0',
+      'vitest': '^5.1.2',
     });
 
     const settled = manifestChange({
       '@vitest/eslint-plugin': '^1.6.28',
-      '@angular/build': '~22.3.2',
-      '@angular/compiler-cli': '^22.3.4',
-      '@angular/core': '^22.3.4',
+      '@vitejs/plugin-react': '^6.3.1',
       'next': '^15.5.0',
       'typescript': '~6.0.3',
+      'vite': '^8.4.5',
+      'vitest': '^5.1.2',
     });
 
     expect(changes).toStrictEqual([settled]);
 
     expect(notices).toStrictEqual([`package.json takes our version of these packages, which the setup cannot do without:
     typescript: ~5.9.2 -> ~6.0.3 (@vitest/eslint-plugin needs 6.0 or later, and npm refuses to install them together)
-    @angular/build: ^21.1.0 -> ~22.3.2 (typescript needs 22.0 or later, and npm refuses to install them together)
-    @angular/core: ^21.1.0 -> ^22.3.4 (@angular/build needs 22.0 or later, and npm refuses to install them together)
-    @angular/compiler-cli: ^21.1.0 -> ^22.3.4 (released with @angular/core)`]);
+    vite: ^5.4.0 -> ^8.4.5 (vitest needs 6.4 or later, and npm refuses to install them together)
+    @vitejs/plugin-react: ^4.3.0 -> ^6.3.1 (vite needs 5.2 or later, and npm refuses to install them together)`]);
+  });
+
+  it('stops where a package of ours needs a newer framework, naming it and the ways on', () => {
+    expect(() => {
+      takenFrom({
+        'react': '^18.3.1',
+        'react-router': '^8.5.5',
+        'typescript': '~5.9.2',
+      });
+    }).toThrow(new Refused(`nothing was written: this setup needs a newer major version of the framework your app is \
+written in, and your code may have to change for it.
+    react: ^18.3.1 -> ^19.3.1 (react-router needs 19.2 or later, and npm refuses to install them together)
+  Upgrade it first with its own upgrade guide and run this again, or run create --existing in a terminal and answer \
+Yes, which changes the version numbers and not your code.`));
+  });
+
+  it('stops where the need for one comes from a tool it moves, and names no tool on the way', () => {
+    const stopped = (): void => {
+      takenFrom({
+        '@angular/build': '^21.1.0',
+        '@angular/compiler-cli': '^21.1.0',
+        '@angular/core': '^21.1.0',
+        'typescript': '~5.9.2',
+      });
+    };
+
+    expect(stopped).toThrow('@angular/core: ^21.1.0 -> ^22.3.4 (@angular/build needs 22.0 or later');
+    expect(stopped).not.toThrow('typescript: ');
   });
 
   it('takes a version away where the lint config cannot read it', () => {

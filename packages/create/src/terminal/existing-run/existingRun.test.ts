@@ -366,6 +366,26 @@ describe('a package a major behind', () => {
     expect(repeated).toContainEqual(expect.stringContaining('vitest: ^4.0.0, where linteljs sets up ^5.'));
   });
 
+  it('stops --yes before any write where the setup needs a newer framework', async () => {
+    const manifest = '{ "dependencies": { "react": "^18.3.1", "react-dom": "^18.3.1" } }\n';
+
+    await writeFile(join(root, 'package.json'), manifest);
+
+    const run = existingRun({
+      ...YES,
+      answers: {
+        target: 'vite-react',
+        router: 'react-router',
+      },
+    }, questions, depsOf());
+
+    await expect(run).rejects.toThrow('react: ^18.3.1 -> ^19.');
+
+    const texts = await textsUnder();
+
+    expect(texts).toStrictEqual({ 'package.json': manifest });
+  });
+
   it('is asked about once, and moves on a yes', async () => {
     const first = scriptedPrompter();
 

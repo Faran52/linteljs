@@ -948,8 +948,9 @@ on disk, and `apply/` writes the difference.
   code on that version. The standard is built both ways, and where the two `package.json` part is what one question
   lists. Under `--yes` the run takes ours only where a need in `PEER_NEEDS` or `GATE_NEEDS` is missed, since a project
   that npm refuses or whose lint cannot load is no use to anyone, and again for each need that move brings, until none
-  is left (`requiredRunOf`): Vite 8 brings a newer `@vitejs/plugin-react`, TypeScript 6 brings Angular 22 and the
-  packages released with it. The rest of the user's stay. `PEER_NEEDS` and `GATE_NEEDS`
+  is left (`requiredRunOf`): Vite 8 brings a newer `@vitejs/plugin-react`. The rest of the user's stay. A move that ends
+  at one of `FRAMEWORKS`, as TypeScript 6 does at Angular 22, stops the run before any write: create changes the version
+  and runs no migration, so nobody there would see the app break. `PEER_NEEDS` and `GATE_NEEDS`
   (`terminal/existing-run/constants.ts`) are the peer ranges a run can break by keeping one. A package released in step
   with one the project keeps goes in at that one's release (`RELEASED_WITH`): `@vitest/coverage-v8` by Vitest,
   `jest-expo` by the Expo SDK, Angular's compiler and build by `@angular/core`, `@react-router/*` by `react-router`.

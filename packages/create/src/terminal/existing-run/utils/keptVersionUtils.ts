@@ -6,8 +6,8 @@ import {
   type Share,
   stringRecordOf,
 } from '@assemble/utils/shareUtils';
+import { Refused } from '@choices/errors/refused/refusedError';
 import { needsRun } from '@reconcile/run/needs/needsRun';
-import { RELEASED_WITH } from '@reconcile/run/standard/constants';
 import { isBehind, stepOf } from '@reconcile/run/utils/moveUtils';
 import {
   type Change,
@@ -18,9 +18,12 @@ import { jsonObjectOf } from '@reconcile/utils/jsonUtils';
 
 import { type Tree, type TreeWrite } from '../../../verify/constants';
 import {
+  FRAMEWORKS,
   GATE_NEEDS,
   type PackageNeed,
   PEER_NEEDS,
+  STOPPED,
+  UPGRADING,
 } from '../constants';
 
 import {
@@ -138,15 +141,6 @@ const needsOf = (move: AskedMove, packages: Strings, ours: Strings): string[] =>
   return needs;
 };
 
-const reasonsOf = (move: AskedMove, packages: Strings, ours: Strings, taken: readonly string[]): string[] => {
-  const lead = RELEASED_WITH.get(move.name)
-    ?.lead;
-  const released = lead !== undefined && taken.includes(lead) ? [`released with ${lead}`] : [];
-  const reasons = [...needsOf(move, packages, ours), ...released];
-
-  return reasons;
-};
-
 const lineOf = (title: string, notes: readonly string[]): string => {
   const noted = notes.length === 0 ? '' : ` (${notes.join('; ')})`;
 
@@ -246,7 +240,8 @@ export const keptNoticesOf = (moves: readonly AskedMove[], {
   return notices;
 };
 
-// Moves only what ours cannot install or run without. One move may bring the need for another.
+// Moves only what ours cannot install or run without. One move may bring the need for another, and one that ends at the
+// app's framework stops the run.
 export const requiredRunOf = (
   world: World,
   tree: Tree,
@@ -256,6 +251,7 @@ export const requiredRunOf = (
   const ours = offeredBy(tree);
   const taken: string[] = [];
   const lines: string[] = [];
+  const stops: string[] = [];
   let changes = changesTaking(taken);
   let isSettled = false;
 
@@ -263,7 +259,7 @@ export const requiredRunOf = (
     const packages = packagesIn(manifestAfter(world, changes));
     const required = askedMovesOf(world, changes, moved)
       .filter((move) => {
-        return !taken.includes(move.name) && reasonsOf(move, packages, ours, taken).length > 0;
+        return !taken.includes(move.name) && needsOf(move, packages, ours).length > 0;
       });
 
     for (const move of required) {
@@ -272,14 +268,20 @@ export const requiredRunOf = (
         from,
         to,
       } = move;
-      const reasons = reasonsOf(move, packages, ours, taken);
+      const needs = needsOf(move, packages, ours);
+      const line = lineOf(`${name}: ${from} -> ${to}`, needs);
+      const found = FRAMEWORKS.includes(name) ? stops : lines;
 
-      lines.push(lineOf(`${name}: ${from} -> ${to}`, reasons));
+      found.push(line);
       taken.push(name);
     }
 
     isSettled = required.length === 0;
     changes = changesTaking(taken);
+  }
+
+  if (stops.length > 0) {
+    throw new Refused(`${STOPPED}${stops.join('')}\n  ${UPGRADING}`);
   }
 
   const title = 'package.json takes our version of these packages, which the setup cannot do without:';
