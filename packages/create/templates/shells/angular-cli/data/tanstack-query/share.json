@@ -3,9 +3,6 @@
   "dependencies": [
     "@tanstack/angular-query"
   ],
-  "devDependencies": [
-    "@tanstack/eslint-plugin-query"
-  ],
   "providers": [
     {
       "from": "@lib/providers/data/data-provider",

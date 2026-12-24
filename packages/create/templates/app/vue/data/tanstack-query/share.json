@@ -3,9 +3,6 @@
   "dependencies": [
     "@tanstack/vue-query"
   ],
-  "devDependencies": [
-    "@tanstack/eslint-plugin-query"
-  ],
   "tsconfig": {
     "compilerOptions": {
       "paths": {

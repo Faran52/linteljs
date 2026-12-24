@@ -3,9 +3,6 @@
   "dependencies": [
     "@tanstack/solid-query"
   ],
-  "devDependencies": [
-    "@tanstack/eslint-plugin-query"
-  ],
   "providers": [
     {
       "from": "./data/DataProvider",

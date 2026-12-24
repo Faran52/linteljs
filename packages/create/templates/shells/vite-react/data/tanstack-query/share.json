@@ -2,11 +2,5 @@
   "$schema": "../../../../schemas/share.schema.json",
   "dependencies": [
     "@tanstack/react-query"
-  ],
-  "devDependencies": [
-    "@tanstack/eslint-plugin-query"
-  ],
-  "eslint": {
-    "data": "tanstack-query"
-  }
+  ]
 }

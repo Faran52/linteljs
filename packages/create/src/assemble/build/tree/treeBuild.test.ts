@@ -2343,6 +2343,32 @@ const shareParsed = (text: string): Share => {
   return share;
 };
 
+it.each([
+  'vite-react',
+  'next',
+  'vite-vue',
+  'nuxt',
+  'sveltekit',
+  'vite-solid',
+  'angular-cli',
+  'astro',
+  'expo',
+])('lints a %s project that fetches with TanStack Query under its rules', async (target) => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, target);
+  const plan = plannedOf(questions, catalog, {
+    target,
+    data: 'tanstack-query',
+  }, 'demo-app');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const packageJson = shareParsed(writtenOf(tree, 'package.json'));
+  const devDependencies = stringRecordOf(packageJson, 'devDependencies');
+  const eslintConfig = writtenOf(tree, 'eslint.config.ts');
+
+  expect(devDependencies).toHaveProperty(['@tanstack/eslint-plugin-query']);
+  expect(eslintConfig).toContain('data: \'tanstack-query\'');
+});
+
 it.each(['fetch', 'tanstack-query'])('aliases in the nuxt config what tsconfig.json paths, with data from %s', async (
   data,
 ) => {

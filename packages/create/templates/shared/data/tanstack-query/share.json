@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../schemas/share.schema.json",
+  "devDependencies": [
+    "@tanstack/eslint-plugin-query"
+  ],
+  "eslint": {
+    "data": "tanstack-query"
+  }
+}
