@@ -95,7 +95,7 @@ the target offers it. Passing any answer flag makes the run non-interactive, wit
 
 | Question | Flag | Choices | Default |
 | --- | --- | --- | --- |
-| Project name | positional | a valid npm package name, scoped or not; the directory drops the scope | the directory's; with `--existing`, the name `package.json` records first |
+| Project name | positional | a valid npm package name, scoped or not; the directory drops the scope | asked in a terminal, else the directory's; with `--existing`, the name `package.json` records first |
 | Framework | `--target` | `vite-react`, `next`, `vite-vue`, `nuxt`, `sveltekit`, `vite-solid`, `angular-cli`, `astro`, `vite-crx`, `expo`, `typescript` | `vite-react` |
 | Browser | `--browser` | `chrome`, `firefox` (vite-crx) | `chrome` |
 | Package for | `--browsers` | `chrome`, `firefox` (vite-crx); each one past the main browser gets its own manifest | the main browser |
@@ -142,7 +142,7 @@ npx @linteljs/create my-app --target sveltekit --libraries zod,es-toolkit
 ```
 
 Without a terminal, a run needs `--yes` or an answer flag; a name alone writes nothing and exits 1. With no name
-it takes the directory's. A first argument of `sync` is the command, never a project's name. Ctrl+C writes nothing.
+a terminal run asks for one, and `--yes` or a run that asks nothing takes the directory's. A first argument of `sync` is the command, never a project's name. Ctrl+C writes nothing.
 
 ## Monorepos
 

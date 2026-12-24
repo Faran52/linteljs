@@ -31,8 +31,8 @@ when a version's change lives in a sibling it is described there instead:
 - **The generated ESLint config is `eslint.config.ts`, calling `linteljs` from `@linteljs/eslint-config`.**
   `jiti` is a new dev dependency, which ESLint loads a TypeScript config through. `sync` offers to move the old
   `eslint.config.js` to `.bak` and write the new file, and offers `jiti` with the `@linteljs/eslint-config`
-  peers. It passes the answers as `linteljs` options: `framework` (`expo` on React Native, `astro` with
-  the hosted framework as `islands`, the hosted framework itself on a web extension), `testing`, `e2e` and `stories`, with
+  peers. It passes the answers as `linteljs` options: `framework` (`expo` on React Native; `astro`, or
+  `vite-crx` on a web extension, with the hosted framework as `islands`), `testing`, `e2e` and `stories`, with
   `eslint-plugin-playwright` or `eslint-plugin-storybook` as a dev dependency, `router`, `data`, `styling` and
   `tailwind: { entryPoint }` where the target has a stylesheet. Next and Nuxt no longer list their build
   output in `ignores`: their layers ignore it.
@@ -60,8 +60,8 @@ when a version's change lives in a sibling it is described there instead:
   - `--yes` accepts every step. Without a terminal and without `--yes`, a step writes nothing, says so on stderr,
     and the run exits 1. Declining exits 0.
   - Every other file, `.github/workflows/ci.yml`, `scripts/` and the manager files included, is the project's after `create`;
-    `create --existing` reapplies them, but for the build and framework configs, the test setup and `ci.yml`, which are
-    written once.
+    `create --existing` reapplies them, asking before it replaces one that differs and keeping yours as a `.bak`, but for
+    the build and framework configs, the test setup and `ci.yml`, which are written once.
 - **The web extension asks no form, data or mocking question.** It renders no contact page, so those answers
   wrote dependencies nothing used. A `linteljs.config.json` for `vite-crx` that carries `form`, `data` or
   `mocking` is now refused; remove the key. The hosted framework still brings its plugin, `tsconfig` and lint layer.
@@ -75,25 +75,10 @@ when a version's change lives in a sibling it is described there instead:
   held as before.
 - `--e2e` (`playwright`, or `maestro` on expo) and `--stories` (`storybook`) are asked per project and
   recorded in `linteljs.config.json`; the files they emit arrive in a later release.
-- Nuxt is a target.
-- Nuxt renders the contact page with a form library, Vue's `ContactView` at `/contact`, and under MSW starts
-  the browser worker from `plugins/msw.client.ts` in development, so the form posts to `/api/contact`.
-- Nuxt runs its suites inside Nuxt, through `@nuxt/test-utils` and its `nuxt` environment, so auto-imports
-  resolve in a test as they do in the app; suites replace them with `mockNuxtImport`.
-- Nuxt's components use Nuxt auto-imports: no import of `computed`, `ref`, `useRoute` or a component `.vue`
-  file, and `nuxt.config.ts` registers `src/components/` by file name alone (`<AppButton>`), `.vue` files only.
-- Astro hosting React renders the contact page with a form library, React's `ContactPage` as an island at
-  `/contact`, and under MSW starts the browser worker from the page in development, so the form posts to
-  `/api/contact`. Under languages the page hands the island its words from the locale files, and the form
-  re-renders when the language switcher changes the language. Astro hosting nothing posts its contact page
-  through an Astro action.
-- Astro hosting Vue renders the same contact page, Vue's `ContactView` as an island, with the same mocked
-  worker start and translated words.
-- Astro hosting Solid offers no TanStack Form and no store, since neither has a Solid 2 release: its contact page
-  posts through an Astro action. Its vitest config keeps Solid's `development` and `browser` conditions and
-  runs `solid-js` through Vite, so the island's suites load one client build of Solid.
-- Astro hosting Svelte renders the same contact page, Svelte's `ContactPage` as an island, with the same mocked
-  worker start and translated words.
+- Nuxt is a target. Its components use Nuxt auto-imports, `src/components/` registers by file name alone
+  (`<AppButton>`), and its suites run inside Nuxt through `@nuxt/test-utils`, which mocks one with `mockNuxtImport`.
+- Astro renders the hosted framework's contact page as an island at `/contact`; hosting Solid or nothing, the page
+  posts through an Astro action.
 - `typescript` is a target: a package with no framework, built by `tsdown` to `dist/` with its declarations, and
   packable from the start, with a `version`, `exports`, `types` and `files`. It asks no styling, form library,
   data fetching or API mocking question, and leaves out `frontend-design`.
@@ -134,22 +119,17 @@ when a version's change lives in a sibling it is described there instead:
   | Solid | @solid-primitives/i18n |
   | Angular | a signal, with no library; `@angular/localize` cannot switch at runtime |
   | Astro | a client script, with no library; Astro's i18n routing cannot switch at runtime |
-  | React Native | i18next, with the choice kept in `@react-native-async-storage/async-storage`, opening in the device's preferred language from expo-localization. A native app lays out right to left when the device's language is right to left, through `extra.supportsRTL` in `app.json` |
+  | React Native | i18next, with the choice kept in `@react-native-async-storage/async-storage`, opening in the device's preferred language from expo-localization. In a build, a language that runs the other way mirrors the layout and reloads the app |
   | Web extension popup | a resolver, with no library; `chrome.i18n` cannot switch at runtime. An extension without a popup is not asked |
 
-- **The starter.** Every target but the extension has a header with a "LintelJS Starter" label and tabs, Home, About
-  and Version pages; each adds Contact, through the form library chosen or the framework's own forms. Angular
-  lazy-loads it. React
-  Native's Contact is a tab that scrolls its Send button clear of the keyboard, sends through the chosen data layer,
-  and mounts React's store and data providers in its root layout, so Redux and TanStack Query hooks have their
-  ancestor. React Native keeps its tabs in a route group apart from the 404, so VoiceOver counts only the tabs,
-  and its header's language picker keeps clear of the screen's trailing inset. A
-  Contact field shows its error once it is left or a send is tried, and clears it as soon as the value passes. About
-  lists every script `check` chains, with what each runs and the manager's own prefix. The page title is the
-  project's name, and the header wraps a name too long for its row rather than cutting it off. The Version page
-  lists the answers the target asks.
+- **The starter.** Every target but the extension has a header with a "LintelJS Starter" label and Home, About,
+  Contact and Version pages; React Native's are tabs. Contact goes through the form library chosen or the
+  framework's own forms: a field shows its error once it is left or a send is tried, and clears it as soon as the
+  value passes. About lists every script `check` chains, and Version the answers the target asks. The page title is
+  the project's name. An extension's popup and DevTools panel show the same label and follow the language chosen.
 - **Accessibility and SEO.** Every starter document sets `lang` on `<html>` and carries a description meta, the
-  extension popup holds its content in a `<main>` landmark, and every target that serves a public directory ships
+  extension's popup and DevTools panel hold a `<main>` landmark, every header tab and language picker on the web is at
+  least 44px tall, and every target that serves a public directory ships
   a `robots.txt`, so a single-page app does not answer `/robots.txt` with its HTML shell.
 - **Status pages.** Every starter but the extension ships 403, 404 and 500 pages over one `StatusPage` per
   framework, read from `src/config/statuses.ts`. A crash shows the 500 page with "Try again", through the
@@ -165,13 +145,12 @@ when a version's change lives in a sibling it is described there instead:
 - React Native ships the Mark as its app icon, with a dark iOS variant, an Android adaptive icon and a light and
   dark splash screen through `expo-splash-screen`, a new dependency. The images sit under `assets/images/`, and
   `app.config.ts` names them.
-- **Aliases.** Each `/*` alias gains an exact key onto its directory (`"@ui": ["./src/components/ui"]` beside
-  `"@ui/*"`), so a directory index imports as `@ui`. Every target gains `@styles` onto `src/styles/`, which StyleX
-  is told about as well; `@apis` comes with `src/lib/apis/` and `@i18n` with a language. The route unit gets one
-  too, first in `paths`: `@pages` on React and Solid, with `@routes` before it under React Router in code, `@views`
-  on Vue and Nuxt, `@layouts` on Astro. With `react-router-framework`, `eslint.config.ts` sets
-  `aliasExempt: ['src/routes.ts']` and `enforceRelativeImports: true` for `@linteljs/prefer-alias`, since the route
-  typegen reads that file without the aliases.
+- **Aliases.** Every target gains `@styles` onto `src/styles/`; `@apis` comes with `src/lib/apis/` and `@i18n` with a
+  language. The page folder gets one too, `@pages` on React and Solid, `@views` on Vue, Nuxt, Svelte and Astro, with
+  `@layouts` on Astro, and `@router` where the project holds a route table. A folder with an index imports by its bare
+  name, `@ui`. With `react-router-framework`, `eslint.config.ts` sets `aliasExempt: ['src/routes.ts']` and
+  `enforceRelativeImports: true` for `@linteljs/prefer-alias`, since the route typegen reads that file without the
+  aliases.
 - `AGENTS.md` is written for every agent choice, at the root and in each monorepo project, as a block between
   `<!-- linteljs:begin -->` and `<!-- linteljs:end -->`. Text outside the two markers is yours and survives a sync; a
   file with only one of them is refused. Claude Code gets a `CLAUDE.md` beside each that says `@AGENTS.md`, written
@@ -257,8 +236,6 @@ when a version's change lives in a sibling it is described there instead:
   lockfile takes it and a frozen CI install passes (`--no-install` leaves it to you). It refuses a single repo, an
   invalid name, the root package's name, a name the config records or `apps/` or `packages/` already holds, a 21st
   project, and the workspace's flags (`--layout`, `--type-safety`, `--agents`, `--plugins`).
-- An install `create`, `create --add` or `sync --add` runs under `CI` no longer fails on pnpm's frozen lockfile when it changes
-  one, as Yarn's already did not.
 - Angular with `--store ngrx-signals` gets an NgRx Signals `CounterStore` in `src/lib/store/counter/` and a home
   page that counts up through it.
 - Every MSW project with a contact page gets the `/api/contact` handler in `__mocks__/msw/handlers.ts`, whatever
@@ -340,147 +317,27 @@ when a version's change lives in a sibling it is described there instead:
 
 ### Fixed
 
-- **The commit gate records a pass only for a check that finished and succeeded.** A run moved to the
-  background used to count as passed the moment it moved, and a failed or interrupted call seen as `PostToolUse` did
-  too; such a run now stays running or reads as failed.
-
-- **React Native with languages mirrors its layout for a right-to-left language in a build.** A switch or a
-  cold launch whose language runs the other way forces the new direction and reloads the app, and an iOS build
-  keeps the chosen direction across launches. Expo Go resets a
-  forced direction on every open, so there the layout follows the device on iOS and stays left to right on
-  Android, and the app no longer reloads for nothing.
-
-- **A React Native TanStack Form starter no longer holds `expo export` open.** The contact route renders on the
-  client only, so the static render never builds the form, whose devtools client retried a bus no server has.
-
-- **A React Native TanStack Query project's single-file Jest run exits.** The test setup sets the app client's
-  `gcTime` to `Infinity`, so a finished mutation leaves no five-minute timer for Jest to wait on.
-
-- **The RTK Query suites no longer print a state check's timing warning on a loaded run.**
-
-- **A web extension's popup language select matches the web headers' under every styling.** It took the
-  borderless `.tab` look only where Tailwind's preflight reset the browser's border, and kept that border under
-  StyleX. It now carries the tab's 44px target, padding, radius and hover in `base.css`. Angular's header select
-  takes `tab-button` too, which it lacked beside the other headers.
-- **A web extension's DevTools tab is titled in the stored language.** With languages on it reads the `panel`
-  copy the panel page shows, where it was always the English "Panel"; it updates on the next DevTools open.
-
-- **A web extension has an icon.** Its manifests, Chrome's and Firefox's, name the Mark as PNG `icons` at 16,
-  32, 48 and 128 pixels, and as the popup's `action.default_icon`, from `public/icons/`, which the build
-  copies into `dist/`. Chrome showed a letter in its place.
-- **A web extension's pages no longer log a missing favicon.** The popup and the devtools panel link the 32
-  pixel icon, so a page opened in a tab or from the `vite` dev server stops asking for a `/favicon.ico` that 404s.
-- **A web extension's popup and devtools panel show the "LintelJS Starter" label** over their title, as every
-  web starter's header does, translated through the same `starterLabel` key when languages are on. The panel
-  now loads the extension's stylesheet and lays out as the popup does.
-- **A web extension's pages no longer log a refused WebSocket under `vite`.** A `chrome-extension://` URL has
-  no port, so Vite's client dialed `ws://localhost/` before falling back. The `vite.config.ts` it writes now
-  sets `server.ws.port` to the dev server's, and the popup and panel connect on the first try.
-- **A SvelteKit app with languages in an npm, yarn or bun monorepo rendered nothing.** Those managers hoist the
-  inlang plugin to the root `node_modules`, where `project.inlang/settings.json` did not look, so Paraglide
-  compiled no messages and every page failed. A monorepo now installs the plugin at the root and reads it there.
-- **Under MSW, every install copies the worker.** The app's install script runs `msw init`, so
-  `mockServiceWorker.js` reaches `public/` (`static/` on SvelteKit) on every manager and layout. msw's own
-  postinstall wrote nothing in a monorepo installed from a warm pnpm store, which replays its cached build.
-- A web extension's devtools panel speaks the chosen language. With a popup and languages, its heading and
-  "Ready." line read the shared locales like the popup does, instead of staying English.
-- The Version page's stack names the framework on Solid and Angular too. Its version is read from `solid-js`
-  and `@angular/core`, where the row was dropped for want of a package named for the framework.
-- A web extension popup's language select keeps a gap under the hint line instead of touching it.
-- React Native's Contact, About and Version screens sit centred in Arabic on iOS. Their padding moved from
-  the scroll view to its content, which iOS offset by the padding in a right-to-left layout, clipping the
-  right edge.
-- `testing` records the runner a project runs: `jest` on React Native, where `linteljs.config.json` and the
-  Version page read `vitest`. The answer and the config schema take `jest`; React Native offers Jest,
-  every other target Vitest. `vitest` on React Native is refused, as `jest` is on any other target;
-  React Native with no `--testing` records `jest`.
-- The Version page's answer labels speak the chosen language. With languages, each row is recorded by its
-  locale key, and every locale carries the seventeen labels, where they stayed English.
-- Angular's header colours the tab of the page it is on. `routerLinkActive` set `is-current`, a class the
-  stylesheet never defined; it now sets `tab-current`, as every other target does.
-- An Astro React island installs under every manager. `@vitejs/plugin-react` is no longer a direct dependency there:
-  `@astrojs/react` brings its own, and on yarn a package extension has `@astrojs/react` and its renderer peer vite,
-  so they hand the project's vite to it.
-- On yarn an Astro React island lists `vite` itself, whatever the test runner, so the package extensions above
-  have a vite to hand on.
-- A yarn monorepo's `.yarnrc.yml` carries every project's package extensions, not only the first project's. A Vue
-  app beside a React one installed with two `YN0002` warnings (`@vue/compiler-dom`, `globals`) that a Vue app on
-  its own never printed.
-- **The commit gate reads a check run as written.** `CI=1 pnpm check` and `cd <dir> && FOO=a pnpm run check
-  > /tmp/check.log 2>&1` count; an assignment whose value is computed (`CI="$()" pnpm check`), an
-  assignment chained before the check (`CI=1; pnpm check`) and a wrapper (`env`, `time`) no longer do.
-
-- A Yarn project's `.github/workflows/ci.yml` installs corepack before it asks for yarn's cache. Node 25 and later
-  bundle none, so the runner's yarn 1 answered and refused the project's `packageManager`.
-- The husky hooks call lint-staged and commitlint by name, from the `node_modules/.bin` husky puts on the path,
-  where `npx` was refused by npm in a project whose `devEngines` names another manager, so no commit
-  went through. An existing project edits its two `.husky/` files the same way.
-- `linteljs.config.json` records only the answers its target asks. Every target but a web extension recorded
-  `"browser": "chrome"`, an answer it never prompts for; reading a config fills it back in, so an existing one
-  still loads.
-- A web extension's DevTools panel page has a `main` landmark and an `h1`, as the popup does, where it held one bare
-  line of text.
+- **A web extension has an icon.** Its manifests name PNG `icons` from `public/icons/`, where Chrome showed a letter,
+  and its pages link one, so they stop logging a missing `/favicon.ico`.
+- A web extension's pages no longer log a refused WebSocket under `vite`: its `vite.config.ts` sets `server.ws.port`.
+- A web extension's DevTools panel page has a `main` landmark and an `h1`, where it held one bare line of text.
 - A React Native development build launches on Xcode 27, where iOS stopped it with "UIScene life cycle is
-  required": Expo SDK 58 adopts the scene life cycle in its project template. The README gains native-build
-  notes, with `expo run:*` through the project's manager.
-- A React Native Android build passes on any JDK from 17, where JDK 24 and later failed `configureCMakeDebug` on a
-  restricted native method. A starter config plugin pins Gradle's daemon to JDK 17 on every prebuild, downloading
-  Temurin 17 where none is installed.
-- `scripts/checkBannedPatterns.ts` reports a directive written as a block comment, such as
-  `/* eslint-disable */`. It blanked every block comment before matching, so only the `//` form was caught, and a
-  `/*` inside a template literal could blank the lines after it. Its logic now lives in
-  `scripts/utils/bannedPatternsUtils.ts`, and `typecheckStaged.ts`'s in `scripts/utils/typecheckStagedUtils.ts`;
-  the entries keep the lines `create --existing` writes and carries over. A carried-over `PROJECT_BANNED` that calls
-  `directive()` gets the import from the util.
-- The git safety hook reads heredocs, command substitutions, subshells and compound commands in bash. A heredoc
-  body was read as shell, so one apostrophe in it denied the command as unreadable, and `$(git stash)`, a
-  backtick, `(git stash)` or `do git stash` slipped past it. A commit message from `"$(cat <<'EOF' ...)"` is
-  cleared; any other substituted git operand is denied as unreadable.
-- An Angular project's `tsconfig.json` sets `erasableSyntaxOnly` like every other target's. Its starter injects
-  with `inject()`, and `typescript()` already refuses the parameter properties the flag was dropped for.
-- `create` run from a git hook, an alias or a linked worktree's `rebase --exec` works on its own directory: every
-  git and install it spawns drops the repository variables git exports, so `git init` no longer reinitialises the
-  caller's repository as bare and husky sets its hooks path on the project.
-- `create --existing` keeps a `.gitignore` negation such as `!.env.example` in force: where it appends a pattern
-  the negation is ordered after, such as `.env.*`, it appends the negation again after it.
-- A file the standard installs but never overwrites, such as `CLAUDE.md` or the test setup, is left
-  alone on every run.
-- A Next project sets `agentRules: false`, so `next dev` no longer rewrites the `CLAUDE.md` and `AGENTS.md` the
-  project owns.
-- Copilot `applyTo` and Cursor `globs` expand brace groups, since both tools split the value on commas and
-  `src/**/*.{ts,tsx}` was read as two broken globs.
-- On Yarn, the first install in CI writes its lockfile, which Yarn 4's immutable CI installs refused. Husky and a
-  target's own setup (`svelte-kit sync`) run from `postinstall`, in a monorepo's projects too, since Yarn 2+ never
-  runs `prepare`.
+  required". The README gains native-build notes, with `expo run:*` through the project's manager.
+- A React Native Android build passes on any JDK from 17, where JDK 24 and later failed `configureCMakeDebug`. A
+  config plugin pins Gradle's daemon to JDK 17 on every prebuild, downloading it where none is installed.
+- `scripts/checkBannedPatterns.ts` reports a directive written as a block comment, such as `/* eslint-disable */`,
+  and accepts a type guard's own type, `(value: unknown) => value is T`, as a parameter or an alias.
+- The git safety hook reads heredocs, so an apostrophe in a commit message no longer denies the command.
+- An Angular project's `tsconfig.json` sets `erasableSyntaxOnly` like every other target's.
+- `create` run from a git hook, an alias or a linked worktree's `rebase --exec` works on its own directory, where the
+  repository variables git exports sent `git init` and husky to the caller's repository.
+- A Next project sets `agentRules: false`, so `next dev` no longer rewrites its `CLAUDE.md` and `AGENTS.md`.
+- On Yarn, the CI workflow installs corepack before it asks for yarn's cache, since Node 25 and later bundle none; an
+  install `create` runs under `CI` may write its lockfile; and husky and a target's own setup run from `postinstall`,
+  since Yarn 2 and later never run `prepare`.
+- On Yarn, Next and Astro projects with Vitest list the `vite` it peers on, so their suites run.
 - `stylelint-order` is an explicit dev dependency, since `stylelint-config-recess-order` peers on it.
-- An Astro project gets `dev` and `preview` scripts, like every other target. Angular's `preview` serves the
-  production build through `vite preview`, where `ng serve` stays a dev server, and `ng build` writes straight
-  into `dist/`.
-- An extension without the popup surface writes no `index.html`, `src/main.ts`, `src/popup/` or `src/lib/mark/`,
-  since its manifest names no popup; one with no page at all gets no html layer.
-- Emitted files stay within `max-len` and still parse on unusual values: a long project name and a long gate
-  command wrap.
-- The emitted `checkBannedPatterns.ts` accepts a type guard's own type, `(value: unknown) => value is T`, as a
-  parameter or an alias, so a parse helper that takes its guard as an argument passes the floor.
-- A config whose single choice names an inherited property, such as `"target": "toString"`, is refused, and an
-  answer that fails its pattern says it must match the pattern, not that it must be a string.
-- The generated CI workflow pins `oven-sh/setup-bun` to a commit, as it already does `pnpm/action-setup`.
-- The README spells the `minimumReleaseAge` override the way pnpm's CLI takes it.
-- The contact form's message rule names its field, in every shipped language: an empty or short message reads
-  "Write a message of at least ten characters." rather than a bare count.
-- Angular's Reactive Forms contact form holds Send after a refused send until both fields pass, as every other
-  target does, where Send stayed open.
-- React Native's header starts its title on the screen's 24, the inset its language label already ends on, so
-  both header ends line up with the page below.
-- A StyleX project's vitest run exits on time: its config sets `teardownTimeout: 2000`, since
-  `@stylexjs/unplugin` 0.19.1 leaves a timer that only an HTTP server's close clears, and vitest's server has none.
-- Every web starter's header tabs, and its language picker, are at least 44px tall, the minimum tap target, where
-  they were 29px on a phone. The end-to-end browser pass measures each tab at 375px wide.
-- A Yarn project with Vitest runs its suites on every target. Vitest peers on `vite` and Yarn installs no peers, so
-  Next, Astro and TypeScript projects now list `vite` themselves; on Next and TypeScript the run found none.
-- A React Native project's suites run in a Bun monorepo. Bun installs a workspace's packages under
-  `node_modules/.bun`, which jest-expo's preset does not transform, so `jest.config.js` adds it to the preset's list,
-  and the project lists the `@babel/runtime` its compiled modules import.
+- The generated CI workflow pins `oven-sh/setup-bun` to a commit, as it already did `pnpm/action-setup`.
 
 ## 1.5.3
 
