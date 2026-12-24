@@ -35,7 +35,7 @@ it('reads the packages of the answers given, and of no other', () => {
   const packages = namedPackagesOf(TREE, {
     data: 'tanstack-query',
     libraries: ['zod'],
-    styling: 'tailwind',
+    typeSafety: 'strict',
   });
 
   expect(packages).toStrictEqual([
@@ -43,6 +43,27 @@ it('reads the packages of the answers given, and of no other', () => {
     'vue-query',
     'zod',
   ]);
+});
+
+it.each([
+  ['e2e', 'playwright'],
+  ['hostedFramework', 'vue'],
+  ['mocking', 'msw'],
+  ['router', 'tanstack-router'],
+  ['stories', 'storybook'],
+  ['styling', 'stylex'],
+  ['testing', 'vitest'],
+])('reads the packages of a named %s', (key, value) => {
+  const tree: Tree = {
+    writes: [],
+    projects: [{
+      dir: '',
+      shares: [shareAt(`shells/astro/${key}/${value}`, 'its-package')],
+    }],
+  };
+  const packages = namedPackagesOf(tree, { [key]: value });
+
+  expect(packages).toStrictEqual(['its-package']);
 });
 
 it('takes a folder under two answers by the first', () => {

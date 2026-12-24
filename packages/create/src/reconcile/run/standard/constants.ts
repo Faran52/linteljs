@@ -27,12 +27,19 @@ export const INSTALL_SCRIPTS: readonly string[] = ['prepare', 'postinstall'];
 // Runs with the one version of the package beside it, so it takes that one's range where the project keeps its own.
 export const RELEASED_WITH: ReadonlyMap<string, string> = new Map([['@vitest/coverage-v8', 'vitest']]);
 
-// The answers whose value is a package the project uses, and not only a setup or a lint layer.
+// The answers whose value brings packages of its own.
 export const NAMED_ANSWERS: readonly AnswerKey[] = [
   'data',
+  'e2e',
   'form',
+  'hostedFramework',
   'libraries',
+  'mocking',
+  'router',
   'store',
+  'stories',
+  'styling',
+  'testing',
 ];
 
 // The scripts the standard runs by name; any other the project has is its own.

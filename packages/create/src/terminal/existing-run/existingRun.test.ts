@@ -420,9 +420,14 @@ it('points the gates at the source of a project with no src/, and says which fin
 
 describe('the package of an answer', () => {
   const PACKAGES = [
+    '@playwright/test',
+    '@stylexjs/stylex',
     '@tanstack/react-query',
+    '@testing-library/react',
     'es-toolkit',
+    'msw',
     'react-hook-form',
+    'react-router',
     'zod',
     'zustand',
   ];
@@ -437,6 +442,8 @@ describe('the package of an answer', () => {
   };
 
   it('goes in for each one a flag names, and for no default', async () => {
+    const deps = depsOf();
+
     await existingRun({
       ...YES,
       answers: {
@@ -445,17 +452,28 @@ describe('the package of an answer', () => {
         data: 'tanstack-query',
         form: 'react-hook-form',
         store: 'zustand',
+        styling: 'stylex',
+        router: 'react-router',
+        testing: 'vitest',
+        e2e: 'playwright',
       },
-    }, questions, depsOf());
+    }, questions, deps);
 
     const installed = await installedOf();
+    const notices = noticesOf(deps);
 
     expect(installed).toStrictEqual([
+      '@playwright/test',
+      '@stylexjs/stylex',
       '@tanstack/react-query',
+      '@testing-library/react',
       'react-hook-form',
+      'react-router',
       'zod',
       'zustand',
     ]);
+
+    expect(notices).toContainEqual(expect.stringContaining('playwright.config.ts runs the specs in e2e/'));
   });
 
   it('stays out where the run took the default unasked', async () => {

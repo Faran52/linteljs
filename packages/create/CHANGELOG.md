@@ -232,9 +232,11 @@ when a version's change lives in a sibling it is described there instead:
   `--existing` stays a single repo: it asks no layout, and refuses `--layout monorepo`.
 - `--existing` brings `src/config/linteljs.ts` up to date where the project has one, and never adds it.
 - `--existing` adds a package only where a config, a script, a lint layer, a git hook or the test setup of the run needs
-  it, or where a library, form, data or store answer names it, so `i18next`, `qs` and the rest of the starter's stay out. It keeps your version unless it is behind, asks once
+  it, or where an answer you give names it, so `i18next`, `qs` and the rest of the starter's stay out. It keeps your version unless it is behind, asks once
   before a move across a major version or down to an older one (`--yes` keeps yours and says what it left), and keeps your
   scripts and fields but for `lint`, `lint:*`, `typecheck`, `test:coverage` and `check`; `prepare` runs both.
+- `--existing --e2e playwright` installs Playwright and writes its config, and says to add a spec under `e2e/` and which
+  line to change where your scripts cannot serve the app.
 - `--existing` keeps the build settings of your `tsconfig.json` and adds only the standard's checks, so a library whose
   build extends it still emits. `tsconfig.linteljs.json` holds linteljs's own files for the linter.
 - `--existing` points `lint:types`, `lint:css` and the coverage at the folders that hold your source, where they only read

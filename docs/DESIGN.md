@@ -929,7 +929,8 @@ on disk, and `apply/` writes the difference.
 - The `package.json` that `--existing` merges is first cut to what the project needs (`reconcile/run/needs/`). A package
   goes in where a file this run writes names it, a script runs it or a lint layer loads it, read from those files, so a
   new target needs no list; `BESIDE` holds only the peers no file names. The package of an answer the user gave
-  (`NAMED_ANSWERS`) goes in too, read from that answer's folders; a default confirmed in the prompt counts as given. The suite pins what every shell leaves out. A
+  (`NAMED_ANSWERS`) goes in too, read from that answer's folders; a default confirmed in the prompt counts as given. A
+  starter's spec does not, so the run asks for one under `e2e/`. The suite pins what every shell leaves out. A
   script the project has stays unless the gate runs it by name: a `build` replaced by ours would publish another folder.
 - `--existing` never moves a package across a major, or down, unasked (`stepOf` in `reconcile/run/utils/`): the user has
   code on that version. The standard is built both ways, and where the two `package.json` part is what one question

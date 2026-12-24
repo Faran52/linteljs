@@ -43,7 +43,7 @@ export interface KeptRun {
 const TAKING = 'To take them, set those versions in package.json and install, or run create --existing alone in a '
   + 'terminal and answer Yes.';
 
-const manifestAfter = (world: World, changes: readonly Change[]): Share => {
+export const manifestAfter = (world: World, changes: readonly Change[]): Share => {
   const written = changes
     .find((change): change is WrittenChange => {
       return change.kind !== 'remove' && change.path === MANIFEST;
