@@ -65,18 +65,29 @@ const TREE: Tree = {
   projects: [],
 };
 
-const tsconfigsOf = (texts: Record<string, string>, folders: string[] = []): Tsconfigs => {
+const tsconfigsOf = (
+  texts: Record<string, string>,
+  folders: string[] = [],
+  listed: Tsconfigs['listed'] = [],
+): Tsconfigs => {
   const entries = Object.entries(texts);
   const tsconfigs: Tsconfigs = {
     texts: new Map(entries),
     folders: new Set(folders),
+    listed,
   };
 
   return tsconfigs;
 };
 
-const ranOn = (texts: Record<string, string>, world: World = new Map(), folders: string[] = []) => {
-  const outline = tsconfigRun(TREE, world, tsconfigsOf(texts, folders));
+const ranOn = (
+  texts: Record<string, string>,
+  world: World = new Map(),
+  folders: string[] = [],
+  tracked: string[] = [],
+  listed: Tsconfigs['listed'] = [],
+) => {
+  const outline = tsconfigRun(TREE, world, tsconfigsOf(texts, folders, listed), tracked);
   const contents = outline.tree.writes
     .map(({ path, content }) => {
       const entry: [string, string] = [path, textOf(content)];
@@ -109,7 +120,7 @@ it('leaves a Tree with no tsconfig.json as it is', () => {
     ...TREE,
     writes: [],
   };
-  const outline = tsconfigRun(tree, new Map(), tsconfigsOf({}));
+  const outline = tsconfigRun(tree, new Map(), tsconfigsOf({}), []);
 
   expect(outline.tree).toBe(tree);
 });
@@ -218,14 +229,16 @@ describe('a library that emits', () => {
       { exclude: ['vitest.config.ts'] },
       OWN_RUNNER,
       ['vitest.config.ts'],
+      ['vitest.config.ts'],
     ],
     [
       'one that reads as ours, and that it holds',
       {},
       STARTED,
       ['node_modules'],
+      [],
     ],
-  ])('keeps %s the project\'s own', (_, config, world, excluded) => {
+  ])('keeps %s the project\'s own', (_, config, world, excluded, covered) => {
     const { contents } = ranOn({ 'tsconfig.json': JSON.stringify(config) }, world);
     const { exclude } = configIn(contents, 'tsconfig.json');
     const { include } = configIn(contents, 'tsconfig.linteljs.json');
@@ -237,7 +250,11 @@ describe('a library that emits', () => {
       'plugins/linteljs',
     ]);
 
-    expect(include).toStrictEqual(['eslint.config.ts', 'scripts/check.ts']);
+    expect(include).toStrictEqual([
+      'eslint.config.ts',
+      'scripts/check.ts',
+      ...covered,
+    ]);
   });
 
   it.each([
@@ -376,6 +393,130 @@ describe('a config that only references others', () => {
     expect(compilerOptions).toStrictEqual({ strict: true });
     expect(contents['tsconfig.app.json']).toBe(app);
     expect(changed).toStrictEqual(['tsconfig.json']);
+  });
+});
+
+describe('TypeScript no config of the project takes in', () => {
+  const TRACKED = ['src/index.ts', 'tests/a.ts'];
+
+  const LISTED = ['src/index.ts'];
+
+  const SOLUTION = JSON.stringify({
+    files: [],
+    references: [{ path: './tsconfig.node.json' }, { path: './tsconfig.app.json' }],
+  });
+
+  const LIBRARY_ALONE = { 'tsconfig.json': '{ "compilerOptions": { "outDir": "dist" }, "include": ["src"] }' };
+
+  const scriptsOf = (scripts: Record<string, string>): World => {
+    const text = JSON.stringify({ scripts });
+
+    return new Map([['package.json', text]]);
+  };
+
+  it.each<[string, Record<string, string>]>([
+    ['a build that reads one config', { build: 'tsc -p tsconfig.build.json' }],
+    ['a typecheck of its own, which ours replaces', { typecheck: 'tsc -b' }],
+  ])('goes into the config of our files, with %s', (_, scripts) => {
+    const {
+      contents,
+      notices,
+      uncovered,
+    } = ranOn(LIBRARY_ALONE, scriptsOf(scripts), [], TRACKED, LISTED);
+    const tooling = configIn(contents, 'tsconfig.linteljs.json');
+    const { include } = configIn(contents, 'tsconfig.json');
+    const notice = notices.get('tsconfig.json');
+
+    expect(tooling['extends']).toBe('./tsconfig.json');
+    expect(tooling['include']).toContain('tests/**/*');
+    expect(tooling['include']).not.toContain('src/index.ts');
+    expect(include).toStrictEqual(['src']);
+    expect(notice).toContain('where ESLint finds linteljs\'s own files, tests/**/*.');
+    expect(uncovered).toStrictEqual([]);
+  });
+
+  it('gets that config where the project\'s own holds all of ours', () => {
+    const text = JSON.stringify({
+      compilerOptions: { allowImportingTsExtensions: true },
+      exclude: ['tests'],
+    });
+    const { contents } = ranOn({ 'tsconfig.json': text }, new Map(), [], TRACKED, LISTED);
+    const { include } = configIn(contents, 'tsconfig.linteljs.json');
+
+    expect(include).toContain('tests/**/*');
+  });
+
+  it.each([
+    'tsc -b',
+    'vue-tsc --build && vite build',
+    'tsc --noEmit -b',
+  ])('stays out where %s builds it', (build) => {
+    const world = scriptsOf({
+      build,
+      dev: 'vite',
+    });
+    const { contents, uncovered } = ranOn(LIBRARY_ALONE, world, [], TRACKED, LISTED);
+    const { include } = configIn(contents, 'tsconfig.linteljs.json');
+
+    expect(include).not.toContain('tests/**/*');
+
+    expect(uncovered).toStrictEqual([
+      'tests/**/*: no tsconfig.json takes these in, so lint finds no types for them and fails. Your build script '
+      + 'builds every config tsconfig.json references, which could not hold them: give them a tsconfig.json of '
+      + 'their own.',
+    ]);
+  });
+
+  it('stays out where TypeScript could not say what the config reads, and the run says so', () => {
+    const { contents, uncovered } = ranOn(LIBRARY_ALONE, new Map(), [], TRACKED, null);
+    const { include } = configIn(contents, 'tsconfig.linteljs.json');
+
+    expect(include).not.toContain('tests/**/*');
+
+    expect(uncovered).toStrictEqual([
+      'TypeScript could not list what tsconfig.json takes in, so lint may fail on a file outside it. Once your '
+      + 'packages are installed, run this again.',
+    ]);
+  });
+
+  it('says nothing where every file is held', () => {
+    const { uncovered } = ranOn(LIBRARY_ALONE, scriptsOf({ build: 'tsc -b' }), [], ['src/index.ts'], null);
+
+    expect(uncovered).toStrictEqual([]);
+  });
+
+  it('is read under the config of a solution that holds the most, whatever its build', () => {
+    const { contents, uncovered } = ranOn({
+      'tsconfig.json': SOLUTION,
+      'tsconfig.node.json': '{ "include": ["vite.config.ts"], "references": [{ "path": "./tsconfig.e2e.json" }] }',
+      'tsconfig.app.json': '{ "include": ["src"] }',
+      'tsconfig.e2e.json': '{ "include": ["e2e"] }',
+    }, scriptsOf({ build: 'tsc -b' }), [], [
+      ...TRACKED,
+      'src/b.ts',
+      'e2e/a.ts',
+      'vite.config.ts',
+    ]);
+    const tooling = configIn(contents, 'tsconfig.linteljs.json');
+
+    expect(tooling['extends']).toBe('./tsconfig.app.json');
+
+    expect(tooling['include']).toStrictEqual([
+      '*.config.ts',
+      '*.config.mts',
+      'scripts/check.ts',
+      'tests/**/*',
+    ]);
+
+    expect(uncovered).toStrictEqual([]);
+  });
+
+  it('knows the globals its tests were written with', () => {
+    const world: World = new Map([['package.json', '{ "devDependencies": { "@types/jest": "^30.0.0" } }']]);
+    const { contents } = ranOn(LIBRARY_ALONE, world, [], TRACKED, LISTED);
+    const { compilerOptions } = configIn(contents, 'tsconfig.linteljs.json');
+
+    expect(compilerOptions).toMatchObject({ types: ['node', 'jest'] });
   });
 });
 

@@ -210,7 +210,11 @@ Your `tsconfig.json` keeps what decides your build: the output, module, `jsx`, `
 `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` and the like), to the configs it references where it lists no
 file of its own, keeps yours as a `.bak` and prints what changed. Comments are read and not written back, and the run says
 so. linteljs's own files, `eslint.config.ts` and `scripts/`, go in a `tsconfig.linteljs.json` it references, so your
-build never emits them. An alias is added only for a folder you have, where your bundler follows `tsconfig` paths.
+build never emits them. TypeScript your own config leaves out, such as a `tests/` folder, goes in there too, so lint
+finds types for it; what your config takes in and builds stays. The run asks your installed TypeScript what that is, so
+install your packages first. Where a script runs `tsc -b` on a `tsconfig.json` with files of its own, that build would
+refuse them, and the run says to give the folder a `tsconfig.json`. An alias is added only for a folder you have, where
+your bundler follows `tsconfig` paths.
 `typecheck` never emits.
 
 Where your source is not in `src/`, such as an `app/` at the root, `lint:types`, `lint:css` and the coverage of a test config

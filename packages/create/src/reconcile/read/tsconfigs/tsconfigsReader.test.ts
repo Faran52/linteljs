@@ -74,6 +74,45 @@ it('reads nothing where there is no tsconfig.json', async () => {
   expect(folders.size).toBe(0);
 });
 
+it.each<[string, Record<string, string>, string[] | null]>([
+  [
+    'what TypeScript reads under a root config',
+    { 'tsconfig.json': '{}' },
+    ['listed.ts'],
+  ],
+  [
+    'nothing under a solution, whose configs say it themselves',
+    {
+      'tsconfig.json': '{ "files": [], "references": [{ "path": "./tsconfig.app.json" }] }',
+      'tsconfig.app.json': '{}',
+    },
+    [],
+  ],
+  [
+    'null where a config it leads to is not there yet',
+    { 'tsconfig.json': '{ "files": [], "references": [{ "path": "./.nuxt/tsconfig.app.json" }] }' },
+    null,
+  ],
+  [
+    'nothing under a config no tool can read',
+    { 'tsconfig.json': 'broken' },
+    [],
+  ],
+])('lists %s', async (_, files, expected) => {
+  const folder = join(root, 'node_modules/typescript/bin');
+
+  await mkdir(folder, { recursive: true });
+  await writeFile(join(folder, 'tsc'), "console.log(process.argv[3].replace('tsconfig.json', 'listed.ts'));\n");
+
+  for (const [path, text] of Object.entries(files)) {
+    await writeFile(join(root, path), text);
+  }
+
+  const { listed } = await tsconfigsReader(root, TREE);
+
+  expect(listed).toStrictEqual(expected);
+});
+
 it('leaves unread a config that is not UTF-8, which it could not write back', async () => {
   const bytes = Buffer.from('{ "extends": "./base", "include": ["caf\u00E9"] }', 'latin1');
 

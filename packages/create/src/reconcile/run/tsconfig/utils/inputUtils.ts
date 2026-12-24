@@ -35,25 +35,22 @@ const isAnyMatch = (path: string, patterns: readonly string[]): boolean => {
     });
 };
 
-// Relative to the project root, from the config itself or the nearest one it extends.
-export const pathsAt = (configs: Configs, path: string, key: string): string[] | undefined => {
+// What a config says itself, else what the nearest one it extends does.
+export const nearestOf = <T>(
+  configs: Configs,
+  path: string,
+  read: (config: Share, path: string) => T | undefined,
+): T | undefined => {
   const config = configs.get(path);
 
   if (config === undefined) {
     return undefined;
   }
 
-  const { [key]: own } = config;
+  const own = read(config, path);
 
-  if (Array.isArray(own)) {
-    return own
-      .filter(isString)
-      .map((pattern) => {
-        const folder = posix.dirname(path);
-        const relative = pattern.replace(CONFIG_DIR, '');
-
-        return posix.join(folder, relative);
-      });
+  if (own !== undefined) {
+    return own;
   }
 
   const rest = new Map(configs);
@@ -63,11 +60,31 @@ export const pathsAt = (configs: Configs, path: string, key: string): string[] |
   return basesOf(path, config)
     .toReversed()
     .map((base) => {
-      return pathsAt(rest, base, key);
+      return nearestOf(rest, base, read);
     })
     .find((found) => {
       return found !== undefined;
     });
+};
+
+// Relative to the project root.
+export const pathsAt = (configs: Configs, path: string, key: string): string[] | undefined => {
+  return nearestOf(configs, path, (config, from) => {
+    const { [key]: own } = config;
+
+    if (!Array.isArray(own)) {
+      return undefined;
+    }
+
+    return own
+      .filter(isString)
+      .map((pattern) => {
+        const folder = posix.dirname(from);
+        const relative = pattern.replace(CONFIG_DIR, '');
+
+        return posix.join(folder, relative);
+      });
+  });
 };
 
 const isIncluded = (configs: Configs, path: string, file: string): boolean => {

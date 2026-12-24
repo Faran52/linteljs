@@ -206,7 +206,8 @@ export const existingRun = async (
         tree: adapted,
         found: configs,
         notices: replaced,
-      } = tsconfigRun(sourced, found, tsconfigs);
+        uncovered,
+      } = tsconfigRun(sourced, found, tsconfigs, tracked);
       const whole = new Map([...found, ...configs]);
       const kept = standardRun(adapted, whole, lintConfigs, named, false);
       const moved = standardRun(adapted, whole, lintConfigs, named, true);
@@ -226,6 +227,7 @@ export const existingRun = async (
           ...(isMoved ? [] : keptNoticesOf(moves, keptRun)),
           ...setupNoticesOf(tree, found, changes),
           ...playwrightNoticesOf(world, changes, tracked),
+          ...uncovered,
           ...emptyGatesOf(adapted, tracked, sources),
         ],
         replaced,

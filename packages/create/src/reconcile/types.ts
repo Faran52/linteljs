@@ -70,8 +70,10 @@ export interface LintConfig {
   readonly text: string;
 }
 
-// The project's own tsconfig files by path, and the alias folders of ours it has.
+// The project's own tsconfig files by path, the alias folders of ours it has, and what its TypeScript reads.
 export interface Tsconfigs {
   readonly texts: ReadonlyMap<string, string>;
   readonly folders: ReadonlySet<string>;
+  // What TypeScript reads under a root config with files of its own, and null where that or a config is not known.
+  readonly listed: readonly string[] | null;
 }

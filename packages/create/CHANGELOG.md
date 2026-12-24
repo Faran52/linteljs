@@ -238,7 +238,8 @@ when a version's change lives in a sibling it is described there instead:
 - `--existing --e2e playwright` installs Playwright and writes its config, and says to add a spec under `e2e/` and which
   line to change where your scripts cannot serve the app.
 - `--existing` keeps the build settings of your `tsconfig.json` and adds only the standard's checks, so a library whose
-  build extends it still emits. `tsconfig.linteljs.json` holds linteljs's own files for the linter.
+  build extends it still emits. `tsconfig.linteljs.json` holds linteljs's own files for the linter, and the TypeScript
+  your config leaves out, such as `tests/`.
 - `--existing` points `lint:types`, `lint:css` and the coverage at the folders that hold your source, where they only read
   `src/`, and says so where one would check nothing.
 - `--project <name>`, up to 20 times, writes a monorepo in one run: the answer flags after a `--project` apply to

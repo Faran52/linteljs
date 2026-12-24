@@ -6,6 +6,7 @@ import {
   omit,
   pick,
   pickBy,
+  union,
 } from 'es-toolkit';
 
 import { type Share, type ShareValue } from '@assemble/utils/shareUtils';
@@ -14,6 +15,7 @@ import { filledWith, objectAt } from '../../../utils/jsonUtils';
 import { isOneOf } from '../../../utils/patternUtils';
 import { basesOf } from '../../../utils/tsconfigUtils';
 import {
+  DOM_LIBS,
   EMITTING_OPTIONS,
   PLUGIN_FILE,
   PLUGIN_FOLDER,
@@ -21,6 +23,7 @@ import {
   SOURCE_FILE,
   STARTER_OPTIONS,
   STRICTNESS,
+  TOOLING_OUTPUT,
   TOOLING_TSCONFIG,
   TSCONFIG,
 } from '../constants';
@@ -29,6 +32,7 @@ import {
   type Configs,
   isInput,
   isRootWide,
+  nearestOf,
   pathsAt,
 } from './inputUtils';
 
@@ -163,6 +167,53 @@ export const toolingOf = (base: Share, ours: readonly string[], owners: readonly
   };
 
   return tooling;
+};
+
+const optionList = (configs: Configs, path: string, name: string): string[] | undefined => {
+  return nearestOf(configs, path, (config, from) => {
+    const { [name]: list } = optionsOf(config, from);
+
+    return Array.isArray(list) ? list.filter(isString) : undefined;
+  });
+};
+
+// `tooling` with the project's own files that its configs leave out, read under the options of the one beside them.
+export const coveringOf = (
+  tooling: Share,
+  outside: readonly string[],
+  owner: string,
+  configs: Configs,
+  globals: readonly string[],
+): Share => {
+  const { include, exclude = [] } = tooling;
+  const options = optionsOf(tooling, TOOLING_TSCONFIG);
+  const {
+    lib,
+    noEmit = false,
+    composite = false,
+    emitDeclarationOnly = false,
+  } = options;
+  const ownLib = optionList(configs, owner, 'lib') ?? DOM_LIBS;
+  const ownTypes = optionList(configs, owner, 'types') ?? globals;
+  const ourLib = Array.isArray(lib) ? lib : [];
+  const listed = Array.isArray(include) ? include : [];
+  const covering: Share = {
+    extends: `./${owner}`,
+    compilerOptions: {
+      ...options,
+      ...TOOLING_OUTPUT,
+      noEmit,
+      composite,
+      emitDeclarationOnly,
+      lib: union(ourLib, [...ownLib]),
+      types: union(['node'], [...ownTypes]),
+    },
+    files: [],
+    include: [...listed, ...outside],
+    exclude,
+  };
+
+  return covering;
 };
 
 export const changedOptionsOf = (before: Share, after: Share): string[] => {

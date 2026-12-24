@@ -7,6 +7,7 @@ import { contentIfPresent, entryExists } from '@disk';
 import { type Tree } from '../../../verify/constants';
 import { TOOLING_TSCONFIG, TSCONFIG } from '../../run/tsconfig/constants';
 import { aliasFoldersOf } from '../../run/tsconfig/utils/aliasUtils';
+import { isSolution } from '../../run/tsconfig/utils/inputUtils';
 import { type Tsconfigs } from '../../types';
 import {
   basesOf,
@@ -14,11 +15,14 @@ import {
   tsconfigOf,
 } from '../../utils/tsconfigUtils';
 
+import { listedIn } from './utils/listingUtils';
+
 // The project's tsconfig.json, every config of its own that one extends or references, and the alias folders of ours it
 // has.
 export const tsconfigsReader = async (root: string, tree: Tree): Promise<Tsconfigs> => {
   const texts = new Map<string, string>();
   const paths = new Set([TSCONFIG, TOOLING_TSCONFIG]);
+  let isWhole = true;
 
   // A Set visits what is added to it on the way.
   for (const path of paths) {
@@ -26,6 +30,7 @@ export const tsconfigsReader = async (root: string, tree: Tree): Promise<Tsconfi
 
     // Decoding one that is not UTF-8 loses bytes, so the run asks before it replaces it.
     if (!isString(text)) {
+      isWhole &&= path === TOOLING_TSCONFIG;
       continue;
     }
 
@@ -42,6 +47,9 @@ export const tsconfigsReader = async (root: string, tree: Tree): Promise<Tsconfi
     }
   }
 
+  const main = tsconfigOf(texts.get(TSCONFIG) ?? '');
+  const isListing = main !== null && !isSolution(main);
+  const files = isListing ? await listedIn(root) : [];
   const present = new Set<string>();
 
   const folders = aliasFoldersOf(tree);
@@ -57,6 +65,7 @@ export const tsconfigsReader = async (root: string, tree: Tree): Promise<Tsconfi
   const found: Tsconfigs = {
     texts,
     folders: present,
+    listed: isWhole ? files : null,
   };
 
   return found;

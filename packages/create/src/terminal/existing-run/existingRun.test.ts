@@ -243,6 +243,19 @@ describe('a project with no config of ours', () => {
 
     await expect(running).rejects.toThrow('npm');
   });
+
+  it('names what stands between lint and the TypeScript no tsconfig.json takes in', async () => {
+    const deps = depsOf();
+
+    await mkdir(join(root, 'tests'));
+    await writeFile(join(root, 'tests', 'a.ts'), 'mine\n');
+    await writeFile(join(root, 'tsconfig.json'), '{ "include": ["src"] }\n');
+    await existingRun(YES, questions, deps);
+
+    const notices = noticesOf(deps);
+
+    expect(notices).toContainEqual(expect.stringContaining('TypeScript could not list'));
+  });
 });
 
 describe('a tsconfig.json of its own', () => {

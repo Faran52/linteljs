@@ -1,13 +1,19 @@
 import {
   isEqual,
   isNil,
+  maxBy,
   omit,
   union,
 } from 'es-toolkit';
 
 import { type Content, textOf } from '@utils/contentUtils';
+import { parsedAs } from '@utils/objectUtils';
 
-import { type Share } from '@assemble/utils/shareUtils';
+import {
+  isShare,
+  type Share,
+  stringRecordOf,
+} from '@assemble/utils/shareUtils';
 
 import { type Tree, type TreeWrite } from '../../../verify/constants';
 import { STANDARD } from '../../constants';
@@ -20,8 +26,11 @@ import {
   tsconfigOf,
 } from '../../utils/tsconfigUtils';
 import { isBirthOnly } from '../changes/changesRun';
+import { MANIFEST } from '../standard/constants';
 
 import {
+  BUILDS_REFERENCES,
+  GLOBAL_TYPES,
   LINT_CONFIG,
   ROOT_CONFIGS,
   SOURCE,
@@ -32,22 +41,27 @@ import { aliasesFor } from './utils/aliasUtils';
 import {
   type Configs,
   isInput,
+  isRootWide,
   isSolution,
   pathsAt,
 } from './utils/inputUtils';
 import {
   changedOptionsOf,
+  coveringOf,
   extendsRoot,
   strictOf,
   toolingOf,
   withTooling,
 } from './utils/mergeUtils';
+import { outsideOf } from './utils/outsideUtils';
 
 export interface TsconfigOutline {
   // Ours, with each tsconfig as it would stand in this project.
   readonly tree: Tree;
   // The project's text of each of its configs.
   readonly found: World;
+  // The project's TypeScript the linter finds no types for, and why.
+  readonly uncovered: readonly string[];
   // What a config gains, by its path.
   readonly notices: ReadonlyMap<string, string>;
 }
@@ -95,13 +109,20 @@ const configsOf = ({ texts }: Tsconfigs): Configs => {
   return configs;
 };
 
-const noticeOf = (path: string, text: string, before: Share, after: Share): string => {
+const noticeOf = (
+  path: string,
+  text: string,
+  before: Share,
+  after: Share,
+  covered: readonly string[],
+): string => {
   const options = changedOptionsOf(before, after);
   const gained = options.length === 0 ? [] : [`gains ${options.join(', ')}`];
   const left = isEqual(before['exclude'], after['exclude']) ? [] : ['leaves out linteljs\'s own files'];
+  const found = ["linteljs's own files", ...covered].join(', ');
   const linked = isEqual(before['references'], after['references'])
     ? []
-    : [`references ${TOOLING_TSCONFIG}, where ESLint finds linteljs's own files`];
+    : [`references ${TOOLING_TSCONFIG}, where ESLint finds ${found}`];
   const parts = [
     ...gained,
     ...left,
@@ -163,6 +184,7 @@ const freshOf = (tree: Tree, base: Share, aliases: Share): TsconfigOutline => {
   const outline: TsconfigOutline = {
     tree: withWrites(tree, [write], false),
     found: new Map(),
+    uncovered: [],
     notices: new Map(),
   };
 
@@ -202,7 +224,116 @@ const isRootExtended = (configs: Configs): boolean => {
     });
 };
 
-const mergedOf = (tree: Tree, world: World, tsconfigs: Tsconfigs, root: Share, base: Share): TsconfigOutline => {
+const packageJsonOf = (world: World): Share => {
+  const text = textOf(world.get(MANIFEST));
+
+  return parsedAs(text, isShare) ?? {};
+};
+
+// Ours takes the place of a `typecheck`.
+const buildersOf = (world: World): string[] => {
+  const manifest = packageJsonOf(world);
+  const scripts = stringRecordOf(manifest, 'scripts');
+
+  return Object.entries(scripts)
+    .filter(([name, command]) => {
+      return name !== 'typecheck' && BUILDS_REFERENCES.test(command);
+    })
+    .map(([name]) => {
+      return name;
+    });
+};
+
+const globalsOf = (world: World): string[] => {
+  const manifest = packageJsonOf(world);
+  const packages = stringRecordOf(manifest, 'devDependencies');
+
+  return GLOBAL_TYPES
+    .filter((name) => {
+      return Object.hasOwn(packages, `@types/${name}`);
+    });
+};
+
+const outsideIn = (
+  tree: Tree,
+  configs: Configs,
+  owners: readonly string[],
+  ours: readonly string[],
+  tracked: readonly string[],
+  { listed }: Tsconfigs,
+): string[] => {
+  const written = tree.writes
+    .map(({ path }) => {
+      return path;
+    })
+    .filter((path) => {
+      return isOneOf(path, STANDARD);
+    });
+  const isWide = owners
+    .some((path) => {
+      return isRootWide(configs, path);
+    });
+
+  const referenced = [...configs]
+    .flatMap(([path, config]) => {
+      return referencedOf(path, config);
+    })
+    .filter((path) => {
+      return configs.has(path) && path !== TOOLING_TSCONFIG;
+    });
+
+  return outsideOf({
+    configs,
+    holders: union([...owners], referenced),
+    listed,
+    tracked,
+    written,
+    isOurs: (path) => {
+      return ours.includes(path) || (!isWide && isOneOf(path, ROOT_CONFIGS));
+    },
+  });
+};
+
+// The one that takes in the most, whose options the rest was written under.
+const mainOwnerOf = (configs: Configs, owners: readonly string[], tracked: readonly string[]): string => {
+  const main = maxBy([...owners], (owner) => {
+    return tracked
+      .filter((path) => {
+        return isInput(configs, owner, path);
+      })
+      .length;
+  });
+
+  return main ?? TSCONFIG;
+};
+
+const uncoveredOf = (outside: readonly string[], builders: readonly string[], isListed: boolean): string[] => {
+  if (outside.length === 0) {
+    return [];
+  }
+
+  if (!isListed) {
+    const unlisted = [`TypeScript could not list what ${TSCONFIG} takes in, so lint may fail on a file outside it. `
+      + 'Once your packages are installed, run this again.'];
+
+    return unlisted;
+  }
+
+  const unbuilt = [`${outside.join(', ')}: no ${TSCONFIG} takes these in, so lint finds no types for them and fails. `
+    + `Your ${builders.join(', ')} script builds every config ${TSCONFIG} references, which could not hold them: give `
+    + `them a ${TSCONFIG} of their own.`];
+
+  return builders.length === 0 ? [] : unbuilt;
+};
+
+const mergedOf = (
+  tree: Tree,
+  world: World,
+  tsconfigs: Tsconfigs,
+  tracked: readonly string[],
+  root: Share,
+  base: Share,
+): TsconfigOutline => {
   const configs = configsOf(tsconfigs);
   const owners = ownersOf(configs, root);
   const excluded = owners
@@ -210,7 +341,13 @@ const mergedOf = (tree: Tree, world: World, tsconfigs: Tsconfigs, root: Share, b
       return pathsAt(configs, path, 'exclude') ?? [];
     });
   const ours = oursOf(tree, world, excluded);
-  const isHeld = isToolingHeld(configs, root, ours);
+  const outside = outsideIn(tree, configs, owners, ours, tracked, tsconfigs);
+  const isBuilt = isSolution(root);
+  // TypeScript builds every config a root with files references, and refuses source that another one holds.
+  const builders = isBuilt || outside.length === 0 ? [] : buildersOf(world);
+  const isListed = tsconfigs.listed !== null;
+  const covered = isListed && builders.length === 0 ? outside : [];
+  const isHeld = covered.length === 0 && isToolingHeld(configs, root, ours);
   const moved = isHeld ? [] : ours;
   const aliases = aliasesFor(base, tree, world, tsconfigs);
   const strictPaths = isRootExtended(configs) ? union([TSCONFIG], owners) : owners;
@@ -242,20 +379,24 @@ const mergedOf = (tree: Tree, world: World, tsconfigs: Tsconfigs, root: Share, b
     writes.push(write);
 
     if (isChanged) {
-      const notice = noticeOf(path, text, config, merged);
+      const notice = noticeOf(path, text, config, merged, covered);
 
       notices.set(path, notice);
     }
   }
 
   const tooling = toolingOf(base, ours, owners, configs);
-  const toolingText = serializedOf(tooling);
+  const mainOwner = mainOwnerOf(configs, owners, tracked);
+  const covering = covered.length === 0
+    ? tooling
+    : coveringOf(tooling, covered, mainOwner, configs, globalsOf(world));
+  const toolingText = serializedOf(covering);
   const toolingWrite = writeOf(TOOLING_TSCONFIG, toolingText);
   const written = isHeld ? writes : [...writes, toolingWrite];
-  const isBuilt = isSolution(root);
   const outline: TsconfigOutline = {
     tree: withWrites(tree, written, isBuilt),
     found: tsconfigs.texts,
+    uncovered: uncoveredOf(outside, builders, isListed),
     notices,
   };
 
@@ -264,7 +405,12 @@ const mergedOf = (tree: Tree, world: World, tsconfigs: Tsconfigs, root: Share, b
 
 // The project's tsconfig decides what it builds, so it stays: our strictness goes over it, and our own files into a
 // config of their own. One that TypeScript could not read either is replaced.
-export const tsconfigRun = (tree: Tree, world: World, tsconfigs: Tsconfigs): TsconfigOutline => {
+export const tsconfigRun = (
+  tree: Tree,
+  world: World,
+  tsconfigs: Tsconfigs,
+  tracked: readonly string[],
+): TsconfigOutline => {
   const write = tree.writes
     .find(({ path }) => {
       return path === TSCONFIG;
@@ -272,6 +418,7 @@ export const tsconfigRun = (tree: Tree, world: World, tsconfigs: Tsconfigs): Tsc
   const untouched: TsconfigOutline = {
     tree,
     found: new Map(),
+    uncovered: [],
     notices: new Map(),
   };
 
@@ -284,5 +431,5 @@ export const tsconfigRun = (tree: Tree, world: World, tsconfigs: Tsconfigs): Tsc
     .get(TSCONFIG);
   const aliases = aliasesFor(base, tree, world, tsconfigs);
 
-  return root === undefined ? freshOf(tree, base, aliases) : mergedOf(tree, world, tsconfigs, root, base);
+  return root === undefined ? freshOf(tree, base, aliases) : mergedOf(tree, world, tsconfigs, tracked, root, base);
 };

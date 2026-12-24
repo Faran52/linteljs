@@ -951,6 +951,14 @@ on disk, and `apply/` writes the difference.
   TypeScript asks of a reference, and never shares a file with another config, which TypeScript 6 refuses (TS6305). An
   alias of ours goes in only for a folder the project has, where nothing is emitted and no build or test config of its own
   would fail to follow it, since the linter rewrites imports to it.
+- TypeScript the project's configs leave out, such as `tests/`, goes into `tsconfig.linteljs.json` as well
+  (`outsideUtils.ts`), since the linter fails on a file in no config. That config then extends the project's main one, for
+  its `jsx`, `paths`, `lib` and `types`. Under a root with files, one its source imports must stay out (TS6305), so the
+  project's own `tsc --listFilesOnly` says what is read, or `vue-tsc`, which follows a component. Our reading of `include`
+  cannot see an import, and without the project's packages nothing is covered and the run says so. Under a root that only
+  references others, the linter looks at what each `include` names and not at imports, so that reading is the answer. A
+  root with files that a script builds with `tsc -b` covers nothing: a composite config refuses the source `tests/`
+  imports (TS6307), and holding that source too fails the root (TS6305). A folder with a `tsconfig.json` answers for itself.
 - `sync` builds the same Tree from the recorded answers, for every project, so no other project's rule reads as stale,
   and compares the plugin and the agent files (`reconcile/run/agent-files/`), then the `@linteljs/*` ranges and the
   lint peers, in each manifest and the root catalog, and the ESLint configs. No script, other dependency,

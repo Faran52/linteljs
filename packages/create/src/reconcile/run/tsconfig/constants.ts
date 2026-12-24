@@ -58,3 +58,31 @@ export const SEGMENTS: ReadonlyMap<string, string> = new Map([
   ['*', '[^/]*'],
   ['?', '[^/]'],
 ]);
+
+export const TYPED = /\.[cm]?tsx?$/u;
+
+export const NESTED_TSCONFIG = /\/tsconfig\.json$/u;
+
+// What our lint config ignores in every project.
+export const UNLINTED = /(?:^|\/)node_modules\/|^(?:\.agents|\.claude|coverage|dist|plugins\/linteljs)\//u;
+
+// A script that builds the configs the root one references, ours among them.
+export const BUILDS_REFERENCES = /\btsc\s(?:.*\s)?(?:-b|--build)\b/u;
+
+// The globals of these come from a package TypeScript 5 found by itself.
+export const GLOBAL_TYPES: readonly string[] = [
+  'jasmine',
+  'jest',
+  'mocha',
+];
+
+export const DOM_LIBS: readonly string[] = ['dom', 'dom.iterable'];
+
+// Over the project's own options, which would send our declarations among its build's.
+export const TOOLING_OUTPUT: Share = {
+  declaration: true,
+  declarationDir: null,
+  isolatedDeclarations: false,
+  outFile: null,
+  tsBuildInfoFile: './node_modules/.cache/linteljs/types/tsconfig.linteljs.tsbuildinfo',
+};

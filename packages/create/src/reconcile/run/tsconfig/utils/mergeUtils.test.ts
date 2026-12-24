@@ -8,6 +8,7 @@ import { type Share, shareOf } from '@assemble/utils/shareUtils';
 
 import {
   changedOptionsOf,
+  coveringOf,
   extendsRoot,
   strictOf,
   toolingOf,
@@ -259,6 +260,75 @@ describe('toolingOf', () => {
         types: ['node'],
       },
       include: OURS,
+    });
+  });
+});
+
+describe('coveringOf', () => {
+  const TOOLING: Share = {
+    compilerOptions: {
+      composite: true,
+      emitDeclarationOnly: true,
+      lib: ['esnext'],
+      types: ['node'],
+    },
+    include: ['*.config.ts'],
+    exclude: ['vite.config.ts'],
+  };
+
+  it('reads the files under the options of the config beside them, and keeps its own output', () => {
+    const configs = new Map<string, Share>([
+      ['tsconfig.app.json', {
+        extends: './base.json',
+        compilerOptions: { types: ['vite/client'] },
+      }],
+      ['base.json', {
+        compilerOptions: {
+          lib: ['es2022', 'webworker'],
+          types: ['other'],
+        },
+      }],
+    ]);
+    const covering = coveringOf(TOOLING, ['tests/**/*'], 'tsconfig.app.json', configs, ['jest']);
+
+    expect(covering).toStrictEqual({
+      extends: './tsconfig.app.json',
+      compilerOptions: {
+        composite: true,
+        declaration: true,
+        declarationDir: null,
+        emitDeclarationOnly: true,
+        isolatedDeclarations: false,
+        lib: [
+          'esnext',
+          'es2022',
+          'webworker',
+        ],
+        noEmit: false,
+        outFile: null,
+        tsBuildInfoFile: './node_modules/.cache/linteljs/types/tsconfig.linteljs.tsbuildinfo',
+        types: ['node', 'vite/client'],
+      },
+      files: [],
+      include: ['*.config.ts', 'tests/**/*'],
+      exclude: ['vite.config.ts'],
+    });
+  });
+
+  it('spells out what TypeScript takes by itself where the project lists neither', () => {
+    const tooling: Share = { compilerOptions: { noEmit: true } };
+    const covering = coveringOf(tooling, ['tests/**/*'], 'tsconfig.json', new Map([['tsconfig.json', {}]]), ['jest']);
+
+    expect(covering).toMatchObject({
+      compilerOptions: {
+        composite: false,
+        emitDeclarationOnly: false,
+        lib: ['dom', 'dom.iterable'],
+        noEmit: true,
+        types: ['node', 'jest'],
+      },
+      include: ['tests/**/*'],
+      exclude: [],
     });
   });
 });

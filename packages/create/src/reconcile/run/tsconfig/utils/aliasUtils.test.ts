@@ -46,6 +46,7 @@ const TREE: Tree = {
 const TSCONFIGS: Tsconfigs = {
   texts: new Map(),
   folders: new Set(['src/lib']),
+  listed: [],
 };
 
 it('names the folder each alias of ours reads', () => {
