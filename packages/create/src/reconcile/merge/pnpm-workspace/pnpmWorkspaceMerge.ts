@@ -1,6 +1,7 @@
 import { takeWhile } from 'es-toolkit';
 
 import { unquoted } from '../../utils/listUtils';
+import { yarnrcMerge } from '../yarnrc/yarnrcMerge';
 
 type Union = (own: readonly string[], theirs: readonly string[]) => string[];
 
@@ -88,8 +89,15 @@ const alignedTo = (own: readonly string[], entries: readonly string[]): string[]
 };
 
 // The union of the file's entries and the Tree's, prepended when the file lacks the block.
-const withUnion = (remainder: string, tree: readonly string[], key: string, union: Union): string => {
-  const [header, ...entries] = blockOf(tree, key);
+const withUnion = (
+  remainder: string,
+  tree: readonly string[],
+  key: string,
+  union: Union,
+  path: string,
+): string => {
+  const block = blockOf(tree, key);
+  const [header, ...entries] = block;
 
   if (header === undefined) {
     return remainder;
@@ -97,8 +105,9 @@ const withUnion = (remainder: string, tree: readonly string[], key: string, unio
 
   const lines = remainder.split('\n');
   const start = startOf(lines, key);
+  const opening = lines[start];
 
-  if (start === -1) {
+  if (opening === undefined) {
     const prepended = [
       header,
       ...entries,
@@ -106,6 +115,17 @@ const withUnion = (remainder: string, tree: readonly string[], key: string, unio
     ];
 
     return prepended.join('\n');
+  }
+
+  const value = opening
+    .slice(key.length + 1)
+    .trimStart();
+
+  // The yarnrc merge reads brackets and braces, and joins the one key it is given.
+  if (value.startsWith('[') || value.startsWith('{')) {
+    const added = block.join('\n');
+
+    return yarnrcMerge(remainder, added, path);
   }
 
   const own = entriesAfter(lines, start);
@@ -126,22 +146,22 @@ const appended = (text: string, block: readonly string[]): string => {
 };
 
 // Line-based: a YAML round-trip would reformat every line the user wrote.
-export const pnpmWorkspaceMerge = (world: string, tree: string): string => {
+export const pnpmWorkspaceMerge = (world: string, tree: string, path: string): string => {
   const lines = tree.split('\n');
   const remainder = world
     .replace(SUPERSEDED, '')
     .replace(/^\n+/u, '');
-  const builds = withUnion(remainder, lines, 'allowBuilds', unionOf);
-  const catalog = withUnion(builds, lines, 'catalog', treeFirst);
+  const builds = withUnion(remainder, lines, 'allowBuilds', unionOf, path);
+  const catalog = withUnion(builds, lines, 'catalog', treeFirst, path);
   const exclusions = hasKey(catalog, 'minimumReleaseAgeExclude') ? [] : blockOf(lines, 'minimumReleaseAgeExclude');
   const withAge = hasKey(catalog, 'minimumReleaseAge')
     ? catalog
     : appended(catalog, [...blockOf(lines, 'minimumReleaseAge'), ...exclusions]);
   const excluded = hasKey(withAge, 'minimumReleaseAgeExclude')
-    ? withUnion(withAge, lines, 'minimumReleaseAgeExclude', unionOf)
+    ? withUnion(withAge, lines, 'minimumReleaseAgeExclude', unionOf, path)
     : withAge;
   const withOverrides = hasKey(excluded, 'overrides')
-    ? withUnion(excluded, lines, 'overrides', unionOf)
+    ? withUnion(excluded, lines, 'overrides', unionOf, path)
     : appended(excluded, blockOf(lines, 'overrides'));
   const packages = blockOf(lines, 'packages');
   const withPackages = packages.length === 0 || hasKey(withOverrides, 'packages')

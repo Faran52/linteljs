@@ -6,6 +6,12 @@ import {
 
 import { pnpmWorkspaceMerge } from './pnpmWorkspaceMerge';
 
+const PATH = 'pnpm-workspace.yaml';
+
+const mergeOf = (world: string, tree: string): string => {
+  return pnpmWorkspaceMerge(world, tree, PATH);
+};
+
 const TREE = [
   'packages:',
   "  - 'apps/*'",
@@ -38,7 +44,7 @@ const SINGLE = [
 
 describe('pnpmWorkspaceMerge', () => {
   it('writes the Tree blocks into an empty file', () => {
-    const merged = pnpmWorkspaceMerge('', TREE);
+    const merged = mergeOf('', TREE);
     const expected = [
       'packages:',
       "  - 'apps/*'",
@@ -72,7 +78,7 @@ describe('pnpmWorkspaceMerge', () => {
       'overrides:',
       "  'x': '1'",
     ].join('\n');
-    const merged = pnpmWorkspaceMerge(world, TREE);
+    const merged = mergeOf(world, TREE);
     const expected = [
       'catalog:',
       "  'vite': '7.0.0'",
@@ -110,7 +116,7 @@ describe('pnpmWorkspaceMerge', () => {
       "  'eslint': '10.0.0'",
       '',
     ].join('\n');
-    const merged = pnpmWorkspaceMerge(world, tree);
+    const merged = mergeOf(world, tree);
     const expected = [
       'catalog:',
       "  'eslint': '10.0.0'",
@@ -139,7 +145,7 @@ describe('pnpmWorkspaceMerge', () => {
       "  'c>d': '2.0.0'",
       '',
     ].join('\n');
-    const merged = pnpmWorkspaceMerge(world, tree);
+    const merged = mergeOf(world, tree);
     const expected = [
       'overrides:',
       '  a>b: 0.9.0',
@@ -168,7 +174,7 @@ describe('pnpmWorkspaceMerge', () => {
       "  - 'nuxt@4.7.1'",
       '',
     ].join('\n');
-    const merged = pnpmWorkspaceMerge(world, tree);
+    const merged = mergeOf(world, tree);
     const expected = [
       'minimumReleaseAge: 60',
       'minimumReleaseAgeExclude:',
@@ -193,7 +199,7 @@ describe('pnpmWorkspaceMerge', () => {
       'linkWorkspacePackages: true',
       '',
     ].join('\n');
-    const merged = pnpmWorkspaceMerge(world, SINGLE);
+    const merged = mergeOf(world, SINGLE);
     const expected = [
       'allowBuilds:',
       "  'esbuild': true",
@@ -213,13 +219,13 @@ describe('pnpmWorkspaceMerge', () => {
     ['its own line', 'ignoredBuiltDependencies: [sharp]'],
     ['an unindented list at the end of the file', 'ignoredBuiltDependencies:\n- sharp'],
   ])('drops ignoredBuiltDependencies in %s', (_, ignored) => {
-    const merged = pnpmWorkspaceMerge(`linkWorkspacePackages: true\n${ignored}`, '');
+    const merged = mergeOf(`linkWorkspacePackages: true\n${ignored}`, '');
 
     expect(merged).toBe('linkWorkspacePackages: true\n');
   });
 
   it('fills a block the file opens and leaves empty', () => {
-    const merged = pnpmWorkspaceMerge('overrides:\nlinkWorkspacePackages: true\n', "overrides:\n  'a': '1'\n");
+    const merged = mergeOf('overrides:\nlinkWorkspacePackages: true\n', "overrides:\n  'a': '1'\n");
 
     expect(merged).toBe("overrides:\n  'a': '1'\nlinkWorkspacePackages: true\n");
   });
@@ -238,7 +244,7 @@ describe('pnpmWorkspaceMerge', () => {
       "  - 'npm:c'",
       '',
     ].join('\n');
-    const merged = pnpmWorkspaceMerge(world, tree);
+    const merged = mergeOf(world, tree);
     const expected = [
       'minimumReleaseAge: 60',
       'minimumReleaseAgeExclude:',
@@ -252,7 +258,7 @@ describe('pnpmWorkspaceMerge', () => {
   });
 
   it('writes no second exclusion list beside the one a file with no release age has', () => {
-    const merged = pnpmWorkspaceMerge("minimumReleaseAgeExclude:\n  - 'mine'\n", SINGLE);
+    const merged = mergeOf("minimumReleaseAgeExclude:\n  - 'mine'\n", SINGLE);
     const expected = [
       'allowBuilds:',
       "  'esbuild': true",
@@ -274,7 +280,7 @@ describe('pnpmWorkspaceMerge', () => {
       "  - '@linteljs/*'",
       '',
     ].join('\n');
-    const merged = pnpmWorkspaceMerge('linkWorkspacePackages: true\n', tree);
+    const merged = mergeOf('linkWorkspacePackages: true\n', tree);
     const expected = [
       'linkWorkspacePackages: true',
       '',
@@ -289,14 +295,63 @@ describe('pnpmWorkspaceMerge', () => {
 
   it('starts an empty file with the first block the Tree adds', () => {
     const tree = 'minimumReleaseAge: 2880\n';
-    const merged = pnpmWorkspaceMerge('\n', tree);
+    const merged = mergeOf('\n', tree);
 
     expect(merged).toBe(tree);
   });
 
   it('leaves the file as it is when the Tree carries no block', () => {
-    const merged = pnpmWorkspaceMerge('linkWorkspacePackages: true', '');
+    const merged = mergeOf('linkWorkspacePackages: true', '');
 
     expect(merged).toBe('linkWorkspacePackages: true\n');
+  });
+
+  it.each([
+    'allowBuilds',
+    'catalog',
+    'overrides',
+  ])('opens and fills an empty %s mapping', (key) => {
+    const world = `${key}: {} # mine\nlinkWorkspacePackages: true\n`;
+    const merged = mergeOf(world, `${key}:\n  'a': '1'\n`);
+
+    expect(merged).toBe(`${key}:  # mine\n  'a': '1'\nlinkWorkspacePackages: true\n`);
+  });
+
+  it.each([
+    [
+      'an empty list',
+      '[]',
+      '["@linteljs/*"]',
+    ],
+    [
+      'a list',
+      "['mine'] # ours",
+      '[\'mine\', "@linteljs/*"] # ours',
+    ],
+    [
+      'a list over several lines',
+      "[\n  'mine'\n]",
+      '[\n  \'mine\',\n  "@linteljs/*",\n]',
+    ],
+  ])('adds a release age exclusion to %s in brackets', (_, list, filled) => {
+    const world = `minimumReleaseAge: 60\nminimumReleaseAgeExclude: ${list}\nlinkWorkspacePackages: true\n`;
+    const merged = mergeOf(world, "minimumReleaseAgeExclude:\n  - '@linteljs/*'\n");
+
+    expect(merged)
+      .toBe(`minimumReleaseAge: 60\nminimumReleaseAgeExclude: ${filled}\nlinkWorkspacePackages: true\n`);
+  });
+
+  it.each([
+    'allowBuilds',
+    'catalog',
+    'overrides',
+  ])('refuses %s written in braces', (key) => {
+    const merging = (): string => {
+      return mergeOf(`${key}: { b: '2' }\n`, `${key}:\n  'a': '1'\n`);
+    };
+
+    expect(merging).toThrow(new TypeError(
+      `pnpm-workspace.yaml keeps ${key} in braces: write it one key to a line, and run this again`,
+    ));
   });
 });
