@@ -234,6 +234,10 @@ const DENIED: CommandProbe[] = [
     command: 'git add ":(top)"',
   },
   {
+    label: 'the whole tree beside a path',
+    command: 'git add . src/app.ts',
+  },
+  {
     label: 'an abbreviated add --all',
     command: 'git add --al',
   },
@@ -402,6 +406,38 @@ const CLEARED: CommandProbe[] = [
   {
     label: '-n after a valued short option',
     command: 'git commit -Fn.txt',
+  },
+  {
+    label: 'a value with an n, attached to -c',
+    command: 'git commit -cnext',
+  },
+  {
+    label: 'a value with an n, attached to -C',
+    command: 'git commit -Cnext',
+  },
+  {
+    label: 'a value with an n, attached to -t',
+    command: 'git commit -tnotes.txt',
+  },
+  {
+    label: 'a long commit option with an n',
+    command: 'git commit --signoff -F m.txt',
+  },
+  {
+    label: 'a commit path holding -n',
+    command: 'git commit my-notes.txt -F m.txt',
+  },
+  {
+    label: 'an ambiguous --no-ver',
+    command: 'git commit --no-ver -F m.txt',
+  },
+  {
+    label: 'add of a path that ends in a dot',
+    command: 'git add docs/v1.',
+  },
+  {
+    label: 'add of a path named -',
+    command: 'git add -',
   },
   {
     label: 'push -n, a dry run',
