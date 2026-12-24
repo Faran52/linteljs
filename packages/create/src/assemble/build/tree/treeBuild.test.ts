@@ -2893,7 +2893,7 @@ it.each([
     store: 'react-state',
     styling: 'css',
     data: 'fetch',
-    unignore: false,
+    transformed: '|\\\\.bun',
     tailwind: false,
     setup: [
       'import \'./setupReactNative\';',
@@ -2905,7 +2905,7 @@ it.each([
     store: 'redux-toolkit',
     styling: 'tailwind',
     data: 'tanstack-query',
-    unignore: true,
+    transformed: '|\\\\.bun|immer|react-redux',
     tailwind: true,
     setup: [
       'import \'./setupReactNative\';',
@@ -2918,7 +2918,7 @@ it.each([
     store: 'zustand',
     styling: 'css',
     data: 'tanstack-query',
-    unignore: false,
+    transformed: '|\\\\.bun',
     tailwind: false,
     setup: [
       'import \'./setupReactNative\';',
@@ -2931,7 +2931,7 @@ it.each([
   store,
   styling,
   data,
-  unignore,
+  transformed,
   tailwind,
   setup,
 }) => {
@@ -2959,7 +2959,6 @@ it.each([
   ]));
 
   const jestConfig = contentOf(tree, 'jest.config.js');
-  const unignored = jestConfig?.includes('transformIgnorePatterns: [modules.replace(');
   const setupTests = contentOf(tree, '__mocks__/setupTests.ts');
   const appConfig = contentOf(tree, 'app.config.ts');
   const stylelintTailwind = contentOf(tree, 'stylelint.config.js')?.includes('\'stylelint-config-tailwindcss\'');
@@ -2986,7 +2985,8 @@ it.each([
   ].join('\n');
 
   expect(jestConfig).toContain('setupFilesAfterEnv: [\'<rootDir>/__mocks__/setupTests.ts\'],');
-  expect(unignored).toBe(unignore);
+  expect(jestConfig).toContain(`const transformed = '${transformed}';\n`);
+  expect(jestConfig).toContain('transformIgnorePatterns: [modules.replace(');
   expect(setupTests).toBe(setup.join('\n'));
   expect(appConfig).toContain('const name = \'demo-app\';');
   expect(stylelintTailwind).toBe(tailwind);

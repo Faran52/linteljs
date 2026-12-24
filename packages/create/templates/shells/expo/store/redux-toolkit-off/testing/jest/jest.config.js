@@ -1,3 +1,5 @@
+import expo from 'jest-expo/jest-preset.js';
+
 import tsconfig from './tsconfig.json' with { type: 'json' };
 
 // Jest reads no tsconfig, so the aliases map from its `paths`.
@@ -14,9 +16,14 @@ const moduleNameMapper = Object.fromEntries(
     }),
 );
 
+const [modules, ...ignored] = expo.transformIgnorePatterns;
+// The preset un-ignores pnpm's store, not Bun's.
+const transformed = '|\\.bun';
+
 const config = {
   preset: 'jest-expo',
   moduleNameMapper,
+  transformIgnorePatterns: [modules.replace(/\)\)$/u, `${transformed}))`), ...ignored],
   setupFilesAfterEnv: ['<rootDir>/__mocks__/setupTests.ts'],
   testMatch: ['<rootDir>/src/**/*.test.{ts,tsx}'],
   // A file's first render transforms React Native lazily, past Jest's 5s default on a shared CI runner.

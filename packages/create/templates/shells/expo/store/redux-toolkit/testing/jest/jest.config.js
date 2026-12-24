@@ -1,5 +1,3 @@
-// jest-expo resolves the `react-native` condition, where immer and react-redux point at an ES module the preset
-// does not un-ignore.
 import expo from 'jest-expo/jest-preset.js';
 
 import tsconfig from './tsconfig.json' with { type: 'json' };
@@ -19,12 +17,14 @@ const moduleNameMapper = Object.fromEntries(
 );
 
 const [modules, ...ignored] = expo.transformIgnorePatterns;
-const esmOnly = '|immer|react-redux';
+// The preset un-ignores pnpm's store, not Bun's. jest-expo resolves the `react-native` condition, where immer and
+// react-redux point at an ES module.
+const transformed = '|\\.bun|immer|react-redux';
 
 const config = {
   preset: 'jest-expo',
   moduleNameMapper,
-  transformIgnorePatterns: [modules.replace(/\)\)$/u, `${esmOnly}))`), ...ignored],
+  transformIgnorePatterns: [modules.replace(/\)\)$/u, `${transformed}))`), ...ignored],
   setupFilesAfterEnv: ['<rootDir>/__mocks__/setupTests.ts'],
   testMatch: ['<rootDir>/src/**/*.test.{ts,tsx}'],
   // A file's first render transforms React Native lazily, past Jest's 5s default on a shared CI runner.

@@ -747,6 +747,8 @@ The accepted costs:
 - Suites compile to CommonJS, so no top-level `await`: setup takes modules through `jest.requireActual`.
 - Jest stays on `^30`, the major jest-expo 58 depends on; another one puts two majors in the tree.
 - Slower than Vitest; `testTimeout: 15_000`, since a first render transforms React Native lazily.
+- `jest.config.js` extends the preset's `transformIgnorePatterns`: it un-ignores `.pnpm` and not `.bun`, where Bun
+  keeps a workspace's packages.
 
 No worklets Jest resolver: under pnpm it strips native extensions from expo-modules-core's path, and a web file
 throws. Reanimated keeps the View stand-in mock.
