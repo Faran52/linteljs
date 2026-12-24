@@ -31,3 +31,7 @@ export const LIST_TOKENS: readonly string[] = [
   String.raw`[A-Za-z_$][\w$]*`,
   String.raw`\S`,
 ];
+
+export const UTILS_IMPORT = /^import \{(?<names>[^}]*)\} from ["']\.\/utils\/bannedPatternsUtils\.ts["'];?$/mu;
+
+export const IMPORT_ANCHOR = '  checkBanned,\n';

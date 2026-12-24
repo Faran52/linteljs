@@ -1,8 +1,10 @@
 import {
+  IMPORT_ANCHOR,
   LIST_GLOBALS,
   LIST_TOKENS,
   LOCAL_DIRECTIVE,
   PROJECT_LISTS,
+  UTILS_IMPORT,
 } from './constants';
 
 interface ProjectList {
@@ -14,10 +16,6 @@ interface ProjectList {
 }
 
 const TOKEN = new RegExp(LIST_TOKENS.join('|'), 'gu');
-
-const UTILS_IMPORT = /^import \{(?<names>[^}]*)\} from ["']\.\/utils\/bannedPatternsUtils\.ts["'];?$/mu;
-
-const IMPORT_ANCHOR = '  checkBanned,\n';
 
 // A template that reads a value counts as a name nothing declares.
 const isName = (token: string): boolean => {
