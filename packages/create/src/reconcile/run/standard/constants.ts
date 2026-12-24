@@ -1,5 +1,16 @@
 import { type AnswerKey } from '@config/vocabulary';
 
+// A package that runs with one release of another, so it goes in at that one's where the project keeps its own.
+export interface Release {
+  readonly lead: string;
+  // The first release of the lead it has one for.
+  readonly since?: string;
+  // Shares the major alone, and counts its own minors.
+  readonly isMajorAlone?: boolean;
+  // False where an older lead runs without it.
+  readonly isNeededBefore?: boolean;
+}
+
 export const MANIFEST = 'package.json';
 
 export const LINT_CONFIG = 'eslint.config.ts';
@@ -24,8 +35,44 @@ export const STARTER_FIELDS: readonly string[] = [
 // Run on install, so the project's own command there runs after ours.
 export const INSTALL_SCRIPTS: readonly string[] = ['prepare', 'postinstall'];
 
-// Runs with the one version of the package beside it, so it takes that one's range where the project keeps its own.
-export const RELEASED_WITH: ReadonlyMap<string, string> = new Map([['@vitest/coverage-v8', 'vitest']]);
+const EXPO: Release = {
+  lead: 'expo',
+  isMajorAlone: true,
+};
+
+const REACT_NATIVE: Release = {
+  lead: 'react-native',
+  since: '0.85.0',
+  isNeededBefore: false,
+};
+
+const ANGULAR: Release = { lead: '@angular/core' };
+
+const ANGULAR_BUILD: Release = {
+  lead: '@angular/core',
+  since: '18.0.0',
+  isMajorAlone: true,
+};
+
+const REACT_ROUTER: Release = {
+  lead: 'react-router',
+  since: '7.0.0',
+};
+
+export const RELEASED_WITH: ReadonlyMap<string, Release> = new Map([
+  ['@angular/build', ANGULAR_BUILD],
+  ['@angular/cli', ANGULAR_BUILD],
+  ['@angular/compiler', ANGULAR],
+  ['@angular/compiler-cli', ANGULAR],
+  ['@ngrx/signals', ANGULAR_BUILD],
+  ['@react-native/jest-preset', REACT_NATIVE],
+  ['@react-router/dev', REACT_ROUTER],
+  ['@react-router/node', REACT_ROUTER],
+  ['@react-router/serve', REACT_ROUTER],
+  ['@vitest/coverage-v8', { lead: 'vitest' }],
+  ['jest-expo', EXPO],
+  ['react-dom', { lead: 'react' }],
+]);
 
 // The answers whose value brings packages of its own.
 export const NAMED_ANSWERS: readonly AnswerKey[] = [

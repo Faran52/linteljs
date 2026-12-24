@@ -3,7 +3,11 @@ import { expect, it } from 'vitest';
 import { textOf } from '@utils/contentUtils';
 import { parsedAs } from '@utils/objectUtils';
 
-import { isShare, type Share } from '@assemble/utils/shareUtils';
+import {
+  isShare,
+  type Share,
+  stringRecordOf,
+} from '@assemble/utils/shareUtils';
 
 import { type TreeWrite } from '../../../../verify/constants';
 
@@ -220,6 +224,103 @@ it.each([
   const manifest = parsedAs(text, isShare);
 
   expect(manifest).toHaveProperty(['devDependencies', '@vitest/coverage-v8'], range);
+});
+
+it.each<[string, string, string, string | undefined]>([
+  [
+    'jest-expo',
+    'expo',
+    '~57.0.34',
+    '^57.0.0',
+  ],
+  [
+    'jest-expo',
+    'expo',
+    '~59.1.0',
+    '^59.0.0',
+  ],
+  [
+    '@react-native/jest-preset',
+    'react-native',
+    '0.86.3',
+    '0.86.3',
+  ],
+  [
+    '@react-native/jest-preset',
+    'react-native',
+    '0.83.2',
+    undefined,
+  ],
+  [
+    '@angular/compiler',
+    '@angular/core',
+    '~21.1.0',
+    '~21.1.0',
+  ],
+  [
+    '@angular/build',
+    '@angular/core',
+    '~21.1.0',
+    '^21.0.0',
+  ],
+  [
+    '@angular/build',
+    '@angular/core',
+    '^17.3.0',
+    'ours',
+  ],
+  [
+    '@ngrx/signals',
+    '@angular/core',
+    '>=21.0.0',
+    '^21.0.0',
+  ],
+  [
+    '@react-router/dev',
+    'react-router',
+    '^7.9.0',
+    '^7.9.0',
+  ],
+  [
+    '@react-router/dev',
+    'react-router',
+    '^6.30.0',
+    'ours',
+  ],
+  [
+    'react-dom',
+    'react',
+    '18.2.0',
+    '18.2.0',
+  ],
+])('adds %s where the project keeps %s %s: %s', (name, lead, held, expected) => {
+  const leads: Share = {
+    'expo': '~58.1.4',
+    'react-native': '0.88.2',
+    '@angular/core': '^22.3.4',
+    'react-router': '^8.5.5',
+    'react': '^19.3.1',
+  };
+  const { [lead]: led = null } = leads;
+  const write: TreeWrite = {
+    path: 'package.json',
+    content: JSON.stringify({
+      dependencies: { [lead]: led },
+      devDependencies: { [name]: 'ours' },
+    }),
+    source: 'assemble/write/package-json',
+  };
+  const current = JSON.stringify({ dependencies: { [lead]: held } });
+  const { content } = standardManifestOf(write, current, {
+    ...FILES,
+    named: [name, lead],
+    isMoved: false,
+  });
+  const text = textOf(content);
+  const manifest = parsedAs(text, isShare) ?? {};
+  const added = stringRecordOf(manifest, 'devDependencies');
+
+  expect(added[name]).toBe(expected);
 });
 
 it('keeps what the project\'s own config and scripts name', () => {

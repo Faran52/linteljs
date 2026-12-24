@@ -228,12 +228,13 @@ default under `--yes` does not. `--e2e playwright` also writes `playwright.confi
 run says so, and which line to change where your scripts cannot serve the app the config opens. Your own
 version stays unless it is behind ours. Where ours is another major version (under 1.0, another minor), or an older one,
 since the lint layers do not run on TypeScript past 6.0, the run lists every such package with both versions and asks
-once. On a no, and under `--yes`, yours stay, and the run prints what it left, which files and scripts of the standard
-use it, what needs the other version, and how to take it: set those versions, or run `create --existing` alone in a
-terminal and answer Yes. The lint config needs ESLint 10, so `check` fails on a kept ESLint 9. Vitest's coverage package
-is added at the version of the Vitest you keep. Your scripts and fields stay, but for
-`lint`, `lint:*`, `typecheck`, `test:coverage` and `check`, which are the standard's; your `prepare` runs after ours.
-The run prints each script and package of yours it changed or removed.
+once. On a no, and under `--yes`, yours stay, what is released with one, such as `jest-expo` with your Expo SDK, goes in
+at its version, and the run prints what it left, which files and scripts of the standard use it, what needs the other
+version, and how to take it: set those versions, or run `create --existing` alone in a terminal and answer Yes. The lint
+config needs ESLint 10, so `check` fails on a kept ESLint 9. Vitest's coverage package is added at the version of the
+Vitest you keep. Your scripts and fields stay, but for `lint`, `lint:*`, `typecheck`, `test:coverage` and `check`, which
+are the standard's; your `prepare` runs after ours. The run prints each script and package of yours it changed or
+removed.
 
 `create <name>` over a directory that already holds files rewrites, merges, keeps and asks by the same rules, and also
 writes each starter file it lacks.

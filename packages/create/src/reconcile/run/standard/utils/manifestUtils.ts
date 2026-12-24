@@ -20,7 +20,12 @@ import {
   objectAt,
 } from '../../../utils/jsonUtils';
 import { needsRun } from '../../needs/needsRun';
-import { isAskedStep, stepOf } from '../../utils/moveUtils';
+import {
+  isAskedStep,
+  isBehind,
+  stepOf,
+  versionOf,
+} from '../../utils/moveUtils';
 import {
   MANIFEST,
   RELEASED_WITH,
@@ -60,13 +65,45 @@ const settledRange = (held: ShareValue | undefined, range: ShareValue, isMoved: 
   return isKept(held, range, isMoved) || stepOf(held, range) === 'none' ? held : range;
 };
 
-const settledRanges = (held: Share, listed: Share, isMoved: boolean): Share => {
-  return mapValues(listed, (range, name) => {
-    const lead = RELEASED_WITH.get(name) ?? name;
-    const { [lead]: led } = held;
-    const isLed = held[name] === undefined && isKept(led, listed[lead], isMoved);
+// The range that goes with the one the project keeps of the package `name` is released with, null where that one needs
+// no such package.
+const ledRange = (name: string, held: Share, listed: Share, isMoved: boolean): string | null | undefined => {
+  const release = RELEASED_WITH.get(name);
 
-    return isLed ? led : settledRange(held[name], range, isMoved);
+  if (release === undefined) {
+    return undefined;
+  }
+
+  const {
+    lead,
+    since = '0.0.0',
+    isMajorAlone = false,
+    isNeededBefore = true,
+  } = release;
+  const { [lead]: led } = held;
+
+  if (!isKept(led, listed[lead], isMoved)) {
+    return undefined;
+  }
+
+  if (isBehind(led, since)) {
+    return isNeededBefore ? undefined : null;
+  }
+
+  const major = Number.parseInt(versionOf(led), 10);
+
+  return isMajorAlone ? `^${String(major)}.0.0` : led;
+};
+
+const settledRanges = (held: Share, listed: Share, isMoved: boolean): Share => {
+  const settled = mapValues(listed, (range, name) => {
+    const led = held[name] === undefined ? ledRange(name, held, listed, isMoved) : undefined;
+
+    return led === undefined ? settledRange(held[name], range, isMoved) : led;
+  });
+
+  return entriesWhere(settled, (_name, range) => {
+    return range !== null;
   });
 };
 

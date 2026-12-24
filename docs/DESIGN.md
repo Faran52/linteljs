@@ -936,8 +936,9 @@ on disk, and `apply/` writes the difference.
   code on that version. The standard is built both ways, and where the two `package.json` part is what one question
   lists. Under `--yes` the user's stay, though the lint config does not load on ESLint 9 or TypeScript 7: a project that
   must be fixed by hand beats one upgraded unseen, and the run says which gate fails. `PEER_NEEDS` and `GATE_NEEDS`
-  (`terminal/existing-run/constants.ts`) are the peer ranges a run can break by keeping one. `@vitest/coverage-v8` runs
-  with one Vitest alone, so it is added at the range the project keeps.
+  (`terminal/existing-run/constants.ts`) are the peer ranges a run can break by keeping one. A package released
+  in step with one the project keeps goes in at that one's release (`RELEASED_WITH`): `@vitest/coverage-v8` by Vitest,
+  `jest-expo` by the Expo SDK, Angular's compiler and build by `@angular/core`, `@react-router/*` by `react-router`.
 - The gates look where a project under `--existing` keeps its source (`reconcile/run/source/`): the root folders and files
   that hold tracked source, less configs, tests, tools and assets. `lint:types`, `lint:css` and the coverage list all take
   that one answer, since each passed over a missing `src/` in silence. With `src/` alone they stay as a created

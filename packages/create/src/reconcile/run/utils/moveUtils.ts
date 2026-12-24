@@ -16,7 +16,7 @@ export type Ranges = ReadonlyMap<string, string>;
 // What a move from the project's range to ours is: `major` crosses to another major, `down` goes to an older version.
 export type RangeStep = 'none' | 'up' | 'major' | 'down';
 
-const versionOf = (range: string): string => {
+export const versionOf = (range: string): string => {
   return range.replace(/^[\s<=>^v~]+/u, '');
 };
 

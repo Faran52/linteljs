@@ -89,11 +89,6 @@ export const PEER_NEEDS: readonly PackageNeed[] = [
     version: '3.3',
   },
   {
-    by: 'jest-expo',
-    name: 'expo',
-    version: '58.0',
-  },
-  {
     by: 'msw',
     name: 'typescript',
     version: '5.9',
