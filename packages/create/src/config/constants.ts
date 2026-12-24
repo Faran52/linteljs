@@ -1,6 +1,5 @@
 import {
   type Framework,
-  type Language,
   type PackageManager,
 } from './types';
 
@@ -24,16 +23,6 @@ export const RUN_PREFIX: Record<PackageManager, string> = {
   yarn: 'yarn',
   bun: 'bun run',
 };
-
-// The order a project lists them in.
-export const LANGUAGES: readonly Language[] = [
-  'en',
-  'ar',
-  'ja',
-  'ko',
-  'zh-CN',
-  'zh-TW',
-];
 
 const REACT_GROUP = [
   '^react$',

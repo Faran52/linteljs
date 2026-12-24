@@ -2,9 +2,9 @@ import { posix } from 'node:path';
 
 import { isString } from 'es-toolkit';
 
-import { LANGUAGES } from '@config/constants';
 import { type Host, type Language } from '@config/types';
 
+import { LANGUAGES } from '@answers';
 import { type Answered, type Question } from '@choices/read/manifest/manifestReader';
 
 import { type TreeWrite } from '../../../../verify/constants';
