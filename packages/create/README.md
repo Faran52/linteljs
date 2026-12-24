@@ -208,20 +208,19 @@ before anything is written, as `sync` refuses it, and so is a repo whose own fil
 Your `tsconfig.json` keeps what decides your build: the output, module, `jsx`, `lib`, `types` and `paths` options, and
 `include`, `exclude`, `references` and `extends`. The run asks, then adds the standard's checks (`strict`,
 `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` and the like), to the configs it references where it lists no
-file of its own, keeps yours as a `.bak` and prints what changed. Comments are read and not written back, and the run says
-so. linteljs's own files, `eslint.config.ts` and `scripts/`, go in a `tsconfig.linteljs.json` it references, so your
-build never emits them. TypeScript your own config leaves out, such as a `tests/` folder, goes in there too, so lint
-finds types for it; what your config takes in and builds stays. The run asks your installed TypeScript what that is, so
-install your packages first. Where a script runs a bare `tsc -b` on a `tsconfig.json` with
-files of its own, the run adds a `tsconfig.build.json` with the same files and options and has the script build that. It
-never overwrites one of yours: where a script cannot be changed to it, the run says to give the folder a `tsconfig.json`.
-An alias is added only for a folder you have, where
-your bundler follows `tsconfig` paths.
+file of its own, keeps yours as a `.bak` and prints what changed. Comments are read and not written back, and the run
+says so. linteljs's own files, `eslint.config.ts` and `scripts/`, go in a `tsconfig.linteljs.json` it references, so
+your build never emits them. TypeScript your own config leaves out, such as a `tests/` folder, goes in there too, so
+lint finds types for it; what your config takes in and builds stays. The run asks your installed TypeScript what that
+is, so install your packages first. Where a script runs a bare `tsc -b` on a `tsconfig.json` with files of its own, the
+run adds a `tsconfig.build.json` with the same files and options and has the script build that. It never overwrites one
+of yours: where a script cannot be changed to it, the run says to give the folder a `tsconfig.json`. An alias is added
+only for a folder you have, where your bundler follows `tsconfig` paths.
 
-Where your `tsconfig.json` only references others, a script with a bare `tsc -b` is changed to name those, such as
-`tsc -b tsconfig.app.json tsconfig.node.json && vite build`, so `typecheck` covers your tests and a type error in one
-does not stop your build. A build that runs your `typecheck` script gets that script's own command, since
-linteljs's takes the name. The run prints each script it changes, and names any it had to leave.
+Where your `tsconfig.json` only references others, a script with a bare `tsc -b` is changed to name those, such as `tsc
+-b tsconfig.app.json tsconfig.node.json && vite build`, so `typecheck` covers your tests and a type error in one does
+not stop your build. A build that runs your `typecheck` script gets that script's own command, since linteljs's takes
+the name. The run prints each script it changes, and names any it had to leave.
 
 `typecheck` never emits.
 
