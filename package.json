@@ -24,6 +24,7 @@
     "test:band": "tsx scripts/test-band/testBandScript.ts",
     "build": "pnpm -r build",
     "typegen": "pnpm --filter @linteljs/eslint-config typegen",
+    "schema": "pnpm --filter @linteljs/create schema",
     "compose": "tsx scripts/compose/composeScript.ts",
     "tailwind-styles": "tsx scripts/tailwind-styles/tailwindStylesScript.ts",
     "css-markup": "tsx scripts/css-markup/cssMarkupScript.ts",
