@@ -315,6 +315,11 @@ describe('simplifiedOnce', () => {
       'x = <><a /></>;',
     ],
     [
+      'a fragment of one element that opens an expression, left alone',
+      'x = <><a>b</a></> || c;',
+      'x = <><a>b</a></> || c;',
+    ],
+    [
       'an empty fragment on its own line',
       'x = (\n  <ul>\n    <></>\n  </ul>\n);',
       'x = (\n  <ul>\n  </ul>\n);',
