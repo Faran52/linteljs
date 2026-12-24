@@ -140,7 +140,7 @@ describe('settled', () => {
     expect(seen).toStrictEqual([]);
   });
 
-  it('asks for a thousand rewrites before it refuses', () => {
+  it('asks for a hundred rewrites before it refuses', () => {
     const asked: string[] = [];
 
     const run = (): ts.SourceFile => {
@@ -150,7 +150,7 @@ describe('settled', () => {
         asked.push(text);
 
         // A limit that is never reached fails here rather than looping on.
-        if (asked.length > 1_000) {
+        if (asked.length > 100) {
           throw new Error('asked past the limit');
         }
 
@@ -159,7 +159,7 @@ describe('settled', () => {
     };
 
     expect(run).toThrow(/did not settle/u);
-    expect(asked).toHaveLength(1_000);
+    expect(asked).toHaveLength(100);
   });
 });
 

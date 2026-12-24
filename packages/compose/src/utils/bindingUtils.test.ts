@@ -69,6 +69,15 @@ describe('exportsOf', () => {
   });
 });
 
+describe('exportsOf, on code that does not parse', () => {
+  it('answers nothing for a class with no name', () => {
+    const module = parse('export class {}\n');
+    const found = exportsOf(module);
+
+    expect(found).toStrictEqual([]);
+  });
+});
+
 describe('sourcesOf', () => {
   it('keeps a base with no imports whole', () => {
     const { body, imports } = sourcesOf('export const a = 1;\n', {}, {}, NO_TRUST);
@@ -214,7 +223,9 @@ describe('sourcesOf, on option modules that import each other', () => {
       return sourcesOf('import { a } from \'./p\';\n\nexport const x = a;\n', options, {}, NO_TRUST);
     };
 
-    expect(run).toThrow(`Option modules import each other in a ring, so filling them never ends: ${ring}`);
+    const whole = new Error(`Option modules import each other in a ring, so filling them never ends: ${ring}`);
+
+    expect(run).toThrow(whole);
   });
 
   it.each(CHAINS)('takes %s', (_name, options) => {

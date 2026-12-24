@@ -60,7 +60,7 @@ export interface Passed {
 }
 
 interface EffectRead {
-  index: number;
+  passed: Passed;
   read: ts.Identifier;
 }
 
@@ -143,13 +143,13 @@ export const captureCheck = (
 };
 
 // Of code proven to act on nothing, a call, read or spread still reads what other code may write.
-const isRead = (node: ts.Node): boolean => {
+const isRead = (node: ts.Node): node is ts.Node => {
   return EFFECT_KINDS.has(node.kind);
 };
 
 // The nodes under a node that pass a test, without looking into a function, which runs only when called.
-const heldIn = (node: ts.Node, test: (node: ts.Node) => boolean): ts.Node[] => {
-  const held = test(node) ? [node] : [];
+const heldIn = <TNode extends ts.Node>(node: ts.Node, test: (node: ts.Node) => node is TNode): TNode[] => {
+  const held: TNode[] = test(node) ? [node] : [];
 
   if (!ts.isFunctionLike(node)) {
     node
@@ -162,23 +162,22 @@ const heldIn = (node: ts.Node, test: (node: ts.Node) => boolean): ts.Node[] => {
 };
 
 // A `let` or `var`, or a parameter something assigns to.
-const isWritable = (checker: ts.TypeChecker, read: ts.Node): boolean => {
-  const declaration = ts.isIdentifier(read) && isReference(read) ? declarationOf(checker, read) : undefined;
-  const holder = declaration !== undefined && ts.isBindingElement(declaration)
-    ? ts.walkUpBindingElementsAndPatterns(declaration)
-    : declaration;
+const isWritable = (checker: ts.TypeChecker, read: ts.Identifier): boolean => {
+  const declaration = declarationOf(checker, read);
 
-  if (holder !== undefined && ts.isVariableDeclaration(holder)) {
-    return (ts.getCombinedNodeFlags(holder) & ts.NodeFlags.Const) === 0;
+  if (declaration === undefined) {
+    return false;
   }
 
-  if (declaration === undefined || holder === undefined || !ts.isParameter(holder)) {
-    return false;
+  const holder = ts.isBindingElement(declaration) ? ts.walkUpBindingElementsAndPatterns(declaration) : declaration;
+
+  if (ts.isVariableDeclaration(holder)) {
+    return (ts.getCombinedNodeFlags(holder) & ts.NodeFlags.Const) === 0;
   }
 
   const reads = referencesTo(checker, declaration, declaration.getSourceFile());
 
-  return reads.some(isWritten);
+  return ts.isParameter(holder) && reads.some(isWritten);
 };
 
 // How an argument can change by moving: by running its effect, or by reading what other code may write.
@@ -190,9 +189,10 @@ export const kindOf = (proof: Proof, argument: ts.Expression): ArgumentKind => {
     return 'effect';
   }
 
-  const isMutable = heldIn(argument, isRead).length > 0 || heldIn(argument, (node) => {
-    return isWritable(checker, node);
-  }).length > 0;
+  const isMutable = heldIn(argument, isRead).length > 0 || heldIn(argument, ts.isIdentifier)
+    .some((read) => {
+      return isWritable(checker, read);
+    });
 
   return isMutable ? 'mutable' : 'stable';
 };
@@ -218,14 +218,21 @@ const isDeferred = (node: ts.Node, inner: ts.Node, isSkippable: boolean): boolea
   return isDeferred(parent, inner, isSkippable);
 };
 
+// Whether one node of a file ends before another starts: two such nodes always have text between them.
+const isBefore = (first: ts.Node, second: ts.Node): boolean => {
+  const { text } = first.getSourceFile();
+
+  const between = text.slice(first.getEnd(), second.getStart());
+
+  return between !== '';
+};
+
 // The first thing of the option's code not proven to act on nothing that runs before a read, as code runs left to
 // right.
 const effectBefore = (proof: Proof, read: ts.Node, inner: ts.Node): ts.Node | undefined => {
-  const start = read.getStart();
-
   return actsIn(proof, inner)
     .find((effect) => {
-      return effect.getEnd() <= start;
+      return isBefore(effect, read);
     });
 };
 
@@ -262,14 +269,14 @@ const effectRead = (proof: Proof, inner: ts.Node, passed: Passed): ts.Identifier
 export const effectCheck = (proof: Proof, inner: ts.Node, passed: readonly Passed[]): void => {
   const { checker } = proof;
   const effects = passed
-    .flatMap((each, index): EffectRead[] => {
+    .flatMap((each): EffectRead[] => {
       if (each.kind !== 'effect') {
         return [];
       }
 
       const found: EffectRead[] = [
         {
-          index,
+          passed: each,
           read: effectRead(proof, inner, each),
         },
       ];
@@ -280,7 +287,7 @@ export const effectCheck = (proof: Proof, inner: ts.Node, passed: readonly Passe
     .every((effect, at) => {
       const previous = effects[at - 1];
 
-      return previous === undefined || previous.read.getStart() < effect.read.getStart();
+      return previous === undefined || isBefore(previous.read, effect.read);
     });
 
   if (!isOrdered) {
@@ -289,11 +296,12 @@ export const effectCheck = (proof: Proof, inner: ts.Node, passed: readonly Passe
 
   for (const [index, each] of passed.entries()) {
     const reads = each.kind === 'mutable' ? referencesTo(checker, each.declaration, inner) : [];
+    const earlier = new Set(passed.slice(0, index));
     const isMoved = reads
       .some((read) => {
         const isPast = effects
           .some((effect) => {
-            return (effect.index < index) !== (effect.read.getStart() < read.getStart());
+            return earlier.has(effect.passed) !== isBefore(effect.read, read);
           });
 
         return isPast || isDeferred(read, inner, false) || effectBefore(proof, read, inner) !== undefined;

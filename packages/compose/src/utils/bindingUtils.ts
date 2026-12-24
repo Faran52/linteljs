@@ -62,7 +62,7 @@ export type Exported = ts.VariableDeclaration | ts.InterfaceDeclaration | ts.Typ
 
 type Parts = Pick<Sources, 'body' | 'header'>;
 
-type Module = [string, ts.SourceFile];
+type Edge = [from: string, to: string];
 
 const isExported = (statement: ts.Statement): boolean => {
   const isDefault = hasModifier(statement, ts.SyntaxKind.DefaultKeyword);
@@ -200,11 +200,14 @@ const entriesOf = (file: ts.SourceFile, isOption: boolean): ImportEntry[] => {
     .map((declaration) => {
       const entry = entryOf(declaration);
       const ranges = ts.getLeadingCommentRanges(file.text, declaration.getFullStart());
-      const first = ranges?.at(0);
-      const last = ranges?.at(-1);
+      const above = ranges?.at(0);
 
-      if (isOption && entry.isBare && first !== undefined && last !== undefined) {
-        entry.comment = file.text.slice(first.pos, last.end);
+      if (isOption && entry.isBare && above !== undefined) {
+        const start = declaration.getStart();
+
+        entry.comment = file.text
+          .slice(above.pos, start)
+          .trimEnd();
       }
 
       return entry;
@@ -218,20 +221,16 @@ const isDirective = (statement: ts.Statement): boolean => {
 // The base around its imports: what it opens with, and everything after the last import.
 const partsOf = (base: string, file: ts.SourceFile): Parts => {
   const imports = file.statements.filter(ts.isImportDeclaration);
-  const first = imports.at(0);
-  const last = imports.at(-1);
-
-  if (first === undefined || last === undefined) {
-    const whole: Parts = {
-      header: '',
-      body: base,
-    };
-
-    return whole;
-  }
-
-  const start = first.getStart();
-  const end = last.getEnd();
+  const starts = imports
+    .map((declaration) => {
+      return declaration.getStart();
+    });
+  const ends = imports
+    .map((declaration) => {
+      return declaration.getEnd();
+    });
+  const end = Math.max(0, ...ends);
+  const start = Math.min(end, ...starts);
   const block = base.slice(start, end);
   const between = imports
     .map(textOf)
@@ -268,54 +267,53 @@ const parsedOf = (texts: Readonly<Record<string, string>>): Map<string, ts.Sourc
   return new Map(parsed);
 };
 
-// The option modules a module imports.
-const nextOf = (file: ts.SourceFile, modules: ReadonlyMap<string, ts.SourceFile>): Module[] => {
-  return file.statements
-    .filter(ts.isImportDeclaration)
-    .flatMap((declaration) => {
-      const specifier = specifierOf(declaration);
-      const next = modules.get(specifier);
-      const found: Module[] = next === undefined ? [] : [[specifier, next]];
+// Each import of each option module, as the specifiers of the module it is in and the one it names.
+const edgesOf = (modules: ReadonlyMap<string, ts.SourceFile>): Edge[] => {
+  const entries = [...modules];
 
-      return found;
+  return entries
+    .flatMap(([from, file]) => {
+      return file.statements
+        .filter(ts.isImportDeclaration)
+        .map((declaration) => {
+          const to = specifierOf(declaration);
+          const edge: Edge = [from, to];
+
+          return edge;
+        });
     });
 };
 
-// A chain of option modules, `path` on, that returns to a module it passed, or undefined.
-const cycleFrom = (
-  [specifier, file]: Module,
-  modules: ReadonlyMap<string, ts.SourceFile>,
-  path: readonly string[],
-): string[] | undefined => {
-  if (path.includes(specifier)) {
-    const start = path.indexOf(specifier);
-    const ring = [...path.slice(start), specifier];
+// The shortest chain of imports that opens with one import and returns to the module it is in. Each specifier is
+// reached once, and a map walks the entries it gains, so the walk ends with nothing new to reach.
+const ringFrom = ([start, next]: Edge, edges: readonly Edge[]): string[] | undefined => {
+  const opened = [start, next];
+  const trails = new Map([[next, opened]]);
 
-    return ring;
+  for (const [at, trail] of trails) {
+    for (const [from, to] of edges) {
+      if (from === at && !trails.has(to)) {
+        trails.set(to, [...trail, to]);
+      }
+    }
   }
 
-  const walked = [...path, specifier];
-  return nextOf(file, modules)
-    .map((next) => {
-      return cycleFrom(next, modules, walked);
-    })
-    .find((cycle) => {
-      return cycle !== undefined;
-    });
+  return trails.get(start);
 };
 
 // Option modules that import each other in a ring would be filled into each other without end.
 const cycleCheck = (modules: ReadonlyMap<string, ts.SourceFile>): void => {
-  const cycle = [...modules]
-    .map((module) => {
-      return cycleFrom(module, modules, []);
+  const edges = edgesOf(modules);
+  const ring = edges
+    .map((edge) => {
+      return ringFrom(edge, edges);
     })
-    .find((found) => {
-      return found !== undefined;
+    .find((trail) => {
+      return trail !== undefined;
     });
 
-  if (cycle !== undefined) {
-    throw new Error(`Option modules import each other in a ring, so filling them never ends: ${cycle.join(' -> ')}`);
+  if (ring !== undefined) {
+    throw new Error(`Option modules import each other in a ring, so filling them never ends: ${ring.join(' -> ')}`);
   }
 };
 
@@ -395,10 +393,13 @@ export const sourcesOf = (
 
 // The export a binding names, or a refusal that says which option module lacks it.
 export const resolved = (sources: Sources, local: string): Exported => {
-  const binding = sources.bindings.get(local);
-  const specifier = binding === undefined ? 'no parameter module' : binding.specifier;
+  const unbound: Binding = {
+    specifier: 'no parameter module',
+    exported: local,
+  };
+  const { specifier, exported } = sources.bindings.get(local) ?? unbound;
   const module = sources.modules.get(specifier);
-  const found = binding === undefined || module === undefined ? undefined : exportOf(module, binding.exported);
+  const found = module === undefined ? undefined : exportOf(module, exported);
 
   if (found === undefined) {
     throw new Error(`"${local}" has no export in its option module (${specifier}).`);

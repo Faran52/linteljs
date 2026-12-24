@@ -40,7 +40,7 @@ export interface Candidate {
 }
 
 const MARKER = '@lintel:';
-const STEP_LIMIT = 1_000;
+const STEP_LIMIT = 100;
 
 // Until a rewrite answers undefined, each rewrite shown to `watch`; a module that never settles is refused rather than
 // looped on.

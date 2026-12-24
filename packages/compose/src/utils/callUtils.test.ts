@@ -14,6 +14,7 @@ import {
   inlineCall,
   inlineMember,
   inlineValue,
+  kindOf,
   type Passed,
   returnedOf,
   substitutions,
@@ -22,6 +23,7 @@ import { applied, plain } from './editUtils';
 import { type Proof } from './effectUtils';
 import { scopeOf } from './scopeUtils';
 import {
+  collect,
   expressionOf,
   parse,
   referencesIn,
@@ -246,6 +248,11 @@ describe('inlineMember', () => {
       'y = x.now;',
       table('now: Date.now()'),
       /A member read as a value must have no effect/u,
+    ],
+    [
+      'y = x.size;',
+      `const helper = 1;\n${table('size: helper')}`,
+      '"helper" is declared in an option module and read by code that left it behind: x.size',
     ],
     [
       'x.size = 1;',
@@ -482,6 +489,21 @@ describe('inlineCall, for arguments that run or may be written', () => {
       'y = [h(), a.b];',
     ],
     [
+      'const a = { b: 1 };\ny = x(a.b, h());',
+      'export const x = (m: number, n: number) => [m, n];\n',
+      'const a = { b: 1 };\ny = [a.b, h()];',
+    ],
+    [
+      'y = x(h());',
+      'export const x = (o: O) => o?.a;\n',
+      'y = h()?.a;',
+    ],
+    [
+      'let n = 0;\ny = x({ n: 1 });',
+      'export const x = (v: V) => () => v;\n',
+      'let n = 0;\ny = () => ({ n: 1 });',
+    ],
+    [
       'let n = 0;\ny = x(() => n);',
       'export const x = (f: F) => [g(), f];\n',
       'let n = 0;\ny = [g(), () => n];',
@@ -559,6 +581,11 @@ describe('inlineCall, for arguments that run or may be written', () => {
       'and "v" is not: n',
     ],
     [
+      'let n = 0;\ny = x([n]);',
+      'export const x = (v: number[]) => () => v;\n',
+      'and "v" is not: [n]',
+    ],
+    [
       'let { n } = o;\ny = x(n);',
       'export const x = (v: number) => () => v;\n',
       'and "v" is not: n',
@@ -622,6 +649,36 @@ describe('inlineValue', () => {
     };
 
     expect(run).toThrow(/must be a constant with no effect, never written/u);
+  });
+});
+
+describe('inlineValue, for a value that reads its own module', () => {
+  it('refuses a name the option module declares and keeps', () => {
+    const run = (): string => {
+      return inlined('y = x;', 'const helper = 1;\n\nexport const x = helper;\n');
+    };
+
+    expect(run).toThrow('"helper" is declared in an option module and read by code that left it behind: x');
+  });
+});
+
+describe('kindOf', () => {
+  it.each([
+    ['1', 'stable'],
+    ['h()', 'effect'],
+    ['{ a: 1 }.a', 'mutable'],
+  ])('answers how %s can change by moving', (text, expected) => {
+    const sources = sourcesOf('', {}, {}, NO_TRUST);
+    const file = parse(`y = ${text};`);
+    const proof: Proof = {
+      checker: scopeOf(file, sources.modules, sources.held),
+      sources,
+      given: new Map(),
+    };
+    const [assigned] = collect(file, ts.isBinaryExpression);
+    const kind = assigned === undefined ? undefined : kindOf(proof, assigned.right);
+
+    expect(kind).toBe(expected);
   });
 });
 
