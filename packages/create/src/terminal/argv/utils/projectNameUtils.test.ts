@@ -4,13 +4,18 @@ import {
   it,
 } from 'vitest';
 
-import { isValidProjectDirName, isValidProjectName } from './projectNameUtils';
+import {
+  isDirectoryName,
+  isValidProjectDirName,
+  isValidProjectName,
+} from './projectNameUtils';
 
 describe('isValidProjectName', () => {
   it.each([
     'app',
     '@scope/app',
     'a.b_c-d',
+    'a'.repeat(214),
   ])('takes %s', (name) => {
     const valid = isValidProjectName(name);
 
@@ -20,6 +25,7 @@ describe('isValidProjectName', () => {
   it.each([
     'App',
     '.app',
+    'my app',
     'node_modules',
     '@scope/favicon.ico',
     'a'.repeat(215),
@@ -27,6 +33,20 @@ describe('isValidProjectName', () => {
     const valid = isValidProjectName(name);
 
     expect(valid).toBe(false);
+  });
+});
+
+describe('isDirectoryName', () => {
+  it.each([
+    ['web-app', true],
+    ['a'.repeat(214), true],
+    ['a'.repeat(215), false],
+    ['web_app', false],
+    ['-workspace', false],
+  ])('answers for %s: %s', (name, expected) => {
+    const fits = isDirectoryName(name);
+
+    expect(fits).toBe(expected);
   });
 });
 

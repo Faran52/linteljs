@@ -1,10 +1,13 @@
-import { type parseArgs } from 'node:util';
-
 import { isString } from 'es-toolkit';
 
 import { type Answered, type Question } from '@choices/read/manifest/manifestReader';
 
-type ArgToken = NonNullable<ReturnType<typeof parseArgs>['tokens']>[number];
+// Of `parseArgs`'s tokens only an option has a name.
+interface ArgToken {
+  index: number;
+  name?: string;
+  value?: string | undefined;
+}
 
 interface AnswerOption {
   type: 'string';
@@ -56,8 +59,8 @@ const answerOf = (answers: Answered, question: Question, value: string): string 
 // `parseArgs` keeps no order, so the tokens are walked: each `--project` opens a group its project answers join.
 export const walkedAnswers = (tokens: readonly ArgToken[], questions: readonly Question[]): WalkedAnswers => {
   const entries = questions
-    .map((question): [string, Question] => {
-      const entry: [string, Question] = [question.flag, question];
+    .map((question): [string | undefined, Question] => {
+      const entry: [string | undefined, Question] = [question.flag, question];
 
       return entry;
     });
@@ -67,12 +70,11 @@ export const walkedAnswers = (tokens: readonly ArgToken[], questions: readonly Q
   const projects: ProjectFlags[] = [];
   const strays: string[] = [];
 
-  for (const token of tokens) {
-    if (token.kind !== 'option' || token.value === undefined) {
+  for (const { name, value } of tokens) {
+    if (value === undefined) {
       continue;
     }
 
-    const { name, value } = token;
     const question = byFlag.get(name);
     const project = projects.at(-1);
 
@@ -90,7 +92,7 @@ export const walkedAnswers = (tokens: readonly ArgToken[], questions: readonly Q
     }
     else if (question !== undefined) {
       loose[question.key] = answerOf(loose, question, value);
-      strays.push(`--${name}`);
+      strays.push(`--${question.flag}`);
     }
   }
 

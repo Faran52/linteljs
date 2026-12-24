@@ -24,7 +24,11 @@ import {
   type ProjectFlags,
   walkedAnswers,
 } from './utils/answerUtils';
-import { isValidProjectDirName, isValidProjectName } from './utils/projectNameUtils';
+import {
+  isDirectoryName,
+  isValidProjectDirName,
+  isValidProjectName,
+} from './utils/projectNameUtils';
 import { answerUsage } from './utils/usageUtils';
 
 export interface CliOptions {
@@ -107,6 +111,10 @@ const projectNameError = (name: string): string | undefined => {
   return `Project name must be ${PROJECT_NAME_RULE}.`;
 };
 
+const directoryNameError = (name: string): string => {
+  return `Project name ${name} must be ${PROJECT_DIR_NAME_RULE}.`;
+};
+
 export const projectDirError = (
   name: string,
   workspaceName: string,
@@ -114,14 +122,18 @@ export const projectDirError = (
 ): string | undefined => {
   return isValidProjectDirName(name, workspaceName, taken)
     ? undefined
-    : `Project name ${name} must be ${PROJECT_DIR_NAME_RULE}.`;
+    : directoryNameError(name);
 };
 
 // The name becomes a path under apps/ or packages/, so nothing that could leave it gets that far.
 const addNameError = (add: string): string | undefined => {
   const isPackageName = isValidProjectName(add) && !add.startsWith('@');
 
-  return isPackageName ? projectDirError(add, '', []) : `Package name must be ${PACKAGE_NAME_RULE}.`;
+  if (!isPackageName) {
+    return `Package name must be ${PACKAGE_NAME_RULE}.`;
+  }
+
+  return isDirectoryName(add) ? undefined : directoryNameError(add);
 };
 
 const addError = ({

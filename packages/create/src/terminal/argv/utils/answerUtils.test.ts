@@ -98,6 +98,31 @@ describe('walkedAnswers', () => {
     });
   });
 
+  it('opens no project from a --project whose value is missing', () => {
+    const { tokens } = parseArgs({
+      args: ['--project'],
+      options: { project: { type: 'string' } },
+      strict: false,
+      tokens: true,
+    });
+    const answers = walkedAnswers(tokens, questions);
+
+    expect(answers).toStrictEqual({
+      answers: {},
+      projects: [],
+      strays: [],
+    });
+  });
+
+  it('answers nothing of a project from a flag no question has', () => {
+    const answers = walked('--project', 'web', '--add', 'ui');
+
+    expect(answers.projects).toEqual([{
+      name: 'web',
+      answers: {},
+    }]);
+  });
+
   it('keeps the last of a repeated choice and joins a repeated list', () => {
     const answers = walked('--target', 'next', '--target', 'nuxt', '--languages', 'en', '--languages', 'de');
 

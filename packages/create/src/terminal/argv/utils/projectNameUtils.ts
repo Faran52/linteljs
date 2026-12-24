@@ -16,10 +16,13 @@ export const isValidProjectName = (name: string): boolean => {
     && !RESERVED_PROJECT_NAMES.has(directory);
 };
 
+export const isDirectoryName = (name: string): boolean => {
+  return name.length <= MAX_PROJECT_NAME_LENGTH && new RegExp(PROJECT_NAME_PATTERN).test(name);
+};
+
 // A monorepo project's name is its directory: kebab-case, unique, and never the root package's name.
 export const isValidProjectDirName = (name: string, workspaceName: string, taken: readonly string[]): boolean => {
-  return name.length <= MAX_PROJECT_NAME_LENGTH
-    && new RegExp(PROJECT_NAME_PATTERN, 'v').test(name)
+  return isDirectoryName(name)
     && name !== `${projectNameOf(workspaceName)}-workspace`
     && !taken.includes(name);
 };

@@ -14,16 +14,23 @@ import {
   parseCliArgs,
   usage,
 } from './argv';
-import {
-  ADD_BESIDE_PROJECT,
-  EXISTING_BESIDE_ADD,
-  EXISTING_BESIDE_SYNC,
-  EXISTING_LAYOUT,
-  PROJECT_DIR_NAME_RULE,
-  PROJECT_NEEDS_MONOREPO,
-  USAGE_HEAD,
-  USAGE_TAIL,
-} from './constants';
+import { CLI_OPTIONS } from './constants';
+
+const DIRECTORY_RULE = [
+  'kebab-case (lowercase letters and digits, single dashes between),',
+  'at most 214 characters, unique, and not the root package name <name>-workspace',
+].join(' ');
+const PACKAGE_RULE = [
+  "Package name must be an unscoped npm package name: lowercase letters, digits, '.', '-' and '_' only,",
+  'starting with a letter or digit, at most 214 characters, and not a reserved npm name.',
+].join(' ');
+const PROJECT_RULE = [
+  'Project name must be a valid npm package name, scoped as @scope/name or not:',
+  "lowercase letters, digits, '.', '-' and '_' only, each part starting with a letter or digit,",
+  'at most 214 characters, and not a reserved npm name.',
+].join(' ');
+const OPTION_FLAGS = Object.keys(CLI_OPTIONS);
+const EXISTING_LAYOUT = '--existing runs in a single repo; create a monorepo in a new directory.';
 
 let questions: Question[] = [];
 
@@ -45,7 +52,7 @@ describe('parseCliArgs', () => {
   it('defaults every option with no arguments', () => {
     const options = parsed();
 
-    expect(options).toEqual({
+    expect(options).toStrictEqual({
       command: 'create',
       name: '',
       answers: {},
@@ -231,7 +238,7 @@ describe('argumentError', () => {
   it.each([
     [
       ['--project', 'web'],
-      ADD_BESIDE_PROJECT,
+      '--add writes one project into an existing monorepo, so it takes no --project.',
     ],
     [
       ['shop'],
@@ -291,12 +298,15 @@ describe('argumentError', () => {
   });
 
   it.each([
-    [['sync', '--existing'], EXISTING_BESIDE_SYNC],
+    [
+      ['sync', '--existing'],
+      '--existing belongs to create: sync runs in an existing workspace already.',
+    ],
     [[
       '--existing',
       '--add',
       'ui',
-    ], EXISTING_BESIDE_ADD],
+    ], '--add writes one more project into a monorepo, and --existing runs in a single repo.'],
     [[
       '--existing',
       '--layout',
@@ -317,7 +327,7 @@ describe('argumentError', () => {
   it('refuses --project with --layout single', () => {
     const error = errorOf('--project', 'web', '--layout', 'single');
 
-    expect(error).toBe(PROJECT_NEEDS_MONOREPO);
+    expect(error).toBe('--project opens a monorepo project, so it takes no --layout single.');
   });
 
   it('takes 20 projects and refuses one more', () => {
@@ -337,22 +347,22 @@ describe('argumentError', () => {
   });
 
   it.each([
-    [['--project', 'Web']],
+    [['--project', 'Web'], 'Web'],
     [[
       '--project',
       'web',
       '--project',
       'web',
-    ]],
+    ], 'web'],
     [[
       'my-app',
       '--project',
       'my-app-workspace',
-    ]],
-  ])('refuses the project name in %j', (argv) => {
+    ], 'my-app-workspace'],
+  ])('refuses the project name in %j', (argv, name) => {
     const error = errorOf(...argv);
 
-    expect(error).toMatch(PROJECT_DIR_NAME_RULE);
+    expect(error).toBe(`Project name ${name} must be ${DIRECTORY_RULE}.`);
   });
 
   it('refuses a bad sync --add name, and any other argument', () => {
@@ -366,19 +376,19 @@ describe('argumentError', () => {
   it('refuses a scoped --add name', () => {
     const error = errorOf('--add', '@scope/ui');
 
-    expect(error).toMatch(/^Package name must be an unscoped npm package name/u);
+    expect(error).toBe(PACKAGE_RULE);
   });
 
   it('refuses an --add name that is no directory name', () => {
     const error = errorOf('--add', 'u.i');
 
-    expect(error).toBe(`Project name u.i must be ${PROJECT_DIR_NAME_RULE}.`);
+    expect(error).toBe(`Project name u.i must be ${DIRECTORY_RULE}.`);
   });
 
   it('refuses an invalid project name', () => {
     const error = errorOf('Bad');
 
-    expect(error).toMatch(/^Project name must be a valid npm package name/u);
+    expect(error).toBe(PROJECT_RULE);
   });
 });
 
@@ -386,12 +396,17 @@ describe('usage', () => {
   it('lists the flags around one line per answer flag', () => {
     const text = usage(questions);
 
-    const opens = text.startsWith(USAGE_HEAD);
-    const closes = text.endsWith(USAGE_TAIL);
-
-    expect(opens).toBe(true);
-    expect(closes).toBe(true);
+    expect(text).toMatch(/^@linteljs\/create \[name\] \[options\]\n@linteljs\/create sync \[options\]\n/u);
+    expect(text).toMatch(/\npnpm dlx, npx, yarn dlx or bunx @linteljs\/create sync\.\n$/u);
     expect(text).toMatch(/--type-safety <value>\s+\S.* \(workspace\)$/mu);
+  });
+});
+
+describe('usage, on the options that answer nothing', () => {
+  it.each(OPTION_FLAGS)('lists --%s', (option) => {
+    const text = usage(questions);
+
+    expect(text).toContain(`  --${option}`);
   });
 });
 
