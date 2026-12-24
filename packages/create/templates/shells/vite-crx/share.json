@@ -5,6 +5,10 @@
   ],
   "defaults": {
     "browser": "chrome",
+    "surfaces": [
+      "popup",
+      "background"
+    ],
     "hostedFramework": "none",
     "testing": "vitest",
     "e2e": "none",

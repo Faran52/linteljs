@@ -142,6 +142,21 @@ it.each([
   expect(actual).toHaveProperty('browsers', expected);
 });
 
+it.each<[Answered, string[]]>([
+  [{}, ['popup', 'background']],
+  [{ surfaces: [] }, []],
+  [{ surfaces: ['devtools-panel'] }, ['devtools-panel']],
+])('records both vite-crx starter surfaces only where none are answered, from %o', async (given, expected) => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-crx');
+  const actual = answersCheck(questions, catalog, {
+    target: 'vite-crx',
+    ...given,
+  });
+
+  expect(actual).toHaveProperty('surfaces', expected);
+});
+
 it('records browsers alone where no browser is asked', async () => {
   const questions = await manifestReader();
   const browsers = questions

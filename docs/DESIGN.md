@@ -309,8 +309,8 @@ hand-rolled multi-entry Rollup input buys nothing and costs hashed names the man
 `@types/firefox-webext-browser` declares `browser.*` and no `chrome`, so the background starter is per browser.
 
 **The surfaces decide what the extension is.** `popup`, `background` and `devtools-panel` drive the manifest, the
-starter files, the build inputs and the coverage excludes. Absent means popup and background, so an older config
-still describes its project. A devtools-only extension is normal. A panel needs a Rollup input of its own, since
+starter files, the build inputs and the coverage excludes. Unanswered means popup and background, and both are
+recorded; an empty list stays empty. A devtools-only extension is normal. A panel needs a Rollup input of its own, since
 the manifest names only the devtools page.
 
 The manifest is **folded from the shares rather than templated**, since two axes reach its one shape, and birth-only,
