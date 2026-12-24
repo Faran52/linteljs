@@ -1,3 +1,5 @@
+import { posix } from 'node:path';
+
 import ts from 'typescript';
 
 import {
@@ -20,6 +22,7 @@ import { refusal } from './editUtils';
 import { aliasedOf, declarationOf } from './scopeUtils';
 import {
   collect,
+  hasModifier,
   isAsync,
   isConverting,
   isLooking,
@@ -57,6 +60,12 @@ interface Key {
   shown: string;
 }
 
+// The members read one after another, the first read first.
+interface Path {
+  key: Key;
+  rest: Path | undefined;
+}
+
 // Where a value comes from: a module, or a name or code the engine cannot see through.
 interface Origin {
   shown: string;
@@ -88,15 +97,23 @@ interface Walk {
   isAnswered: boolean;
 }
 
-// Where a walk lands: the first step no proof covers, else every expression it can end at, none for a declared module.
-interface Reached {
-  fault: Fault | undefined;
+interface Stopped {
+  fault: Fault;
+  values: undefined;
+}
+
+interface Landed {
+  fault: undefined;
   values: ts.Expression[];
 }
 
-// An option arrow a call enters, and the parameters its arguments fill.
+// Where a walk lands: the first step no proof covers, else every expression it can end at, none for a declared module.
+type Reached = Landed | Stopped;
+
+// An option arrow a call enters, every expression it can answer, and the parameters the call's arguments fill.
 interface Entered {
   arrow: ts.ArrowFunction;
+  answers: ts.Expression[];
   pairs: [ts.Declaration, ts.Expression][];
 }
 
@@ -104,14 +121,7 @@ interface Entered {
 const isDeclared = (patterns: readonly string[], specifier: string): boolean => {
   return patterns
     .some((pattern) => {
-      const parts = pattern
-        .split('*')
-        .map((part) => {
-          return RegExp.escape(part);
-        });
-      const matcher = new RegExp(`^${parts.join('[^/]*')}$`, 'u');
-
-      return matcher.test(specifier);
+      return posix.matchesGlob(specifier, pattern);
     });
 };
 
@@ -143,20 +153,19 @@ const keyOfRead = (read: MemberRead): Key => {
   return unknown;
 };
 
-const faultOn = (path: readonly Key[], origin: Origin): Fault => {
-  const [key] = path;
+const faultOn = (path: Path | undefined, origin: Origin): Fault => {
   const fault: Fault = {
-    member: key === undefined ? 'every member' : key.shown,
+    member: path === undefined ? 'every member' : path.key.shown,
     origin,
   };
 
   return fault;
 };
 
-const faultAt = (path: readonly Key[], origin: Origin): Reached => {
+const faultAt = (path: Path | undefined, origin: Origin): Reached => {
   const reached: Reached = {
     fault: faultOn(path, origin),
-    values: [],
+    values: undefined,
   };
 
   return reached;
@@ -216,23 +225,27 @@ const callWalkOf = (context: Context): Walk => {
   }, false);
 };
 
-// A call into a module declared both pure calls and plain data answers plain data.
+// A call into a module declared both pure calls and plain data answers plain data; a call of what it answers does not.
 const answerWalkOf = (context: Context): Walk => {
   const { plainData, pureCalls } = context.proof.sources;
 
   return walkOf(context, (specifier) => {
     return isDeclared(pureCalls, specifier) && isDeclared(plainData, specifier);
-  }, true);
+  }, false);
 };
 
 // Reading a path from an object literal: each step a plain property of it.
-const literalStep = (walk: Walk, table: ts.ObjectLiteralExpression, path: readonly Key[], origin: Origin): Reached => {
-  const [key, ...rest] = path;
-
-  if (key === undefined) {
+const literalStep = (
+  walk: Walk,
+  table: ts.ObjectLiteralExpression,
+  path: Path | undefined,
+  origin: Origin,
+): Reached => {
+  if (path === undefined) {
     return reachedAt([table]);
   }
 
+  const { key, rest } = path;
   const member = key.name === undefined ? undefined : memberIn(table, key.name);
 
   if (member === undefined || !isValueMember(member) || keyOf(member) !== key.name || isPrototype(member)) {
@@ -241,14 +254,14 @@ const literalStep = (walk: Walk, table: ts.ObjectLiteralExpression, path: readon
 
   const value = ts.isPropertyAssignment(member) ? member.initializer : member.name;
 
-  return rest.length === 0 ? reachedAt([value]) : reach(walk, value, rest, origin);
+  return rest === undefined ? reachedAt([value]) : reach(walk, value, rest, origin);
 };
 
 // A `const` whose value a proof can follow; any other declaration may hold anything.
 const declaredStep = (
   walk: Walk,
   declaration: ts.Declaration | undefined,
-  path: readonly Key[],
+  path: Path | undefined,
   origin: Origin,
 ): Reached => {
   const isVariable = declaration !== undefined && ts.isVariableDeclaration(declaration);
@@ -258,36 +271,21 @@ const declaredStep = (
   const named = declaration !== undefined && ts.isClassDeclaration(declaration) ? declaration.name : undefined;
 
   // A class declaration is no expression; the walk ends at its name, which stands for it.
-  if (named !== undefined && path.length === 0) {
+  if (named !== undefined && path === undefined) {
     return reachedAt([named]);
   }
 
   return initializer === undefined ? faultAt(path, origin) : reach(walk, initializer, path, origin);
 };
 
-// A class a module exports by name, declared there.
-const classIn = (module: ts.SourceFile | undefined, name: string): ts.ClassDeclaration | undefined => {
-  return module?.statements
-    .filter(ts.isClassDeclaration)
-    .find((declared) => {
-      const isExported = ts.getModifiers(declared)
-        ?.some((modifier) => {
-          return modifier.kind === ts.SyntaxKind.ExportKeyword;
-        });
-
-      return isExported === true && declared.name?.text === name;
-    });
-};
-
 // A name that resolves to nothing in the body: a parameter binding, an import of the base, or a global.
-const outsideStep = (walk: Walk, name: ts.Identifier, path: readonly Key[]): Reached => {
+const outsideStep = (walk: Walk, name: ts.Identifier, path: Path | undefined): Reached => {
   const { sources } = walk.context.proof;
   const binding = sources.bindings.get(name.text);
 
   if (binding !== undefined) {
-    const option = sources.modules.get(binding.specifier);
     const origin = moduleOrigin(binding.specifier);
-    const exported = classIn(option, binding.exported) ?? resolved(sources, name.text);
+    const exported = resolved(sources, name.text);
 
     return declaredStep(walk, exported, path, origin);
   }
@@ -308,14 +306,12 @@ const outsideStep = (walk: Walk, name: ts.Identifier, path: readonly Key[]): Rea
 
   const module = sources.held.get(entry.specifier);
   const exported = entry.names.get(name.text);
-  const found = module === undefined || exported === undefined
-    ? undefined
-    : classIn(module, exported) ?? exportOf(module, exported);
+  const found = module === undefined ? undefined : exportOf(module, exported);
 
   return declaredStep(walk, found, path, origin);
 };
 
-const nameStep = (walk: Walk, name: ts.Identifier, path: readonly Key[], origin: Origin): Reached => {
+const nameStep = (walk: Walk, name: ts.Identifier, path: Path | undefined, origin: Origin): Reached => {
   const { context } = walk;
   const declaration = declarationOf(context.proof.checker, name);
 
@@ -349,26 +345,58 @@ const nameStep = (walk: Walk, name: ts.Identifier, path: readonly Key[], origin:
   return declaredStep(walk, target, path, imported);
 };
 
-// Whether a walk ends at a trusted import for the callee of a call, every step on the way visible.
-const isVouched = (walk: Walk, call: ts.CallExpression): boolean => {
-  const origin = nameOrigin(textOf(call.expression));
-  const { fault, values } = reach(walk, call.expression, [], origin);
+// Where what a node evaluates to lands, a fault named after the node itself.
+const landingOf = (walk: Walk, node: ts.Expression): Reached => {
+  const origin = nameOrigin(textOf(node));
 
-  return fault === undefined && values.length === 0;
+  return reach(walk, node, undefined, origin);
 };
 
-// The option arrow a call runs, synchronous, each parameter a plain name with an argument; undefined for any other.
+// Whether a walk ends at a trusted import for the callee of a call, every step on the way visible.
+const isVouched = (walk: Walk, call: ts.CallExpression): boolean => {
+  const { values } = landingOf(walk, call.expression);
+
+  return values?.length === 0;
+};
+
+// Every expression an arrow can answer; undefined when one of its returns answers nothing.
+const answersOf = (arrow: ts.ArrowFunction): ts.Expression[] | undefined => {
+  if (!ts.isBlock(arrow.body)) {
+    const answers = [arrow.body];
+
+    return answers;
+  }
+
+  const returns = collect(arrow.body, ts.isReturnStatement)
+    .filter((statement) => {
+      return ts.findAncestor(statement.parent, ts.isFunctionLike) === arrow;
+    });
+  const answers = returns
+    .flatMap((statement) => {
+      const answer = statement.expression === undefined ? [] : [statement.expression];
+
+      return answer;
+    });
+
+  return answers.length === returns.length && answers.length > 0 ? answers : undefined;
+};
+
+// The option arrow a call runs, synchronous, each parameter a plain name with an argument and each return with an
+// answer; undefined for any other.
 const enteredOf = (context: Context, call: ts.CallExpression): Entered | undefined => {
   const walk = readWalkOf(context);
-  const origin = nameOrigin(textOf(call.expression));
-  const { values } = reach(walk, call.expression, [], origin);
-  const [value, ...more] = values.map(unwrapped);
-  const isOne = more.length === 0;
-  const arrow = isOne && value !== undefined && ts.isArrowFunction(value) ? value : undefined;
-  const options = [...context.proof.sources.modules.values()];
-  const file = arrow?.getSourceFile();
+  const { values } = landingOf(walk, call.expression);
+  const sole = values?.length === 1 ? values.at(0) : undefined;
 
-  if (arrow === undefined || file === undefined || context.calling.has(arrow) || !options.includes(file)) {
+  if (sole === undefined) {
+    return undefined;
+  }
+
+  const arrow = unwrapped(sole);
+  const options = [...context.proof.sources.modules.values()];
+  const isOption = options.includes(arrow.getSourceFile());
+
+  if (!ts.isArrowFunction(arrow) || context.calling.has(arrow) || !isOption) {
     return undefined;
   }
 
@@ -382,13 +410,15 @@ const enteredOf = (context: Context, call: ts.CallExpression): Entered | undefin
       return pair;
     });
   const isSpread = call.arguments.some(ts.isSpreadElement);
+  const answers = answersOf(arrow);
 
-  if (isAsync(arrow) || isSpread || pairs.length < arrow.parameters.length) {
+  if (answers === undefined || isAsync(arrow) || isSpread || pairs.length < arrow.parameters.length) {
     return undefined;
   }
 
   const entered: Entered = {
     arrow,
+    answers,
     pairs,
   };
 
@@ -414,30 +444,8 @@ const within = <T>(context: Context, { arrow, pairs }: Entered, step: () => T): 
   return result;
 };
 
-// Every expression an arrow can answer; undefined when one of its returns answers nothing.
-const answersOf = (arrow: ts.ArrowFunction): ts.Expression[] | undefined => {
-  if (!ts.isBlock(arrow.body)) {
-    const answers = [arrow.body];
-
-    return answers;
-  }
-
-  const returns = collect(arrow.body, ts.isReturnStatement)
-    .filter((statement) => {
-      return ts.findAncestor(statement.parent, ts.isFunctionLike) === arrow;
-    });
-  const answers = returns
-    .flatMap((statement) => {
-      const answer = statement.expression === undefined ? [] : [statement.expression];
-
-      return answer;
-    });
-
-  return answers.length === returns.length && answers.length > 0 ? answers : undefined;
-};
-
 // Reading a path from what a call answers: from what every return of the option arrow it runs answers.
-const callStep = (walk: Walk, call: ts.CallExpression, path: readonly Key[], origin: Origin): Reached => {
+const callStep = (walk: Walk, call: ts.CallExpression, path: Path | undefined, origin: Origin): Reached => {
   const answerWalk = answerWalkOf(walk.context);
 
   if (walk.isAnswered && isVouched(answerWalk, call)) {
@@ -445,35 +453,36 @@ const callStep = (walk: Walk, call: ts.CallExpression, path: readonly Key[], ori
   }
 
   const entered = enteredOf(walk.context, call);
-  const answers = entered === undefined ? undefined : answersOf(entered.arrow);
 
-  if (entered === undefined || answers === undefined) {
-    return path.length === 0 ? reachedAt([call]) : faultAt(path, origin);
+  if (entered === undefined) {
+    return path === undefined ? reachedAt([call]) : faultAt(path, origin);
   }
 
   return within(walk.context, entered, () => {
-    const each = answers
-      .map((answer) => {
-        return reach(walk, answer, path, origin);
-      });
-    const failed = each
-      .find((reached) => {
-        return reached.fault !== undefined;
-      });
-    const values = each
-      .flatMap((reached) => {
-        return reached.values;
-      });
+    const landed: ts.Expression[] = [];
 
-    return failed ?? reachedAt(values);
+    for (const answer of entered.answers) {
+      const reached = reach(walk, answer, path, origin);
+
+      if (reached.values === undefined) {
+        return reached;
+      }
+
+      landed.push(...reached.values);
+    }
+
+    return reachedAt(landed);
   });
 };
 
-const stepOf = (walk: Walk, value: ts.Expression, path: readonly Key[], origin: Origin): Reached => {
+const stepOf = (walk: Walk, value: ts.Expression, path: Path | undefined, origin: Origin): Reached => {
   if (ts.isPropertyAccessExpression(value) || ts.isElementAccessExpression(value)) {
-    const key = keyOfRead(value);
+    const read: Path = {
+      key: keyOfRead(value),
+      rest: path,
+    };
 
-    return reach(walk, value.expression, [key, ...path], origin);
+    return reach(walk, value.expression, read, origin);
   }
 
   if (ts.isIdentifier(value)) {
@@ -488,11 +497,11 @@ const stepOf = (walk: Walk, value: ts.Expression, path: readonly Key[], origin: 
     return callStep(walk, value, path, origin);
   }
 
-  return path.length === 0 ? reachedAt([value]) : faultAt(path, origin);
+  return path === undefined ? reachedAt([value]) : faultAt(path, origin);
 };
 
 // Where reading a path from what a node evaluates to lands; with no path, the values the node can hold.
-const reach = (walk: Walk, node: ts.Expression, path: readonly Key[], origin: Origin): Reached => {
+const reach = (walk: Walk, node: ts.Expression, path: Path | undefined, origin: Origin): Reached => {
   const value = unwrapped(node);
 
   if (walk.seen.has(value)) {
@@ -511,9 +520,12 @@ const reach = (walk: Walk, node: ts.Expression, path: readonly Key[], origin: Or
 const readFaultIn = (context: Context, read: MemberRead): Fault | undefined => {
   const origin = nameOrigin(textOf(read.expression));
   const walk = readWalkOf(context);
-  const key = keyOfRead(read);
+  const path: Path = {
+    key: keyOfRead(read),
+    rest: undefined,
+  };
 
-  return reach(walk, read.expression, [key], origin).fault;
+  return reach(walk, read.expression, path, origin).fault;
 };
 
 const isPlainTable = (value: ts.Expression): boolean => {
@@ -525,12 +537,16 @@ const isPlainTable = (value: ts.Expression): boolean => {
 
 // A spread reads every own member: of each literal it can hold, each must be a plain value with a known key.
 const spreadFaultIn = (context: Context, spread: ts.Expression): Fault | undefined => {
-  const origin = nameOrigin(textOf(spread));
   const walk = readWalkOf(context);
-  const { fault, values } = reach(walk, spread, [], origin);
-  const isPlain = values.every(isPlainTable);
+  const { fault, values } = landingOf(walk, spread);
 
-  return fault ?? (isPlain ? undefined : faultOn([], origin));
+  if (values === undefined) {
+    return fault;
+  }
+
+  const origin = nameOrigin(textOf(spread));
+
+  return values.every(isPlainTable) ? undefined : faultOn(undefined, origin);
 };
 
 // A call whose callee reaches an import of a module declared pure calls, through visible steps.
@@ -540,25 +556,19 @@ const isPureCall = (context: Context, call: ts.CallExpression): boolean => {
   return isVouched(walk, call);
 };
 
-// The one expression an arrow answers; undefined for a block that does more than return it.
-const answerOf = (arrow: ts.ArrowFunction): ts.Expression | undefined => {
-  const isSole = !ts.isBlock(arrow.body) || arrow.body.statements.length === 1;
-  const answers = isSole ? answersOf(arrow) : undefined;
-
-  return answers?.at(0);
-};
-
-// A call of an option arrow that answers one expression and runs nothing unproven; its arguments are the caller's.
+// A call of an option arrow that does nothing but answer, and runs nothing unproven; its arguments are the caller's.
 const isProvenCall = (context: Context, call: ts.CallExpression): boolean => {
   const entered = enteredOf(context, call);
-  const answer = entered === undefined ? undefined : answerOf(entered.arrow);
 
-  if (entered === undefined || answer === undefined) {
+  if (entered === undefined) {
     return false;
   }
 
-  return within(context, entered, () => {
-    return actingIn(context, answer).length === 0;
+  const { body } = entered.arrow;
+  const isBare = !ts.isBlock(body) || body.statements.every(ts.isReturnStatement);
+
+  return isBare && within(context, entered, () => {
+    return actingIn(context, body).length === 0;
   });
 };
 
@@ -592,10 +602,9 @@ const isPrimitiveValue = (context: Context, value: ts.Expression, checking: Set<
 // Whether the walk ends an operand at values that all pass a test, each step on the way visible.
 const isEveryValue = (context: Context, operand: ts.Expression, test: (value: ts.Expression) => boolean): boolean => {
   const walk = readWalkOf(context);
-  const origin = nameOrigin(textOf(operand));
-  const { values } = reach(walk, operand, [], origin);
+  const { values } = landingOf(walk, operand);
 
-  return values.length > 0 && values.every(test);
+  return values !== undefined && values.length > 0 && values.every(test);
 };
 
 // Whether every value an operand can hold is proven a primitive, so converting it runs nothing.
@@ -632,16 +641,13 @@ const isOwnTable = (value: ts.Expression): boolean => {
 // A class written in source that `instanceof` asks nothing of but its prototype: no decorator that may replace it, no
 // member with a computed name (`[Symbol.hasInstance]` among them), no static block, and a parent of the same kind.
 const isPlainClass = (context: Context, value: ts.Expression, checking: Set<ts.Node>): boolean => {
-  const declared = ts.isIdentifier(value) && ts.isClassDeclaration(value.parent) ? value.parent : value;
+  const declared = ts.isClassDeclaration(value.parent) ? value.parent : value;
 
   if (!ts.isClassLike(declared) || checking.has(declared)) {
     return false;
   }
 
-  const isDeclared = ts.getModifiers(declared)
-    ?.some((modifier) => {
-      return modifier.kind === ts.SyntaxKind.DeclareKeyword;
-    });
+  const isAmbient = hasModifier(declared, ts.SyntaxKind.DeclareKeyword);
   const isDecorated = ts.getDecorators(declared) !== undefined;
   const isOpen = declared.members
     .some((member) => {
@@ -664,7 +670,7 @@ const isPlainClass = (context: Context, value: ts.Expression, checking: Set<ts.N
 
   checking.delete(declared);
 
-  return isDeclared !== true && !isDecorated && !isOpen && isPlainParent;
+  return !isAmbient && !isDecorated && !isOpen && isPlainParent;
 };
 
 // A value whose prototype chain `instanceof` walks without running code, as a Proxy's trap would: a primitive, or a
@@ -847,7 +853,15 @@ export const pathFault = (proof: Proof, owner: ts.Expression, names: readonly st
   const context = contextOf(proof);
   const walk = readWalkOf(context);
   const origin = nameOrigin(textOf(owner));
-  const path = names.map(namedKey);
+  const path = names
+    .reduceRight<Path | undefined>((rest, name) => {
+      const read: Path = {
+        key: namedKey(name),
+        rest,
+      };
+
+      return read;
+    }, undefined);
 
   return reach(walk, owner, path, origin).fault;
 };

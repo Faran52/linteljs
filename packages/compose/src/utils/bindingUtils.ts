@@ -98,7 +98,7 @@ export const exportsOf = (module: ts.SourceFile): Exported[] => {
 };
 
 // An option module's export by name, or undefined: an optional export is the option's to leave out.
-export const exportOf = (module: ts.SourceFile, name: string): Exported | undefined => {
+export const exportOf = (module: ts.SourceFile, name: string | undefined): Exported | undefined => {
   return exportsOf(module)
     .find((declaration) => {
       return ts.isIdentifier(declaration.name) && declaration.name.text === name;

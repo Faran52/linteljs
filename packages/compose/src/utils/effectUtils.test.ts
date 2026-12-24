@@ -107,6 +107,9 @@ const EITHER = 'export const g = (c: boolean) => {\n  if (c) {\n    return () =>
 const GETTER_RETURNED = 'export const f = (c: boolean) => {\n  if (c) {\n    return { a: 1 };\n  }\n\n'
   + '  return { get b() { return 1; } };\n};\n';
 
+const SAME = 'const t = { a: 1 };\n\nexport const f = (c: boolean) => {\n  if (c) {\n    return t;\n  }\n\n'
+  + '  return t;\n};\n';
+
 const CALLED = 'import { f } from \'./p\';\n\ny = f().a;';
 
 const STYLED = 'import { s } from \'./t.styles\';\n\ny = s.tab(1).a;';
@@ -218,6 +221,16 @@ const PROVEN: [string, string, Given][] = [
     STYLED,
     STYLES,
   ],
+  [
+    'a member whose own value is a read no proof covers',
+    'const t = { a: u.b };\ny = t.a;',
+    NONE,
+  ],
+  [
+    'what two returns of an option call answer, the same literal',
+    'import { f } from \'./p\';\n\ny = f(true).a;',
+    optionOf(SAME),
+  ],
 ];
 
 const UNPROVEN: [string, string, Given, Fault][] = [
@@ -280,6 +293,18 @@ const UNPROVEN: [string, string, Given, Fault][] = [
     'const t = { a: 1 };\ny = t[k];',
     NONE,
     faultOf('[k]', '"t"', false),
+  ],
+  [
+    'a key known only as the code runs, of a literal whose own key is one too',
+    'const t = { [k]: 1 };\ny = t[k];',
+    NONE,
+    faultOf('[k]', '"t"', false),
+  ],
+  [
+    'what a function in a trusted call\'s answer answers',
+    'import { s } from \'./t.styles\';\n\ny = s.tab(1).fn(2).a;',
+    STYLES,
+    faultOf('"a"', '"s.tab(1).fn(2)"', false),
   ],
   [
     'a member of a value that is no object literal',
@@ -850,6 +875,16 @@ describe('actsIn', () => {
       ['f(1)'],
     ],
     [
+      CALLING,
+      optionOf('export const f = (n: number) => {\n  if (g()) {\n    return n;\n  }\n};\n'),
+      ['f(1)'],
+    ],
+    [
+      'const a = 1 + 2;\ny = `${a * a}`;',
+      NONE,
+      [],
+    ],
+    [
       'import { f } from \'./p\';\n\ny = f(u);',
       optionOf('export const f = (n = g()) => 1;\n'),
       ['f(u)'],
@@ -949,6 +984,8 @@ const PICKED = 'import { f } from \'./p\';\n\ny = f({ a: 1 });';
 
 const TABLES = 'export const g = (c: boolean) => {\n  if (c) {\n    return { a: 1 };\n  }\n\n  return { b: 2 };\n};\n';
 
+const PARENTS = 'class B {}\n\nexport const g = (c: boolean) => {\n  if (c) {\n    return B;\n  }\n\n  return B;\n};\n';
+
 const LOOKED = 'import { g } from \'./p\';\n\ny = \'a\' in g(c);';
 
 // Each `in` or `instanceof` the base assigns to `y`, and whether its look is proven to run nothing.
@@ -1044,6 +1081,11 @@ const LOOKS: [string, Given, boolean][] = [
     false,
   ],
   [
+    'const t = { a: 1, ...u };\ny = \'a\' in t;',
+    NONE,
+    false,
+  ],
+  [
     'const t = { [k]: 1 };\ny = \'a\' in t;',
     NONE,
     false,
@@ -1128,6 +1170,11 @@ const LOOKS: [string, Given, boolean][] = [
   ],
   [
     'declare class C {}\nconst o = {};\ny = o instanceof C;',
+    NONE,
+    false,
+  ],
+  [
+    'export declare class C {}\nconst o = {};\ny = o instanceof C;',
     NONE,
     false,
   ],
@@ -1324,8 +1371,17 @@ describe('actsIn and pureCheck, on in and instanceof', () => {
     expect(acting).toStrictEqual(expected);
   });
 
+  it('takes a look at a class whose parent may be the same class by two ways as running nothing', () => {
+    const base = 'import { g } from \'./p\';\n\nclass C extends g(c) {}\nconst o = {};\ny = o instanceof C;';
+    const given = optionOf(PARENTS);
+    const acting = actedOf(base, given);
+
+    expect(acting).toStrictEqual([]);
+  });
+
   it.each([
     [TABLES, ['g(c)']],
+    [TABLES.replace('{ b: 2 }', '[1]'), ['\'a\' in g(c)', 'g(c)']],
     [TABLES.replace('{ b: 2 }', 'u'), ['\'a\' in g(c)', 'g(c)']],
   ])('take a look into what an option call answers as proven when every answer is, from %j', (option, expected) => {
     const given = optionOf(option);
