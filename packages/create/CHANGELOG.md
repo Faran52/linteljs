@@ -164,7 +164,7 @@ when a version's change lives in a sibling it is described there instead:
   only under `prefers-reduced-motion: no-preference`, on the web and, through Reanimated, on React Native.
 - React Native ships the Mark as its app icon, with a dark iOS variant, an Android adaptive icon and a light and
   dark splash screen through `expo-splash-screen`, a new dependency. The images sit under `assets/images/`, and
-  `app.json` names them.
+  `app.config.ts` names them.
 - **Aliases.** Each `/*` alias gains an exact key onto its directory (`"@ui": ["./src/components/ui"]` beside
   `"@ui/*"`), so a directory index imports as `@ui`. Every target gains `@styles` onto `src/styles/`, which StyleX
   is told about as well; `@apis` comes with `src/lib/apis/` and `@i18n` with a language. The route unit gets one
@@ -228,7 +228,7 @@ when a version's change lives in a sibling it is described there instead:
   `allowImportingTsExtensions` (Angular: `rewriteRelativeImportExtensions`).
 - The package also provides a `create` binary, which `yarn create @linteljs` looks for.
 - The React Compiler runs natively through `@vitejs/plugin-react`'s `compiler` and `oxc-transform-react`, with no
-  Babel pass; Expo's `app.json` sets `experiments.reactCompiler`. `eslint-plugin-react-compiler` is gone, since
+  Babel pass; Expo's `app.config.ts` sets `experiments.reactCompiler`. `eslint-plugin-react-compiler` is gone, since
   `eslint-plugin-react-hooks` 7 carries its rules. `oxc-transform-react` stays on 0.156, the newest
   `@vitejs/plugin-react` 6.3 and `@astrojs/react` 7 both peer.
 - The questionnaire is one line per question over `@inquirer/prompts`, shows every option, and skips the AI plugins
@@ -397,8 +397,8 @@ when a version's change lives in a sibling it is described there instead:
   the scroll view to its content, which iOS offset by the padding in a right-to-left layout, clipping the
   right edge.
 - `testing` records the runner a project runs: `jest` on React Native, where `linteljs.config.json` and the
-  Version page read `vitest`. The answer and the config schema take `jest`; React Native offers Jest or None,
-  every other target Vitest or None. `vitest` on React Native is refused, as `jest` is on any other target;
+  Version page read `vitest`. The answer and the config schema take `jest`; React Native offers Jest,
+  every other target Vitest. `vitest` on React Native is refused, as `jest` is on any other target;
   React Native with no `--testing` records `jest`.
 - The Version page's answer labels speak the chosen language. With languages, each row is recorded by its
   locale key, and every locale carries the seventeen labels, where they stayed English.
