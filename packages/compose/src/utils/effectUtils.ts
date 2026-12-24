@@ -502,9 +502,10 @@ const stepOf = (walk: Walk, value: ts.Expression, path: Path | undefined, origin
 
 // Where reading a path from what a node evaluates to lands; with no path, the values the node can hold.
 const reach = (walk: Walk, node: ts.Expression, path: Path | undefined, origin: Origin): Reached => {
-  const value = unwrapped(node);
+  // Taken out of the nodes on the way, so a cycle leaves nothing to follow.
+  const [value] = new Set([unwrapped(node)]).difference(walk.seen);
 
-  if (walk.seen.has(value)) {
+  if (value === undefined) {
     return faultAt(path, origin);
   }
 
