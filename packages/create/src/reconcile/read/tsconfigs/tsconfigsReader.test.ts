@@ -73,3 +73,14 @@ it('reads nothing where there is no tsconfig.json', async () => {
   expect(texts.size).toBe(0);
   expect(folders.size).toBe(0);
 });
+
+it('leaves unread a config that is not UTF-8, which it could not write back', async () => {
+  const bytes = Buffer.from('{ "extends": "./base", "include": ["caf\u00E9"] }', 'latin1');
+
+  await writeFile(join(root, 'tsconfig.json'), bytes);
+  await writeFile(join(root, 'base.json'), '{}');
+
+  const { texts } = await tsconfigsReader(root, TREE);
+
+  expect(texts.size).toBe(0);
+});

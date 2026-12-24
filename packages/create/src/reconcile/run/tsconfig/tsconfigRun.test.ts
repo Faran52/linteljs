@@ -8,6 +8,7 @@ import {
   it,
 } from 'vitest';
 
+import { textOf } from '@utils/contentUtils';
 import { parsedAs } from '@utils/objectUtils';
 
 import {
@@ -77,7 +78,7 @@ const ranOn = (texts: Record<string, string>, world: World = new Map(), folders:
   const outline = tsconfigRun(TREE, world, tsconfigsOf(texts, folders));
   const contents = outline.tree.writes
     .map(({ path, content }) => {
-      const entry: [string, string] = [path, content];
+      const entry: [string, string] = [path, textOf(content)];
 
       return entry;
     });

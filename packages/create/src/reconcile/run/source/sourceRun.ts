@@ -1,3 +1,5 @@
+import { textOf } from '@utils/contentUtils';
+
 import { type Tree } from '../../../verify/constants';
 import { isOneOf } from '../../utils/patternUtils';
 import { type Sources } from '../../utils/sourceUtils';
@@ -86,21 +88,22 @@ export const sourceRun = (tree: Tree, sources: Sources): Tree => {
 
   const writes = tree.writes
     .map((write) => {
-      const { path, content } = write;
+      const { path } = write;
+      const text = textOf(write.content);
 
       if (path === 'package.json') {
         const manifest = {
           ...write,
-          content: manifestOver(content, sources),
+          content: manifestOver(text, sources),
         };
 
         return manifest;
       }
 
-      const isConfig = isOneOf(path, GATED_CONFIGS) && content.includes(SOURCE_GLOB);
+      const isConfig = isOneOf(path, GATED_CONFIGS) && text.includes(SOURCE_GLOB);
       const config = {
         ...write,
-        content: configOver(content, sources),
+        content: configOver(text, sources),
       };
 
       return isConfig ? config : write;
@@ -134,7 +137,7 @@ export const emptyGatesOf = (tree: Tree, paths: readonly string[], sources: Sour
     });
   const isGated = tree.writes
     .some(({ path, content }) => {
-      return path === 'package.json' && content.includes('"lint:css"');
+      return path === 'package.json' && textOf(content).includes('"lint:css"');
     });
   const places = [...folders, ...files].join(', ');
   const notice = 'lint:css checks nothing yet: there is no stylesheet where this project keeps its source '

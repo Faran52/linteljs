@@ -5,6 +5,8 @@ import {
   union,
 } from 'es-toolkit';
 
+import { type Content, textOf } from '@utils/contentUtils';
+
 import { type Share } from '@assemble/utils/shareUtils';
 
 import { type Tree, type TreeWrite } from '../../../verify/constants';
@@ -50,7 +52,7 @@ export interface TsconfigOutline {
   readonly notices: ReadonlyMap<string, string>;
 }
 
-const textOf = (config: Share): string => {
+const serializedOf = (config: Share): string => {
   return `${JSON.stringify(config, null, 2)}\n`;
 };
 
@@ -111,8 +113,10 @@ const noticeOf = (path: string, text: string, before: Share, after: Share): stri
 };
 
 // `tsc` alone checks nothing in a config that only references others.
-const builtScripts = (content: string): string => {
-  return content.replaceAll('tsc --noEmit', 'tsc -b --noEmit');
+const builtScripts = (content: Content): string => {
+  const text = textOf(content);
+
+  return text.replaceAll('tsc --noEmit', 'tsc -b --noEmit');
 };
 
 const withWrites = (tree: Tree, writes: readonly TreeWrite[], isBuilt: boolean): Tree => {
@@ -155,7 +159,7 @@ const freshOf = (tree: Tree, base: Share, aliases: Share): TsconfigOutline => {
     ...base,
     compilerOptions,
   };
-  const write = writeOf(TSCONFIG, textOf(fresh));
+  const write = writeOf(TSCONFIG, serializedOf(fresh));
   const outline: TsconfigOutline = {
     tree: withWrites(tree, [write], false),
     found: new Map(),
@@ -234,7 +238,7 @@ const mergedOf = (tree: Tree, world: World, tsconfigs: Tsconfigs, root: Share, b
 
     const merged = mergeOf(path, config);
     const isChanged = !isEqual(config, merged);
-    const content = isChanged ? textOf(merged) : text;
+    const content = isChanged ? serializedOf(merged) : text;
     const write = writeOf(path, content);
 
     writes.push(write);
@@ -247,7 +251,7 @@ const mergedOf = (tree: Tree, world: World, tsconfigs: Tsconfigs, root: Share, b
   }
 
   const tooling = toolingOf(base, ours, owners, configs);
-  const toolingText = textOf(tooling);
+  const toolingText = serializedOf(tooling);
   const toolingWrite = writeOf(TOOLING_TSCONFIG, toolingText);
   const written = isHeld ? writes : [...writes, toolingWrite];
   const isBuilt = isSolution(root);
@@ -277,7 +281,7 @@ export const tsconfigRun = (tree: Tree, world: World, tsconfigs: Tsconfigs): Tsc
     return untouched;
   }
 
-  const base = jsonObjectOf(write.content, TSCONFIG);
+  const base = jsonObjectOf(textOf(write.content), TSCONFIG);
   const root = configsOf(tsconfigs)
     .get(TSCONFIG);
   const aliases = aliasesFor(base, tree, world, tsconfigs);

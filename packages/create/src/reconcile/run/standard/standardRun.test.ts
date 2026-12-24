@@ -1,16 +1,13 @@
 import { byName } from '@mocks/byName';
+import { shippedTree } from '@mocks/shippedTree';
 import { difference, uniq } from 'es-toolkit';
 import { expect, it } from 'vitest';
 
 import { textOf } from '@utils/contentUtils';
 import { parsedAs } from '@utils/objectUtils';
 
-import { treeBuild } from '@assemble/build/tree/treeBuild';
 import { isShare } from '@assemble/utils/shareUtils';
-import { catalogsReader } from '@choices/read/catalogs/catalogsReader';
 import { manifestReader } from '@choices/read/manifest/manifestReader';
-import { TEMPLATES_ROOT } from '@disk';
-import { planResolve } from '@resolve/plan/planResolve';
 
 import { type Tree, type TreeWrite } from '../../../verify/constants';
 import { type LintConfig, type World } from '../../types';
@@ -173,7 +170,7 @@ it('leaves a package in the field the project lists it in', () => {
     projects: [],
   };
   const current = JSON.stringify({ dependencies: { eslint: '^10.0.0' } });
-  const [change] = standardRun(tree, new Map([['package.json', current]]), []);
+  const [change] = standardRun(tree, new Map([['package.json', current]]), [], {});
   const text = change?.kind === 'update' ? textOf(change.content) : '';
   const manifest: unknown = JSON.parse(text);
 
@@ -237,29 +234,14 @@ const STARTER_FOLDER = /^(?:src|public|static|assets|__mocks__)\//u;
 
 const treesOf = async (): Promise<Tree[]> => {
   const questions = await manifestReader();
-  const targets = questions
+  const trees = questions
     .filter(({ key }) => {
       return key === 'target';
     })
     .flatMap(({ values }) => {
       return Object.keys(values);
-    });
-  const catalogOf = await catalogsReader(questions, TEMPLATES_ROOT, targets);
-  const trees = targets
-    .map(async (target) => {
-      const plan = planResolve({
-        directory: 'shop',
-        projects: [{ answered: { target } }],
-        host: {
-          packageManager: 'pnpm',
-          packageManagerVersion: '12.5.1',
-          nodeVersion: '26.0.0',
-        },
-        install: false,
-      }, questions, catalogOf);
-
-      return await treeBuild(TEMPLATES_ROOT, questions, plan, '{}');
-    });
+    })
+    .map(shippedTree);
 
   return await Promise.all(trees);
 };

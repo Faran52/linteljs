@@ -1,6 +1,8 @@
 import { join } from 'node:path';
 
-import { entryExists, readIfPresent } from '@disk';
+import { isString } from 'es-toolkit';
+
+import { contentIfPresent, entryExists } from '@disk';
 
 import { type Tree } from '../../../verify/constants';
 import { TOOLING_TSCONFIG, TSCONFIG } from '../../run/tsconfig/constants';
@@ -20,12 +22,16 @@ export const tsconfigsReader = async (root: string, tree: Tree): Promise<Tsconfi
 
   // A Set visits what is added to it on the way.
   for (const path of paths) {
-    const text = await readIfPresent(join(root, path));
-    const config = text === null ? null : tsconfigOf(text);
+    const text = await contentIfPresent(join(root, path));
 
-    if (text !== null) {
-      texts.set(path, text);
+    // Decoding one that is not UTF-8 loses bytes, so the run asks before it replaces it.
+    if (!isString(text)) {
+      continue;
     }
+
+    texts.set(path, text);
+
+    const config = tsconfigOf(text);
 
     if (config !== null) {
       const linkedPaths = [...basesOf(path, config), ...referencedOf(path, config)];

@@ -2,6 +2,8 @@ import { posix } from 'node:path';
 
 import { isNil, isString } from 'es-toolkit';
 
+import { textOf } from '@utils/contentUtils';
+
 import { type Share } from '@assemble/utils/shareUtils';
 
 import { type Tree } from '../../../../verify/constants';
@@ -37,7 +39,7 @@ export const aliasFoldersOf = (tree: Tree): string[] => {
       return path === TSCONFIG;
     })
     .flatMap(({ content }) => {
-      const ours = jsonObjectOf(content, TSCONFIG);
+      const ours = jsonObjectOf(textOf(content), TSCONFIG);
 
       return aliasesOf(ours);
     })
@@ -52,8 +54,10 @@ const isAliasBlind = (tree: Tree, world: World): boolean => {
     .some(({ path, content }) => {
       const current = world.get(path);
       const isOwn = path.includes('.config.') && !isNil(current);
+      const ours = textOf(content);
+      const theirs = textOf(current);
 
-      return isOwn && RESOLVES_PATHS.test(content) && !RESOLVES_PATHS.test(current);
+      return isOwn && RESOLVES_PATHS.test(ours) && !RESOLVES_PATHS.test(theirs);
     });
 };
 
