@@ -15,7 +15,7 @@ copy. Below is only where this workspace differs.
   contract is synchronous: a resolver feeding `spawnSync`, ESLint layer construction, the spawned gate scripts.
 - **`unknown`** only where the standard grants it: a narrowing guard's input (and the guard type a helper such as
   `parsedAs` takes), the `JSON.parse` result it narrows, a dynamic `import()` namespace. Where the narrowing can
-  be a predicate, write it as one (`isFixReport` in `fixPass.ts`, handed to `parsedAs` in
+  be a predicate, write it as one (`isScriptedManifest` in `fixStep.ts`, handed to `parsedAs` in
   `packages/create/src/utils/objectUtils.ts`).
 - **Casts.** Three survive in `eslint-plugin`, listed in that package's `CLAUDE.md`. Add none.
 - **Node 26 built-ins.** Every package runs on Node 26 and the shipped code is transpiled, so use its methods

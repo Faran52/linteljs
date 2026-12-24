@@ -8,7 +8,7 @@ paths:
 `packages/create/src/rings.ts` is the one list of the rings and their direction. The root
 `eslint.config.ts` builds its zones from it (`@linteljs/workspace/create-rings`, `-rings-tests`, `-worlds`,
 `-config-data`) and `src/meta.test.ts` holds the tree to it, so a misplaced module fails `pnpm lint` or
-`pnpm test`. No entry runs the package yet: the CLI is unwired until the new pipeline lands.
+`pnpm test`. `bin/createLinteljs.ts` runs the package through `@terminal`; nothing else is published.
 
 ## The rings
 
@@ -16,28 +16,29 @@ paths:
 answers/    what the user chose: one record per question, the registry, the recorded config. Reads utils/, config/.
 utils/      what more than one ring reads. Reads config/'s types.
 config/     data only: the types and constants no ring owns. Reads nothing.
-terminal/   the host (the Node version, the package manager in use) and the `Prompter` type.
+terminal/   argv, the prompters, the printer, the host and one run per command (`project-run/`, `sync-run/`,
+            `existing-run/`, `add-run/`), over the pipeline.
 disk/       reading and writing files.
 spawns/     running a binary and waiting. Reads disk/ for isExecutableFile, never the reverse.
 ```
 
-The pipeline grows in `REWRITE_RINGS`, with no zones yet:
+The pipeline is `REWRITE_RINGS`, which has no zones:
 
 ```
-choices/    the question manifest, the shell catalog, what each question offers, the checked answers and the
-            recorded config. Reads @answers and @disk.
-prompt/     asking the questions; throws Cancelled.
-assemble/   reads layers, builds the Tree and places layer files; its writers emit package.json, eslint.config.ts,
-            .gitignore and pnpm-workspace.yaml from the merged share. `build/tree/constants.ts` holds `VERSIONS`;
-            `utils/` holds `quoteUtils.ts`, `sourceUtils.ts` (source literals), `shareUtils.ts`,
-            `installUtils.ts` (the install settings of the root package.json) and `packageJsonUtils.ts`. Reads @choices and @disk.
-verify/     pure checks over a composed Tree (`constants.ts`: every write with its source, every share read),
-            each `check/<subject>/<subject>Check.ts` answering every Finding: path-collision, name-token,
-            missing-file, unresolved-import, share-clash; `run/checks/checksRun.ts` runs them all. Reads
-            @assemble's shareUtils.
+choices/    the question manifest, the shell catalog, what each question offers, the checked answers and the recorded
+config. Reads @answers and @disk. resolve/    the Plan: each project's answers, directory and shell, and the host.
+prompt/     asking the questions; throws Cancelled. assemble/   reads layers, builds the Tree and places layer files;
+its writers write what the answers decide, such as package.json, eslint.config.ts and the agent files, from the merged
+share. `build/tree/constants.ts` holds `VERSIONS`; `utils/` holds `quoteUtils.ts`, `sourceUtils.ts` (source literals),
+`shareUtils.ts`, `installUtils.ts` (the install settings of the root package.json) and `packageJsonUtils.ts`. Reads
+@choices and @disk. verify/     pure checks over a composed Tree (`constants.ts`: every write with its source, every
+share read), each `check/<subject>/<subject>Check.ts` answering every Finding: path-collision, name-token, missing-file,
+unresolved-import, share-clash; `run/checks/checksRun.ts` runs them all. Reads @assemble. reconcile/  the Tree against
+the disk: `constants.ts` holds `POLICY`, `STANDARD` and `REMOVABLE`, `merge/` and `strip/` what a shared file gains and
+loses, `run/` what each command compares. apply/      writes the changes, then the steps: install, fix and git init.
 ```
 
-None has a barrel until an outer ring imports it; `meta.test.ts` lists them in `BARRELLESS`.
+None has a barrel, since each is read by file; `meta.test.ts` lists them in `BARRELLESS`.
 
 The compose engine is no ring: it is the private `packages/compose`, run by the gate's `compose` step, and nothing
 in `src/` imports it.
@@ -46,8 +47,8 @@ in `src/` imports it.
   `node:child_process` means `spawns/`, `node:process` means `terminal/`. Nothing else may reach a world, so the
   inner rings stay pure. Caught by `no-restricted-imports` (`@linteljs/workspace/create-worlds`).
 - **The inner three point one way**: `answers/` to `utils/` to `config/`. That is why the answer unions and
-  `Answers` live in `config/types.ts`, with each record `satisfies` its own union.
-  `answers/registry.test.ts` holds `Answers` to one field per record.
+  `Answers` live in `config/types.ts`, over the unions
+  generated into `config/vocabulary.ts`. `answers/registry.test.ts` holds `Answers` to one field per question.
 
 ## One shape for every ring
 
@@ -59,8 +60,7 @@ in `src/` imports it.
   (`terminal/host/host.ts`).
 - Every ring but `config/`, `utils/` and the `BARRELLESS` ones has an `index.ts` barrel and outer rings import
   it, never a file inside. `config/` and `utils/` have none by design, and are imported by file.
-  `src/meta.test.ts` fails an export nothing outside the ring takes, and carries one row per ring; a ring with a
-  registry names it there and the suite holds the two against each other both ways.
+  `src/meta.test.ts` fails an export nothing outside the ring takes, and carries one row per ring.
 - A helper sits at the level of its readers: `<subject>/utils/` (held private there by the suite) for one,
   the group's or ring's `utils/` for several (`spawns/utils/binaryUtils.ts`, `assemble/utils/shareUtils.ts`),
   `src/utils/` for several rings.
@@ -78,12 +78,12 @@ in `src/` imports it.
 - The answers are `templates/common/questions.json`, generated into `src/config/vocabulary.ts`: one union per
   question `type`, `AnswerKey` over every key, and `QUESTIONS`, each question as data (kind `choice`, `multi` or
   `text`). There is no record file per answer.
-- Legality lives on a value's `requires` in `questions.json` (a literal, a list of them, or `*` for any answer but none), checked in
-  one place, `unmetOf` in `recordUtils.ts`, by both the config reader and `choices/`. A required question the shell
-  does not ask counts as met.
+- Legality lives on a value's `requires` and `excludes` in `questions.json` (a literal, a list of them, or `*` for any
+  answer but none), checked in one place, `unmetOf` in `recordUtils.ts`, by both the config reader and `choices/`. A
+  required question the shell does not ask counts as met.
 - `types.ts` holds the question shape the readers take, `OptionalKey` (the keys `Answers` may leave out) and
   `ShellOffers`; `constants.ts` holds `OPTIONAL_ANSWERS`, keyed by `OptionalKey`.
-- `registry.ts` holds what derives from `QUESTIONS`: `ANSWER_KEYS` in ask order, `DEFAULT_ANSWERS` and
+- `registry.ts` holds what derives from `QUESTIONS`: `ANSWER_KEYS` in ask order and
   `LinteljsConfig`.
 - `answers/utils/`: `readUtils.ts` (parsed JSON read against its question, `questionOf`, `isAnswerKey`),
   `recordUtils.ts` (`unmetOf`), `configUtils.ts` (`parseLinteljsConfig`),

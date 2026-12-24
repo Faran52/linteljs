@@ -14,8 +14,8 @@ workspace differs.
 ## Deviations
 
 - **Comments are minimal.** A short why, or none, where the reason is not on the screen. Never narrate.
-- **No DOM, no jest-dom, no RTL.** A test asserts what a rule reports, what a fixer emits, and what an
-  emitter writes.
+- **No DOM, no jest-dom, no RTL.** A test asserts what a rule reports, what a fixer emits, and what a
+  writer writes.
 - **A suite builds its subject inside `it` or `beforeEach`**, never at file top level, in a `describe` body or
   in a `beforeAll`. Stryker counts code that runs outside a test as static and runs every test for each such
   mutant. An `it.each` table holds data, not a call into `src`; a `src` module-level constant is data, not a call.
