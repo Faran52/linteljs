@@ -135,8 +135,8 @@ export const nativeLanguagesDeclared = async (item: E2eCase, run: Runner, dirs: 
   await run({
     step: 'expo prebuild',
     argv: [
-      'npx',
-      'expo',
+      // Not npx, which a project that names another manager in devEngines refuses.
+      'node_modules/.bin/expo',
       'prebuild',
       '--no-install',
       '--platform',

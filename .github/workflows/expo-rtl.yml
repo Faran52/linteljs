@@ -37,7 +37,7 @@ jobs:
       - name: build the release app
         working-directory: ${{ runner.temp }}/rtl/shop
         run: |
-          npx expo prebuild --no-install --platform android
+          pnpm exec expo prebuild --no-install --platform android
           ./android/gradlew --project-dir android :app:assembleRelease -PreactNativeArchitectures=x86_64
 
       # Without it the emulator has no hardware acceleration.
@@ -91,7 +91,7 @@ jobs:
 
       - name: build the release app and install it
         working-directory: ${{ runner.temp }}/rtl/shop
-        run: npx expo run:ios --configuration Release --no-bundler --device "$SIMULATOR"
+        run: pnpm exec expo run:ios --configuration Release --no-bundler --device "$SIMULATOR"
 
       - name: choose Arabic in the running app
         run: maestro --device "$SIMULATOR" test --test-output-dir "$RUNNER_TEMP/maestro-output" scripts/expo-rtl/rtl.flow.yaml
