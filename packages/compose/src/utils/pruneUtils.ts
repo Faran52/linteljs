@@ -60,6 +60,11 @@ interface Held {
   scope: ts.Node;
 }
 
+// The key of a pattern element, read for the text of a key written out; one only the running code knows has none.
+interface Keyed extends ts.Node {
+  text?: string;
+}
+
 // A parameter written as an object pattern, the only kind pruning writes again.
 interface Patterned {
   parameter: ts.ParameterDeclaration;
@@ -184,10 +189,9 @@ const isPureValue = (pruning: Pruning, value: ts.Expression | undefined): boolea
 
 // The member a pattern element takes, undefined for a key only the running code knows.
 const keyOfElement = (element: ts.BindingElement): string | undefined => {
-  const key = element.propertyName ?? element.name;
-  const isNamed = ts.isIdentifier(key) || ts.isStringLiteral(key) || ts.isNumericLiteral(key);
+  const key: Keyed = element.propertyName ?? element.name;
 
-  return isNamed ? key.text : undefined;
+  return key.text;
 };
 
 const isPlainPath = (pruning: Pruning, owner: ts.Expression, path: readonly string[]): boolean => {
@@ -220,19 +224,25 @@ const keptIn = (
   pattern: ts.ObjectBindingPattern,
   scope: ts.Node,
   owner: ts.Expression | undefined,
-  path: readonly string[],
+  path: readonly string[] = [],
 ): Written[] | undefined => {
   const kept: Written[] = [];
   let isChanged = false;
 
   for (const element of pattern.elements) {
     const key = keyOfElement(element);
-    const at = key === undefined ? undefined : [...path, key];
+
+    if (key === undefined) {
+      kept.push(copyOf(element));
+      continue;
+    }
+
+    const at = [...path, key];
     const { name } = element;
     const isNested = ts.isObjectBindingPattern(name) && (owner === undefined || element.initializer === undefined);
-    const inner = isNested && at !== undefined ? keptIn(pruning, name, scope, owner, at) : undefined;
+    const inner = isNested ? keptIn(pruning, name, scope, owner, at) : undefined;
     const isGone = ts.isIdentifier(name) ? isUnread(pruning, name, scope) : inner?.length === 0;
-    const isDropped = isGone && at !== undefined && isDroppable(pruning, pattern, element, owner, at);
+    const isDropped = isGone && isDroppable(pruning, pattern, element, owner, at);
 
     isChanged ||= isDropped || inner !== undefined;
 
@@ -282,7 +292,7 @@ const parameterPruned = (
   owner: ts.FunctionLikeDeclaration,
   pattern: ts.ObjectBindingPattern,
 ): Edit[] | undefined => {
-  const kept = keptIn(pruning, pattern, owner, undefined, []);
+  const kept = keptIn(pruning, pattern, owner, undefined);
   const edits = kept === undefined ? undefined : [patternOver(pruning, pattern, kept)];
 
   return edits;
@@ -324,19 +334,13 @@ const declarationPruned = (pruning: Pruning, held: Held, declaration: ts.Variabl
   const { statement, scope } = held;
   const { name, initializer } = declaration;
 
-  const isPureInitializer = (): boolean => {
-    return initializer !== undefined && isPureValue(pruning, initializer);
-  };
-
   if (ts.isIdentifier(name)) {
-    const isGone = isUnread(pruning, name, scope) && isPureInitializer();
+    const isGone = isUnread(pruning, name, scope) && isPureValue(pruning, initializer);
 
     return isGone ? declaratorGone(pruning, statement, declaration) : undefined;
   }
 
-  const kept = ts.isObjectBindingPattern(name) && initializer !== undefined
-    ? keptIn(pruning, name, scope, initializer, [])
-    : undefined;
+  const kept = ts.isObjectBindingPattern(name) ? keptIn(pruning, name, scope, initializer) : undefined;
 
   if (kept === undefined) {
     return undefined;
@@ -348,15 +352,12 @@ const declarationPruned = (pruning: Pruning, held: Held, declaration: ts.Variabl
     return pruned;
   }
 
-  return isPureInitializer() ? declaratorGone(pruning, statement, declaration) : undefined;
+  return isPureValue(pruning, initializer) ? declaratorGone(pruning, statement, declaration) : undefined;
 };
 
 const candidateOf = (node: ts.Node, edits: () => readonly Edit[] | undefined): Candidate => {
   const candidate: Candidate = {
     node,
-    isAlone: () => {
-      return false;
-    },
     edits,
   };
 
@@ -398,10 +399,7 @@ export const prunedOnce = (follower: Follower, sources: Sources): Step => {
             });
           });
       });
-    const candidates = [...parameters, ...declared]
-      .toSorted((left, right) => {
-        return left.node.getStart() - right.node.getStart();
-      });
+    const candidates = [...parameters, ...declared];
 
     return batched(text, candidates);
   };

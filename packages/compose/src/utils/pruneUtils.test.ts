@@ -109,6 +109,12 @@ describe('prunedOnce, on destructured parameters', () => {
       'const g = ({ 1: y }) => use(1, y);\n',
     ],
     [
+      'const g = ({ [k]: a, b }) => use(a, b);\n',
+      'b)',
+      '1)',
+      'const g = ({ [k]: a }) => use(a, 1);\n',
+    ],
+    [
       'const g = ({ 1: y, b }) => use(y, b);\n',
       'y,',
       '1,',
@@ -310,6 +316,11 @@ describe('prunedOnce, on const and let declarations', () => {
       'const b = 2;\nuse(1, b);\n',
     ],
     [
+      'let y;\nuse(y);\n',
+      'y)',
+      'use(1);\n',
+    ],
+    [
       'switch (k) {\n  case 1:\n    const y = 1;\n    use(y);\n}\n',
       'y)',
       'switch (k) {\n  case 1:\n    use(1);\n}\n',
@@ -378,6 +389,7 @@ describe('prunedOnce, on destructured declarations', () => {
     'const [a, b] = t;\nuse(a, b);\n',
     'const t = { a: u };\nconst { a: { a, b } } = t;\nuse(a, b);\n',
     'const { [k]: a, b } = t;\nuse(a, b);\n',
+    'const [, a, b] = t;\nuse(a, b);\n',
   ])('keeps a member not proven a plain property, in %j', (base) => {
     const pruned = prunedAfter(base, 'b)', '1)');
     const expected = base.replace('use(a, b)', 'use(a, 1)');
