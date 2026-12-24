@@ -53,7 +53,7 @@ const addIsBanned = (arguments_: string[]): boolean => {
       return WHOLE_TREE.test(argument);
     }) || options
     .some((argument) => {
-      return isLongOption(argument, '--all', '--al'.length) || (/^-[^-]/u.test(argument) && argument.includes('A'));
+      return isLongOption(argument, '--all', '--a'.length) || (/^-[^-]/u.test(argument) && argument.includes('A'));
     });
 };
 

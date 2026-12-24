@@ -241,6 +241,10 @@ const DENIED: CommandProbe[] = [
     label: 'an abbreviated add --all',
     command: 'git add --al',
   },
+  {
+    label: 'add --all cut to one letter',
+    command: 'git add --a',
+  },
 ];
 
 const UNREADABLE_COMMANDS: CommandProbe[] = [
