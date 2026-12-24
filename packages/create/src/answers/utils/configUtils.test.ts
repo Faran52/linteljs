@@ -606,6 +606,32 @@ describe('answers a shell never asks for', () => {
   });
 });
 
+describe('a required answer the shell does not ask', () => {
+  const UNASKED: ShellOffers = {
+    ...UNCHECKED,
+    offered: { testing: [] },
+  };
+
+  const testingOf = (testing: string): string => {
+    const configText = config({ testing });
+    const { projects } = parseLinteljsConfig(configText, () => {
+      return UNASKED;
+    });
+
+    return projects[0].testing;
+  };
+
+  it('is accepted at its default and refused at anything else', () => {
+    const testing = testingOf('vitest');
+
+    expect(testing).toBe('vitest');
+
+    expect(() => {
+      return testingOf('jest');
+    }).toThrow('testing is not an answer for vite-react');
+  });
+});
+
 describe('the mocking answer', () => {
   it('round-trips through a config rather than being dropped', () => {
     const body = v2({
@@ -830,6 +856,11 @@ describe('a version-three config', () => {
       /needs a name matching/,
     ],
     [
+      'an unnamed project beside a named one',
+      [{ name: 'web', ...project }, project],
+      /needs a name matching/,
+    ],
+    [
       'a name that is no directory',
       [{ name: 'Web App', ...project }],
       /needs a name matching/,
@@ -859,6 +890,13 @@ describe('a version-three config', () => {
 
       return parseLinteljsConfig(configText, offersOf);
     }).toThrow(error);
+  });
+
+  it('writes no name on a single project that has none', () => {
+    const configText = monorepo([project], { layout: 'single' });
+    const { projects } = parseLinteljsConfig(configText, offersOf);
+
+    expect(projects[0]).not.toHaveProperty('name');
   });
 
   it('refuses a second project in a single layout', () => {

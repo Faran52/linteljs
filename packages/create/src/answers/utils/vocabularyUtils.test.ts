@@ -5,11 +5,11 @@ import { QUESTIONS } from '@config/vocabulary';
 
 import questions from '../../../templates/common/questions.json' with { type: 'json' };
 
-import { vocabularyFor } from './vocabularyUtils';
+import { vocabularyFor, type VocabularyQuestion } from './vocabularyUtils';
 
 const VOCABULARY = join(import.meta.dirname, '../../config/vocabulary.ts');
 
-const questionOf = (key: string, type: string, values: string[]): object => {
+const questionOf = (key: string, type: string, values: string[]): VocabularyQuestion => {
   const entries = values
     .map((name) => {
       const label = { label: name };
@@ -60,26 +60,45 @@ describe('vocabularyFor', () => {
     expect(vocabulary).toContain('nodeVersion');
   });
 
-  it('continues a string past the line limit on + lines', () => {
-    const description = 'word '
-      .repeat(60)
-      .trim();
+  it('continues a string that would reach the line limit on + lines', () => {
+    const description = `wordy ${'word '.repeat(41)}`.trim();
     const long = [{ key: 'nodeVersion', description }];
-    const lines = vocabularyFor(long)
-      .split('\n');
-    const longest = Math.max(...lines
-      .map((line) => {
-        return line.length;
-      }));
-    const continued = lines
-      .filter((line) => {
-        return line
-          .trimStart()
-          .startsWith('+ \'');
-      });
+    const vocabulary = vocabularyFor(long);
+    const expected = [
+      `    description: 'wordy ${'word '.repeat(18)}'`,
+      `      + '${'word '.repeat(21)}'`,
+      "      + 'word word',",
+    ].join('\n');
 
-    expect(longest).toBeLessThanOrEqual(120);
-    expect(continued).toHaveLength(2);
+    expect(vocabulary).toContain(expected);
+  });
+
+  it('keeps a word longer than a line whole', () => {
+    const description = 'x'.repeat(130);
+    const long = [{ key: 'nodeVersion', description }];
+    const vocabulary = vocabularyFor(long);
+
+    expect(vocabulary).toContain(`    description: '${description}',\n`);
+  });
+
+  it('keeps a list on one line while its comma still fits', () => {
+    const fitting = 'x'.repeat(102);
+    const reaching = 'x'.repeat(103);
+    const listed = [{ key: 'fits', default: [fitting] }, { key: 'reaches', default: [reaching] }];
+    const vocabulary = vocabularyFor(listed);
+
+    expect(vocabulary).toContain(`    default: ['${fitting}'],\n`);
+    expect(vocabulary).toContain(`    default: [\n      '${reaching}',\n    ],\n`);
+  });
+
+  it('keeps a union of exactly the line limit on one line', () => {
+    const fitting = 'x'.repeat(96);
+    const over = 'x'.repeat(97);
+    const typed = [questionOf('layout', 'Layout', [fitting]), questionOf('store', 'Stores', [over])];
+    const vocabulary = vocabularyFor(typed);
+
+    expect(vocabulary).toContain(`export type Layout = '${fitting}';\n`);
+    expect(vocabulary).toContain(`export type Stores\n  = '${over}';\n`);
   });
 
   it('throws naming both questions when a shared type lists different values', () => {
@@ -95,12 +114,6 @@ describe('vocabularyFor', () => {
     const unions = vocabularyFor(shared).match(/export type Browser /gu);
 
     expect(unions).toHaveLength(1);
-  });
-
-  it('throws on anything but an array of keyed questions', () => {
-    expect(() => {
-      return vocabularyFor([{ type: 'Browser' }]);
-    }).toThrow('not an array of keyed questions');
   });
 
   it('leaves `none` out of the union', () => {

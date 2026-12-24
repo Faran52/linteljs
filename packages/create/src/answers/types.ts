@@ -35,6 +35,7 @@ interface MultiQuestion extends QuestionBase {
 interface TextQuestion extends QuestionBase {
   kind: 'text';
   pattern: string;
+  default?: never;
 }
 
 export type QuestionData = ChoiceQuestion | MultiQuestion | TextQuestion;

@@ -38,9 +38,11 @@ describe('readAnswer', () => {
   });
 
   it('reads none as absent where the question has its own none', () => {
-    const answer = readAnswer('e2e', 'none');
+    const none = readAnswer('e2e', 'none');
+    const chosen = readAnswer('e2e', 'playwright');
 
-    expect(answer).toBeUndefined();
+    expect(none).toBeUndefined();
+    expect(chosen).toBe('playwright');
   });
 
   it('refuses none where the question has none of its own', () => {
@@ -61,6 +63,10 @@ describe('readAnswer', () => {
     expect(() => {
       return readAnswer('agents', 'codex');
     }).toThrow('agents must be an array');
+
+    expect(() => {
+      return readAnswer('agents', ['codex', 'codex']);
+    }).toThrow('agents must not contain duplicate values');
   });
 
   it('reads an optional multi', () => {
@@ -77,6 +83,9 @@ describe('readAnswer', () => {
     expect(() => {
       return readAnswer('browsers', []);
     }).toThrow('browsers must contain at least 1 value');
+
+    const fewest = readAnswer('browsers', ['chrome']);
+    expect(fewest).toEqual(['chrome']);
   });
 
   it('reads a text', () => {
@@ -208,6 +217,7 @@ describe('isQuestionData', () => {
 
   it.each([
     ['not an object', 'router'],
+    ['null', null],
     ['no key', { ...CHOICE, key: undefined }],
     ['a key no question has', { ...CHOICE, key: 'colour' }],
     ['a description that is no string', { ...CHOICE, description: 1 }],
@@ -215,8 +225,15 @@ describe('isQuestionData', () => {
     ['a kind no question has', { ...CHOICE, kind: 'slider' }],
     ['a text without a pattern', { key: 'nodeVersion', kind: 'text' }],
     ['values that are no object', { ...CHOICE, values: [] }],
+    ['a value that is null', { ...CHOICE, values: { a: null } }],
+    ['a value whose label is no string', { ...CHOICE, values: { a: { label: 1 } } }],
+    ['one value of two without a label', { ...CHOICE, values: { a: { label: 'A' }, b: {} } }],
     ['a value without a label', { ...CHOICE, values: { a: {} } }],
     ['a requires naming no question', { ...CHOICE, values: { a: { label: 'A', requires: { colour: 'red' } } } }],
+    ['a requires naming one question of two', {
+      ...CHOICE,
+      values: { a: { label: 'A', requires: { target: 'next', colour: 'red' } } },
+    }],
     ['a requires listing no string', { ...CHOICE, values: { a: { label: 'A', requires: { target: [1] } } } }],
     ['an excludes naming no question', { ...CHOICE, values: { a: { label: 'A', excludes: { colour: 'red' } } } }],
     ['a requires that is no object', { ...CHOICE, values: { a: { label: 'A', requires: 'react' } } }],

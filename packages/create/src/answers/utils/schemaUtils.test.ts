@@ -69,8 +69,6 @@ const REQUIRED_BY_TARGET: Readonly<Record<string, readonly AnswerKey[]>> = {
   ],
 };
 
-const LITERAL_TARGETS = Object.keys(REQUIRED_BY_TARGET);
-
 const packageRoot = join(import.meta.dirname, '../../..');
 const workspaceRoot = join(packageRoot, '../..');
 
@@ -111,10 +109,7 @@ describe('schemaFor', () => {
 
   it('branches per target on the project keys its shell requires, in ask order, without workspace keys', () => {
     const schema = JSON.parse(schemaFor(QUESTIONS, REQUIRED_BY_TARGET)) as GeneratedSchema;
-    const branches = schema.properties.projects.items.allOf
-      .filter((branch) => {
-        return LITERAL_TARGETS.includes(branch.if.properties.target.const);
-      });
+    const branches = schema.properties.projects.items.allOf;
     const expected = [
       {
         if: {
@@ -137,36 +132,6 @@ describe('schemaFor', () => {
     ];
 
     expect(branches).toEqual(expected);
-  });
-
-  it('writes one branch per target value, empty where a target has no entry', () => {
-    const schema = JSON.parse(schemaFor(QUESTIONS, REQUIRED_BY_TARGET)) as GeneratedSchema;
-    const { allOf } = schema.properties.projects.items;
-    const targets = allOf
-      .map((branch) => {
-        return branch.if.properties.target.const;
-      });
-    const next = allOf
-      .find((branch) => {
-        return branch.if.properties.target.const === 'next';
-      });
-
-    const expected = [
-      'vite-react',
-      'next',
-      'vite-vue',
-      'nuxt',
-      'sveltekit',
-      'vite-solid',
-      'angular-cli',
-      'astro',
-      'vite-crx',
-      'expo',
-      'typescript',
-    ];
-
-    expect(targets).toEqual(expected);
-    expect(next?.then.required).toEqual([]);
   });
 });
 

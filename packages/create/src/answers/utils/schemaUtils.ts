@@ -115,25 +115,16 @@ const branchesOf = (
   project: readonly QuestionData[],
   requiredByTarget: Readonly<Record<string, readonly AnswerKey[]>>,
 ): TargetBranch[] => {
-  const targets = project
-    .filter((question): question is Question<'choice'> => {
-      return question.key === 'target' && question.kind === 'choice';
-    })
-    .flatMap(({ values }) => {
-      return Object.keys(values);
-    });
-
   const projectKeys = project
     .map(({ key }) => {
       return key;
     });
 
-  return targets
-    .map((target) => {
-      const required = new Set(requiredByTarget[target]);
+  return Object.entries(requiredByTarget)
+    .map(([target, required]) => {
       const keys = projectKeys
         .filter((key) => {
-          return required.has(key);
+          return required.includes(key);
         });
       const branch: TargetBranch = {
         if: {

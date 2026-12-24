@@ -9,7 +9,7 @@ interface Valued {
   values: ValuesData;
 }
 
-const givenOf = (answered: Given, key: AnswerKey): string[] => {
+export const givenOf = (answered: Given, key: AnswerKey): string[] => {
   const answer = answered[key];
 
   if (answer === undefined) {
@@ -24,12 +24,12 @@ const givenOf = (answered: Given, key: AnswerKey): string[] => {
     });
 };
 
-const hasAny = (given: readonly string[], wanted: string | readonly string[]): boolean => {
+const hasAny = (given: readonly string[], wanted: string | readonly string[] | undefined): boolean => {
   const accepted = [wanted].flat();
 
-  return accepted
+  return given
     .some((value) => {
-      return given.includes(value);
+      return accepted.includes(value);
     });
 };
 
@@ -57,9 +57,8 @@ export const unmetOf = (
 
       const given = givenOf(answered, key);
       const wanted = requires[key];
-      const refused = excludes[key];
 
-      if (refused !== undefined && hasAny(given, refused)) {
+      if (hasAny(given, excludes[key])) {
         return true;
       }
 

@@ -10,33 +10,39 @@ import {
 
 import { isJsonArray, type JsonValue } from './readUtils';
 
+export interface VocabularyQuestion {
+  key: string;
+  type?: string;
+  values?: object;
+}
+
 interface TypedQuestion {
   key: string;
   type: string;
   names: string[];
 }
 
-const hasKey = (value: JsonValue): value is Record<'key', string> => {
-  return isJsonObject(value) && 'key' in value && typeof value.key === 'string';
-};
-
 // A text question carries a pattern and no values, so it names no union.
-const typedOf = (question: Record<'key', string>): TypedQuestion[] => {
-  if (!('values' in question)) {
+const typedOf = ({
+  key,
+  type,
+  values,
+}: VocabularyQuestion): TypedQuestion[] => {
+  if (values === undefined) {
     return [];
   }
 
-  if ('type' in question && typeof question.type === 'string' && isJsonObject(question.values)) {
-    const typed: TypedQuestion[] = [{
-      key: question.key,
-      type: question.type,
-      names: Object.keys(question.values),
-    }];
-
-    return typed;
+  if (type === undefined) {
+    throw new Error(`questions.json: ${key} has no string type`);
   }
 
-  throw new Error(`questions.json: ${question.key} has no string type or no values object`);
+  const typed: TypedQuestion[] = [{
+    key,
+    type,
+    names: Object.keys(values),
+  }];
+
+  return typed;
 };
 
 const quoted = (text: string): string => {
@@ -49,12 +55,6 @@ const quoted = (text: string): string => {
 
 // `max-len` reaches strings too, so a long one continues on `+` lines.
 const stringOf = (text: string, depth: number, lead: number): string => {
-  const whole = quoted(text);
-
-  if (lead + whole.length < MAX_LINE) {
-    return whole;
-  }
-
   const indent = `${INDENT.repeat(depth + 1)}+ `;
   const chunks: string[] = [];
   let current = '';
@@ -151,7 +151,7 @@ const literalOf = (value: JsonValue, depth: number, lead: number): string => {
   return isArray ? `[\n${lines}${outer}]` : `{\n${lines}${outer}}`;
 };
 
-const unionOf = ({ type, names }: TypedQuestion): string => {
+const unionOf = ({ type, names }: Omit<TypedQuestion, 'key'>): string => {
   const members = names.map(quoted);
   const line = `export type ${type} = ${members.join(' | ')};`;
 
@@ -183,21 +183,16 @@ const unionsOf = (questions: TypedQuestion[]): string[] => {
   return typed.map(unionOf);
 };
 
-export const vocabularyFor = (questions: JsonValue): string => {
-  if (!isJsonArray(questions) || !questions.every(hasKey)) {
-    throw new Error('questions.json: not an array of keyed questions');
-  }
-
+export const vocabularyFor = (questions: readonly VocabularyQuestion[]): string => {
   const unions = unionsOf(questions.flatMap(typedOf));
   const keys = unionOf({
-    key: 'AnswerKey',
     type: 'AnswerKey',
     names: questions
       .map(({ key }) => {
         return key;
       }),
   });
-  const literal = literalOf(questions, 0, 'export const QUESTIONS = '.length);
+  const literal = literalOf(questions, 0, 0);
 
   return `${VOCABULARY_HEADER}\n${unions.join('\n')}\n${keys}\nexport const QUESTIONS = ${literal} as const;\n`;
 };

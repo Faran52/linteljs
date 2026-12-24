@@ -25,7 +25,7 @@ import {
   refuseDuplicates,
   unaskedValueOf,
 } from './readUtils';
-import { unmetOf } from './recordUtils';
+import { givenOf, unmetOf } from './recordUtils';
 
 import type { Answers } from '@config/types';
 import type { AnswerKey } from '@config/vocabulary';
@@ -43,7 +43,7 @@ interface NamedAnswers extends Answers {
 
 interface FlatProject {
   flat: RawConfig;
-  name?: string;
+  name: string | undefined;
 }
 
 const expectedKeys = Object.keys(EXPECTED);
@@ -77,18 +77,6 @@ const refuseMissing = (parsed: ConfigObject, offers: ShellOffers, target: Answer
   }
 };
 
-const unofferedPickOf = (offered: readonly string[], chosen: JsonValue | undefined): string | undefined => {
-  const picks = isJsonArray(chosen) ? chosen : [chosen];
-
-  return picks
-    .filter((pick) => {
-      return typeof pick === 'string';
-    })
-    .find((pick) => {
-      return !offered.includes(pick);
-    });
-};
-
 // An answer the shell does not ask must sit at its unasked value; one it asks must pick what it offers.
 const refuseMisfit = (answers: Answers, offers: ShellOffers): void => {
   for (const key of ANSWER_KEYS) {
@@ -104,7 +92,12 @@ const refuseMisfit = (answers: Answers, offers: ShellOffers): void => {
       throw new Error(`${key} is not an answer for ${answers.target}`);
     }
 
-    const unoffered = offered.length > 0 ? unofferedPickOf(offered, answers[key]) : undefined;
+    const unoffered = offered.length > 0
+      ? givenOf(answers, key)
+          .find((value) => {
+            return !offered.includes(value);
+          })
+      : undefined;
 
     if (unoffered !== undefined) {
       throw new Error(`${unoffered} is not an answer for ${answers.target}`);
@@ -116,15 +109,8 @@ const refuseMisfit = (answers: Answers, offers: ShellOffers): void => {
   };
 
   for (const key of ANSWER_KEYS) {
-    const chosen = answers[key];
-
-    if (chosen === undefined) {
-      continue;
-    }
-
     const question = questionOf(key);
-    const values = [chosen].flat();
-    const refused = values
+    const refused = givenOf(answers, key)
       .find((value) => {
         return unmetOf(question, value, answers, isAsked) !== undefined;
       });
@@ -241,7 +227,7 @@ const flatProjectOf = (top: RawConfig, item: JsonValue): FlatProject => {
       ...top,
       ...fields,
     },
-    ...(name === undefined ? {} : { name }),
+    name,
   };
 
   return project;
@@ -286,15 +272,12 @@ const refuseProjectNames = (layout: Answers['layout'], names: (string | undefine
 
   if (layout === 'monorepo' && names
     .some((name) => {
-      return name === undefined || !new RegExp(PROJECT_NAME_PATTERN, 'v').test(name);
+      return name === undefined || !new RegExp(PROJECT_NAME_PATTERN).test(name);
     })) {
     throw new Error(`each project in a monorepo needs a name matching ${PROJECT_NAME_PATTERN}`);
   }
 
-  refuseDuplicates(names
-    .filter((name) => {
-      return name !== undefined;
-    }), 'project names');
+  refuseDuplicates(names, 'project names');
 };
 
 const readProject = ({ flat, name }: FlatProject, offersOf: OffersOf): NamedAnswers => {

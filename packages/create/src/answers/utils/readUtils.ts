@@ -18,11 +18,30 @@ import type {
 
 export type JsonValue = null | boolean | number | string | object;
 
+type Field
+  = 'default'
+    | 'description'
+    | 'excludes'
+    | 'key'
+    | 'kind'
+    | 'label'
+    | 'minimum'
+    | 'none'
+    | 'pattern'
+    | 'requires'
+    | 'values';
+
+type Fields = Partial<Record<Field, unknown>>;
+
 export const isJsonArray = (value: JsonValue | undefined): value is JsonValue[] => {
   return Array.isArray(value);
 };
 
-export const isAnswerKey = (key: string): key is AnswerKey => {
+const isFields = (value: unknown): value is Fields => {
+  return isJsonObject(value);
+};
+
+export const isAnswerKey = (key: unknown): key is AnswerKey => {
   return QUESTIONS
     .some((question) => {
       return question.key === key;
@@ -44,15 +63,15 @@ const isRequires = (value: unknown): value is Requires => {
     });
 };
 
+const fitsRequires = (value: unknown): value is Requires | undefined => {
+  return value === undefined || isRequires(value);
+};
+
 const isValueData = (value: unknown): value is ValueData => {
-  if (!isJsonObject(value) || !('label' in value) || typeof value.label !== 'string') {
-    return false;
-  }
-
-  const fitsRequires = !('requires' in value) || isRequires(value.requires);
-  const fitsExcludes = !('excludes' in value) || isRequires(value.excludes);
-
-  return fitsRequires && fitsExcludes;
+  return isFields(value)
+    && typeof value.label === 'string'
+    && fitsRequires(value.requires)
+    && fitsRequires(value.excludes);
 };
 
 const isValuesData = (value: unknown): value is ValuesData => {
@@ -62,40 +81,27 @@ const isValuesData = (value: unknown): value is ValuesData => {
     });
 };
 
-const fitsChoice = (question: object): boolean => {
-  if (!('default' in question) || typeof question.default !== 'string') {
-    return false;
-  }
-
-  return !('none' in question) || isJsonObject(question.none);
+const fitsChoice = (question: Fields): boolean => {
+  return typeof question.default === 'string' && (question.none === undefined || isJsonObject(question.none));
 };
 
-const fitsMulti = (question: object): boolean => {
-  if (!('default' in question) || !isStringList(question.default)) {
-    return false;
-  }
-
-  return !('minimum' in question) || typeof question.minimum === 'number';
+const fitsMulti = (question: Fields): boolean => {
+  return isStringList(question.default)
+    && (question.minimum === undefined || typeof question.minimum === 'number');
 };
 
-const fitsKind = (question: object): boolean => {
-  if (!('kind' in question)) {
-    return false;
-  }
-
-  const values = 'values' in question && isValuesData(question.values);
-
+const fitsKind = (question: Fields): boolean => {
   switch (question.kind) {
     case 'text': {
-      return 'pattern' in question && typeof question.pattern === 'string';
+      return typeof question.pattern === 'string';
     }
 
     case 'choice': {
-      return values && fitsChoice(question);
+      return isValuesData(question.values) && fitsChoice(question);
     }
 
     case 'multi': {
-      return values && fitsMulti(question);
+      return isValuesData(question.values) && fitsMulti(question);
     }
 
     default: {
@@ -104,16 +110,15 @@ const fitsKind = (question: object): boolean => {
   }
 };
 
+const fitsDescription = (value: unknown): value is string | undefined => {
+  return value === undefined || typeof value === 'string';
+};
+
 export const isQuestionData = (value: unknown): value is QuestionData => {
-  if (!isJsonObject(value) || !('key' in value) || typeof value.key !== 'string') {
-    return false;
-  }
-
-  if ('description' in value && typeof value.description !== 'string') {
-    return false;
-  }
-
-  return isAnswerKey(value.key) && fitsKind(value);
+  return isFields(value)
+    && isAnswerKey(value.key)
+    && fitsDescription(value.description)
+    && fitsKind(value);
 };
 
 export const isQuestionList = (value: unknown): value is readonly QuestionData[] => {
@@ -141,14 +146,10 @@ export const isOptional = (key: AnswerKey): boolean => {
 };
 
 export const unaskedValueOf = (question: QuestionData): JsonValue | undefined => {
-  if (question.kind === 'text' || isOptional(question.key)) {
-    return undefined;
-  }
-
-  return question.default;
+  return isOptional(question.key) ? undefined : question.default;
 };
 
-export const refuseDuplicates = (values: string[], field: string): void => {
+export const refuseDuplicates = (values: readonly (string | undefined)[], field: string): void => {
   if (new Set(values).size !== values.length) {
     throw new Error(`${field} must not contain duplicate values`);
   }
