@@ -126,3 +126,10 @@ it('adds what a package needs beside it, and what that needs', () => {
   expect(needed).toContain('@angular/build');
   expect(needed).toContain('@angular/compiler-cli');
 });
+
+it('takes no package from a path that starts at the root', () => {
+  const config = writeOf('vite.config.ts', "root: '/react/app'");
+  const needed = needsRun([config], []);
+
+  expect([...needed]).toStrictEqual([]);
+});
