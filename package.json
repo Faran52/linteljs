@@ -30,6 +30,7 @@
     "css-markup": "tsx scripts/css-markup/cssMarkupScript.ts",
     "verify:shells": "tsx scripts/verify-shells/verifyShellsScript.ts",
     "e2e": "tsx scripts/e2e/e2eScript.ts",
+    "expo-rtl": "tsx scripts/expo-rtl/expoRtlScript.ts",
     "check": "pnpm build && tsx scripts/gate/gateScript.ts",
     "prepare": "husky"
   },

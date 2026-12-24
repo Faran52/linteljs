@@ -115,6 +115,9 @@ export const WORKSPACE_NAME = 'shop';
 
 export const PROJECT_NAME = 'web';
 
+// `scripts/expo-rtl/rtl.flow.yaml` opens the app by it.
+export const APP_ID = 'dev.linteljs.e2e';
+
 // Held at their defaults in the combos, so every other case takes all their values.
 export const WIDENED: ReadonlySet<AnswerKey> = new Set<AnswerKey>([
   'languages',

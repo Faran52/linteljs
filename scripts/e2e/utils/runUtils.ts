@@ -14,6 +14,7 @@ import {
 
 import { type E2eCase } from './caseUtils.ts';
 import { type Runner } from './commandUtils.ts';
+import { nativeLanguagesDeclared } from './nativeUtils.ts';
 import {
   changedBetween,
   manifestRecordOf,
@@ -266,4 +267,6 @@ export const caseRan = async (item: E2eCase, run: Runner, cli: Cli, dir: string)
   if (item.grows) {
     await grown(caseRun);
   }
+
+  await nativeLanguagesDeclared(item, run, dirs);
 };

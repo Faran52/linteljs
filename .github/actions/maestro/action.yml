@@ -1,0 +1,17 @@
+name: maestro
+description: The Maestro CLI, at one version.
+
+runs:
+  using: composite
+  steps:
+    # A release can be edited; its digest cannot.
+    - run: |
+        curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/maestro.zip" \
+          "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$VERSION/maestro.zip"
+        echo "$SHA256  $RUNNER_TEMP/maestro.zip" | shasum --algorithm 256 --check
+        unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+        echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+      shell: bash
+      env:
+        VERSION: 2.13.0
+        SHA256: ccc536679ed35e3a84b7e9e5c364f2371204c291fb331fec8c00e3e496dda5ff

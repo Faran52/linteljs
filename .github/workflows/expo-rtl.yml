@@ -1,0 +1,107 @@
+name: expo-rtl
+
+# A created Expo app, built for release and run: Arabic mirrors its layout, and a cold start keeps it.
+# Two native builds, so weekly and by hand, never on a push.
+
+on:
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: expo-rtl-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  EXPO_NO_TELEMETRY: '1'
+  MAESTRO_CLI_NO_ANALYTICS: '1'
+  # Milliseconds. The default is short for a runner's first simulator launch.
+  MAESTRO_DRIVER_STARTUP_TIMEOUT: '300000'
+
+jobs:
+  android:
+    name: right to left on an Android emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/maestro
+
+      - run: pnpm expo-rtl "$RUNNER_TEMP/rtl"
+
+      # Before the emulator starts, which would share the runner's memory. The template signs a release with its debug key.
+      - name: build the release app
+        working-directory: ${{ runner.temp }}/rtl/shop
+        run: |
+          npx expo prebuild --no-install --platform android
+          ./android/gradlew --project-dir android :app:assembleRelease -PreactNativeArchitectures=x86_64
+
+      # Without it the emulator has no hardware acceleration.
+      - name: open KVM to the runner's user
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: choose Arabic in the running app
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          cores: 4
+          ram-size: 4096M
+          # Each line runs in a shell of its own.
+          script: |
+            adb install "$RUNNER_TEMP/rtl/shop/android/app/build/outputs/apk/release/app-release.apk"
+            maestro test --test-output-dir "$RUNNER_TEMP/maestro-output" scripts/expo-rtl/rtl.flow.yaml
+
+      - if: '!cancelled()'
+        uses: actions/upload-artifact@v7
+        with:
+          name: expo-rtl-android
+          path: |
+            .e2e/logs/
+            ${{ runner.temp }}/maestro-output/
+          include-hidden-files: true
+          retention-days: 7
+
+  ios:
+    name: right to left on an iOS simulator
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/maestro
+
+      - run: pnpm expo-rtl "$RUNNER_TEMP/rtl"
+
+      - name: start a simulator
+        run: |
+          udid=$(xcrun simctl list devices available --json \
+            | jq --raw-output '[.devices[][] | select(.name | startswith("iPhone"))][-1].udid')
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid"
+          echo "SIMULATOR=$udid" >> "$GITHUB_ENV"
+
+      - name: build the release app and install it
+        working-directory: ${{ runner.temp }}/rtl/shop
+        run: npx expo run:ios --configuration Release --no-bundler --device "$SIMULATOR"
+
+      - name: choose Arabic in the running app
+        run: maestro --device "$SIMULATOR" test --test-output-dir "$RUNNER_TEMP/maestro-output" scripts/expo-rtl/rtl.flow.yaml
+
+      - if: '!cancelled()'
+        uses: actions/upload-artifact@v7
+        with:
+          name: expo-rtl-ios
+          path: |
+            .e2e/logs/
+            ${{ runner.temp }}/maestro-output/
+          include-hidden-files: true
+          retention-days: 7

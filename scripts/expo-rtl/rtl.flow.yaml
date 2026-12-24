@@ -1,0 +1,28 @@
+# Arabic mirrors the tabs, and still does after a cold start. An iOS tab is named "<label>, tab, 1 of 4".
+appId: dev.linteljs.e2e
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      text: 'About.*'
+      rightOf: 'Home.*'
+    timeout: 120000
+- takeScreenshot: 1-english
+
+- tapOn: 'Language'
+- tapOn: 'العربية'
+- extendedWaitUntil:
+    visible:
+      text: 'الرئيسية.*'
+      rightOf: 'حول.*'
+    timeout: 60000
+- takeScreenshot: 2-arabic
+
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      text: 'الرئيسية.*'
+      rightOf: 'حول.*'
+    timeout: 60000
+- takeScreenshot: 3-arabic-cold-start
