@@ -63,6 +63,7 @@ jobs:
           ram-size: 4096M
           # Each line runs in a shell of its own.
           script: |
+            adb shell settings put global hide_error_dialogs 1
             adb install "$RUNNER_TEMP/rtl/shop/android/app/build/outputs/apk/release/app-release.apk"
             maestro test -e APP_ID="$APP_ID" --test-output-dir "$RUNNER_TEMP/maestro-output" scripts/expo-rtl/rtl.flow.yaml
 
