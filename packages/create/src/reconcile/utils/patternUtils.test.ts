@@ -6,6 +6,7 @@ import {
 
 import {
   isAgentFile,
+  isOneOf,
   isRemovable,
   matches,
 } from './patternUtils';
@@ -67,6 +68,15 @@ describe('matches', () => {
 
     expect(matched).toBe(expected);
   });
+});
+
+it('takes a path any one of the patterns does', () => {
+  const patterns = ['tsconfig.json', 'vite.config.*'];
+  const isConfig = isOneOf('vite.config.ts', patterns);
+  const isSource = isOneOf('src/main.ts', patterns);
+
+  expect(isConfig).toBe(true);
+  expect(isSource).toBe(false);
 });
 
 describe('isRemovable', () => {

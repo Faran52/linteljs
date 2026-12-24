@@ -1,49 +1,129 @@
-import { isNil } from 'es-toolkit';
+import {
+  isNil,
+  isString,
+  partition,
+} from 'es-toolkit';
 
-import { type Tree } from '../../../verify/constants';
+import { type Tree, type TreeWrite } from '../../../verify/constants';
 import { REFRESHED, STANDARD } from '../../constants';
 import {
   type Change,
   type LintConfig,
   type World,
 } from '../../types';
-import { isAgentFile, matches } from '../../utils/patternUtils';
-import { changesRun } from '../changes/changesRun';
+import { jsonObjectOf, objectAt } from '../../utils/jsonUtils';
+import {
+  isAgentFile,
+  isOneOf,
+  matches,
+} from '../../utils/patternUtils';
+import { changesRun, isBirthOnly } from '../changes/changesRun';
 import { lintConfigRun } from '../lint-config/lintConfigRun';
 
-const LINT_CONFIG = 'eslint.config.ts';
+import {
+  LINT_CONFIG,
+  MANIFEST,
+  PACK_CONFIG,
+  SETUP,
+} from './constants';
+import { type StandardFiles, standardManifestOf } from './utils/manifestUtils';
+
+const isPackedElsewhere = (world: World): boolean => {
+  const text = world.get(MANIFEST);
+  const manifest = isNil(text) ? {} : jsonObjectOf(text, MANIFEST);
+  const { build } = objectAt(manifest, 'scripts', MANIFEST);
+
+  return isString(build) && !build.includes('tsdown');
+};
 
 const isStandard = (path: string, world: World): boolean => {
-  const isListed = isAgentFile(path) || STANDARD
-    .some((pattern) => {
-      return matches(path, pattern);
-    });
+  if (path === PACK_CONFIG && isPackedElsewhere(world)) {
+    return false;
+  }
+
+  const isListed = isAgentFile(path) || isOneOf(path, STANDARD);
   const current = world.get(path);
-  const isRefreshed = !isNil(current) && REFRESHED.includes(path);
+  const isRefreshed = !isNil(current) && isOneOf(path, REFRESHED);
 
   return isListed || isRefreshed;
 };
 
-// What a project that already has its source takes: the tooling, and never a starter file. ESLint loads one config, so
-// one in another spelling moves aside for ours.
+// A test config names its setup file, which the project writes itself, so what the setup imports is needed too.
+const setupsNamedIn = (tree: Tree, written: readonly TreeWrite[]): TreeWrite[] => {
+  return tree.writes
+    .filter(({ path }) => {
+      return matches(path, SETUP) && written
+        .some(({ content }) => {
+          return content.includes(path);
+        });
+    });
+};
+
+const filesOf = (tree: Tree, standard: readonly TreeWrite[], world: World): StandardFiles => {
+  const written = standard
+    .filter(({ path, content }) => {
+      const current = world.get(path);
+
+      return isNil(current) || current === content || !isBirthOnly(path);
+    });
+  const own = standard
+    .flatMap((write) => {
+      const content = world.get(write.path);
+      const kept: TreeWrite[] = isNil(content) || written.includes(write)
+        ? []
+        : [{
+            ...write,
+            content,
+          }];
+
+      return kept;
+    });
+  const missing = tree.writes
+    .filter((write) => {
+      const current = world.get(write.path);
+
+      return !standard.includes(write) && isNil(current);
+    })
+    .map(({ path }) => {
+      return path;
+    });
+  const setups = setupsNamedIn(tree, written);
+  const files: StandardFiles = {
+    written: [...written, ...setups],
+    own,
+    missing,
+  };
+
+  return files;
+};
+
+// What a project that already has its source takes: the tooling and the packages it needs, and never a starter file.
+// ESLint loads one config, so one in another spelling moves aside for ours.
 export const standardRun = (tree: Tree, world: World, lintConfigs: readonly LintConfig[]): Change[] => {
-  const writes = tree.writes
+  const [lintWrites, others] = partition(tree.writes, ({ path }) => {
+    return path === LINT_CONFIG;
+  });
+  const standard = others
     .filter(({ path }) => {
       return isStandard(path, world);
     });
-  const lintChanges = tree.writes
-    .filter(({ path }) => {
-      return path === LINT_CONFIG;
-    })
+  const compared = [...lintWrites, ...standard];
+  const files = filesOf(tree, compared, world);
+  const writes = standard
+    .map((write) => {
+      const current = world.get(MANIFEST) ?? null;
+
+      return write.path === MANIFEST ? standardManifestOf(write, current, files) : write;
+    });
+  const lintChanges = lintWrites
     .flatMap((write) => {
       return lintConfigRun(write, lintConfigs);
     });
-  const standard = changesRun({
+  const standardChanges = changesRun({
     ...tree,
     writes,
   }, world);
-
-  const changes = [...lintChanges, ...standard];
+  const changes = [...lintChanges, ...standardChanges];
 
   return changes;
 };

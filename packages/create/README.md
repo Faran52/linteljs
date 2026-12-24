@@ -195,14 +195,20 @@ the one `package.json` records, else the directory's.
 It writes the tooling and never a starter file; `src/config/linteljs.ts`, which only the starter's page reads, is brought
 up to date where you have it and never added. `linteljs.config.json`, `plugins/linteljs/` and the `linteljs-*` rule
 files are linteljs's and are rewritten. `package.json`, `.gitignore` and the package manager's file are merged; a
-build or framework config, test setup, `README.md` or CI workflow you have stays as it is; any other file that
+build or framework config, in any spelling, a test setup, `README.md` or CI workflow you have stays as it is; any other file that
 differs, such as `tsconfig.json` or `.husky/pre-commit`, is replaced after a y/N, or under `--yes`, with yours kept as
 a `.bak`, and an ESLint config in another spelling moves aside the same way. The question names each `.bak`; under `--yes`
 the run prints a line for each file it moved. `scripts/checkBannedPatterns.ts` is replaced
 unasked with your `PROJECT_BANNED` and `PROJECT_SKIPPED` lists carried over; where a list reads a name only your copy
 declares, or a list is missing, it is asked about like the rest. Test setup in `__mocks__/` is yours to write: where the run adds a Vitest or Jest
 config that names a setup file you do not have, it says so. A project on another test runner than the target's is refused
-before anything is written, as `sync` refuses it.
+before anything is written, as `sync` refuses it, and so is a repo whose own files list workspace packages.
+
+In `package.json`, a package is added only where a config, a script, a lint layer, a git hook or the test setup of this
+run needs it, so what you answer for libraries, forms, data or stores adds a lint layer and not the package. Your own
+version stays unless it is behind ours, or past a version the lint layers refuse. Your scripts and fields stay, but for
+`lint`, `lint:*`, `typecheck`, `test:coverage` and `check`, which are the standard's; your `prepare` runs after ours. The run
+prints each script and package of yours it changed or removed.
 
 `create <name>` over a directory that already holds files rewrites, merges, keeps and asks by the same rules, and also
 writes each starter file it lacks.

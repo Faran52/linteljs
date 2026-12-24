@@ -25,6 +25,12 @@ const policyOf = (local: string, policy: readonly PolicyEntry[]): PolicyEntry | 
     });
 };
 
+export const isBirthOnly = (path: string): boolean => {
+  const local = path.replace(PROJECT_DIR, '');
+
+  return policyOf(local, POLICY)?.kind === 'birth-only';
+};
+
 const changeOf = (write: TreeWrite, world: World, policy: readonly PolicyEntry[]): Change | null => {
   const { path, content } = write;
   const current = world.get(path);

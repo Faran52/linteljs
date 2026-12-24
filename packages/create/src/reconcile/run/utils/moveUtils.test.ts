@@ -6,6 +6,8 @@ import {
 
 import {
   catalogMovesOf,
+  isBehind,
+  isVersion,
   movesOf,
   rangesOf,
 } from './moveUtils';
@@ -16,6 +18,48 @@ const PLANNED = new Map([
   ['jiti', '^2.7.0'],
   ['vitest', '^5.0.0'],
 ]);
+
+describe('isBehind', () => {
+  it.each([
+    [
+      '^8.4.4',
+      '^8.4.5',
+      true,
+    ],
+    [
+      '^8.4.5',
+      '^8.4.5',
+      false,
+    ],
+    [
+      '^9.0.0',
+      '^8.4.5',
+      false,
+    ],
+    [
+      'latest',
+      '^8.4.5',
+      false,
+    ],
+  ])('compares %s with %s', (range, than, expected) => {
+    const answer = isBehind(range, than);
+
+    expect(answer).toBe(expected);
+  });
+});
+
+describe('isVersion', () => {
+  it.each([
+    ['~6.0.3', true],
+    ['19', true],
+    ['workspace:*', false],
+    ['latest', false],
+  ])('reads %s', (range, expected) => {
+    const answer = isVersion(range);
+
+    expect(answer).toBe(expected);
+  });
+});
 
 describe('rangesOf', () => {
   it('reads each range and leaves out what is no text', () => {

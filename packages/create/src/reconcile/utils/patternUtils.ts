@@ -25,11 +25,15 @@ export const matches = (path: string, pattern: string): boolean => {
   return path.startsWith(start) && rest.endsWith(end) && !rest.includes('/');
 };
 
-export const isRemovable = (path: string): boolean => {
-  return REMOVABLE
+export const isOneOf = (path: string, patterns: readonly string[]): boolean => {
+  return patterns
     .some((pattern) => {
       return matches(path, pattern);
     });
+};
+
+export const isRemovable = (path: string): boolean => {
+  return isOneOf(path, REMOVABLE);
 };
 
 // The files linteljs keeps up to date for the agents, at the root or in a project's dir.

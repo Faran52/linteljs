@@ -21,6 +21,16 @@ const rankOfRange = (range: string): number => {
   return rankOf(version);
 };
 
+export const isVersion = (range: string): boolean => {
+  const rank = rankOfRange(range);
+
+  return !Number.isNaN(rank);
+};
+
+export const isBehind = (range: string, than: string): boolean => {
+  return rankOfRange(range) < rankOfRange(than);
+};
+
 export const rangesOf = (field: Share): Ranges => {
   const entries = Object.entries(field)
     .filter((entry): entry is [string, string] => {
@@ -44,7 +54,7 @@ export const movesOf = (planned: Ranges, installed: Ranges): DependencyMoves => 
       return move;
     })
     .filter(({ from, to }) => {
-      return from === undefined || rankOfRange(from) < rankOfRange(to);
+      return from === undefined || isBehind(from, to);
     });
   const found: DependencyMoves = {
     upgrades: moves

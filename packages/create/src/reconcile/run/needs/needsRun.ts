@@ -1,0 +1,87 @@
+import { type TreeWrite } from '../../../verify/constants';
+import { isOneOf } from '../../utils/patternUtils';
+import { ESLINT_CONFIG_PEERS } from '../dependencies/constants';
+
+import {
+  BESIDE,
+  COMMANDS,
+  CONFIGS,
+  IMPORT,
+  MODULES,
+  PACKAGE,
+  PACKAGES_OF,
+  STRING,
+} from './constants';
+
+const textsIn = (content: string, pattern: RegExp): string[] => {
+  const matches = [...content.matchAll(pattern)];
+
+  return matches
+    .map(({ groups }) => {
+      return groups?.['text'];
+    })
+    .filter((text) => {
+      return text !== undefined;
+    });
+};
+
+const wordsIn = (command: string): string[] => {
+  return command
+    .split(/[^\w@/.-]+/u)
+    .map((word) => {
+      return PACKAGES_OF.get(word) ?? word;
+    });
+};
+
+const packageIn = (text: string): string => {
+  return PACKAGE.exec(text)?.[0] ?? text;
+};
+
+// `types` names a type root by the name its package takes under `@types/`.
+const configNamesOf = ({ path, content }: TreeWrite): string[] => {
+  const names = textsIn(content, STRING)
+    .map(packageIn);
+  const typed = names
+    .flatMap((name) => {
+      const pair = [name, `@types/${name}`];
+
+      return pair;
+    });
+
+  return path === 'tsconfig.json' ? typed : names;
+};
+
+const namesIn = (write: TreeWrite): string[] => {
+  const { path, content } = write;
+  const configured = isOneOf(path, CONFIGS) ? configNamesOf(write) : [];
+  const imports = textsIn(content, IMPORT);
+  const imported = isOneOf(path, MODULES) ? imports.map(packageIn) : [];
+  const run = isOneOf(path, COMMANDS) ? wordsIn(content) : [];
+  // The config names a layer, and the layer loads its plugin.
+  const isLint = path === 'eslint.config.ts';
+  const linted = isLint ? ESLINT_CONFIG_PEERS : [];
+  const names = [
+    ...configured,
+    ...imported,
+    ...run,
+    ...linted,
+  ];
+
+  return names;
+};
+
+// The packages the files and the scripts a run writes cannot do without, by name.
+export const needsRun = (writes: readonly TreeWrite[], scripts: readonly string[]): ReadonlySet<string> => {
+  const named = writes.flatMap(namesIn);
+  const run = scripts.flatMap(wordsIn);
+  const needed = new Set([...named, ...run]);
+
+  // A Set visits what is added to it on the way.
+  for (const name of needed) {
+    for (const beside of BESIDE.get(name) ?? []) {
+      needed.add(beside);
+    }
+  }
+
+  return needed;
+};

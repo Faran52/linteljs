@@ -1,0 +1,188 @@
+import { expect, it } from 'vitest';
+
+import { parsedAs } from '@utils/objectUtils';
+
+import { isShare, type Share } from '@assemble/utils/shareUtils';
+
+import { type TreeWrite } from '../../../../verify/constants';
+
+import { type StandardFiles, standardManifestOf } from './manifestUtils';
+
+const OURS: Share = {
+  name: 'app',
+  private: true,
+  type: 'module',
+  main: 'expo-router/entry',
+  packageManager: 'npm@12.0.0',
+  engines: { node: '>=22.18.0' },
+  devEngines: { packageManager: { name: 'npm' } },
+  trustedDependencies: ['sharp'],
+  allowScripts: { sharp: true },
+  scripts: {
+    dev: 'vite',
+    typecheck: 'tsc --noEmit',
+  },
+  dependencies: {
+    i18next: '^27.0.0',
+    vite: '^8.4.5',
+  },
+  devDependencies: {
+    '@types/qs': '^6.15.1',
+    'happy-dom': '^21.0.0',
+    'typescript': '~6.0.3',
+  },
+};
+
+const VITEST: TreeWrite = {
+  path: 'vitest.config.ts',
+  content: "environment: 'happy-dom'",
+  source: 'shared',
+};
+
+const FILES: StandardFiles = {
+  written: [VITEST],
+  own: [],
+  missing: [],
+};
+
+const manifestOf = (own: Share | null, files = FILES): Share | null => {
+  const write: TreeWrite = {
+    path: 'package.json',
+    content: JSON.stringify(OURS),
+    source: 'assemble/write/package-json',
+  };
+  const current = own === null ? null : JSON.stringify(own);
+  const { content } = standardManifestOf(write, current, files);
+
+  return parsedAs(content, isShare);
+};
+
+it('lists what a file or a script needs, and nothing of the starter', () => {
+  const manifest = manifestOf(null);
+
+  expect(manifest).toStrictEqual({
+    name: 'app',
+    packageManager: 'npm@12.0.0',
+    engines: { node: '>=22.18.0' },
+    devEngines: { packageManager: { name: 'npm' } },
+    trustedDependencies: ['sharp'],
+    allowScripts: { sharp: true },
+    scripts: {
+      dev: 'vite',
+      typecheck: 'tsc --noEmit',
+    },
+    dependencies: { vite: '^8.4.5' },
+    devDependencies: {
+      'happy-dom': '^21.0.0',
+      'typescript': '~6.0.3',
+    },
+  });
+});
+
+it('leaves out a section nothing needs', () => {
+  const manifest = manifestOf({ scripts: { dev: 'webpack' } });
+
+  expect(manifest).not.toHaveProperty('dependencies');
+});
+
+it('keeps a package in the field the project lists it in', () => {
+  const manifest = manifestOf({
+    dependencies: { typescript: '~6.0.3' },
+    devDependencies: { vite: '^8.4.5' },
+  });
+
+  expect(manifest).toMatchObject({
+    dependencies: { typescript: '~6.0.3' },
+    devDependencies: {
+      'happy-dom': '^21.0.0',
+      'vite': '^8.4.5',
+    },
+  });
+
+  expect(manifest).not.toHaveProperty('devDependencies.typescript');
+  expect(manifest).not.toHaveProperty('dependencies.vite');
+});
+
+it.each([
+  [
+    'one behind moves',
+    'vite',
+    '^7.0.0',
+    '^8.4.5',
+  ],
+  [
+    'one ahead stays',
+    'vite',
+    '^9.0.0',
+    '^9.0.0',
+  ],
+  [
+    'one that is no version stays',
+    'vite',
+    'workspace:*',
+    'workspace:*',
+  ],
+  [
+    'one past our ceiling comes back',
+    'typescript',
+    '~7.1.2',
+    '~6.0.3',
+  ],
+  [
+    'a tag stays under our ceiling',
+    'typescript',
+    'latest',
+    'latest',
+  ],
+])('settles a version: %s', (_, name, held, range) => {
+  const manifest = manifestOf({ devDependencies: { [name]: held } });
+
+  expect(manifest).toHaveProperty(['devDependencies', name], range);
+});
+
+it('keeps what the project\'s own config and scripts name', () => {
+  const own: TreeWrite = {
+    path: 'vitest.config.ts',
+    content: "environment: 'jsdom'",
+    source: 'shared',
+  };
+  const manifest = manifestOf({
+    scripts: { format: 'prettier --write src' },
+    devDependencies: {
+      globals: '^16.0.0',
+      jsdom: '^26.0.0',
+      prettier: '^3.6.0',
+    },
+  }, {
+    ...FILES,
+    written: [],
+    own: [own],
+  });
+
+  expect(manifest).toHaveProperty('devDependencies', {
+    jsdom: '^26.0.0',
+    prettier: '^3.6.0',
+    typescript: '~6.0.3',
+  });
+});
+
+it('keeps the project\'s own fields, and adds to the ones both hold', () => {
+  const manifest = manifestOf({
+    packageManager: 'npm@11.0.0',
+    engines: { node: '>=20' },
+    allowScripts: {
+      esbuild: true,
+      sharp: false,
+    },
+  });
+
+  expect(manifest).toMatchObject({
+    packageManager: 'npm@11.0.0',
+    engines: { node: '>=20' },
+    allowScripts: {
+      esbuild: true,
+      sharp: false,
+    },
+    trustedDependencies: ['sharp'],
+  });
+});

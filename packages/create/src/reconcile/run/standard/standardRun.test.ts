@@ -1,8 +1,11 @@
 import { byName } from '@mocks/byName';
-import { uniq } from 'es-toolkit';
+import { difference, uniq } from 'es-toolkit';
 import { expect, it } from 'vitest';
 
+import { parsedAs } from '@utils/objectUtils';
+
 import { treeBuild } from '@assemble/build/tree/treeBuild';
+import { isShare } from '@assemble/utils/shareUtils';
 import { catalogsReader } from '@choices/read/catalogs/catalogsReader';
 import { manifestReader } from '@choices/read/manifest/manifestReader';
 import { TEMPLATES_ROOT } from '@disk';
@@ -18,7 +21,7 @@ const treeOf = (...paths: string[]): Tree => {
     .map((path) => {
       const write: TreeWrite = {
         path,
-        content: 'new\n',
+        content: path === 'package.json' ? '{}\n' : 'new\n',
         source: 'shells/vite-react/base',
       };
 
@@ -132,6 +135,68 @@ it('replaces the checker unasked, with the lists the project filled', () => {
   }]);
 });
 
+it('packs with tsdown only where the project has no build of its own', () => {
+  const tree: Tree = {
+    ...treeOf('tsdown.config.ts'),
+    projects: [],
+  };
+
+  const pathsWith = (manifest: string): string[] => {
+    const world: World = new Map([['package.json', manifest]]);
+
+    return standardRun(tree, world, [])
+      .map(({ path }) => {
+        return path;
+      });
+  };
+
+  const own = pathsWith('{ "scripts": { "build": "tsc -p ." } }');
+  const ours = pathsWith('{ "scripts": { "build": "tsdown --minify" } }');
+
+  expect(own).toStrictEqual([]);
+  expect(ours).toStrictEqual(['tsdown.config.ts']);
+});
+
+it('adds what the written test config and the setup it names import, not what a kept one would', () => {
+  const setup = '__mocks__/setupTests.ts';
+  const writes = [
+    ['package.json', '{ "devDependencies": { "happy-dom": "^21.0.0", "msw": "^3.0.0", "qs": "^6.0.0" } }'],
+    ['vitest.config.ts', `environment: 'happy-dom', setupFiles: ['./${setup}']`],
+    [setup, "import { setupServer } from 'msw/node';"],
+    ['src/main.ts', "import qs from 'qs';"],
+  ] satisfies [string, string][];
+  const tree: Tree = {
+    writes: writes
+      .map(([path, content]) => {
+        const write: TreeWrite = {
+          path,
+          content,
+          source: 'shared',
+        };
+
+        return write;
+      }),
+    projects: [],
+  };
+
+  const manifestIn = (world: World): string | undefined => {
+    const change = standardRun(tree, world, [])
+      .find(({ path }) => {
+        return path === 'package.json';
+      });
+
+    return change?.kind === 'create' ? change.content : undefined;
+  };
+
+  const written = manifestIn(new Map());
+  const kept = manifestIn(new Map([['vitest.config.ts', 'mine\n']]));
+
+  expect(written).toContain('"happy-dom"');
+  expect(written).toContain('"msw"');
+  expect(written).not.toContain('"qs"');
+  expect(kept).toBe('{}\n');
+});
+
 // A new tooling file is in STANDARD or here, so none is left out of --existing unseen.
 const STARTER_ONLY = [
   'app.config.ts',
@@ -144,7 +209,7 @@ const STARTER_ONLY = [
 
 const STARTER_FOLDER = /^(?:src|public|static|assets|__mocks__)\//u;
 
-it('leaves out of every shell only the files a starter needs', async () => {
+const treesOf = async (): Promise<Tree[]> => {
   const questions = await manifestReader();
   const targets = questions
     .filter(({ key }) => {
@@ -154,7 +219,7 @@ it('leaves out of every shell only the files a starter needs', async () => {
       return Object.keys(values);
     });
   const catalogOf = await catalogsReader(questions, TEMPLATES_ROOT, targets);
-  const leftOut = targets
+  const trees = targets
     .map(async (target) => {
       const plan = planResolve({
         directory: 'shop',
@@ -166,7 +231,17 @@ it('leaves out of every shell only the files a starter needs', async () => {
         },
         install: false,
       }, questions, catalogOf);
-      const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, '{}');
+
+      return await treeBuild(TEMPLATES_ROOT, questions, plan, '{}');
+    });
+
+  return await Promise.all(trees);
+};
+
+it('leaves out of every shell only the files a starter needs', async () => {
+  const trees = await treesOf();
+  const leftOut = trees
+    .flatMap((tree) => {
       const world: World = new Map();
       const written = standardRun(tree, world, [])
         .map(({ path }) => {
@@ -181,9 +256,88 @@ it('leaves out of every shell only the files a starter needs', async () => {
           return !written.includes(path) && !STARTER_FOLDER.test(path);
         });
     });
-  const perTarget = await Promise.all(leftOut);
-  const everyPath = perTarget.flat();
-  const paths = uniq(everyPath).toSorted(byName);
+  const paths = uniq(leftOut).toSorted(byName);
 
   expect(paths).toStrictEqual(STARTER_ONLY);
+});
+
+const packagesIn = (files: readonly Pick<TreeWrite, 'path' | 'content'>[]): string[] => {
+  const manifest = files
+    .find(({ path }) => {
+      return path === 'package.json';
+    });
+  const parsed = parsedAs(manifest?.content ?? null, isShare) ?? {};
+  const { dependencies, devDependencies } = parsed;
+
+  return Object.keys({
+    ...(isShare(dependencies) ? dependencies : {}),
+    ...(isShare(devDependencies) ? devDependencies : {}),
+  });
+};
+
+// A new package is needed by a file or a script --existing writes, or listed here, so none is left out unseen.
+const STARTER_PACKAGES = [
+  '@angular/common',
+  '@angular/core',
+  '@angular/forms',
+  '@angular/platform-browser',
+  '@angular/router',
+  '@inlang/plugin-message-format',
+  '@react-native-async-storage/async-storage',
+  '@react-native/metro-config',
+  '@solid-primitives/i18n',
+  '@solidjs/testing-library',
+  '@testing-library/dom',
+  '@testing-library/react',
+  '@testing-library/react-native',
+  '@testing-library/svelte',
+  '@types/qs',
+  '@types/react',
+  '@types/react-dom',
+  '@vue/test-utils',
+  'es-toolkit',
+  'expo-constants',
+  'expo-linking',
+  'expo-localization',
+  'expo-router',
+  'expo-splash-screen',
+  'expo-status-bar',
+  'i18next',
+  'nanostores',
+  'next-intl',
+  'qs',
+  'react',
+  'react-dom',
+  'react-i18next',
+  'react-native',
+  'react-native-gesture-handler',
+  'react-native-reanimated',
+  'react-native-safe-area-context',
+  'react-native-screens',
+  'react-native-web',
+  'react-native-worklets',
+  'rxjs',
+  'solid-js',
+  'test-renderer',
+  'vue-i18n',
+  'vue-router',
+];
+
+it('leaves out of every shell only the packages a starter needs', async () => {
+  const trees = await treesOf();
+  const leftOut = trees
+    .flatMap((tree) => {
+      const world: World = new Map();
+      const changes = standardRun(tree, world, [])
+        .filter((change) => {
+          return change.kind !== 'remove';
+        });
+      const offered = packagesIn(tree.writes);
+      const added = packagesIn(changes);
+
+      return difference(offered, added);
+    });
+  const packages = uniq(leftOut).toSorted(byName);
+
+  expect(packages).toStrictEqual(STARTER_PACKAGES);
 });

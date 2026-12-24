@@ -1,0 +1,134 @@
+import {
+  isEqual,
+  isString,
+  mapValues,
+} from 'es-toolkit';
+
+import { serializedPackageJson } from '@assemble/utils/packageJsonUtils';
+import {
+  isShare,
+  type Share,
+  type ShareValue,
+} from '@assemble/utils/shareUtils';
+
+import { type TreeWrite } from '../../../../verify/constants';
+import {
+  filledWith,
+  jsonObjectOf,
+  objectAt,
+} from '../../../utils/jsonUtils';
+import { needsRun } from '../../needs/needsRun';
+import { isBehind, isVersion } from '../../utils/moveUtils';
+import { MANIFEST, STARTER_FIELDS } from '../constants';
+
+import {
+  commandsOf,
+  entriesWhere,
+  runnableOf,
+  scriptsOver,
+} from './scriptUtils';
+
+export interface StandardFiles {
+  // Those the run writes, or finds as it would write them.
+  written: readonly TreeWrite[];
+  // The project's own at the paths a run leaves alone.
+  own: readonly TreeWrite[];
+  // The starter paths the project does not have.
+  missing: readonly string[];
+}
+
+// Any but a caret range stops short of a version something here refuses.
+const isCapped = (range: string): boolean => {
+  return /^[~\d]/u.test(range);
+};
+
+// The project's range, unless ours is ahead of it or holds it back.
+const settledRange = (held: ShareValue | undefined, range: ShareValue): ShareValue => {
+  if (!isString(held) || !isString(range)) {
+    return range;
+  }
+
+  const isMoved = isBehind(held, range) || (isCapped(range) && isVersion(held));
+
+  return isMoved ? range : held;
+};
+
+const settledField = (key: string, held: ShareValue | undefined, value: ShareValue): ShareValue => {
+  if (held === undefined || Array.isArray(value)) {
+    return value;
+  }
+
+  return key !== 'engines' && isShare(held) && isShare(value) ? filledWith(held, value) : held;
+};
+
+// The package.json without what only a starter needs, over the project's own: a package goes in for a file or a script
+// of this run, in the field that lists it already, and one the project's own files or scripts name stays.
+export const standardManifestOf = (write: TreeWrite, current: string | null, files: StandardFiles): TreeWrite => {
+  const manifest = jsonObjectOf(write.content, MANIFEST);
+  const own = current === null ? {} : jsonObjectOf(current, MANIFEST);
+  const ownScripts = objectAt(own, 'scripts', MANIFEST);
+  const ownRuntime = objectAt(own, 'dependencies', MANIFEST);
+  const ownDevelopment = objectAt(own, 'devDependencies', MANIFEST);
+  const runtime = objectAt(manifest, 'dependencies', MANIFEST);
+  const development = objectAt(manifest, 'devDependencies', MANIFEST);
+  const treeScripts = objectAt(manifest, 'scripts', MANIFEST);
+  const runnable = runnableOf(treeScripts, files.missing);
+  const scripts = scriptsOver(ownScripts, runnable);
+  const untouched = entriesWhere(ownScripts, (name) => {
+    return !Object.hasOwn(scripts, name);
+  });
+  const needed = needsRun(files.written, commandsOf(scripts));
+  const ownNeeded = needsRun(files.own, commandsOf(untouched));
+  const held: Share = {
+    ...ownDevelopment,
+    ...ownRuntime,
+  };
+  const listed: Share = {
+    ...runtime,
+    ...development,
+  };
+  const offered = mapValues(listed, (range, name) => {
+    return settledRange(held[name], range);
+  });
+
+  const isRuntime = (name: string): boolean => {
+    const isAdded = Object.hasOwn(runtime, name) && !Object.hasOwn(ownDevelopment, name);
+
+    return isAdded || Object.hasOwn(ownRuntime, name);
+  };
+
+  const kept = entriesWhere(ownDevelopment, (name) => {
+    return ownNeeded.has(name);
+  });
+  const added = entriesWhere(offered, (name) => {
+    return needed.has(name) && !isRuntime(name);
+  });
+  const sections: Share = {
+    scripts,
+    dependencies: entriesWhere(offered, (name) => {
+      return needed.has(name) && isRuntime(name);
+    }),
+    devDependencies: {
+      ...kept,
+      ...added,
+    },
+  };
+  const filled = entriesWhere(sections, (_name, section) => {
+    return !isEqual(section, {});
+  });
+  const fields = entriesWhere(manifest, (key) => {
+    return !STARTER_FIELDS.includes(key) && !Object.hasOwn(sections, key);
+  });
+  const settled = mapValues(fields, (value, key) => {
+    return settledField(key, own[key], value);
+  });
+  const standard: TreeWrite = {
+    ...write,
+    content: serializedPackageJson({
+      ...settled,
+      ...filled,
+    }),
+  };
+
+  return standard;
+};

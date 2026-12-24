@@ -7,7 +7,7 @@ import {
 import { type Tree, type TreeWrite } from '../../../verify/constants';
 import { type Change, type World } from '../../types';
 
-import { changesRun } from './changesRun';
+import { changesRun, isBirthOnly } from './changesRun';
 
 const BLOCK = '<!-- linteljs:begin -->\nours\n<!-- linteljs:end -->\n';
 
@@ -45,6 +45,19 @@ const changesOf = (path: string, content: string, current: string | null): Chang
 
   return changesRun(tree, world);
 };
+
+describe('isBirthOnly', () => {
+  it.each([
+    ['vite.config.ts', true],
+    ['apps/web/vite.config.ts', true],
+    ['tsconfig.json', false],
+    ['commitlint.config.js', false],
+  ])('reads the policy of %s', (path, expected) => {
+    const answer = isBirthOnly(path);
+
+    expect(answer).toBe(expected);
+  });
+});
 
 describe('changesRun', () => {
   it('creates an absent file whatever its policy', () => {

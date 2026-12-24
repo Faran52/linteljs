@@ -903,6 +903,10 @@ on disk, and `apply/` writes the difference.
   lists only where the project has it: nothing but the starter's page reads `src/config/linteljs.ts`. The rest is a
   starter's, and a starter planted in a project that has its own source would only be deleted. Recorded answers win over
   answer flags, which the run names as not used.
+- The `package.json` that `--existing` merges is first cut to what the project needs (`reconcile/run/needs/`). A package
+  goes in where a file this run writes names it, a script runs it or a lint layer loads it, read from those files, so a
+  new target needs no list; `BESIDE` holds only the peers no file names. The suite pins what every shell leaves out. A
+  script the project has stays unless the gate runs it by name: a `build` replaced by ours would publish another folder.
 - `sync` builds the same Tree from the recorded answers, for every project, so no other project's rule reads as stale,
   and compares the plugin and the agent files (`reconcile/run/agent-files/`), then the `@linteljs/*` ranges and the
   lint peers, in each manifest and the root catalog, and the ESLint configs. No script, other dependency,
