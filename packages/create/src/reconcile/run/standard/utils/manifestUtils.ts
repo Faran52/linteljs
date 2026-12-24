@@ -27,6 +27,7 @@ import {
   versionOf,
 } from '../../utils/moveUtils';
 import {
+  HUSKY_FLOOR,
   MANIFEST,
   RELEASED_WITH,
   STARTER_FIELDS,
@@ -37,6 +38,7 @@ import {
   entriesWhere,
   runnableOf,
   scriptsOver,
+  withoutHuskyInstall,
 } from './scriptUtils';
 
 export interface StandardFiles {
@@ -137,16 +139,23 @@ export const standardManifestOf = (write: TreeWrite, current: string | null, fil
   const development = objectAt(manifest, 'devDependencies', MANIFEST);
   const treeScripts = objectAt(manifest, 'scripts', MANIFEST);
   const runnable = runnableOf(treeScripts, files.missing);
-  const scripts = scriptsOver(ownScripts, runnable);
+  const held: Share = {
+    ...ownDevelopment,
+    ...ownRuntime,
+  };
+  const listed: Share = {
+    ...runtime,
+    ...development,
+  };
+  const offered = settledRanges(held, listed, files.isMoved);
+  const { husky } = offered;
+  const isInstalledByOurs = isString(husky) && !isBehind(husky, HUSKY_FLOOR);
+  const scripts = scriptsOver(isInstalledByOurs ? withoutHuskyInstall(ownScripts) : ownScripts, runnable);
   const untouched = entriesWhere(ownScripts, (name) => {
     return !Object.hasOwn(scripts, name);
   });
   const asked = needsRun(files.written, commandsOf(scripts), files.named);
   const ownNeeded = needsRun(files.own, commandsOf(untouched));
-  const held: Share = {
-    ...ownDevelopment,
-    ...ownRuntime,
-  };
   // One the project has moves with what it is released with.
   const followers = Object.keys(held)
     .filter((name) => {
@@ -156,11 +165,6 @@ export const standardManifestOf = (write: TreeWrite, current: string | null, fil
       return lead !== undefined && asked.has(lead);
     });
   const needed = new Set([...asked, ...followers]);
-  const listed: Share = {
-    ...runtime,
-    ...development,
-  };
-  const offered = settledRanges(held, listed, files.isMoved);
 
   const isRuntime = (name: string): boolean => {
     const isAdded = Object.hasOwn(runtime, name) && !Object.hasOwn(ownDevelopment, name);

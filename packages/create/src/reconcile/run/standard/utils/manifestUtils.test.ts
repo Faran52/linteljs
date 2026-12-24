@@ -90,6 +90,42 @@ it('lists what a file or a script needs, and nothing of the starter', () => {
   });
 });
 
+it.each([
+  [
+    'drops the husky install of the project where Husky 9 goes in',
+    true,
+    'husky && node build.js',
+  ],
+  [
+    'keeps it where the project keeps Husky 8, which needs it',
+    false,
+    'husky && husky install && node build.js',
+  ],
+])('%s', (_name, isMoved, prepare) => {
+  const ours: TreeWrite = {
+    path: 'package.json',
+    content: JSON.stringify({
+      scripts: { prepare: 'husky' },
+      devDependencies: { husky: '^9.1.7' },
+    }),
+    source: 'assemble/write/package-json',
+  };
+  const own = JSON.stringify({
+    scripts: { prepare: 'husky install && node build.js' },
+    devDependencies: { husky: '^8.0.3' },
+  });
+  const { content } = standardManifestOf(ours, own, {
+    ...FILES,
+    isMoved: () => {
+      return isMoved;
+    },
+  });
+  const text = textOf(content);
+  const manifest = parsedAs(text, isShare);
+
+  expect(manifest).toHaveProperty('scripts', { prepare });
+});
+
 it('leaves out a section nothing needs', () => {
   const manifest = manifestOf({ scripts: { dev: 'webpack' } });
 

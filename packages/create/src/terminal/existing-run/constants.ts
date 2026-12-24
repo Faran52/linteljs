@@ -1,3 +1,5 @@
+import { HUSKY_FLOOR } from '@reconcile/run/standard/constants';
+
 export interface PackageNeed {
   // What needs it, as the user reads it.
   readonly by: string;
@@ -49,6 +51,15 @@ export const GATE_NEEDS: readonly PackageNeed[] = [
     by: 'tsconfig.json',
     name: 'typescript',
     version: '5.8',
+  },
+];
+
+// An older one takes the bare command, prints its usage and exits 0.
+export const HOOK_NEEDS: readonly PackageNeed[] = [
+  {
+    by: 'the husky command',
+    name: 'husky',
+    version: HUSKY_FLOOR,
   },
 ];
 
@@ -335,6 +346,10 @@ export const PEER_NEEDS: readonly PackageNeed[] = [
     version: '18.0',
   },
 ];
+
+export const HUSKY_HOOK = /^\.husky\/[^/]+$/u;
+
+export const HUSKY_SOURCING = /^(?:\.|source) .*husky\.sh/mu;
 
 export const PLAYWRIGHT_CONFIG = 'playwright.config.ts';
 

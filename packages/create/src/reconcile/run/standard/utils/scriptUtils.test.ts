@@ -9,6 +9,7 @@ import {
   entriesWhere,
   runnableOf,
   scriptsOver,
+  withoutHuskyInstall,
 } from './scriptUtils';
 
 it('keeps the entries the predicate takes', () => {
@@ -59,6 +60,29 @@ describe('runnableOf', () => {
 
     expect(runnable).toStrictEqual({ build: 1 });
   });
+});
+
+it('takes a husky install out of the install scripts, with its guard, and a script it leaves empty', () => {
+  const stripped = withoutHuskyInstall({
+    hooks: 'husky install',
+    postinstall: 'is-ci || husky install',
+    prepare: 'husky install .config/husky && node build.js',
+  });
+
+  expect(stripped).toStrictEqual({
+    hooks: 'husky install',
+    prepare: 'node build.js',
+  });
+});
+
+it('leaves the install scripts that run no husky install, an empty one and a value that is no string', () => {
+  const own = {
+    postinstall: '',
+    prepare: 1,
+  };
+  const stripped = withoutHuskyInstall(own);
+
+  expect(stripped).toStrictEqual(own);
 });
 
 describe('scriptsOver', () => {

@@ -42,6 +42,7 @@ import {
   EXISTING_NEEDS_TARGET,
   EXISTING_WORKSPACE,
 } from './constants';
+import { huskyNoticesOf } from './utils/huskyNoticeUtils';
 import {
   askedMovesOf,
   type ChangesTaking,
@@ -246,6 +247,7 @@ export const existingRun = async (
       const isAsked = moves.length > 0 && !existing.yes;
       const isMoved = isAsked && await confirm(deps.prompter, moveQuestionOf(moves, keptRun));
       const changes = isMoved ? moved : kept;
+      const sourcing = await huskyNoticesOf(cwd, world, changes, tracked);
       const outline: Outline = {
         changes,
         notices: [
@@ -253,6 +255,7 @@ export const existingRun = async (
           ...(isMoved ? [] : keptNoticesOf(moves, keptRun)),
           ...setupNoticesOf(tree, found, changes),
           ...playwrightNoticesOf(world, changes, tracked),
+          ...sourcing,
           ...uncovered,
           ...manifestNoticesOf(world, changes, taken),
           ...emptyGatesOf(adapted, tracked, sources),

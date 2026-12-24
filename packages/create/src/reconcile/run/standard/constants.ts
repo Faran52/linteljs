@@ -32,6 +32,12 @@ export const STARTER_FIELDS: readonly string[] = [
   'version',
 ];
 
+// The first whose bare `husky` installs the hooks, and whose `husky install` is deprecated.
+export const HUSKY_FLOOR = '9.0';
+
+// Alone or behind a guard, as in `is-ci || husky install`.
+export const HUSKY_INSTALL = /^[^;&]*\bhusky install\b[^;&]*$/u;
+
 // Run on install, so the project's own command there runs after ours.
 export const INSTALL_SCRIPTS: readonly string[] = ['prepare', 'postinstall'];
 

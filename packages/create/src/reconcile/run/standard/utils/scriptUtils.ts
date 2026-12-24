@@ -6,7 +6,11 @@ import {
 
 import { type Share, type ShareValue } from '@assemble/utils/shareUtils';
 
-import { GATE_SCRIPT, INSTALL_SCRIPTS } from '../constants';
+import {
+  GATE_SCRIPT,
+  HUSKY_INSTALL,
+  INSTALL_SCRIPTS,
+} from '../constants';
 
 const JOIN = ' && ';
 
@@ -81,6 +85,26 @@ const settledScript = (name: string, theirs: string, ours: string): string => {
   }
 
   return GATE_SCRIPT.test(name) ? ours : theirs;
+};
+
+// Without the project's `husky install`, which the bare `husky` of ours replaces.
+export const withoutHuskyInstall = (own: Share): Share => {
+  const stripped = mapValues(own, (script, name): ShareValue => {
+    if (!isString(script) || !INSTALL_SCRIPTS.includes(name)) {
+      return script;
+    }
+
+    const commands = commandsIn(script)
+      .filter((command) => {
+        return !HUSKY_INSTALL.test(command);
+      });
+
+    return commands.join(JOIN);
+  });
+
+  return entriesWhere(stripped, (name, script) => {
+    return script === own[name] || script !== '';
+  });
 };
 
 // The project's own, but for the gate's; one of ours that repeats a command the project replaced is left out.

@@ -25,6 +25,7 @@ import { type Tree, type TreeWrite } from '../../../verify/constants';
 import {
   FRAMEWORKS,
   GATE_NEEDS,
+  HOOK_NEEDS,
   type PackageNeed,
   PEER_NEEDS,
   STOPPED,
@@ -123,12 +124,17 @@ const needOf = ({
   return `${by} needs ${wanted}`;
 };
 
-const needsOf = (move: AskedMove, packages: Strings, ours: Strings): string[] => {
-  const gate = GATE_NEEDS
+const missedOf = (needs: readonly PackageNeed[], move: AskedMove): string[] => {
+  return needs
     .filter((need) => {
       return isMissed(need, move);
     })
     .map(needOf);
+};
+
+const needsOf = (move: AskedMove, packages: Strings, ours: Strings): string[] => {
+  const gate = missedOf(GATE_NEEDS, move);
+  const hooks = missedOf(HOOK_NEEDS, move);
   const peers = PEER_NEEDS
     .filter((need) => {
       return isMissed(need, move);
@@ -150,6 +156,7 @@ const needsOf = (move: AskedMove, packages: Strings, ours: Strings): string[] =>
     });
   const needs = [
     ...(gate.length === 0 ? [] : [`${gate.join(' and ')}, and check fails without it`]),
+    ...(hooks.length === 0 ? [] : [`${hooks.join(' and ')}, and installs no commit hook below it`]),
     ...(peers.length === 0 ? [] : [`${peers.join(' and ')}, and npm refuses to install them together`]),
   ];
 

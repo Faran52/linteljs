@@ -146,6 +146,27 @@ describe('a project with no config of ours', () => {
     expect(texts['README.md']).toContain('# shop\n');
   });
 
+  it('takes Husky 9 under --yes, in place of a husky install, and names the hook that loads husky.sh', async () => {
+    await mkdir(join(root, '.husky'));
+    await writeFile(join(root, '.husky', 'pre-push'), '. "$(dirname -- "$0")/_/husky.sh"\nnpm test\n');
+
+    await writeFile(join(root, 'package.json'), JSON.stringify({
+      scripts: { prepare: 'husky install' },
+      devDependencies: { husky: '^8.0.3' },
+    }));
+
+    const deps = depsOf();
+
+    await existingRun(YES, questions, deps);
+
+    const manifest = await textOf('package.json');
+    const notices = noticesOf(deps);
+
+    expect(manifest).toMatch(/"prepare": "husky",[^]*"husky": "\^9\./u);
+    expect(notices).toContainEqual(expect.stringContaining('prepare: husky install -> husky'));
+    expect(notices).toContainEqual(expect.stringMatching(/husky\.sh, .+ take it out of \.husky\/pre-push\.$/u));
+  });
+
   it('names the setup file the new Vitest config runs, and only where it is missing', async () => {
     const without = depsOf();
     const again = depsOf();

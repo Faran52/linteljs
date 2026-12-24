@@ -115,6 +115,7 @@ it('asks about every package at once, and says which move goes down and what our
   const moves = [
     ESLINT,
     moveOf('typescript', '~7.1.2', '~6.0.3'),
+    moveOf('husky', '^8.0.3', '^9.1.7'),
     moveOf('tsdown', '^0.22.0', '^0.23.11'),
   ];
   const question = moveQuestionOf(moves, runOf([]));
@@ -122,6 +123,7 @@ it('asks about every package at once, and says which move goes down and what our
   expect(question).toBe(`Move these packages to the major version linteljs sets up? No keeps yours.
     eslint: ^9.39.0 -> ^10.17.0 (the lint config needs 10.0 or later, and check fails without it)
     typescript: ~7.1.2 -> ~6.0.3 (a step down; the lint config needs a version below 6.1, and check fails without it)
+    husky: ^8.0.3 -> ^9.1.7 (the husky command needs 9.0 or later, and installs no commit hook below it)
     tsdown: ^0.22.0 -> ^0.23.11
 `);
 });
@@ -175,6 +177,7 @@ describe('requiredRunOf', () => {
     '@angular/core': '^22.3.4',
     '@vitejs/plugin-react': '^6.3.1',
     '@vitest/eslint-plugin': '^1.6.28',
+    'husky': '^9.1.7',
     'next': '^16.5.3',
     'react': '^19.3.1',
     'react-router': '^8.5.5',
@@ -239,6 +242,12 @@ cannot do without:
     typescript: ~5.9.2 -> ~6.0.3 (@vitest/eslint-plugin 1 needs 6.0 or later, and npm refuses to install them together)
     vite: ^5.4.0 -> ^8.4.5 (vitest 5 needs 6.4 or later, and npm refuses to install them together)
     @vitejs/plugin-react: ^4.3.0 -> ^6.3.1 (vite 8 needs 5.2 or later, and npm refuses to install them together)`]);
+  });
+
+  it('moves a Husky that takes our command and installs no hook', () => {
+    const { taken } = takenFrom({ husky: '^8.0.3' });
+
+    expect(taken).toStrictEqual(['husky']);
   });
 
   it('stops where a package of ours needs a newer framework, naming it and the ways on', () => {
