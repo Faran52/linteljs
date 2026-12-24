@@ -139,6 +139,30 @@ describe('draftsOf', () => {
     }]);
   });
 
+  it('drafts a manifest behind on a @linteljs package alone', async () => {
+    const text = '{"devDependencies":{"@linteljs/eslint-config":"^1.0.0"}}';
+    const tree: Tree = {
+      writes: [writeOf('package.json', '{"devDependencies":{"@linteljs/eslint-config":"^2.0.0"}}')],
+      projects: [],
+    };
+    const drafts = await draftsOf(tree, new Map([['package.json', text]]), root);
+
+    expect(drafts).toStrictEqual([{
+      ...SETTLED,
+      ranges: [{
+        path: 'package.json',
+        text,
+        merge: rangesMerge,
+        upgrades: [{
+          name: '@linteljs/eslint-config',
+          from: '^1.0.0',
+          to: '^2.0.0',
+        }],
+        peers: [],
+      }],
+    }]);
+  });
+
   it('drafts the root\'s catalog after its own manifest, wherever the manager keeps it', async () => {
     const planned = '{"workspaces":{"catalog":{"eslint":"^10.0.0"}},"devDependencies":{"eslint":"^10.0.0"}}';
     const manifest = '{"workspaces":{"catalog":{"eslint":"^9.0.0"}},"devDependencies":{"eslint":"^9.0.0"}}';

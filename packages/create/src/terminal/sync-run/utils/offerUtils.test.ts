@@ -59,11 +59,11 @@ it('shows the @linteljs versions as a table, one aligned row each, and names eve
 });
 
 it('shows the lint peers of a project under its dir', () => {
-  const offer = peersOffer('apps/web', MOVES, ['package.json']);
+  const offer = peersOffer('apps/web', MOVES, ['package.json', 'pnpm-workspace.yaml']);
 
   expect(offer).toStrictEqual({
     heading: `apps/web: lint dependencies missing or behind:\n${TABLE}`,
-    question: 'apps/web: Add or update them in package.json?',
+    question: 'apps/web: Add or update them in package.json and pnpm-workspace.yaml?',
   });
 });
 

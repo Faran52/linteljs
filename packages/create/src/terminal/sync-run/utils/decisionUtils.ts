@@ -54,13 +54,13 @@ export const decisionOf = async (draft: Draft, isYes: boolean, deps: MainDeps): 
     ranges,
     lintConfig,
   } = draft;
-  const approvals: Approval[] = [];
+  const approvals = new Set<Approval>();
   const changes: Change[] = [];
 
   const isApproved = async (offer: Offer): Promise<boolean> => {
     const approval = await approvalOf(offer, isYes, deps);
 
-    approvals.push(approval);
+    approvals.add(approval);
 
     return approval === 'approved';
   };
@@ -133,7 +133,7 @@ export const decisionOf = async (draft: Draft, isYes: boolean, deps: MainDeps): 
   const decision: Decision = {
     changes: [...changes, ...written],
     asides: isWritten ? asides : [],
-    isBlocked: approvals.includes('blocked'),
+    isBlocked: approvals.has('blocked'),
     addsPeers,
   };
 

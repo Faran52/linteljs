@@ -23,7 +23,6 @@ import { filesUnder } from '@disk';
 import { main } from '../main/main';
 import { type MainDeps } from '../types';
 
-import { SYNC_NEEDS_YES, UP_TO_DATE } from './constants';
 import { syncRun } from './syncRun';
 
 vi.mock('@spawns', () => {
@@ -42,6 +41,8 @@ vi.mock('@spawns', () => {
 });
 
 const questions = await manifestReader();
+
+const UP_TO_DATE = 'Everything is already up to date.';
 
 const LINT_CONFIG = /("@linteljs\/eslint-config": ")[^"]+"/u;
 
@@ -244,6 +245,7 @@ it('brings every project and the root back to the planned files on yes, and sett
   const reported = notices.slice(STEPS.length);
 
   expect(messages).toStrictEqual(STEPS);
+  expect(deps.printer.stage).toHaveBeenLastCalledWith('Write');
   expect(changed).toHaveLength(2);
   expect(changed).toEqual(expect.arrayContaining(['eslint.config.ts.bak', 'packages/core/eslint.config.js.bak']));
   expect(backup).toBe('mine\n');
@@ -282,14 +284,16 @@ it('writes nothing and passes where every step is declined', async () => {
   expect(deps.printer.stage).toHaveBeenCalledExactlyOnceWith('Plan');
 });
 
-it('writes the agent files and fails where nobody can answer the steps', async () => {
-  await fallBehind();
+it('writes the agent files and fails where nobody can answer the one step', async () => {
+  await replaceIn('apps/web/package.json', LINT_CONFIG, '$1^1.0.0"');
   await writeFile(join(root, 'plugins/linteljs/hooks/hooks.json'), 'edited\n');
 
   const before = await textsUnder();
   const syncing = syncRun(false, questions, depsOf({ isTerminal: false }));
 
-  await expect(syncing).rejects.toThrow(SYNC_NEEDS_YES);
+  await expect(syncing).rejects.toThrow(
+    'sync asks before it writes a step, so it skipped each one listed above. Run it in a terminal, or pass --yes.',
+  );
 
   const after = await textsUnder();
   const changed = changedBetween(before, after);
@@ -333,7 +337,8 @@ it('refuses a project on another test runner before any write', async () => {
   const syncing = syncRun(false, questions, depsOf());
 
   await expect(syncing).rejects.toThrow(
-    'apps/web: nothing was written: this project runs its suites on jest, and linteljs now runs them on vitest.',
+    'apps/web: nothing was written: this project runs its suites on jest, and linteljs now runs them on vitest. '
+    + 'sync changes no runner,',
   );
 
   const after = await textsUnder();

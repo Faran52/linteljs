@@ -77,21 +77,28 @@ const rangeDraftsOf = (tree: Tree, world: World, dir: string): RangeDraft[] => {
     merge,
   } of RANGE_FIELDS) {
     const planned = plannedAt(tree, dir, file);
-    const text = planned === undefined ? null : world.get(planned.path);
 
-    if (planned !== undefined && !isNil(text)) {
-      const { path, content } = planned;
-      const { upgrades, peers } = run(content, text, path);
+    if (planned === undefined) {
+      continue;
+    }
 
-      if (upgrades.length > 0 || peers.length > 0) {
-        drafts.push({
-          path,
-          text,
-          merge,
-          upgrades,
-          peers,
-        });
-      }
+    const { path, content } = planned;
+    const text = world.get(path);
+
+    if (isNil(text)) {
+      continue;
+    }
+
+    const { upgrades, peers } = run(content, text, path);
+
+    if (upgrades.length > 0 || peers.length > 0) {
+      drafts.push({
+        path,
+        text,
+        merge,
+        upgrades,
+        peers,
+      });
     }
   }
 
