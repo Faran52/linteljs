@@ -13,14 +13,12 @@ import {
 
 export type Ranges = ReadonlyMap<string, string>;
 
-// A `workspace:`, `catalog:`, `link:` or `file:` range, a tag and a URL all start with a letter.
-const VERSION_RANGE = /^[\s<=>^v~]*(?<version>\d.*)$/u;
-
-// NaN for a range that is not a version, which is then never behind.
+// NaN for a range that is not a version, which is then never behind: a `workspace:`, `catalog:`, `link:` or `file:`
+// range, a tag and a URL all start with a letter.
 const rankOfRange = (range: string): number => {
-  const version = VERSION_RANGE.exec(range)?.groups?.['version'];
+  const version = range.replace(/^[\s<=>^v~]+/u, '');
 
-  return version === undefined ? Number.NaN : rankOf(version);
+  return rankOf(version);
 };
 
 export const rangesOf = (field: Share): Ranges => {

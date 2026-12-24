@@ -23,12 +23,9 @@ import { geminiSettingsStrip } from './strip/gemini-settings/geminiSettingsStrip
 import { markedBlockStrip } from './strip/marked-block/markedBlockStrip';
 import { type PolicyEntry, type StripEntry } from './types';
 
-// Relative to the workspace root or a project dir, first match wins; a path none matches is ask-backup.
+// Relative to the workspace root or a project dir, first match wins.
 export const POLICY: readonly PolicyEntry[] = [
-  {
-    pattern: 'src/typings/**',
-    kind: 'ask-backup',
-  },
+  { pattern: 'src/typings/**' },
   {
     pattern: 'src/config/linteljs.ts',
     kind: 'owned',
@@ -251,7 +248,6 @@ export const STANDARD: readonly string[] = [
   'linteljs.config.json',
   'nuxt.config.ts',
   'package.json',
-  'plugins/linteljs/**',
   'pnpm-workspace.yaml',
   'react-router.config.ts',
   'scripts/**',

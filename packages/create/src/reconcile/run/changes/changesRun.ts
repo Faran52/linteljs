@@ -51,7 +51,7 @@ const changeOf = (write: TreeWrite, world: World, policy: readonly PolicyEntry[]
     return null;
   }
 
-  if (entry === undefined || entry.kind === 'ask-backup') {
+  if (entry?.kind !== 'owned' && entry?.kind !== 'merged') {
     const conflict: Change = {
       kind: 'conflict',
       path,

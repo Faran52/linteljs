@@ -43,7 +43,7 @@ const switchOf = (planned: string, current: string | null): RunnerSwitch | undef
       },
     ],
   };
-  const world: World = new Map([[MANIFEST, current]]);
+  const world: World = new Map([['apps/gone/package.json', manifestOf('vitest')], [MANIFEST, current]]);
 
   return runnerSwitchRun(tree, world);
 };

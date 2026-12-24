@@ -23,7 +23,7 @@ const isStandard = (path: string): boolean => {
 export const standardRun = (tree: Tree, world: World, lintConfigs: readonly LintConfig[]): Change[] => {
   const writes = tree.writes
     .filter(({ path }) => {
-      return path !== LINT_CONFIG && isStandard(path);
+      return isStandard(path);
     });
   const lintChanges = tree.writes
     .filter(({ path }) => {

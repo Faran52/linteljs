@@ -1,6 +1,12 @@
+// With no kind the run asks before it replaces the file, as it does for a path no entry matches.
+interface AskedPolicyEntry {
+  readonly pattern: string;
+  readonly kind?: undefined;
+}
+
 interface PlainPolicyEntry {
   readonly pattern: string;
-  readonly kind: 'owned' | 'ask-backup' | 'birth-only';
+  readonly kind: 'owned' | 'birth-only';
 }
 
 interface MergedPolicyEntry {
@@ -9,7 +15,7 @@ interface MergedPolicyEntry {
   readonly merge: Merge;
 }
 
-export type PolicyEntry = PlainPolicyEntry | MergedPolicyEntry;
+export type PolicyEntry = AskedPolicyEntry | PlainPolicyEntry | MergedPolicyEntry;
 
 // Each Tree path's text on disk, null where the file is absent, and the text of each file of ours found there.
 export type World = ReadonlyMap<string, string | null>;

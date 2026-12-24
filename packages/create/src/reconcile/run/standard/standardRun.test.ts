@@ -34,11 +34,15 @@ const treeOf = (...paths: string[]): Tree => {
 
 it('writes the tooling and the agent files, and no starter file', () => {
   const kept = [
+    '.claude/rules/testing.md',
     '.husky/pre-commit',
+    '.yarnrc.yml',
     'AGENTS.md',
     'CLAUDE.md',
+    'bunfig.toml',
     'package.json',
     'plugins/linteljs/hooks/hooks.json',
+    'react-router.config.ts',
     'src/config/linteljs.ts',
     'src/typings/customTypes.d.ts',
     'vite.config.ts',

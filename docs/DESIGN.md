@@ -900,7 +900,7 @@ on disk, and `apply/` writes the difference.
 ### One Tree, and why `sync` compares only part of it
 
 - `create` compares every path, each under its `POLICY` (`reconcile/constants.ts`): `owned` is rewritten, `birth-only`
-  is written once, `merged` keeps the project's entries, and `ask-backup` asks before it replaces.
+  is written once, `merged` keeps the project's entries, and a path with no kind asks before it is replaced.
 - `create --existing` compares what `STANDARD` lists and the agent files, each under its `POLICY`. The rest is a
   starter's, and a starter planted in a project that has its own source would only be deleted. Recorded answers win over
   answer flags, which the run names as not used.

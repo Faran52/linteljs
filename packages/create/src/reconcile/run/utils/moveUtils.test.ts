@@ -57,6 +57,35 @@ describe('movesOf', () => {
   });
 });
 
+describe('the range a project is on', () => {
+  it.each([
+    '9.0.0',
+    'v9.0.0',
+    '>= 9.0.0',
+    '10.3 <11',
+  ])('is behind at %s', (from) => {
+    const { peers } = catalogMovesOf(PLANNED, new Map([['eslint', from]]));
+
+    expect(peers).toStrictEqual([{
+      name: 'eslint',
+      from,
+      to: '^10.4.0',
+    }]);
+  });
+
+  it.each([
+    '^10.4.0',
+    '>=10.5.0',
+    'workspace:^9.0.0',
+    'catalog:',
+    'latest',
+  ])('is left alone at %s', (from) => {
+    const { peers } = catalogMovesOf(PLANNED, new Map([['eslint', from]]));
+
+    expect(peers).toStrictEqual([]);
+  });
+});
+
 describe('catalogMovesOf', () => {
   it('moves what is behind and never adds a name the catalog lacks', () => {
     const moves = catalogMovesOf(PLANNED, new Map([['eslint', '^9.0.0']]));

@@ -121,6 +121,7 @@ describe('changesRun', () => {
   it.each([
     'src/main.ts',
     'src/.hidden/a.ts',
+    'src/apps/web/config/linteljs.ts',
     'apps/x/src/a.ts',
     'README.md',
     'CLAUDE.md',
