@@ -33,6 +33,7 @@ then every project's \`check\`.`;
 
 export const NATIVE_BUILDS = `{from}\`{run} ios\` and \`{run} android\` open the app in Expo Go.
 A development build compiles the native project instead: \`{exec} expo run:ios\` or \`{exec} expo run:android\`.
+Both take a placeholder identifier, \`APP_ID\` in \`app.config.ts\`: change it before publishing.
 
 React Native builds on JDK 17, and on 24 and later the CMake configure step fails. So
 \`src/config-plugins/with-gradle-daemon-jvm/\` writes \`android/gradle/gradle-daemon-jvm.properties\` on every

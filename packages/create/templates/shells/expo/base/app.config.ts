@@ -2,6 +2,9 @@ import { type ExpoConfig } from 'expo/config';
 
 const name = 'linteljs-project-name';
 
+// A placeholder: change it before publishing, since a published app keeps its identifier.
+const APP_ID = 'com.anonymous.linteljs-project-name';
+
 // The starter's `assets/images/`, on the backgrounds of its `src/styles/starter.styles.ts`.
 const LIGHT_BACKGROUND = '#faf9f7';
 
@@ -21,6 +24,7 @@ const config: ExpoConfig = {
   userInterfaceStyle: 'automatic',
   icon: ICON,
   ios: {
+    bundleIdentifier: APP_ID,
     supportsTablet: true,
     icon: {
       light: ICON,
@@ -28,6 +32,7 @@ const config: ExpoConfig = {
     },
   },
   android: {
+    package: APP_ID,
     predictiveBackGestureEnabled: false,
     adaptiveIcon: {
       foregroundImage: './assets/images/adaptive-foreground.png',

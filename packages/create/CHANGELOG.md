@@ -147,6 +147,8 @@ when a version's change lives in a sibling it is described there instead:
 - React Native ships the Mark as its app icon, with a dark iOS variant, an Android adaptive icon and a light and
   dark splash screen through `expo-splash-screen`, a new dependency. The images sit under `assets/images/`, and
   `app.config.ts` names them.
+- React Native's `app.config.ts` names a placeholder identifier, `com.anonymous.<name>`, for iOS and Android, so
+  `expo run:*` and `expo prebuild` start without an edit. Change it before publishing.
 - **Aliases.** Every target gains `@styles` onto `src/styles/`; `@apis` comes with `src/lib/apis/` and `@i18n` with a
   language. The page folder gets one too, `@pages` on React and Solid, `@views` on Vue, Nuxt, Svelte and Astro, with
   `@layouts` on Astro, and `@router` where the project holds a route table. A folder with an index imports by its bare

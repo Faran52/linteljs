@@ -474,7 +474,7 @@ const projectBuild = async (
     own: [
       ...standardOf(localised, share, answers),
       ...sources,
-      ...expoConfiguredOf(shellWrites, answers),
+      ...expoConfiguredOf(shellWrites, name, answers),
       ...generated,
     ],
   };

@@ -159,12 +159,13 @@ const languagesOf = (answers: Answered): Language[] => {
   return ordered;
 };
 
-export const expoConfiguredOf = (writes: readonly TreeWrite[], answers: Answered): readonly TreeWrite[] => {
-  if (picksOf(answers, 'languages').length === 0) {
-    return writes;
-  }
-
-  const languages = languagesOf(answers);
+export const expoConfiguredOf = (
+  writes: readonly TreeWrite[],
+  name: string,
+  answers: Answered,
+): readonly TreeWrite[] => {
+  const isLocalised = picksOf(answers, 'languages').length > 0;
+  const languages = isLocalised ? languagesOf(answers) : [];
 
   return writes
     .map((write) => {
@@ -172,7 +173,7 @@ export const expoConfiguredOf = (writes: readonly TreeWrite[], answers: Answered
         return write;
       }
 
-      const content = expoConfigWriter(write.content, languages);
+      const content = expoConfigWriter(write.content, name, languages);
 
       return writeOf(write.path, content, write.source);
     });

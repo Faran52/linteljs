@@ -3113,10 +3113,12 @@ describe('the app config of an expo tree', () => {
     expect(appConfig).toContain('supportsRTL: true,');
   });
 
-  it('is the template, named, without languages', async () => {
+  it('is the template, named and identified, without languages', async () => {
     const appConfig = await appConfigOf([]);
     const template = await readFile(join(TEMPLATES_ROOT, 'shells/expo/base/app.config.ts'), 'utf8');
-    const named = template.replace('linteljs-project-name', 'demo-app');
+    const named = template
+      .replace('com.anonymous.linteljs-project-name', 'com.anonymous.demoapp')
+      .replace('linteljs-project-name', 'demo-app');
 
     expect(appConfig).toBe(named);
   });

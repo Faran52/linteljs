@@ -279,21 +279,23 @@ describe('generatedOf i18n config', () => {
 });
 
 describe('expoConfiguredOf', () => {
-  const config = writeOf('app.config.ts', "    'expo-router',\n", 'shells/expo/base/app.config.ts');
+  const template = "'com.anonymous.linteljs-project-name'\n    'expo-router',\n";
+  const config = writeOf('app.config.ts', template, 'shells/expo/base/app.config.ts');
   const page = writeOf('src/app/index.tsx', "    'expo-router',\n", 'shells/expo/base/src/app/index.tsx');
 
   it('declares the languages in the app config alone, English first', () => {
-    const writes = expoConfiguredOf([config, page], { languages: ['ar'] });
-    const text = expoConfigWriter(config.content, ['en', 'ar']);
+    const writes = expoConfiguredOf([config, page], 'shop', { languages: ['ar'] });
+    const text = expoConfigWriter(config.content, 'shop', ['en', 'ar']);
 
     const expected = [writeOf(config.path, text, config.source), page];
     expect(writes).toEqual(expected);
   });
 
-  it.each([{}, { languages: [] }])('leaves the app config as it is for %o', (answers) => {
-    const writes = expoConfiguredOf([config, page], answers);
+  it.each([{}, { languages: [] }])('gives the app config its identifier alone for %o', (answers) => {
+    const writes = expoConfiguredOf([config, page], 'shop', answers);
+    const identified = writeOf(config.path, "'com.anonymous.shop'\n    'expo-router',\n", config.source);
 
-    expect(writes).toEqual([config, page]);
+    expect(writes).toEqual([identified, page]);
   });
 });
 

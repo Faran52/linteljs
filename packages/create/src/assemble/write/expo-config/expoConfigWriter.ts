@@ -3,7 +3,12 @@ import { type Language } from '@config/types';
 import { quote } from '../../utils/quoteUtils';
 import { LANGUAGE_NAMES } from '../i18n-config/constants';
 
-import { IOS_LOCALES, ROUTER_PLUGIN } from './constants';
+import {
+  APP_ID_TOKEN,
+  IOS_LOCALES,
+  ROUTER_PLUGIN,
+} from './constants';
+import { appIdOf } from './utils/appIdUtils';
 
 const localeLinesOf = (platform: string, locales: readonly string[]): string[] => {
   const items = locales
@@ -30,10 +35,21 @@ const directionLinesOf = (languages: readonly Language[]): string[] => {
   return lines;
 };
 
-// Throws: a silent miss on a drifted anchor would ship a build that declares no language.
-export const expoConfigWriter = (text: string, languages: readonly Language[]): string => {
-  if (!text.includes(ROUTER_PLUGIN)) {
-    throw new Error(`app.config.ts no longer contains the anchor: ${ROUTER_PLUGIN.trim()}`);
+// Throws: a silent miss on a drifted anchor would ship a build without its identifier or its languages.
+const anchoredReplace = (text: string, anchor: string, replacement: string): string => {
+  if (!text.includes(anchor)) {
+    throw new Error(`app.config.ts no longer contains the anchor: ${anchor.trim()}`);
+  }
+
+  return text.replace(anchor, replacement);
+};
+
+export const expoConfigWriter = (text: string, name: string, languages: readonly Language[]): string => {
+  const appId = appIdOf(name);
+  const identified = anchoredReplace(text, APP_ID_TOKEN, appId);
+
+  if (languages.length === 0) {
+    return identified;
   }
 
   const ios = languages
@@ -54,5 +70,5 @@ export const expoConfigWriter = (text: string, languages: readonly Language[]): 
     '',
   ].join('\n');
 
-  return text.replace(ROUTER_PLUGIN, `${ROUTER_PLUGIN}${plugin}`);
+  return anchoredReplace(identified, ROUTER_PLUGIN, `${ROUTER_PLUGIN}${plugin}`);
 };

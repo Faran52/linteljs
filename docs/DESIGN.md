@@ -668,6 +668,8 @@ fallback, through the same library and `LanguageSelect`, so a language added lat
   localizations, so Arabic reads as `en-SA` in Expo Go. `expoConfigWriter` adds its plugin to
   `app.config.ts` for a project with languages: `supportedLocales` names them to each system, Chinese by script on
   iOS.
+- **A project is born with app identifiers**, `com.anonymous.<name>`, Expo's own default: a native build needs them, and
+  Expo can write them into `app.json` alone. One serves both systems, so it keeps to letters and digits.
 - **The first render is English**, matching the static web export; the stored language switches in an effect.
 - **The picker is a button opening a `Modal`**: React Native has no select.
 - **Native direction follows the chosen language in a build, and the device in Expo Go.** Native lays out
@@ -1242,7 +1244,7 @@ then installs, lints, checks and builds them. It never runs on a pull request or
   misses a rewrite with the same content.
 - `expo-doctor` only warns, since an Expo SDK patch days old turns it red.
 - An Expo case with languages ends in `expo prebuild`, and the languages and direction keys of both native projects
-  are read against its answers. It is given app identifiers first: Expo cannot write them into a TypeScript config.
+  are read against its answers.
 - `expo-rtl.yml` runs weekly and by hand: it builds one Expo project for release and drives it with Maestro on an iOS
   simulator and an Android emulator, since only a running app shows that Arabic mirrors the layout and stays so.
 

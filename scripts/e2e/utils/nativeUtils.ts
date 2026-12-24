@@ -1,50 +1,17 @@
 // The languages an Expo project declares, read off the native projects `expo prebuild` writes.
-import {
-  globSync,
-  readFileSync,
-  writeFileSync,
-} from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { isEqual, union } from 'es-toolkit';
-
-import { APP_ID } from '../constants.ts';
 
 import { type E2eCase } from './caseUtils.ts';
 import { type Runner } from './commandUtils.ts';
 import { manifestRecordOf } from './projectUtils.ts';
 
-const EXPORT = 'export default config;\n';
-
-const IDENTIFIED_EXPORT = `export default {
-  ...config,
-  ios: {
-    ...config.ios,
-    bundleIdentifier: '${APP_ID}',
-  },
-  android: {
-    ...config.android,
-    package: '${APP_ID}',
-  },
-};
-`;
-
 // Apple's codes name Chinese by script.
 const IOS_CODES: Readonly<Record<string, string>> = {
   'zh-CN': 'zh-Hans',
   'zh-TW': 'zh-Hant',
-};
-
-// A native project needs identifiers, which create leaves to the user and Expo cannot write into a TypeScript config.
-export const appIdentified = (dir: string): void => {
-  const path = join(dir, 'app.config.ts');
-  const text = readFileSync(path, 'utf8');
-
-  if (!text.includes(EXPORT)) {
-    throw new Error(`${path} no longer ends in: ${EXPORT.trim()}`);
-  }
-
-  writeFileSync(path, text.replace(EXPORT, IDENTIFIED_EXPORT));
 };
 
 const languagesOf = ({ flags }: E2eCase): string[] => {
@@ -116,7 +83,7 @@ const androidDeclared = (dir: string, languages: readonly string[]): void => {
   expectListed('the direction keys of strings.xml', capturedIn(strings, /name="(ExpoLocalization_\w+RTL)"/gu), []);
 };
 
-// The last step of a case: prebuild changes package.json, and the identifiers change the app config.
+// The last step of a case: prebuild changes package.json.
 export const nativeLanguagesDeclared = async (item: E2eCase, run: Runner, dirs: readonly string[]): Promise<void> => {
   const languages = languagesOf(item);
   const dir = dirs
@@ -129,8 +96,6 @@ export const nativeLanguagesDeclared = async (item: E2eCase, run: Runner, dirs: 
   if (dir === undefined || languages.length === 0) {
     return;
   }
-
-  appIdentified(dir);
 
   await run({
     step: 'expo prebuild',

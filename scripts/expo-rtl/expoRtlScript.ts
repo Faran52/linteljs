@@ -11,7 +11,6 @@ import {
   WORKSPACE_NAME,
 } from '../e2e/constants.ts';
 import { runnerFor } from '../e2e/utils/commandUtils.ts';
-import { appIdentified } from '../e2e/utils/nativeUtils.ts';
 import {
   cliInstalled,
   packagesPublished,
@@ -73,7 +72,6 @@ try {
     cwd: root,
   });
 
-  appIdentified(root);
   log(`created ${root}`);
 }
 finally {

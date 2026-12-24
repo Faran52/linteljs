@@ -176,6 +176,7 @@ describe('readmeWriter on a single project', () => {
 
     expect(readme).toContain(`## Native builds\n\n${start} open the app in Expo Go.\n`);
     expect(readme).toContain(build);
+    expect(readme).toContain('`APP_ID` in `app.config.ts`: change it before publishing.');
     expect(readme).toContain(`\`${manager} install\` installs the git hooks.`);
   });
 });

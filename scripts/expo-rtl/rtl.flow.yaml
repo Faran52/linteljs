@@ -1,5 +1,5 @@
 # Arabic mirrors the tabs, and still does after a cold start. An iOS tab is named "<label>, tab, 1 of 4".
-appId: dev.linteljs.e2e
+appId: ${APP_ID}
 ---
 - launchApp
 - extendedWaitUntil:
