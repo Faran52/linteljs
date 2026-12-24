@@ -184,8 +184,12 @@ describe('pnpmWorkspaceMerge', () => {
   it('drops ignoredBuiltDependencies and prepends allowBuilds to the rest of the file', () => {
     const world = [
       '',
+      '',
+      '# ignoredBuiltDependencies: none of ours',
       'ignoredBuiltDependencies:',
       '  - sharp',
+      '',
+      '  - esbuild',
       'linkWorkspacePackages: true',
       '',
     ].join('\n');
@@ -193,11 +197,70 @@ describe('pnpmWorkspaceMerge', () => {
     const expected = [
       'allowBuilds:',
       "  'esbuild': true",
+      '# ignoredBuiltDependencies: none of ours',
       'linkWorkspacePackages: true',
       '',
       'minimumReleaseAge: 2880',
       'minimumReleaseAgeExclude:',
       "  - '@linteljs/*'",
+      '',
+    ].join('\n');
+
+    expect(merged).toBe(expected);
+  });
+
+  it.each([
+    ['its own line', 'ignoredBuiltDependencies: [sharp]'],
+    ['an unindented list at the end of the file', 'ignoredBuiltDependencies:\n- sharp'],
+  ])('drops ignoredBuiltDependencies in %s', (_, ignored) => {
+    const merged = pnpmWorkspaceMerge(`linkWorkspacePackages: true\n${ignored}`, '');
+
+    expect(merged).toBe('linkWorkspacePackages: true\n');
+  });
+
+  it('fills a block the file opens and leaves empty', () => {
+    const merged = pnpmWorkspaceMerge('overrides:\nlinkWorkspacePackages: true\n', "overrides:\n  'a': '1'\n");
+
+    expect(merged).toBe("overrides:\n  'a': '1'\nlinkWorkspacePackages: true\n");
+  });
+
+  it('reads one key in either quotes, a colon inside them included', () => {
+    const world = [
+      'minimumReleaseAge: 60',
+      'minimumReleaseAgeExclude:',
+      "  - 'npm:a'",
+      '  - "npm:b"',
+      '',
+    ].join('\n');
+    const tree = [
+      'minimumReleaseAgeExclude:',
+      "  - 'npm:b'",
+      "  - 'npm:c'",
+      '',
+    ].join('\n');
+    const merged = pnpmWorkspaceMerge(world, tree);
+    const expected = [
+      'minimumReleaseAge: 60',
+      'minimumReleaseAgeExclude:',
+      "  - 'npm:a'",
+      '  - "npm:b"',
+      "  - 'npm:c'",
+      '',
+    ].join('\n');
+
+    expect(merged).toBe(expected);
+  });
+
+  it('writes no second exclusion list beside the one a file with no release age has', () => {
+    const merged = pnpmWorkspaceMerge("minimumReleaseAgeExclude:\n  - 'mine'\n", SINGLE);
+    const expected = [
+      'allowBuilds:',
+      "  'esbuild': true",
+      'minimumReleaseAgeExclude:',
+      "  - '@linteljs/*'",
+      "  - 'mine'",
+      '',
+      'minimumReleaseAge: 2880',
       '',
     ].join('\n');
 

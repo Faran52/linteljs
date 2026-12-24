@@ -1,26 +1,11 @@
+import { takeWhile } from 'es-toolkit';
+
+import { unquoted } from '../../utils/listUtils';
+
+type Union = (own: readonly string[], theirs: readonly string[]) => string[];
+
 // create-next-app opts out of exactly the builds linteljs opts into; left in, pnpm refuses the install.
-const SUPERSEDED_KEY = 'ignoredBuiltDependencies:';
-
-const isTopLevel = (line: string): boolean => {
-  return line !== '' && !/^[\s-]/u.test(line);
-};
-
-const withoutSuperseded = (world: string): string => {
-  const kept: string[] = [];
-  let dropping = false;
-
-  for (const line of world.split('\n')) {
-    if (isTopLevel(line)) {
-      dropping = line.startsWith(SUPERSEDED_KEY);
-    }
-
-    if (!dropping) {
-      kept.push(line);
-    }
-  }
-
-  return kept.join('\n');
-};
+const SUPERSEDED = /^ignoredBuiltDependencies:.*(?:\n(?![^\s-]).*)*\n?/mu;
 
 const startOf = (lines: readonly string[], key: string): number => {
   return lines
@@ -29,26 +14,25 @@ const startOf = (lines: readonly string[], key: string): number => {
     });
 };
 
-// The appended '' always ends the block, even in a file with no final newline.
-const stopOf = (lines: readonly string[], start: number): number => {
-  const ended = [...lines, ''];
+const entriesAfter = (lines: readonly string[], start: number): string[] => {
+  const below = lines.slice(start + 1);
 
-  return ended
-    .findIndex((line, index) => {
-      return index > start && !/^(?:\s+|- )\S/u.test(line);
-    });
+  return takeWhile(below, (line) => {
+    return /^(?:\s+|- )\S/u.test(line);
+  });
 };
 
 const blockOf = (lines: readonly string[], key: string): string[] => {
   const start = startOf(lines, key);
+  const header = lines[start];
 
-  if (start === -1) {
+  if (header === undefined) {
     return [];
   }
 
-  const stop = stopOf(lines, start);
+  const block = [header, ...entriesAfter(lines, start)];
 
-  return lines.slice(start, stop);
+  return block;
 };
 
 const hasKey = (text: string, key: string): boolean => {
@@ -58,10 +42,12 @@ const hasKey = (text: string, key: string): boolean => {
 };
 
 const keyOf = (entry: string): string => {
-  return entry
+  const key = entry
     .trim()
-    .replace(/^- /u, '')
-    .replace(/^'([^']*)'.*$|^([^:]*):.*$/u, '$1$2');
+    .replace('- ', '')
+    .replace(/('[^']*'|"[^"]*"|[^:]*).*/u, '$1');
+
+  return unquoted(key);
 };
 
 // Entries of `first` stay; `second` adds the keys `first` lacks.
@@ -85,23 +71,27 @@ const unionOf = (first: readonly string[], second: readonly string[]): string[] 
     });
 };
 
+const treeFirst: Union = (own, theirs) => {
+  return unionOf(theirs, own);
+};
+
 // At the depth of the file's own entries, since YAML takes one depth per block.
 const alignedTo = (own: readonly string[], entries: readonly string[]): string[] => {
-  const [first = '  '] = own;
-  const depth = first.length - first.trimStart().length;
-  const indent = first.slice(0, depth);
-
   return entries
     .map((entry) => {
+      const [first = entry] = own;
+      const depth = first.length - first.trimStart().length;
+      const indent = first.slice(0, depth);
+
       return `${indent}${entry.trim()}`;
     });
 };
 
 // The union of the file's entries and the Tree's, prepended when the file lacks the block.
-const withUnion = (remainder: string, tree: readonly string[], key: string, winner: 'file' | 'tree'): string => {
-  const block = blockOf(tree, key);
+const withUnion = (remainder: string, tree: readonly string[], key: string, union: Union): string => {
+  const [header, ...entries] = blockOf(tree, key);
 
-  if (block.length === 0) {
+  if (header === undefined) {
     return remainder;
   }
 
@@ -109,48 +99,50 @@ const withUnion = (remainder: string, tree: readonly string[], key: string, winn
   const start = startOf(lines, key);
 
   if (start === -1) {
-    return `${block.join('\n')}\n${remainder}`;
+    const prepended = [
+      header,
+      ...entries,
+      remainder,
+    ];
+
+    return prepended.join('\n');
   }
 
-  const stop = stopOf(lines, start);
-  const own = lines.slice(start + 1, stop);
-  const theirs = alignedTo(own, block.slice(1));
-  const entries = winner === 'tree' ? unionOf(theirs, own) : unionOf(own, theirs);
-  const merged = [
-    ...lines.slice(0, start + 1),
-    ...entries,
-    ...lines.slice(stop),
-  ];
+  const own = entriesAfter(lines, start);
+  const theirs = alignedTo(own, entries);
+  const first = start + 1;
 
-  return merged.join('\n');
+  return lines
+    .toSpliced(first, own.length, ...union(own, theirs))
+    .join('\n');
 };
 
-// A Tree block the file lacks, joined after a blank line.
-const appended = (text: string, block: readonly string[], key: string): string => {
-  if (block.length === 0 || hasKey(text, key)) {
-    return text;
-  }
-
+// Tree blocks the file lacks, joined after a blank line.
+const appended = (text: string, block: readonly string[]): string => {
+  const above = text.trimEnd();
   const added = block.join('\n');
 
-  return text.trim() === '' ? added : `${text.trimEnd()}\n\n${added}`;
+  return above === '' ? added : `${above}\n\n${added}`;
 };
 
 // Line-based: a YAML round-trip would reformat every line the user wrote.
 export const pnpmWorkspaceMerge = (world: string, tree: string): string => {
   const lines = tree.split('\n');
-  const remainder = withoutSuperseded(world)
+  const remainder = world
+    .replace(SUPERSEDED, '')
     .replace(/^\n+/u, '');
-  const builds = withUnion(remainder, lines, 'allowBuilds', 'file');
-  const catalog = withUnion(builds, lines, 'catalog', 'tree');
-  const releaseAge = [...blockOf(lines, 'minimumReleaseAge'), ...blockOf(lines, 'minimumReleaseAgeExclude')];
-  const withAge = appended(catalog, releaseAge, 'minimumReleaseAge');
+  const builds = withUnion(remainder, lines, 'allowBuilds', unionOf);
+  const catalog = withUnion(builds, lines, 'catalog', treeFirst);
+  const exclusions = hasKey(catalog, 'minimumReleaseAgeExclude') ? [] : blockOf(lines, 'minimumReleaseAgeExclude');
+  const withAge = hasKey(catalog, 'minimumReleaseAge')
+    ? catalog
+    : appended(catalog, [...blockOf(lines, 'minimumReleaseAge'), ...exclusions]);
   const excluded = hasKey(withAge, 'minimumReleaseAgeExclude')
-    ? withUnion(withAge, lines, 'minimumReleaseAgeExclude', 'file')
+    ? withUnion(withAge, lines, 'minimumReleaseAgeExclude', unionOf)
     : withAge;
   const withOverrides = hasKey(excluded, 'overrides')
-    ? withUnion(excluded, lines, 'overrides', 'file')
-    : appended(excluded, blockOf(lines, 'overrides'), 'overrides');
+    ? withUnion(excluded, lines, 'overrides', unionOf)
+    : appended(excluded, blockOf(lines, 'overrides'));
   const packages = blockOf(lines, 'packages');
   const withPackages = packages.length === 0 || hasKey(withOverrides, 'packages')
     ? withOverrides
