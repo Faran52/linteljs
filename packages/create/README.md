@@ -196,7 +196,9 @@ It writes the tooling and never a starter file. `linteljs.config.json`, `plugins
 files are linteljs's and are rewritten. `package.json`, `.gitignore` and the package manager's file are merged; a
 build or framework config, test setup, `README.md` or CI workflow you have stays as it is; any other file that
 differs, such as `tsconfig.json` or `.husky/pre-commit`, is replaced after a y/N, or under `--yes`, with yours kept as
-a `.bak`, and an ESLint config in another spelling moves aside the same way. Test setup in `__mocks__/` is yours to write: where the run adds a Vitest or Jest
+a `.bak`, and an ESLint config in another spelling moves aside the same way. `scripts/checkBannedPatterns.ts` is replaced
+unasked with your `PROJECT_BANNED` and `PROJECT_SKIPPED` lists carried over; where a list reads a name only your copy
+declares, or a list is missing, it is asked about like the rest. Test setup in `__mocks__/` is yours to write: where the run adds a Vitest or Jest
 config that names a setup file you do not have, it says so. A project on another test runner than the target's is refused
 before anything is written, as `sync` refuses it.
 

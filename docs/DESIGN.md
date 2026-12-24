@@ -946,6 +946,10 @@ with the test setup beside them. Every real project outgrows them inside its fir
 **`.github/workflows/ci.yml` is birth-only too.** A project's CI grows its own jobs, and the workflow and the
 scripts it calls stay the project's together.
 
+**`scripts/checkBannedPatterns.ts` is merged for its two lists**, `PROJECT_BANNED` and `PROJECT_SKIPPED`; the rest is
+ours. A merge that cannot keep the project's part answers null, and the file is asked about: here, where a list is
+missing, is not one literal, or reads a name the new file neither imports nor can.
+
 **`package.json`, `.gitignore`, `pnpm-workspace.yaml`, `.yarnrc.yml` and `bunfig.toml` are merged artifacts**: missing
 entries added, the rest kept. The last three are merged line by line, since a parse and a rewrite would drop comments and
 reformat what the user wrote. A Yarn mapping or a Bun table written in braces is refused, not rewritten. Since no scaffolder runs, `.gitignore` carries the whole list, the target's official scaffolder entries

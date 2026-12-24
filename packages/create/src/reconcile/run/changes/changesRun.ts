@@ -51,7 +51,10 @@ const changeOf = (write: TreeWrite, world: World, policy: readonly PolicyEntry[]
     return null;
   }
 
-  if (entry?.kind !== 'owned' && entry?.kind !== 'merged') {
+  const merged = entry?.kind === 'merged' ? entry.merge(current, content, path) : null;
+  const next = entry?.kind === 'owned' ? content : merged;
+
+  if (next === null) {
     const conflict: Change = {
       kind: 'conflict',
       path,
@@ -61,8 +64,6 @@ const changeOf = (write: TreeWrite, world: World, policy: readonly PolicyEntry[]
 
     return conflict;
   }
-
-  const next = entry.kind === 'merged' ? entry.merge(current, content, path) : content;
 
   if (next === current) {
     return null;

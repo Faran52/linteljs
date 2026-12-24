@@ -1,3 +1,4 @@
+import { CHECKER_PATH } from '@assemble/build/tree/constants';
 import {
   HOOKS_DIR,
   PLUGIN_DIR,
@@ -5,6 +6,7 @@ import {
 } from '@assemble/write/constants';
 import { REFERENCES_DIR } from '@assemble/write/rule-references/constants';
 
+import { bannedPatternsMerge } from './merge/banned-patterns/bannedPatternsMerge';
 import { bunfigMerge } from './merge/bunfig/bunfigMerge';
 import { claudeSettingsMerge } from './merge/claude-settings/claudeSettingsMerge';
 import { codexMarketplaceMerge } from './merge/codex-marketplace/codexMarketplaceMerge';
@@ -22,6 +24,12 @@ import { cursorHooksStrip } from './strip/cursor-hooks/cursorHooksStrip';
 import { geminiSettingsStrip } from './strip/gemini-settings/geminiSettingsStrip';
 import { markedBlockStrip } from './strip/marked-block/markedBlockStrip';
 import { type PolicyEntry, type StripEntry } from './types';
+
+const CHECKER_ENTRY: PolicyEntry = {
+  pattern: CHECKER_PATH,
+  kind: 'merged',
+  merge: bannedPatternsMerge,
+};
 
 // Relative to the workspace root or a project dir, first match wins.
 export const POLICY: readonly PolicyEntry[] = [
@@ -143,6 +151,7 @@ export const POLICY: readonly PolicyEntry[] = [
     pattern: '.agents/rules/linteljs-*',
     kind: 'owned',
   },
+  CHECKER_ENTRY,
   {
     pattern: 'scripts/**',
     kind: 'owned',
@@ -212,9 +221,10 @@ export const ADDITION_POLICY: readonly PolicyEntry[] = [
   ...POLICY,
 ];
 
-// Under --existing the first three may be the project's own work. Every other owned path is ours by name, where a sync
-// would delete a `.bak`, or linteljs.config.json, whose answers the run read and writes back.
+// Under --existing the paths with no kind may be the project's own work. Every other owned path is ours by name, where
+// a sync would delete a `.bak`, or linteljs.config.json, whose answers the run read and writes back.
 export const EXISTING_POLICY: readonly PolicyEntry[] = [
+  CHECKER_ENTRY,
   { pattern: 'src/config/linteljs.ts' },
   { pattern: 'scripts/**' },
   { pattern: '.husky/**' },

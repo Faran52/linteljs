@@ -20,8 +20,9 @@ export type PolicyEntry = AskedPolicyEntry | PlainPolicyEntry | MergedPolicyEntr
 // Each Tree path's text on disk, null where the file is absent, and the text of each file of ours found there.
 export type World = ReadonlyMap<string, string | null>;
 
-// The path names the file in an error.
-export type Merge = (world: string, tree: string, path: string) => string;
+// The path names the file in an error. Null where it cannot keep the project's part: the run asks, as for a file no
+// entry matches.
+export type Merge = (world: string, tree: string, path: string) => string | null;
 
 // The text without our entries: as it was where none is ours, null where nothing else is left.
 export type Strip = (world: string, path: string) => string | null;

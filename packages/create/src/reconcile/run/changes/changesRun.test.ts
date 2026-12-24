@@ -93,7 +93,7 @@ describe('changesRun', () => {
   it.each([
     'plugins/linteljs/.claude-plugin/plugin.json',
     '.claude/rules/testing.md',
-    'scripts/checkBannedPatterns.ts',
+    'scripts/lib/build.ts',
     '.husky/pre-commit',
     'linteljs.config.json',
     'apps/web/.claude/rules/testing.md',
@@ -168,6 +168,8 @@ describe('changesRun', () => {
     'srcfile.ts',
     'manifest.json.bak',
     'public/manifest.json',
+    // Its merge answers null: neither text holds the project's lists.
+    'scripts/checkBannedPatterns.ts',
   ])('asks before replacing %s', (path) => {
     const changes = changesOf(path, 'new\n', 'old\n');
 

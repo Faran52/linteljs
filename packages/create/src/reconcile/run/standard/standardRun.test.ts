@@ -103,6 +103,35 @@ it.each([
   }]);
 });
 
+it('replaces the checker unasked, with the lists the project filled', () => {
+  const path = 'scripts/checkBannedPatterns.ts';
+
+  const checkerOf = (skipped: string, rest: string): string => {
+    return `const PROJECT_BANNED: BannedPattern[] = [];\nconst PROJECT_SKIPPED: string[] = [${skipped}];\n${rest}\n`;
+  };
+
+  const tree: Tree = {
+    ...treeOf(path),
+    writes: [{
+      path,
+      content: checkerOf('', 'new();'),
+      source: 'project',
+    }],
+  };
+  const current = checkerOf("'src/legacy.ts'", 'old();');
+  const world: World = new Map([[path, current]]);
+  const content = checkerOf("'src/legacy.ts'", 'new();');
+
+  const changes = standardRun(tree, world, []);
+
+  expect(changes).toStrictEqual([{
+    kind: 'update',
+    path,
+    content,
+    needsApproval: false,
+  }]);
+});
+
 // A new tooling file is in STANDARD or here, so none is left out of --existing unseen.
 const STARTER_ONLY = [
   'app.config.ts',

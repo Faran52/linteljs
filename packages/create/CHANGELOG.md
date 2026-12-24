@@ -62,6 +62,8 @@ when a version's change lives in a sibling it is described there instead:
   - Every other file, `.github/workflows/ci.yml`, `scripts/` and the manager files included, is the project's after `create`;
     `create --existing` reapplies them, asking before it replaces one that differs and keeping yours as a `.bak`, but for
     the build and framework configs, the test setup and `ci.yml`, which are written once.
+    `scripts/checkBannedPatterns.ts` is replaced unasked with your `PROJECT_BANNED` and `PROJECT_SKIPPED` lists carried
+    over, and asked about only where a list reads a name the new file lacks or is missing.
 - **The web extension asks no form, data or mocking question.** It renders no contact page, so those answers
   wrote dependencies nothing used. A `linteljs.config.json` for `vite-crx` that carries `form`, `data` or
   `mocking` is now refused; remove the key. The hosted framework still brings its plugin, `tsconfig` and lint layer.
