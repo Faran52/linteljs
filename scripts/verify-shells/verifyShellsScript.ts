@@ -18,6 +18,7 @@ import { planResolve } from '@resolve/plan/planResolve.ts';
 import { type RawAnswers } from '@resolve/types.ts';
 import { hostOf } from '@terminal/host/host.ts';
 
+import { missingExportCheck } from '../../packages/create/src/verify/check/missing-export/missingExportCheck.ts';
 import { checksRun } from '../../packages/create/src/verify/run/checks/checksRun.ts';
 import { log, logError } from '../../packages/create/templates/project/scripts/utils/loggerUtils.ts';
 
@@ -118,7 +119,7 @@ for (const target of targets) {
       const tree = await selectionBuild(selection, disk.readIfPresent);
 
       built.add(key);
-      gapsAdd(gaps, key.split('\n'), checksRun(tree));
+      gapsAdd(gaps, key.split('\n'), [...checksRun(tree), ...missingExportCheck(tree)]);
     }
   }
 

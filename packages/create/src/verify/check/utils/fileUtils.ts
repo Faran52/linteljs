@@ -33,24 +33,34 @@ export const filesOf = (tree: Tree): Files => {
 };
 
 // TypeScript's lookup: the path, an added extension, an index file, and a `.js` spelling of a TypeScript source.
+export const fileAt = (files: Files, base: string): string | undefined => {
+  const path = posix.normalize(base);
+  const index = posix.join(base, 'index');
+  const stem = path.replace(/\.[cm]?jsx?$/u, '');
+
+  if (files.has(path)) {
+    return path;
+  }
+
+  for (const extension of EXTENSIONS) {
+    const spelled = [
+      `${path}${extension}`,
+      `${index}${extension}`,
+      `${stem}${extension}`,
+    ];
+    const placed = spelled
+      .find((candidate) => {
+        return files.has(candidate);
+      });
+
+    if (placed !== undefined) {
+      return placed;
+    }
+  }
+
+  return undefined;
+};
+
 export const isFile = (files: Files, base: string): boolean => {
-  const stem = base.replace(/\.[cm]?jsx?$/u, '');
-  const spellings = EXTENSIONS
-    .flatMap((extension) => {
-      const spelled = [
-        `${base}${extension}`,
-        `${base}/index${extension}`,
-        `${stem}${extension}`,
-      ];
-
-      return spelled;
-    });
-  const candidates = [base, ...spellings];
-
-  return candidates
-    .some((candidate) => {
-      const normalized = posix.normalize(candidate);
-
-      return files.has(normalized);
-    });
+  return fileAt(files, base) !== undefined;
 };

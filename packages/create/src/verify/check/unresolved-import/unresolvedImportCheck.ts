@@ -1,16 +1,13 @@
 import { builtinModules } from 'node:module';
 import { posix } from 'node:path';
 
-import { parsedAs } from '@utils/objectUtils';
-
 import {
-  isShare,
-  type Share,
   shareOf,
   stringsOf,
 } from '@assemble/utils/shareUtils';
 
 import {
+  CODE_FILE,
   type Finding,
   type Tree,
 } from '../../constants';
@@ -19,112 +16,19 @@ import {
   filesOf,
   isFile,
 } from '../utils/fileUtils';
+import {
+  type Configs,
+  configsOf,
+  nearestJson,
+  patternMatch,
+  targetsOf,
+} from '../utils/moduleUtils';
 
 import {
-  CODE_FILE,
   DEPENDENCY_KEYS,
   HOST_MODULES,
   SPECIFIER,
 } from './constants';
-
-interface Found {
-  directory: string;
-  json: Share;
-}
-
-type Jsons = ReadonlyMap<string, Share>;
-
-interface Configs {
-  tsconfigs: Jsons;
-  manifests: Jsons;
-}
-
-// Every `name` in the tree that parses, by its directory.
-const jsonsOf = (files: Files, name: string): Jsons => {
-  const jsons = new Map<string, Share>();
-
-  for (const [path, text] of files) {
-    const json = posix.basename(path) === name ? parsedAs(text, isShare) : null;
-
-    if (json !== null) {
-      const directory = posix.dirname(path);
-
-      jsons.set(directory, json);
-    }
-  }
-
-  return jsons;
-};
-
-// The closest one at or above the directory.
-const nearestJson = (jsons: Jsons, directory: string): Found | undefined => {
-  const json = jsons.get(directory);
-
-  if (json !== undefined) {
-    const found: Found = {
-      directory,
-      json,
-    };
-
-    return found;
-  }
-
-  const parent = posix.dirname(directory);
-
-  return directory === '.' ? undefined : nearestJson(jsons, parent);
-};
-
-// What the `*` stands for, empty for a pattern that has none and is the specifier.
-const patternMatch = (pattern: string, specifier: string): string | undefined => {
-  const star = pattern.indexOf('*');
-  const suffixLength = pattern.length - star - 1;
-  const middle = specifier.slice(star, specifier.length - suffixLength);
-  const filled = pattern
-    .replace('*', () => {
-      return middle;
-    });
-
-  return filled === specifier ? middle : undefined;
-};
-
-// `true` resolved, `false` an alias matched and named no file, `undefined` no alias matched.
-const throughAlias = (files: Files, tsconfigs: Jsons, path: string, specifier: string): boolean | undefined => {
-  const directory = posix.dirname(path);
-  const tsconfig = nearestJson(tsconfigs, directory);
-
-  if (tsconfig === undefined) {
-    return undefined;
-  }
-
-  const compilerOptions = shareOf(tsconfig.json, 'compilerOptions');
-  const paths = shareOf(compilerOptions, 'paths');
-  const targets = Object.keys(paths)
-    .flatMap((pattern) => {
-      const middle = patternMatch(pattern, specifier);
-
-      if (middle === undefined) {
-        const none: string[] = [];
-
-        return none;
-      }
-
-      return stringsOf(paths, pattern)
-        .map((target) => {
-          const filled = target.replace('*', middle);
-
-          return posix.join(tsconfig.directory, filled);
-        });
-    });
-
-  if (targets.length === 0) {
-    return undefined;
-  }
-
-  return targets
-    .some((target) => {
-      return isFile(files, target);
-    });
-};
 
 const packageNameOf = (specifier: string): string => {
   const segments = specifier.startsWith('@') ? 2 : 1;
@@ -134,7 +38,7 @@ const packageNameOf = (specifier: string): string => {
     .join('/');
 };
 
-const isDeclared = (manifests: Jsons, path: string, specifier: string): boolean => {
+const isDeclared = (manifests: Configs['manifests'], path: string, specifier: string): boolean => {
   const directory = posix.dirname(path);
   const manifest = nearestJson(manifests, directory);
 
@@ -165,30 +69,23 @@ const isDeclared = (manifests: Jsons, path: string, specifier: string): boolean 
   return manifest.json['name'] === name || dependencies.includes(name) || dependencies.includes(typesName);
 };
 
-const resolves = (files: Files, { tsconfigs, manifests }: Configs, path: string, specifier: string): boolean => {
-  const directory = posix.dirname(path);
-
-  if (specifier.startsWith('.')) {
-    const relative = posix.join(directory, specifier);
-
-    return isFile(files, relative);
-  }
-
-  if (specifier.startsWith('/')) {
-    const rooted = specifier.slice(1);
-
-    return isFile(files, rooted);
-  }
-
+const resolves = (files: Files, configs: Configs, path: string, specifier: string): boolean => {
   const name = packageNameOf(specifier);
 
   if (specifier.startsWith('node:') || builtinModules.includes(name) || HOST_MODULES.includes(name)) {
     return true;
   }
 
-  const aliased = throughAlias(files, tsconfigs, path, specifier);
+  const targets = targetsOf(configs, path, specifier);
 
-  return aliased ?? isDeclared(manifests, path, specifier);
+  if (targets.length === 0) {
+    return isDeclared(configs.manifests, path, specifier);
+  }
+
+  return targets
+    .some((target) => {
+      return isFile(files, target);
+    });
 };
 
 const isUnder = (dir: string, path: string): boolean => {
@@ -214,10 +111,7 @@ const virtualPrefixesOf = (tree: Tree, path: string): string[] => {
 export const unresolvedImportCheck = (tree: Tree): Finding[] => {
   const files = filesOf(tree);
   const code = [...files];
-  const configs: Configs = {
-    tsconfigs: jsonsOf(files, 'tsconfig.json'),
-    manifests: jsonsOf(files, 'package.json'),
-  };
+  const configs = configsOf(files);
 
   return code
     .filter(([path]) => {

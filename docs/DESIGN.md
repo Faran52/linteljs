@@ -1292,6 +1292,13 @@ passed on inputs identical to this tree's.
 off, since one shard covers about a quarter. The `coverage` job merges them with `test:merge`, which applies the one
 global 100%. Four, because the slowest single file sets the floor past that and every shard pays its own install.
 
+### `verify:shells` reads exports, `create` does not
+
+The checks in `checksRun` run on every project `create` plans as well as in `verify:shells`. `missing-export`, which
+finds a name imported from a file of the Tree that does not export it, runs in `verify:shells` alone: it reads code with
+`typescript`, which the published package does not install. It holds named imports, re-exports and the names picked off
+`import()`, `requireActual` and `importActual`. A package and a file a generator writes count as exporting every name.
+
 ### Created projects are proven in the cloud only
 
 `e2e.yml` publishes the packed packages to a local Verdaccio, and `scripts/e2e/` creates projects with the packed CLI,

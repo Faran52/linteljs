@@ -3,7 +3,11 @@ import {
   it,
 } from 'vitest';
 
-import { filesOf, isFile } from './fileUtils';
+import {
+  fileAt,
+  filesOf,
+  isFile,
+} from './fileUtils';
 
 const files = new Map([
   ['src/config.json', '{}'],
@@ -28,6 +32,30 @@ it('finds the path itself, an added extension, an index file and a .js spelling 
     true,
     true,
     true,
+  ]);
+});
+
+it('answers the path it found, the exact one first', () => {
+  const both = new Map([
+    ['src/page.js', ''],
+    ['src/page.ts', ''],
+    ['index.ts', ''],
+  ]);
+  const found = [
+    './src/page.js',
+    'src/page',
+    '.',
+    'src/none',
+  ]
+    .map((base) => {
+      return fileAt(both, base);
+    });
+
+  expect(found).toEqual([
+    'src/page.js',
+    'src/page.ts',
+    'index.ts',
+    undefined,
   ]);
 });
 

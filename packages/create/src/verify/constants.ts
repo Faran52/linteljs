@@ -27,7 +27,13 @@ export interface Tree {
   readonly projects: readonly TreeProject[];
 }
 
-export type CheckId = 'missing-file' | 'name-token' | 'path-collision' | 'share-clash' | 'unresolved-import';
+export type CheckId =
+  | 'missing-export'
+  | 'missing-file'
+  | 'name-token'
+  | 'path-collision'
+  | 'share-clash'
+  | 'unresolved-import';
 
 export interface Finding {
   readonly check: CheckId;
@@ -37,6 +43,8 @@ export interface Finding {
 
 // A plain file's stand-in for the project name, replaced in every write.
 export const NAME_TOKEN = 'linteljs-project-name';
+
+export const CODE_FILE = /\.(?:[cm]?[jt]sx?|vue|svelte|astro)$/u;
 
 // The spellings TypeScript tries after a bare path; a `.vue`, `.svelte` or `.astro` import names its extension.
 export const EXTENSIONS = [
