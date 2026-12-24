@@ -931,6 +931,12 @@ on disk, and `apply/` writes the difference.
   new target needs no list; `BESIDE` holds only the peers no file names. The package of an answer the user gave
   (`NAMED_ANSWERS`) goes in too, read from that answer's folders; a default confirmed in the prompt counts as given. The suite pins what every shell leaves out. A
   script the project has stays unless the gate runs it by name: a `build` replaced by ours would publish another folder.
+- `--existing` never moves a package across a major, or down, unasked (`stepOf` in `reconcile/run/utils/`): the user has
+  code on that version. The standard is built both ways, and where the two `package.json` part is what one question
+  lists. Under `--yes` the user's stay, though the lint config does not load on ESLint 9 or TypeScript 7: a project that
+  must be fixed by hand beats one upgraded unseen, and the run says which gate fails. `PEER_NEEDS` and `GATE_NEEDS`
+  (`terminal/existing-run/constants.ts`) are the peer ranges a run can break by keeping one. `@vitest/coverage-v8` runs
+  with one Vitest alone, so it is added at the range the project keeps.
 - The gates look where a project under `--existing` keeps its source (`reconcile/run/source/`): the root folders and files
   that hold tracked source, less configs, tests, tools and assets. `lint:types`, `lint:css` and the coverage list all take
   that one answer, since each passed over a missing `src/` in silence. With `src/` alone they stay as a created
@@ -1268,7 +1274,8 @@ then installs, lints, checks and builds them. It never runs on a pull request or
   as two apps would serve on one port.
 - Every manager takes one monorepo, which then grows by `create --add` and must leave `sync` nothing to write.
 - pnpm takes one project create never made, the small Vite app in `scripts/e2e/existing-project/`: `--existing` runs in
-  it, and its own `check` must pass on its own source, suite and test config. It is the `existing` case, which a
+  it, takes the versions the run says `check` fails without (ESLint 10), and keeps its TypeScript 5.9 and Vitest 4. Its
+  own `check` must then pass on its own source, suite and test config. It is the `existing` case, which a
   `target` of `vite-react` reaches too.
 - Nothing in a project is edited to reach the local packages. The registry comes from the environment, and what create
   writes already exempts `@linteljs/*` from the release-age gate.

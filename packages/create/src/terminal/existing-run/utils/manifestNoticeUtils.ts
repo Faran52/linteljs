@@ -4,11 +4,11 @@ import { type Share, stringRecordOf } from '@assemble/utils/shareUtils';
 import { type Change, type World } from '@reconcile/types';
 import { jsonObjectOf } from '@reconcile/utils/jsonUtils';
 
-type Strings = Record<string, string>;
+export type Strings = Record<string, string>;
 
-const MANIFEST = 'package.json';
+export const MANIFEST = 'package.json';
 
-const packagesIn = (manifest: Share): Strings => {
+export const packagesIn = (manifest: Share): Strings => {
   const packages: Strings = {
     ...stringRecordOf(manifest, 'devDependencies'),
     ...stringRecordOf(manifest, 'dependencies'),

@@ -24,6 +24,9 @@ export const STARTER_FIELDS: readonly string[] = [
 // Run on install, so the project's own command there runs after ours.
 export const INSTALL_SCRIPTS: readonly string[] = ['prepare', 'postinstall'];
 
+// Runs with the one version of the package beside it, so it takes that one's range where the project keeps its own.
+export const RELEASED_WITH: ReadonlyMap<string, string> = new Map([['@vitest/coverage-v8', 'vitest']]);
+
 // The answers whose value is a package the project uses, and not only a setup or a lint layer.
 export const NAMED_ANSWERS: readonly AnswerKey[] = [
   'data',

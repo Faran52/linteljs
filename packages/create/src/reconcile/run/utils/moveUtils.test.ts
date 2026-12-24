@@ -6,11 +6,12 @@ import {
 
 import {
   catalogMovesOf,
+  isAskedStep,
   isBehind,
   isCapped,
-  isVersion,
   movesOf,
   rangesOf,
+  stepOf,
 } from './moveUtils';
 
 const PLANNED = new Map([
@@ -62,17 +63,124 @@ describe('isCapped', () => {
   });
 });
 
-describe('isVersion', () => {
+describe('stepOf', () => {
   it.each([
-    ['~6.0.3', true],
-    ['19', true],
-    ['workspace:*', false],
-    ['latest', false],
-  ])('reads %s', (range, expected) => {
-    const answer = isVersion(range);
+    [
+      '^8.4.4',
+      '^8.4.5',
+      'up',
+    ],
+    [
+      '^8.4.5',
+      '^8.4.5',
+      'none',
+    ],
+    [
+      '^9.0.0',
+      '^8.4.5',
+      'none',
+    ],
+    [
+      '^9.39.0',
+      '^10.17.0',
+      'major',
+    ],
+    [
+      '>=9',
+      '^10.17.0',
+      'major',
+    ],
+    [
+      '^0.23.1',
+      '^0.23.11',
+      'up',
+    ],
+    [
+      '^0.22.0',
+      '^0.23.11',
+      'major',
+    ],
+    [
+      '^0.9.0',
+      '^1.0.0',
+      'major',
+    ],
+    [
+      '~5.9.3',
+      '~6.0.3',
+      'major',
+    ],
+    [
+      '^6.0.3',
+      '~6.0.3',
+      'up',
+    ],
+    [
+      '~6.0.5',
+      '~6.0.3',
+      'none',
+    ],
+    [
+      '~6.1.0',
+      '~6.0.3',
+      'down',
+    ],
+    [
+      '~7.1.2',
+      '~6.0.3',
+      'down',
+    ],
+    [
+      '7',
+      '~6.0.3',
+      'down',
+    ],
+    [
+      '0.88.3',
+      '0.88.2',
+      'down',
+    ],
+    [
+      '~0.88.2',
+      '0.88.2',
+      'up',
+    ],
+    [
+      '5.0.0-rc.1',
+      '5.0.0-rc.2',
+      'up',
+    ],
+    [
+      '5.0.0-rc.10',
+      '5.0.0-rc.2',
+      'down',
+    ],
+    [
+      'workspace:*',
+      '~6.0.3',
+      'none',
+    ],
+    [
+      'latest',
+      '~6.0.3',
+      'none',
+    ],
+  ])('reads %s to %s as %s', (held, range, expected) => {
+    const step = stepOf(held, range);
 
-    expect(answer).toBe(expected);
+    expect(step).toBe(expected);
   });
+});
+
+it.each([
+  ['~5.9.3', true],
+  ['~7.1.2', true],
+  ['~6.0.1', false],
+  ['~6.0.3', false],
+])('asks about a move from %s: %s', (held, expected) => {
+  const isAsked = isAskedStep(held, '~6.0.3');
+
+  expect(isAsked).toBe(expected);
 });
 
 describe('rangesOf', () => {

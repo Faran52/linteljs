@@ -232,7 +232,8 @@ when a version's change lives in a sibling it is described there instead:
   `--existing` stays a single repo: it asks no layout, and refuses `--layout monorepo`.
 - `--existing` brings `src/config/linteljs.ts` up to date where the project has one, and never adds it.
 - `--existing` adds a package only where a config, a script, a lint layer, a git hook or the test setup of the run needs
-  it, or where a library, form, data or store answer names it, so `i18next`, `qs` and the rest of the starter's stay out. It keeps your version unless it is behind, and your
+  it, or where a library, form, data or store answer names it, so `i18next`, `qs` and the rest of the starter's stay out. It keeps your version unless it is behind, asks once
+  before a move across a major version or down to an older one (`--yes` keeps yours and says what it left), and keeps your
   scripts and fields but for `lint`, `lint:*`, `typecheck`, `test:coverage` and `check`; `prepare` runs both.
 - `--existing` keeps the build settings of your `tsconfig.json` and adds only the standard's checks, so a library whose
   build extends it still emits. `tsconfig.linteljs.json` holds linteljs's own files for the linter.

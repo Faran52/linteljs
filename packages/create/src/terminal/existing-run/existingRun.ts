@@ -27,6 +27,7 @@ import { sourcesOf } from '@reconcile/utils/sourceUtils';
 import { type RawAnswers } from '@resolve/types';
 
 import { isValidProjectName } from '../argv/utils/projectNameUtils';
+import { confirm } from '../confirm/confirm';
 import { defaultsPrompter } from '../defaults-prompter/defaultsPrompter';
 import { hostOf } from '../host/host';
 import { type Planning } from '../project-plan/projectPlan';
@@ -40,6 +41,12 @@ import {
   EXISTING_NEEDS_TARGET,
   EXISTING_WORKSPACE,
 } from './constants';
+import {
+  askedMovesOf,
+  keptNoticesOf,
+  type KeptRun,
+  moveQuestionOf,
+} from './utils/keptVersionUtils';
 import { manifestNoticesOf } from './utils/manifestNoticeUtils';
 import { setupNoticesOf } from './utils/setupUtils';
 import { trackedPaths } from './utils/trackedUtils';
@@ -200,11 +207,22 @@ export const existingRun = async (
         notices: replaced,
       } = tsconfigRun(sourced, found, tsconfigs);
       const whole = new Map([...found, ...configs]);
-      const changes = standardRun(adapted, whole, lintConfigs, named);
+      const kept = standardRun(adapted, whole, lintConfigs, named, false);
+      const moved = standardRun(adapted, whole, lintConfigs, named, true);
+      const moves = askedMovesOf(world, kept, moved);
+      const keptRun: KeptRun = {
+        world,
+        kept,
+        tree,
+      };
+      const isAsked = moves.length > 0 && !existing.yes;
+      const isMoved = isAsked && await confirm(deps.prompter, moveQuestionOf(moves, keptRun));
+      const changes = isMoved ? moved : kept;
       const outline: Outline = {
         changes,
         notices: [
           ...manifestNoticesOf(world, changes),
+          ...(isMoved ? [] : keptNoticesOf(moves, keptRun)),
           ...setupNoticesOf(tree, found, changes),
           ...emptyGatesOf(adapted, tracked, sources),
         ],

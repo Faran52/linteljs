@@ -30,6 +30,33 @@ export const existingProjectWritten = (root: string): void => {
   }
 };
 
+const REQUIRED = /^ +(?<name>\S+): (?<held>\S+), where linteljs sets up (?<range>\S+) \(.*check fails without it/gmu;
+
+// What a run under `--yes` says its gate cannot do without, as its owner would then set it. Every other kept version
+// stays, so the gate runs on those.
+export const requiredVersionsTaken = (root: string, output: string): void => {
+  const path = join(root, 'package.json');
+  const required = [...output.matchAll(REQUIRED)];
+
+  if (required.length === 0) {
+    throw new Error('create --existing named no version its gate needs, and the project is on ESLint 9');
+  }
+
+  let text = readFileSync(path, 'utf8');
+
+  for (const { groups } of required) {
+    const {
+      name = '',
+      held = '',
+      range = '',
+    } = { ...groups };
+
+    text = text.replace(`"${name}": "${held}"`, `"${name}": "${range}"`);
+  }
+
+  writeFileSync(path, text);
+};
+
 const SKIPPED = new Set(['node_modules', '.git']);
 
 const filesIn = (dir: string): string[] => {

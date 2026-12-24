@@ -20,12 +20,12 @@ import {
   objectAt,
 } from '../../../utils/jsonUtils';
 import { needsRun } from '../../needs/needsRun';
+import { isAskedStep, stepOf } from '../../utils/moveUtils';
 import {
-  isBehind,
-  isCapped,
-  isVersion,
-} from '../../utils/moveUtils';
-import { MANIFEST, STARTER_FIELDS } from '../constants';
+  MANIFEST,
+  RELEASED_WITH,
+  STARTER_FIELDS,
+} from '../constants';
 
 import {
   commandsOf,
@@ -43,17 +43,31 @@ export interface StandardFiles {
   missing: readonly string[];
   // The packages of the answers the user gave.
   named: readonly string[];
+  // Whether a package may cross a major, or go down.
+  isMoved: boolean;
 }
 
+const isKept = (held: ShareValue | undefined, range: ShareValue | undefined, isMoved: boolean): held is string => {
+  return !isMoved && isString(held) && isString(range) && isAskedStep(held, range);
+};
+
 // The project's range, unless ours is ahead of it or holds it back.
-const settledRange = (held: ShareValue | undefined, range: ShareValue): ShareValue => {
+const settledRange = (held: ShareValue | undefined, range: ShareValue, isMoved: boolean): ShareValue => {
   if (!isString(held) || !isString(range)) {
     return range;
   }
 
-  const isMoved = isBehind(held, range) || (isCapped(range) && isVersion(held));
+  return isKept(held, range, isMoved) || stepOf(held, range) === 'none' ? held : range;
+};
 
-  return isMoved ? range : held;
+const settledRanges = (held: Share, listed: Share, isMoved: boolean): Share => {
+  return mapValues(listed, (range, name) => {
+    const lead = RELEASED_WITH.get(name) ?? name;
+    const { [lead]: led } = held;
+    const isLed = held[name] === undefined && isKept(led, listed[lead], isMoved);
+
+    return isLed ? led : settledRange(held[name], range, isMoved);
+  });
 };
 
 const settledField = (key: string, held: ShareValue | undefined, value: ShareValue): ShareValue => {
@@ -94,9 +108,7 @@ export const standardManifestOf = (write: TreeWrite, current: string | null, fil
     ...runtime,
     ...development,
   };
-  const offered = mapValues(listed, (range, name) => {
-    return settledRange(held[name], range);
-  });
+  const offered = settledRanges(held, listed, files.isMoved);
 
   const isRuntime = (name: string): boolean => {
     const isAdded = Object.hasOwn(runtime, name) && !Object.hasOwn(ownDevelopment, name);

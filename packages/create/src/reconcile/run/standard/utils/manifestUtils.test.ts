@@ -45,6 +45,7 @@ const FILES: StandardFiles = {
   own: [],
   missing: [],
   named: [],
+  isMoved: true,
 };
 
 const manifestOf = (own: Share | null, files = FILES): Share | null => {
@@ -142,6 +143,83 @@ it.each([
   const manifest = manifestOf({ devDependencies: { [name]: held } });
 
   expect(manifest).toHaveProperty(['devDependencies', name], range);
+});
+
+it.each([
+  [
+    'vite',
+    '^7.0.0',
+    '^7.0.0',
+  ],
+  [
+    'vite',
+    '^8.4.1',
+    '^8.4.5',
+  ],
+  [
+    'typescript',
+    '~7.1.2',
+    '~7.1.2',
+  ],
+  [
+    'typescript',
+    '^5.9.0',
+    '^5.9.0',
+  ],
+])('leaves %s at %s to a user who has not agreed to move it', (name, held, range) => {
+  const manifest = manifestOf({ devDependencies: { [name]: held } }, {
+    ...FILES,
+    isMoved: false,
+  });
+
+  expect(manifest).toHaveProperty(['devDependencies', name], range);
+});
+
+it.each([
+  [
+    { vitest: '^4.0.0' },
+    false,
+    '^4.0.0',
+  ],
+  [
+    {
+      'vitest': '^4.0.0',
+      '@vitest/coverage-v8': '4.0.5',
+    },
+    false,
+    '4.0.5',
+  ],
+  [
+    { vitest: '^4.0.0' },
+    true,
+    '^5.1.2',
+  ],
+  [
+    { vitest: '^5.0.0' },
+    false,
+    '^5.1.2',
+  ],
+  [
+    {},
+    false,
+    '^5.1.2',
+  ],
+])('adds the coverage that runs with the Vitest a project keeps: %j, %s', (held, isMoved, range) => {
+  const write: TreeWrite = {
+    path: 'package.json',
+    content: '{ "devDependencies": { "@vitest/coverage-v8": "^5.1.2", "vitest": "^5.1.2" } }',
+    source: 'assemble/write/package-json',
+  };
+  const current = JSON.stringify({ devDependencies: held });
+  const { content } = standardManifestOf(write, current, {
+    ...FILES,
+    named: ['@vitest/coverage-v8', 'vitest'],
+    isMoved,
+  });
+  const text = textOf(content);
+  const manifest = parsedAs(text, isShare);
+
+  expect(manifest).toHaveProperty(['devDependencies', '@vitest/coverage-v8'], range);
 });
 
 it('keeps what the project\'s own config and scripts name', () => {

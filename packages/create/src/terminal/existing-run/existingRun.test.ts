@@ -19,6 +19,9 @@ import {
   vi,
 } from 'vitest';
 
+import { parsedAs } from '@utils/objectUtils';
+
+import { isShare, stringRecordOf } from '@assemble/utils/shareUtils';
 import { manifestReader } from '@choices/read/manifest/manifestReader';
 import { filesUnder } from '@disk';
 import { packageManagerSpawn, runSpawn } from '@spawns';
@@ -292,6 +295,104 @@ describe('a tsconfig.json of its own', () => {
     const isFound = saidIn(deps);
 
     expect(isFound).toBe(isSaid);
+  });
+});
+
+describe('a package a major behind', () => {
+  const versionsOf = async (): Promise<(string | undefined)[]> => {
+    const text = await textOf('package.json');
+    const manifest = parsedAs(text, isShare) ?? {};
+    const packages = stringRecordOf(manifest, 'devDependencies');
+    const versions = [
+      packages['eslint'],
+      packages['vitest'],
+      packages['@vitest/coverage-v8'],
+    ];
+
+    return versions;
+  };
+
+  const askedIn = (messages: readonly string[]): string => {
+    const asked = messages
+      .filter((message) => {
+        return message.startsWith('Move these packages');
+      });
+
+    return asked.join('');
+  };
+
+  beforeEach(async () => {
+    await writeFile(join(root, 'package.json'), '{ "devDependencies": { "eslint": "^9.39.0", "vitest": "^4.0.0" } }\n');
+  });
+
+  it('stays under --yes, and the run says so again while it is left', async () => {
+    const { prompter, messages } = scriptedPrompter();
+    const deps = depsOf({ prompter });
+
+    await existingRun(YES, questions, deps);
+
+    const kept = await versionsOf();
+    const again = depsOf();
+
+    await existingRun(YES, questions, again);
+
+    const notices = noticesOf(deps);
+    const repeated = noticesOf(again);
+
+    expect(messages).toStrictEqual([]);
+
+    expect(kept).toStrictEqual([
+      '^9.39.0',
+      '^4.0.0',
+      '^4.0.0',
+    ]);
+
+    expect(notices).toContainEqual(expect.stringContaining('eslint: ^9.39.0, where linteljs sets up ^10.'));
+    expect(repeated).toContainEqual(expect.stringContaining('eslint: ^9.39.0, where linteljs sets up ^10.'));
+  });
+
+  it('is asked about once, and moves on a yes', async () => {
+    const first = scriptedPrompter();
+
+    await existingRun({
+      ...YES,
+      yes: false,
+    }, questions, depsOf({ prompter: first.prompter }));
+
+    const refused = await versionsOf();
+    const question = askedIn(first.messages);
+    const second = scriptedPrompter({ [question]: ['yes'] });
+    const deps = depsOf({ prompter: second.prompter });
+
+    await existingRun({
+      ...YES,
+      yes: false,
+    }, questions, deps);
+
+    const moved = await versionsOf();
+    const notices = noticesOf(deps).join('');
+
+    expect(refused).toStrictEqual([
+      '^9.39.0',
+      '^4.0.0',
+      '^4.0.0',
+    ]);
+
+    expect(question).toContain('eslint: ^9.39.0 -> ^10.');
+
+    const versions = moved.join(' ');
+    const third = scriptedPrompter();
+
+    await existingRun({
+      ...YES,
+      yes: false,
+    }, questions, depsOf({ prompter: third.prompter }));
+
+    const asked = askedIn(third.messages);
+
+    expect(versions).toMatch(/^\^10\.\S+ (?<vitest>\^5\.\S+) \k<vitest>$/u);
+    expect(asked).toBe('');
+    expect(notices).not.toContain('keeps your version');
   });
 });
 

@@ -13,18 +13,19 @@ import {
 
 export type Ranges = ReadonlyMap<string, string>;
 
+// What a move from the project's range to ours is: `major` crosses to another major, `down` goes to an older version.
+export type RangeStep = 'none' | 'up' | 'major' | 'down';
+
+const versionOf = (range: string): string => {
+  return range.replace(/^[\s<=>^v~]+/u, '');
+};
+
 // NaN for a range that is not a version, which is then never behind: a `workspace:`, `catalog:`, `link:` or `file:`
 // range, a tag and a URL all start with a letter.
 const rankOfRange = (range: string): number => {
-  const version = range.replace(/^[\s<=>^v~]+/u, '');
+  const version = versionOf(range);
 
   return rankOf(version);
-};
-
-export const isVersion = (range: string): boolean => {
-  const rank = rankOfRange(range);
-
-  return !Number.isNaN(rank);
 };
 
 // Any but a caret range stops short of a version something here refuses.
@@ -34,6 +35,60 @@ export const isCapped = (range: string): boolean => {
 
 export const isBehind = (range: string, than: string): boolean => {
   return rankOfRange(range) < rankOfRange(than);
+};
+
+// Under 1.0 each minor may break what the one before it ran.
+const breakingOf = (range: string): string => {
+  const [major = '', minor = ''] = versionOf(range)
+    .split('.');
+
+  return major === '0' ? `0.${minor}` : major;
+};
+
+const minorOf = (range: string): number => {
+  const [major = '', minor = '0'] = versionOf(range)
+    .split('.');
+
+  return rankOf(`${major}.${minor}`);
+};
+
+// By their text, since two prereleases of one version rank alike.
+const isPastPin = (held: string, pin: string): boolean => {
+  const version = versionOf(held);
+
+  return version.localeCompare(pin, 'en', { numeric: true }) > 0;
+};
+
+export const stepOf = (held: string, range: string): RangeStep => {
+  const rank = rankOfRange(held);
+
+  if (Number.isNaN(rank)) {
+    return 'none';
+  }
+
+  if (isBehind(held, range)) {
+    return breakingOf(held) === breakingOf(range) ? 'up' : 'major';
+  }
+
+  if (!isCapped(range)) {
+    return 'none';
+  }
+
+  const isPast = range.startsWith('~') ? minorOf(held) > minorOf(range) : isPastPin(held, range);
+  const isLevel = !isBehind(range, held);
+
+  if (isPast) {
+    return 'down';
+  }
+
+  return isLevel ? 'up' : 'none';
+};
+
+// One the user answers for: it may break the project, or takes a version away.
+export const isAskedStep = (held: string, range: string): boolean => {
+  const step = stepOf(held, range);
+
+  return step === 'major' || step === 'down';
 };
 
 export const rangesOf = (field: Share): Ranges => {
