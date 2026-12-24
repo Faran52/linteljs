@@ -1810,6 +1810,19 @@ describe.each([
     expect(customTypes).toContain('namespace CustomTypes');
   });
 
+  it('leaves the editor config beside the custom types out', async () => {
+    const tree = await typeSafetyTreeOf('relaxed', layout);
+    const typings = tree.writes
+      .map(({ path }) => {
+        return path;
+      })
+      .filter((path) => {
+        return path.includes('src/typings/');
+      });
+
+    expect(typings).toEqual([typesPath]);
+  });
+
   it('ships no custom types with strict', async () => {
     const tree = await typeSafetyTreeOf('strict', layout);
     const typings = tree.writes

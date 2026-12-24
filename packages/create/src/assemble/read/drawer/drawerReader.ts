@@ -1,4 +1,4 @@
-import { basename, join } from 'node:path';
+import { join } from 'node:path';
 
 import { omit } from 'es-toolkit';
 
@@ -42,7 +42,6 @@ const SHARE_FILE = 'share.json';
 export const drawerReader = async (
   root: string,
   drawer: string,
-  withTests: boolean,
   disk: DiskPort = DISK,
 ): Promise<Drawn> => {
   const directory = join(root, drawer);
@@ -59,7 +58,7 @@ export const drawerReader = async (
 
   const files = paths
     .filter((path) => {
-      return path !== SHARE_FILE && (withTests || !basename(path).includes('.test.'));
+      return path !== SHARE_FILE;
     })
     .map((path) => {
       const file: DrawnFile = {

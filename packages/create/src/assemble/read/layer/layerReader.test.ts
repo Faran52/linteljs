@@ -153,7 +153,7 @@ describe('layerReader', () => {
   });
 
   it('reads base and each folder its answers, groups, absences and facts pick, less nested folders', async () => {
-    const drawn = await layerReader(root, 'kit/react', GIVEN, true);
+    const drawn = await layerReader(root, 'kit/react', GIVEN);
     const read = drawn
       .map(({ name, files }) => {
         const paths = files
@@ -179,29 +179,20 @@ describe('layerReader', () => {
     });
   });
 
-  it('carries each folder share and leaves tests out where asked', async () => {
-    const drawn = await layerReader(root, 'kit/react', GIVEN, false);
-    const base = drawn
-      .find(({ name }) => {
-        return name === 'kit/react/base';
-      });
+  it('carries each folder share', async () => {
+    const drawn = await layerReader(root, 'kit/react', GIVEN);
     const fetch = drawn
       .find(({ name }) => {
         return name === 'kit/react/data/fetch';
       });
-    const paths = base?.files
-      .map(({ path }) => {
-        return path;
-      });
 
-    expect(paths).toEqual(['ui/button/Button.tsx']);
     expect(fetch?.share).toEqual({ dependencies: ['qs'] });
   });
 
   it('refuses a question share that is not an object', async () => {
     await writeFile(join(root, 'kit/react/form/share.json'), '[]', 'utf8');
 
-    const reading = layerReader(root, 'kit/react', GIVEN, true);
+    const reading = layerReader(root, 'kit/react', GIVEN);
 
     await expect(reading).rejects.toThrow('kit/react/form/share.json is not an object');
   });
@@ -226,8 +217,8 @@ describe('layerReader', () => {
       },
     };
 
-    const drawn = await layerReader(root, 'kit/react', GIVEN, true, disk);
-    const plain = await layerReader(root, 'kit/react', GIVEN, true);
+    const drawn = await layerReader(root, 'kit/react', GIVEN, disk);
+    const plain = await layerReader(root, 'kit/react', GIVEN);
     const groups = join(root, 'kit/react/form/share.json');
     const fetchShare = join(root, 'kit/react/data/fetch/share.json');
 
@@ -391,7 +382,7 @@ describe('layerReader, on the vite-react shell', () => {
   };
 
   beforeEach(async () => {
-    drawn = await layerReader(SHELLS, SHELL, EVERY_VALUE, true);
+    drawn = await layerReader(SHELLS, SHELL, EVERY_VALUE);
     root = await readShare(`shells/${SHELL}/share.json`);
     common = await readShare('common/share.json');
 

@@ -52,9 +52,19 @@ describe('readmeWriteOf', () => {
     expect(readme.content).not.toContain('`pnpm --filter core lint:css`');
   });
 
-  it('refuses a target the framework question does not list', () => {
+  it('finds the framework question wherever it is asked', () => {
+    const last = questions.toReversed();
+    const readme = readmeWriteOf(HOST, last, [projectOf('web', 'apps/web', 'next')], []);
+
+    expect(readme.content).toContain('### web\n\nNext.js, in `apps/web/`.');
+  });
+
+  it.each([
+    ['the framework question does not list', questions],
+    ['no question asks for', []],
+  ])('refuses a target %s', (_, asked) => {
     const writing = (): void => {
-      readmeWriteOf(HOST, questions, [projectOf('web', '.', 'remix')], []);
+      readmeWriteOf(HOST, asked, [projectOf('web', '.', 'remix')], []);
     };
 
     expect(writing).toThrow('no target question names remix');

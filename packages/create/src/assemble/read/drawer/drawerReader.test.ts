@@ -40,8 +40,8 @@ describe('drawerReader', () => {
     });
   });
 
-  it('reads the files and the share, tests kept', async () => {
-    const drawn = await drawerReader(DRAWERS_ROOT, BASE, true);
+  it('reads the files, suites with them, and the share', async () => {
+    const drawn = await drawerReader(DRAWERS_ROOT, BASE);
     const paths = drawn.files
       .map((file) => {
         return file.path;
@@ -55,21 +55,11 @@ describe('drawerReader', () => {
     expect(drawn.share).toHaveProperty('eslint', { react: true });
   });
 
-  it('leaves the tests out when the project has none', async () => {
-    const drawn = await drawerReader(DRAWERS_ROOT, BASE, false);
-    const paths = drawn.files
-      .map((file) => {
-        return file.path;
-      });
-
-    expect(paths).toEqual([join('src', 'main.txt')]);
-  });
-
   it('reads a drawer with files only as an empty share', async () => {
     await mkdir(join(root, 'files'));
     await writeFile(join(root, 'files', 'a.txt'), 'a', 'utf8');
 
-    const drawn = await drawerReader(root, 'files', true);
+    const drawn = await drawerReader(root, 'files');
 
     expect(drawn.share).toEqual({});
   });
@@ -78,7 +68,7 @@ describe('drawerReader', () => {
     await mkdir(join(root, 'schema'));
     await writeFile(join(root, 'schema', 'share.json'), '{ "$schema": "../share.schema.json", "eslint": {} }', 'utf8');
 
-    const drawn = await drawerReader(root, 'schema', true);
+    const drawn = await drawerReader(root, 'schema');
 
     expect(drawn.share).toEqual({ eslint: {} });
   });
@@ -87,7 +77,7 @@ describe('drawerReader', () => {
     await mkdir(join(root, 'bad'));
     await writeFile(join(root, 'bad', 'share.json'), '[]', 'utf8');
 
-    const reading = drawerReader(root, 'bad', true);
+    const reading = drawerReader(root, 'bad');
 
     await expect(reading).rejects.toThrow('bad/share.json is not an object');
   });
@@ -108,8 +98,8 @@ describe('drawerReader', () => {
       },
     };
 
-    const drawn = await drawerReader(DRAWERS_ROOT, BASE, true, disk);
-    const plain = await drawerReader(DRAWERS_ROOT, BASE, true);
+    const drawn = await drawerReader(DRAWERS_ROOT, BASE, disk);
+    const plain = await drawerReader(DRAWERS_ROOT, BASE);
     const directory = join(DRAWERS_ROOT, BASE);
 
     expect(drawn).toEqual(plain);

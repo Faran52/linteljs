@@ -36,13 +36,6 @@ export const WORKSPACE_GLOBS = [
   'packages/*',
 ];
 
-// What package.json `files` keeps out of the tarball under the project folder.
-export const PROJECT_LEFT_OUT = [
-  /(?:^|\/)node_modules\//u,
-  /(?:^|\/)\.claude-plugin\/types\//u,
-  /(?:^|\/)tsconfig(?:\.\w+)?\.json$/u,
-];
-
 // Caret ranges; an entry this workspace also installs must be at least its `catalog:` version.
 export const VERSIONS: Record<string, string> = {
   // Angular's only route onto vitest.

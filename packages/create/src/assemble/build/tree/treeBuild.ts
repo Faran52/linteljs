@@ -1,4 +1,4 @@
-import { posix } from 'node:path';
+import { basename, posix } from 'node:path';
 
 import {
   isString,
@@ -53,7 +53,6 @@ import {
   CI_WORKFLOW_PATH,
   COMMON_ROOT,
   FACTS,
-  PROJECT_LEFT_OUT,
   PROJECT_ROOT,
   RULES_ROOT,
   WORKSPACE_ROOT,
@@ -115,9 +114,9 @@ const foldedShare = (drawn: readonly Drawn[]): Share => {
 
 // An unanswered question still marks its folders, so its `-off` folder is picked and the rest skipped.
 const givenOf = (questions: readonly Question[], answers: Answered): Given => {
-  const unanswered = questions
+  const asked = questions
     .map(({ key }) => {
-      const entry: [string, string[]] = [key, []];
+      const entry: [string, string[]] = [key, picksOf(answers, key)];
 
       return entry;
     });
@@ -128,7 +127,7 @@ const givenOf = (questions: readonly Question[], answers: Answered): Given => {
       return entry;
     });
 
-  return Object.fromEntries([...unanswered, ...answered]);
+  return Object.fromEntries([...asked, ...answered]);
 };
 
 const factsOf = (share: Share): Given => {
@@ -165,26 +164,24 @@ const textFilesOf = async (files: readonly DrawnFile[], read: TextReader): Promi
   return await Promise.all(reads);
 };
 
-// A layer root's tsconfig.json configures the authoring editor, not a project.
+// A template folder's own tsconfig.json configures the authoring editor, not a project.
+const isProjectFile = ({ path }: DrawnFile): boolean => {
+  return basename(path) !== 'tsconfig.json';
+};
+
 const layerRead = async (
   root: string,
   layer: string,
   given: Given,
   disk: DiskPort,
 ): Promise<Drawn[]> => {
-  const drawn = await layerReader(root, layer, given, true, disk);
+  const drawn = await layerReader(root, layer, given, disk);
 
   return drawn
     .map((drawer) => {
-      const files = drawer.name === layer
-        ? drawer.files
-            .filter(({ path }) => {
-              return path !== 'tsconfig.json';
-            })
-        : drawer.files;
       const read: Drawn = {
         ...drawer,
-        files,
+        files: drawer.files.filter(isProjectFile),
       };
 
       return read;
@@ -206,7 +203,7 @@ const managerGivenOf = ({ packageManager }: Host): Given => {
 
 // A folder and the value folders `given` picks read as one drawer: its files, and its share over theirs.
 const managedRead = async (root: string, folder: string, given: Given, disk: DiskPort): Promise<Drawn> => {
-  const drawn = await layerReader(root, folder, given, false, disk);
+  const drawn = await layerReader(root, folder, given, disk);
   const share = drawn
     .map(({ share: folderShare }) => {
       return folderShare;
@@ -235,13 +232,8 @@ const projectRead = async (
   };
   const drawn = await managedRead(root, PROJECT_ROOT, given, disk);
   const files = drawn.files
-    .filter(({ path }) => {
-      const leftOut = PROJECT_LEFT_OUT
-        .some((pattern) => {
-          return pattern.test(path);
-        });
-
-      return !leftOut && isShippedFor(path, agents);
+    .filter((file) => {
+      return isProjectFile(file) && !file.path.includes('.test.') && isShippedFor(file.path, agents);
     });
   const project: Drawn = {
     ...drawn,
@@ -254,7 +246,7 @@ const projectRead = async (
 const workspaceRead = async (root: string, common: Share, host: Host, disk: DiskPort): Promise<WorkspaceRead> => {
   const given = managerGivenOf(host);
   const rootDrawn = await managedRead(root, posix.join(WORKSPACE_ROOT, 'root'), given, disk);
-  const projectDrawn = await drawerReader(root, posix.join(WORKSPACE_ROOT, 'project'), false, disk);
+  const projectDrawn = await drawerReader(root, posix.join(WORKSPACE_ROOT, 'project'), disk);
   const workspace: WorkspaceRead = {
     root: rootDrawn,
     project: projectDrawn,
@@ -287,7 +279,7 @@ const projectSelectionOf = async (
 
   const shell = `shells/${project.shell}`;
   const answered = givenOf(questions, answers);
-  const walked = await layerReader(root, shell, answered, true, disk);
+  const walked = await layerReader(root, shell, answered, disk);
   const shellShare = foldedShare(walked);
   const given: Given = {
     ...answered,
@@ -299,7 +291,7 @@ const projectSelectionOf = async (
     });
   const perLayer = await Promise.all(layerReads);
   const layers = perLayer.flat();
-  const shellDrawn = await layerReader(root, shell, given, true, disk);
+  const shellDrawn = await layerReader(root, shell, given, disk);
   const agents = picksOf(answers, 'agents');
   const projectDrawn = await projectRead(root, answered, agents, host, disk);
   const folded = foldedShare([...layers, ...shellDrawn]);
@@ -328,8 +320,8 @@ export const selectionOf = async (
   disk: DiskPort = DISK,
 ): Promise<Selection> => {
   const { workspace: host } = plan;
-  const { share: common } = await drawerReader(root, COMMON_ROOT, false, disk);
-  const rules = await drawerReader(root, RULES_ROOT, false, disk);
+  const { share: common } = await drawerReader(root, COMMON_ROOT, disk);
+  const rules = await drawerReader(root, RULES_ROOT, disk);
   const workspace = host.layout === 'single' ? null : await workspaceRead(root, common, host, disk);
   const reads = plan.projects
     .map(async (project) => {
@@ -486,6 +478,17 @@ const projectBuild = async (
   return built;
 };
 
+const workspaceBuild = async (
+  host: Host,
+  workspace: WorkspaceRead,
+  projects: readonly ProjectSelection[],
+  read: TextReader,
+): Promise<TreeWrite[]> => {
+  const rootFiles = await unplacedOf([workspace.root], read);
+
+  return workspaceWritesOf(host, workspace, projects, rootFiles);
+};
+
 // The name token in the root's files is the workspace's name, and in a project's its own.
 const namedOf = (writes: readonly TreeWrite[], name: string): TreeWrite[] => {
   return writes
@@ -555,8 +558,7 @@ export const selectionBuild = async (
       return await projectBuild(selection, project, read);
     });
   const built = await Promise.all(builds);
-  const rootFiles = workspace === null ? [] : await unplacedOf([workspace.root], read);
-  const workspaceWrites = workspace === null ? [] : workspaceWritesOf(host, workspace, projects, rootFiles);
+  const workspaceWrites = workspace === null ? [] : await workspaceBuild(host, workspace, projects, read);
   const projectFiles = workspace === null ? [] : await unplacedOf([workspace.project], read);
   const atRoot = overriddenBy(rootToolingOf(built), [
     ...workspaceWrites,

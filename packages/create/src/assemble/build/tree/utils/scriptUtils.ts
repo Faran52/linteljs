@@ -5,9 +5,7 @@ import { parsedAs } from '@utils/objectUtils';
 import { type TreeWrite } from '../../../../verify/constants';
 import { isShare, stringRecordOf } from '../../../utils/shareUtils';
 
-// The scripts of a directory's written package.json, none where it has none.
-export const scriptsIn = (writes: readonly TreeWrite[], dir: string): Record<string, string> => {
-  const path = posix.join(dir, 'package.json');
+const scriptsOf = (writes: readonly TreeWrite[], path: string): Record<string, string> => {
   const written = writes
     .find((write) => {
       return write.path === path;
@@ -24,4 +22,15 @@ export const scriptsIn = (writes: readonly TreeWrite[], dir: string): Record<str
   }
 
   return stringRecordOf(manifest, 'scripts');
+};
+
+// The scripts of a directory's written package.json, none where it has none.
+export const scriptsIn = (writes: readonly TreeWrite[], dir: string): Record<string, string> => {
+  const path = posix.join(dir, 'package.json');
+
+  return scriptsOf(writes, path);
+};
+
+export const rootScriptsIn = (writes: readonly TreeWrite[]): Record<string, string> => {
+  return scriptsOf(writes, 'package.json');
 };

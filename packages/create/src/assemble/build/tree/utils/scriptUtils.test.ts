@@ -5,7 +5,7 @@ import {
 } from 'vitest';
 
 import { writeOf } from './generatedUtils';
-import { scriptsIn } from './scriptUtils';
+import { rootScriptsIn, scriptsIn } from './scriptUtils';
 
 const WRITES = [
   writeOf('package.json', '{ "scripts": { "check": "x" } }', 'demo'),
@@ -22,6 +22,12 @@ describe('scriptsIn', () => {
     const scripts = scriptsIn(WRITES, dir);
 
     expect(scripts).toEqual(expected);
+  });
+
+  it('reads the root\'s scripts', () => {
+    const scripts = rootScriptsIn(WRITES);
+
+    expect(scripts).toEqual({ check: 'x' });
   });
 
   it('refuses a package.json that is no object', () => {

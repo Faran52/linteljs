@@ -6,7 +6,7 @@ import { type ReadmeProject, readmeWriter } from '../../../write/readme/readmeWr
 import { type RuleProject } from '../../../write/utils/ruleGroupUtils';
 
 import { writeOf } from './generatedUtils';
-import { scriptsIn } from './scriptUtils';
+import { rootScriptsIn, scriptsIn } from './scriptUtils';
 
 interface TargetedProject extends RuleProject {
   target: string;
@@ -49,7 +49,7 @@ export const readmeWriteOf = (
   const text = readmeWriter({
     name,
     manager,
-    scripts: scriptsIn(writes, '.'),
+    scripts: rootScriptsIn(writes),
     projects: described,
   });
 

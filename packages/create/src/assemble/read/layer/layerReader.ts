@@ -82,7 +82,6 @@ export const layerReader = async (
   root: string,
   layer: string,
   given: Given,
-  withTests: boolean,
   disk: DiskPort = DISK,
 ): Promise<Drawn[]> => {
   const folders = await foldersUnder(root, layer, given, disk);
@@ -92,7 +91,7 @@ export const layerReader = async (
     });
   const reads = folders
     .map(async (folder) => {
-      const drawn = await drawerReader(root, folder, withTests, disk);
+      const drawn = await drawerReader(root, folder, disk);
       const files = drawn.files
         .filter(({ path }) => {
           return !nestedRoots

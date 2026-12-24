@@ -15,6 +15,7 @@ import { i18nConfigWriter } from '../../../write/i18n-config/i18nConfigWriter';
 import { inlangSettingsWriter } from '../../../write/inlang-settings/inlangSettingsWriter';
 import { type LinteljsRecord, linteljsRecordWriter } from '../../../write/linteljs-record/linteljsRecordWriter';
 import { manifestWriter } from '../../../write/manifest/manifestWriter';
+import { nuxtConfigWriter } from '../../../write/nuxt-config/nuxtConfigWriter';
 import { packageJsonWriter } from '../../../write/package-json/packageJsonWriter';
 import { pnpmWorkspaceWriter } from '../../../write/pnpm-workspace/pnpmWorkspaceWriter';
 import { providersWriter } from '../../../write/providers/providersWriter';
@@ -125,9 +126,9 @@ describe('keyedOf', () => {
       .map(({ path }) => {
         return path;
       });
-    const eslintConfig = writes
-      .find(({ path }) => {
-        return path === 'eslint.config.ts';
+    const sources = writes
+      .map(({ source }) => {
+        return source;
       });
     const expected = [
       eslintConfigWriter(keyed.eslint),
@@ -149,7 +150,14 @@ describe('keyedOf', () => {
       'tsconfig.json',
     ]);
 
-    expect(eslintConfig?.source).toBe('assemble/write/eslint-config');
+    expect(sources).toEqual([
+      'assemble/write/eslint-config',
+      'assemble/write/gitignore',
+      'assemble/write/providers',
+      'assemble/write/setup-tests',
+      'assemble/write/tsconfig',
+    ]);
+
     expect(contents).toEqual(expected);
   });
 
@@ -287,6 +295,17 @@ describe('generatedOf inlang settings', () => {
       writeOf('project.inlang/settings.json', settings, 'assemble/write/inlang-settings'),
     ];
     expect(writes).toEqual(expected);
+  });
+});
+
+describe('generatedOf nuxt config', () => {
+  it('writes the config from the share of a nuxt project', () => {
+    const nuxtShare = { eslint: { framework: 'nuxt' } };
+    const writes = generatedOf(nuxtShare, {}, [], PROJECT);
+    const text = nuxtConfigWriter(nuxtShare);
+    const nuxtConfig = writeOf('nuxt.config.ts', text, 'assemble/write/nuxt-config');
+
+    expect(writes).toContainEqual(nuxtConfig);
   });
 });
 

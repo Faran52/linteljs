@@ -33,7 +33,7 @@ import { tsconfigWriter } from '../../../write/tsconfig/tsconfigWriter';
 import { yarnrcWriter } from '../../../write/yarnrc/yarnrcWriter';
 import { VERSIONS } from '../constants';
 
-import { scriptsIn } from './scriptUtils';
+import { rootScriptsIn } from './scriptUtils';
 
 // What the generated files state beyond the share: the project's name and folder, the machine that made it and the
 // questions asked.
@@ -45,7 +45,7 @@ export interface RecordProject {
 }
 
 interface KeyedWriter {
-  keys: string[];
+  key: string;
   path: string
     | ((share: Share) => string);
   source: string;
@@ -68,34 +68,34 @@ const eslintConfigOf = (share: Share): string => {
   return eslintConfigWriter(options);
 };
 
-// Each generated file past package.json and the manager's files is written only when a folder shares one of its keys.
+// Each generated file past package.json and the manager's files is written only when a folder shares its key.
 const KEYED_WRITERS: KeyedWriter[] = [
   {
-    keys: ['eslint'],
+    key: 'eslint',
     path: 'eslint.config.ts',
     source: 'assemble/write/eslint-config',
     writer: eslintConfigOf,
   },
   {
-    keys: ['gitignore'],
+    key: 'gitignore',
     path: '.gitignore',
     source: 'assemble/write/gitignore',
     writer: gitignoreWriter,
   },
   {
-    keys: ['providers'],
+    key: 'providers',
     path: providersPathOf,
     source: 'assemble/write/providers',
     writer: providersWriter,
   },
   {
-    keys: ['setupFiles'],
+    key: 'setupFiles',
     path: '__mocks__/setupTests.ts',
     source: 'assemble/write/setup-tests',
     writer: setupTestsWriter,
   },
   {
-    keys: ['tsconfig'],
+    key: 'tsconfig',
     path: 'tsconfig.json',
     source: 'assemble/write/tsconfig',
     writer: tsconfigWriter,
@@ -233,7 +233,7 @@ const linteljsRecordsOf = (
     name: project.name,
     host: project.host,
     framework: isString(framework) ? framework : undefined,
-    scripts: scriptsIn(packageFiles, '.'),
+    scripts: rootScriptsIn(packageFiles),
     gates: stringsOf(share, 'gate'),
     questions: project.questions,
     answers,
@@ -258,11 +258,8 @@ export const packageJsonOf = (share: Share, host: Host, catalogued: boolean): Tr
 
 export const keyedOf = (share: Share): TreeWrite[] => {
   return KEYED_WRITERS
-    .filter(({ keys }) => {
-      return keys
-        .some((key) => {
-          return Object.hasOwn(share, key);
-        });
+    .filter(({ key }) => {
+      return Object.hasOwn(share, key);
     })
     .map(({
       path,
