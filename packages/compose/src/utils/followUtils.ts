@@ -171,7 +171,7 @@ export class Follower {
 
     for (const edit of edits
       .toSorted((left, right) => {
-        return left.start - right.start || left.end - right.end;
+        return left.start - right.start;
       })) {
       placed.push({
         edit,
