@@ -31,15 +31,16 @@ export type Step = (text: string, file: ts.SourceFile) => readonly Edit[] | unde
 
 export type Watch = (text: string, edits: readonly Edit[]) => void;
 
-// One rewrite a pass may make: where it is, whether it may change what another statement reads, and its edits.
+// One rewrite a pass may make: where it is, whether it may change what another statement reads (absent, it may not),
+// and its edits.
 export interface Candidate {
   node: ts.Node;
-  isAlone: () => boolean;
+  isAlone?: () => boolean;
   edits: () => readonly Edit[] | undefined;
 }
 
 const MARKER = '@lintel:';
-const STEP_LIMIT = 10_000;
+const STEP_LIMIT = 1_000;
 
 // Until a rewrite answers undefined, each rewrite shown to `watch`; a module that never settles is refused rather than
 // looped on.
@@ -96,7 +97,7 @@ const joinedTo = (text: string, first: readonly Edit[], statement: ts.Node, othe
     }
 
     // A candidate that may change what others read keeps its statement for a later pass.
-    if (candidate.isAlone()) {
+    if (candidate.isAlone?.() === true) {
       taken.add(own);
       continue;
     }
@@ -126,7 +127,7 @@ export const batched = (text: string, candidates: readonly Candidate[]): readonl
 
     if (first !== undefined) {
       const statement = statementOf(candidate.node);
-      const isOpen = !candidate.isAlone() && isInside(first, statement);
+      const isOpen = candidate.isAlone?.() !== true && isInside(first, statement);
       const others = candidates.slice(index + 1);
 
       return isOpen ? joinedTo(text, first, statement, others) : first;
@@ -294,14 +295,14 @@ export const checked = (file: ts.SourceFile, sources: Sources): ts.SourceFile =>
 
 // What is written must still be a module.
 export const wellFormed = (text: string): string => {
-  const { diagnostics = [] } = ts.transpileModule(text, {
+  const { diagnostics } = ts.transpileModule(text, {
     reportDiagnostics: true,
     fileName: 'module.tsx',
   });
-  const [fault] = diagnostics;
+  const [fault] = [diagnostics].flat();
 
   if (fault !== undefined) {
-    const reason = ts.flattenDiagnosticMessageText(fault.messageText, ' ');
+    const reason = ts.flattenDiagnosticMessageText(fault.messageText, ts.sys.newLine);
 
     throw new Error(`The composed module does not parse: ${reason}`);
   }

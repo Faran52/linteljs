@@ -3,12 +3,10 @@ import ts from 'typescript';
 
 import {
   ATTRIBUTE_NAME,
-  JSX_LEADING_SPACES,
-  JSX_LINE_BREAK,
+  JSX_BREAK,
   PLAIN_STRING,
   SIMPLIFIED_KINDS,
   TRAILING_COMMA,
-  WRITTEN,
 } from '../constants';
 
 import {
@@ -36,26 +34,21 @@ import {
   indentOf,
   isPrototype,
   isPure,
-  isValueMember,
   isWritten,
   keyOf,
   leadingIndent,
   linesGone,
   linesOf,
-  memberIn,
   ownsLines,
   parse,
   type Span,
   spanOf,
   textOf,
   unparen,
-  type ValueMember,
 } from './sourceUtils';
 import { batched, type Candidate } from './stepUtils';
 
 type Rule = (text: string, node: ts.Node) => Edit | undefined;
-
-type Shown = string | ts.SyntaxKind;
 
 type JsxParent = ts.JsxElement | ts.JsxFragment;
 
@@ -81,10 +74,10 @@ const removed = (text: string, node: ts.Node): Edit => {
 };
 
 // Called, a member runs with the literal as `this`, which only an arrow function does not read.
-const isThisFree = (node: ts.PropertyAccessExpression, member: ValueMember): boolean => {
+const isThisFree = (node: ts.PropertyAccessExpression, member: ts.ObjectLiteralElementLike): boolean => {
   const { parent } = node;
   const isCallee = (ts.isCallExpression(parent) && parent.expression === node)
-    || (ts.isTaggedTemplateExpression(parent) && parent.tag === node);
+    || ts.isTaggedTemplateExpression(parent);
 
   const isArrow = ts.isPropertyAssignment(member) && ts.isArrowFunction(unparen(member.initializer));
 
@@ -100,7 +93,10 @@ const memberRule: Rule = (text, node) => {
   }
 
   const name = node.name.text;
-  const member = memberIn(table, name);
+  const member = table.properties
+    .findLast((property) => {
+      return keyOf(property) === name;
+    });
   const isInherited = Reflect.has(Object.prototype, name) || table.properties.some(isPrototype);
 
   if (member === undefined) {
@@ -109,11 +105,11 @@ const memberRule: Rule = (text, node) => {
     return isInherited ? undefined : editOver(node, absent);
   }
 
-  if (!isValueMember(member) || keyOf(member) !== name || !isThisFree(node, member)) {
+  if (!isThisFree(node, member)) {
     return undefined;
   }
 
-  const named = ts.isPropertyAssignment(member) ? member.initializer : member.name;
+  const named = ts.isPropertyAssignment(member) ? member.initializer : member;
   const own = copyOf(named);
   const value = ts.isPropertyAssignment(member) ? fitted(node, member.initializer, own) : own;
 
@@ -139,18 +135,6 @@ const conditionRule: Rule = (text, node) => {
   return editOver(node, value);
 };
 
-// A string literal's value, carried where its text is the value as written.
-const contentOf = (literal: ts.StringLiteral): Written => {
-  const span: Span = {
-    start: literal.getStart() + 1,
-    end: literal.getEnd() - 1,
-  };
-  const { text } = literal.getSourceFile();
-  const isRaw = text.slice(span.start, span.end) === literal.text;
-
-  return isRaw ? copied(text, span) : plain(literal.text);
-};
-
 const attributeOf = (property: ts.ObjectLiteralElementLike): Written | undefined => {
   if (ts.isShorthandPropertyAssignment(property)) {
     const name = copyOf(property.name);
@@ -169,7 +153,7 @@ const attributeOf = (property: ts.ObjectLiteralElementLike): Written | undefined
 
   const key = property.name;
   const name = ts.isStringLiteral(key) ? key.text : textOf(key);
-  const shown = ts.isStringLiteral(key) ? contentOf(key) : copyOf(key);
+  const shown = ts.isStringLiteral(key) ? plain(key.text) : copyOf(key);
   const value = property.initializer;
   const isQuotable = ts.isStringLiteral(value) && PLAIN_STRING.test(value.text);
 
@@ -181,7 +165,7 @@ const attributeOf = (property: ts.ObjectLiteralElementLike): Written | undefined
     ? joined([
         shown,
         plain('="'),
-        contentOf(value),
+        plain(value.text),
         plain('"'),
       ])
     : joined([
@@ -195,13 +179,18 @@ const attributeOf = (property: ts.ObjectLiteralElementLike): Written | undefined
 // `{...{ a: 1 }}` is `a={1}`: the same attributes, in the same place and order.
 const spreadAttributeRule: Rule = (text, node) => {
   const table = ts.isJsxSpreadAttribute(node) ? literalOf(node.expression) : undefined;
-  const attributes = table?.properties.map(attributeOf);
-  const written = attributes
-    ?.filter((attribute) => {
+
+  if (table === undefined) {
+    return undefined;
+  }
+
+  const written = table.properties
+    .map(attributeOf)
+    .filter((attribute) => {
       return attribute !== undefined;
     });
 
-  if (attributes === undefined || written?.length !== attributes.length) {
+  if (written.length !== table.properties.length) {
     return undefined;
   }
 
@@ -284,17 +273,22 @@ const withoutProperty = (text: string, node: ts.SpreadAssignment): Edit => {
   return takenOut(inline);
 };
 
+// A member another literal can hold as written: no method or accessor, and no `__proto__: p`, which sets the prototype.
+const isCopyable = (property: ts.ObjectLiteralElementLike): boolean => {
+  const isValue = ts.isPropertyAssignment(property) || ts.isShorthandPropertyAssignment(property);
+
+  return (isValue || ts.isSpreadAssignment(property)) && !isPrototype(property);
+};
+
 // `{ ...{ a: 1 } }` is `{ a: 1 }`, and `...{}` is nothing.
 const spreadPropertyRule: Rule = (text, node) => {
-  const table = ts.isSpreadAssignment(node) ? literalOf(node.expression) : undefined;
-  const isCopyable = table?.properties
-    .every((property) => {
-      const isValue = ts.isPropertyAssignment(property) || ts.isShorthandPropertyAssignment(property);
+  if (!ts.isSpreadAssignment(node)) {
+    return undefined;
+  }
 
-      return (isValue || ts.isSpreadAssignment(property)) && !isPrototype(property);
-    });
+  const table = literalOf(node.expression);
 
-  if (!ts.isSpreadAssignment(node) || table === undefined || isCopyable !== true) {
+  if (!table?.properties.every(isCopyable)) {
     return undefined;
   }
 
@@ -322,7 +316,7 @@ const spreadPropertyRule: Rule = (text, node) => {
     };
     const moved = reindented(sliced(inner, members), from, to);
     const body: Span = {
-      start: moved.insert.indexOf('\n') + 1,
+      start: 1,
       end: moved.insert.length,
     };
     const comma = span.end > node.getEnd() ? ',' : '';
@@ -390,53 +384,23 @@ const isJsxParent = (node: ts.Node): node is JsxParent => {
   return ts.isJsxElement(node) || ts.isJsxFragment(node);
 };
 
-// What a JSX text renders: each line trimmed where it meets another, blank lines dropped, the rest joined by a space.
+// What a JSX text renders: a line break and the spaces around it are one space between words, and nothing at an end.
 const shownText = (raw: string): string => {
-  const lines = raw.split(JSX_LINE_BREAK);
-  const last = lines.length - 1;
-
-  return lines
-    .map((line, index) => {
-      const opened = index === 0 ? line : line.replace(JSX_LEADING_SPACES, '');
-      const end = opened
-        .split('')
-        .findLastIndex((character) => {
-          return WRITTEN.test(character);
-        });
-
-      return index === last ? opened : opened.slice(0, end + 1);
-    })
+  return raw
+    .split(JSX_BREAK)
     .filter((line) => {
       return line !== '';
     })
     .join(' ');
 };
 
-// What children render, fragments opened: the text they show, and every other child by its kind.
-const shownOf = (children: readonly ts.JsxChild[]): Shown[] => {
-  const parts = children
-    .flatMap((child): Shown[] => {
-      if (ts.isJsxFragment(child)) {
-        return shownOf(child.children);
-      }
-
-      const shown = ts.isJsxText(child) ? shownText(child.text) : child.kind;
-      const kept: Shown[] = shown === '' ? [] : [shown];
-
-      return kept;
-    });
-
-  // Two texts side by side render as one.
-  return parts
-    .reduce<Shown[]>((all, part) => {
-      const previous = all.at(-1);
-
-      if (typeof part === 'string' && typeof previous === 'string') {
-        return all.with(-1, previous + part);
-      }
-
-      return all.concat(part);
-    }, []);
+// The text a node renders, its elements' own among it: opening a fragment moves none of it past another child.
+const shownOf = (parent: JsxParent): string => {
+  return collect(parent, ts.isJsxText)
+    .map((child) => {
+      return shownText(child.text);
+    })
+    .join('');
 };
 
 // A fragment's children in its place; alone on its lines, each line it held moves to the fragment's indentation.
@@ -446,36 +410,35 @@ const unwrapped = (text: string, node: ts.JsxFragment): Edit => {
     start: node.openingFragment.getEnd(),
     end: node.closingFragment.getStart(),
   };
-  const inner = copied(text, children);
 
   if (!ownsLines(text, span)) {
+    const inner = copied(text, children);
+
     return editOf(span, inner);
   }
 
-  const lines = linesOf(text, span);
-
-  if (!inner.insert.includes('\n')) {
-    return inner.insert === '' ? takenOut(lines) : editOf(span, inner);
-  }
-
   const to = indentAt(text, span.start);
+  const below = text.slice(text.indexOf('\n', children.start), children.end);
+  const from = leadingIndent(below);
+  // Moved with its tags, so a template written over lines is parsed as one and keeps its text.
+  const whole = reindented(copyOf(node), from, to);
+  const inside: Span = {
+    start: children.start - span.start,
+    end: whole.insert.length - node.closingFragment.getWidth(),
+  };
+  const inner = sliced(whole, inside);
   const pieces = inner.insert.split('\n');
-  const from = leadingIndent(pieces
-    .slice(1)
-    .join('\n'));
   let at = 0;
   const written = pieces
     .map((line, index) => {
-      const lead = index === 0 ? line.length - line.trimStart().length : from.length;
-      const isMoved = index === 0 || line.startsWith(from);
       const kept: Span = {
-        start: at + (isMoved ? lead : 0),
+        start: at,
         end: at + line.length,
       };
 
       at += line.length + 1;
 
-      return joined([plain(isMoved ? to : ''), sliced(inner, kept)]);
+      return joined([plain(index === 0 ? to : ''), sliced(inner, kept)]);
     })
     .filter((line, index) => {
       const isTag = index === 0 || index === pieces.length - 1;
@@ -485,6 +448,7 @@ const unwrapped = (text: string, node: ts.JsxFragment): Edit => {
     .map((line) => {
       return joined([line, BREAK]);
     });
+  const lines = linesOf(text, span);
   const unwrappedLines = joined(written);
 
   return editOf(lines, unwrappedLines);
@@ -499,16 +463,14 @@ const fragmentRule: Rule = (text, node) => {
   }
 
   const edit = unwrapped(text, node);
-  const before = shownOf(parent.children);
+  const before = shownOf(parent);
   const start = parent.getStart();
   const file = parse(applied(text, [edit]));
   const after = collect(file, isJsxParent)
     .filter((candidate) => {
       return candidate.getStart() === start;
     })
-    .map((candidate) => {
-      return shownOf(candidate.children);
-    });
+    .map(shownOf);
 
   return isEqual(after, [before]) ? edit : undefined;
 };
@@ -554,9 +516,6 @@ export const simplifiedOnce = (
     .map((node) => {
       const candidate: Candidate = {
         node,
-        isAlone: () => {
-          return false;
-        },
         edits: () => {
           return rewriteOf(text, node);
         },

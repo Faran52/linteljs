@@ -85,6 +85,16 @@ describe('simplifiedOnce', () => {
       'x = ({ run }).run();',
     ],
     [
+      'a member passed to a call, which reads no `this`',
+      'x = f(({ run }).run);',
+      'x = f(run);',
+    ],
+    [
+      'a missing member of a literal that sets its prototype before another member, left alone',
+      'x = ({ __proto__: p, a: 1 }).b;',
+      'x = ({ __proto__: p, a: 1 }).b;',
+    ],
+    [
       'a member used as a tag, left alone',
       'x = ({ run }).run`a`;',
       'x = ({ run }).run`a`;',
@@ -343,6 +353,16 @@ describe('simplifiedOnce', () => {
       'a fragment of text over several lines',
       'x = (\n  <p>\n    <>\n      some\n      text\n    </>\n  </p>\n);',
       'x = (\n  <p>\n    some\n    text\n  </p>\n);',
+    ],
+    [
+      'a fragment of one line of text on its own line',
+      'x = (\n  <p>\n    <>some text</>\n  </p>\n);',
+      'x = (\n  <p>\n    some text\n  </p>\n);',
+    ],
+    [
+      'a fragment holding a template over lines, its text kept as written',
+      'x = (\n  <p>\n    <>\n      <a b={`c\n      d`} />\n    </>\n  </p>\n);',
+      'x = (\n  <p>\n    <a b={`c\n      d`} />\n  </p>\n);',
     ],
     [
       'a fragment of text on the line of other text',

@@ -200,11 +200,8 @@ export const DEFAULT_IMPORT_GROUPS = [
 // The comma a literal written over several lines ends its last member with.
 export const TRAILING_COMMA = /,$/u;
 
-// A line break as JSX reads one in text.
-export const JSX_LINE_BREAK = /\r\n|\n|\r/u;
-
-// The spaces JSX trims where a line of text meets the one before it.
-export const JSX_LEADING_SPACES = /^[\t ]+/u;
+// Where a line of JSX text meets the next: the breaks, blank lines among them, and the spaces JSX trims around them.
+export const JSX_BREAK = /(?<![\t ])[\t ]*[\n\r][\t\n\r ]*/u;
 
 // The mark some editors open a file with; the base keeps it, an option's text lands inside the base without it.
 export const BYTE_ORDER_MARK = '\uFEFF';
