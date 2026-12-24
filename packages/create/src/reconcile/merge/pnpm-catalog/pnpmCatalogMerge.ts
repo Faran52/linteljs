@@ -1,5 +1,6 @@
 import { type RangeMove } from '../../types';
 import { catalogLinesOf } from '../../utils/catalogUtils';
+import { unquoted } from '../../utils/listUtils';
 
 // Only the named ranges change, each in the quotes the file gives it.
 export const pnpmCatalogMerge = (text: string, moves: readonly RangeMove[]): string => {
@@ -18,9 +19,12 @@ export const pnpmCatalogMerge = (text: string, moves: readonly RangeMove[]): str
       });
 
     if (move !== undefined) {
-      const quote = /^["']/u.exec(range)?.[0] ?? '';
+      const moved = range
+        .replace(unquoted(range), () => {
+          return move.to;
+        });
 
-      lines[index] = `${before}${quote}${move.to}${quote}${after}`;
+      lines[index] = `${before}${moved}${after}`;
     }
   }
 

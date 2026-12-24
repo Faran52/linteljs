@@ -79,8 +79,8 @@ it.each([['four spaces', 4], ['a tab', '\t']])('keeps an indent of %s', (_, inde
   expect(merged).toBe(`${expected}\n`);
 });
 
-it('indents by two spaces a manifest on one line', () => {
-  const merged = rangesMerge('{}', MOVES.slice(1), 'package.json');
+it.each(['{}', '{ }'])('indents by two spaces a manifest on one line: %s', (text) => {
+  const merged = rangesMerge(text, MOVES.slice(1), 'package.json');
 
   expect(merged).toBe('{\n  "devDependencies": {\n    "jiti": "^2.7.0"\n  }\n}\n');
 });

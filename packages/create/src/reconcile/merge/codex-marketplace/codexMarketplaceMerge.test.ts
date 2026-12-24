@@ -25,7 +25,11 @@ const TREE = textOf({
 
 describe('codexMarketplaceMerge', () => {
   it('keeps the name and the plugins of the project, ours after them', () => {
-    const own = [{ name: 'own' }, 'text'];
+    const own = [
+      { name: 'own' },
+      'text',
+      null,
+    ];
     const world = textOf({
       name: 'team',
       plugins: own,

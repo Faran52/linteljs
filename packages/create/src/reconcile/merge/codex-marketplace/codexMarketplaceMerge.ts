@@ -27,8 +27,7 @@ export const codexMarketplaceMerge = (world: string, tree: string, path: string)
   const theirs = jsonObjectOf(world, path);
   const ours = jsonObjectOf(tree, path);
   const theirPlugins = listAt(theirs, 'plugins', path);
-  const ourPlugins = listAt(ours, 'plugins', path)
-    .filter(isShare);
+  const ourPlugins = listAt(ours, 'plugins', path);
   const current = theirPlugins
     .map((plugin) => {
       const our = isShare(plugin) ? named(ourPlugins, plugin) : undefined;
@@ -46,7 +45,7 @@ export const codexMarketplaceMerge = (world: string, tree: string, path: string)
     });
   const added = ourPlugins
     .filter((plugin) => {
-      return named(theirPlugins, plugin) === undefined;
+      return isShare(plugin) && named(theirPlugins, plugin) === undefined;
     });
   const merged: Share = {
     ...filledWith(theirs, ours),
