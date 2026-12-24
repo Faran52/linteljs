@@ -52,7 +52,7 @@ spelled once, in one place, and everything else points at it.
 
 - **One token source.** `tokens.css` holds every value; Tailwind's `@theme inline` and StyleX's `defineVars` both
   point at its custom properties.
-- **One page, one file.** The starter's markup does not change with the styling answer.
+- **One page, one structure.** The styling answer changes how the starter's elements are styled, never the elements.
 - **One file per axis, never per combination.** A file that would vary by two answers is split.
 - **One list.** The header's pages and the router's pages are one array; the rings are one list the lint config
   and its suite both read.
@@ -65,8 +65,7 @@ Decisions, not omissions. Re-adding any of them needs an argument.
 
 - **No official scaffolder is run.** `@linteljs/create` writes every file from its own templates. A borrowed
   template is a ceiling: every improvement becomes a string patch against someone else's file, and an answer that
-  reaches into rendered source has nowhere to land. Owning it is cheap: under two dozen files per target beyond
-  the CLI's own emitters, React Native aside.
+  reaches into rendered source has nowhere to land.
 - **No drift gate against upstream generators.** The templates follow this repo's principles, not a generator's.
   The end-to-end suite catches a framework change that breaks a project; a framework newly *recommending*
   something is not tracked (a trial run reported 90 paths, almost all demo assets).
@@ -117,8 +116,8 @@ brings the UI rules it runs on (`next` the React layer, `nuxt` the Vue layer). O
 frameworks, through `islands`, so no layer is composed twice. A config written in JavaScript has no types to
 refuse a misspelling, so every option and enumerated value is checked at runtime and the error names the closest
 match. Every load goes through `withPeer`: when Node reports `Cannot find package`, the error names the option,
-the package and the install command of the package manager in `npm_config_user_agent`, npm when none ran ESLint
-(an editor). The peer is never installed for the user.
+the package and the install command of the project's manager: the `packageManager` or the lockfile in `root`, else the
+`npm_config_user_agent` that ran ESLint, else npm. The peer is never installed for the user.
 
 ### Rule names and options are generated, and committed
 
@@ -157,10 +156,11 @@ imports; Nuxt likewise), and `vue-tsc` checks that seam. No glob can name what i
 
 ### React Native lints as React without the accessibility preset
 
-The `react-native` layer is `reactCore()`: `react()` less the `jsx-a11y-x` preset, whose rules key on lowercase DOM
-names and cannot fire on `<Image>` or `<Pressable>`. In its place, five `@linteljs/eslint-plugin` rules read the
-props React Native announces with, scoped to this layer. They are ours because `eslint-plugin-react-native-a11y`
-caps `eslint` at 8 with eslintrc only, and `eslint-plugin-triple-rn-a11y` is one agency's vendor-prefixed plugin.
+The `react-native` layer is `reactCore()`: `react()` less its DOM rules and the `jsx-a11y-x` preset, whose rules key on
+lowercase DOM names and cannot fire on `<Image>` or `<Pressable>`. In its place, five `@linteljs/eslint-plugin` rules
+read the props React Native announces with, scoped to this layer. They are ours because
+`eslint-plugin-react-native-a11y` caps `eslint` at 8 with eslintrc only, and `eslint-plugin-triple-rn-a11y` is one
+agency's vendor-prefixed plugin.
 
 **None of the five has a fixer.** A fixer would invent a label or guess a role, silencing the rule and shipping a
 control that announces the wrong thing.
@@ -202,10 +202,10 @@ merges or also reports the value-and-type companion pattern; `import-x/export` s
 
 ### `no-inline-object-types` and `interface-order` are in `recommended`
 
-Both are opinions. An inline shape cannot be imported, extended or documented, so the second use repeats it;
-`allowIn` covers a literal that is a matcher rather than a shape. `interface-order` (types after imports, before
-runtime code) is a house layout, and a shared config is one; hiding it outside `recommended` would only hide it from
-a direct consumer. Its fix is report-only `reorder`. `base` restates it over `TYPED_FILES` to reach
+Both are opinions. An inline shape cannot be imported, extended or documented, so the second use repeats it; `allowIn`
+covers a literal that is a matcher rather than a shape. `interface-order` (types after imports, before runtime code) is
+a house layout, and a shared config is one; hiding it outside `recommended` would only hide it from a direct consumer.
+Its fix is a `reorder`, since where a comment goes is a judgement call. `base` restates it over `TYPED_FILES` to reach
 `<script lang="ts">`.
 
 ### Size limits count code, and a suite has none
@@ -216,15 +216,15 @@ helpers, and the glob is `**/utils/**` because Angular spells the suffix in keba
 are exempt: a suite is as long as its case list. `.astro` is named only with `astro: true`, or a project without
 the parser would lint it.
 
-The workspace meets the same numbers (longest file 438, `utils/` module 694, function 295) and has no cap of its
+The workspace meets the same numbers (longest file 500, `utils/` module 756, function 293) and has no cap of its
 own: a second number would be a standard the published one does not state.
 
 ### Magic numbers in source only
 
 `@typescript-eslint/no-magic-numbers` (core rule off) for script and SFC files; suites, `__mocks__/`, e2e,
 `*.config.*` and `constants.ts` exempt, since `constants.ts` is where a number gets its name. Allowed: `-1`, `0`,
-`1`, `2`; `detectObjects: true`. Measured on the workspace: these options give 82 findings, an empty `ignore` 664,
-`[0, 1]` 183.
+`1`, `2`; `detectObjects: false`. Measured on the workspace with it on: these four allowed give 82 findings, an empty
+`ignore` 664, `[0, 1]` 183.
 
 ### Expression complexity in source only
 
@@ -294,19 +294,14 @@ holds that even where the flag is unset.
 Eleven: React, Next.js, Vue, Nuxt, Svelte, Solid, Angular, Astro, React Native through Expo, a Manifest V3
 browser extension, and a TypeScript package with no framework.
 
-Astro and the extension host a UI framework rather than being one. Both take the same `hostedFramework` answer,
-composed from `targets/utils/frameworkUtils.ts` rather than read off the framework's record, because those records
-are app-shaped and a host needs only the narrow set that varies. Svelte's host entry is the bare
-`@sveltejs/vite-plugin-svelte`, since a host owns its entry.
-
-Every target exports a builder, `(answers: Answers) => TargetRecord`, called fresh each time, even where it reads
-no answer, and suites call it inside each `it`. A record held as a module constant runs its helpers at import,
-which Stryker counts as static and tests with every test (2175 of 3162 mutants static as constants, 509 as
-builders). Only module-level data stays static.
+Astro and the extension host a UI framework rather than being one. Both take the same `hostedFramework` answer, each
+with its own `hostedFramework/<value>/` folders rather than the framework's shell, because a shell is app-shaped and a
+host needs only the narrow set that varies. Svelte's host entry is the bare `@sveltejs/vite-plugin-svelte`, since a
+host owns its entry.
 
 ### The extension target has three axes, and none is a second target
 
-A `browser` (`chrome`/`firefox`), a surface list and an optional hosted framework move one record rather than
+A `browser` (`chrome`/`firefox`), a surface list and an optional hosted framework move one shell rather than
 forking it.
 
 **The browser decides the manifest shape and the ambient types, not the bundler.** `crx` builds both, so a
@@ -318,8 +313,8 @@ starter files, the build inputs and the coverage excludes. Absent means popup an
 still describes its project. A devtools-only extension is normal. A panel needs a Rollup input of its own, since
 the manifest names only the devtools page.
 
-The manifest is **emitted rather than templated** (two axes reach it, twelve combinations of one shape) and
-birth-only, since a real manifest is the project's within a week.
+The manifest is **folded from the shares rather than templated**, since two axes reach its one shape, and birth-only,
+since a real manifest is the project's within a week.
 
 **The hosted framework** decides what a component is, which Vite plugin runs ahead of `crx`, and which layer lints.
 
@@ -328,60 +323,53 @@ Extension entry HTML stays at the repo root: the browser resolves pages against 
 ### React Router framework mode is a router value; Nuxt is a target
 
 `router: 'react-router-framework'` is the third value of React's `router` answer: the same library with its build,
-route modules and typegen on, and React already asks the router question. The emitted `react-router.config.ts`
+route modules and typegen on, and React already asks the router question. Its `react-router.config.ts`
 sets `appDirectory: 'src'` and `ssr: true`.
 
 Nuxt changes as many fields (solution-style tsconfig, no Vite config, `nuxt prepare`, auto-imports), but Vue asks
 no router or mode question, so a mode would be an invented answer whose two values share almost nothing. It is a
-target, taking what it shares from Vue's tree.
+target, taking what it shares from the Vue layers.
 
 Neither moves the source root: `srcDir` and `appDirectory` are both set, so every glob reads `src/`.
 
 ### Nuxt components lean on auto-imports
 
-A Nuxt component writes `<AppButton>`, `computed`, `ref` and `useRoute` unimported, as a Nuxt project expects.
-The shared Vue sources Nuxt inherits keep their imports for Vue; `inNuxtDialect` drops exactly what Nuxt provides
-at emit time, and the Nuxt-own templates are written that way. `nuxt.config.ts` registers `~/components` with
-`pathPrefix: false`, so a component is named for its file (`AppButton`, not `UiAppButton`), and `extensions:
-['.vue']`, so a StyleX `*.styles.ts` beside one is not registered as a component. Kept imported: `useI18n`
-(vue-i18n is not a Nuxt module here), the views a page names, and every type. Suites keep their imports, and the
-header's suite navigates Nuxt's own router, since Nuxt's `useRoute` reads the app's route, not one a test installs.
-No layer rule fires on an auto-imported name: the typed program reads `.nuxt`'s declarations, and no layer enables
-`no-undef` or `vue/no-undef-components`.
+The Nuxt shell's own components write `<AppMark>`, `computed` and `useRoute` unimported, as a Nuxt project expects. The
+layers it shares with Vue keep their imports, since Vue reads the same files. `nuxt.config.ts` registers `~/components`
+with `pathPrefix: false`, so a component is named for its file (`AppButton`, not `UiAppButton`), and `extensions:
+['.vue']`, so a StyleX `*.styles.ts` beside one is not registered as a component. Kept imported: `useI18n` (vue-i18n is
+not a Nuxt module here), the views a page names, and every type. Suites keep their imports, and the header's suite
+navigates Nuxt's own router, since Nuxt's `useRoute` reads the app's route, not one a test installs. No layer rule fires
+on an auto-imported name: the typed program reads `.nuxt`'s declarations, and no layer enables `no-undef` or
+`vue/no-undef-components`.
 
 ## The templates
 
 ### How a template is laid out
 
-**One file per axis, never per combination.** React's Contact demo crosses form, data layer and Zod (eighteen
-combinations) as one file per axis, joined by seams: `useSubmitContact()` has one signature in every api spelling,
-`ROUTES` is one array for the header, the route table and the no-router switch, and the router lives in `App`.
-`starterSourceEmitter` refuses two starter files for one destination under one answer set.
+**One file per axis, never per combination.** React's Contact demo crosses form, data layer and Zod as one file per
+axis, joined by seams: `useSubmitContact()` has one signature in every api spelling, and the router lives in `App`.
+The `path-collision` check refuses two files for one destination under one answer set.
 
-**TanStack Router builds its tree from the one route list.** File-based routing would be a second list of pages
-and a generated file per combination. The cost is a route tree not statically known, so a link is checked against
-`string`.
+**TanStack Router routes by file.** Its CLI writes `src/routeTree.gen.ts`, so a link is checked against the project's
+own paths. The header still reads the one `ROUTES` list, so a page is named in both.
 
-**`shared` names a tree, not a flag.** `StarterFile.shared` is `true` (`starter-source/shared/`, the framework-free
-tree) or a target id (that target's tree, as Next reads `shared: 'react'`). Framework-free logic is shared even when
-its module is not: language matching, cookies, contact endpoints, query options and validation each live once
-under `shared/`, and only the framework shell stays per target. A copy of framework-free logic in two targets is a
-defect. Anything with a framework in it is not shared. The emitter rewrites a shared file's relative imports to
-the target's naming, so naming alone never justifies a copy. Contact endpoints sit in `apis/`, the one layer that
-knows HTTP, since the standard bars a service from importing an api.
+**A shell names the layers it reads**, in its share's `layers`: `shared` is framework-free, and `bindings/`, `app/` and
+`kit/` hold a framework. Framework-free logic is shared even when its module is not: language matching, contact
+endpoints and validation each live once under `shared/`, and only the framework shell stays per target. A copy of
+framework-free logic in two targets is a defect. A layer file is placed under the target's own naming and folders
+(`fetchExtendedUtils.ts` is `fetch-extended-utils.ts` on Angular), so naming alone never justifies a copy. Contact
+endpoints sit in `apis/`, the one layer that knows HTTP, since the standard bars a service from importing an api.
 
-**A template names its own asset under each project's convention.** `StarterFile.source` lets one asset land
-under two names (`fetchExtendedUtils.ts` is `fetch-extended-utils.ts` on Angular).
-
-**The asset path is the destination path**, under the answer that gates it; `registry.test.ts` resolves every
-derived asset against disk across every answer.
+**A shell file's path is its destination path**, under the folders of the answers that gate it.
 
 ### Every starter file carries a suite
 
 A generated project gates at 100% with `src/**` included, so a starter file without a suite fails the gate it is
-born with. So `StarterTest` has the same `when` as its file; a suite covers what it renders, so there are fewer
-suites than files; a hook usable only in a component is covered through one; a file with no runtime (a
-`*.stylex.ts` table) is excluded. The contact button carries no in-flight label, since testing it is a race.
+born with. A suite sits in a `testing/<runner>/` folder beside its file's, so one answer gates both; a suite covers what
+it renders, so there are fewer suites than files; a hook usable only in a component is covered through one; a
+`*.stylex.ts` table has no runtime and is excluded. The contact button carries no in-flight label, since testing it is a
+race.
 
 ### Every component sits in a directory named for it
 
@@ -390,15 +378,16 @@ its suite and its stylesheet. Vue and Nuxt prefix `App` (`AppButton`, `AppMark`)
 `vue/multi-word-component-names` is an error and a single word collides with an HTML element. Route files stay as
 the router names them, since there the filename is the URL.
 
-### The colocated stylesheet is imported globally, never from a `<style>` block
+### The colocated stylesheet is global, never a `<style>` block
 
-Angular, Svelte and Vue scope local styles, so a shared class would not reach a component with a `<style>`
-block. The style entry imports each colocated stylesheet; nothing goes in `<style>`.
+Angular, Svelte and Vue scope local styles, so a shared class would not reach a component with a `<style>` block. A
+component's `X.styles.ts`, or the component itself, imports its `X.css`, and Angular's `styles.css` imports each one;
+nothing goes in `<style>`.
 
 ### Per-target notes
 
-- **Astro hydrates only the contact island.** No router answer and no app-wide provider. `isCurrentPath` exists
-  because Astro serves `/about` and `/about/` as one page.
+- **Astro hydrates only the contact island**, which ships with a form library alone. No router answer and no app-wide
+  provider. `isCurrentPath` exists because Astro serves `/about` and `/about/` as one page.
 - **The extension popup is built node by node**, not from markup: a CSP gives no reason to trust markup, and
   querying back out of `innerHTML` is a guard the 100% gate cannot cover. The mark lives in `lib/mark/`.
 - **React Native's shell is under coverage**, rendered through `expo-router/testing-library`.
@@ -410,16 +399,13 @@ block. The style entry imports each colocated stylesheet; nothing goes in `<styl
   forever. Svelte's binding is a plain `.ts` module rather than a rune file for one boolean.
 - **A component's props type lives in a plain module**, since a `.ts` import from a `.svelte` or `.vue` file is
   `any` under lint's compiler.
-- **Angular's `angular.json` is emitted rather than templated**: it carries the project's name.
 
-The form, Zod and data answers are demonstrated on every target with a contact page, React Native reusing React's
-hooks. Angular always renders one on Reactive Forms. On Astro the contact island is the hosted framework's own page
-inside a `ContactIsland` that brings its provider (an island is its own root), and under languages the page hands
-it the build-time words as a prop and the island follows `<html lang>`, so no i18n library ships to it. Astro's
-Solid host inlines `solid-js` in vitest and runs @solidjs/vite-plugin with `refresh: false`, or coverage stops at 95%
-branches. The extension, the library and Astro hosting nothing have no contact page (`noContactPage`), so the
-form, data and mocking questions are not asked there. The extension installs the form library without a demo and
-Nuxt declares its stores without a counter, on purpose.
+The form, data and mocking answers are demonstrated on a contact page, which every target but the extension and the
+library has; those two are not asked the three questions. Under a form library Astro's is the hosted framework's own
+page inside a `ContactIsland` that brings its provider (an island is its own root); the page hands it the build-time
+words as a prop and the island follows `<html lang>`, so no i18n library ships to it. Under Astro Actions the page is
+rendered on demand through the Node adapter and ships no island. Astro's Solid host inlines `solid-js` in vitest and
+runs @solidjs/vite-plugin with `refresh: false`, or coverage stops at 95% branches.
 
 ## The starter page
 
@@ -434,20 +420,21 @@ one that swaps view state is a `<button>`, so the no-router build renders button
 
 ### Layout, routes and components
 
-A header with the name and the routes, and a centred hero. Routes: Home (mark, name, lede, one live control),
-Contact (when a form library is chosen), About (the gate, the standard, `sync`), Version (the stack and the
+A header with the name and the routes, and a centred hero. Routes: Home (mark, name, lede, a counter under a store
+library), Contact, About (the gate, the standard, `sync`), Version (the stack and the
 recorded answers). The form is a page, not a hero control: two fields turn the hero into a dashboard.
 
 The components (`Button`, `TextInput`, `Mark`, `AppHeader`, `StatusPage`) are derived from those pages, not chosen
 as a kit. `TextInput` takes `multiline` rather than a second `TextArea`. A section label or a key-and-value row is a
-class, not a component: no props, no behaviour. Under languages every web target adds `LanguageSelect` and
-`CodeText`. Three exceptions: Astro's `LanguageSelect` is a plain `.astro` component, since islands ship only with a
-form; Astro has no `Button` without one; Angular always has `TextInput`, its contact page being always on.
+class, not a component: no props, no behaviour. Every web target adds `LanguageSelect` and `CodeText`, whatever the
+languages. Astro differs, since its islands ship only with a form library: `LanguageSelect` and `CodeText` are plain
+`.astro` components, and Astro Actions has a `FormField` and a `SubmitButton` in place of `TextInput` and `Button`.
 
 ### The mark
 
 A beam with three lines that drift out of alignment and snap back: slow decay reads as drift, fast correction as the
-fix. Pure CSS and SVG; React Native ships it static rather than pay for `react-native-svg` and Reanimated.
+fix. Pure CSS and SVG on the web; React Native draws it with Views and Reanimated, which it installs anyway, rather than
+pay for `react-native-svg`.
 
 **The hero carries it, the header does not.** A header ships to the project's users, and a tool's mark there
 advertises linteljs without the project choosing to. A placeholder mark is refused too: an empty slot is more
@@ -457,14 +444,13 @@ honest.
 
 A render error and an unrouted path, each caught by the framework's own mechanism, land on one `StatusPage` per
 framework: the code, one line (once, in `src/config/statuses.ts`), "Try again" on a crash and "Go home" always.
-"Go home" is a full load, so a crash leaves no state behind. Its styles are `base.css`, which ships under every
-answer, so nothing varies by styling.
+"Go home" is a full load, so a crash leaves no state behind.
 
 A status ships only where something can produce it: a 404 needs a router, a 403 a loader, a server, or a boundary
 that can tell a refusal from a crash. On client boundaries that is `ForbiddenError` in `statusUtils.ts`, shown with
 no retry. A server render's error arrives without its class, so Next and React Router framework mode recognise it
-client-side only. Astro (static output: a crash fails the build) and the extension (no framework boundary) have no
-crash page; Next's `forbidden()` is experimental and unused.
+client-side only. The extension has no framework boundary and no crash page. Astro's `500.astro` answers only a page
+rendered on demand, since a crash in a static one fails the build. Next's `forbidden()` is experimental and unused.
 
 `ErrorBoundary` exists only where the framework has no boundary of its own (React, Vue, Solid), and `RouteError`
 only under a router that hands its error to a route component (React Router, TanStack Router). The rest use the
@@ -504,19 +490,18 @@ Router. Angular's `src/config/` replaces `src/environments/`. The extension has 
 
 ### File naming
 
-Each record's `naming` and `folderNaming` are composed from the globs in `targets/constants.ts`, matched with
-`micromatch@4`, which `check-file` uses; `namingUtils.test.ts` pins the strings, and an edited glob needs a fresh
-probe.
+Each shell's `naming` and `folderNaming` sit under `eslint` in its `share.json`. `check-file` matches them with
+`micromatch@4`, so an edited glob needs a fresh probe.
 
 - **A component file is anything but camelCase.** File-based routers own spellings no positive convention accepts
   (`page`, `_layout`, `+page@(app)`, `[slug]`, `(tabs)`); a negative rule admits them and still rejects a camelCase
   component.
 - **Tests carry no filename key; declarations carry their own.** `check-file` applies every matching key, so a test
   beside an SFC could satisfy nothing.
-- **A route directory is exempt from the script rule only**, since `+page.server.ts` is the framework's name.
-- **Angular is one kebab-case key with no exclusions.**
-- **Router folder segments are granted only where a file-based router exists or is plausible**: the React family
-  and SvelteKit.
+- **A route directory is exempt from the script rule only**, since `+layout.server.ts` is the framework's name.
+- **Angular is one kebab-case key, declarations and `utils/` aside.**
+- **Router folder segments are granted only where a file-based router exists or is plausible**: every target but
+  Vue, Angular, the extension and the library.
 
 ## Answers
 
@@ -533,14 +518,14 @@ consumer re-impose the exclusion.
 
 ### Form, bindings, and the React test
 
-At most one form library. React Hook Form is offered only where the target renders with React, which
-`rendersWithReact` asks, since Next and React Native are their own `framework` values. Bindings follow the
-rendering framework, not the target: an Astro site hosting React gets the React binding, a plain extension none.
+At most one form library, or the framework's own form. React Hook Form is offered only where the target renders with
+React: React, Next, React Native and an Astro site hosting it. Bindings follow the rendering framework, not the target:
+an Astro site hosting React gets the React binding.
 t3-env is `@t3-oss/env-core` except on Next, whose package reads `process.env` the App Router way.
 
 ### The styling answer
 
-`styling: 'tailwind' | 'stylex'`, absent meaning plain CSS; a target offers what it can run. Angular has no
+`styling: 'tailwind' | 'stylex' | 'css'`, plain CSS by default; a target offers what it can run. Angular has no
 StyleX: upstream documents no Angular path, and an answer this repo would invent and own is not supported. React
 Native has no StyleX (`react-strict-dom` is not production ready) and gets Tailwind through NativeWind 5;
 NativeWind 4 is refused for pinning Tailwind 3 against the latest-only non-goal.
@@ -555,40 +540,41 @@ Next case; the tailwind cases exit at once). Fixed upstream in facebook/stylex#1
 [facebook/stylex#1836](https://github.com/facebook/stylex/issues/1836), not released past 0.19.1. Drop the line
 once the bump carries the fix.
 
-**The markup does not change with the answer.** Every page uses semantic classes and `starter.css` ships in every
-case; `@theme inline` and `defineVars` both point at `tokens.css`. The accepted cost: **the starter shows neither
-idiom**. Per-system markup would be about 160 files, each page kept three times.
+**The elements do not change with the answer, only how they are styled.** Plain CSS names semantic classes, and Tailwind
+and StyleX each spell a component's `X.styles.ts`, so the starter shows the idiom that was chosen. Its cost, a styles
+file per component per system, is written by the gate from one table each (`tailwind-styles`, `css-markup`); `@theme
+inline` and `defineVars` both point at `tokens.css`.
 
 **The token vocabulary is the coming UI kit's**, web and React Native both. Several web spellings do not cross to
 React Native, which argues for the kit's token layer being TypeScript that emits both.
 
 ### The data answer
 
-`data: 'tanstack-query' | 'rtk-query'`, absent meaning the api layer is called directly; two cache layers in one
-project is a combination the answer's shape refuses.
+`data: 'tanstack-query' | 'rtk-query' | 'fetch'`, `fetch` meaning the api layer is called directly; two cache layers in
+one project is a combination the answer's shape refuses.
 
-- **`rtk-query` requires `store: redux-toolkit`**, by the value's own `only`, which both the prompt and the parser
+- **`rtk-query` requires `store: redux-toolkit`**, by the value's own `requires`, which both the prompt and the parser
   read. One predicate, so they cannot disagree.
 - **`tanstack-query` is offered with every store.**
-- **Either works with either form.** The form binds inputs; the data layer owns submit state.
+- **Either works with any form.** The form binds inputs; the data layer owns submit state.
 
-Without MSW the contact api resolves locally, so it works offline, in CI, in a popup and on React Native. Under
+Without MSW the contact api resolves locally, so it works offline, in CI and on React Native. Under
 `rtk-query` it is an endpoint injected into `baseApi` (a `queryFn` without MSW), since a plain function would throw
 away RTK Query's cache and hooks. The store registers the api's reducer and middleware: RTK Query's design, not
 hidden.
 
 ### The api edge
 
-**`fetchExtendedUtils.ts` ships on every project**: the one place that speaks HTTP. It returns parsed JSON or
-throws `ApiError`, so there is no `response.ok` to forget. The body is typed `object` because the type floor
+**`fetchExtendedUtils.ts` ships on every target but the library**: the one place that speaks HTTP. It returns parsed
+JSON or throws `ApiError`, so there is no `response.ok` to forget. The body is typed `object` because the type floor
 refuses `unknown` shapes and type arguments are all or nothing. Query strings use `qs` in `repeat` format, since
 `URLSearchParams` stringifies arrays as `a,b`; Angular lists `qs` in `allowedCommonJsDependencies`.
 
 **MSW (`mocking: 'msw'`) makes an api layer demonstrable.** The boundary moves rather than the call site, so the
-code under test is the code that ships. `onUnhandledFrame: 'error'`, since an unhandled request is a test
+code under test is the code that ships. A suite sets `onUnhandledFrame: 'error'`, since an unhandled request is a test
 reaching the network. The worker starts in development only and is not awaited (nothing posts before a person
 sends the form), except in Nuxt's plugin, which Nuxt awaits anyway. SvelteKit's `server.fs.allow` gains
-`__mocks__`, or the worker's import is a 403. The extension starts none: it fetches nothing under `/api`.
+`__mocks__`, or the worker's import is a 403. The extension is not asked: it fetches nothing under `/api`.
 
 The project's own install script copies the worker (`msw init`, reading `msw.workerDirectory`), not msw's
 postinstall: that one swallows its errors, reads the manifest where the install ran, and a warm pnpm store
@@ -601,30 +587,30 @@ key's `<key>Msw` twin takes its place under MSW, and every twin is dropped, so n
 
 **The accessor takes each framework's own word**: `useExtendedQuery` on React (values) and Vue (refs, since an
 unwrapped ref is a snapshot), `createExtendedQuery` on Solid (accessors, since Solid tracks reads) and Svelte,
-`injectExtendedQuery` on Angular (signals, in an injection context). Astro and the extension get the adapter and
-no accessor, since their binding is the hosted framework's.
+`injectExtendedQuery` on Angular (signals, in an injection context). Astro gets the provider and
+no accessor, since its binding is the hosted framework's.
 
 **RTK Query gets `base/baseApi.ts` and no accessor.** `createApi` generates a named hook per endpoint. Domain slices
 use `injectEndpoints`, because two `createApi` calls are two caches with invisible tags.
 
 ### The store answer
 
-A store is a `choice` in `questions.json` whose values the target's shell replaces with its own `stores` list. It
-installs a dependency and nothing else. Absent means the framework's own state. The extension is not asked: an MV3
+A store is a `choice` in `questions.json`, and a shell offers the values its `store/` folder holds, the framework's own
+state among them. The extension is not asked: an MV3
 service worker dies between events, so state belongs in `chrome.storage`. Angular offers SignalStore only: it is
 NgRx's signal-first API, and its Events plugin covers the Flux style, so classic `@ngrx/store` would be a second
 vocabulary.
 
 ### The router answer
 
-Only React has a `routers` slot (`react-router`, `react-router-framework`, `tanstack-router`). Next, SvelteKit,
+Only React is asked (`react-router`, `react-router-framework`, `tanstack-router`, or a single page). Next, SvelteKit,
 Nuxt, Expo and Astro route by file; Vue and Angular install their router unconditionally; Solid's is a `pnpm add`.
 
 ### The languages answer
 
-`--languages` takes any subset of `en`, `ar`, `ja`, `ko`, `zh-CN`, `zh-TW`, default none, so a project without it is
-byte-identical to one from before the answer existed. A choice always ships English, the fallback. Only a target
-whose record carries `i18n` parts is asked.
+`--languages` takes any subset of `en`, `ar`, `ja`, `ko`, `zh-CN`, `zh-TW`, default none. English always ships, the
+fallback, through the same library and `LanguageSelect`, so a language added later is a locale file and a line in
+`src/i18n/config.ts`. Only a target with an `i18n` place is asked.
 
 - **One library per framework, the most used and maintained**: i18next with react-i18next (React, React Native),
   next-intl, vue-i18n (Vue, Nuxt), Paraglide JS (SvelteKit), @solid-primitives/i18n. Angular, Astro and the
@@ -634,12 +620,11 @@ whose record carries `i18n` parts is asked.
   writer, so a first visit does not pass for a choice.
 - **Every target detects through one `lookupTags`**: script tags read as regions (`zh-Hant`, `zh-HK`, `zh-MO` as
   `zh-TW`). i18next's detector matched `zh-Hant` to `zh-CN`.
-- **`src/i18n/config.ts` is emitted, everything else is a template**, each translated file a `translated` pair.
+- **`src/i18n/config.ts` is written from the answers; everything else is a template.**
 - **Shared tables hold keys, not text**, so every framework translates the same table; text around a command is
   one key through `Trans`, so the command keeps its `<code>` in any word order.
-- **The contact rules return keys, not text.** English stays in `CONTACT_TEXT` for a project with no languages.
-- **What stays English**: the gate's `runs`, the recorded answer labels (facts the generator emits), and the home
-  page, not yet translated.
+- **The contact rules return keys, not text.** `CONTACT_TEXT` names the keys they may return.
+- **What stays English**: the gate's `runs` and the recorded answers' values, facts the generator writes.
 - **Direction follows the language.** `<html lang dir>` on init and every change; the CSS uses logical properties
   only.
 - **A server-rendered target serves the chosen language on the first byte**: React Router framework mode, Next,
@@ -735,12 +720,11 @@ its own switch, off; framework mode runs none; React Native keeps `babel-preset-
 
 ### Jest and jest-expo, not Vitest
 
-React Native's suites run on Jest through `jest-expo`'s default preset, the runner Expo ships and tests against,
-rather than a 0.1.x single-maintainer Vitest plugin. The trade is stability, and the 100% gate still holds.
-The record's `testRunner` picks the runner and `testing` records it, `jest` here, so the config names what runs.
-`vitest` on React Native is refused like `jest` elsewhere, since nothing offers it there; only a schema 1 record,
-written before `jest` existed, reads its `vitest` as `jest`. An unanswered `testing` (a flag left out, the prompt's
-first pick) takes the target's runner. `Platform.OS` is a runtime read, so `jest.replaceProperty` covers a web branch.
+React Native's suites run on Jest through `jest-expo`'s default preset, the runner Expo ships and tests against, rather
+than a 0.1.x single-maintainer Vitest plugin. The trade is stability, and the 100% gate still holds. The shell's
+`testing/` folder offers the one runner and `testing` records it, `jest` here, so the config names what runs. `vitest`
+on React Native is refused like `jest` elsewhere, since nothing offers it there. `Platform.OS` is a runtime read, so
+`jest.replaceProperty` covers a web branch.
 
 The accepted costs:
 
@@ -767,7 +751,7 @@ naming both; rewriting its lint and tsconfig for Jest would strand suites `sync`
 `expo export` for ios, android and web, which needs no Xcode or Android SDK.
 
 **No test file under `src/app/`, ever.** expo-router collects every `.ts`/`.tsx` there as a route, and its `ignore`
-option cannot be written in `app.json`; a suite there breaks the web and ios exports. Route suites sit in `src/`,
+option cannot be written in the app config; a suite there breaks the web and ios exports. Route suites sit in `src/`,
 named for the route flattened (`app-tabs-index.test.tsx`). Change `build` or this layout only with a green `e2e`
 run behind it.
 
@@ -787,7 +771,7 @@ entry, never `logFilters`.
 
 Xcode 27's SDK refuses to launch an app without the UIScene life cycle
 ([expo/expo#46664](https://github.com/expo/expo/issues/46664)). Expo SDK 58's project template adopts it, so
-`app.json` carries no opt-in: `expo-build-properties`' `ios.enableSceneSupport` is a no-op there that only warns.
+`app.config.ts` carries no opt-in: `expo-build-properties`' `ios.enableSceneSupport` is a no-op there that only warns.
 
 Android on JDK 24+ fails in `configureCMakeDebug` (Prefab's bundled JNA warning is taken as a failure), and no
 committed flag reaches that process. React Native builds on JDK 17, so a starter config plugin writes
@@ -862,13 +846,13 @@ install-script gate, so supporting it meant a row in every manager table. The fl
 
 `--layout monorepo` writes N projects, 1 to 20, each an App (a framework target) or a Package (the `typescript`
 target), root tooling aside. A project's kind and directory derive from its `target`, never recorded, so no state
-can disagree: an App lives in `apps/<name>/`, a Package in `packages/<name>/`. The emitters do not know the
-layout; one move in the registry rebases their paths. A single layout is the same shape, `projects` of one, and
-writes the bytes it always did.
+can disagree: an App lives in `apps/<name>/`, a Package in `packages/<name>/`. A project is built at bare paths, then
+moved under its directory, so nothing that writes a file knows the layout. A single layout is the same shape,
+`projects` of one.
 
 - **Workspace keys and project keys.** `layout`, the manager and its version, the Node version, `typeSafety`,
   `agents` and `plugins` are asked once and sit at the top of `linteljs.config.json`; every other answer belongs
-  to a project under `projects`. `plugins` is offered when any project offers it.
+  to a project under `projects`. `plugins` is offered with any agent.
 - **Names.** The workspace name follows the npm-name rule and names the root `<name>-workspace`. A project name is
   kebab-case, unique, and not the root's, since it is both the directory and the package name.
 - **A terminal asks one project after another**: the layout, how many projects, then each one's name, framework and
@@ -1004,25 +988,26 @@ construct is denied outside a commit message. It is a guardrail, not a sandbox.
 
 A plugin's `settings.json` cannot set `statusLine`, so both badges go in the generated `.claude/settings.json`; a
 project's own wins on `create --existing`. The ceiling is `hooks/contextCeiling.tsx` in the plugin's mod, since a
-classic hook could not hold it: it ran on `PostToolUse`, after the tool, where `decision: "block"` only hands Claude
-a reason, and it read a transcript Claude Code writes behind the conversation, so agents ran on to 156K to 186K. The
-mod reads each loop's prompt size from its `turn.step` usage (input plus cache read and written), and on
-`tool.call` warns a subagent once past `context_warn_tokens`; past `context_ceiling_tokens` it runs
-`context_wrap_up_calls` more calls (10 by default), each told how many are left and that they are for committing
-passing work and the resume note, since a refusal at once also refused that commit, then refuses every call before
-it runs (a guard with `.catch`: a failed guard refuses a subagent's call too, and passes the main session's on, since
-refusing it would lock the user out of their own session). The user is told once when a subagent or the main
-session passes the ceiling; dropping back under clears each and resets the count, kept in `linteljs.context`. A task's `tokenCount` sums all its output, so it is not read. A
-plugin names one hooks module, so `register.tsx` registers the check band and the ceiling. The limits are plugin
-options, which Claude Code reads from user settings alone (a project's entries are ignored), so they are the
-machine's default and a project overrides them with `CONTEXT_WARN_TOKENS` and `CONTEXT_CEILING_TOKENS` in its
-settings `env`, read through `$.env.get`; a value that is not a positive integer is ignored for the option. A status
-line command gets no options, so the badges colour by the same two env vars, else the defaults, and a subagent row
-reads its own transcript. The number is always printed, so colour is never the only cue.
+classic hook could not hold it: it ran on `PostToolUse`, after the tool, where `decision: "block"` only hands Claude a
+reason, and it read a transcript Claude Code writes behind the conversation, so agents ran on to 156K to 186K. The mod
+reads each loop's prompt size from its `turn.step` usage (input plus cache read and written), and on `tool.call` warns a
+subagent once past `context_warn_tokens`; past `context_ceiling_tokens` it runs `context_wrap_up_calls` more calls (10
+by default), each told how many are left and that they are for committing passing work and the resume note, since a
+refusal at once also refused that commit, then refuses every call before it runs (a guard with `.catch`: a failed guard
+refuses a subagent's call too, and passes the main session's on, since refusing it would lock the user out of their own
+session). The user is told once when a subagent or the main session passes the ceiling; dropping back under clears each
+and resets the count, kept in `linteljs.context`. A task's `tokenCount` sums all its output, so it is not read. A plugin
+names one hooks module, so `register.tsx` registers the check band, the ceiling and the tool guards. The limits are
+plugin options, which Claude Code reads from user settings alone (a project's entries are ignored), so they are the
+machine's default and a project overrides them with `CONTEXT_WARN_TOKENS` and `CONTEXT_CEILING_TOKENS` in its settings
+`env`, read through `$.env.get`; a value that is not a positive integer is ignored for the option. A status line command
+gets no options, so the badges colour by the same two env vars, else the defaults, and a subagent row reads its own
+transcript. The number is always printed, so colour is never the only cue.
 
 ### The commit gate and the generated-file guard
 
-`commitGateHook.ts` holds a `git commit` until `check` has passed on the tree it would commit. It answers `ask`, not
+The gate holds a `git commit` until `check` has passed on the tree it would commit: `toolGuards.tsx` in a project,
+`commitGateHook.ts` in this workspace. It answers `ask`, not
 `deny`: the user sees the reason in a permission prompt and can allow that one commit. Claude Code refuses an `ask`
 that nobody can answer (`claude -p`, `--permission-prompts none`, `permissions.denyInsteadOfPrompting`), and the
 reason reaches the agent instead; measured with `claude -p` 2.1.330 in the default, `auto`, `dontAsk` and
@@ -1049,10 +1034,9 @@ belongs in the generator. linteljs writes no marker of its own.
 
 ### The check band, in the same plugin
 
-`hooks/checkBand.tsx` draws the check state in the `AbovePrompt` band, registered with the context ceiling by
-`hooks/register.tsx`, the one module `hooks.json` names. It sits in the linteljs plugin rather than
-its own because an older Claude Code ignores `modules` beside command hooks but drops a plugin holding `modules`
-alone. Codex refuses `modules`, so its manifest names `hooks/codexHooks.json`, written when Codex is chosen.
+`hooks/checkBand.tsx` draws the check state in the `AbovePrompt` band, registered by `hooks/register.tsx`, the one
+module `hooks.json` names. Codex refuses `modules`, so its manifest names `hooks/codexHooks.json`, written when Codex is
+chosen.
 
 Generated projects ignore `plugins/linteljs/**` in ESLint and exclude it from `tsconfig.json`, since the band
 imports `claude-code`, which only the engine provides; the hooks are typechecked and tested here. A project gets the
@@ -1126,8 +1110,8 @@ what a value means.
 
 A ring is named for what its members are, or for the world it reaches. A subject is a kebab-case directory with one
 entry named for it, its suite, its own `constants.ts` and `utils/`. The entry takes the singular of whatever names
-the kind: the ring (`targets/` gives `reactTarget`), the group where one changes it (`disk/read/` gives
-`projectShapeReader`), or nothing where a ring has no one kind (`terminal/cli/cli.ts`).
+the kind: the ring (`spawns/` gives `gitSpawn`), the group where one changes it (`choices/read/` gives
+`catalogReader`), or nothing where a ring has no one kind (`terminal/argv/argv.ts`).
 
 `src/meta.test.ts` holds every ring in one table against `src/rings.ts`, since the assertions are identical, and
 refuses a barrel export nothing outside the ring takes.
@@ -1137,8 +1121,8 @@ the export (`baseLayer.ts` exports `base`): renaming an export would be a breaki
 `meta.test.ts` holds the tsdown entries to `exports` one to one, since a subpath with no entry builds, typechecks
 and publishes.
 
-**`templates/` is laid out as the destination.** `project/` is what a project receives, `fragments/` pieces joined
-into one file, `schemas/` the published mirror.
+**`templates/` is laid out as the destination.** `project/` is what every project receives, `workspace/` what a monorepo
+adds, `shells/` each target's files, `fragments/` the rule bodies, `schemas/` the published mirror.
 
 ### One code file, one test file
 
@@ -1252,8 +1236,8 @@ bump the three package versions, and the two constants that mirror them
 git switch -c v1.2.0 && git push -u origin v1.2.0
 ```
 
-`ci` and `release` start from that push. `release` waits for `ci`, runs the gates too slow for
-`ci`, publishes all three, then writes the tag and the GitHub release. Nothing releases off `main`.
+`ci` and `release` start from that push. `release` waits for `ci`, runs the gate, the plugin's security audit and the
+smoke tests, publishes all three, then writes the tag and the GitHub release. Nothing releases off `main`.
 
 - **One version across three packages.** One product with a one-way dependency; independent versions would be a
   matrix nothing tests. The run refuses if any package disagrees with the branch.
@@ -1279,22 +1263,24 @@ exemption whose measurement is missing here is one to delete.
 
 ### Ignores
 
-`dist/`, `coverage/`, `.vitest/`, `.smoke/`, `.compat/` and `reports/` are tool output (CI's coverage shards, the
-`smoke` and `compat` scratch installs, Stryker's HTML).
+`dist/`, `coverage/`, `.smoke/`, `.compat/` and `reports/` are tool output (the `smoke` and `compat` scratch installs,
+Stryker's HTML).
 
 `__mocks__/fixtures/` is deliberately defective input for `eslint-config`'s tests (a cycle, an unawaited promise,
 an SFC pair that cannot parse without the composed layers); linting it reports the defect each exists to trigger.
 
-`packages/eslint-config/src/typegen.d.ts` is generated ("Rule names and options are generated, and
-committed") and rewritten on every gate run, so a fix to it is overwritten. Linted, its 22,579 lines report 21,921 errors, 19,320 of them fixable style (mostly
-`@stylistic/member-delimiter-style` and `quotes`) and 2,279 `@linteljs/no-inline-object-types`.
+`packages/eslint-config/src/typegen.d.ts` is generated ("Rule names and options are generated, and committed") and
+rewritten on every gate run, so a fix to it is overwritten. Linted, its 26,567 lines report 27,122 errors, 23,774 of
+them fixable style (mostly `@stylistic/member-delimiter-style` and `quotes`) and 3,041
+`@linteljs/no-inline-object-types`.
 
-The template trees under `templates/{app,bindings,kit,shared,ui,shells}/**` are shipped source, never imported
+The template trees under `templates/{app,bindings,kit,shared,shells}/**` are shipped source, never imported
 here. Each imports a framework this workspace does not install, or a path or alias (`@i18n`) only the generated
 project has, so every import is unresolvable. A generated project's own `eslint .` judges them. Measured on
-`templates/{app,bindings,kit,shared,ui,shells}/**`: 8,961 findings in 638 of 731 linted files, 8,377 of them `no-unsafe-*` or
-unresolved. `templates/codegen/**` holds the `tailwind-styles` and `css-markup` input tables, whose class strings are
-copied verbatim into the generated files: linted, 13 findings in 5 of 22 files, all `@stylistic/max-len`.
+those trees: 11,861 findings in 841 of 989 linted files, 11,213 of them `no-unsafe-*` or
+unresolved. `templates/codegen/` holds the `tailwind-styles` and `css-markup` input tables, whose class strings are
+copied verbatim into the generated files: linted, 13 findings in 5 of 22 files, all `@stylistic/max-len`. Its
+`compose-sources/` are the same shipped source in pieces.
 
 The two Claude Code mods (the shipped check band under `packages/create/templates/project/plugins/linteljs/` and
 `.claude/skills/linteljs/`) import `claude-code`, which only the engine provides. `pnpm mod-types` has the pinned
@@ -1320,8 +1306,8 @@ The decisions the mod's code cannot show:
 - **Stale worktrees warn, never deny**: one may belong to another session's live agent. A HEAD ahead of
   `origin/HEAD` adds an `ff-only` note, since a new worktree starts at origin's default branch.
 - **A refused note is swallowed**, so the spawn goes ahead.
-- **No guard carries a `.catch`.** The engine drops a hook that throws and the call goes on, which is what a
-  `.catch` would do (measured both ways under `claude plugin test`).
+- **Every guard carries a `.catch` that denies.** The engine drops a hook that throws and lets the call through, so a
+  guard that failed would otherwise allow what it exists to refuse.
 
 ### `'**/utils/*.ts': '*Utils'`
 
@@ -1351,10 +1337,10 @@ notice that carries no finding and advises a layout this workspace deliberately 
 
 ### `@linteljs/workspace/create-rings`
 
-The inner rings reach nothing outward. Among the inner three the direction follows `INNER_RINGS` order. The zones are built from the ring
-lists in `packages/create/src/rings.ts`, so a new ring is a line there. A route through the package barrel is a
-cycle `import-x/no-cycle` already reports. It lives here, not in a layer, because the ring names are this
-package's. Scoped to source; the suites keep the inner order through `create-rings-tests`.
+The inner rings reach nothing outward. Among the inner three the direction follows `INNER_RINGS` order. The zones are
+built from the ring lists in `packages/create/src/rings.ts`, so a new ring is a line there. It lives here, not in a
+layer, because the ring names are this package's. Scoped to source; the suites keep the inner order through
+`create-rings-tests`.
 
 ### `@linteljs/workspace/create-worlds`
 
@@ -1375,12 +1361,12 @@ read their fixtures and stay outside it.
 
 Banned in every package: there was never lodash to migrate from, and its looser signatures only make a wrong call
 typecheck. Measured: strict `sortBy` takes no `string[]` while `/compat`'s does, and taking it would replace
-`localeCompare(left, right, 'en')` with a default comparison that reorders mixed case and moves the bytes of
-`plugins/linteljs/managed.json`.
+`localeCompare(left, right, 'en')` with a default comparison that reorders mixed case and moves the bytes of a written
+file.
 
 `base` carries the ban. A later block naming `no-restricted-imports` replaces earlier options wholesale, so
 `create-worlds`, the last block naming it for `packages/create/src/**`, repeats the compat pattern. Probed: a compat
-import and a `node:fs` import in an emitter are each reported.
+import and a `node:fs` import in `assemble/` are each reported.
 
 ### `@linteljs/workspace/create-config-data`
 
@@ -1420,7 +1406,7 @@ one by one so a new site is added on purpose.
 ### `@linteljs/workspace/rule-tester`
 
 `RuleTester.run()` registers cases at module scope, so `sonarjs/no-empty-test-file` finds no `it` call: forced on,
-25 of 26 rule suites report. Wrapping the run in `describe(...)` does not satisfy it either.
+22 of 24 rule suites report. Wrapping the run in `describe(...)` does not satisfy it either.
 
 ### `@linteljs/workspace/e2e-source`
 
@@ -1483,9 +1469,9 @@ The root config gates; a package's own coverage block is ignored under `projects
 than a key per package, since a glob key takes its files out of the global thresholds and leaves an unnamed folder
 ungated.
 
-Beyond `src/`, the include takes package scripts' `utils/` and every `utils/` under
-`packages/create/templates/project/`: shipped hook and gate logic is security code. Entries stay out, since their
-suites spawn them under `node`, where v8 sees nothing; every decision is in the `utils/`. Nothing else is excluded.
+Beyond `src/`, the include takes every `utils/` under `packages/create/templates/project/`: shipped hook and gate logic
+is security code. Entries stay out, since their suites spawn them under `node`, where v8 sees nothing; every decision is
+in the `utils/`. Suites, declarations and `types.ts`, which have no runtime, are the only exclusions.
 
 ## Still open
 
