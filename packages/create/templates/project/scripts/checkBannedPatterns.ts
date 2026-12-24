@@ -1,4 +1,5 @@
-// `create --existing` rewrites this file but carries over your `PROJECT_BANNED` and `PROJECT_SKIPPED` lists.
+// `create --existing` asks before it replaces a changed copy of this file, and keeps yours as a `.bak`: copy your
+// `PROJECT_BANNED` and `PROJECT_SKIPPED` lists from it.
 import { argv, exit } from 'node:process';
 
 import {

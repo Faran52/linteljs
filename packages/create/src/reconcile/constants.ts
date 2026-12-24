@@ -212,6 +212,15 @@ export const ADDITION_POLICY: readonly PolicyEntry[] = [
   ...POLICY,
 ];
 
+// Under --existing the first three may be the project's own work. Every other owned path is ours by name, where a sync
+// would delete a `.bak`, or linteljs.config.json, whose answers the run read and writes back.
+export const EXISTING_POLICY: readonly PolicyEntry[] = [
+  { pattern: 'src/config/linteljs.ts' },
+  { pattern: 'scripts/**' },
+  { pattern: '.husky/**' },
+  ...POLICY,
+];
+
 // Our own names, relative to the workspace root; a file outside them is never deleted, one beside ours included.
 export const REMOVABLE: readonly string[] = [
   '.github/instructions/linteljs-*',

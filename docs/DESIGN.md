@@ -885,7 +885,8 @@ on disk, and `apply/` writes the difference.
 
 - `create` compares every path, each under its `POLICY` (`reconcile/constants.ts`): `owned` is rewritten, `birth-only`
   is written once, `merged` keeps the project's entries, and a path with no kind asks before it is replaced.
-- `create --existing` compares what `STANDARD` lists and the agent files, each under its `POLICY`. The rest is a
+- `create --existing` compares what `STANDARD` lists and the agent files, each under its `EXISTING_POLICY`, which asks
+  where an `owned` path may be the project's own work: `scripts/`, `.husky/` and `src/config/linteljs.ts`. The rest is a
   starter's, and a starter planted in a project that has its own source would only be deleted. Recorded answers win over
   answer flags, which the run names as not used.
 - `sync` builds the same Tree from the recorded answers, for every project, so no other project's rule reads as stale,

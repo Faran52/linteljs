@@ -81,6 +81,28 @@ it('moves an ESLint config of another spelling aside for ours', () => {
   }]);
 });
 
+it.each([
+  ['conflict', '.husky/pre-commit'],
+  ['conflict', '.husky/commit-msg'],
+  ['conflict', 'scripts/checkBannedPatterns.ts'],
+  ['conflict', 'src/config/linteljs.ts'],
+  ['conflict', 'tsconfig.json'],
+  ['update', 'linteljs.config.json'],
+  ['update', 'plugins/linteljs/hooks/hooks.json'],
+  ['update', '.cursor/rules/linteljs-testing.mdc'],
+])('makes one %s of a %s that differs', (kind, path) => {
+  const tree = treeOf(path);
+  const world: World = new Map([[path, 'old\n']]);
+  const changes = standardRun(tree, world, []);
+
+  expect(changes).toStrictEqual([{
+    kind,
+    path,
+    content: 'new\n',
+    needsApproval: kind === 'conflict',
+  }]);
+});
+
 // A new tooling file is in STANDARD or here, so none is left out of --existing unseen.
 const STARTER_ONLY = [
   'app.config.ts',
