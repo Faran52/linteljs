@@ -12,6 +12,7 @@ import { catalogsReader } from '@choices/read/catalogs/catalogsReader';
 import { manifestReader, type Question } from '@choices/read/manifest/manifestReader';
 import { targetOf } from '@choices/utils/shellUtils';
 import { TEMPLATES_ROOT } from '@disk';
+import { nameAsk } from '@prompt/ask/name/nameAsk';
 import { projectAsk } from '@prompt/ask/project/projectAsk';
 import { projectsAsk } from '@prompt/ask/projects/projectsAsk';
 import { type RawProject, type RawProjects } from '@resolve/types';
@@ -23,6 +24,7 @@ import {
   packageVersion,
   parseCliArgs,
   projectDirError,
+  projectNameError,
   usage,
 } from '../argv/argv';
 import { defaultsPrompter } from '../defaults-prompter/defaultsPrompter';
@@ -147,7 +149,8 @@ export const main = async (argv: readonly string[], given: Partial<MainDeps> = {
     throw new Refused(host);
   }
 
-  const { name } = options;
+  const isUnnamed = options.name === '' && !options.yes;
+  const name = isUnnamed ? await nameAsk(deps.prompter, 'Project name', projectNameError) : options.name;
   const directory = resolve(deps.cwd, unscopedName(name));
   const directoryName = basename(directory);
   const projects = options.yes

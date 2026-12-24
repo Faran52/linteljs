@@ -24,7 +24,7 @@ export const USAGE_TAIL = `
 A list is comma-separated or the flag repeated.
 
 Without a terminal, create needs --yes or an answer flag; a name alone exits 1.
-With no name it takes the directory's.
+With no name a terminal run asks for one, and any other takes the directory's.
 
 sync, run in the root of a workspace linteljs wrote, rewrites plugins/linteljs/ and
 the agent files without asking. It asks before each of: the @linteljs/* versions

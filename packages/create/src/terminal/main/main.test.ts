@@ -6,11 +6,12 @@ import {
   writeFile,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { stdout } from 'node:process';
 
 import { scriptedPrompter } from '@mocks/scriptedPrompter';
 import { silentPrinter } from '@mocks/silentPrinter';
+import { kebabCase } from 'es-toolkit';
 import {
   afterEach,
   beforeEach,
@@ -135,6 +136,65 @@ afterEach(async () => {
 });
 
 describe('a create run', () => {
+  it('asks a terminal run with no name for one first, and writes under it', async () => {
+    const { prompter, messages } = scriptedPrompter({ 'Project name': ['My App', 'shop'] });
+
+    await main(['--no-install'], depsOf({
+      prompter,
+      isTerminal: true,
+    }));
+
+    const written = await readdir(root);
+    const opening = messages.slice(0, 3);
+
+    expect(written).toEqual(['shop']);
+
+    expect(opening).toEqual([
+      'Project name',
+      'Project name',
+      'Repository layout',
+    ]);
+  });
+
+  it('takes the directory\'s name for a run that asks nothing and names none', async () => {
+    await main(['--yes', '--no-install'], depsOf());
+
+    const manifest = await readFile(join(root, 'package.json'), 'utf8');
+    const directory = basename(root);
+    const expected = kebabCase(directory);
+
+    expect(manifest).toContain(`"name": "${expected}"`);
+  });
+
+  it('writes a scoped name into <cwd>/<name>, and keeps the scope in package.json', async () => {
+    await main([
+      '@acme/app',
+      '--yes',
+      '--no-install',
+    ], depsOf());
+
+    const manifest = await readFile(join(root, 'app', 'package.json'), 'utf8');
+    const page = await readFile(join(root, 'app', 'index.html'), 'utf8');
+
+    expect(manifest).toContain('"name": "@acme/app"');
+    expect(page).toContain('<title>app</title>');
+  });
+
+  it('keeps the scope of a monorepo in its root package.json alone', async () => {
+    await main([
+      '@acme/shop',
+      '--no-install',
+      '--project',
+      'web',
+    ], depsOf());
+
+    const manifest = await readFile(join(root, 'shop', 'package.json'), 'utf8');
+    const member = await readFile(join(root, 'shop', 'apps', 'web', 'package.json'), 'utf8');
+
+    expect(manifest).toContain('"name": "@acme/shop-workspace"');
+    expect(member).toContain('"name": "web"');
+  });
+
   it('writes the shell and its linteljs.config.json into <cwd>/<name>', async () => {
     const sink = silentPrinter();
 
@@ -185,35 +245,6 @@ describe('a monorepo of three projects', () => {
 
     return argv;
   };
-
-  it('writes a scoped name into <cwd>/<name>, and keeps the scope in package.json', async () => {
-    await main([
-      '@acme/app',
-      '--yes',
-      '--no-install',
-    ], depsOf());
-
-    const manifest = await readFile(join(root, 'app', 'package.json'), 'utf8');
-    const page = await readFile(join(root, 'app', 'index.html'), 'utf8');
-
-    expect(manifest).toContain('"name": "@acme/app"');
-    expect(page).toContain('<title>app</title>');
-  });
-
-  it('keeps the scope of a monorepo in its root package.json alone', async () => {
-    await main([
-      '@acme/shop',
-      '--no-install',
-      '--project',
-      'web',
-    ], depsOf());
-
-    const manifest = await readFile(join(root, 'shop', 'package.json'), 'utf8');
-    const member = await readFile(join(root, 'shop', 'apps', 'web', 'package.json'), 'utf8');
-
-    expect(manifest).toContain('"name": "@acme/shop-workspace"');
-    expect(member).toContain('"name": "web"');
-  });
 
   it('writes and records every project, asking nothing', async () => {
     const prompter = answering('unasked');

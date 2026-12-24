@@ -12,6 +12,7 @@ import {
   type CliOptions,
   packageVersion,
   parseCliArgs,
+  projectNameError,
   usage,
 } from './argv';
 import { CLI_OPTIONS } from './constants';
@@ -389,6 +390,16 @@ describe('argumentError', () => {
     const error = errorOf('Bad');
 
     expect(error).toBe(PROJECT_RULE);
+  });
+});
+
+describe('projectNameError', () => {
+  it('refuses an empty name, which no argument gives but a prompt can', () => {
+    const empty = projectNameError('');
+    const given = projectNameError('@acme/app');
+
+    expect(empty).toMatch(/^Project name must be/u);
+    expect(given).toBeUndefined();
   });
 });
 

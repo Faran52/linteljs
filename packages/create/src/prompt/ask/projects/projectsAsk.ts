@@ -8,6 +8,7 @@ import { type Prompter } from '@terminal';
 
 import { NO_SHELL } from '../../constants';
 import { uncancelled } from '../../utils/cancelUtils';
+import { nameAsk } from '../name/nameAsk';
 import { projectAsk } from '../project/projectAsk';
 import { questionsAsk } from '../questions/questionsAsk';
 
@@ -29,23 +30,6 @@ const countAsk = async (prompter: Prompter): Promise<number> => {
   const count = uncancelled(prompter, answer);
 
   return Number(count);
-};
-
-const nameAsk = async (
-  prompter: Prompter,
-  position: number,
-  taken: readonly string[],
-  nameErrorOf: NameErrorOf,
-): Promise<string> => {
-  const answer = await prompter.text({
-    message: `Project ${String(position)} name`,
-    initialValue: '',
-    validate: (value) => {
-      return nameErrorOf(value, taken);
-    },
-  });
-
-  return uncancelled(prompter, answer);
 };
 
 // The layout, then each project in turn, one prompt at a time; a monorepo's workspace questions come once, last.
@@ -74,7 +58,9 @@ export const projectsAsk = async (
   const taken: string[] = [];
 
   const namedAsk = async (position: number): Promise<RawProject> => {
-    const name = await nameAsk(prompter, position, taken, nameErrorOf);
+    const name = await nameAsk(prompter, `Project ${String(position)} name`, (value) => {
+      return nameErrorOf(value, taken);
+    });
     const answered = await projectAsk(prompter, projectQuestions, laidOut);
 
     taken.push(name);

@@ -103,12 +103,8 @@ export const parseCliArgs = (argv: readonly string[], questions: readonly Questi
 };
 
 // A directory name was never chosen as a package name.
-const projectNameError = (name: string): string | undefined => {
-  if (name === '' || isValidProjectName(name)) {
-    return undefined;
-  }
-
-  return `Project name must be ${PROJECT_NAME_RULE}.`;
+export const projectNameError = (name: string): string | undefined => {
+  return isValidProjectName(name) ? undefined : `Project name must be ${PROJECT_NAME_RULE}.`;
 };
 
 const directoryNameError = (name: string): string => {
@@ -227,7 +223,9 @@ export const argumentError = (options: CliOptions): string | undefined => {
     return `Unexpected argument${plural}: ${unexpectedArguments.join(', ')}`;
   }
 
-  return existingError(options) ?? addError(options) ?? projectsError(options) ?? projectNameError(options.name);
+  const nameError = options.name === '' ? undefined : projectNameError(options.name);
+
+  return existingError(options) ?? addError(options) ?? projectsError(options) ?? nameError;
 };
 
 export const usage = (questions: readonly Question[]): string => {
