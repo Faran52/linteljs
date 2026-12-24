@@ -186,6 +186,35 @@ describe('a monorepo of three projects', () => {
     return argv;
   };
 
+  it('writes a scoped name into <cwd>/<name>, and keeps the scope in package.json', async () => {
+    await main([
+      '@acme/app',
+      '--yes',
+      '--no-install',
+    ], depsOf());
+
+    const manifest = await readFile(join(root, 'app', 'package.json'), 'utf8');
+    const page = await readFile(join(root, 'app', 'index.html'), 'utf8');
+
+    expect(manifest).toContain('"name": "@acme/app"');
+    expect(page).toContain('<title>app</title>');
+  });
+
+  it('keeps the scope of a monorepo in its root package.json alone', async () => {
+    await main([
+      '@acme/shop',
+      '--no-install',
+      '--project',
+      'web',
+    ], depsOf());
+
+    const manifest = await readFile(join(root, 'shop', 'package.json'), 'utf8');
+    const member = await readFile(join(root, 'shop', 'apps', 'web', 'package.json'), 'utf8');
+
+    expect(manifest).toContain('"name": "@acme/shop-workspace"');
+    expect(member).toContain('"name": "web"');
+  });
+
   it('writes and records every project, asking nothing', async () => {
     const prompter = answering('unasked');
 

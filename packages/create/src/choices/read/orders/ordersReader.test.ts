@@ -51,7 +51,7 @@ it('reads one order per project, a single layout\'s named for the repository', a
   expect(orders).toMatchObject([{
     name: 'repo',
     answers: {
-      ...omit(plan.workspace, ['name']),
+      ...omit(plan.workspace, ['name', 'packageName']),
       target: 'vite-react',
       testing: 'vitest',
     },

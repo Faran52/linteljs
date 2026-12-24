@@ -1,6 +1,6 @@
-import { basename, join } from 'node:path';
+import { join } from 'node:path';
 
-import { isString } from 'es-toolkit';
+import { isString, omit } from 'es-toolkit';
 
 import { parsedAs } from '@utils/objectUtils';
 
@@ -38,11 +38,11 @@ export interface Existing {
   install: boolean;
 }
 
-const nameOf = async (root: string): Promise<string> => {
+const nameOf = async (root: string): Promise<string | undefined> => {
   const text = await readIfPresent(join(root, 'package.json'));
   const name = parsedAs(text, isShare)?.['name'];
 
-  return isString(name) && isValidProjectName(name) ? name : basename(root);
+  return isString(name) && isValidProjectName(name) ? name : undefined;
 };
 
 // On the manager and the answers the config records.
@@ -136,8 +136,8 @@ export const existingRun = async (
 
   await projectRun({
     raw: {
-      ...raw,
-      workspaceName,
+      ...omit(raw, ['workspaceName']),
+      ...(workspaceName === undefined ? {} : { workspaceName }),
     },
     questions,
     catalogOf,

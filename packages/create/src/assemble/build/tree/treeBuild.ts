@@ -18,7 +18,6 @@ import {
 } from '@resolve/types';
 
 import {
-  NAME_TOKEN,
   type Tree,
   type TreeProject,
   type TreeWrite,
@@ -67,6 +66,7 @@ import {
 import { isShippedFor } from './utils/pluginUtils';
 import { readmeWriteOf } from './utils/readmeUtils';
 import {
+  namedOf,
   overriddenBy,
   rootRecordedOf,
   rootToolingOf,
@@ -80,6 +80,7 @@ export type TextReader = (path: string) => Promise<string | null>;
 // over those.
 export interface ProjectSelection {
   name: string;
+  packageName: string;
   dir: string;
   target: string;
   project: Drawn;
@@ -264,7 +265,7 @@ const workspaceRead = async (root: string, common: Share, host: Host, disk: Disk
 const projectSelectionOf = async (
   root: string,
   questions: readonly Question[],
-  host: Host,
+  host: PlannedWorkspace,
   project: PlannedProject,
   workspace: WorkspaceRead | null,
   common: Share,
@@ -300,6 +301,7 @@ const projectSelectionOf = async (
   const share = underlaidShare(under, folded);
   const selection: ProjectSelection = {
     name: project.name,
+    packageName: host.layout === 'single' ? host.packageName : project.name,
     dir: project.dir,
     target,
     project: projectDrawn,
@@ -489,19 +491,10 @@ const workspaceBuild = async (
   return workspaceWritesOf(host, workspace, projects, rootFiles);
 };
 
-// The name token in the root's files is the workspace's name, and in a project's its own.
-const namedOf = (writes: readonly TreeWrite[], name: string): TreeWrite[] => {
-  return writes
-    .map((write) => {
-      const content = write.content.replaceAll(NAME_TOKEN, name);
-
-      return writeOf(write.path, content, write.source);
-    });
-};
-
 const memberWritesOf = (
   {
     name,
+    packageName,
     dir,
     own,
   }: ProjectBuilt,
@@ -514,7 +507,7 @@ const memberWritesOf = (
       return writeOf(path, write.content, write.source);
     });
 
-  return namedOf(moved, name);
+  return namedOf(moved, name, packageName);
 };
 
 const treeProjectOf = ({
@@ -568,7 +561,7 @@ export const selectionBuild = async (
     .flatMap((project) => {
       return memberWritesOf(project, projectFiles);
     });
-  const located = [...members, ...namedOf(atRoot, host.name)];
+  const located = [...members, ...namedOf(atRoot, host.name, host.packageName)];
   const ruleTexts = await textFilesOf(rules.files, read);
   const agentWrites = agentWritesOf(projects, host.packageManager, ruleTexts, located);
   const readme = readmeWriteOf(host, questions, projects, located);

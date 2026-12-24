@@ -11,9 +11,9 @@ import { type Plan, type PlannedProject } from '@resolve/types';
 import type { Answers } from '@config/types';
 
 const entryOf = (workspace: Plan['workspace'], { name, answers }: PlannedProject): ConfigEntry => {
-  // The workspace name only names the root package; the record keeps each project's own.
+  // The workspace names only name the root package; the record keeps each project's own.
   const flat = {
-    ...omit(workspace, ['name']),
+    ...omit(workspace, ['name', 'packageName']),
     ...answers,
   };
 

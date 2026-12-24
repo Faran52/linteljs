@@ -1,8 +1,10 @@
+import { posix } from 'node:path';
+
 import { pick } from 'es-toolkit';
 
 import { type Host } from '@config/types';
 
-import { type TreeWrite } from '../../../../verify/constants';
+import { NAME_TOKEN, type TreeWrite } from '../../../../verify/constants';
 import { type Drawn } from '../../../read/drawer/drawerReader';
 import { installRecordedOf, installShareOf } from '../../../utils/installUtils';
 import {
@@ -24,6 +26,7 @@ import {
   keyedOf,
   managerFilesOf,
   packageJsonOf,
+  writeOf,
 } from './generatedUtils';
 
 // What a monorepo writes at the workspace root and into each project's dir, and the share the root .gitignore reads.
@@ -56,6 +59,17 @@ const pathsOf = (writes: readonly TreeWrite[]): Set<string> => {
     });
 
   return new Set(paths);
+};
+
+// The name token in the root's files is the workspace's name, and in a project's its own; a package.json may scope it.
+export const namedOf = (writes: readonly TreeWrite[], name: string, packageName = name): TreeWrite[] => {
+  return writes
+    .map((write) => {
+      const isManifest = posix.basename(write.path) === 'package.json';
+      const content = write.content.replaceAll(NAME_TOKEN, isManifest ? packageName : name);
+
+      return writeOf(write.path, content, write.source);
+    });
 };
 
 // Each override takes the place of the write at its path.

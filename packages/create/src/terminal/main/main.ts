@@ -5,6 +5,8 @@ import {
   stdout,
 } from 'node:process';
 
+import { unscopedName } from '@utils/nameUtils';
+
 import { Refused } from '@choices/errors/refused/refusedError';
 import { catalogsReader } from '@choices/read/catalogs/catalogsReader';
 import { manifestReader, type Question } from '@choices/read/manifest/manifestReader';
@@ -145,12 +147,13 @@ export const main = async (argv: readonly string[], given: Partial<MainDeps> = {
     throw new Refused(host);
   }
 
-  const directory = resolve(deps.cwd, options.name);
+  const { name } = options;
+  const directory = resolve(deps.cwd, unscopedName(name));
   const directoryName = basename(directory);
   const projects = options.yes
     ? await flaggedProjects(options, questions)
-    : await projectsAsk(deps.prompter, questions, (name, taken) => {
-        return projectDirError(name, directoryName, taken);
+    : await projectsAsk(deps.prompter, questions, (project, taken) => {
+        return projectDirError(project, directoryName, taken);
       });
   const targets = projects
     .map(({ answered }) => {
@@ -161,6 +164,7 @@ export const main = async (argv: readonly string[], given: Partial<MainDeps> = {
   await projectRun({
     raw: {
       directory,
+      ...(name === '' ? {} : { workspaceName: name }),
       projects,
       host,
       install: options.install,

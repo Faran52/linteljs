@@ -191,6 +191,7 @@ const craftedOf = (shell: string, answers: Answered, layout: Layout = 'single'):
   const plan: Plan = {
     workspace: {
       name: 'demo-app',
+      packageName: 'demo-app',
       layout,
       ...HOST,
     },

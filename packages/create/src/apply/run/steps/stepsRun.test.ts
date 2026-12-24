@@ -42,6 +42,7 @@ const contextWith = (steps: readonly Step[]): StepContext => {
     plan: {
       workspace: {
         name: 'app',
+        packageName: 'app',
         layout: 'single',
         packageManager: 'pnpm',
         packageManagerVersion: '12.9.0',

@@ -33,6 +33,7 @@ const CONTEXT: StepContext = {
   plan: {
     workspace: {
       name: 'app',
+      packageName: 'app',
       layout: 'single',
       packageManager: 'bun',
       packageManagerVersion: '1.3.0',

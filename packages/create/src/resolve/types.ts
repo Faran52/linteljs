@@ -21,7 +21,7 @@ export type RawProjects = readonly [RawProject, ...RawProject[]];
 
 export interface RawAnswers {
   readonly directory: string;
-  // An existing workspace's, since a clone may sit in any directory; the directory's by default.
+  // The npm name given or recorded, since a clone may sit in any directory; the directory's by default.
   readonly workspaceName?: string;
   readonly projects: RawProjects;
   readonly host: Host;
@@ -37,6 +37,8 @@ export interface PlannedProject {
 
 export interface PlannedWorkspace {
   readonly name: string;
+  // As given, so a scope reaches package.json, which the directory and the titles drop.
+  readonly packageName: string;
   readonly layout: Layout;
   readonly packageManager: PackageManager;
   readonly packageManagerVersion: string;

@@ -39,6 +39,7 @@ it('plans one project in the target directory with every default filled and all 
   expect(plan).toEqual({
     workspace: {
       name: 'my-app',
+      packageName: 'my-app',
       layout: 'single',
       ...HOST,
     },
@@ -121,6 +122,7 @@ it('takes the host keys from the host, not from the answers', () => {
 
   expect(plan.workspace).toEqual({
     name: 'my-app',
+    packageName: 'my-app',
     layout: 'single',
     ...HOST,
   });
@@ -144,6 +146,7 @@ it('places a monorepo app under apps/ and names the workspace for the directory'
 
   expect(plan.workspace).toEqual({
     name: 'my-app',
+    packageName: 'my-app',
     layout: 'monorepo',
     ...HOST,
   });
@@ -215,6 +218,7 @@ it('plans several projects, each under its own name, folder and answers', async 
 
   expect(plan.workspace).toMatchObject({
     name: 'my-app',
+    packageName: 'my-app',
     layout: 'monorepo',
   });
 
@@ -381,4 +385,21 @@ it('refuses a layout the manifest names but this code does not know', () => {
 
   expect(resolving).toThrow(Refused);
   expect(resolving).toThrow('the answers name no known layout');
+});
+
+it('keeps the npm name given for package.json, and drops its scope from the project', () => {
+  const plan = planResolve({
+    ...RAW,
+    workspaceName: '@acme/my_app',
+  }, questions, () => {
+    return catalog;
+  });
+  const [project] = plan.projects;
+
+  expect(project.name).toBe('my-app');
+
+  expect(plan.workspace).toMatchObject({
+    name: 'my-app',
+    packageName: '@acme/my_app',
+  });
 });

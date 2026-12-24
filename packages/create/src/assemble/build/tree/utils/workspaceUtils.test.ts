@@ -6,12 +6,13 @@ import {
 
 import { type Host, type PackageManager } from '@config/types';
 
-import { type TreeWrite } from '../../../../verify/constants';
+import { NAME_TOKEN, type TreeWrite } from '../../../../verify/constants';
 import { type Drawn } from '../../../read/drawer/drawerReader';
 import { type Share } from '../../../utils/shareUtils';
 import { VERSIONS } from '../constants';
 
 import {
+  namedOf,
   overriddenBy,
   rootRecordedOf,
   rootToolingOf,
@@ -44,6 +45,17 @@ describe('overriddenBy', () => {
       writeOf('b.ts', 'B'),
       writeOf('d.ts', 'D'),
     ]);
+  });
+});
+
+describe('namedOf', () => {
+  it('fills the token with the package name in a package.json, and with the name elsewhere', () => {
+    const writes = [writeOf('apps/web/package.json', NAME_TOKEN), writeOf('README.md', `# ${NAME_TOKEN}`)];
+    const scoped = namedOf(writes, 'web', '@acme/web');
+    const plain = namedOf(writes, 'web');
+
+    expect(scoped).toEqual([writeOf('apps/web/package.json', '@acme/web'), writeOf('README.md', '# web')]);
+    expect(plain).toEqual([writeOf('apps/web/package.json', 'web'), writeOf('README.md', '# web')]);
   });
 });
 

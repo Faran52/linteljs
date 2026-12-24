@@ -62,6 +62,7 @@ export const planResolve = (raw: RawAnswers, questions: readonly Question[], cat
   const { directory, workspaceName: givenName = basename(directory) } = raw;
   const kebabName = projectNameOf(givenName);
   const workspaceName = checkedName(kebabName);
+  const { workspaceName: packageName = workspaceName } = raw;
 
   const projectOf = ({ name = workspaceName, answered }: RawProject): PlannedProject => {
     const { target } = answered;
@@ -110,6 +111,7 @@ export const planResolve = (raw: RawAnswers, questions: readonly Question[], cat
   const plan: Plan = {
     workspace: {
       name: workspaceName,
+      packageName,
       layout: layoutOf(planned.answers),
       ...raw.host,
     },
