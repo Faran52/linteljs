@@ -58,6 +58,7 @@ const TREE: Tree = {
     writeOf('scripts/check.js', 'ours\n'),
     writeOf('vitest.config.ts', 'ours\n'),
     writeOf('next.config.ts', 'ours\n'),
+    writeOf('README.md', 'tsc --noEmit\n'),
     writeOf('package.json', '{ "scripts": { "typecheck": "vue-tsc --noEmit" } }\n'),
     writeOf('tsconfig.json', `${JSON.stringify(OURS, null, 2)}\n`),
   ],
@@ -136,10 +137,13 @@ describe('a project with no config to keep', () => {
   ])('takes %s', (_, texts, folders, expected) => {
     const { contents, notices } = ranOn(texts, new Map(), folders);
     const { compilerOptions, include } = configIn(contents, 'tsconfig.json');
-    const paths = isShare(compilerOptions) ? shareOf(compilerOptions, 'paths') : {};
+    const options = isShare(compilerOptions) ? compilerOptions : {};
+    const paths = shareOf(options, 'paths');
     const aliases = Object.keys(paths);
+    const hasPaths = Object.hasOwn(options, 'paths');
 
     expect(aliases).toStrictEqual(expected);
+    expect(hasPaths).toBe(expected.length > 0);
     expect(include).toStrictEqual(['**/*.ts']);
     expect(contents).not.toHaveProperty(['tsconfig.linteljs.json']);
     expect(notices.size).toBe(0);
@@ -152,7 +156,15 @@ const OWN_RUNNER: World = new Map([['vitest.config.ts', 'mine\n']]);
 
 describe('a library that emits', () => {
   it('keeps its output, and holds our own files in a config beside it', () => {
-    const { contents, notices } = ranOn({ 'tsconfig.json': LIBRARY });
+    const {
+      contents,
+      notices,
+      tree,
+    } = ranOn({ 'tsconfig.json': LIBRARY });
+    const paths = tree.writes
+      .map(({ path }) => {
+        return path;
+      });
     const config = configIn(contents, 'tsconfig.json');
     const { include } = configIn(contents, 'tsconfig.linteljs.json');
 
@@ -171,6 +183,7 @@ describe('a library that emits', () => {
       'scripts/check.ts',
     ]);
 
+    expect(paths).toStrictEqual(uniq(paths));
     expect(contents['package.json']).toContain('"vue-tsc --noEmit"');
 
     expect([...notices]).toStrictEqual([[
@@ -197,6 +210,61 @@ describe('a library that emits', () => {
     expect(contents).toMatchObject(texts);
     expect(read).toStrictEqual(texts);
     expect(notices.size).toBe(0);
+  });
+
+  it.each([
+    [
+      'one it leaves out itself',
+      { exclude: ['vitest.config.ts'] },
+      OWN_RUNNER,
+      ['vitest.config.ts'],
+    ],
+    [
+      'one that reads as ours, and that it holds',
+      {},
+      STARTED,
+      ['node_modules'],
+    ],
+  ])('keeps %s the project\'s own', (_, config, world, excluded) => {
+    const { contents } = ranOn({ 'tsconfig.json': JSON.stringify(config) }, world);
+    const { exclude } = configIn(contents, 'tsconfig.json');
+    const { include } = configIn(contents, 'tsconfig.linteljs.json');
+
+    expect(exclude).toStrictEqual([
+      ...excluded,
+      'eslint.config.ts',
+      'scripts/check.ts',
+      'plugins/linteljs',
+    ]);
+
+    expect(include).toStrictEqual(['eslint.config.ts', 'scripts/check.ts']);
+  });
+
+  it.each([
+    [
+      { compilerOptions: { strict: true } },
+      'references tsconfig.linteljs.json, where ESLint finds linteljs\'s own files',
+    ],
+    [{ references: [{ path: './tsconfig.linteljs.json' }] }, 'gains strict'],
+  ])('says of %j only what it gains', (config, gained) => {
+    const text = JSON.stringify({
+      ...config,
+      include: ['src'],
+    });
+    const { notices } = ranOn({ 'tsconfig.json': text });
+    const notice = notices.get('tsconfig.json');
+
+    expect(notice).toBe(`tsconfig.json keeps your build settings, and ${gained}.`);
+  });
+
+  it('needs the second config where the first may import a .ts and holds none of ours', () => {
+    const text = JSON.stringify({
+      compilerOptions: { allowImportingTsExtensions: true },
+      include: ['src'],
+    });
+    const { contents } = ranOn({ 'tsconfig.json': text });
+
+    expect(contents).toHaveProperty(['tsconfig.linteljs.json']);
   });
 
   it('takes our files out of a config that holds everything, less a build config of its own', () => {
@@ -256,6 +324,7 @@ describe('a config that only references others', () => {
     });
     const root = configIn(contents, 'tsconfig.json');
     const app = configIn(contents, 'tsconfig.app.json');
+    const { include } = configIn(contents, 'tsconfig.linteljs.json');
     const changed = [...notices.keys()];
 
     expect(root).not.toHaveProperty('compilerOptions');
@@ -269,6 +338,30 @@ describe('a config that only references others', () => {
     expect(contents).not.toHaveProperty(['broken.json']);
     expect(changed).toStrictEqual(['tsconfig.app.json', 'tsconfig.json']);
     expect(contents['package.json']).toContain('"vue-tsc -b --noEmit"');
+    expect(contents['README.md']).toBe('tsc --noEmit\n');
+
+    expect(include).toStrictEqual([
+      '*.config.ts',
+      '*.config.mts',
+      'scripts/check.ts',
+    ]);
+  });
+
+  it('changes nothing on a second run', () => {
+    const { contents: first } = ranOn({
+      'tsconfig.app.json': '{ "include": ["src"] }',
+      'tsconfig.json': '{ "files": [], "references": [{ "path": "./tsconfig.app.json" }] }',
+    });
+    const configs = Object.entries(first)
+      .filter(([path]) => {
+        return path.startsWith('tsconfig.');
+      });
+    const texts = Object.fromEntries(configs);
+    const { contents, notices } = ranOn(texts, STARTED);
+
+    expect(configs).toHaveLength(3);
+    expect(contents).toMatchObject(texts);
+    expect(notices.size).toBe(0);
   });
 
   it('puts them on the root where the others extend it', () => {

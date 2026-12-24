@@ -22,9 +22,7 @@ const sourceOf = (pattern: string): string => {
 
 // `src` and `src/**` both stand for everything under it.
 const isMatch = (path: string, pattern: string): boolean => {
-  const folder = pattern
-    .replace(/(?:^|\/)\*\*$/u, '')
-    .replace(/^\.$/u, '');
+  const folder = pattern.replace(/^\.$/u, '');
   const matcher = new RegExp(`^${sourceOf(folder)}(?:/|$)`, 'u');
 
   return folder === '' || matcher.test(path);

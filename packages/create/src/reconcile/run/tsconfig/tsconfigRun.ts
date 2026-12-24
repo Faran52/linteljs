@@ -192,15 +192,13 @@ const isToolingHeld = (configs: Configs, root: Share, ours: readonly string[]): 
     });
 };
 
-// What the root's own options reach: its files, or those of a config that extends it.
-const isRootOwner = (configs: Configs, owners: readonly string[]): boolean => {
+// Whether the root's own options reach another config.
+const isRootExtended = (configs: Configs): boolean => {
   const entries = [...configs];
 
   return entries
     .some(([path, config]) => {
-      const isRoot = path === TSCONFIG || extendsRoot(path, config);
-
-      return isRoot && owners.includes(path);
+      return extendsRoot(path, config);
     });
 };
 
@@ -215,7 +213,7 @@ const mergedOf = (tree: Tree, world: World, tsconfigs: Tsconfigs, root: Share, b
   const isHeld = isToolingHeld(configs, root, ours);
   const moved = isHeld ? [] : ours;
   const aliases = aliasesFor(base, tree, world, tsconfigs);
-  const strictPaths = isRootOwner(configs, owners) ? union([TSCONFIG], owners) : owners;
+  const strictPaths = isRootExtended(configs) ? union([TSCONFIG], owners) : owners;
 
   const mergeOf = (path: string, config: Share): Share => {
     const isStrict = strictPaths.includes(path);

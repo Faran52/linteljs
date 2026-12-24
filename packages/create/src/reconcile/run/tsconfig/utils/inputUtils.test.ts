@@ -70,6 +70,11 @@ describe('isInput', () => {
       true,
     ],
     [
+      'a dot where the file has another letter',
+      { include: ['src.lib'] },
+      false,
+    ],
+    [
       'a name with a dot elsewhere',
       { include: ['src/lib/a.t'] },
       false,

@@ -25,7 +25,10 @@ export const namedPackagesOf = ({ projects }: Tree, named: Answered): string[] =
         .exec(source)?.[0]
         .slice(1);
 
-      return folder !== undefined && folders.includes(folder);
+      return folders
+        .some((named) => {
+          return named === folder;
+        });
     })
     .flatMap(({ share }) => {
       const packages = [...stringsOf(share, 'dependencies'), ...stringsOf(share, 'devDependencies')];

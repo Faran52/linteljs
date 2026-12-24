@@ -20,6 +20,11 @@ const COVERAGE = `coverage: {
 }
 `;
 
+// Its comment names a gate, and its paths are none of a gate's.
+const UNGATED = `// "lint:css"
+roots: ['src/app'],
+`;
+
 const treeOf = (scripts: Readonly<Record<string, string>> = SCRIPTS): Tree => {
   const source = 'shells/next/base';
   const tree: Tree = {
@@ -37,6 +42,11 @@ const treeOf = (scripts: Readonly<Record<string, string>> = SCRIPTS): Tree => {
       {
         path: 'next.config.ts',
         content: COVERAGE,
+        source,
+      },
+      {
+        path: 'jest.config.js',
+        content: UNGATED,
         source,
       },
     ],
@@ -71,6 +81,7 @@ it('points every gate at the folders and files that hold the source', () => {
     manifest,
     config,
     other,
+    ungated,
   ] = writes;
   const scripts = JSON.stringify({
     scripts: {
@@ -88,6 +99,7 @@ it('points every gate at the folders and files that hold the source', () => {
 `);
 
   expect(other?.content).toBe(COVERAGE);
+  expect(ungated?.content).toBe(UNGATED);
 });
 
 it.each([
@@ -101,6 +113,11 @@ it.each([
     sourcesIn([], ['App.tsx']),
     'src/**/*.{ts,vue}\', \'App.tsx',
   ],
+  [
+    'src/ and a root file',
+    sourcesIn(['src'], ['proxy.ts']),
+    'src/**/*.{ts,vue}\', \'proxy.ts',
+  ],
 ])('covers %s', (_, sources, expected) => {
   const { writes } = sourceRun(treeOf(), sources);
   const config = writes
@@ -109,6 +126,7 @@ it.each([
     });
 
   expect(config?.content).toContain(`include: ['${expected}']`);
+  expect(config?.content).toContain("'src/app/layout.tsx', '!src/typings/**'");
 });
 
 describe('emptyGatesOf', () => {
@@ -122,7 +140,11 @@ describe('emptyGatesOf', () => {
   });
 
   it('says where no stylesheet is', () => {
-    const paths = ['app/page.tsx', 'public/reset.css'];
+    const paths = [
+      'app/page.tsx',
+      'app-old/page.css',
+      'public/reset.css',
+    ];
     const notices = emptyGatesOf(treeOf(), paths, sourcesIn(['app'], ['proxy.ts']));
 
     expect(notices).toStrictEqual([
@@ -153,6 +175,23 @@ describe('emptyGatesOf', () => {
     ],
   ])('says nothing with %s', (_, tree, paths) => {
     const notices = emptyGatesOf(tree, paths, sourcesIn(['app'], ['globals.css']));
+
+    expect(notices).toStrictEqual([]);
+  });
+
+  it.each([
+    [
+      'folders alone',
+      sourcesIn(['app']),
+      'app/page.css',
+    ],
+    [
+      'root files alone',
+      sourcesIn([], ['globals.css']),
+      'globals.css',
+    ],
+  ])('says nothing with the stylesheet in %s', (_, sources, path) => {
+    const notices = emptyGatesOf(treeOf(), [path], sources);
 
     expect(notices).toStrictEqual([]);
   });

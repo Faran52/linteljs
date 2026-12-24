@@ -79,6 +79,7 @@ it('follows references to a file or a folder, from the config that lists them', 
       { path: '../lib' },
       { path: '../../out' },
       { prepend: true },
+      { path: 5 },
       'odd',
     ],
   });

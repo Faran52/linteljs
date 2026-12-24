@@ -61,7 +61,10 @@ describe('strictOf', () => {
       },
     };
     const root = strictAt('tsconfig.json', wide);
-    const nested = strictAt('app/tsconfig.json', { include: ['..'] });
+    const nested = strictAt('app/tsconfig.json', {
+      compilerOptions: { outDir: 'out' },
+      include: ['..'],
+    });
     const listed = strictAt('tsconfig.json', { exclude: ['node_modules', 'demo'] });
 
     expect(root['exclude']).toStrictEqual([
@@ -75,6 +78,7 @@ describe('strictOf', () => {
 
     expect(nested['exclude']).toStrictEqual([
       '../node_modules',
+      'out',
       '../eslint.config.ts',
       '../scripts/check.ts',
       '../plugins/linteljs',
@@ -136,6 +140,21 @@ describe('strictOf', () => {
         compilerOptions: { noEmit: true },
       },
       undefined,
+    ],
+    [
+      'beside its own in one that extends another',
+      'tsconfig.json',
+      {
+        extends: './base.json',
+        compilerOptions: {
+          noEmit: true,
+          paths: { '@/*': ['./src/*'] },
+        },
+      },
+      {
+        '@/*': ['./src/*'],
+        ...ALIASES,
+      },
     ],
     [
       'not where they start from another folder',
@@ -245,8 +264,14 @@ describe('toolingOf', () => {
 });
 
 it('names the options that changed', () => {
-  const names = changedOptionsOf({ compilerOptions: { strict: false } }, {
+  const names = changedOptionsOf({
     compilerOptions: {
+      strict: false,
+      lib: ['esnext'],
+    },
+  }, {
+    compilerOptions: {
+      lib: ['esnext'],
       strict: true,
       noEmit: true,
     },

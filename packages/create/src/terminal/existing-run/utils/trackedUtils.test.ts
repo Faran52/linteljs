@@ -39,10 +39,11 @@ afterEach(async () => {
 
 it('lists what git would track, less what .gitignore names', async () => {
   gitSpawn(['init'], { cwd: root });
+  gitSpawn(['add', '.gitignore'], { cwd: root });
 
   const paths = await trackedPaths(root);
 
-  expect(paths).toStrictEqual(['.gitignore', 'app/page one.ts']);
+  expect(paths).toStrictEqual(['app/page one.ts', '.gitignore']);
 });
 
 it('lists every file where there is no repository', async () => {

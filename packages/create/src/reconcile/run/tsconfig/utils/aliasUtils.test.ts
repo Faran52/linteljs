@@ -29,6 +29,16 @@ const TREE: Tree = {
       content: 'resolve: { tsconfigPaths: true }\n',
       source: 'shells/vite-react/base',
     },
+    {
+      path: 'playwright.config.ts',
+      content: 'export default {};\n',
+      source: 'shared/e2e/playwright',
+    },
+    {
+      path: 'package.json',
+      content: '{ "devDependencies": { "vite-tsconfig-paths": "^6.0.0" } }',
+      source: 'assemble/write/package-json',
+    },
   ],
   projects: [],
 };
@@ -47,7 +57,11 @@ it('names the folder each alias of ours reads', () => {
 it.each<[string, World, Share]>([
   [
     'no build config of its own',
-    new Map([['tsconfig.json', '{}']]),
+    new Map([
+      ['package.json', '{}'],
+      ['playwright.config.ts', 'export default {};'],
+      ['tsconfig.json', '{}'],
+    ]),
     { '@lib/*': ['./src/lib/*'] },
   ],
   [
