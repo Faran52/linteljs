@@ -152,10 +152,13 @@ export const projectOf = async (system: HookSystem, cwd: string): Promise<Projec
   return project;
 };
 
+const scratchOf = (system: HookSystem, project: Project): string => {
+  return system.join(project.directory, 'index');
+};
+
 // The work tree as a tree object, built in a copy of the real index so the real one is never touched: untracked
 // files join it, ignored ones do not unless already tracked, and unchanged files are not rehashed.
-const writeTree = async (system: HookSystem, project: Project): Promise<string> => {
-  const scratch = system.join(project.directory, 'index');
+const writeTree = async (system: HookSystem, project: Project, scratch: string): Promise<string> => {
   await system.makeDirectory(project.directory);
   await system.remove(scratch);
 
@@ -174,8 +177,10 @@ const writeTree = async (system: HookSystem, project: Project): Promise<string> 
 };
 
 export const treeOf = async (system: HookSystem, project: Project): Promise<string | undefined> => {
+  const scratch = scratchOf(system, project);
+
   return await attempt(() => {
-    return writeTree(system, project);
+    return writeTree(system, project, scratch);
   });
 };
 
@@ -437,8 +442,9 @@ const needsNoCheck = async (system: HookSystem, project: Project, last: CheckRec
     bases.push(last.tree);
   }
 
+  const scratch = scratchOf(system, project);
   const free = await attempt(async () => {
-    const tree = await writeTree(system, project);
+    const tree = await writeTree(system, project, scratch);
 
     for (const base of bases) {
       const since = await docsOnlySince(system, project, tree, base);
