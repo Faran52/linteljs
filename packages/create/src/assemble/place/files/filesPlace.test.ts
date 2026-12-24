@@ -72,6 +72,7 @@ describe('filesPlace', () => {
   it('kebabs each file name, not its directories, and swaps the test suffix', () => {
     const files = [
       fileOf('ui/text-input/TextInput.styles.ts'),
+      fileOf('ui/text-input/TextInput.styles.test.ts'),
       fileOf('apis/contact/contactEndpoints.spec-helper.ts'),
       fileOf('apis/contact/contactEndpoints.test.ts'),
       fileOf('i18n/i18n.ts'),
@@ -82,6 +83,7 @@ describe('filesPlace', () => {
 
     expect(paths).toEqual([
       'src/app/ui/text-input/text-input.styles.ts',
+      'src/app/ui/text-input/text-input.styles.spec.ts',
       'src/lib/apis/contact/contact-endpoints.spec-helper.ts',
       'src/lib/apis/contact/contact-endpoints.spec.ts',
       'src/i18n/i18n.ts',
@@ -125,6 +127,17 @@ describe('filesPlace', () => {
     expect(api?.source).toBe('/templates/apis/contact/contactApi.ts');
     expect(endpoints?.text).toBeUndefined();
     expect(barrel?.text).toBe("export { Button } from './button.styles';");
+  });
+
+  it('spells a file by its own placed name beside a directory of the same name with no index', () => {
+    const files = [
+      fileOf('apis/contact/contactApi.ts', "import { textOf } from '../../utils/statusText';"),
+      fileOf('utils/statusText.ts'),
+      fileOf('utils/statusText/messages.ts'),
+    ];
+    const api = filesPlace(files, ANGULAR).at(0);
+
+    expect(api?.text).toBe("import { textOf } from '../../utils/status-text';");
   });
 
   it('points alias specifiers at the placed files through the unit\'s tsconfig paths', () => {
@@ -180,16 +193,27 @@ describe('filesPlace', () => {
     expect(api?.text).toBe(expected);
   });
 
-  it('refuses a layer file importing through an alias outside the core names', () => {
+  it.each([
+    [
+      '@store/*',
+      './src/lib/store/*',
+      '@store/counter',
+    ],
+    [
+      '@store',
+      './src/lib/store/index.ts',
+      '@store',
+    ],
+  ])('refuses a layer file importing through %s, outside the core names', (key, directory, specifier) => {
     const share: Share = {
       ...NEXT,
-      tsconfig: { compilerOptions: { paths: { '@store/*': ['./src/lib/store/*'] } } },
+      tsconfig: { compilerOptions: { paths: { [key]: [directory] } } },
     };
-    const files = [fileOf('apis/contact/contactApi.ts', "import { store } from '@store/counter';")];
+    const files = [fileOf('apis/contact/contactApi.ts', `import { store } from '${specifier}';`)];
 
     expect(() => {
       return filesPlace(files, share);
-    }).toThrow('apis/contact/contactApi.ts imports @store/counter through @store, which is not a core alias');
+    }).toThrow(`apis/contact/contactApi.ts imports ${specifier} through @store, which is not a core alias`);
   });
 
   it.each([

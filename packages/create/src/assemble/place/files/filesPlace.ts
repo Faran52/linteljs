@@ -37,12 +37,9 @@ interface Placed {
 
 interface Move extends TextFile, Placed {}
 
-interface Alias {
-  key: string;
-  directories: string[];
-}
-
 const RELATIVE_SPECIFIER = /(["'])(\.\.?\/[^\n"']*)\1/g;
+
+const ALIAS_SPECIFIER = /(["'])(@[^\n"']*)\1/g;
 
 const NAMINGS = new Set(['camel', 'kebab']);
 
@@ -99,7 +96,7 @@ const placedPathOf = (path: string, {
   }
 
   const [stem, extension] = stemOf(posix.basename(rest));
-  const suffixed = extension.replace(/^\.test\./, `${tests}.`);
+  const suffixed = extension.replace('.test.', `${tests}.`);
   const named = kebab
     ? stem
         .replaceAll(/([\da-z])([A-Z])/g, '$1-$2')
@@ -149,16 +146,27 @@ const withoutExtension = (path: string): string => {
   return path.slice(0, path.length - posix.extname(path).length);
 };
 
+const withoutStar = (pattern: string): string => {
+  return pattern.slice(0, -1);
+};
+
 // Each file's path, its path without its extension, and an index file's directory, to its placed form.
-const specifierTargetsOf = (moves: readonly (readonly [string, string])[]): Map<string, string> => {
+const specifierTargetsOf = (
+  moves: readonly Move[],
+  from: (move: Move) => string | undefined,
+): Map<string, string> => {
   const targets = new Map<string, string>();
 
-  for (const [path, to] of moves) {
-    targets.set(path, to);
-    targets.set(withoutExtension(path), withoutExtension(to));
+  for (const move of moves) {
+    const path = from(move);
 
-    if (posix.basename(path).startsWith('index.')) {
-      targets.set(posix.dirname(path), posix.dirname(to));
+    if (path !== undefined) {
+      targets.set(path, move.to);
+      targets.set(withoutExtension(path), withoutExtension(move.to));
+
+      if (posix.basename(path).startsWith('index.')) {
+        targets.set(posix.dirname(path), posix.dirname(move.to));
+      }
     }
   }
 
@@ -166,111 +174,67 @@ const specifierTargetsOf = (moves: readonly (readonly [string, string])[]): Map<
 };
 
 // The unit's composed `tsconfig.compilerOptions.paths`, the one alias source.
-const aliasesOf = (share: Share): Alias[] => {
+const aliasPathsOf = (share: Share): Share => {
   const tsconfig = shareOf(share, 'tsconfig');
   const compilerOptions = shareOf(tsconfig, 'compilerOptions');
-  const paths = shareOf(compilerOptions, 'paths');
 
+  return shareOf(compilerOptions, 'paths');
+};
+
+// Of the `@ui/*` keys that match, the longest, as tsc picks.
+const wildcardOf = (specifier: string, paths: Share): string | undefined => {
   return Object.keys(paths)
-    .map((key) => {
-      const alias: Alias = {
-        key,
-        directories: stringsOf(paths, key),
-      };
+    .filter((key) => {
+      const prefix = withoutStar(key);
 
-      return alias;
-    });
-};
-
-const aroundStar = (pattern: string): [string, string] => {
-  const star = pattern.indexOf('*');
-  const split: [string, string] = star === -1
-    ? [pattern, '']
-    : [pattern.slice(0, star), pattern.slice(star + 1)];
-
-  return split;
-};
-
-// As tsc picks: an exact key first, else the wildcard key with the longest prefix.
-const aliasOf = (specifier: string, aliases: readonly Alias[]): Alias | undefined => {
-  const exact = aliases
-    .find(({ key }) => {
-      return key === specifier;
-    });
-
-  if (exact !== undefined) {
-    return exact;
-  }
-
-  const wildcards = aliases
-    .filter(({ key }) => {
-      const [prefix, suffix] = aroundStar(key);
-
-      return key.includes('*') && specifier.startsWith(prefix) && specifier.endsWith(suffix);
+      return key.endsWith('*') && specifier.startsWith(prefix);
     })
     .toSorted((left, right) => {
-      return right.key.indexOf('*') - left.key.indexOf('*');
-    });
-
-  return wildcards.at(0);
+      return right.length - left.length;
+    })
+    .at(0);
 };
 
 // Resolves the specifier through its alias's directories and spells the placed file it lands on.
 const aliasRewriteOf = (
   path: string,
   specifier: string,
-  aliases: readonly Alias[],
+  paths: Share,
   targets: Map<string, string>,
 ): string => {
-  const alias = aliasOf(specifier, aliases);
+  const isExact = Object.hasOwn(paths, specifier);
+  const wildcard = wildcardOf(specifier, paths);
+  const name = specifier.replace(/\/.*/u, '');
 
-  if (alias === undefined) {
-    return specifier;
-  }
-
-  const { key, directories } = alias;
-  const name = key
-    .split('/', 1)
-    .join('');
-
-  if (!CORE_ALIASES.includes(name)) {
+  if ((isExact || wildcard !== undefined) && !CORE_ALIASES.includes(name)) {
     throw new Error(`${path} imports ${specifier} through ${name}, which is not a core alias`);
   }
 
-  if (!key.includes('*')) {
+  // An exact key names one file and wins over a wildcard.
+  if (isExact || wildcard === undefined) {
     return specifier;
   }
 
-  const [prefix, suffix] = aroundStar(key);
-  const middle = specifier.slice(prefix.length, specifier.length - suffix.length);
+  const prefix = withoutStar(wildcard);
+  const rest = specifier.slice(prefix.length);
 
-  for (const directory of directories) {
-    const [head, tail] = aroundStar(posix.normalize(directory));
-    const target = targets.get(`${head}${middle}${tail}`);
+  for (const directory of stringsOf(paths, wildcard)) {
+    const normalized = posix.normalize(directory);
+    const root = withoutStar(normalized);
+    const target = targets.get(`${root}${rest}`);
 
     if (target !== undefined) {
-      return `${prefix}${target.slice(head.length, target.length - tail.length)}${suffix}`;
+      return `${prefix}${target.slice(root.length)}`;
     }
   }
 
   return specifier;
 };
 
-const aliasesRewritten = (
-  text: string,
-  path: string,
-  aliases: readonly Alias[],
-  targets: Map<string, string>,
-): string => {
-  const prefixes = aliases
-    .map(({ key }) => {
-      return RegExp.escape(aroundStar(key)[0]);
-    });
-  const specifiers = new RegExp(String.raw`(["'])((?:${prefixes.join('|')})[^\n"']*)\1`, 'g');
-
+const aliasesRewritten = (text: string, path: string, paths: Share, targets: Map<string, string>): string => {
   return text
-    .replaceAll(specifiers, (_match: string, quote: string, specifier: string) => {
-      return `${quote}${aliasRewriteOf(path, specifier, aliases, targets)}${quote}`;
+    .replaceAll(ALIAS_SPECIFIER, (_match: string, quote: string, specifier: string) => {
+      return `${quote}${aliasRewriteOf(path, specifier, paths, targets)}${quote}`;
     });
 };
 
@@ -291,21 +255,11 @@ const relativesRewritten = (text: string, path: string, to: string, targets: Map
     });
 };
 
-const pairsOf = (moves: readonly Move[], from: (move: Move) => string | undefined): [string, string][] => {
-  return moves
-    .flatMap((move) => {
-      const path = from(move);
-      const pairs: [string, string][] = path === undefined ? [] : [[path, move.to]];
-
-      return pairs;
-    });
-};
-
 // Places each logical path through the share's `place` table and points relative specifiers, and alias ones
 // resolved through the unit's tsconfig paths, at the placed files.
 export const filesPlace = (files: readonly TextFile[], share: Share): PlacedFile[] => {
   const placement = placementOf(share);
-  const aliases = aliasesOf(share);
+  const paths = aliasPathsOf(share);
   const moves = files
     .map((file) => {
       const move: Move = {
@@ -315,12 +269,12 @@ export const filesPlace = (files: readonly TextFile[], share: Share): PlacedFile
 
       return move;
     });
-  const targets = specifierTargetsOf(pairsOf(moves, ({ path }) => {
+  const targets = specifierTargetsOf(moves, ({ path }) => {
     return path;
-  }));
-  const aliasTargets = specifierTargetsOf(pairsOf(moves, ({ rooted }) => {
+  });
+  const aliasTargets = specifierTargetsOf(moves, ({ rooted }) => {
     return rooted;
-  }));
+  });
 
   return moves
     .map(({
@@ -330,7 +284,7 @@ export const filesPlace = (files: readonly TextFile[], share: Share): PlacedFile
       to,
     }) => {
       const relative = relativesRewritten(text, path, to, targets);
-      const rewritten = aliasesRewritten(relative, path, aliases, aliasTargets);
+      const rewritten = aliasesRewritten(relative, path, paths, aliasTargets);
       const file: PlacedFile = {
         path: to,
         source,
