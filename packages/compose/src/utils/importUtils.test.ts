@@ -350,6 +350,11 @@ describe('importBlock, on ties simple-import-sort breaks', () => {
       'import { a } from \'./A\';\nimport { b } from \'./a\';',
     ],
     [
+      'a capital before the same letter small, whichever is the type import',
+      ['import { a } from \'./A\';', 'import type { T } from \'./a\';'],
+      'import { a } from \'./A\';\nimport type { T } from \'./a\';',
+    ],
+    [
       'a plain letter before the same letter accented',
       ['import { b } from \'./é\';', 'import { a } from \'./e\';'],
       'import { a } from \'./e\';\nimport { b } from \'./é\';',
