@@ -145,6 +145,39 @@ describe('a monorepo', () => {
     expect(safetyTimes).toBe(1);
   });
 
+  it.each([
+    [
+      'leaves frontend-design out where every project is a package',
+      ['typescript', 'typescript'],
+      ['ponytail', 'context7'],
+    ],
+    [
+      'preselects every plugin for a package beside an app',
+      ['typescript', 'next'],
+      [
+        'ponytail',
+        'context7',
+        'frontend-design',
+      ],
+    ],
+  ])('%s', async (_, targets, expected) => {
+    const { prompter } = scriptedPrompter({
+      'Repository layout': ['monorepo'],
+      [COUNT]: ['2'],
+      'Project 1 name': ['core'],
+      'Project 2 name': ['web'],
+      'Framework': targets,
+    });
+
+    const projects = await projectsAsk(prompter, questions, nameErrorOf);
+    const plugins = projects
+      .map(({ answered }) => {
+        return answered.plugins;
+      });
+
+    expect(plugins).toStrictEqual([expected, expected]);
+  });
+
   it('asks a name again when it is refused, one already taken included', async () => {
     const { prompter, messages } = scriptedPrompter({
       'Repository layout': ['monorepo'],

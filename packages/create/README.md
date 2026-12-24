@@ -115,7 +115,7 @@ the target offers it. Passing any answer flag makes the run non-interactive, wit
 | Languages | `--languages` | `en`, `ar`, `ja`, `ko`, `zh-CN`, `zh-TW`, with English always shipped (a vite-crx target needs a popup; typescript is not asked) | none |
 | Type safety | `--type-safety` | `strict`, `relaxed` | `strict` |
 | AI agents | `--agents` | `claude-code`, `codex`, `copilot`, `cursor`, `gemini-cli`, `antigravity` | `claude-code` |
-| AI plugins | `--plugins` | `ponytail`, `context7`, `frontend-design` | all three; a package leaves out `frontend-design` |
+| AI plugins | `--plugins` | `ponytail`, `context7`, `frontend-design` | all three; `frontend-design` is left out where every project is `typescript` |
 
 A list takes comma-separated values or the flag repeated.
 

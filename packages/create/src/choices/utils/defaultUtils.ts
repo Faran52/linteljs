@@ -1,4 +1,4 @@
-import { intersection } from 'es-toolkit';
+import { intersection, uniq } from 'es-toolkit';
 
 import { type Catalog } from '../read/catalog/catalogReader';
 import { type Question } from '../read/manifest/manifestReader';
@@ -8,6 +8,20 @@ export const shellDefaulted = (question: Question, catalog: Catalog): Question =
   const defaulted: Question = {
     ...question,
     default: catalog.defaults[question.key] ?? question.default,
+  };
+
+  return defaulted;
+};
+
+// A question asked once for several projects defaults to what any of their shells does.
+export const sharedDefaulted = (question: Question, catalogs: readonly Catalog[]): Question => {
+  const defaults = catalogs
+    .flatMap((catalog) => {
+      return shellDefaulted(question, catalog).default;
+    });
+  const defaulted: Question = {
+    ...question,
+    default: uniq(defaults),
   };
 
   return defaulted;

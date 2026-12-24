@@ -10,6 +10,7 @@ import { type Question } from '../read/manifest/manifestReader';
 import {
   choiceDefaultOf,
   multiDefaultOf,
+  sharedDefaulted,
   shellDefaulted,
 } from './defaultUtils';
 
@@ -52,17 +53,17 @@ describe('choiceDefaultOf', () => {
   });
 });
 
-describe('shellDefaulted', () => {
-  const catalogWith = (defaults: Catalog['defaults']): Catalog => {
-    const catalog: Catalog = {
-      values: {},
-      languages: [],
-      defaults,
-    };
-
-    return catalog;
+const catalogWith = (defaults: Catalog['defaults']): Catalog => {
+  const catalog: Catalog = {
+    values: {},
+    languages: [],
+    defaults,
   };
 
+  return catalog;
+};
+
+describe('shellDefaulted', () => {
   it('takes the shell default for its key', () => {
     const catalog = catalogWith({ languages: ['ja'] });
     const defaulted = shellDefaulted(question(['en']), catalog);
@@ -75,5 +76,20 @@ describe('shellDefaulted', () => {
     const defaulted = shellDefaulted(question(['en']), catalog);
 
     expect(defaulted.default).toEqual(['en']);
+  });
+});
+
+describe('sharedDefaulted', () => {
+  it('takes each default any shell has, once', () => {
+    const catalogs = [catalogWith({ languages: ['ja'] }), catalogWith({ languages: ['ar', 'ja'] })];
+    const defaulted = sharedDefaulted(question(['en']), catalogs);
+
+    expect(defaulted.default).toEqual(['ja', 'ar']);
+  });
+
+  it('leaves out a question default every shell replaces', () => {
+    const defaulted = sharedDefaulted(question(['en', 'ja']), [catalogWith({ languages: ['ja'] })]);
+
+    expect(defaulted.default).toEqual(['ja']);
   });
 });

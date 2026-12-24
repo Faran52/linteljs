@@ -2,7 +2,11 @@ import { partition, range } from 'es-toolkit';
 
 import { MAX_PROJECTS } from '@config/constants';
 
+import { catalogsReader } from '@choices/read/catalogs/catalogsReader';
 import { type Question } from '@choices/read/manifest/manifestReader';
+import { sharedDefaulted } from '@choices/utils/defaultUtils';
+import { targetOf } from '@choices/utils/shellUtils';
+import { TEMPLATES_ROOT } from '@disk';
 import { type RawProject, type RawProjects } from '@resolve/types';
 import { type Prompter } from '@terminal';
 
@@ -82,7 +86,17 @@ export const projectsAsk = async (
     rest.push(project);
   }
 
-  const shared = await questionsAsk(prompter, workspaceQuestions, NO_SHELL, laidOut);
+  const targets = [first, ...rest]
+    .map(({ answered }) => {
+      return targetOf(answered);
+    });
+  const catalogOf = await catalogsReader(questions, TEMPLATES_ROOT, targets);
+  const catalogs = targets.map(catalogOf);
+  const sharedQuestions = workspaceQuestions
+    .map((question) => {
+      return sharedDefaulted(question, catalogs);
+    });
+  const shared = await questionsAsk(prompter, sharedQuestions, NO_SHELL, laidOut);
 
   const sharedInto = (project: RawProject): RawProject => {
     const joined: RawProject = {
