@@ -81,6 +81,16 @@ it('writes a string script whole and joins a list script\'s commands in order', 
   expect(text).toBe(expected);
 });
 
+it('writes the install script as postinstall on yarn, which never runs prepare', () => {
+  const text = packageJsonWriter({ scripts: { prepare: ['husky', 'nuxt prepare'] } }, VERSIONS, 'yarn', false);
+  const expected = serializedOf({
+    name: 'linteljs-project-name',
+    scripts: { postinstall: 'husky && nuxt prepare' },
+  });
+
+  expect(text).toBe(expected);
+});
+
 it('refuses a script that is neither a string nor a list of strings', () => {
   const writing = (): string => {
     return packageJsonWriter({ scripts: { dev: 1 } }, VERSIONS, 'pnpm', false);

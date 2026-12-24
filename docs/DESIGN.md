@@ -827,6 +827,10 @@ assertion on yarn. No target filters anything.
 Vitest's hard peer on `vite` is answered by the project listing it: each `testing/vitest` share whose shell does not
 build with vite names it beside `vitest`, at the catalog range the other managers would resolve the peer to.
 
+A share writes a target's install step as `prepare` whatever the manager; the package.json writer names it
+`postinstall` on yarn, which runs only `preinstall`, `install` and `postinstall`, for each workspace member as well as
+the root.
+
 ### The executor's manager and Node
 
 The package manager is not asked and not flagged: it is the one that invoked the CLI, recorded, and refused below

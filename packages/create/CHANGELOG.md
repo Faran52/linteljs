@@ -456,7 +456,8 @@ when a version's change lives in a sibling it is described there instead:
 - Copilot `applyTo` and Cursor `globs` expand brace groups, since both tools split the value on commas and
   `src/**/*.{ts,tsx}` was read as two broken globs.
 - On Yarn, the first install in CI writes its lockfile, which Yarn 4's immutable CI installs refused. Husky and a
-  target's own setup (`svelte-kit sync`) run from `postinstall`, since Yarn 2+ never runs `prepare`.
+  target's own setup (`svelte-kit sync`) run from `postinstall`, in a monorepo's projects too, since Yarn 2+ never
+  runs `prepare`.
 - `stylelint-order` is an explicit dev dependency, since `stylelint-config-recess-order` peers on it.
 - An Astro project gets `dev` and `preview` scripts, like every other target. Angular's `preview` serves the
   production build through `vite preview`, where `ng serve` stays a dev server, and `ng build` writes straight

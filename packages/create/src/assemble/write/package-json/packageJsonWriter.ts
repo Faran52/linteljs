@@ -12,11 +12,18 @@ import {
   stringsOf,
 } from '../../utils/shareUtils';
 
+// Yarn 2+ runs no `prepare` on install, only `postinstall`, in a workspace's members too.
+const scriptNameOf = (key: string, manager: PackageManager): string => {
+  return manager === 'yarn' && key === 'prepare' ? 'postinstall' : key;
+};
+
 // A list holds one script's commands from several folders, already in folder order.
-const scriptsOf = (share: Share): Record<string, string> => {
+const scriptsOf = (share: Share, manager: PackageManager): Record<string, string> => {
   const scripts = shareOf(share, 'scripts');
   const entries = Object.entries(scripts)
-    .map(([name, value]) => {
+    .map(([key, value]) => {
+      const name = scriptNameOf(key, manager);
+
       if (isString(value)) {
         const entry: [string, string] = [name, value];
 
@@ -24,7 +31,7 @@ const scriptsOf = (share: Share): Record<string, string> => {
       }
 
       if (!Array.isArray(value) || !value.every(isString)) {
-        throw new Error(`script ${name} must be a string or a list of strings`);
+        throw new Error(`script ${key} must be a string or a list of strings`);
       }
 
       const entry: [string, string] = [name, value.join(' && ')];
@@ -91,7 +98,7 @@ export const packageJsonWriter = (
   manager: PackageManager,
   catalogued: boolean,
 ): string => {
-  const scripts = scriptsOf(share);
+  const scripts = scriptsOf(share, manager);
   const sections = Object.entries({
     scripts: {
       ...scripts,

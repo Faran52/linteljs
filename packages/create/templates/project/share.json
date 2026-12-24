@@ -5,5 +5,10 @@
     "@commitlint/config-conventional",
     "husky",
     "lint-staged"
-  ]
+  ],
+  "scripts": {
+    "prepare": [
+      "husky"
+    ]
+  }
 }

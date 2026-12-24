@@ -2652,6 +2652,18 @@ it.each(HOOK_SCRIPTS)('installs the hooks on %s from %s, in either layout', asyn
   expect(monorepoPackage).not.toContain(`"${other}"`);
 });
 
+it('sets a yarn target up from postinstall, in the project\'s own package.json in either layout', async () => {
+  const single = await managerTreeOf('yarn', 'nuxt', 'single');
+  const monorepo = await managerTreeOf('yarn', 'nuxt', 'monorepo');
+  const singlePackage = contentOf(single, 'package.json');
+  const projectPackage = contentOf(monorepo, 'apps/demo-app/package.json');
+
+  expect(singlePackage).toContain('"postinstall": "husky && nuxt prepare"');
+  expect(singlePackage).not.toContain('"prepare"');
+  expect(projectPackage).toContain('"postinstall": "nuxt prepare"');
+  expect(projectPackage).not.toContain('"prepare"');
+});
+
 it('installs the inlang plugin at a sveltekit monorepo\'s root, where the project\'s settings read it', async () => {
   const tree = await managerTreeOf('npm', 'sveltekit', 'monorepo');
   const rootPackage = contentOf(tree, 'package.json');
