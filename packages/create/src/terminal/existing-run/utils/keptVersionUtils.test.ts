@@ -177,6 +177,8 @@ describe('requiredRunOf', () => {
     '@angular/core': '^22.3.4',
     '@vitejs/plugin-react': '^6.3.1',
     '@vitest/eslint-plugin': '^1.6.28',
+    'eslint': '^10.17.0',
+    'eslint-plugin-react-hooks': '^7.1.1',
     'husky': '^9.1.7',
     'next': '^16.5.3',
     'react': '^19.3.1',
@@ -244,6 +246,16 @@ cannot do without:
     @vitejs/plugin-react: ^4.3.0 -> ^6.3.1 (vite 8 needs 5.2 or later, and npm refuses to install them together)`]);
   });
 
+  it('moves a lint plugin that refuses the ESLint it takes', () => {
+    const { notices } = takenFrom({
+      'eslint': '^9.39.0',
+      'eslint-plugin-react-hooks': '^5.2.0',
+    });
+    const notice = notices.join('');
+
+    expect(notice).toContain('eslint-plugin-react-hooks: ^5.2.0 -> ^7.1.1 (eslint 10 needs 7.1 or later, and npm');
+  });
+
   it('moves a Husky that takes our command and installs no hook', () => {
     const { taken } = takenFrom({ husky: '^8.0.3' });
 
@@ -298,6 +310,42 @@ and answer Yes, which changes the version numbers and not your code.`));
 
     expect(notices).toStrictEqual([]);
   });
+});
+
+// Neither plugin without a row has an older major, and `eslint` is in GATE_NEEDS.
+it('asks for what each peer of the lint config does, or for more', async () => {
+  const path = join(import.meta.dirname, '../../../../../eslint-config/package.json');
+  const text = await readIfPresent(path);
+  const peers = stringRecordOf(parsedAs(text, isShare) ?? {}, 'peerDependencies');
+  const unlisted: string[] = [];
+
+  for (const [name, range] of Object.entries(peers)) {
+    const needs = PEER_NEEDS
+      .filter((need) => {
+        return need.name === name;
+      });
+
+    if (needs.length === 0) {
+      unlisted.push(name);
+    }
+
+    const [least = ''] = range
+      .replace(/^>=/u, '')
+      .split(' ');
+
+    for (const { version } of needs) {
+      const asked = rankOf(version);
+      const lowest = rankOf(least);
+
+      expect(asked, name).toBeGreaterThanOrEqual(lowest);
+    }
+  }
+
+  expect(unlisted).toStrictEqual([
+    '@tanstack/eslint-plugin-router',
+    '@vitest/eslint-plugin',
+    'eslint',
+  ]);
 });
 
 // Those this workspace installs; the rest of the table is read from the registry by hand.

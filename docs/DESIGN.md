@@ -947,14 +947,16 @@ on disk, and `apply/` writes the difference.
 - `--existing` never moves a package across a major, or down, unasked (`stepOf` in `reconcile/run/utils/`): the user has
   code on that version. The standard is built both ways, and where the two `package.json` part is what one question
   lists. Under `--yes` the run takes ours only where a need in `PEER_NEEDS`, `GATE_NEEDS` or `HOOK_NEEDS` is missed,
-  since a project that npm refuses, whose lint cannot load or whose commit hooks never run is no use to anyone, and again for each need that move brings, until none
-  is left (`requiredRunOf`): Vite 8 brings a newer `@vitejs/plugin-react`. The rest of the user's stay. A move that ends
-  at one of `FRAMEWORKS`, as TypeScript 6 does at Angular 22, stops the run before any write: create changes the version
-  and runs no migration, so nobody there would see the app break. All three
-  (`terminal/existing-run/constants.ts`) list what a run can break by keeping one: Husky 8 takes the bare `husky` of our
-  `prepare`, prints its usage and exits 0, so a kept one keeps its own `husky install` beside ours. A package released in step
-  with one the project keeps goes in at that one's release (`RELEASED_WITH`): `@vitest/coverage-v8` by Vitest,
-  `jest-expo` by the Expo SDK, Angular's compiler and build by `@angular/core`, `@react-router/*` by `react-router`.
+  since a project that npm refuses, whose lint cannot load or whose commit hooks never run is no use to anyone, and
+  again for each need that move brings, until none is left (`requiredRunOf`): Vite 8 brings a newer
+  `@vitejs/plugin-react`. The rest of the user's stay. A move that ends at one of `FRAMEWORKS`, as TypeScript 6 does at
+  Angular 22, stops the run before any write: create changes the version and runs no migration, so nobody there would
+  see the app break. All three (`terminal/existing-run/constants.ts`) list what a run can break by keeping one: Husky 8
+  takes the bare `husky` of our `prepare`, prints its usage and exits 0, so a kept one keeps its own `husky install`
+  beside ours. A lint plugin has one row, for ESLint 10 or for the peer range of `@linteljs/eslint-config`, whichever
+  asks for more. A package released in step with one the project keeps goes in at that one's release (`RELEASED_WITH`):
+  `@vitest/coverage-v8` by Vitest, `jest-expo` by the Expo SDK, Angular's compiler and build by `@angular/core`,
+  `@react-router/*` by `react-router`.
 - A lint config in `LINT_CONFIGS` (`reconcile/merge/package-json/constants.ts`) goes by name and not by version, from
   `dependencies` as well, where some projects list it. Each has a release whose peer range stops before ESLint
   10. `eslint-config-next` 16 takes any ESLint from 9, but it brings plugins that stop at 9, and the Next layer runs the

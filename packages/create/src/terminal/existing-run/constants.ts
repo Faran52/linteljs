@@ -121,6 +121,41 @@ export const PEER_NEEDS: readonly PackageNeed[] = [
     version: '3.5',
   },
   {
+    by: '@linteljs/eslint-config',
+    name: '@eslint-react/eslint-plugin',
+    version: '5.0',
+  },
+  {
+    by: '@linteljs/eslint-config',
+    name: '@html-eslint/parser',
+    version: '0.35',
+  },
+  {
+    by: '@linteljs/eslint-config',
+    name: '@next/eslint-plugin-next',
+    version: '15.0',
+  },
+  {
+    by: '@linteljs/eslint-config',
+    name: '@stylexjs/eslint-plugin',
+    version: '0.19',
+  },
+  {
+    by: '@linteljs/eslint-config',
+    name: 'eslint-plugin-astro',
+    version: '1.0',
+  },
+  {
+    by: '@linteljs/eslint-config',
+    name: 'eslint-plugin-playwright',
+    version: '2.0',
+  },
+  {
+    by: '@linteljs/eslint-config',
+    name: 'eslint-plugin-storybook',
+    version: '10.0',
+  },
+  {
     by: '@nanostores/react',
     name: 'react',
     version: '18.0',
@@ -254,6 +289,66 @@ export const PEER_NEEDS: readonly PackageNeed[] = [
     by: '@vue/test-utils',
     name: 'vue',
     version: '3.0',
+  },
+  {
+    by: 'eslint',
+    name: '@html-eslint/eslint-plugin',
+    version: '0.54',
+  },
+  {
+    by: 'eslint',
+    name: '@tanstack/eslint-plugin-query',
+    version: '5.97',
+  },
+  {
+    by: 'eslint',
+    name: 'angular-eslint',
+    version: '21.0',
+  },
+  {
+    by: 'eslint',
+    name: 'eslint-plugin-better-tailwindcss',
+    version: '4.2',
+  },
+  {
+    by: 'eslint',
+    name: 'eslint-plugin-jest',
+    version: '29.13',
+  },
+  {
+    by: 'eslint',
+    name: 'eslint-plugin-jsx-a11y-x',
+    version: '0.2',
+  },
+  {
+    by: 'eslint',
+    name: 'eslint-plugin-react-hooks',
+    version: '7.1',
+  },
+  {
+    by: 'eslint',
+    name: 'eslint-plugin-solid',
+    version: '0.15',
+  },
+  {
+    by: 'eslint',
+    name: 'eslint-plugin-svelte',
+    version: '3.15',
+  },
+  {
+    by: 'eslint',
+    name: 'eslint-plugin-vue',
+    version: '10.8',
+  },
+  {
+    by: 'eslint',
+    name: 'eslint-plugin-vuejs-accessibility',
+    version: '2.4',
+  },
+  {
+    by: 'eslint',
+    name: 'vue-eslint-parser',
+    version: '10.3',
   },
   {
     by: 'eslint-plugin-better-tailwindcss',
