@@ -11,6 +11,8 @@ import { CHECK, NAME } from '@config/linteljs';
 import { languages, resources } from '@i18n/config';
 import { applyLanguage } from '@i18n/i18n';
 
+import WithStore from '@mocks/WithStore.svelte';
+
 import Page from './+page.svelte';
 
 const last = languages.at(-1)?.id ?? 'en';
@@ -21,21 +23,21 @@ describe('page', () => {
   });
 
   it('carries the project name as its heading', () => {
-    render(Page);
+    render(WithStore, { component: Page });
 
     const element = screen.getByRole('heading', { name: NAME });
     expect(element).toBeTruthy();
   });
 
   it('names the one command that runs the whole gate', () => {
-    render(Page);
+    render(WithStore, { component: Page });
 
     const element = screen.getByText(CHECK);
     expect(element).toBeTruthy();
   });
 
   it('counts up from the store behind it', async () => {
-    render(Page);
+    render(WithStore, { component: Page });
 
     const element = screen.getByText('0');
     expect(element).toBeTruthy();
@@ -47,7 +49,7 @@ describe('page', () => {
   });
 
   it('speaks the language chosen', async () => {
-    render(Page);
+    render(WithStore, { component: Page });
     applyLanguage(last);
     await tick();
 

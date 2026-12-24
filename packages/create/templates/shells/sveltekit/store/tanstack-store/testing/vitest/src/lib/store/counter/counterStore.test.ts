@@ -5,10 +5,11 @@ import {
 } from '@testing-library/svelte';
 
 import CounterProbe from '@mocks/CounterProbe.svelte';
+import WithStore from '@mocks/WithStore.svelte';
 
 describe('useCounter', () => {
   it('counts up, and every reader sees the same count', async () => {
-    render(CounterProbe);
+    render(WithStore, { component: CounterProbe });
 
     const button = screen.getByRole('button', { name: 'one 0' });
 

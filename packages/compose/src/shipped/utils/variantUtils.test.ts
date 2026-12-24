@@ -56,6 +56,7 @@ const COUNTS = {
   'astro stylelint.config.js': 10,
   'sveltekit src/lib/apis/contact/contactEndpoints.test.ts mocking local': 1,
   'sveltekit src/lib/apis/contact/contactEndpoints.test.ts form tanstack-form mocking msw': 1,
+  'sveltekit src/routes/layout.test.ts': 2,
   'sveltekit src/routes/page.test.ts': 2,
   'sveltekit src/views/home/HomeView.styles.ts styling stylex': 2,
   'sveltekit src/views/home/HomeView.styles.ts styling css': 2,

@@ -606,6 +606,9 @@ request and a store in a module would be shared by every visitor. Vite installs 
 through `plugins/counter.ts`. Pinia comes to Nuxt as the `@pinia/nuxt` module, which also carries its state to the
 client.
 
+On SvelteKit the root layout calls `storeProvider`, which sets the TanStack store in Svelte's context, so each rendered
+app has its own. The layout therefore sits under each store and styling, one writer per path.
+
 Astro's one store is Nano Stores. With no hosted framework the home page shows it: `Counter.astro`, whose client
 script binds the markup to the atom. With one, the package is installed and no page uses it.
 

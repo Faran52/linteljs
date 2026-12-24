@@ -33,6 +33,16 @@ export const SVELTEKIT_SUBJECTS: readonly Subject[] = [
   },
   {
     shell: 'sveltekit',
+    path: 'src/routes/layout.test.ts',
+    base: 'sveltekit/layout/layout.test.ts',
+    parameters: { './store': { question: 'store', default: 'runes' } },
+    groups: SVELTE_GROUPS,
+    plainData: [],
+    pureCalls: [],
+    modules: {},
+  },
+  {
+    shell: 'sveltekit',
     path: 'src/routes/page.test.ts',
     base: 'sveltekit/routes/page.test.ts',
     parameters: { './store': { question: 'store', default: 'runes' } },

@@ -1,14 +1,13 @@
 import { tick } from 'svelte';
 
-import { render, screen } from '@testing-library/svelte';
+import { screen } from '@testing-library/svelte';
 
 import { CHECK, NAME } from '@config/linteljs';
 
 import { languages, resources } from '@i18n/config';
 import { applyLanguage } from '@i18n/i18n';
 
-import Page from './+page.svelte';
-import { storeCases } from './store';
+import { renderPage, storeCases } from './store';
 
 const last = languages.at(-1)?.id ?? 'en';
 
@@ -18,14 +17,14 @@ describe('page', () => {
   });
 
   it('carries the project name as its heading', () => {
-    render(Page);
+    renderPage();
 
     const element = screen.getByRole('heading', { name: NAME });
     expect(element).toBeTruthy();
   });
 
   it('names the one command that runs the whole gate', () => {
-    render(Page);
+    renderPage();
 
     const element = screen.getByText(CHECK);
     expect(element).toBeTruthy();
@@ -34,7 +33,7 @@ describe('page', () => {
   storeCases();
 
   it('speaks the language chosen', async () => {
-    render(Page);
+    renderPage();
     applyLanguage(last);
     await tick();
 

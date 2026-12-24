@@ -1,18 +1,15 @@
-import { Store, useSelector } from '@tanstack/svelte-store';
+import { useSelector } from '@tanstack/svelte-store';
 
-export interface CounterState {
-  count: number;
-}
+import { getCounterStore } from '@lib/providers/store/storeProvider.ts';
 
 export interface Counter {
   readonly count: number;
   add: () => void;
 }
 
-const store = new Store<CounterState>({ count: 0 });
-
 // The count is a getter, so reading it in a template is what subscribes to it.
 export const useCounter = (): Counter => {
+  const store = getCounterStore();
   const selected = useSelector(store, (state) => {
     return state.count;
   });

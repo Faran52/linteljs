@@ -1,10 +1,16 @@
 import { fireEvent, render, screen } from '@testing-library/svelte';
 
+import WithStore from '@mocks/WithStore.svelte';
+
 import Page from './+page.svelte';
+
+export const renderPage = (): void => {
+  render(WithStore, { component: Page });
+};
 
 export const storeCases = (): void => {
   it('counts up from the store behind it', async () => {
-    render(Page);
+    renderPage();
 
     const element = screen.getByText('0');
     expect(element).toBeTruthy();
