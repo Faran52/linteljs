@@ -53,6 +53,7 @@ import {
   stringRecordOf,
   stringsOf,
 } from '../../utils/shareUtils';
+import { expoConfigWriter } from '../../write/expo-config/expoConfigWriter';
 
 import { VERSIONS } from './constants';
 import {
@@ -3227,14 +3228,18 @@ describe('the app config of an expo tree', () => {
     expect(appConfig).toContain('supportsRTL: true,');
   });
 
-  it('is the template, named and identified, without languages', async () => {
+  it('turns right to left off without a language that reads that way', async () => {
+    const appConfig = await appConfigOf(['ja']);
+
+    expect(appConfig).toContain('supportsRTL: false,');
+  });
+
+  it('is the template, named, identified and left to right, without languages', async () => {
     const appConfig = await appConfigOf([]);
     const template = await readFile(join(TEMPLATES_ROOT, 'shells/expo/base/app.config.ts'), 'utf8');
-    const named = template
-      .replace('com.anonymous.linteljs-project-name', 'com.anonymous.demoapp')
-      .replace('linteljs-project-name', 'demo-app');
+    const expected = expoConfigWriter(template, 'demo-app', []).replace('linteljs-project-name', 'demo-app');
 
-    expect(appConfig).toBe(named);
+    expect(appConfig).toBe(expected);
   });
 });
 

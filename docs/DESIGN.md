@@ -682,8 +682,8 @@ fallback, through the same library and `LanguageSelect`, so a language added lat
   expo-sqlite 78 MB.
 - **The device language comes from expo-localization, not `Intl`**: iOS resolves `Intl` against the app's own
   localizations, so Arabic reads as `en-SA` in Expo Go. `expoConfigWriter` adds its plugin to
-  `app.config.ts` for a project with languages: `supportedLocales` names them to each system, Chinese by script on
-  iOS.
+  `app.config.ts`, and for a project with languages `supportedLocales` names them to each system, Chinese by script
+  on iOS.
 - **A project is born with app identifiers**, `com.anonymous.<name>`, Expo's own default: a native build needs them, and
   Expo can write them into `app.json` alone. One serves both systems, so it keeps to letters and digits.
 - **The first render is English**, matching the static web export; the stored language switches in an effect.
@@ -692,9 +692,12 @@ fallback, through the same library and `LanguageSelect`, so a language added lat
   direction at launch, so in a dev build or a release a switch or a cold launch whose language runs the other way
   calls `allowRTL` and `forceRTL`, then `reloadAppAsync` from `expo`; a stored key allows one reload per direction.
   A device already in Arabic needs none of it: both systems read its language at launch.
-  With a right-to-left language the expo-localization plugin takes `supportsRTL: true`. A build writes nothing for
-  it, so what the app forced survives a cold launch; `null`, which older SDKs needed for that, now reads as false
-  and turns right to left off. The plugin copies `true` into `extra`, without which Android's Expo Go reads false.
+  The expo-localization plugin always takes `supportsRTL`: true with a right-to-left language, else false. Left out,
+  it is true, and Android lays an app with no Arabic out from the right on a phone set to Arabic, until the start-up
+  code reloads it. False is written into `Info.plist`, `strings.xml` and the manifest's `android:supportsRtl`, and
+  both systems apply it before the first render. A build writes nothing for true, so what the app forced survives a
+  cold launch; `null`, which older SDKs needed for that, now reads as false and turns right to left off. The plugin
+  copies the value into `extra`, without which Android's Expo Go reads false.
   Expo Go resets a forced direction each time it opens a project (Expo's localization guide), so there the app
   forces nothing and both systems lay out by the device's language. A non-goal: mirroring every style by hand to
   fake a direction Expo Go will not set.

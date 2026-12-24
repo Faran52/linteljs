@@ -292,11 +292,12 @@ describe('expoConfiguredOf', () => {
     expect(writes).toEqual(expected);
   });
 
-  it.each([{}, { languages: [] }])('gives the app config its identifier alone for %o', (answers) => {
+  it.each([{}, { languages: [] }])('declares no language for %o', (answers) => {
     const writes = expoConfiguredOf([config, page], 'shop', answers);
-    const identified = writeOf(config.path, "'com.anonymous.shop'\n    'expo-router',\n", config.source);
+    const text = expoConfigWriter(template, 'shop', []);
 
-    expect(writes).toEqual([identified, page]);
+    const expected = [writeOf(config.path, text, config.source), page];
+    expect(writes).toEqual(expected);
   });
 });
 

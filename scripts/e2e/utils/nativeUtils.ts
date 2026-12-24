@@ -1,4 +1,4 @@
-// The languages an Expo project declares, read off the native projects `expo prebuild` writes.
+// The languages and the direction an Expo project declares, read off the native projects `expo prebuild` writes.
 import { globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -14,6 +14,8 @@ const IOS_CODES: Readonly<Record<string, string>> = {
   'zh-CN': 'zh-Hans',
   'zh-TW': 'zh-Hant',
 };
+
+const RIGHT_TO_LEFT = 'ar';
 
 const languagesOf = ({ flags }: E2eCase): string[] => {
   const at = flags.indexOf('--languages');
@@ -55,6 +57,13 @@ const expectListed = (where: string, listed: readonly string[], expected: readon
   }
 };
 
+// Either key resets at every launch the direction the app chose, so an app with Arabic carries none.
+const directionKeysOf = (languages: readonly string[]): string[] => {
+  const keys = languages.includes(RIGHT_TO_LEFT) ? [] : ['ExpoLocalization_supportsRTL'];
+
+  return keys;
+};
+
 const iosDeclared = (dir: string, languages: readonly string[]): void => {
   const plist = plistRead(dir);
   const [localizations = ''] = capturedIn(plist, /<key>CFBundleLocalizations<\/key>\s*<array>(.*?)<\/array>/gsu);
@@ -66,22 +75,29 @@ const iosDeclared = (dir: string, languages: readonly string[]): void => {
 
   expectListed('Info.plist', listed, expected);
 
-  // Either key resets at every launch the direction the app chose.
-  const forced = capturedIn(plist, /<key>(ExpoLocalization_\w+RTL)<\/key>/gu);
+  const directions = capturedIn(plist, /<key>(ExpoLocalization_\w+RTL)<\/key>/gu);
 
-  expectListed('the direction keys of Info.plist', forced, []);
+  expectListed('the direction keys of Info.plist', directions, directionKeysOf(languages));
 };
 
 const androidDeclared = (dir: string, languages: readonly string[]): void => {
   const main = join(dir, 'android/app/src/main');
-  const locales = readFileSync(join(main, 'res/xml/locales_config.xml'), 'utf8');
   const strings = readFileSync(join(main, 'res/values/strings.xml'), 'utf8');
   const manifest = readFileSync(join(main, 'AndroidManifest.xml'), 'utf8');
+  const directions = capturedIn(strings, /name="(ExpoLocalization_\w+RTL)"/gu);
+  const rightToLeft = String(languages.includes(RIGHT_TO_LEFT));
+
+  expectListed('android:supportsRtl', capturedIn(manifest, /android:supportsRtl="(.*?)"/gu), [rightToLeft]);
+  expectListed('the direction keys of strings.xml', directions, directionKeysOf(languages));
+
+  if (languages.length === 0) {
+    return;
+  }
+
+  const locales = readFileSync(join(main, 'res/xml/locales_config.xml'), 'utf8');
 
   expectListed('locales_config.xml', capturedIn(locales, /<locale android:name="(.*?)"/gu), languages);
   expectListed('android:localeConfig', capturedIn(manifest, /android:localeConfig="(.*?)"/gu), ['@xml/locales_config']);
-  expectListed('android:supportsRtl', capturedIn(manifest, /android:supportsRtl="(.*?)"/gu), ['true']);
-  expectListed('the direction keys of strings.xml', capturedIn(strings, /name="(ExpoLocalization_\w+RTL)"/gu), []);
 };
 
 // The last step of a case: prebuild changes package.json.
@@ -99,7 +115,7 @@ export const nativeLanguagesDeclared = async (
       return Object.hasOwn(dependencies, 'expo');
     });
 
-  if (dir === undefined || languages.length === 0) {
+  if (dir === undefined) {
     return;
   }
 

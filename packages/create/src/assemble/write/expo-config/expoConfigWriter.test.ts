@@ -27,6 +27,7 @@ describe('expoConfigWriter', () => {
     [
       'expo-localization',
       {
+        supportsRTL: false,
         supportedLocales: {
           ios: [
             'en',
@@ -46,24 +47,21 @@ describe('expoConfigWriter', () => {
 `);
   });
 
-  it('allows right to left when a language reads that way', () => {
-    const text = expoConfigWriter(TEMPLATE, 'demo-app', [
-      'en',
-      'ja',
-      'ar',
-    ]);
-
-    expect(text).toContain(`      {
-        supportsRTL: true,
-        supportedLocales: {
-`);
-  });
-
-  it('names the app alone without languages', () => {
+  it('turns right to left off without languages', () => {
     const text = expoConfigWriter(TEMPLATE, 'demo-app', []);
-    const identified = TEMPLATE.replace('linteljs-project-name', 'demoapp');
 
-    expect(text).toBe(identified);
+    expect(text).toBe(`const APP_ID = 'com.anonymous.demoapp';
+  plugins: [
+    'expo-router',
+    [
+      'expo-localization',
+      {
+        supportsRTL: false,
+      },
+    ],
+    './src/plugin.ts',
+  ],
+`);
   });
 
   it.each([
