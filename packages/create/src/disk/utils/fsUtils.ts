@@ -13,7 +13,11 @@ import {
   rmdir,
   unlink,
 } from 'node:fs/promises';
-import { join, relative } from 'node:path';
+import {
+  dirname,
+  join,
+  relative,
+} from 'node:path';
 
 interface CodedError extends Error {
   code: string;
@@ -126,12 +130,25 @@ export const filesUnder = async (path: string): Promise<string[]> => {
     });
 };
 
-// Never over an earlier backup: `.bak`, then `.bak.1`, `.bak.2` and so on.
-export const freeBackup = async (root: string, path: string, index = 0): Promise<string> => {
-  const backup = index === 0 ? `${path}.bak` : `${path}.bak.${String(index)}`;
-  const isTaken = await entryExists(join(root, backup));
+// Never over an earlier backup: `.bak`, then `.bak.1`, `.bak.2` and so on. One more name than the folder holds
+// entries, so one of them is free.
+export const freeBackup = async (root: string, path: string): Promise<string> => {
+  const folder = dirname(path);
+  const entries = await readdir(join(root, folder));
+  const numbered = entries
+    .map((_entry, index) => {
+      return `${path}.bak.${String(index + 1)}`;
+    });
+  const backups = [`${path}.bak`, ...numbered];
+  const taken = await Promise.all(backups
+    .map(async (backup) => {
+      return await entryExists(join(root, backup));
+    }));
 
-  return isTaken ? await freeBackup(root, path, index + 1) : backup;
+  return backups
+    .reduceRight((free, backup, index) => {
+      return taken[index] === true ? free : backup;
+    });
 };
 
 export const fileRename = async (from: string, to: string): Promise<void> => {
@@ -142,19 +159,15 @@ export const fileRemove = async (path: string): Promise<void> => {
   await unlink(path);
 };
 
-// False where the folder still holds something, which stays.
-export const emptyFolderRemove = async (path: string): Promise<boolean> => {
+// A folder that still holds something stays.
+export const emptyFolderRemove = async (path: string): Promise<void> => {
   try {
     await rmdir(path);
-
-    return true;
   }
   catch (error) {
-    if (hasCode(error, 'ENOTEMPTY')) {
-      return false;
+    if (!hasCode(error, 'ENOTEMPTY')) {
+      throw error;
     }
-
-    throw error;
   }
 };
 

@@ -148,10 +148,16 @@ describe('directoriesIn', () => {
   it('answers the directories alone, sorted', async () => {
     await mkdir(join(cwd, 'b'));
     await mkdir(join(cwd, 'a'));
-    await writeFile(join(cwd, 'c.txt'), 'c', 'utf8');
+    await mkdir(join(cwd, 'C'));
+    await writeFile(join(cwd, 'd.txt'), 'd', 'utf8');
 
     const actual = await directoriesIn(cwd);
-    expect(actual).toEqual(['a', 'b']);
+
+    expect(actual).toEqual([
+      'a',
+      'b',
+      'C',
+    ]);
   });
 });
 
@@ -187,6 +193,7 @@ describe('freeBackup', () => {
 
   it('looks under the root it is given', async () => {
     await mkdir(join(cwd, 'app'));
+    await writeFile(join(cwd, 'app', 'a.txt'), 'two\n', 'utf8');
     await writeFile(join(cwd, 'app', 'a.txt.bak'), 'one\n', 'utf8');
 
     const actual = await freeBackup(join(cwd, 'app'), 'a.txt');
@@ -233,13 +240,11 @@ describe('emptyFolderRemove', () => {
     await mkdir(held);
     await writeFile(join(held, 'a.ts'), 'a\n');
 
-    const isEmptyRemoved = await emptyFolderRemove(empty);
-    const isHeldRemoved = await emptyFolderRemove(held);
+    await emptyFolderRemove(empty);
+    await emptyFolderRemove(held);
 
     const isEmptyLeft = await exists(empty);
     const isFileLeft = await exists(join(held, 'a.ts'));
-    expect(isEmptyRemoved).toBe(true);
-    expect(isHeldRemoved).toBe(false);
     expect(isEmptyLeft).toBe(false);
     expect(isFileLeft).toBe(true);
   });
