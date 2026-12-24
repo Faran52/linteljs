@@ -41,7 +41,6 @@ import {
   EXISTING_NEEDS_TARGET,
   EXISTING_WORKSPACE,
 } from './constants';
-import { e2eNoticesOf } from './utils/e2eNoticeUtils';
 import {
   askedMovesOf,
   keptNoticesOf,
@@ -49,6 +48,7 @@ import {
   moveQuestionOf,
 } from './utils/keptVersionUtils';
 import { manifestNoticesOf } from './utils/manifestNoticeUtils';
+import { playwrightNoticesOf } from './utils/playwrightNoticeUtils';
 import { setupNoticesOf } from './utils/setupUtils';
 import { trackedPaths } from './utils/trackedUtils';
 
@@ -225,7 +225,7 @@ export const existingRun = async (
           ...manifestNoticesOf(world, changes),
           ...(isMoved ? [] : keptNoticesOf(moves, keptRun)),
           ...setupNoticesOf(tree, found, changes),
-          ...e2eNoticesOf(world, changes, tracked),
+          ...playwrightNoticesOf(world, changes, tracked),
           ...emptyGatesOf(adapted, tracked, sources),
         ],
         replaced,

@@ -13,6 +13,7 @@ import {
   type World,
   type WrittenChange,
 } from '@reconcile/types';
+import { jsonObjectOf } from '@reconcile/utils/jsonUtils';
 
 import { type Tree, type TreeWrite } from '../../../verify/constants';
 import {
@@ -59,7 +60,7 @@ const offeredBy = ({ writes }: Tree): Strings => {
       return path === MANIFEST;
     });
   const text = textOf(manifest?.content);
-  const parsed = parsedAs(text, isShare) ?? {};
+  const parsed = jsonObjectOf(text, MANIFEST);
 
   return packagesIn(parsed);
 };

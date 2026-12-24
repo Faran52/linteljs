@@ -109,3 +109,18 @@ export const PEER_NEEDS: readonly PackageNeed[] = [
     version: '6.4',
   },
 ];
+
+export const PLAYWRIGHT_CONFIG = 'playwright.config.ts';
+
+export const PLAYWRIGHT_SPEC = /^e2e\/.*\.e2e\.ts$/u;
+
+export const SERVER_SCRIPT = /node --run (?<script>[\w:-]+)/gu;
+
+export const SERVED_PORT = /localhost:(?<port>\d+)/u;
+
+export const SCRIPT_PORT = /(?:--port|-p|\bPORT)[= ](?<port>\d+)/u;
+
+export const PLAYWRIGHT_NO_SPEC = `${PLAYWRIGHT_CONFIG} runs the specs in e2e/ whose name ends in .e2e.ts, and there `
+  + 'is none: add one, such as e2e/home.e2e.ts. The e2e script fails until then.';
+
+export const ANOTHER_PORT = `${PLAYWRIGHT_CONFIG} opens another: change its BASE_URL line.`;

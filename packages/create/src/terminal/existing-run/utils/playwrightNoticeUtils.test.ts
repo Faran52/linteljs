@@ -7,7 +7,7 @@ import { textOf } from '@utils/contentUtils';
 import { readIfPresent, TEMPLATES_ROOT } from '@disk';
 import { type Change, type World } from '@reconcile/types';
 
-import { e2eNoticesOf } from './e2eNoticeUtils';
+import { playwrightNoticesOf } from './playwrightNoticeUtils';
 
 const CONFIG = 'playwright.config.ts';
 
@@ -40,12 +40,12 @@ const FITTING = worldWith({
 });
 
 it('asks for a spec where the project has none that the config would run', () => {
-  const none = e2eNoticesOf(FITTING, [createdAt(CONFIG)], [
+  const none = playwrightNoticesOf(FITTING, [createdAt(CONFIG)], [
     'e2e/helpers.ts',
     'src/e2e/a.e2e.ts',
     'e2e/a.e2e.tsx',
   ]);
-  const some = e2eNoticesOf(FITTING, [createdAt(CONFIG)], SPECS);
+  const some = playwrightNoticesOf(FITTING, [createdAt(CONFIG)], SPECS);
 
   expect(none).toStrictEqual([
     'playwright.config.ts runs the specs in e2e/ whose name ends in .e2e.ts, and there is none: add one, such as '
@@ -57,7 +57,7 @@ it('asks for a spec where the project has none that the config would run', () =>
 
 it('names the line to change where a script the config runs is missing', () => {
   const world = worldWith({ build: 'webpack' });
-  const notices = e2eNoticesOf(world, [createdAt(CONFIG)], SPECS);
+  const notices = playwrightNoticesOf(world, [createdAt(CONFIG)], SPECS);
 
   expect(notices).toStrictEqual([
     'playwright.config.ts serves the app with a preview script, and package.json has none: change the command line '
@@ -75,7 +75,7 @@ it.each([
     build: 'vite build',
     preview,
   });
-  const notices = e2eNoticesOf(world, [createdAt(CONFIG)], SPECS);
+  const notices = playwrightNoticesOf(world, [createdAt(CONFIG)], SPECS);
 
   expect(notices).toStrictEqual([
     `your preview script serves port ${port}, and playwright.config.ts opens another: change its BASE_URL line.`,
@@ -87,7 +87,7 @@ it('says nothing of a script on the port the config opens', () => {
     build: 'vite build',
     preview: 'vite preview --port 4173',
   });
-  const notices = e2eNoticesOf(world, [createdAt(CONFIG)], SPECS);
+  const notices = playwrightNoticesOf(world, [createdAt(CONFIG)], SPECS);
 
   expect(notices).toStrictEqual([]);
 });
@@ -99,7 +99,7 @@ it('says nothing of a config the project has already, or of another file', () =>
     content: template,
     needsApproval: true,
   };
-  const notices = e2eNoticesOf(FITTING, [kept, createdAt('vitest.config.ts')], []);
+  const notices = playwrightNoticesOf(FITTING, [kept, createdAt('vitest.config.ts')], []);
 
   expect(notices).toStrictEqual([]);
 });
