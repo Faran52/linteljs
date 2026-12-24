@@ -618,6 +618,10 @@ request and a store in a module would be shared by every visitor. Vite installs 
 through `plugins/counter.ts`. Pinia comes to Nuxt as the `@pinia/nuxt` module, which also carries its state to the
 client.
 
+TanStack Query's client follows the same rule where one React or Solid component also renders on a server (Next, React
+Router's framework mode, an Astro island): `DataProvider` makes a client per server render and keeps one in the browser.
+It is not held in `useState`, since React throws that state away when the first render suspends.
+
 On SvelteKit the root layout calls `storeProvider`, which sets the TanStack store in Svelte's context, so each rendered
 app has its own. The layout therefore sits under each store and styling, one writer per path.
 

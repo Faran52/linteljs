@@ -353,6 +353,8 @@ when a version's change lives in a sibling it is described there instead:
   install `create` runs under `CI` may write its lockfile; and husky and a target's own setup run from `postinstall`,
   since Yarn 2 and later never run `prepare`.
 - On Yarn, Next and Astro projects with Vitest list the `vite` it peers on, so their suites run.
+- With TanStack Query, a server render on Next, React Router's framework mode or an Astro island gets a query cache of
+  its own, where every visitor shared one. The browser still keeps one.
 - `stylelint-order` is an explicit dev dependency, since `stylelint-config-recess-order` peers on it.
 - The generated CI workflow pins `oven-sh/setup-bun` to a commit, as it already did `pnpm/action-setup`.
 

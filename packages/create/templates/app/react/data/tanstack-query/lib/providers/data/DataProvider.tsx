@@ -1,4 +1,8 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  environmentManager,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query';
 
 import type { FC, ReactNode } from 'react';
 
@@ -6,9 +10,15 @@ export interface DataProviderProps {
   readonly children: ReactNode;
 }
 
-// One client for the application, made once rather than per render.
-export const queryClient = new QueryClient();
+// The browser keeps one client. A server is shared by every visitor, so each render there gets its own.
+const browserClient = new QueryClient();
+
+const clientNow = (): QueryClient => {
+  return environmentManager.isServer() ? new QueryClient() : browserClient;
+};
 
 export const DataProvider: FC<DataProviderProps> = ({ children }) => {
-  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+  const client = clientNow();
+
+  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 };
