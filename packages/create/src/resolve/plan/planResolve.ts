@@ -22,7 +22,7 @@ import {
 } from '../types';
 
 const checkedName = (name: string): string => {
-  if (!new RegExp(PROJECT_NAME_PATTERN, 'v').test(name)) {
+  if (!new RegExp(PROJECT_NAME_PATTERN).test(name)) {
     throw new Refused(`project name "${name}" does not match ${PROJECT_NAME_PATTERN}`);
   }
 

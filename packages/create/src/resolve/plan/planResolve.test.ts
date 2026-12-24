@@ -5,7 +5,7 @@ import {
 
 import { answersCheck } from '@choices/check/answers/answersCheck';
 import { Refused } from '@choices/errors/refused/refusedError';
-import { catalogReader } from '@choices/read/catalog/catalogReader';
+import { type Catalog, catalogReader } from '@choices/read/catalog/catalogReader';
 import { catalogsReader } from '@choices/read/catalogs/catalogsReader';
 import { manifestReader, type Question } from '@choices/read/manifest/manifestReader';
 import { TEMPLATES_ROOT } from '@disk';
@@ -319,6 +319,30 @@ it.each([
 
   expect(resolving).toThrow(Refused);
   expect(resolving).toThrow(message);
+});
+
+it('records an empty list for a workspace question no project is asked', () => {
+  const shared = questions
+    .map((question) => {
+      const scoped: Question = question.key === 'languages'
+        ? {
+            ...question,
+            scope: 'workspace',
+          }
+        : question;
+
+      return scoped;
+    });
+  const untranslated: Catalog = {
+    ...catalog,
+    languages: [],
+  };
+  const plan = planResolve(RAW, shared, () => {
+    return untranslated;
+  });
+  const [project] = plan.projects;
+
+  expect(project.answers.languages).toStrictEqual([]);
 });
 
 it('refuses a layout the manifest names but this code does not know', () => {
