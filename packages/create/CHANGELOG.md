@@ -238,11 +238,11 @@ when a version's change lives in a sibling it is described there instead:
 - `--existing` adds a package only where a config, a script, a lint layer, a git hook or the test setup of the run needs
   it, or where an answer you give names it, so `i18next`, `qs` and the rest of the starter's stay out. It keeps your
   version unless it is behind, asks once before a move across a major version or down to an older one (`--yes` takes
-  only those the setup cannot install or run without, a lint plugin that refuses ESLint 10 among them, and says which
-  and why, and stops before any write where one of them is the app's framework), adds what is released with a version
-  you keep, such as `jest-expo` with your Expo SDK, at that version, and keeps your scripts and fields but for `lint`,
-  `lint:*`, `typecheck`, `test:coverage` and `check`; `prepare` runs both, less a `husky install` where Husky 9 goes in,
-  and a hook that still loads Husky 8's `husky.sh` is named.
+  only those the setup cannot install or run without, a lint plugin that refuses ESLint 10 and `@linteljs/eslint-config`
+  1.x among them, and says which and why, and stops before any write where one of them is the app's framework), adds
+  what is released with a version you keep, such as `jest-expo` with your Expo SDK, at that version, and keeps your
+  scripts and fields but for `lint`, `lint:*`, `typecheck`, `test:coverage` and `check`; `prepare` runs both, less a
+  `husky install` where Husky 9 goes in, and a hook that still loads Husky 8's `husky.sh` is named.
 - `--existing` removes a lint config that npm refuses beside ESLint 10, such as `eslint-config-next`, or a plugin with
   no release for it, such as `eslint-plugin-react`, and names each, with the `.eslintrc*` file or `eslintConfig` field
   that ESLint no longer reads.

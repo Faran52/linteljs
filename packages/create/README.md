@@ -248,15 +248,15 @@ once. On a no, yours stay, and the run prints what it left, which files and scri
 the other version, and how to take it: set those versions, or run `create --existing` without `--yes` in a terminal and
 answer Yes. The lint config needs ESLint 10, so `check` fails on a kept ESLint 9, and `prepare` runs the bare `husky`,
 which installs no commit hook on a kept Husky 8. `--yes` asks nothing and takes ours only where the setup cannot install
-or run without it, such as ESLint 10, Husky 9, TypeScript 6 and what those need in turn, a lint plugin that refuses
-ESLint 10 among them, prints each with both versions and why, and keeps the rest. Where one of those is the framework
-the app is written in, such as Angular 21 or React 18 under React Router, it stops before it writes anything and names
-it, since your code may have to change: upgrade it first with its own guide, or run `create --existing` in a terminal
-and answer Yes. A package released with one you keep, such as `jest-expo` with your Expo SDK or Vitest's coverage, goes
-in at that one's version. Your scripts and fields stay, but for `lint`, `lint:*`, `typecheck`, `test:coverage` and
-`check`, which are the standard's; your `prepare` runs after ours, less a `husky install` where Husky 9 goes in. A hook
-of yours that still loads Husky 8's `husky.sh` stays, and the run names it. The run prints each script and package of
-yours it changed or removed.
+or run without it, such as ESLint 10, Husky 9, TypeScript 6, `@linteljs/eslint-config` 2 in a 1.x project and what those
+need in turn, a lint plugin that refuses ESLint 10 among them, prints each with both versions and why, and keeps the
+rest. Where one of those is the framework the app is written in, such as Angular 21 or React 18 under React Router, it
+stops before it writes anything and names it, since your code may have to change: upgrade it first with its own guide,
+or run `create --existing` in a terminal and answer Yes. A package released with one you keep, such as `jest-expo` with
+your Expo SDK or Vitest's coverage, goes in at that one's version. Your scripts and fields stay, but for `lint`,
+`lint:*`, `typecheck`, `test:coverage` and `check`, which are the standard's; your `prepare` runs after ours, less a
+`husky install` where Husky 9 goes in. A hook of yours that still loads Husky 8's `husky.sh` stays, and the run names
+it. The run prints each script and package of yours it changed or removed.
 
 The packages `@linteljs/eslint-config` replaces go: Prettier and its ESLint packages, `typescript-eslint`, `globals`,
 and a whole lint config that npm refuses beside ESLint 10 in some release, such as `eslint-config-next`,

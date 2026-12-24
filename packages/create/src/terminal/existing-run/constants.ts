@@ -35,6 +35,12 @@ export const FRAMEWORKS: readonly string[] = [
 
 // The gate fails on another version of these, whatever the answers.
 export const GATE_NEEDS: readonly PackageNeed[] = [
+  // It imports `linteljs`, which 1.x does not export.
+  {
+    by: 'eslint.config.ts',
+    name: '@linteljs/eslint-config',
+    version: '2.0',
+  },
   {
     by: 'the lint config',
     name: 'eslint',

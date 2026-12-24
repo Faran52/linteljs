@@ -175,8 +175,10 @@ describe('requiredRunOf', () => {
     '@angular/build': '~22.3.2',
     '@angular/compiler-cli': '^22.3.4',
     '@angular/core': '^22.3.4',
+    '@next/eslint-plugin-next': '^16.5.3',
     '@vitejs/plugin-react': '^6.3.1',
     '@vitest/eslint-plugin': '^1.6.28',
+    '@linteljs/eslint-config': '^2.0.0',
     'eslint': '^10.17.0',
     'eslint-plugin-react-hooks': '^7.1.1',
     'husky': '^9.1.7',
@@ -254,6 +256,17 @@ cannot do without:
     const notice = notices.join('');
 
     expect(notice).toContain('eslint-plugin-react-hooks: ^5.2.0 -> ^7.1.1 (eslint 10 needs 7.1 or later, and npm');
+  });
+
+  it('moves a 1.x lint config, and then what 2 asks of a plugin', () => {
+    const { notices } = takenFrom({
+      '@linteljs/eslint-config': '^1.5.3',
+      '@next/eslint-plugin-next': '^14.2.0',
+    });
+    const notice = notices.join('');
+
+    expect(notice).toContain('eslint-config: ^1.5.3 -> ^2.0.0 (eslint.config.ts needs 2.0 or later, and check fails');
+    expect(notice).toContain('eslint-plugin-next: ^14.2.0 -> ^16.5.3 (@linteljs/eslint-config 2 needs 15.0 or later');
   });
 
   it('moves a Husky that takes our command and installs no hook', () => {
