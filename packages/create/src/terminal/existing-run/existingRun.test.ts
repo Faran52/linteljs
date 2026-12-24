@@ -324,6 +324,30 @@ describe('a workspace linteljs wrote', () => {
     expect(after).toStrictEqual(before);
   });
 
+  it.each([
+    [
+      'the name package.json has now',
+      'acme-workspace',
+      '# acme-workspace\n',
+    ],
+    [
+      'the directory\'s for a name npm refuses',
+      'Not A Name',
+      '# shop\n',
+    ],
+  ])('titles a new README with %s', async (_, name, title) => {
+    await createIn('--target', 'vite-react');
+    await writeFile(join(root, 'package.json'), JSON.stringify({ name }));
+    await rm(join(root, 'README.md'));
+    await existingRun(YES, questions, depsOf());
+
+    const readme = await textOf('README.md');
+    const manifest = await textOf('package.json');
+
+    expect(readme).toContain(title);
+    expect(manifest).toContain(`"name": "${name}"`);
+  });
+
   it('names the answer flags it leaves out for the recorded answers', async () => {
     await createIn('--target', 'typescript');
 

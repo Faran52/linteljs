@@ -1,7 +1,8 @@
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
-import { isString, omit } from 'es-toolkit';
+import { isString } from 'es-toolkit';
 
+import { projectNameOf } from '@utils/nameUtils';
 import { parsedAs } from '@utils/objectUtils';
 
 import { CONFIG_PATH } from '@answers/constants';
@@ -44,11 +45,13 @@ export interface Existing {
   install: boolean;
 }
 
-const nameOf = async (root: string): Promise<string | undefined> => {
+// The directory's where package.json has none that npm takes.
+const nameOf = async (root: string): Promise<string> => {
   const text = await readIfPresent(join(root, 'package.json'));
   const name = parsedAs(text, isShare)?.['name'];
+  const directoryName = basename(root);
 
-  return isString(name) && isValidProjectName(name) ? name : undefined;
+  return isString(name) && isValidProjectName(name) ? name : projectNameOf(directoryName);
 };
 
 // A pnpm-workspace.yaml without `packages` holds a single repo's settings.
@@ -157,8 +160,8 @@ export const existingRun = async (
 
   await projectRun({
     raw: {
-      ...omit(raw, ['workspaceName']),
-      ...(workspaceName === undefined ? {} : { workspaceName }),
+      ...raw,
+      workspaceName,
     },
     questions,
     catalogOf,
