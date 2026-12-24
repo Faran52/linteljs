@@ -266,6 +266,9 @@ would strand are yours to port. Otherwise it takes four steps:
    y/N; on yes it moves to the first free `.bak`, `.bak.1` and so on, in whichever spelling ESLint loads it, and a
    fresh `eslint.config.ts` is written.
 
+`app.config.ts` of an Expo project is yours too: where it lacks a language you added to `linteljs.config.json`, `sync`
+prints the lines to add and where they go, and leaves the file as it is.
+
 Every step is asked before the first write, so Ctrl+C at one leaves the workspace as it was. `--yes` accepts every
 step. Without a terminal and without `--yes`, a step that would ask writes nothing, the run says so on stderr and
 exits 1. Declining a step exits 0. Nothing else is touched: your other dependencies and

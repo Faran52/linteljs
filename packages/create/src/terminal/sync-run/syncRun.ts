@@ -15,6 +15,7 @@ import { staged } from '../utils/stageUtils';
 import { SYNC_NEEDS_YES, UP_TO_DATE } from './constants';
 import { type Decision, decisionOf } from './utils/decisionUtils';
 import { draftsOf, isSettled } from './utils/draftUtils';
+import { expoNoticesOf } from './utils/expoNoticeUtils';
 
 // Brings the workspace at `deps.cwd` up to date with the answers its config records. Every step is asked before the
 // first write, so a cancelled run leaves the workspace as it was.
@@ -33,9 +34,14 @@ export const syncRun = async (isYes: boolean, questions: readonly Question[], de
 
   const agentFiles = agentFilesRun(tree, world);
   const drafts = await draftsOf(tree, world, cwd);
+  const expoNotices = expoNoticesOf(plan, world);
 
   if (agentFiles.length === 0 && drafts.every(isSettled)) {
-    sink.notice(UP_TO_DATE);
+    const notices = expoNotices.length === 0 ? [UP_TO_DATE] : expoNotices;
+
+    for (const notice of notices) {
+      sink.notice(notice);
+    }
 
     return;
   }
@@ -81,6 +87,10 @@ export const syncRun = async (isYes: boolean, questions: readonly Question[], de
 
   if (needsInstall) {
     sink.notice(`Install the lint dependencies:\n  ${plan.workspace.packageManager} install`);
+  }
+
+  for (const notice of expoNotices) {
+    sink.notice(notice);
   }
 
   const isBlocked = decisions

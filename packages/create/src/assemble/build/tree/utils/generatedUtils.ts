@@ -6,7 +6,6 @@ import { type Host, type Language } from '@config/types';
 
 import { type Content } from '@utils/contentUtils';
 
-import { LANGUAGES } from '@answers';
 import { type Answered, type Question } from '@choices/read/manifest/manifestReader';
 
 import { type TreeWrite } from '../../../../verify/constants';
@@ -34,7 +33,7 @@ import { pnpmWorkspaceWriter } from '../../../write/pnpm-workspace/pnpmWorkspace
 import { providersPathOf, providersWriter } from '../../../write/providers/providersWriter';
 import { setupTestsWriter } from '../../../write/setup-tests/setupTestsWriter';
 import { tsconfigWriter } from '../../../write/tsconfig/tsconfigWriter';
-import { picksOf } from '../../../write/utils/ruleGroupUtils';
+import { chosenLanguagesOf, languagesOf } from '../../../write/utils/languageUtils';
 import { yarnrcWriter } from '../../../write/yarnrc/yarnrcWriter';
 import { EXPO_CONFIG_PATH, VERSIONS } from '../constants';
 
@@ -162,40 +161,12 @@ const manifestsOf = (share: Share, answers: Answered): TreeWrite[] => {
     });
 };
 
-const languageOf = (value: string): Language => {
-  const language = LANGUAGES
-    .find((known) => {
-      return known === value;
-    });
-
-  if (language === undefined) {
-    throw new TypeError(`the answers name an unknown language ${value}`);
-  }
-
-  return language;
-};
-
-// English ships with any choice, first.
-const languagesOf = (answers: Answered): Language[] => {
-  const { languages } = answers;
-  const chosen = languages === undefined ? [] : [languages].flat();
-  const others = chosen
-    .filter((language) => {
-      return language !== 'en';
-    })
-    .map(languageOf);
-  const ordered: Language[] = ['en', ...others];
-
-  return ordered;
-};
-
 export const expoConfiguredOf = (
   writes: readonly TreeWrite[],
   name: string,
   answers: Answered,
 ): readonly TreeWrite[] => {
-  const isLocalised = picksOf(answers, 'languages').length > 0;
-  const languages = isLocalised ? languagesOf(answers) : [];
+  const languages = chosenLanguagesOf(answers);
 
   return rewrittenAt(writes, EXPO_CONFIG_PATH, (text) => {
     return expoConfigWriter(text, name, languages);

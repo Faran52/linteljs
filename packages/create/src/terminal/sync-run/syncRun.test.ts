@@ -425,3 +425,40 @@ it.each([
     `Wrote ${file}`,
   ]);
 });
+
+it('names the lines an Expo project lacks for a language recorded later, and leaves its app config', async () => {
+  await main([
+    'phone',
+    '--no-install',
+    '--target',
+    'expo',
+    '--languages',
+    'ja',
+  ], depsOf({ cwd: parent }));
+
+  root = join(parent, 'phone');
+
+  await replaceIn('linteljs.config.json', '"ja"', '"ja", "ar"');
+
+  const before = await textsUnder();
+  const deps = depsOf();
+
+  await syncRun(false, questions, deps);
+
+  const after = await textsUnder();
+  const notices = noticesOf(deps);
+
+  expect(after).toStrictEqual(before);
+  expect(notices).toHaveLength(1);
+  expect(notices[0]).toMatch(/^app\.config\.ts is yours .+ supportsRTL: true,\n.+'ar',/su);
+
+  await writeFile(join(root, 'plugins/linteljs/hooks/hooks.json'), 'edited\n');
+
+  const writing = depsOf();
+
+  await syncRun(false, questions, writing);
+
+  const written = noticesOf(writing);
+
+  expect(written).toStrictEqual(['Wrote plugins/linteljs/hooks/hooks.json', ...notices]);
+});

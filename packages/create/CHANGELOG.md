@@ -155,7 +155,8 @@ when a version's change lives in a sibling it is described there instead:
 - React Native's `app.config.ts` names a placeholder identifier, `com.anonymous.<name>`, for iOS and Android, so
   `expo run:*` and `expo prebuild` start without an edit. Change it before publishing.
 - React Native's `app.config.ts` sets `supportsRTL` of the expo-localization plugin: true with Arabic, else false, so an
-  app without Arabic stays left to right on a phone set to Arabic.
+  app without Arabic stays left to right on a phone set to Arabic. After you add a language to `linteljs.config.json`,
+  `sync` prints the lines `app.config.ts` lacks for it, and never edits the file.
 - **Aliases.** Every target gains `@styles` onto `src/styles/`; `@apis` comes with `src/lib/apis/` and `@i18n` with a
   language. The page folder gets one too, `@pages` on React and Solid, `@views` on Vue, Nuxt, Svelte and Astro, with
   `@layouts` on Astro, and `@router` where the project holds a route table. A folder with an index imports by its bare

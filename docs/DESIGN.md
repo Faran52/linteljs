@@ -1003,6 +1003,10 @@ The runner-switch refusal runs first. Then:
 - **The ESLint config** is written unasked when none exists; one that differs gets a y/N and is moved to the first
   free `.bak`, so nothing is lost. Every other spelling ESLint loads moves with it, since `eslint.config.js` is read
   before `eslint.config.ts`.
+- **An Expo project's `app.config.ts` is read and never written.** Where it lacks a language recorded since, the run
+  prints the lines to add, spelled as `expoConfigWriter` spells them. It is read as text, since evaluating it would run
+  the project's code; a list that is no plain literal counts every string of the file as declared, so the run may stay
+  silent and never names a line that is there. That edit is the user's, so it fails no run.
 
 `--yes` accepts every step. With no terminal and no `--yes`, a step that would ask writes nothing and the run exits
 1, so CI cannot read a skip as a pass. Declining exits 0. Every step is asked before the first write, so a cancelled run

@@ -1,8 +1,9 @@
 import { type Language } from '@config/types';
 
+import { localizationLinesOf } from '../utils/localizationUtils';
+
 import { APP_ID_TOKEN, ROUTER_PLUGIN } from './constants';
 import { appIdOf } from './utils/appIdUtils';
-import { localizationLinesOf } from './utils/localizationUtils';
 
 // Throws: a silent miss on a drifted anchor would ship a build without its identifier or its languages.
 const anchoredReplace = (text: string, anchor: string, replacement: string): string => {

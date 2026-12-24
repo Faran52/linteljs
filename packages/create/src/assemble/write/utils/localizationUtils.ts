@@ -1,8 +1,8 @@
 import { type Language } from '@config/types';
 
-import { quote } from '../../../utils/quoteUtils';
-import { LANGUAGE_NAMES } from '../../i18n-config/constants';
-import { IOS_LOCALES } from '../constants';
+import { quote } from '../../utils/quoteUtils';
+import { IOS_LOCALES } from '../expo-config/constants';
+import { LANGUAGE_NAMES } from '../i18n-config/constants';
 
 export type LocalePlatform = 'ios' | 'android';
 
@@ -33,7 +33,7 @@ const platformLinesOf = (platform: LocalePlatform, languages: readonly Language[
   return lines;
 };
 
-const supportedLinesOf = (languages: readonly Language[]): string[] => {
+export const supportedLinesOf = (languages: readonly Language[]): string[] => {
   if (languages.length === 0) {
     return [];
   }
@@ -48,14 +48,19 @@ const supportedLinesOf = (languages: readonly Language[]): string[] => {
   return lines;
 };
 
-// Always named: the plugin's own default lays an app out right to left on an Arabic Android phone, in any language.
-export const localizationLinesOf = (languages: readonly Language[]): string[] => {
+export const directionLineOf = (languages: readonly Language[]): string => {
   const rightToLeft = String(readsRightToLeft(languages));
+
+  return `        supportsRTL: ${rightToLeft},`;
+};
+
+// Always with a direction: the plugin's default lays out any app right to left on an Android phone set to Arabic.
+export const localizationLinesOf = (languages: readonly Language[]): string[] => {
   const lines = [
     '    [',
     "      'expo-localization',",
     '      {',
-    `        supportsRTL: ${rightToLeft},`,
+    directionLineOf(languages),
     ...supportedLinesOf(languages),
     '      },',
     '    ],',

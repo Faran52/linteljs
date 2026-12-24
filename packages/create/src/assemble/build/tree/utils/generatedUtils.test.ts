@@ -269,14 +269,6 @@ describe('generatedOf i18n config', () => {
 
     expect(writes).toEqual([]);
   });
-
-  it('throws on a language the answers should not hold', () => {
-    const building = () => {
-      return generatedOf(i18nShare, { languages: ['xx'] }, [], PROJECT);
-    };
-
-    expect(building).toThrow('the answers name an unknown language xx');
-  });
 });
 
 describe('expoConfiguredOf', () => {
