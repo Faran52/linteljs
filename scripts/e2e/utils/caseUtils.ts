@@ -1,3 +1,5 @@
+import { uniqBy } from 'es-toolkit';
+
 import { type PackageManager } from '@config/types';
 
 import { answersCheck } from '@choices/check/answers/answersCheck';
@@ -29,6 +31,8 @@ export interface E2eCase {
   grows: boolean;
   // Whether `--existing` brings a project create never made under the standard, in place of a create.
   adopts: boolean;
+  // Whether its Playwright suite runs, which takes a browser and one more build.
+  browses: boolean;
 }
 
 const flagsFor = (questions: readonly Question[], answered: Answered, scope: Question['scope']): string[] => {
@@ -86,6 +90,15 @@ const coveringCases = async (questions: readonly Question[], target: string): Pr
     return answeredAxesOf(questions, catalog, answered);
   });
 
+  const suited = covering
+    .filter(({ e2e }) => {
+      return e2e === 'playwright';
+    });
+  // One a target, and one a router, since each serves or renders the header its own way.
+  const browsing = uniqBy(suited, ({ router }) => {
+    return router;
+  });
+
   return covering
     .map((answered, index) => {
       const answers = index % 2 === 0 ? widened(questions, catalog, answered) : answered;
@@ -95,6 +108,7 @@ const coveringCases = async (questions: readonly Question[], target: string): Pr
         flags: flagsOf(questions, answers),
         grows: false,
         adopts: false,
+        browses: browsing.includes(answered),
       };
 
       return e2eCase;
@@ -110,6 +124,7 @@ const defaultCases = (targets: readonly string[], manager: PackageManager): E2eC
         flags: ['--target', target],
         grows: false,
         adopts: false,
+        browses: false,
       };
 
       return e2eCase;
@@ -135,6 +150,7 @@ export const casesOf = async (manager: PackageManager, target: string | undefine
     flags: MONOREPO,
     grows: true,
     adopts: false,
+    browses: true,
   };
   const monorepos = target === undefined ? [monorepo] : [];
   const covering = targets

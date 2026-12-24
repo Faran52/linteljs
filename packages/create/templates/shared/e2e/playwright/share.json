@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../schemas/share.schema.json",
+  "devDependencies": [
+    "@playwright/test",
+    "eslint-plugin-playwright"
+  ],
+  "scripts": {
+    "e2e": "playwright test"
+  },
+  "eslint": {
+    "e2e": "playwright",
+    "ignores": [
+      "playwright-report/**",
+      "test-results/**"
+    ]
+  },
+  "gitignore": [
+    "playwright-report/",
+    "test-results/"
+  ]
+}

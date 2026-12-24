@@ -78,10 +78,12 @@ const rulesOf = (answers: Answered, monorepo: boolean): Rule[] => {
     });
   const relaxed = answers.typeSafety === 'relaxed' ? ['type-standards.relaxed.md'] : [];
   const zod = picksOf(answers, 'libraries').includes('zod') ? ['type-standards-zod.md'] : [];
+  const playwright = picksOf(answers, 'e2e').includes('playwright') ? ['testing-playwright.md'] : [];
   const plain = [
     ...state,
     ...hosted,
     ...zod,
+    ...playwright,
   ]
     .map((name) => {
       const rule: Rule = {

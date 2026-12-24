@@ -1,9 +1,0 @@
-{
-  "$schema": "../../../../schemas/share.schema.json",
-  "devDependencies": [
-    "eslint-plugin-playwright"
-  ],
-  "eslint": {
-    "e2e": "playwright"
-  }
-}

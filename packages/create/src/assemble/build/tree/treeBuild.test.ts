@@ -2433,6 +2433,106 @@ it.each(['vite-vue', 'nuxt'])('builds the %s tree with zod, playwright and story
   expect(findings).toEqual([]);
 });
 
+it.each([
+  [
+    'vite-react',
+    {},
+    'preview',
+    4173,
+    'button',
+  ],
+  [
+    'vite-react',
+    { router: 'react-router' },
+    'preview',
+    4173,
+    'link',
+  ],
+  [
+    'vite-react',
+    { router: 'react-router-framework' },
+    'preview',
+    3000,
+    'link',
+  ],
+  [
+    'next',
+    {},
+    'start',
+    3000,
+    'link',
+  ],
+  [
+    'vite-vue',
+    {},
+    'preview',
+    4173,
+    'link',
+  ],
+  [
+    'nuxt',
+    {},
+    'preview',
+    3000,
+    'link',
+  ],
+  [
+    'sveltekit',
+    {},
+    'preview',
+    4173,
+    'link',
+  ],
+  [
+    'vite-solid',
+    {},
+    'preview',
+    4173,
+    'button',
+  ],
+  [
+    'angular-cli',
+    {},
+    'preview',
+    4173,
+    'link',
+  ],
+  [
+    'astro',
+    {},
+    'preview',
+    4321,
+    'link',
+  ],
+])('ships a Playwright suite on %s with %o, served by %s on %i', async (target, answers, script, port, navigation) => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, target);
+  const plan = plannedOf(questions, catalog, {
+    target,
+    e2e: 'playwright',
+    ...answers,
+  }, 'demo-app');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const packageJson = shareParsed(writtenOf(tree, 'package.json'));
+  const scripts = stringRecordOf(packageJson, 'scripts');
+  const devDependencies = stringRecordOf(packageJson, 'devDependencies');
+  const config = writtenOf(tree, 'playwright.config.ts');
+  const spec = writtenOf(tree, 'e2e/home.e2e.ts');
+  const gitignore = writtenOf(tree, '.gitignore');
+  const findings = checksRun(tree);
+
+  expect(scripts).toMatchObject({ e2e: 'playwright test' });
+  expect(scripts).toHaveProperty(script);
+  expect(scripts['check']).not.toContain('e2e');
+  expect(devDependencies).toHaveProperty('@playwright/test');
+  expect(config).toContain(`localhost:${String(port)}'`);
+  expect(config).toContain(`node --run build && node --run ${script}'`);
+  expect(spec).toContain("toHaveText('demo-app')");
+  expect(spec).toContain(`getByRole('${navigation}', { name: 'Contact' })`);
+  expect(gitignore).toContain('playwright-report/\ntest-results/');
+  expect(findings).toEqual([]);
+});
+
 const packageJsonsOf = (tree: Tree): Share[] => {
   return tree.writes
     .filter(({ path }) => {

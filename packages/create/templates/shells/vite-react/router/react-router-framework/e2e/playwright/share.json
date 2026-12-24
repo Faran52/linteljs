@@ -1,0 +1,6 @@
+{
+  "$schema": "../../../../../../schemas/share.schema.json",
+  "playwright": {
+    "port": 3000
+  }
+}

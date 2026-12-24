@@ -249,6 +249,18 @@ back on. The layer suites hold `base`, `typescript()`, `vitest()` and `html()` t
 gets its rules. `storybook()` keeps the plugin's own `*.stories.{ts,tsx,js,jsx,mjs,cjs}`: `*.stories.*` would hand
 an `.mdx` story to the script parser. `e2e: 'maestro'` adds no layer, since Maestro flows are YAML.
 
+### One Playwright suite for every shell
+
+`shared/e2e/playwright/` holds the config and the home page spec once. They are written for `preview` on Vite's port
+4173 with links in the header, and `playwrightWriter` sets what a shell's `playwright` share key says otherwise: Next's
+`start`, a framework's own port, or the buttons of a starter with no router.
+
+- **`node --run build && node --run preview`** needs no package manager's name, so the config is the same for all four.
+- **The specs are `*.e2e.ts`**, which Vitest's default glob skips, so no shell's Vitest config names `e2e/`.
+- **A taken port is an error, not reused**: another project's server answers there as readily.
+- **`vite-crx` is not asked.** A spec needs a persistent context with the built extension loaded and its id, which only
+  a background surface gives, and Firefox loads none.
+
 ### Destructuring in declarations only
 
 `prefer-destructuring` covers declarations only: on an assignment the fix needs `({ width } = box);`. Arrays are
@@ -1234,6 +1246,8 @@ then installs, lints, checks and builds them. It never runs on a pull request or
 
 - pnpm takes `verify:shells`' covering set in eight shards. Combos hold languages, agents and plugins at their
   defaults, so every other case takes all their values. npm, yarn and bun take each target's defaults.
+- One Playwright case a target, and one a router, runs its suite, and so does every manager's monorepo. They take turns,
+  as two apps would serve on one port.
 - Every manager takes one monorepo, which then grows by `create --add` and must leave `sync` nothing to write.
 - pnpm takes one project create never made, the small Vite app in `scripts/e2e/existing-project/`: `--existing` runs in
   it, and its own `check` must pass on its own source, suite and test config. It is the `existing` case, which a

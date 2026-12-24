@@ -12,6 +12,7 @@ import {
   WORKSPACE_NAME,
 } from '../constants.ts';
 
+import { browsed } from './browserUtils.ts';
 import { type E2eCase } from './caseUtils.ts';
 import { type Runner } from './commandUtils.ts';
 import { nativeLanguagesDeclared } from './nativeUtils.ts';
@@ -193,6 +194,25 @@ const gatePassed = async (caseRun: CaseRun, dirs: readonly string[]): Promise<vo
   }
 };
 
+const suitesPassed = async (caseRun: CaseRun, dirs: readonly string[]): Promise<void> => {
+  const suited = dirs
+    .filter((dir) => {
+      const scripts = manifestRecordOf(dir, 'scripts');
+
+      return Object.hasOwn(scripts, 'e2e');
+    });
+
+  if (suited.length === 0) {
+    throw new Error(`no project in ${caseRun.root} has an e2e script`);
+  }
+
+  for (const dir of suited) {
+    await browsed(caseRun.run, dir, async () => {
+      await scriptRun(caseRun, 'e2e', dir);
+    });
+  }
+};
+
 const expectNothingWritten = async (
   caseRun: CaseRun,
   step: string,
@@ -305,6 +325,11 @@ export const caseRan = async (item: E2eCase, run: Runner, cli: Cli, dir: string)
   // Through the hooks that install set up.
   await committed(caseRun, 'chore: add what the install wrote');
   await gatePassed(caseRun, dirs);
+
+  if (item.browses) {
+    await suitesPassed(caseRun, dirs);
+  }
+
   await expectNothingWritten(caseRun, 'create again', dir, args);
 
   if (item.grows) {

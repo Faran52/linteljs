@@ -75,8 +75,13 @@ when a version's change lives in a sibling it is described there instead:
 - In Claude Code, `LINTELJS_GATE_WORKTREES=off` in the settings `env` lets a commit in a linked git worktree
   through without the gate hold, for a project that runs the check once before the merge; the main working tree is
   held as before.
-- `--e2e` (`playwright`, or `maestro` on expo) and `--stories` (`storybook`) are asked per project and
-  recorded in `linteljs.config.json`; the files they emit arrive in a later release.
+- **`--e2e playwright` ships a working suite** on every target with a page to visit: `playwright.config.ts`, which
+  builds the app and serves the build, `e2e/home.e2e.ts`, which reads the home page and follows the header to the
+  contact page, `@playwright/test`, an `e2e` script and a rules file for agents. `check` leaves it out, since it needs
+  a downloaded browser. A web extension is not asked, since a spec would need the extension loaded into a browser
+  profile of its own.
+- `--e2e maestro` on expo and `--stories` (`storybook`) are asked per project and recorded in `linteljs.config.json`;
+  the files they emit arrive in a later release.
 - Nuxt is a target. Its components use Nuxt auto-imports, `src/components/` registers by file name alone
   (`<AppButton>`), and its suites run inside Nuxt through `@nuxt/test-utils`, which mocks one with `mockNuxtImport`.
 - Astro renders the hosted framework's contact page as an island at `/contact`; hosting Solid or nothing, the page

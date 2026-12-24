@@ -10,6 +10,7 @@ import { picksOf, type RuleProject } from '../utils/ruleGroupUtils';
 import {
   AGENT_HOOKS,
   AGENT_SECTIONS,
+  E2E,
   EXEC_PREFIX,
   FILTERED,
   GIT_HOOKS,
@@ -154,11 +155,14 @@ const commandsOf = (facts: ReadmeFacts): string[] => {
 };
 
 // Each command runs in the project's own directory.
-const nativeOf = ({ manager, projects }: ReadmeFacts): string[] => {
+const commandSectionOf = (
+  { manager, projects }: ReadmeFacts,
+  title: string,
+  body: string,
+  isTold: (project: ReadmeProject) => boolean,
+): string[] => {
   const dirs = projects
-    .filter(({ answers }) => {
-      return answers.target === 'expo';
-    })
+    .filter(isTold)
     .map(({ dir }) => {
       return dir;
     });
@@ -177,13 +181,25 @@ const nativeOf = ({ manager, projects }: ReadmeFacts): string[] => {
       return `\`${dir}/\``;
     });
   const from = named.length === 0 ? '' : `In ${named.join(' or ')}, `;
-  const text = NATIVE_BUILDS
+  const text = body
     .replace('{from}', from)
     .replaceAll('{run}', RUN_PREFIX[manager])
     .replaceAll('{exec}', EXEC_PREFIX[manager]);
-  const native = ['## Native builds', text];
+  const section = [`## ${title}`, text];
 
-  return native;
+  return section;
+};
+
+const nativeOf = (facts: ReadmeFacts): string[] => {
+  return commandSectionOf(facts, 'Native builds', NATIVE_BUILDS, ({ answers }) => {
+    return answers.target === 'expo';
+  });
+};
+
+const e2eOf = (facts: ReadmeFacts): string[] => {
+  return commandSectionOf(facts, 'End-to-end tests', E2E, ({ answers }) => {
+    return answers.e2e === 'playwright';
+  });
 };
 
 const standardOf = (manager: PackageManager, agents: readonly string[]): string[] => {
@@ -261,6 +277,7 @@ export const readmeWriter = (facts: ReadmeFacts): string => {
   const kind = single === undefined ? 'A monorepo' : single.label;
   const commands = commandsOf(facts);
   const native = nativeOf(facts);
+  const e2e = e2eOf(facts);
   const standard = standardOf(manager, agents);
   const gitHooks = gitHooksOf(facts);
   const agentHooks = agentsOf(manager, agents);
@@ -269,6 +286,7 @@ export const readmeWriter = (facts: ReadmeFacts): string => {
     `${kind}, created with [linteljs](https://www.npmjs.com/package/@linteljs/create). ${node}`,
     ...commands,
     ...native,
+    ...e2e,
     ...standard,
     ...gitHooks,
     ...agentHooks,

@@ -27,6 +27,7 @@ import { type LinteljsRecord, linteljsRecordWriter } from '../../../write/lintel
 import { manifestWriter } from '../../../write/manifest/manifestWriter';
 import { nuxtConfigWriter } from '../../../write/nuxt-config/nuxtConfigWriter';
 import { packageJsonWriter } from '../../../write/package-json/packageJsonWriter';
+import { playwrightWriter } from '../../../write/playwright/playwrightWriter';
 import { pnpmWorkspaceWriter } from '../../../write/pnpm-workspace/pnpmWorkspaceWriter';
 import { providersPathOf, providersWriter } from '../../../write/providers/providersWriter';
 import { setupTestsWriter } from '../../../write/setup-tests/setupTestsWriter';
@@ -174,6 +175,18 @@ export const expoConfiguredOf = (
       }
 
       const content = expoConfigWriter(write.content, name, languages);
+
+      return writeOf(write.path, content, write.source);
+    });
+};
+
+export const playwrightConfiguredOf = (
+  writes: readonly TreeWrite[],
+  share: Share,
+): readonly TreeWrite[] => {
+  return writes
+    .map((write) => {
+      const content = playwrightWriter(write.path, write.content, share);
 
       return writeOf(write.path, content, write.source);
     });

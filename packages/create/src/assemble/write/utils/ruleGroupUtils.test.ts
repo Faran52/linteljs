@@ -240,6 +240,20 @@ describe('ruleGroupsOf', () => {
     expect(without).not.toContain('type-standards-zod.md');
   });
 
+  it('adds the Playwright rule only with Playwright', () => {
+    const withPlaywright = namesOf({
+      target: 'next',
+      e2e: 'playwright',
+    });
+    const withMaestro = namesOf({
+      target: 'expo',
+      e2e: 'maestro',
+    });
+
+    expect(withPlaywright).toContain('testing-playwright.md');
+    expect(withMaestro).not.toContain('testing-playwright.md');
+  });
+
   it('extends the type rule with relaxed\'s only under relaxed', () => {
     const [relaxed] = filesOf([
       projectOf('.', {

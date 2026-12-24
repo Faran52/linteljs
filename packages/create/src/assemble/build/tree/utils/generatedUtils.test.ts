@@ -31,6 +31,7 @@ import {
   keyedOf,
   managerFilesOf,
   packageJsonOf,
+  playwrightConfiguredOf,
   type RecordProject,
   writeOf,
 } from './generatedUtils';
@@ -296,6 +297,17 @@ describe('expoConfiguredOf', () => {
     const identified = writeOf(config.path, "'com.anonymous.shop'\n    'expo-router',\n", config.source);
 
     expect(writes).toEqual([identified, page]);
+  });
+});
+
+describe('playwrightConfiguredOf', () => {
+  it('gives the config the port the shell serves on, and leaves its neighbours', () => {
+    const config = writeOf('playwright.config.ts', "'http://localhost:4173'", 'shared/e2e/playwright');
+    const page = writeOf('src/main.ts', "'http://localhost:4173'", 'shells/next');
+    const writes = playwrightConfiguredOf([config, page], { playwright: { port: 3000 } });
+    const configured = writeOf(config.path, "'http://localhost:3000'", config.source);
+
+    expect(writes).toEqual([configured, page]);
   });
 });
 

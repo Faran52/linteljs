@@ -485,7 +485,6 @@
                 "surfaces",
                 "hostedFramework",
                 "testing",
-                "e2e",
                 "libraries",
                 "styling"
               ]

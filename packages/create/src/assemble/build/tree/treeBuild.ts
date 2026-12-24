@@ -62,6 +62,7 @@ import {
   generatedOf,
   managerFilesOf,
   packageJsonOf,
+  playwrightConfiguredOf,
   writeOf,
 } from './utils/generatedUtils';
 import { isShippedFor } from './utils/pluginUtils';
@@ -454,7 +455,8 @@ const projectBuild = async (
   const placed = zipWith(placedFiles, layerTexts, (file, { text }) => {
     return writeOf(file.path, file.text ?? text, file.source);
   });
-  const localised = localisedOf(placed, share, answers);
+  const suited = playwrightConfiguredOf(placed, share);
+  const localised = localisedOf(suited, share, answers);
   const projectWrites = await projectWritesOf(project.project, answers, host, read);
   const [sources, tooling] = partition(projectWrites, isSource);
   const shellWrites = await unplacedOf(shell, read);

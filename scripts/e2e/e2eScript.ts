@@ -68,14 +68,20 @@ const cases = every
     return index % parts === part - 1;
   });
 
-const shown = ({ label, flags }: E2eCase): string => {
+const shown = ({
+  label,
+  flags,
+  browses,
+}: E2eCase): string => {
   // Quoted, so an empty list survives a paste into a shell.
   const words = flags
     .map((flag) => {
       return flag === '' ? "''" : flag;
     });
 
-  return `${label}: ${words.join(' ')}`;
+  const name = browses ? `${label} (runs its e2e suite)` : label;
+
+  return `${name}: ${words.join(' ')}`;
 };
 
 // One case in a directory of its own, removed at once: a runner's disk holds few installs. Answers whether it passed.

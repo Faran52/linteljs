@@ -69,6 +69,13 @@ describe('filesPlace', () => {
     ]);
   });
 
+  it('lands the root folder at the project\'s own root, its paths kept', () => {
+    const files = [fileOf('root/playwright.config.ts'), fileOf('root/e2e/home.e2e.ts')];
+    const paths = pathsOf(files, ANGULAR);
+
+    expect(paths).toEqual(['playwright.config.ts', 'e2e/home.e2e.ts']);
+  });
+
   it('kebabs each file name, not its directories, and swaps the test suffix', () => {
     const files = [
       fileOf('ui/text-input/TextInput.styles.ts'),

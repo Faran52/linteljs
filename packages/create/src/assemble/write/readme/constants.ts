@@ -39,6 +39,10 @@ React Native builds on JDK 17, and on 24 and later the CMake configure step fail
 \`src/config-plugins/with-gradle-daemon-jvm/\` writes \`android/gradle/gradle-daemon-jvm.properties\` on every
 prebuild: Gradle runs on JDK 17 whatever \`JAVA_HOME\` names, and downloads Temurin 17 where none is installed.`;
 
+export const E2E = `{from}\`{exec} playwright install chromium\` downloads the browser once, then
+\`{run} e2e\` builds the app and runs the Playwright specs in \`e2e/\` against it. \`check\` leaves them out, since
+they need that browser.`;
+
 export const LINT_CONFIG = `- \`eslint.config.ts\` calls \`linteljs\` from \`@linteljs/eslint-config\` and holds no
   rule logic of its own, so a rule fixed there reaches this project on update.`;
 

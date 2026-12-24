@@ -68,6 +68,14 @@ export const POLICY: readonly PolicyEntry[] = [
     kind: 'birth-only',
   },
   {
+    pattern: 'playwright.config.ts',
+    kind: 'birth-only',
+  },
+  {
+    pattern: 'e2e/**',
+    kind: 'birth-only',
+  },
+  {
     pattern: 'vite.config.*',
     kind: 'birth-only',
   },
@@ -251,6 +259,7 @@ export const STANDARD: readonly string[] = [
   'linteljs.config.json',
   'nuxt.config.ts',
   'package.json',
+  'playwright.config.ts',
   'pnpm-workspace.yaml',
   'react-router.config.ts',
   'scripts/**',

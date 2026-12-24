@@ -105,6 +105,16 @@
       "items": { "type": "string", "pattern": "^(?!/|\\.{1,2}/).+[^/]$" },
       "uniqueItems": true
     },
+    "playwright": {
+      "description": "Shell's e2e/playwright folder: where the built app differs from `preview` on Vite's port 4173 with links in its header.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "script": { "description": "The script that serves the built app.", "type": "string", "minLength": 1 },
+        "port": { "description": "The port that script serves on.", "type": "integer", "minimum": 1 },
+        "navigation": { "description": "The role of the header's page controls.", "enum": ["link", "button"] }
+      }
+    },
     "setupFiles": {
       "description": "Test setup files the folder places under `__mocks__/`, which the generated setup imports in `order`.",
       "type": "array",

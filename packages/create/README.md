@@ -104,7 +104,7 @@ the target offers it. Passing any answer flag makes the run non-interactive, wit
 | UI framework | `--hosted` | `react`, `vue`, `svelte`, `solid` (vite-crx, astro) | none |
 | Repository layout | `--layout` | `single`, `monorepo` (1 to 20 projects under `apps/` and `packages/`; not with `--existing`) | `single` |
 | Testing | `--testing` | `vitest`, or `jest` on expo, through `jest-expo`; each target takes its own runner alone | `vitest`, `jest` on expo |
-| E2E testing | `--e2e` | `playwright`, `maestro` (expo only; not on typescript); recorded, the suite arrives in a later release | none |
+| E2E testing | `--e2e` | `playwright` (not on expo, vite-crx or typescript): `playwright.config.ts`, a first spec in `e2e/` and an `e2e` script, outside `check`; `maestro` (expo only): recorded, the flows arrive in a later release | none |
 | Component stories | `--stories` | `storybook` (not on vite-solid, expo, vite-crx, typescript or a plain or Solid astro); recorded, the stories arrive in a later release | none |
 | Libraries | `--libraries` | `zod`, `es-toolkit`, `ts-pattern`, `t3-env` | `es-toolkit` |
 | Styling | `--styling` | `tailwind`, `stylex`, `css` (StyleX not on angular-cli or expo; not on typescript) | `css` |

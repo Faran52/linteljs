@@ -126,6 +126,23 @@ describe('readmeWriter on a single project', () => {
     expect(readme).not.toContain('## Native builds');
   });
 
+  it('tells how to run the Playwright specs, and only with them', () => {
+    const plain = singleOf(WEB);
+    const readme = singleOf({
+      ...WEB,
+      answers: {
+        target: 'next',
+        e2e: 'playwright',
+      },
+    }, 'npm');
+
+    expect(plain).not.toContain('## End-to-end tests');
+
+    expect(readme).toContain(
+      '## End-to-end tests\n\n`npx playwright install chromium` downloads the browser once, then\n`npm run e2e` builds',
+    );
+  });
+
   it('leaves out what the scripts lack', () => {
     const readme = singleOf({
       ...PACKAGE,

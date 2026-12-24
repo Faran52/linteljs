@@ -14,6 +14,7 @@ import {
 import {
   ALIAS_SPECIFIER,
   CORE_ALIASES,
+  PROJECT_ROOT,
   RELATIVE_SPECIFIER,
 } from './constants';
 
@@ -73,7 +74,10 @@ const placementOf = (share: Share): Placement => {
   }
 
   const placement: Placement = {
-    roots,
+    roots: {
+      ...roots,
+      [PROJECT_ROOT]: '.',
+    },
     dirs: stringRecordOf(share, 'pages'),
     kebab: naming === 'kebab',
     tests: stringOf(roots, 'tests'),

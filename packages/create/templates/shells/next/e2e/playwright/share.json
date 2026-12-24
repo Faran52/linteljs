@@ -1,9 +1,7 @@
 {
   "$schema": "../../../../schemas/share.schema.json",
-  "devDependencies": [
-    "eslint-plugin-playwright"
-  ],
-  "eslint": {
-    "e2e": "playwright"
+  "playwright": {
+    "script": "start",
+    "port": 3000
   }
 }

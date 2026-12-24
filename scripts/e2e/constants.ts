@@ -127,6 +127,8 @@ export const MONOREPO = [
   'web',
   '--target',
   'next',
+  '--e2e',
+  'playwright',
   '--project',
   'mobile',
   '--target',
