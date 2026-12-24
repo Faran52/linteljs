@@ -49,7 +49,7 @@ export interface StandardFiles {
   // The packages of the answers the user gave.
   named: readonly string[];
   // Whether a package may cross a major, or go down.
-  isMoved: boolean;
+  isMoved: (name: string) => boolean;
 }
 
 const isKept = (held: ShareValue | undefined, range: ShareValue | undefined, isMoved: boolean): held is string => {
@@ -67,7 +67,12 @@ const settledRange = (held: ShareValue | undefined, range: ShareValue, isMoved: 
 
 // The range that goes with the one the project keeps of the package `name` is released with, null where that one needs
 // no such package.
-const ledRange = (name: string, held: Share, listed: Share, isMoved: boolean): string | null | undefined => {
+const ledRange = (
+  name: string,
+  held: Share,
+  listed: Share,
+  isMoved: StandardFiles['isMoved'],
+): string | null | undefined => {
   const release = RELEASED_WITH.get(name);
 
   if (release === undefined) {
@@ -81,8 +86,9 @@ const ledRange = (name: string, held: Share, listed: Share, isMoved: boolean): s
     isNeededBefore = true,
   } = release;
   const { [lead]: led } = held;
+  const isLeadMoved = isMoved(lead);
 
-  if (!isKept(led, listed[lead], isMoved)) {
+  if (!isKept(led, listed[lead], isLeadMoved)) {
     return undefined;
   }
 
@@ -95,11 +101,12 @@ const ledRange = (name: string, held: Share, listed: Share, isMoved: boolean): s
   return isMajorAlone ? `^${String(major)}.0.0` : led;
 };
 
-const settledRanges = (held: Share, listed: Share, isMoved: boolean): Share => {
+const settledRanges = (held: Share, listed: Share, isMoved: StandardFiles['isMoved']): Share => {
   const settled = mapValues(listed, (range, name) => {
     const led = held[name] === undefined ? ledRange(name, held, listed, isMoved) : undefined;
+    const isTaken = isMoved(name);
 
-    return led === undefined ? settledRange(held[name], range, isMoved) : led;
+    return led === undefined ? settledRange(held[name], range, isTaken) : led;
   });
 
   return entriesWhere(settled, (_name, range) => {
@@ -134,13 +141,21 @@ export const standardManifestOf = (write: TreeWrite, current: string | null, fil
   const untouched = entriesWhere(ownScripts, (name) => {
     return !Object.hasOwn(scripts, name);
   });
-  const read = needsRun(files.written, commandsOf(scripts));
-  const needed = new Set([...read, ...files.named]);
+  const asked = needsRun(files.written, commandsOf(scripts), files.named);
   const ownNeeded = needsRun(files.own, commandsOf(untouched));
   const held: Share = {
     ...ownDevelopment,
     ...ownRuntime,
   };
+  // One the project has moves with what it is released with.
+  const followers = Object.keys(held)
+    .filter((name) => {
+      const lead = RELEASED_WITH.get(name)
+        ?.lead;
+
+      return lead !== undefined && asked.has(lead);
+    });
+  const needed = new Set([...asked, ...followers]);
   const listed: Share = {
     ...runtime,
     ...development,

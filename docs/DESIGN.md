@@ -946,10 +946,12 @@ on disk, and `apply/` writes the difference.
   script the project has stays unless the gate runs it by name: a `build` replaced by ours would publish another folder.
 - `--existing` never moves a package across a major, or down, unasked (`stepOf` in `reconcile/run/utils/`): the user has
   code on that version. The standard is built both ways, and where the two `package.json` part is what one question
-  lists. Under `--yes` the user's stay, though the lint config does not load on ESLint 9 or TypeScript 7: a project that
-  must be fixed by hand beats one upgraded unseen, and the run says which gate fails. `PEER_NEEDS` and `GATE_NEEDS`
-  (`terminal/existing-run/constants.ts`) are the peer ranges a run can break by keeping one. A package released
-  in step with one the project keeps goes in at that one's release (`RELEASED_WITH`): `@vitest/coverage-v8` by Vitest,
+  lists. Under `--yes` the run takes ours only where a need in `PEER_NEEDS` or `GATE_NEEDS` is missed, since a project
+  that npm refuses or whose lint cannot load is no use to anyone, and again for each need that move brings, until none
+  is left (`requiredRunOf`): Vite 8 brings a newer `@vitejs/plugin-react`, TypeScript 6 brings Angular 22 and the
+  packages released with it. The rest of the user's stay. `PEER_NEEDS` and `GATE_NEEDS`
+  (`terminal/existing-run/constants.ts`) are the peer ranges a run can break by keeping one. A package released in step
+  with one the project keeps goes in at that one's release (`RELEASED_WITH`): `@vitest/coverage-v8` by Vitest,
   `jest-expo` by the Expo SDK, Angular's compiler and build by `@angular/core`, `@react-router/*` by `react-router`.
 - The gates look where a project under `--existing` keeps its source (`reconcile/run/source/`): the root folders and files
   that hold tracked source, less configs, tests, tools and assets. `lint:types`, `lint:css` and the coverage list all take
@@ -1300,9 +1302,8 @@ then installs, lints, checks and builds them. It never runs on a pull request or
   as two apps would serve on one port.
 - Every manager takes one monorepo, which then grows by `create --add` and must leave `sync` nothing to write.
 - pnpm takes one project create never made, the small Vite app in `scripts/e2e/existing-project/`: `--existing` runs in
-  it, takes the versions the run says `check` fails without (ESLint 10), and keeps its TypeScript 5.9 and Vitest 4. Its
-  own `check` must then pass on its own source, suite and test config. It is the `existing` case, which a
-  `target` of `vite-react` reaches too.
+  it under `--yes`, which takes ESLint 10 and TypeScript 6 and keeps its Vitest 4. Its own `check` must then pass on
+  its own source, suite and test config. It is the `existing` case, which a `target` of `vite-react` reaches too.
 - Nothing in a project is edited to reach the local packages. The registry comes from the environment, and what create
   writes already exempts `@linteljs/*` from the release-age gate.
 - A second create and `create --existing` are held to no write at all, by each file's time and size: `git status`

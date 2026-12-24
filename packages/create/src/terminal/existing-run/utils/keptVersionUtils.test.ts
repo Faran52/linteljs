@@ -1,6 +1,19 @@
-import { expect, it } from 'vitest';
+import { join } from 'node:path';
 
+import {
+  describe,
+  expect,
+  it,
+} from 'vitest';
+
+import { parsedAs } from '@utils/objectUtils';
+import { rankOf } from '@utils/versionUtils';
+
+import { isShare, stringRecordOf } from '@assemble/utils/shareUtils';
+import { readIfPresent } from '@disk';
 import { type Change, type World } from '@reconcile/types';
+
+import { PEER_NEEDS } from '../constants';
 
 import {
   type AskedMove,
@@ -8,6 +21,7 @@ import {
   keptNoticesOf,
   type KeptRun,
   moveQuestionOf,
+  requiredRunOf,
 } from './keptVersionUtils';
 
 const manifestChange = (devDependencies: Record<string, string>): Change => {
@@ -151,4 +165,125 @@ it('names what a package of ours needs, and nothing for one held a major behind'
   expect(ours).toContain(need);
   expect(behind).not.toContain(need);
   expect(absent).not.toContain(need);
+});
+
+describe('requiredRunOf', () => {
+  const OURS = {
+    '@angular/build': '~22.3.2',
+    '@angular/compiler-cli': '^22.3.4',
+    '@angular/core': '^22.3.4',
+    '@vitest/eslint-plugin': '^1.6.28',
+    'next': '^16.5.3',
+    'typescript': '~6.0.3',
+  };
+
+  const takenFrom = (held: Record<string, string>) => {
+    const kept = {
+      '@vitest/eslint-plugin': '^1.6.28',
+      ...held,
+    };
+    const { tree } = runOf([]);
+    const ours = {
+      ...tree,
+      writes: [{
+        path: 'package.json',
+        content: JSON.stringify({ devDependencies: OURS }),
+        source: 'assemble/write/package-json',
+      }],
+    };
+
+    return requiredRunOf(NONE, ours, [manifestChange(OURS)], (taken) => {
+      const moved = Object.entries(OURS)
+        .filter(([name]) => {
+          return taken.includes(name);
+        });
+
+      const change = manifestChange({
+        ...kept,
+        ...Object.fromEntries(moved),
+      });
+      const changes = [change];
+
+      return changes;
+    });
+  };
+
+  it('moves what a package of ours needs, what that brings, and what is released with it', () => {
+    const { changes, notices } = takenFrom({
+      '@angular/build': '^21.1.0',
+      '@angular/compiler-cli': '^21.1.0',
+      '@angular/core': '^21.1.0',
+      'next': '^15.5.0',
+      'typescript': '~5.9.2',
+    });
+
+    const settled = manifestChange({
+      '@vitest/eslint-plugin': '^1.6.28',
+      '@angular/build': '~22.3.2',
+      '@angular/compiler-cli': '^22.3.4',
+      '@angular/core': '^22.3.4',
+      'next': '^15.5.0',
+      'typescript': '~6.0.3',
+    });
+
+    expect(changes).toStrictEqual([settled]);
+
+    expect(notices).toStrictEqual([`package.json takes our version of these packages, which the setup cannot do without:
+    typescript: ~5.9.2 -> ~6.0.3 (@vitest/eslint-plugin needs 6.0 or later, and npm refuses to install them together)
+    @angular/build: ^21.1.0 -> ~22.3.2 (typescript needs 22.0 or later, and npm refuses to install them together)
+    @angular/core: ^21.1.0 -> ^22.3.4 (@angular/build needs 22.0 or later, and npm refuses to install them together)
+    @angular/compiler-cli: ^21.1.0 -> ^22.3.4 (released with @angular/core)`]);
+  });
+
+  it('takes a version away where the lint config cannot read it', () => {
+    const { notices } = takenFrom({ typescript: '~7.1.2' });
+
+    const notice = notices.join('');
+
+    expect(notice).toContain('typescript: ~7.1.2 -> ~6.0.3 (the lint config needs one below 6.1');
+  });
+
+  it('keeps every version the setup runs with, and says nothing', () => {
+    const { changes, notices } = takenFrom({ next: '^15.5.0' });
+
+    expect(changes).toStrictEqual([manifestChange({
+      '@vitest/eslint-plugin': '^1.6.28',
+      'next': '^15.5.0',
+    })]);
+
+    expect(notices).toStrictEqual([]);
+  });
+});
+
+// Those this workspace installs; the rest of the table is read from the registry by hand.
+it.each([
+  ['@vitest/eslint-plugin', 'packages/eslint-config'],
+  ['eslint-plugin-better-tailwindcss', 'packages/eslint-config'],
+  ['stylelint-config-standard', '.'],
+  ['vitest', '.'],
+])('asks for no older version than the peer range of %s takes', async (by, dir) => {
+  const root = join(import.meta.dirname, '../../../../../..');
+  const text = await readIfPresent(join(root, dir, 'node_modules', by, 'package.json'));
+  const peers = stringRecordOf(parsedAs(text, isShare) ?? {}, 'peerDependencies');
+  const needs = PEER_NEEDS
+    .filter((need) => {
+      return need.by === by;
+    });
+
+  expect(needs.length).toBeGreaterThan(0);
+
+  for (const { name, version } of needs) {
+    const { [name]: range = '' } = peers;
+    const ranks = range
+      .split('||')
+      .map((part) => {
+        const least = part.replace(/^\D+/u, '');
+
+        return rankOf(least);
+      });
+    const lowest = Math.min(...ranks);
+    const asked = rankOf(version);
+
+    expect(asked).toBe(lowest);
+  }
 });

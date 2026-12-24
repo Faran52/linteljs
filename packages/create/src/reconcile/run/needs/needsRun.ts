@@ -77,11 +77,19 @@ const namesIn = (write: TreeWrite): string[] => {
   return names;
 };
 
-// The packages the files and the scripts a run writes cannot do without, by name.
-export const needsRun = (writes: readonly TreeWrite[], scripts: readonly string[]): ReadonlySet<string> => {
+// The packages the files and the scripts a run writes, and those the user chose, cannot do without, by name.
+export const needsRun = (
+  writes: readonly TreeWrite[],
+  scripts: readonly string[],
+  chosen: readonly string[] = [],
+): ReadonlySet<string> => {
   const named = writes.flatMap(namesIn);
   const run = scripts.flatMap(wordsIn);
-  const needed = new Set([...named, ...run]);
+  const needed = new Set([
+    ...named,
+    ...run,
+    ...chosen,
+  ]);
 
   // A Set visits what is added to it on the way.
   for (const name of needed) {

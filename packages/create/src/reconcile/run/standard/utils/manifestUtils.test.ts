@@ -49,7 +49,9 @@ const FILES: StandardFiles = {
   own: [],
   missing: [],
   named: [],
-  isMoved: true,
+  isMoved: () => {
+    return true;
+  },
 };
 
 const manifestOf = (own: Share | null, files = FILES): Share | null => {
@@ -173,7 +175,9 @@ it.each([
 ])('leaves %s at %s to a user who has not agreed to move it', (name, held, range) => {
   const manifest = manifestOf({ devDependencies: { [name]: held } }, {
     ...FILES,
-    isMoved: false,
+    isMoved: () => {
+      return false;
+    },
   });
 
   expect(manifest).toHaveProperty(['devDependencies', name], range);
@@ -218,7 +222,9 @@ it.each([
   const { content } = standardManifestOf(write, current, {
     ...FILES,
     named: ['@vitest/coverage-v8', 'vitest'],
-    isMoved,
+    isMoved: () => {
+      return isMoved;
+    },
   });
   const text = textOf(content);
   const manifest = parsedAs(text, isShare);
@@ -314,13 +320,68 @@ it.each<[string, string, string, string | undefined]>([
   const { content } = standardManifestOf(write, current, {
     ...FILES,
     named: [name, lead],
-    isMoved: false,
+    isMoved: () => {
+      return false;
+    },
   });
   const text = textOf(content);
   const manifest = parsedAs(text, isShare) ?? {};
   const added = stringRecordOf(manifest, 'devDependencies');
 
   expect(added[name]).toBe(expected);
+});
+
+it('moves what the project has of the packages released with one it moves, and adds none of them', () => {
+  const write: TreeWrite = {
+    path: 'package.json',
+    content: JSON.stringify({
+      dependencies: {
+        '@angular/core': '^22.3.4',
+        '@angular/forms': '^22.3.4',
+        '@angular/router': '^22.3.4',
+        'react': '^19.3.1',
+        'react-dom': '^19.3.1',
+      },
+    }),
+    source: 'assemble/write/package-json',
+  };
+  const current = JSON.stringify({
+    dependencies: {
+      '@angular/core': '^21.1.0',
+      '@angular/forms': '^21.1.0',
+      'react-dom': '^18.3.1',
+    },
+  });
+  const { content } = standardManifestOf(write, current, {
+    ...FILES,
+    named: ['@angular/core'],
+  });
+  const text = textOf(content);
+  const manifest = parsedAs(text, isShare) ?? {};
+
+  expect(manifest['dependencies']).toStrictEqual({
+    '@angular/core': '^22.3.4',
+    '@angular/forms': '^22.3.4',
+  });
+});
+
+it('adds ours where only the package it is released with moves', () => {
+  const write: TreeWrite = {
+    path: 'package.json',
+    content: '{ "devDependencies": { "@vitest/coverage-v8": "^5.1.2", "vitest": "^5.1.2" } }',
+    source: 'assemble/write/package-json',
+  };
+  const { content } = standardManifestOf(write, '{ "devDependencies": { "vitest": "^4.0.0" } }', {
+    ...FILES,
+    named: ['@vitest/coverage-v8', 'vitest'],
+    isMoved: (name) => {
+      return name === 'vitest';
+    },
+  });
+  const text = textOf(content);
+  const manifest = parsedAs(text, isShare);
+
+  expect(manifest).toHaveProperty(['devDependencies', '@vitest/coverage-v8'], '^5.1.2');
 });
 
 it('keeps what the project\'s own config and scripts name', () => {

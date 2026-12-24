@@ -21,7 +21,6 @@ import {
   existingProjectWritten,
   manifestRecordOf,
   projectDirsOf,
-  requiredVersionsTaken,
   snapshotOf,
 } from './projectUtils.ts';
 
@@ -262,14 +261,13 @@ const adopted = async (caseRun: CaseRun, flags: readonly string[]): Promise<void
 
   await committed(caseRun, 'feat: start the project');
 
-  const output = await cliRun(caseRun, 'create --existing', root, [
+  await cliRun(caseRun, 'create --existing', root, [
     '--existing',
     ...flags,
     '--yes',
     '--no-install',
   ]);
 
-  requiredVersionsTaken(root, output);
   await installed(caseRun);
   await scriptRun(caseRun, 'lint:fix', root);
   await scriptRun(caseRun, 'lint:css:fix', root);

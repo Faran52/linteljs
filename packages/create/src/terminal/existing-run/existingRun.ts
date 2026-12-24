@@ -23,6 +23,7 @@ import { tsconfigsReader } from '@reconcile/read/tsconfigs/tsconfigsReader';
 import { emptyGatesOf, sourceRun } from '@reconcile/run/source/sourceRun';
 import { standardRun } from '@reconcile/run/standard/standardRun';
 import { tsconfigRun } from '@reconcile/run/tsconfig/tsconfigRun';
+import { type Change } from '@reconcile/types';
 import { sourcesOf } from '@reconcile/utils/sourceUtils';
 import { type RawAnswers } from '@resolve/types';
 
@@ -43,9 +44,11 @@ import {
 } from './constants';
 import {
   askedMovesOf,
+  type ChangesTaking,
   keptNoticesOf,
   type KeptRun,
   moveQuestionOf,
+  requiredRunOf,
 } from './utils/keptVersionUtils';
 import { manifestNoticesOf } from './utils/manifestNoticeUtils';
 import { playwrightNoticesOf } from './utils/playwrightNoticeUtils';
@@ -209,8 +212,26 @@ export const existingRun = async (
         uncovered,
       } = tsconfigRun(sourced, found, tsconfigs, tracked);
       const whole = new Map([...found, ...configs]);
-      const kept = standardRun(adapted, whole, lintConfigs, named, false);
-      const moved = standardRun(adapted, whole, lintConfigs, named, true);
+
+      const changesWith = (isTaken: (name: string) => boolean): Change[] => {
+        return standardRun(adapted, whole, lintConfigs, named, isTaken);
+      };
+
+      const changesTaking: ChangesTaking = (taken) => {
+        return changesWith((name) => {
+          return taken.includes(name);
+        });
+      };
+
+      const moved = changesWith(() => {
+        return true;
+      });
+      const { changes: kept, notices: required } = existing.yes
+        ? requiredRunOf(world, tree, moved, changesTaking)
+        : {
+            changes: changesTaking([]),
+            notices: [],
+          };
       const moves = askedMovesOf(world, kept, moved);
       const keptRun: KeptRun = {
         world,
@@ -224,6 +245,7 @@ export const existingRun = async (
         changes,
         notices: [
           ...manifestNoticesOf(world, changes),
+          ...required,
           ...(isMoved ? [] : keptNoticesOf(moves, keptRun)),
           ...setupNoticesOf(tree, found, changes),
           ...playwrightNoticesOf(world, changes, tracked),

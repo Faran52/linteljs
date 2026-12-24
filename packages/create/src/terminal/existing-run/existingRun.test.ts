@@ -338,7 +338,7 @@ describe('a package a major behind', () => {
     await writeFile(join(root, 'package.json'), '{ "devDependencies": { "eslint": "^9.39.0", "vitest": "^4.0.0" } }\n');
   });
 
-  it('stays under --yes, and the run says so again while it is left', async () => {
+  it('moves under --yes where the setup cannot do without, and the run names what stays, again too', async () => {
     const { prompter, messages } = scriptedPrompter();
     const deps = depsOf({ prompter });
 
@@ -354,14 +354,16 @@ describe('a package a major behind', () => {
 
     expect(messages).toStrictEqual([]);
 
-    expect(kept).toStrictEqual([
-      '^9.39.0',
-      '^4.0.0',
-      '^4.0.0',
-    ]);
+    const [eslint, ...others] = kept;
 
-    expect(notices).toContainEqual(expect.stringContaining('eslint: ^9.39.0, where linteljs sets up ^10.'));
-    expect(repeated).toContainEqual(expect.stringContaining('eslint: ^9.39.0, where linteljs sets up ^10.'));
+    expect(eslint).toMatch(/^\^10\./u);
+    expect(others).toStrictEqual(['^4.0.0', '^4.0.0']);
+    expect(notices).toContainEqual(expect.stringMatching(/takes our version[^]*eslint: \^9\.39\.0 -> \^10\./u));
+
+    expect(notices).toContainEqual(expect.stringContaining('vitest: ^4.0.0, where linteljs sets up ^5.'));
+    expect(notices).not.toContainEqual(expect.stringContaining('eslint: ^9.39.0, where'));
+    expect(repeated).not.toContainEqual(expect.stringContaining('takes our version'));
+    expect(repeated).toContainEqual(expect.stringContaining('vitest: ^4.0.0, where linteljs sets up ^5.'));
   });
 
   it('is asked about once, and moves on a yes', async () => {

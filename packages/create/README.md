@@ -222,19 +222,20 @@ the run writes look in the folders and root files that hold it: what git tracks,
 assets. The run says so where a gate would find nothing to check. A test config of yours keeps its own coverage list.
 
 In `package.json`, a package is added only where a config, a script, a lint layer, a git hook or the test setup of this
-run needs it, or where you name it: every answer given by a flag or in the prompt (styling, router, store, data, form, libraries,
-mocking, testing, stories, e2e, hosted framework) adds its packages as well as its lint layer, and one that is only a
-default under `--yes` does not. `--e2e playwright` also writes `playwright.config.ts`; the spec is yours to write, and the
-run says so, and which line to change where your scripts cannot serve the app the config opens. Your own
+run needs it, or where you name it: every answer given by a flag or in the prompt (styling, router, store, data, form,
+libraries, mocking, testing, stories, e2e, hosted framework) adds its packages as well as its lint layer, and one that
+is only a default under `--yes` does not. `--e2e playwright` also writes `playwright.config.ts`; the spec is yours to
+write, and the run says so, and which line to change where your scripts cannot serve the app the config opens. Your own
 version stays unless it is behind ours. Where ours is another major version (under 1.0, another minor), or an older one,
 since the lint layers do not run on TypeScript past 6.0, the run lists every such package with both versions and asks
-once. On a no, and under `--yes`, yours stay, what is released with one, such as `jest-expo` with your Expo SDK, goes in
-at its version, and the run prints what it left, which files and scripts of the standard use it, what needs the other
-version, and how to take it: set those versions, or run `create --existing` alone in a terminal and answer Yes. The lint
-config needs ESLint 10, so `check` fails on a kept ESLint 9. Vitest's coverage package is added at the version of the
-Vitest you keep. Your scripts and fields stay, but for `lint`, `lint:*`, `typecheck`, `test:coverage` and `check`, which
-are the standard's; your `prepare` runs after ours. The run prints each script and package of yours it changed or
-removed.
+once. On a no, yours stay, and the run prints what it left, which files and scripts of the standard use it, what needs
+the other version, and how to take it: set those versions, or run `create --existing` alone in a terminal and answer
+Yes. The lint config needs ESLint 10, so `check` fails on a kept ESLint 9. `--yes` asks nothing and takes ours only
+where the setup cannot install or run without it, such as ESLint 10, TypeScript 6 and what those need in turn, prints
+each with both versions and why, and keeps the rest. A package released with one you keep, such as `jest-expo` with your
+Expo SDK or Vitest's coverage, goes in at that one's version. Your scripts and fields stay, but for `lint`, `lint:*`,
+`typecheck`, `test:coverage` and `check`, which are the standard's; your `prepare` runs after ours. The run prints each
+script and package of yours it changed or removed.
 
 `create <name>` over a directory that already holds files rewrites, merges, keeps and asks by the same rules, and also
 writes each starter file it lacks.

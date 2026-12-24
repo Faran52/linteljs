@@ -35,6 +35,11 @@ export const STARTER_FIELDS: readonly string[] = [
 // Run on install, so the project's own command there runs after ours.
 export const INSTALL_SCRIPTS: readonly string[] = ['prepare', 'postinstall'];
 
+const REACT_TYPES: Release = {
+  lead: 'react',
+  isMajorAlone: true,
+};
+
 const EXPO: Release = {
   lead: 'expo',
   isMajorAlone: true,
@@ -62,13 +67,19 @@ const REACT_ROUTER: Release = {
 export const RELEASED_WITH: ReadonlyMap<string, Release> = new Map([
   ['@angular/build', ANGULAR_BUILD],
   ['@angular/cli', ANGULAR_BUILD],
+  ['@angular/common', ANGULAR],
   ['@angular/compiler', ANGULAR],
   ['@angular/compiler-cli', ANGULAR],
+  ['@angular/forms', ANGULAR],
+  ['@angular/platform-browser', ANGULAR],
+  ['@angular/router', ANGULAR],
   ['@ngrx/signals', ANGULAR_BUILD],
   ['@react-native/jest-preset', REACT_NATIVE],
   ['@react-router/dev', REACT_ROUTER],
   ['@react-router/node', REACT_ROUTER],
   ['@react-router/serve', REACT_ROUTER],
+  ['@types/react', REACT_TYPES],
+  ['@types/react-dom', REACT_TYPES],
   ['@vitest/coverage-v8', { lead: 'vitest' }],
   ['jest-expo', EXPO],
   ['react-dom', { lead: 'react' }],

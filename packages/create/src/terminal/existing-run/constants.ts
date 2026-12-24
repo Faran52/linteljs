@@ -49,6 +49,31 @@ export const PEER_NEEDS: readonly PackageNeed[] = [
     version: '6.0',
   },
   {
+    by: '@astrojs/node',
+    name: 'astro',
+    version: '7.0',
+  },
+  {
+    by: '@astrojs/react',
+    name: 'astro',
+    version: '7.0',
+  },
+  {
+    by: '@astrojs/solid-js',
+    name: 'astro',
+    version: '7.0',
+  },
+  {
+    by: '@astrojs/svelte',
+    name: 'astro',
+    version: '7.0',
+  },
+  {
+    by: '@astrojs/vue',
+    name: 'astro',
+    version: '7.0',
+  },
+  {
     by: '@react-router/dev',
     name: 'react-router',
     version: '8.5',
@@ -94,9 +119,34 @@ export const PEER_NEEDS: readonly PackageNeed[] = [
     version: '5.9',
   },
   {
+    by: 'react-router',
+    name: 'react',
+    version: '19.2',
+  },
+  {
     by: 'stylelint-config-standard',
     name: 'stylelint',
     version: '18.0',
+  },
+  {
+    by: 'typescript',
+    name: '@angular/build',
+    version: '22.0',
+  },
+  {
+    by: 'vite',
+    name: '@sveltejs/vite-plugin-svelte',
+    version: '7.0',
+  },
+  {
+    by: 'vite',
+    name: '@vitejs/plugin-react',
+    version: '5.2',
+  },
+  {
+    by: 'vite',
+    name: '@vitejs/plugin-vue',
+    version: '6.0',
   },
   {
     by: 'vitest',

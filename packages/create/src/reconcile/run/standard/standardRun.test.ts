@@ -14,6 +14,10 @@ import { type LintConfig, type World } from '../../types';
 
 import { standardRun } from './standardRun';
 
+const moveAll = (): boolean => {
+  return true;
+};
+
 const treeOf = (...paths: string[]): Tree => {
   const writes = paths
     .map((path) => {
@@ -56,7 +60,7 @@ it('writes the tooling and the agent files, and no starter file', () => {
     'src/index.css',
     'src/main.tsx',
   );
-  const changes = standardRun(tree, new Map(), [], {}, true);
+  const changes = standardRun(tree, new Map(), [], {}, moveAll);
   const paths = changes
     .map(({ path }) => {
       return path;
@@ -71,7 +75,7 @@ it('moves an ESLint config of another spelling aside for ours', () => {
     text: 'old\n',
   }];
   const tree = treeOf('eslint.config.ts');
-  const changes = standardRun(tree, new Map(), found, {}, true);
+  const changes = standardRun(tree, new Map(), found, {}, moveAll);
 
   expect(changes).toStrictEqual([{
     kind: 'conflict',
@@ -94,7 +98,7 @@ it.each([
 ])('makes one %s of a %s that differs', (kind, path) => {
   const tree = treeOf(path);
   const world: World = new Map([[path, 'old\n']]);
-  const changes = standardRun(tree, world, [], {}, true);
+  const changes = standardRun(tree, world, [], {}, moveAll);
 
   expect(changes).toStrictEqual([{
     kind,
@@ -123,7 +127,7 @@ it('replaces the checker unasked, with the lists the project filled', () => {
   const world: World = new Map([[path, current]]);
   const content = checkerOf("'src/legacy.ts'", 'new();');
 
-  const changes = standardRun(tree, world, [], {}, true);
+  const changes = standardRun(tree, world, [], {}, moveAll);
 
   expect(changes).toStrictEqual([{
     kind: 'update',
@@ -142,7 +146,7 @@ it('packs with tsdown only where the project has no build of its own', () => {
   const pathsWith = (manifest: string): string[] => {
     const world: World = new Map([['package.json', manifest]]);
 
-    return standardRun(tree, world, [], {}, true)
+    return standardRun(tree, world, [], {}, moveAll)
       .map(({ path }) => {
         return path;
       });
@@ -170,7 +174,7 @@ it('leaves a package in the field the project lists it in', () => {
     projects: [],
   };
   const current = JSON.stringify({ dependencies: { eslint: '^10.0.0' } });
-  const [change] = standardRun(tree, new Map([['package.json', current]]), [], {}, true);
+  const [change] = standardRun(tree, new Map([['package.json', current]]), [], {}, moveAll);
   const text = change?.kind === 'update' ? textOf(change.content) : '';
   const manifest: unknown = JSON.parse(text);
 
@@ -203,7 +207,7 @@ it('adds what the written test config and the setup it names import, not what a 
   };
 
   const manifestIn = (world: World): string | undefined => {
-    const change = standardRun(tree, world, [], {}, true)
+    const change = standardRun(tree, world, [], {}, moveAll)
       .find(({ path }) => {
         return path === 'package.json';
       });
@@ -251,7 +255,7 @@ it('leaves out of every shell only the files a starter needs', async () => {
   const leftOut = trees
     .flatMap((tree) => {
       const world: World = new Map();
-      const written = standardRun(tree, world, [], {}, true)
+      const written = standardRun(tree, world, [], {}, moveAll)
         .map(({ path }) => {
           return path;
         });
@@ -287,7 +291,6 @@ const packagesIn = (files: readonly Pick<TreeWrite, 'path' | 'content'>[]): stri
 // A new package is needed by a file or a script --existing writes, or listed here, so none is left out unseen.
 const STARTER_PACKAGES = [
   '@angular/common',
-  '@angular/core',
   '@angular/forms',
   '@angular/platform-browser',
   '@angular/router',
@@ -326,7 +329,6 @@ const STARTER_PACKAGES = [
   'react-native-web',
   'react-native-worklets',
   'rxjs',
-  'solid-js',
   'test-renderer',
   'vue-i18n',
   'vue-router',
@@ -337,7 +339,7 @@ it('leaves out of every shell only the packages a starter needs', async () => {
   const leftOut = trees
     .flatMap((tree) => {
       const world: World = new Map();
-      const changes = standardRun(tree, world, [], {}, true)
+      const changes = standardRun(tree, world, [], {}, moveAll)
         .filter((change) => {
           return change.kind !== 'remove';
         });
