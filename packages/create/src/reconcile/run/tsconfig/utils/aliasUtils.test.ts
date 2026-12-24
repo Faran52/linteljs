@@ -1,0 +1,69 @@
+import { expect, it } from 'vitest';
+
+import { type Share } from '@assemble/utils/shareUtils';
+
+import { type Tree } from '../../../../verify/constants';
+import { type Tsconfigs, type World } from '../../../types';
+
+import { aliasesFor, aliasFoldersOf } from './aliasUtils';
+
+const OURS: Share = {
+  compilerOptions: {
+    paths: {
+      '@lib/*': ['./src/lib/*'],
+      '@odd': './src/odd',
+      '@ui': ['./src/ui'],
+    },
+  },
+};
+
+const TREE: Tree = {
+  writes: [
+    {
+      path: 'tsconfig.json',
+      content: JSON.stringify(OURS),
+      source: 'assemble/write/tsconfig',
+    },
+    {
+      path: 'vite.config.ts',
+      content: 'resolve: { tsconfigPaths: true }\n',
+      source: 'shells/vite-react/base',
+    },
+  ],
+  projects: [],
+};
+
+const TSCONFIGS: Tsconfigs = {
+  texts: new Map(),
+  folders: new Set(['src/lib']),
+};
+
+it('names the folder each alias of ours reads', () => {
+  const folders = aliasFoldersOf(TREE);
+
+  expect(folders).toStrictEqual(['src/lib', 'src/ui']);
+});
+
+it.each<[string, World, Share]>([
+  [
+    'no build config of its own',
+    new Map([['tsconfig.json', '{}']]),
+    { '@lib/*': ['./src/lib/*'] },
+  ],
+  [
+    'one that follows the paths',
+    new Map([['vite.config.ts', 'import paths from "vite-tsconfig-paths"']]),
+    {
+      '@lib/*': ['./src/lib/*'],
+    },
+  ],
+  [
+    'one that does not',
+    new Map([['vite.config.ts', 'export default {}']]),
+    {},
+  ],
+])('gives a project the aliases of the folders it has, with %s', (_, world, expected) => {
+  const aliases = aliasesFor(OURS, TREE, world, TSCONFIGS);
+
+  expect(aliases).toStrictEqual(expected);
+});

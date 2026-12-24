@@ -931,6 +931,15 @@ on disk, and `apply/` writes the difference.
   new target needs no list; `BESIDE` holds only the peers no file names. The package of an answer the user gave
   (`NAMED_ANSWERS`) goes in too, read from that answer's folders; a default confirmed in the prompt counts as given. The suite pins what every shell leaves out. A
   script the project has stays unless the gate runs it by name: a `build` replaced by ours would publish another folder.
+- The project's `tsconfig.json` stays under `--existing` (`reconcile/run/tsconfig/`), since a build config that extends it
+  took our `noEmit` and wrote nothing. Only the options in `STRICTNESS`, which check and never change an output, go over
+  it, or over the configs it references where it lists no file itself, which `typecheck` then reads with `tsc -b`; the
+  suite holds every other option a shell sets as the project's. Its `include` often leaves out `eslint.config.ts` and
+  `scripts/`, which a build must not emit and typed lint cannot read outside every config, so
+  `tsconfig.linteljs.json` holds them and the root references it. That one is `composite` beside a root with files, as
+  TypeScript asks of a reference, and never shares a file with another config, which TypeScript 6 refuses (TS6305). An
+  alias of ours goes in only for a folder the project has, where nothing is emitted and no build or test config of its own
+  would fail to follow it, since the linter rewrites imports to it.
 - `sync` builds the same Tree from the recorded answers, for every project, so no other project's rule reads as stale,
   and compares the plugin and the agent files (`reconcile/run/agent-files/`), then the `@linteljs/*` ranges and the
   lint peers, in each manifest and the root catalog, and the ESLint configs. No script, other dependency,

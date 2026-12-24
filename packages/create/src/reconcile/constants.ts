@@ -162,6 +162,10 @@ export const POLICY: readonly PolicyEntry[] = [
     kind: 'owned',
   },
   {
+    pattern: 'tsconfig.linteljs.json',
+    kind: 'owned',
+  },
+  {
     pattern: 'package.json',
     kind: 'merged',
     merge: packageJsonMerge,
@@ -266,6 +270,7 @@ export const STANDARD: readonly string[] = [
   'src/typings/**',
   'stylelint.config.js',
   'tsconfig.json',
+  'tsconfig.linteljs.json',
   'tsdown.config.ts',
   'vite.config.*',
   'vitest.config.*',

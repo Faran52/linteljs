@@ -234,6 +234,8 @@ when a version's change lives in a sibling it is described there instead:
 - `--existing` adds a package only where a config, a script, a lint layer, a git hook or the test setup of the run needs
   it, or where a library, form, data or store answer names it, so `i18next`, `qs` and the rest of the starter's stay out. It keeps your version unless it is behind, and your
   scripts and fields but for `lint`, `lint:*`, `typecheck`, `test:coverage` and `check`; `prepare` runs both.
+- `--existing` keeps the build settings of your `tsconfig.json` and adds only the standard's checks, so a library whose
+  build extends it still emits. `tsconfig.linteljs.json` holds linteljs's own files for the linter.
 - `--project <name>`, up to 20 times, writes a monorepo in one run: the answer flags after a `--project` apply to
   that project, and the run asks nothing, with or without `--yes`. `--target typescript` opens a package, any other
   target an app.

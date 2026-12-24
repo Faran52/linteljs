@@ -1,0 +1,205 @@
+import {
+  describe,
+  expect,
+  it,
+} from 'vitest';
+
+import { type Share } from '@assemble/utils/shareUtils';
+
+import {
+  isInput,
+  isRootWide,
+  isSolution,
+  pathsAt,
+} from './inputUtils';
+
+const configsOf = (config: Share, base: Share = {}): ReadonlyMap<string, Share> => {
+  const configs = new Map([
+    ['tsconfig.json', config],
+    ['config/base.json', base],
+  ]);
+
+  return configs;
+};
+
+describe('isInput', () => {
+  it.each<[string, Share, boolean]>([
+    [
+      'no list at all',
+      {},
+      true,
+    ],
+    [
+      'a folder',
+      { include: ['src'] },
+      true,
+    ],
+    [
+      'a folder and its globstar',
+      { include: ['./src/**'] },
+      true,
+    ],
+    [
+      'the root',
+      { include: ['.'] },
+      true,
+    ],
+    [
+      'a globstar over an ending',
+      { include: ['**/*.ts'] },
+      true,
+    ],
+    [
+      'one letter',
+      { include: ['src/lib/?.ts'] },
+      true,
+    ],
+    [
+      'a star in one folder',
+      { include: ['src/*.ts'] },
+      false,
+    ],
+    [
+      'another ending',
+      { include: ['**/*.tsx'] },
+      false,
+    ],
+    [
+      'a dot that is no wildcard',
+      { include: ['src/lib/a?ts'] },
+      true,
+    ],
+    [
+      'a name with a dot elsewhere',
+      { include: ['src/lib/a.t'] },
+      false,
+    ],
+    [
+      'the file by name',
+      { files: ['src/lib/a.ts'] },
+      true,
+    ],
+    [
+      'another file by name',
+      { files: ['src/b.ts'] },
+      false,
+    ],
+    [
+      'an excluded folder',
+      {
+        include: ['src'],
+        exclude: ['src/lib'],
+      },
+      false,
+    ],
+    [
+      'a file named beside its exclusion',
+      {
+        files: ['src/lib/a.ts'],
+        exclude: ['src'],
+      },
+      true,
+    ],
+    [
+      'the config\'s own folder',
+      { include: ['${configDir}/src'] },
+      true,
+    ],
+  ])('reads %s', (_, config, expected) => {
+    const answer = isInput(configsOf(config), 'tsconfig.json', 'src/lib/a.ts');
+
+    expect(answer).toBe(expected);
+  });
+});
+
+describe('pathsAt', () => {
+  it('takes the nearest list, the last base first, relative to the project', () => {
+    const configs = new Map<string, Share>([
+      ['tsconfig.json', { extends: ['./first', './config/base'] }],
+      ['first.json', { include: ['first'] }],
+      ['config/base.json', { include: ['../src', 1] }],
+    ]);
+    const include = pathsAt(configs, 'tsconfig.json', 'include');
+
+    expect(include).toStrictEqual(['src']);
+  });
+
+  it('ends where a config extends itself', () => {
+    const configs = configsOf({ extends: './tsconfig.json' });
+    const include = pathsAt(configs, 'tsconfig.json', 'include');
+
+    expect(include).toBeUndefined();
+  });
+});
+
+it.each<[string, Share, boolean]>([
+  [
+    'every file',
+    {},
+    true,
+  ],
+  [
+    'a wildcard at the root',
+    { include: ['*.ts'] },
+    true,
+  ],
+  [
+    'a config by its name',
+    { include: ['vite.config.ts'] },
+    false,
+  ],
+])('tells whether a config takes any root config: %s', (_, config, expected) => {
+  const answer = isRootWide(configsOf(config), 'tsconfig.json');
+
+  expect(answer).toBe(expected);
+});
+
+it.each<[string, Share, boolean]>([
+  [
+    'references and no files',
+    {
+      files: [],
+      references: [{ path: './a' }],
+    },
+    true,
+  ],
+  [
+    'no files and nothing referenced',
+    {
+      files: [],
+      references: [],
+    },
+    false,
+  ],
+  [
+    'no files and no references',
+    { files: [] },
+    false,
+  ],
+  [
+    'an include',
+    {
+      files: [],
+      include: ['src'],
+      references: [{ path: './a' }],
+    },
+    false,
+  ],
+  [
+    'its own files',
+    {
+      files: ['a.ts'],
+      references: [{ path: './a' }],
+    },
+    false,
+  ],
+  [
+    'references alone',
+    { references: [{ path: './a' }] },
+    false,
+  ],
+])('tells a solution apart by %s', (_, config, expected) => {
+  const answer = isSolution(config);
+
+  expect(answer).toBe(expected);
+});

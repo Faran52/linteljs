@@ -69,3 +69,9 @@ export interface LintConfig {
   readonly path: string;
   readonly text: string;
 }
+
+// The project's own tsconfig files by path, and the alias folders of ours it has.
+export interface Tsconfigs {
+  readonly texts: ReadonlyMap<string, string>;
+  readonly folders: ReadonlySet<string>;
+}

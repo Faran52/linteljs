@@ -19,14 +19,16 @@ import {
 import { projectAsk } from '@prompt/ask/project/projectAsk';
 import { buildConfigsReader } from '@reconcile/read/build-configs/buildConfigsReader';
 import { lintConfigsReader } from '@reconcile/read/lint-configs/lintConfigsReader';
+import { tsconfigsReader } from '@reconcile/read/tsconfigs/tsconfigsReader';
 import { standardRun } from '@reconcile/run/standard/standardRun';
+import { tsconfigRun } from '@reconcile/run/tsconfig/tsconfigRun';
 import { type RawAnswers } from '@resolve/types';
 
 import { isValidProjectName } from '../argv/utils/projectNameUtils';
 import { defaultsPrompter } from '../defaults-prompter/defaultsPrompter';
 import { hostOf } from '../host/host';
 import { type Planning } from '../project-plan/projectPlan';
-import { projectRun } from '../project-run/projectRun';
+import { type Outline, projectRun } from '../project-run/projectRun';
 import { type MainDeps } from '../types';
 import { recordedRawOf, recordedRead } from '../utils/recordedUtils';
 import { runnerCheck } from '../utils/runnerUtils';
@@ -185,10 +187,18 @@ export const existingRun = async (
 
       const lintConfigs = await lintConfigsReader(cwd);
       const found = await buildConfigsReader(cwd, world);
-      const changes = standardRun(tree, found, lintConfigs, named);
-      const outline = {
+      const tsconfigs = await tsconfigsReader(cwd, tree);
+      const {
+        tree: adapted,
+        found: configs,
+        notices: replaced,
+      } = tsconfigRun(tree, found, tsconfigs);
+      const whole = new Map([...found, ...configs]);
+      const changes = standardRun(adapted, whole, lintConfigs, named);
+      const outline: Outline = {
         changes,
         notices: [...manifestNoticesOf(world, changes), ...setupNoticesOf(tree, found, changes)],
+        replaced,
       };
 
       return outline;

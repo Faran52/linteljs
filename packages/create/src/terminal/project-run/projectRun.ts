@@ -25,6 +25,8 @@ import { pinNoticesOf } from './utils/pinNoticeUtils';
 export interface Outline {
   readonly changes: readonly Change[];
   readonly notices: readonly string[];
+  // What a file moved aside gives up or gains, by its path, said only where the user lets it go.
+  readonly replaced?: ReadonlyMap<string, string>;
 }
 
 export interface ProjectRun extends Planning {
@@ -131,7 +133,11 @@ export const projectRun = async (
         changes: additionRun(tree, world, addition.dir),
         notices: pinNoticesOf(tree, world, addition.dir),
       };
-  const { changes, notices } = outlineOf === undefined ? whole : await outlineOf(tree, world);
+  const {
+    changes,
+    notices,
+    replaced = new Map<string, string>(),
+  } = outlineOf === undefined ? whole : await outlineOf(tree, world);
   const approved = await approvalOf(changes, directory, deps.prompter, isYes);
   // The fix step lints each project it is given.
   const stepPlan: Plan = addition === undefined
@@ -144,6 +150,12 @@ export const projectRun = async (
   await staged(sink, 'Write', async () => {
     await changesWrite(changes, directory, approved, sink.notice, isYes);
   });
+
+  for (const [path, notice] of replaced) {
+    if (approved(path)) {
+      sink.notice(notice);
+    }
+  }
 
   for (const notice of notices) {
     sink.notice(notice);

@@ -23,6 +23,7 @@ import {
 } from '../../utils/patternUtils';
 import { changesRun, isBirthOnly } from '../changes/changesRun';
 import { lintConfigRun } from '../lint-config/lintConfigRun';
+import { SOURCE } from '../tsconfig/constants';
 
 import {
   LINT_CONFIG,
@@ -41,12 +42,12 @@ const isPackedElsewhere = (world: World): boolean => {
   return isString(build) && !build.includes('tsdown');
 };
 
-const isStandard = (path: string, world: World): boolean => {
+const isStandard = ({ path, source }: TreeWrite, world: World): boolean => {
   if (path === PACK_CONFIG && isPackedElsewhere(world)) {
     return false;
   }
 
-  const isListed = isAgentFile(path) || isOneOf(path, STANDARD);
+  const isListed = isAgentFile(path) || isOneOf(path, STANDARD) || source === SOURCE;
   const current = world.get(path);
   const isRefreshed = !isNil(current) && isOneOf(path, REFRESHED);
 
@@ -120,8 +121,8 @@ export const standardRun = (
     return path === LINT_CONFIG;
   });
   const standard = others
-    .filter(({ path }) => {
-      return isStandard(path, world);
+    .filter((write) => {
+      return isStandard(write, world);
     });
   const compared = [...lintWrites, ...standard];
   const files = filesOf(tree, compared, world, named);

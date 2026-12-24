@@ -1,0 +1,89 @@
+import { expect, it } from 'vitest';
+
+import { type Share } from '@assemble/utils/shareUtils';
+
+import {
+  basesOf,
+  isCommented,
+  referencedOf,
+  tsconfigOf,
+} from './tsconfigUtils';
+
+const COMMENTED = `\uFEFF{
+  // the app
+  "include": ["src/**/*", "a//b",], /* the
+  rest */
+  "files": ["say \\"/* hi */\\"",],
+}
+`;
+
+it('reads comments and trailing commas as TypeScript does, and leaves a string alone', () => {
+  const config = tsconfigOf(COMMENTED);
+
+  expect(config).toStrictEqual({
+    include: ['src/**/*', 'a//b'],
+    files: ['say "/* hi */"'],
+  });
+});
+
+it.each([
+  ['broken text', '{ "include": '],
+  ['a list', '[]'],
+])('reads no config from %s', (_, text) => {
+  const config = tsconfigOf(text);
+
+  expect(config).toBeNull();
+});
+
+it.each([
+  [true, COMMENTED],
+  [false, '{ "include": ["src/**/*"] }'],
+  [false, '\uFEFF{}'],
+])('answers %s for whether a config holds a comment', (expected, text) => {
+  const answer = isCommented(text);
+
+  expect(answer).toBe(expected);
+});
+
+it.each([
+  [
+    'a file, with or without its ending',
+    './base',
+    ['base.json'],
+  ],
+  [
+    'a list, less a package and a path outside the project',
+    [
+      '@tsconfig/node24',
+      '../shared.json',
+      './base.json',
+    ],
+    ['base.json'],
+  ],
+  [
+    'nothing',
+    undefined,
+    [],
+  ],
+])('follows extends to %s', (_, bases, expected) => {
+  const config: Share = bases === undefined ? {} : { extends: bases };
+  const paths = basesOf('tsconfig.json', config);
+
+  expect(paths).toStrictEqual(expected);
+});
+
+it('follows references to a file or a folder, from the config that lists them', () => {
+  const paths = referencedOf('app/tsconfig.json', {
+    references: [
+      { path: './tsconfig.app.json' },
+      { path: '../lib' },
+      { path: '../../out' },
+      { prepend: true },
+      'odd',
+    ],
+  });
+  const none = referencedOf('tsconfig.json', {});
+
+  expect(paths).toStrictEqual(['app/tsconfig.app.json', 'lib/tsconfig.json']);
+  expect(none).toStrictEqual([]);
+});

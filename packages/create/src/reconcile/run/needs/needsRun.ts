@@ -54,7 +54,7 @@ const configNamesOf = ({ path, content }: TreeWrite): string[] => {
       return pair;
     });
 
-  return path === 'tsconfig.json' ? typed : names;
+  return path.startsWith('tsconfig.') ? typed : names;
 };
 
 const namesIn = (write: TreeWrite): string[] => {

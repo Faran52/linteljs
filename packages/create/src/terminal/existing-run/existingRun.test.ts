@@ -242,6 +242,59 @@ describe('a project with no config of ours', () => {
   });
 });
 
+describe('a tsconfig.json of its own', () => {
+  const QUESTION = 'Replace tsconfig.json? The current file is kept as tsconfig.json.bak.';
+
+  const LIBRARY = '{ "compilerOptions": { "outDir": "dist" }, "include": ["src"] }\n';
+
+  const saidIn = (deps: MainDeps): boolean => {
+    return noticesOf(deps)
+      .some((notice) => {
+        return notice.startsWith('tsconfig.json keeps your build settings');
+      });
+  };
+
+  beforeEach(async () => {
+    await writeFile(join(root, 'tsconfig.json'), LIBRARY);
+  });
+
+  it('keeps what decides the build, says what it gains, and is left alone by a second run', async () => {
+    const first = depsOf();
+    const second = depsOf();
+
+    await existingRun(YES, questions, first);
+
+    const before = await textsUnder();
+
+    await existingRun(YES, questions, second);
+
+    const after = await textsUnder();
+    const isSaid = saidIn(first);
+    const isSaidAgain = saidIn(second);
+
+    expect(before['tsconfig.json']).toMatch(/"outDir": "dist"[^]*"strict": true/u);
+    expect(before['tsconfig.json']).not.toContain('noEmit');
+    expect(before['tsconfig.json.bak']).toBe(LIBRARY);
+    expect(isSaid).toBe(true);
+    expect(after).toStrictEqual(before);
+    expect(isSaidAgain).toBe(false);
+  });
+
+  it.each([['yes', true], ['no', false]])('says so where the question is answered %s', async (answer, isSaid) => {
+    const { prompter } = scriptedPrompter({ [QUESTION]: [answer] });
+    const deps = depsOf({ prompter });
+
+    await existingRun({
+      ...YES,
+      yes: false,
+    }, questions, deps);
+
+    const isFound = saidIn(deps);
+
+    expect(isFound).toBe(isSaid);
+  });
+});
+
 describe('the package of an answer', () => {
   const PACKAGES = [
     '@tanstack/react-query',

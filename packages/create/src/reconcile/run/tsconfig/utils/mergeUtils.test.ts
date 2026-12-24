@@ -1,0 +1,256 @@
+import {
+  describe,
+  expect,
+  it,
+} from 'vitest';
+
+import { type Share, shareOf } from '@assemble/utils/shareUtils';
+
+import {
+  changedOptionsOf,
+  extendsRoot,
+  strictOf,
+  toolingOf,
+  withTooling,
+} from './mergeUtils';
+
+const BASE: Share = {
+  compilerOptions: {
+    strict: true,
+    noEmit: true,
+    lib: ['esnext'],
+    paths: { '@lib/*': ['./src/lib/*'] },
+  },
+};
+
+const OURS = ['eslint.config.ts', 'scripts/check.ts'];
+
+const ALIASES: Share = { '@lib/*': ['./src/lib/*'] };
+
+const strictAt = (path: string, config: Share, base: Share = BASE): Share => {
+  const configs = new Map([[path, config]]);
+
+  return strictOf(configs, path, config, base, OURS, ALIASES);
+};
+
+describe('strictOf', () => {
+  it('adds the checks alone, and keeps the options and lists that decide the build', () => {
+    const library: Share = {
+      compilerOptions: {
+        strict: false,
+        outDir: 'dist',
+      },
+      include: ['src'],
+    };
+    const strict = strictAt('tsconfig.json', library);
+
+    expect(strict).toStrictEqual({
+      compilerOptions: {
+        strict: true,
+        outDir: 'dist',
+      },
+      include: ['src'],
+    });
+  });
+
+  it('leaves our files out of a config that takes everything, beside what TypeScript leaves out itself', () => {
+    const wide: Share = {
+      compilerOptions: {
+        outDir: './dist',
+        declarationDir: 'types',
+      },
+    };
+    const root = strictAt('tsconfig.json', wide);
+    const nested = strictAt('app/tsconfig.json', { include: ['..'] });
+    const listed = strictAt('tsconfig.json', { exclude: ['node_modules', 'demo'] });
+
+    expect(root['exclude']).toStrictEqual([
+      'node_modules',
+      'dist',
+      'types',
+      'eslint.config.ts',
+      'scripts/check.ts',
+      'plugins/linteljs',
+    ]);
+
+    expect(nested['exclude']).toStrictEqual([
+      '../node_modules',
+      '../eslint.config.ts',
+      '../scripts/check.ts',
+      '../plugins/linteljs',
+    ]);
+
+    expect(listed['exclude']).toStrictEqual([
+      'node_modules',
+      'demo',
+      'eslint.config.ts',
+      'scripts/check.ts',
+      'plugins/linteljs',
+    ]);
+  });
+
+  it('changes nothing in a config with no check to gain and no file of ours', () => {
+    const plain: Share = { include: ['test'] };
+    const strict = strictAt('tsconfig.json', plain, {});
+
+    expect(strict).toStrictEqual(plain);
+  });
+
+  it.each<[string, string, Share, Share | undefined]>([
+    [
+      'beside its own',
+      'tsconfig.json',
+      {
+        compilerOptions: {
+          noEmit: true,
+          paths: { '@/*': ['./src/*'] },
+        },
+      },
+      {
+        '@/*': ['./src/*'],
+        ...ALIASES,
+      },
+    ],
+    [
+      'to one with none',
+      'tsconfig.json',
+      {
+        compilerOptions: {
+          noEmit: true,
+          baseUrl: './',
+        },
+      },
+      ALIASES,
+    ],
+    [
+      'not to one that emits',
+      'tsconfig.json',
+      {},
+      undefined,
+    ],
+    [
+      'not over those it may inherit',
+      'tsconfig.json',
+      {
+        extends: './.nuxt/tsconfig.json',
+        compilerOptions: { noEmit: true },
+      },
+      undefined,
+    ],
+    [
+      'not where they start from another folder',
+      'tsconfig.json',
+      {
+        compilerOptions: {
+          noEmit: true,
+          baseUrl: 'src',
+        },
+      },
+      undefined,
+    ],
+    [
+      'not to a config in a folder',
+      'app/tsconfig.json',
+      {
+        compilerOptions: { noEmit: true },
+        include: ['../src'],
+      },
+      undefined,
+    ],
+    [
+      'not to a config with no source',
+      'tsconfig.json',
+      {
+        compilerOptions: { noEmit: true },
+        include: ['vite.config.ts'],
+      },
+      undefined,
+    ],
+  ])('gives our aliases %s', (_, path, config, expected) => {
+    const strict = strictAt(path, config);
+    const { strict: isStrict, paths } = shareOf(strict, 'compilerOptions');
+
+    expect(isStrict).toBe(true);
+    expect(paths).toStrictEqual(expected);
+  });
+
+  it('adds no empty list of aliases', () => {
+    const config: Share = { compilerOptions: { noEmit: true } };
+    const configs = new Map([['tsconfig.json', config]]);
+    const { compilerOptions } = strictOf(configs, 'tsconfig.json', config, BASE, [], {});
+
+    expect(compilerOptions).not.toHaveProperty('paths');
+  });
+});
+
+it('tells a config that extends the root one', () => {
+  const does = extendsRoot('tsconfig.app.json', { extends: './tsconfig.json' });
+  const doesNot = extendsRoot('tsconfig.app.json', { extends: './base.json' });
+
+  expect(does).toBe(true);
+  expect(doesNot).toBe(false);
+});
+
+it.each<[string, Share]>([
+  ['none', {}],
+  ['a list no config can hold', { references: 'app' }],
+])('references the config of our files once, beside %s', (_, config) => {
+  const once = withTooling(config);
+  const twice = withTooling(once);
+
+  expect(once['references']).toStrictEqual([{ path: './tsconfig.linteljs.json' }]);
+  expect(twice).toBe(once);
+});
+
+describe('toolingOf', () => {
+  it('holds our scripts and the root configs nobody else names, and emits to a cache', () => {
+    const configs = new Map<string, Share>([['tsconfig.json', {
+      files: ['vite.config.ts'],
+      include: ['src', 'vitest.config.mts'],
+    }]]);
+    const tooling = toolingOf(BASE, OURS, ['tsconfig.json'], configs);
+
+    expect(tooling).toStrictEqual({
+      compilerOptions: {
+        strict: true,
+        lib: ['esnext'],
+        composite: true,
+        emitDeclarationOnly: true,
+        outDir: './node_modules/.cache/linteljs/types',
+        types: ['node'],
+      },
+      include: [
+        '*.config.ts',
+        '*.config.mts',
+        'scripts/check.ts',
+      ],
+      exclude: ['vite.config.ts', 'vitest.config.mts'],
+    });
+  });
+
+  it('holds our files alone beside a config that takes every root config, and emits nothing under a solution', () => {
+    const configs = new Map<string, Share>([['tsconfig.app.json', {}]]);
+    const tooling = toolingOf(BASE, OURS, ['tsconfig.app.json'], configs);
+
+    expect(tooling).toStrictEqual({
+      compilerOptions: {
+        strict: true,
+        lib: ['esnext'],
+        noEmit: true,
+        types: ['node'],
+      },
+      include: OURS,
+    });
+  });
+});
+
+it('names the options that changed', () => {
+  const names = changedOptionsOf({ compilerOptions: { strict: false } }, {
+    compilerOptions: {
+      strict: true,
+      noEmit: true,
+    },
+  });
+
+  expect(names).toStrictEqual(['strict', 'noEmit']);
+});

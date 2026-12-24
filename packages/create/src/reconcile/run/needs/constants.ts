@@ -9,6 +9,7 @@ export const CONFIGS: readonly string[] = [
   'react-router.config.ts',
   'stylelint.config.js',
   'tsconfig.json',
+  'tsconfig.linteljs.json',
   'tsdown.config.ts',
   'vite.config.*',
   'vitest.config.*',

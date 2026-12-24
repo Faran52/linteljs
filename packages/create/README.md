@@ -197,13 +197,21 @@ It writes the tooling and never a starter file; `src/config/linteljs.ts`, which 
 up to date where you have it and never added. `linteljs.config.json`, `plugins/linteljs/` and the `linteljs-*` rule
 files are linteljs's and are rewritten. `package.json`, `.gitignore` and the package manager's file are merged; a
 build or framework config, in any spelling, a test setup, `README.md` or CI workflow you have stays as it is; any other file that
-differs, such as `tsconfig.json` or `.husky/pre-commit`, is replaced after a y/N, or under `--yes`, with yours kept as
+differs, such as `.husky/pre-commit`, is replaced after a y/N, or under `--yes`, with yours kept as
 a `.bak`, and an ESLint config in another spelling moves aside the same way. The question names each `.bak`; under `--yes`
 the run prints a line for each file it moved. `scripts/checkBannedPatterns.ts` is replaced
 unasked with your `PROJECT_BANNED` and `PROJECT_SKIPPED` lists carried over; where a list reads a name only your copy
 declares, or a list is missing, it is asked about like the rest. Test setup in `__mocks__/` is yours to write: where the run adds a Vitest or Jest
 config that names a setup file you do not have, it says so. A project on another test runner than the target's is refused
 before anything is written, as `sync` refuses it, and so is a repo whose own files list workspace packages.
+
+Your `tsconfig.json` keeps what decides your build: the output, module, `jsx`, `lib`, `types` and `paths` options, and
+`include`, `exclude`, `references` and `extends`. The run asks, then adds the standard's checks (`strict`,
+`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` and the like), to the configs it references where it lists no
+file of its own, keeps yours as a `.bak` and prints what changed. Comments are read and not written back, and the run says
+so. linteljs's own files, `eslint.config.ts` and `scripts/`, go in a `tsconfig.linteljs.json` it references, so your
+build never emits them. An alias is added only for a folder you have, where your bundler follows `tsconfig` paths.
+`typecheck` never emits.
 
 In `package.json`, a package is added only where a config, a script, a lint layer, a git hook or the test setup of this
 run needs it, or where you name it: a library, form, data or store answer given by a flag or in the prompt adds its
