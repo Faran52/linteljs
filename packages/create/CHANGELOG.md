@@ -485,7 +485,8 @@ when a version's change lives in a sibling it is described there instead:
 - A Yarn project with Vitest runs its suites on every target. Vitest peers on `vite` and Yarn installs no peers, so
   Next, Astro and TypeScript projects now list `vite` themselves; on Next and TypeScript the run found none.
 - A React Native project's suites run in a Bun monorepo. Bun installs a workspace's packages under
-  `node_modules/.bun`, which jest-expo's preset does not transform, so `jest.config.js` adds it to the preset's list.
+  `node_modules/.bun`, which jest-expo's preset does not transform, so `jest.config.js` adds it to the preset's list,
+  and the project lists the `@babel/runtime` its compiled modules import.
 
 ## 1.5.3
 

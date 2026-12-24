@@ -1,6 +1,7 @@
 {
   "$schema": "../../../../schemas/share.schema.json",
   "devDependencies": [
+    "@babel/runtime",
     "@react-native/jest-preset",
     "@testing-library/react-native",
     "@types/jest",

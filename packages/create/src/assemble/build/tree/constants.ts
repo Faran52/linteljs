@@ -54,6 +54,8 @@ export const VERSIONS: Record<string, string> = {
   '@astrojs/svelte': '^9.1.7',
   '@astrojs/vue': '^7.1.7',
   'vite': '^8.4.5',
+  // The major babel-preset-expo peers on; `latest` is 8.
+  '@babel/runtime': '^7.29.20',
   '@commitlint/cli': '^21.3.0',
   '@commitlint/config-conventional': '^21.3.0',
   '@crxjs/vite-plugin': '^3.0.0',

@@ -749,6 +749,8 @@ The accepted costs:
 - Slower than Vitest; `testTimeout: 15_000`, since a first render transforms React Native lazily.
 - `jest.config.js` extends the preset's `transformIgnorePatterns`: it un-ignores `.pnpm` and not `.bun`, where Bun
   keeps a workspace's packages.
+- The project lists `@babel/runtime`, which babel-preset-expo writes into every module: Bun's isolated workspace puts
+  only listed packages in a project's reach. It stays on `^7`, the major the preset depends on.
 
 No worklets Jest resolver: under pnpm it strips native extensions from expo-modules-core's path, and a web file
 throws. Reanimated keeps the View stand-in mock.
