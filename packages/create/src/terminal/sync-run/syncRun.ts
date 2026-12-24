@@ -58,14 +58,8 @@ export const syncRun = async (isYes: boolean, questions: readonly Question[], de
     await staged(sink, 'Write', async () => {
       await changesWrite(changes, cwd, () => {
         return true;
-      }, sink.notice);
+      }, sink.notice, true);
     });
-  }
-
-  for (const { asides } of decisions) {
-    for (const { from, to } of asides) {
-      sink.notice(`Moved ${from} to ${to}`);
-    }
   }
 
   const written = changes

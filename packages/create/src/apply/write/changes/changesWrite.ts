@@ -34,6 +34,8 @@ export const changesWrite = async (
   root: string,
   approved: (path: string) => boolean,
   onNotice: (message: string) => void,
+  // Off where a question named each file and its backup.
+  isMoveSaid: boolean,
 ): Promise<void> => {
   for (const change of changes) {
     const path = await safeProjectPath(root, change.path);
@@ -58,6 +60,10 @@ export const changesWrite = async (
       const backupPath = await safeProjectPath(root, backup);
 
       await fileRename(replacedPath, backupPath);
+
+      if (isMoveSaid) {
+        onNotice(`Moved ${replaces} to ${backup}`);
+      }
     }
 
     await projectFileWriter(root, change.path, change.content);

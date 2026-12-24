@@ -108,10 +108,6 @@ it('takes every step under --yes, both ranges in one write, the config aside at 
 
   expect(decision).toStrictEqual({
     changes: [manifest, REPLACED],
-    asides: [{
-      from: 'eslint.config.ts',
-      to: 'eslint.config.ts.bak.1',
-    }],
     isBlocked: false,
     addsPeers: true,
   });
@@ -123,7 +119,6 @@ it.each<[string, string, Decision]>([
     UPGRADE,
     {
       changes: [manifestOf({ '@linteljs/eslint-config': '^2.0.0' })],
-      asides: [],
       isBlocked: false,
       addsPeers: false,
     },
@@ -136,7 +131,6 @@ it.each<[string, string, Decision]>([
         '@linteljs/eslint-config': '^1.0.0',
         'jiti': '^2.7.0',
       })],
-      asides: [],
       isBlocked: false,
       addsPeers: true,
     },
@@ -146,10 +140,6 @@ it.each<[string, string, Decision]>([
     LINT,
     {
       changes: [REPLACED],
-      asides: [{
-        from: 'eslint.config.ts',
-        to: 'eslint.config.ts.bak.1',
-      }],
       isBlocked: false,
       addsPeers: false,
     },
@@ -172,7 +162,6 @@ it('changes nothing and is blocked where nobody can answer', async () => {
 
   expect(decision).toStrictEqual({
     changes: [],
-    asides: [],
     isBlocked: true,
     addsPeers: false,
   });
@@ -194,7 +183,6 @@ it('writes a config the project lacks unasked, and asks for nothing it was not o
 
   expect(decision).toStrictEqual({
     changes: [created],
-    asides: [],
     isBlocked: false,
     addsPeers: false,
   });

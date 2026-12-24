@@ -135,7 +135,7 @@ export const projectRun = async (
       };
 
   await staged(sink, 'Write', async () => {
-    await changesWrite(changes, directory, approved, sink.notice);
+    await changesWrite(changes, directory, approved, sink.notice, isYes);
   });
 
   for (const notice of notices) {

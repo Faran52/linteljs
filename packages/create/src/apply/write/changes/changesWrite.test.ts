@@ -82,7 +82,7 @@ describe('changesWrite', () => {
     const approved = vi.fn(declineAll);
     const changes = [changeOf('create', 'src/deep/a.ts', 'a\n')];
 
-    await changesWrite(changes, root, approved, vi.fn());
+    await changesWrite(changes, root, approved, vi.fn(), false);
 
     const text = await textAt('src/deep/a.ts');
     expect(text).toBe('a\n');
@@ -94,7 +94,7 @@ describe('changesWrite', () => {
     const approved = vi.fn(declineAll);
     const changes = [changeOf('update', 'a.ts', 'new\n')];
 
-    await changesWrite(changes, root, approved, vi.fn());
+    await changesWrite(changes, root, approved, vi.fn(), false);
 
     const text = await textAt('a.ts');
     expect(text).toBe('new\n');
@@ -107,7 +107,7 @@ describe('changesWrite', () => {
     const onNotice = vi.fn();
     const changes = [changeOf('conflict', 'a.ts', 'theirs\n')];
 
-    await changesWrite(changes, root, approved, onNotice);
+    await changesWrite(changes, root, approved, onNotice, false);
 
     const text = await textAt('a.ts');
     const backup = await textAt('a.ts.bak');
@@ -117,12 +117,34 @@ describe('changesWrite', () => {
     expect(onNotice).not.toHaveBeenCalled();
   });
 
+  it('says where each file moved, where no question did', async () => {
+    await writeFile(join(root, 'a.ts'), 'mine\n');
+    await writeFile(join(root, 'a.ts.bak'), 'older\n');
+    await writeFile(join(root, 'b.js'), 'mine\n');
+    const onNotice = vi.fn();
+    const changes: Change[] = [
+      changeOf('conflict', 'a.ts', 'theirs\n'),
+      {
+        kind: 'conflict',
+        path: 'b.ts',
+        content: 'theirs\n',
+        needsApproval: true,
+        replaces: 'b.js',
+      },
+      changeOf('create', 'c.ts', 'theirs\n'),
+    ];
+
+    await changesWrite(changes, root, approveAll, onNotice, true);
+
+    expect(onNotice.mock.calls).toStrictEqual([['Moved a.ts to a.ts.bak.1'], ['Moved b.js to b.js.bak']]);
+  });
+
   it('backs up beside an earlier backup, never over it', async () => {
     await writeFile(join(root, 'a.ts'), 'mine\n');
     await writeFile(join(root, 'a.ts.bak'), 'older\n');
     const changes = [changeOf('conflict', 'a.ts', 'theirs\n')];
 
-    await changesWrite(changes, root, approveAll, vi.fn());
+    await changesWrite(changes, root, approveAll, vi.fn(), false);
 
     const older = await textAt('a.ts.bak');
     const backup = await textAt('a.ts.bak.1');
@@ -140,7 +162,7 @@ describe('changesWrite', () => {
       replaces: 'a.js',
     }];
 
-    await changesWrite(changes, root, approveAll, vi.fn());
+    await changesWrite(changes, root, approveAll, vi.fn(), false);
 
     const files = await readdir(root);
     const text = await textAt('a.ts');
@@ -159,7 +181,7 @@ describe('changesWrite', () => {
       changeOf('create', 'b.ts', 'b\n'),
     ];
 
-    await changesWrite(changes, root, declineAll, onNotice);
+    await changesWrite(changes, root, declineAll, onNotice, false);
 
     const text = await textAt('a.ts');
     const created = await textAt('b.ts');
@@ -180,7 +202,7 @@ describe('changesWrite', () => {
       changeOf('create', 'b.ts', 'b\n'),
     ];
 
-    await changesWrite(changes, root, approved, onNotice);
+    await changesWrite(changes, root, approved, onNotice, false);
 
     const left = await readdir(root);
     const names = new Set(left);
@@ -200,7 +222,7 @@ describe('changesWrite', () => {
       await writeFile(join(root, path), 'ours\n');
     }
 
-    await changesWrite(paths.map(removalOf), root, declineAll, vi.fn());
+    await changesWrite(paths.map(removalOf), root, declineAll, vi.fn(), false);
 
     const left = await readdir(root, { recursive: true });
     const names = new Set(left);
@@ -218,7 +240,7 @@ describe('changesWrite', () => {
     await writeFile(join(root, 'plugins/linteljs/hooks/mineHook.ts'), 'mine\n');
     const changes = [removalOf('plugins/linteljs/hooks/utils/hostUtils.ts')];
 
-    await changesWrite(changes, root, declineAll, vi.fn());
+    await changesWrite(changes, root, declineAll, vi.fn(), false);
 
     const left = await readdir(join(root, 'plugins/linteljs'), { recursive: true });
     const names = new Set(left);
@@ -230,7 +252,7 @@ describe('changesWrite', () => {
     await mkdir(join(root, 'plugins/linteljs-own'), { recursive: true });
     await writeFile(join(root, 'plugins/linteljs-own/a.ts'), 'a\n');
 
-    await changesWrite([removalOf('plugins/linteljs-own/a.ts')], root, declineAll, vi.fn());
+    await changesWrite([removalOf('plugins/linteljs-own/a.ts')], root, declineAll, vi.fn(), false);
 
     const left = await readdir(join(root, 'plugins'));
     expect(left).toStrictEqual(['linteljs-own']);
@@ -243,7 +265,7 @@ describe('changesWrite', () => {
     await symlink(outside, join(root, 'link'));
     const changes = [removalOf('link/a.md')];
 
-    const writing = changesWrite(changes, root, approveAll, vi.fn());
+    const writing = changesWrite(changes, root, approveAll, vi.fn(), false);
 
     await expect(writing).rejects.toThrow('a parent directory is a symbolic link');
     const text = await readFile(join(outside, 'a.md'), 'utf8');
@@ -257,7 +279,7 @@ describe('changesWrite', () => {
   ])('makes the hook %s executable', async (path) => {
     const changes = [changeOf('create', path, 'pnpm lint-staged\n')];
 
-    await changesWrite(changes, root, approveAll, vi.fn());
+    await changesWrite(changes, root, approveAll, vi.fn(), false);
 
     const mode = await modeAt(path);
     expect(mode).toBe(0o755);
@@ -271,7 +293,7 @@ describe('changesWrite', () => {
   ])('leaves %s not executable', async (path) => {
     const changes = [changeOf('create', path, 'a\n')];
 
-    await changesWrite(changes, root, approveAll, vi.fn());
+    await changesWrite(changes, root, approveAll, vi.fn(), false);
 
     const mode = await modeAt(path);
     const executable = mode & 0o111;
@@ -284,7 +306,7 @@ describe('changesWrite', () => {
       changeOf('update', 'a.ts', 'second\n'),
     ];
 
-    await changesWrite(changes, root, approveAll, vi.fn());
+    await changesWrite(changes, root, approveAll, vi.fn(), false);
 
     const text = await textAt('a.ts');
     expect(text).toBe('second\n');
@@ -293,7 +315,7 @@ describe('changesWrite', () => {
   it('refuses a path outside the root', async () => {
     const changes = [changeOf('create', '../outside.ts', 'a\n')];
 
-    const writing = changesWrite(changes, root, approveAll, vi.fn());
+    const writing = changesWrite(changes, root, approveAll, vi.fn(), false);
 
     await expect(writing).rejects.toThrow('target must be a relative path inside the project');
   });
@@ -305,7 +327,7 @@ describe('changesWrite', () => {
     await symlink(outside, join(root, 'link'));
     const changes = [changeOf('conflict', 'link/a.ts', 'theirs\n')];
 
-    const writing = changesWrite(changes, root, approveAll, vi.fn());
+    const writing = changesWrite(changes, root, approveAll, vi.fn(), false);
 
     await expect(writing).rejects.toThrow('a parent directory is a symbolic link');
     const text = await readFile(join(outside, 'a.ts'), 'utf8');

@@ -55,6 +55,8 @@ const CHANGED = 'changed by hand\n';
 
 const REPLACE = 'Replace eslint.config.ts? The current file is kept as eslint.config.ts.bak.';
 
+const MOVED = 'Moved eslint.config.ts to eslint.config.ts.bak';
+
 const questions = await manifestReader();
 const catalogOf = await catalogsReader(questions, TEMPLATES_ROOT, ['vite-react', 'typescript']);
 
@@ -185,12 +187,15 @@ describe('a conflict', () => {
   it('is replaced, its file kept as a backup, when the terminal approves', async () => {
     const { prompter, messages } = scriptedPrompter({ [REPLACE]: ['yes'] });
 
-    const after = await changedRun(false, depsOf({ prompter }));
+    const deps = depsOf({ prompter });
+    const after = await changedRun(false, deps);
+    const notices = noticesOf(deps);
     const backup = await readFile(join(root, 'eslint.config.ts.bak'), 'utf8');
 
     expect(after).not.toBe(CHANGED);
     expect(backup).toBe(CHANGED);
     expect(messages).toStrictEqual([REPLACE]);
+    expect(notices).not.toContain(MOVED);
   });
 
   it('stays as it is when the terminal declines', async () => {
@@ -201,12 +206,15 @@ describe('a conflict', () => {
     expect(after).toBe(CHANGED);
   });
 
-  it('is replaced unasked under --yes', async () => {
+  it('is replaced unasked under --yes, which says where the file moved', async () => {
     const { prompter, messages } = scriptedPrompter();
+    const deps = depsOf({ prompter });
 
-    const after = await changedRun(true, depsOf({ prompter }));
+    const after = await changedRun(true, deps);
+    const notices = noticesOf(deps);
 
     expect(after).not.toBe(CHANGED);
+    expect(notices).toContain(MOVED);
     expect(messages).toStrictEqual([]);
   });
 });
@@ -263,7 +271,13 @@ describe('a run with an outline of its own', () => {
       'eslint.config.ts.bak',
     ]);
 
-    expect(notices[0]).toBe('Said after');
+    const first = notices.slice(0, 3);
+
+    expect(first).toStrictEqual([
+      'Moved eslint.config.ts to eslint.config.ts.bak',
+      'Moved eslint.config.mts to eslint.config.mts.bak',
+      'Said after',
+    ]);
   });
 
   it('asks once for a file that several move aside for', async () => {

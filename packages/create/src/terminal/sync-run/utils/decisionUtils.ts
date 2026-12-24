@@ -24,8 +24,6 @@ import {
 
 export interface Decision {
   readonly changes: readonly Change[];
-  // Each ESLint config the changes move aside, and where to.
-  readonly asides: readonly Aside[];
   readonly isBlocked: boolean;
   readonly addsPeers: boolean;
 }
@@ -132,7 +130,6 @@ export const decisionOf = async (draft: Draft, isYes: boolean, deps: MainDeps): 
 
   const decision: Decision = {
     changes: [...changes, ...written],
-    asides: isWritten ? asides : [],
     isBlocked: approvals.has('blocked'),
     addsPeers,
   };
