@@ -5,7 +5,10 @@ import {
   it,
 } from 'vitest';
 
+import { type CatalogOf, catalogsReader } from '@choices/read/catalogs/catalogsReader';
 import { manifestReader, type Question } from '@choices/read/manifest/manifestReader';
+import { targetsOf } from '@choices/utils/shellUtils';
+import { TEMPLATES_ROOT } from '@disk';
 
 import {
   argumentError,
@@ -34,9 +37,11 @@ const OPTION_FLAGS = Object.keys(CLI_OPTIONS);
 const EXISTING_LAYOUT = '--existing runs in a single repo; create a monorepo in a new directory.';
 
 let questions: Question[] = [];
+let catalogOf: CatalogOf;
 
 beforeAll(async () => {
   questions = await manifestReader();
+  catalogOf = await catalogsReader(questions, TEMPLATES_ROOT, targetsOf(questions));
 });
 
 const parsed = (...argv: string[]): CliOptions => {
@@ -405,17 +410,18 @@ describe('projectNameError', () => {
 
 describe('usage', () => {
   it('lists the flags around one line per answer flag', () => {
-    const text = usage(questions);
+    const text = usage(questions, catalogOf);
 
     expect(text).toMatch(/^@linteljs\/create \[name\] \[options\]\n@linteljs\/create sync \[options\]\n/u);
     expect(text).toMatch(/\npnpm dlx, npx, yarn dlx or bunx @linteljs\/create sync\.\n$/u);
     expect(text).toMatch(/--type-safety <value>\s+\S.* \(workspace\)$/mu);
+    expect(text).toMatch(/--styling <value>\s+\S.* \(not on typescript\)$/mu);
   });
 });
 
 describe('usage, on the options that answer nothing', () => {
   it.each(OPTION_FLAGS)('lists --%s', (option) => {
-    const text = usage(questions);
+    const text = usage(questions, catalogOf);
 
     expect(text).toContain(`  --${option}`);
   });

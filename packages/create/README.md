@@ -109,7 +109,7 @@ the target offers it. Passing any answer flag makes the run non-interactive, wit
 | Styling | `--styling` | `tailwind`, `stylex`, `css` (StyleX not on angular-cli or expo; not on typescript) | `css` |
 | Form library | `--form` | `tanstack-form` (not on vite-solid, or a plain or Solid astro), `react-hook-form` (React renderers only), or the framework's own; not on typescript or vite-crx | the framework's own |
 | Router | `--router` | `react-router`, `react-router-framework`, `tanstack-router`, `single-page` (vite-react) | `single-page` |
-| State store | `--store` | the stores the target offers, and the framework's own state; not on typescript or vite-crx | the framework's own state, `nanostores` on astro |
+| State store | `--store` | the stores the target offers, and the framework's own state; not on typescript, vite-crx or a Solid astro | the framework's own state, `nanostores` on astro |
 | Data fetching | `--data` | `tanstack-query`, `rtk-query` (with `redux-toolkit`), `fetch`; not on typescript or vite-crx | `fetch` |
 | API mocking | `--mocking` | `msw` (not on expo), `local`; not on typescript or vite-crx | `local` |
 | Languages | `--languages` | `en`, `ar`, `ja`, `ko`, `zh-CN`, `zh-TW`, with English always shipped (a vite-crx target needs a popup; typescript is not asked) | none |

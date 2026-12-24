@@ -2,6 +2,7 @@ import { parseArgs } from 'node:util';
 
 import { MAX_PROJECTS } from '@config/constants';
 
+import { type CatalogOf } from '@choices/read/catalogs/catalogsReader';
 import { type Answered, type Question } from '@choices/read/manifest/manifestReader';
 
 import packageJson from '../../../package.json' with { type: 'json' };
@@ -228,8 +229,8 @@ export const argumentError = (options: CliOptions): string | undefined => {
   return existingError(options) ?? addError(options) ?? projectsError(options) ?? nameError;
 };
 
-export const usage = (questions: readonly Question[]): string => {
-  return `${USAGE_HEAD}${answerUsage(questions)}${USAGE_TAIL}`;
+export const usage = (questions: readonly Question[], catalogOf: CatalogOf): string => {
+  return `${USAGE_HEAD}${answerUsage(questions, catalogOf)}${USAGE_TAIL}`;
 };
 
 export const packageVersion = (): string => {

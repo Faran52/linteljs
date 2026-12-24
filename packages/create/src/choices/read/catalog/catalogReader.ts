@@ -14,7 +14,11 @@ import {
 } from '@assemble/utils/shareUtils';
 import { directoriesIn, readIfPresent } from '@disk';
 
-import { shellOf, shellOffersOf } from '../../utils/shellUtils';
+import {
+  shellOf,
+  shellOffersOf,
+  targetsOf,
+} from '../../utils/shellUtils';
 import { type Answered, type Question } from '../manifest/manifestReader';
 
 export interface Catalog {
@@ -137,14 +141,7 @@ export const requiredByTargetOf = async (
   questions: readonly Question[],
   root: string,
 ): Promise<Record<string, readonly AnswerKey[]>> => {
-  const targets = questions
-    .filter((question) => {
-      return question.key === 'target';
-    })
-    .flatMap((question) => {
-      return Object.keys(question.values);
-    });
-  const entries = targets
+  const entries = targetsOf(questions)
     .map(async (target) => {
       const catalog = await catalogReader(questions, root, target);
       const entry: [string, readonly AnswerKey[]] = [target, shellOffersOf(questions, catalog).required];

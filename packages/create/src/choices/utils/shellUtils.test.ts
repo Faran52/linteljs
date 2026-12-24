@@ -13,6 +13,7 @@ import {
   shellOf,
   shellOffersOf,
   targetOf,
+  targetsOf,
 } from './shellUtils';
 
 const target = (values: Question['values']): Question => {
@@ -38,6 +39,20 @@ it('names a target value its own shell folder, whatever is asked before it', () 
   const shell = shellOf(questions, 'vite-react');
 
   expect(shell).toBe('vite-react');
+});
+
+it('lists the values of the target question alone', () => {
+  const layout: Question = {
+    ...target({ single: { label: 'Single' } }),
+    key: 'layout',
+  };
+  const values = {
+    next: { label: 'Next' },
+    astro: { label: 'Astro' },
+  };
+  const targets = targetsOf([layout, target(values)]);
+
+  expect(targets).toStrictEqual(['next', 'astro']);
 });
 
 it('refuses a target that is no value, or no target question', () => {

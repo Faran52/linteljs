@@ -89,7 +89,7 @@ when a version's change lives in a sibling it is described there instead:
 - Every answer is a flag, and one makes the run non-interactive: `--target`, `--browser`, `--surfaces`, `--hosted`,
   `--store`, `--router`, `--testing`, `--type-safety`, `--libraries`, `--styling`, `--data`, `--form`, `--mocking`,
   `--languages`, `--agents`, `--plugins`. An empty list, such as `--libraries ''`, answers none. `--version`
-  prints the version.
+  prints the version, and `--help` names the targets each flag works with.
 - New answers:
 
   | Answer | Choices |

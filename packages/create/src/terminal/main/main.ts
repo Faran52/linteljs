@@ -10,7 +10,7 @@ import { unscopedName } from '@utils/nameUtils';
 import { Refused } from '@choices/errors/refused/refusedError';
 import { catalogsReader } from '@choices/read/catalogs/catalogsReader';
 import { manifestReader, type Question } from '@choices/read/manifest/manifestReader';
-import { targetOf } from '@choices/utils/shellUtils';
+import { targetOf, targetsOf } from '@choices/utils/shellUtils';
 import { TEMPLATES_ROOT } from '@disk';
 import { nameAsk } from '@prompt/ask/name/nameAsk';
 import { projectAsk } from '@prompt/ask/project/projectAsk';
@@ -100,7 +100,11 @@ export const main = async (argv: readonly string[], given: Partial<MainDeps> = {
   const options = parseCliArgs(argv, questions);
 
   if (options.help) {
-    say(usage(questions));
+    const targets = targetsOf(questions);
+    const catalogOf = await catalogsReader(questions, TEMPLATES_ROOT, targets);
+    const text = usage(questions, catalogOf);
+
+    say(text);
 
     return;
   }

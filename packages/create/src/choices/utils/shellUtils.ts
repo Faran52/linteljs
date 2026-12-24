@@ -11,6 +11,16 @@ import { Refused } from '../errors/refused/refusedError';
 import { type Catalog } from '../read/catalog/catalogReader';
 import { type Answered, type Question } from '../read/manifest/manifestReader';
 
+export const targetsOf = (questions: readonly Question[]): string[] => {
+  return questions
+    .filter((question) => {
+      return question.key === 'target';
+    })
+    .flatMap((question) => {
+      return Object.keys(question.values);
+    });
+};
+
 // A target is named for its folder under templates/shells/.
 export const shellOf = (questions: readonly Question[], target: string): string => {
   const known = questions

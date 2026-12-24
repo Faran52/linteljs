@@ -1,5 +1,7 @@
 import { type ParseArgsOptionsConfig } from 'node:util';
 
+export const USAGE_WIDTH = 100;
+
 // The answer lines go between the two halves, built from the manifest when the usage is printed.
 export const USAGE_HEAD = `@linteljs/create [name] [options]
 @linteljs/create sync [options]
