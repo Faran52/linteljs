@@ -163,7 +163,7 @@ export const SHELL_RULES: Readonly<Record<TargetId, ShellRules>> = {
 
 // A rule line ending in `<!-- when <condition> -->` holds only where the answer is one of these.
 export const CONDITIONS: ReadonlyMap<string, ConditionAnswers> = new Map<string, ConditionAnswers>([
-  // The answers that ship a file under lib/store/: nanostores ships none, and expo only redux-toolkit's.
+  // The answers that ship a file under lib/store/ whatever else is picked; expo ships only redux-toolkit's.
   ['store', {
     key: 'store',
     values: [
@@ -191,6 +191,10 @@ export const CONDITIONS: ReadonlyMap<string, ConditionAnswers> = new Map<string,
   ['pinia', {
     key: 'store',
     values: ['pinia'],
+  }],
+  ['no-host', {
+    key: 'hostedFramework',
+    values: ['none'],
   }],
   ['popup', {
     key: 'surfaces',

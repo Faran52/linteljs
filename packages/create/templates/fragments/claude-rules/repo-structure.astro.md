@@ -34,6 +34,7 @@ src/
   styles/         global.css and anything imported by a layout
   assets/
   lib/
+    store/        the atoms a page's scripts share <!-- when no-host -->
     utils/        pure *Utils.ts helpers, no domain type in the signature
     services/     domain logic, may never touch HTTP
     apis/         endpoint definitions and schemas

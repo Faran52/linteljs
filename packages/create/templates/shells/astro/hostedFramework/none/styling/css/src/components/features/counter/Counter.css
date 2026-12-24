@@ -1,0 +1,47 @@
+.counter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  align-items: center;
+  margin: 2rem 0 0.625rem;
+}
+
+/* Tabular with a floor on the width, so counting past nine does not move the button under the pointer. */
+.count {
+  min-width: 2ch;
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: var(--primary);
+  text-align: center;
+}
+
+/* A control with no label is a puzzle: this says what the count is for. */
+.caption {
+  margin: 0;
+  font-size: var(--text-body);
+  color: var(--faint);
+}
+
+.button {
+  padding: 0.4375rem 0.9375rem;
+  font-size: var(--text-ui);
+  font-weight: 540;
+  color: var(--primary-foreground);
+  cursor: pointer;
+  background: var(--primary);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  transition: opacity var(--motion-fast) var(--motion-ease);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.button:hover {
+  opacity: 0.88;
+}

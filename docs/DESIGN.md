@@ -421,7 +421,7 @@ one that swaps view state is a `<button>`, so the no-router build renders button
 ### Layout, routes and components
 
 A header with the name and the routes, and a centred hero. Routes: Home (mark, name, lede, a counter under a store
-library, and on Nuxt under every store), Contact, About (the gate, the standard, `sync`), Version (the stack and the
+library, and on Nuxt and an Astro with no host under every store), Contact, About (the gate, the standard, `sync`), Version (the stack and the
 recorded answers). The form is a page, not a hero control: two fields turn the hero into a dashboard.
 
 The components (`Button`, `TextInput`, `Mark`, `AppHeader`, `StatusPage`) are derived from those pages, not chosen
@@ -605,6 +605,9 @@ On Vue, TanStack Store is made per app and provided through `storeProvider`, sin
 request and a store in a module would be shared by every visitor. Vite installs it with the other providers, Nuxt
 through `plugins/counter.ts`. Pinia comes to Nuxt as the `@pinia/nuxt` module, which also carries its state to the
 client.
+
+Astro's one store is Nano Stores. With no hosted framework the home page shows it: `Counter.astro`, whose client
+script binds the markup to the atom. With one, the package is installed and no page uses it.
 
 ### The router answer
 

@@ -243,6 +243,16 @@ describe('forProjects', () => {
       false,
     ],
     [
+      'no-host',
+      { hostedFramework: 'none' },
+      true,
+    ],
+    [
+      'no-host',
+      { hostedFramework: 'vue' },
+      false,
+    ],
+    [
       'popup',
       { surfaces: ['background', 'popup'] },
       true,

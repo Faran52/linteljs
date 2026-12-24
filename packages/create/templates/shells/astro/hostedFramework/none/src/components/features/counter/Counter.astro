@@ -1,0 +1,28 @@
+---
+import { t } from '@i18n/i18n';
+
+import { styles } from './Counter.styles';
+---
+
+<div {...styles.counter}>
+  <span
+    {...styles.count}
+    aria-live="polite"
+    data-count
+  >0
+  </span>
+  <button
+    {...styles.button}
+    type="button"
+    data-add
+    data-i18n="homeAdd"
+  >{t('homeAdd')}
+  </button>
+</div>
+<p {...styles.caption} data-i18n="homeCaption">{t('homeCaption')}</p>
+
+<script>
+  import { startCounter } from './utils/counterUtils';
+
+  startCounter();
+</script>

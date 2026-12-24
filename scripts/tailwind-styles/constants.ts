@@ -38,6 +38,13 @@ const ASTRO_STATUS = {
   action: statusPage.action.off,
 };
 
+const ASTRO_COUNTER = {
+  counter: homePage.counter,
+  count: homePage.count,
+  caption: homePage.caption,
+  button: button.md,
+};
+
 export const TARGETS: readonly Target[] = [
   {
     root: 'shells/vite-react',
@@ -89,6 +96,10 @@ export const TARGETS: readonly Target[] = [
         table: homePage,
         path: 'styling/tailwind/src/views/home/HomeView.styles.ts',
         keys: HOME_DATA_KEYS,
+      },
+      {
+        table: ASTRO_COUNTER,
+        path: 'hostedFramework/none/styling/tailwind/src/components/features/counter/Counter.styles.ts',
       },
       { table: contactPage, path: `${ISLAND_DRAWER}/views/contact/ContactView.styles.ts` },
       {

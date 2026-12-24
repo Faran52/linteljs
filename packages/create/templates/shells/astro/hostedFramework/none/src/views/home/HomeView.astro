@@ -1,0 +1,29 @@
+---
+import { CHECK, NAME } from '@config/linteljs';
+
+import { t } from '@i18n/i18n';
+
+import CodeText from '@ui/code-text/CodeText.astro';
+import Mark from '@ui/mark/Mark.astro';
+import Counter from '@features/counter/Counter.astro';
+
+import Layout from '@layouts/Layout.astro';
+
+import { styles } from './HomeView.styles';
+---
+
+<Layout>
+  <main {...styles.hero}>
+    <Mark />
+    <h1 {...styles.title}>{NAME}</h1>
+    <p {...styles.lede} data-i18n="homeLedeAstro">{t('homeLedeAstro')}</p>
+    <Counter />
+    <p
+      {...styles.hint}
+      data-i18n="gateHint"
+      data-command={CHECK}
+    >
+      <CodeText text={t('gateHint', { command: CHECK })} tone="primary" />
+    </p>
+  </main>
+</Layout>
