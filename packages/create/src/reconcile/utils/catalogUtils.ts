@@ -10,26 +10,34 @@ export interface CatalogLine {
   readonly after: string;
 }
 
-const ENTRY_KEY = /^\s+(?<key>'[^']*'|"[^"]*"|[^\s"'#:][^\s:]*)\s*:\s+/u;
+// Down to the range, the space before it included.
+const ENTRY_KEY = /^\s+(?:'[^']*'|"[^"]*"|[^\s"'#:][^\s:]*)\s*:\s+/u;
 
 const ENTRY_RANGE = /^(?:'[^']*'|"[^"]*"|[^\s"'#][^#]*)/u;
 
 const catalogLineOf = (line: string, index: number): CatalogLine | null => {
-  const key = ENTRY_KEY.exec(line);
-  const before = key?.[0] ?? '';
+  const before = ENTRY_KEY.exec(line)?.[0];
+
+  if (before === undefined) {
+    return null;
+  }
+
   const value = line.slice(before.length);
   const range = ENTRY_RANGE
     .exec(value)?.[0]
     .trimEnd();
-  const name = key?.groups?.['key'];
 
-  if (name === undefined || range === undefined) {
+  if (range === undefined) {
     return null;
   }
 
+  const key = before
+    .trim()
+    .slice(0, -1)
+    .trimEnd();
   const found: CatalogLine = {
     index,
-    name: unquoted(name),
+    name: unquoted(key),
     range,
     before,
     after: value.slice(range.length),

@@ -33,6 +33,21 @@ describe('matches', () => {
       false,
     ],
     [
+      'manifest.*.json',
+      'manifest.firefox.json',
+      true,
+    ],
+    [
+      'manifest.*.json',
+      'manifest.json',
+      false,
+    ],
+    [
+      'manifest.*.json',
+      'manifest.firefox.json.bak',
+      false,
+    ],
+    [
       'a.json',
       'a.json',
       true,

@@ -25,13 +25,14 @@ it('splits an entry around its range, so the line can be put back together', () 
   expect(lines).toStrictEqual(expected);
 });
 
-it('reads every quoting, past comments, blank lines and an entry with no range', () => {
+it('reads every quoting, past comments, blank lines, an entry with no range and a line above the first key', () => {
   const text = [
+    '  above: ^1.0.0',
     'catalog: # shared',
     "  '@linteljs/eslint-config': \"^1.0.0\"",
     '',
     '# a note at the margin',
-    '  # a note in the block',
+    '  # a note: in the block',
     '  empty: # none',
     '  jiti: ^2.0.0 # why',
     '  "typescript": ~5.9.0\r',
@@ -48,6 +49,8 @@ it('reads every quoting, past comments, blank lines and an entry with no range',
 
 it('reads a quoted key, and neither a named catalog nor any other block', () => {
   const text = [
+    'my-catalog:',
+    '  eslint: ^6.0.0',
     'catalogs:',
     '  legacy:',
     '    eslint: ^8.0.0',

@@ -13,7 +13,7 @@ export const markedBlockStrip = (world: string, path: string): string | null => 
     .replace(/(\n)\r?\n$/u, '$1');
   const after = world
     .slice(block.end)
-    .replace(/^\r?\n/u, '');
+    .replace(/\r?\n/u, '');
   const own = `${before}${after}`;
 
   return own.trim() === '' ? null : own;

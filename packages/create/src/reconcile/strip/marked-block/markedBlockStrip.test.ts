@@ -32,6 +32,11 @@ describe('markedBlockStrip', () => {
       '# Mine\n\nafter  \n',
     ],
     [
+      'right under the last of two texts',
+      `# Mine\n\nmore\n${BLOCK}\nafter\n`,
+      '# Mine\n\nmore\nafter\n',
+    ],
+    [
       'right under a text',
       `# Mine\n${BLOCK}\nafter\n`,
       '# Mine\nafter\n',

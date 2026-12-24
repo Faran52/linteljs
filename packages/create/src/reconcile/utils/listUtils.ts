@@ -24,7 +24,6 @@ export const unquoted = (text: string): string => {
 const bracketedOf = (text: string, open: number, path: string): Bracketed => {
   const items: string[] = [];
   let depth = 0;
-  let last = '';
   let end = open;
 
   for (const { 0: token, index } of text
@@ -37,21 +36,21 @@ const bracketedOf = (text: string, open: number, path: string): Bracketed => {
     depth += stepOf(token);
 
     if (depth === 0) {
+      const lastMark = text.charAt(end - 1);
       const bracketed: Bracketed = {
         items,
         close: open + index,
         end,
-        needsComma: last !== ',' && last !== '[',
+        needsComma: !/[,[]/u.test(lastMark),
       };
 
       return bracketed;
     }
 
-    if (depth === 1 && !/^[,[\]{}]$/u.test(token)) {
+    if (depth === 1 && !/^[,[\]{}]/u.test(token)) {
       items.push(unquoted(token));
     }
 
-    last = token;
     end = open + index + token.length;
   }
 
@@ -88,16 +87,19 @@ export const withListItems = (text: string, open: number, items: readonly string
     return text;
   }
 
-  const lineEnd = text.indexOf('\n', end);
   const before = text.slice(0, end);
+  const isClosedOnLine = !text
+    .slice(end, close)
+    .includes('\n');
 
-  if (lineEnd === -1 || lineEnd > close) {
+  if (isClosedOnLine) {
     const lead = own.length === 0 ? '' : ' ';
     const added = missing.join(', ');
 
     return `${before}${needsComma ? ',' : ''}${lead}${added}${text.slice(end)}`;
   }
 
+  const lineEnd = text.indexOf('\n', end);
   const lineStart = before.lastIndexOf('\n') + 1;
   const lastLine = before.slice(lineStart);
   const indent = lastLine.slice(0, lastLine.length - lastLine.trimStart().length);

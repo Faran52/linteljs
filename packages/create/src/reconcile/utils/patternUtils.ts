@@ -4,23 +4,25 @@ import {
   STRIPPED,
 } from '../constants';
 
-// `/**` ends a pattern for a whole folder; `*` stays inside one segment.
+// `/**` ends a pattern for a whole folder; `*` stands once, in the last segment, and stays inside it.
 export const matches = (path: string, pattern: string): boolean => {
   if (pattern.endsWith('/**')) {
-    const prefix = pattern.replace(/\*\*$/u, '');
+    const folder = pattern.slice(0, pattern.indexOf('**'));
 
-    return path.startsWith(prefix);
+    return path.startsWith(folder);
   }
 
-  const source = pattern
-    .split('*')
-    .map((part) => {
-      return RegExp.escape(part);
-    })
-    .join('[^/]*');
-  const glob = new RegExp(`^${source}$`, 'u');
+  const star = pattern.indexOf('*');
 
-  return glob.test(path);
+  if (star === -1) {
+    return path === pattern;
+  }
+
+  const start = pattern.slice(0, star);
+  const end = pattern.slice(star + 1);
+  const rest = path.slice(star);
+
+  return path.startsWith(start) && rest.endsWith(end) && !rest.includes('/');
 };
 
 export const isRemovable = (path: string): boolean => {

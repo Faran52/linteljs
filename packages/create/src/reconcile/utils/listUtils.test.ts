@@ -17,6 +17,8 @@ describe('unquoted', () => {
     ["'a'", 'a'],
     ['a', 'a'],
     ['"a\'', '"a\''],
+    ['a "b"', 'a "b"'],
+    ['"a" b', '"a" b'],
   ])('reads %s as %s', (text, expected) => {
     const read = unquoted(text);
 
@@ -26,12 +28,12 @@ describe('unquoted', () => {
 
 describe('listItemsOf', () => {
   it('reads each item of the list, past comments, marks inside strings and nested lists', () => {
-    const text = 'x = ["a]", \'b\', # "no"\n  bare#word, [ "deep" ], "c\\"d"]';
+    const text = 'x = ["a]", \'b, c\', # "no"\n  bare#word, [ "deep" ], "c\\"d"]';
     const items = listItemsOf(text, 4, 'bunfig.toml');
 
     expect(items).toStrictEqual([
       'a]',
-      'b',
+      'b, c',
       'bare#word',
       String.raw`c\"d`,
     ]);

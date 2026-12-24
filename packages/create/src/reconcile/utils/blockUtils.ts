@@ -5,29 +5,28 @@ export interface Block {
   end: number;
 }
 
-const BEGINS = new RegExp(`^${BLOCK_BEGIN}[ \\t]*$`, 'gmu');
+const MARKERS = new RegExp(`^(?:${BLOCK_BEGIN}|${BLOCK_END})[ \\t]*$`, 'gmu');
 
-const ENDS = new RegExp(`^${BLOCK_END}[ \\t]*$`, 'gmu');
+const BLOCK = new RegExp(`^${BLOCK_BEGIN}[ \\t]*$[\\s\\S]*^${BLOCK_END}[ \\t]*$`, 'mu');
 
 // Null with neither marker. Anything but one pair in order is refused, since where the project's text starts would be
 // a guess.
 export const blockIn = (text: string, path: string): Block | null => {
-  const [begin, ...otherBegins] = text.matchAll(BEGINS);
-  const [end, ...otherEnds] = text.matchAll(ENDS);
+  const markers = text.match(MARKERS);
 
-  if (begin === undefined && end === undefined) {
+  if (markers === null) {
     return null;
   }
 
-  const repeated = otherBegins.length + otherEnds.length > 0;
+  const found = BLOCK.exec(text);
 
-  if (begin === undefined || end === undefined || begin.index > end.index || repeated) {
+  if (found === null || markers.length > 2) {
     throw new TypeError(`${path} must hold one ${BLOCK_BEGIN} line before one ${BLOCK_END} line`);
   }
 
   const block: Block = {
-    start: begin.index,
-    end: end.index + end[0].length,
+    start: found.index,
+    end: found.index + found[0].length,
   };
 
   return block;
