@@ -15,11 +15,12 @@ describe('the counter plugin', () => {
 
     await plugin(nuxtApp);
 
-    const count = vueApp.runWithContext(() => {
-      const store = inject(counterKey, null);
+    const count = vueApp
+      .runWithContext(() => {
+        const store = inject(counterKey, null);
 
-      return store?.state.count;
-    });
+        return store?.state.count;
+      });
     expect(count).toBe(0);
   });
 });

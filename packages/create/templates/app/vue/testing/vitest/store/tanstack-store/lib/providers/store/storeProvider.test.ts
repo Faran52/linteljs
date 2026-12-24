@@ -14,11 +14,12 @@ const Root = defineComponent({
 });
 
 const countIn = (app: App): number | undefined => {
-  return app.runWithContext(() => {
-    const store = inject(counterKey, null);
+  return app
+    .runWithContext(() => {
+      const store = inject(counterKey, null);
 
-    return store?.state.count;
-  });
+      return store?.state.count;
+    });
 };
 
 describe('storeProvider', () => {
