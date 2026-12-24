@@ -187,6 +187,7 @@ describe('LAYERS', () => {
 
 describe('withPeer', () => {
   const PNPM_AGENT = 'pnpm/12.9.0 npm/? node/v26.0.0 darwin arm64';
+  const NPM_AGENT = 'npm/11.0.0 node/v26.0.0 darwin arm64';
   const roots: string[] = [];
 
   afterEach(async () => {
@@ -210,6 +211,12 @@ describe('withPeer', () => {
     await expect(missing).rejects.toThrow(
       `@linteljs/eslint-config: e2e: "playwright" needs eslint-plugin-playwright. Install it with: ${command}`,
     );
+  });
+
+  it('keeps the failure it explains as the cause', async () => {
+    const missing = withPeer('playwright', notFound);
+
+    await expect(missing).rejects.toHaveProperty('cause.message', expect.stringContaining('Cannot find package'));
   });
 
   it('falls back to npm when no package manager ran it', async () => {
@@ -258,11 +265,42 @@ describe('withPeer', () => {
     await expect(missing).rejects.toThrow('Install it with: bun add -d eslint-plugin-playwright');
   });
 
-  it('takes an npm lockfile over the user agent', async () => {
-    const root = await rootWith({ 'package-lock.json': '{}' }, PNPM_AGENT);
+  it.each([
+    [
+      'pnpm-lock.yaml',
+      NPM_AGENT,
+      'pnpm add -D',
+    ],
+    [
+      'yarn.lock',
+      NPM_AGENT,
+      'yarn add -D',
+    ],
+    [
+      'bun.lock',
+      NPM_AGENT,
+      'bun add -d',
+    ],
+    [
+      'bun.lockb',
+      NPM_AGENT,
+      'bun add -d',
+    ],
+    [
+      'package-lock.json',
+      PNPM_AGENT,
+      'npm install -D',
+    ],
+    [
+      'npm-shrinkwrap.json',
+      PNPM_AGENT,
+      'npm install -D',
+    ],
+  ])('takes %s over the user agent %s', async (lockfile, agent, command) => {
+    const root = await rootWith({ [lockfile]: '' }, agent);
     const missing = withPeer('playwright', notFound, root);
 
-    await expect(missing).rejects.toThrow('Install it with: npm install -D eslint-plugin-playwright');
+    await expect(missing).rejects.toThrow(`Install it with: ${command} eslint-plugin-playwright`);
   });
 
   it.each([

@@ -1,7 +1,8 @@
+import { minBy } from 'es-toolkit';
+
 import { ERROR_PREFIX } from '../../config/constants';
 import {
   HOSTS,
-  OPTION_NAMES,
   OPTION_VALUES,
   SUGGESTION_DISTANCE,
   VITE_CRX_ISLANDS,
@@ -11,10 +12,8 @@ import type { LinteljsOptions } from '../../types';
 
 type OptionValue = LinteljsOptions[keyof LinteljsOptions];
 
-const VALUES = new Map(Object.entries(OPTION_VALUES));
-
 const isOptionName = (name: string): name is keyof LinteljsOptions => {
-  return Object.hasOwn(OPTION_NAMES, name);
+  return Object.hasOwn(OPTION_VALUES, name);
 };
 
 export const editDistance = (from: string, to: string): number => {
@@ -46,20 +45,26 @@ export const editDistance = (from: string, to: string): number => {
 };
 
 const hint = (value: string, names: string[]): string => {
-  const [closest] = names
-    .toSorted((left, right) => {
-      return editDistance(value, left) - editDistance(value, right);
+  const close = names
+    .filter((name) => {
+      return editDistance(value, name) <= SUGGESTION_DISTANCE;
     });
+  const closest = minBy(close, (name) => {
+    return editDistance(value, name);
+  });
 
-  if (closest !== undefined && editDistance(value, closest) <= SUGGESTION_DISTANCE) {
-    return ` Did you mean '${closest}'?`;
-  }
-
-  return ` Expected one of: ${names.join(', ')}.`;
+  return closest === undefined
+    ? ` Expected one of: ${names.join(', ')}.`
+    : ` Did you mean '${closest}'?`;
 };
 
 const checkValue = (name: string, value: OptionValue, allowed: string[]): void => {
-  if (typeof value === 'string' && allowed.includes(value)) {
+  const isAllowed = allowed
+    .some((name) => {
+      return name === value;
+    });
+
+  if (isAllowed) {
     return;
   }
 
@@ -70,7 +75,7 @@ const checkValue = (name: string, value: OptionValue, allowed: string[]): void =
 };
 
 const checkNames = (options: LinteljsOptions): void => {
-  const names = Object.keys(OPTION_NAMES);
+  const names = Object.keys(OPTION_VALUES);
 
   for (const name of Object.keys(options)) {
     if (!isOptionName(name)) {
@@ -78,7 +83,7 @@ const checkNames = (options: LinteljsOptions): void => {
     }
 
     const value = options[name];
-    const allowed = VALUES.get(name);
+    const allowed = OPTION_VALUES[name];
     const entries = Array.isArray(value) ? value : [value];
 
     if (allowed !== undefined && value !== undefined) {
@@ -100,7 +105,12 @@ export const checkOptions = (options: LinteljsOptions): void => {
     tailwind,
   } = options;
 
-  if (islands !== undefined && (framework === undefined || !HOSTS.includes(framework))) {
+  const isHost = HOSTS
+    .some((host) => {
+      return host === framework;
+    });
+
+  if (islands !== undefined && !isHost) {
     throw new Error(`${ERROR_PREFIX} islands needs framework 'astro' or 'vite-crx', not ${JSON.stringify(framework)}.`);
   }
 

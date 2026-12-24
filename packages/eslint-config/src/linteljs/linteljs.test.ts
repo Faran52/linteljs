@@ -98,6 +98,13 @@ const MISSING_PEERS: [string, LinteljsOptions, string, string, string][] = [
     'framework: "solid"',
   ],
   [
+    'solid',
+    { framework: 'astro', islands: ['solid'] },
+    '../frameworks/solid/solidFramework',
+    'eslint-plugin-solid',
+    'islands: "solid"',
+  ],
+  [
     'storybook',
     { stories: 'storybook' },
     '../layers/storybook/storybookLayer',
@@ -534,6 +541,13 @@ describe('linteljs', () => {
     const ruleIds = await ruleIdsFor(config, page, 'src/pages/index.astro');
 
     expect(ruleIds).toContain('func-style');
+  });
+
+  it('leaves .astro files alone unless astro is asked for', async () => {
+    const config = await linteljs({ framework: 'react', typescript: false });
+    const ignored = await isIgnored(config, 'src/pages/index.astro');
+
+    expect(ignored).toBe(true);
   });
 
   it('composes the astro layer beside a hosted framework rather than instead of one', async () => {

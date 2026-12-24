@@ -119,10 +119,26 @@ describe('checkOptions', () => {
     }).toThrow("@linteljs/eslint-config: framework cannot be \"reakt\". Did you mean 'react'?");
   });
 
-  it('refuses a value of the wrong type', () => {
+  it('suggests a value three edits away, and lists the values past that', () => {
     expect(() => {
-      checkOptions(loose('{"testing":true}'));
-    }).toThrow('@linteljs/eslint-config: testing cannot be true. Expected one of: vitest, jest.');
+      checkOptions(loose('{"testing":"vit"}'));
+    }).toThrow("@linteljs/eslint-config: testing cannot be \"vit\". Did you mean 'vitest'?");
+
+    expect(() => {
+      checkOptions(loose('{"testing":"vi"}'));
+    }).toThrow('@linteljs/eslint-config: testing cannot be "vi". Expected one of: vitest, jest.');
+  });
+
+  it('suggests the closest of several close values', () => {
+    expect(() => {
+      checkOptions(loose('{"framework":"nex"}'));
+    }).toThrow("@linteljs/eslint-config: framework cannot be \"nex\". Did you mean 'next'?");
+  });
+
+  it.each(['true', 'null'])('refuses %s where a name is expected', (value) => {
+    expect(() => {
+      checkOptions(loose(`{"testing":${value}}`));
+    }).toThrow(`@linteljs/eslint-config: testing cannot be ${value}. Expected one of: vitest, jest.`);
   });
 
   it('checks each island on its own', () => {
@@ -138,6 +154,12 @@ describe('checkOptions', () => {
     expect(() => {
       checkOptions(options);
     }).toThrow(`@linteljs/eslint-config: islands needs framework 'astro' or 'vite-crx', not ${framework}.`);
+  });
+
+  it('takes vite-crx with no island', () => {
+    expect(() => {
+      checkOptions({ framework: 'vite-crx' });
+    }).not.toThrow();
   });
 
   it('gives vite-crx one island and astro several', () => {

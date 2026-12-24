@@ -83,32 +83,18 @@ export const VITE_CRX_LAYER: Layer = [
   },
 ];
 
-// Every option, so a misspelt one is caught rather than ignored.
-export const OPTION_NAMES: Record<keyof LinteljsOptions, true> = {
-  root: true,
-  tsconfig: true,
-  gitignore: true,
-  ignores: true,
-  naming: true,
-  folderNaming: true,
-  resolver: true,
-  aliasExempt: true,
-  enforceRelativeImports: true,
-  framework: true,
-  islands: true,
-  typescript: true,
-  html: true,
-  testing: true,
-  e2e: true,
-  stories: true,
-  router: true,
-  data: true,
-  styling: true,
-  tailwind: true,
-};
-
-// The values each enumerated option takes; for `islands`, each entry's.
-export const OPTION_VALUES: Partial<Record<keyof LinteljsOptions, string[]>> = {
+// Every option, so a misspelt one is caught rather than ignored, and the values an enumerated one takes;
+// for `islands`, each entry's.
+export const OPTION_VALUES: Record<keyof LinteljsOptions, string[] | undefined> = {
+  root: undefined,
+  tsconfig: undefined,
+  gitignore: undefined,
+  ignores: undefined,
+  naming: undefined,
+  folderNaming: undefined,
+  resolver: undefined,
+  aliasExempt: undefined,
+  enforceRelativeImports: undefined,
   framework: [
     'react',
     'vue',
@@ -130,12 +116,15 @@ export const OPTION_VALUES: Partial<Record<keyof LinteljsOptions, string[]>> = {
     'svelte',
     'angular',
   ],
+  typescript: undefined,
+  html: undefined,
   testing: ['vitest', 'jest'],
   e2e: ['playwright'],
   stories: ['storybook'],
   router: ['tanstack-router'],
   data: ['tanstack-query'],
   styling: ['tailwind', 'stylex'],
+  tailwind: undefined,
 };
 
 export const VITE_CRX_ISLANDS: ViteCrxIsland[] = [
@@ -153,12 +142,12 @@ export const MISSING_PACKAGE = /Cannot find package '([^']+)'/u;
 export const NPM_INSTALL = 'npm install -D';
 
 // Keyed by package manager name, as `packageManager` and `npm_config_user_agent` spell it.
-export const INSTALL_COMMANDS: Record<string, string> = {
-  npm: NPM_INSTALL,
-  pnpm: 'pnpm add -D',
-  yarn: 'yarn add -D',
-  bun: 'bun add -d',
-};
+export const INSTALL_COMMANDS: [string, string][] = [
+  ['npm', NPM_INSTALL],
+  ['pnpm', 'pnpm add -D'],
+  ['yarn', 'yarn add -D'],
+  ['bun', 'bun add -d'],
+];
 
 export const LOCKFILES: [string, string][] = [
   ['pnpm-lock.yaml', 'pnpm'],

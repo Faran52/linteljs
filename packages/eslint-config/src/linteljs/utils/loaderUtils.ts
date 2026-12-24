@@ -190,7 +190,7 @@ const declaredManager = (root: string): string | undefined => {
     return undefined;
   }
 
-  const text = readFileSync(path, 'utf8');
+  const text = readFileSync(path).toString();
   const manifest: unknown = JSON.parse(text);
 
   if (typeof manifest !== 'object' || manifest === null || !('packageManager' in manifest)) {
@@ -223,15 +223,15 @@ const installCommand = (root: string | undefined): string => {
         lockedManager(root),
         agent,
       ];
-  const command = managers
-    .map((manager) => {
-      return manager === undefined ? undefined : INSTALL_COMMANDS[manager];
-    })
-    .find((known) => {
-      return known !== undefined;
+  const [known] = managers
+    .flatMap((manager) => {
+      return INSTALL_COMMANDS
+        .filter(([name]) => {
+          return name === manager;
+        });
     });
 
-  return command ?? NPM_INSTALL;
+  return known?.[1] ?? NPM_INSTALL;
 };
 
 // Names the option and the command that installs its peer, where Node would only name the package it could not find.
