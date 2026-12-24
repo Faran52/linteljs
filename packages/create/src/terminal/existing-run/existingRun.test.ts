@@ -258,6 +258,44 @@ it.each([
   expect(readme).toContain('# checkout\n');
 });
 
+it.each([
+  ['package.json', '{ "workspaces": ["packages/*"] }\n'],
+  ['pnpm-workspace.yaml', 'packages:\n  - packages/*\n'],
+])('refuses a monorepo of its own by its %s, writing nothing', async (path, text) => {
+  await writeFile(join(root, path), text);
+
+  const running = existingRun(YES, questions, depsOf());
+
+  await expect(running).rejects.toThrow('lists workspace packages');
+
+  const texts = await textsUnder();
+
+  expect(texts).toStrictEqual({ [path]: text });
+});
+
+it('takes a pnpm-workspace.yaml that holds settings alone', async () => {
+  await writeFile(join(root, 'pnpm-workspace.yaml'), 'minimumReleaseAge: 2880\n');
+  await existingRun(YES, questions, depsOf());
+
+  const texts = await textsUnder();
+
+  expect(texts).toHaveProperty(['linteljs.config.json']);
+});
+
+it('writes no build config beside one in another spelling, and says what of package.json it changed', async () => {
+  await writeFile(join(root, 'vite.config.js'), 'mine\n');
+  await writeFile(join(root, 'package.json'), '{ "scripts": { "lint": "oxlint" } }\n');
+
+  const deps = depsOf();
+
+  await existingRun(YES, questions, deps);
+
+  const texts = await textsUnder();
+
+  expect(texts).not.toHaveProperty(['vite.config.ts']);
+  expect(deps.printer.notice).toHaveBeenCalledWith(expect.stringContaining('lint: oxlint -> eslint .'));
+});
+
 describe('a workspace linteljs wrote', () => {
   const createIn = async (...argv: string[]): Promise<void> => {
     await main([

@@ -16,6 +16,7 @@ import {
   TEMPLATES_ROOT,
 } from '@disk';
 import { projectAsk } from '@prompt/ask/project/projectAsk';
+import { buildConfigsReader } from '@reconcile/read/build-configs/buildConfigsReader';
 import { lintConfigsReader } from '@reconcile/read/lint-configs/lintConfigsReader';
 import { standardRun } from '@reconcile/run/standard/standardRun';
 import { type RawAnswers } from '@resolve/types';
@@ -29,7 +30,12 @@ import { type MainDeps } from '../types';
 import { recordedRawOf, recordedRead } from '../utils/recordedUtils';
 import { runnerCheck } from '../utils/runnerUtils';
 
-import { EXISTING_MONOREPO, EXISTING_NEEDS_TARGET } from './constants';
+import {
+  EXISTING_MONOREPO,
+  EXISTING_NEEDS_TARGET,
+  EXISTING_WORKSPACE,
+} from './constants';
+import { manifestNoticesOf } from './utils/manifestNoticeUtils';
 import { setupNoticesOf } from './utils/setupUtils';
 
 export interface Existing {
@@ -43,6 +49,15 @@ const nameOf = async (root: string): Promise<string | undefined> => {
   const name = parsedAs(text, isShare)?.['name'];
 
   return isString(name) && isValidProjectName(name) ? name : undefined;
+};
+
+// A pnpm-workspace.yaml without `packages` holds a single repo's settings.
+const isWorkspace = async (root: string): Promise<boolean> => {
+  const text = await readIfPresent(join(root, 'package.json'));
+  const manifest = parsedAs(text, isShare);
+  const settings = await readIfPresent(join(root, 'pnpm-workspace.yaml'));
+
+  return manifest?.['workspaces'] !== undefined || (settings !== null && /^packages:/mu.test(settings));
 };
 
 // On the manager and the answers the config records.
@@ -92,6 +107,12 @@ const askedPlanning = async (
 ): Promise<Planning> => {
   if (yes && answers.target === undefined) {
     throw new Refused(EXISTING_NEEDS_TARGET);
+  }
+
+  const isRefused = await isWorkspace(cwd);
+
+  if (isRefused) {
+    throw new Refused(EXISTING_WORKSPACE);
   }
 
   const host = await hostOf(cwd);
@@ -146,10 +167,11 @@ export const existingRun = async (
       runnerCheck(tree, world, 'create --existing');
 
       const lintConfigs = await lintConfigsReader(cwd);
-      const changes = standardRun(tree, world, lintConfigs);
+      const found = await buildConfigsReader(cwd, world);
+      const changes = standardRun(tree, found, lintConfigs);
       const outline = {
         changes,
-        notices: setupNoticesOf(tree, world, changes),
+        notices: [...manifestNoticesOf(world, changes), ...setupNoticesOf(tree, found, changes)],
       };
 
       return outline;
