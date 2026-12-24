@@ -83,7 +83,6 @@ export const reactCore = (): Layer => {
     {
       name: 'linteljs/react/javascript',
       files: JS_MARKUP_FILES,
-      languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
       rules: { '@linteljs/no-duplicate-jsx-props': 'error' },
     },
   ];
