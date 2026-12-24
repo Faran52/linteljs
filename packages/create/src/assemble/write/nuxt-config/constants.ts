@@ -8,7 +8,7 @@ export interface StylingParts {
 }
 
 // The Nuxt modules a share can depend on.
-export const MODULES = ['@pinia/nuxt'];
+export const STORE_MODULE = '@pinia/nuxt';
 
 export const HEAD = [
   '  compatibilityDate: \'2025-07-15\',',

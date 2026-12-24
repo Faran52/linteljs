@@ -16,6 +16,10 @@ import { nameAsk } from '../name/nameAsk';
 import { projectAsk } from '../project/projectAsk';
 import { questionsAsk } from '../questions/questionsAsk';
 
+interface NamedProject extends RawProject {
+  readonly name: string;
+}
+
 export type NameErrorOf = (name: string, taken: readonly string[]) => string | undefined;
 
 const countError = (value: string): string | undefined => {
@@ -59,17 +63,18 @@ export const projectsAsk = async (
   const [workspaceQuestions, projectQuestions] = partition(questions, (question) => {
     return question.scope === 'workspace';
   });
-  const taken: string[] = [];
 
-  const namedAsk = async (position: number): Promise<RawProject> => {
+  const namedAsk = async (position: number, ...earlier: NamedProject[]): Promise<NamedProject> => {
+    const taken = earlier
+      .map(({ name }) => {
+        return name;
+      });
     const name = await nameAsk(prompter, `Project ${String(position)} name`, (value) => {
       return nameErrorOf(value, taken);
     });
     const answered = await projectAsk(prompter, projectQuestions, laidOut);
 
-    taken.push(name);
-
-    const named: RawProject = {
+    const named: NamedProject = {
       name,
       answered,
     };
@@ -78,10 +83,10 @@ export const projectsAsk = async (
   };
 
   const first = await namedAsk(1);
-  const rest: RawProject[] = [];
+  const rest: NamedProject[] = [];
 
   for (const position of range(2, count + 1)) {
-    const project = await namedAsk(position);
+    const project = await namedAsk(position, first, ...rest);
 
     rest.push(project);
   }

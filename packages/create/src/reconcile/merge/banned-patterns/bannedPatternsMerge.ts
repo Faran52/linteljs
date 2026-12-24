@@ -4,7 +4,7 @@ import {
   LIST_TOKENS,
   LOCAL_DIRECTIVE,
   PROJECT_LISTS,
-  UTILS_IMPORT,
+  UTILS_NAMES,
 } from './constants';
 
 interface ProjectList {
@@ -17,9 +17,9 @@ interface ProjectList {
 
 const TOKEN = new RegExp(LIST_TOKENS.join('|'), 'gu');
 
-// A template that reads a value counts as a name nothing declares.
+// A bare backtick opens a template that reads a value: a name nothing declares.
 const isName = (token: string): boolean => {
-  return /^[\w$]/u.test(token) ? !/^\d/u.test(token) : token.startsWith('`') && token.includes('${');
+  return /^(?:[\p{ID_Start}_$]|`$)/u.test(token);
 };
 
 const namesIn = (tokens: readonly string[]): string[] => {
@@ -37,9 +37,10 @@ const listIn = (source: string, name: string): ProjectList | null => {
   const declaration = new RegExp(`^const ${name}\\b[^=\\n]*=\\s*\\[`, 'gmu');
   const openings = [...source.matchAll(declaration)];
   const [opening] = openings;
-  const isChangedLater = new RegExp(`\\b${name}(?:\\.\\w|\\[)`, 'u').test(source);
+  const change = new RegExp(`\\b${name}(?:\\.\\w|\\[)`, 'gu');
+  const changes = [...source.matchAll(change)];
 
-  if (opening === undefined || openings.length > 1 || isChangedLater) {
+  if (opening === undefined || openings.length > 1 || changes.length > 0) {
     return null;
   }
 
@@ -50,17 +51,18 @@ const listIn = (source: string, name: string): ProjectList | null => {
   for (const { 0: token, index } of source
     .slice(start)
     .matchAll(TOKEN)) {
-    if (/^\/[/*]/u.test(token)) {
+    // A comment, a string or a regex, whose brackets are not the list's.
+    if (token.length > 1 && !isName(token)) {
       continue;
     }
 
     tokens.push(token);
 
-    if (/^[([{]$/u.test(token)) {
+    if ('([{'.includes(token)) {
       depth += 1;
     }
 
-    if (/^[)\]}]$/u.test(token)) {
+    if (')]}'.includes(token)) {
       depth -= 1;
     }
 
@@ -81,9 +83,12 @@ const listIn = (source: string, name: string): ProjectList | null => {
 };
 
 const importsIn = (source: string): string[] => {
-  const names = UTILS_IMPORT.exec(source)?.groups?.['names'];
+  const statements = [...source.matchAll(UTILS_NAMES)];
 
-  return names === undefined ? [] : names.split(/[\s,]+/u);
+  return statements
+    .flatMap(({ 0: names }) => {
+      return names.split(/[\s,]/u);
+    });
 };
 
 // Ours, with the project's two lists; null where a list would lose something on the way.
@@ -91,12 +96,11 @@ export const bannedPatternsMerge = (world: string, tree: string): string | null 
   const current = world.replaceAll('\r\n', '\n');
   const imported = importsIn(tree);
   const importable = new Set([...imported, 'directive']);
-  const theirNames = importsIn(current);
+  const theirImports = importsIn(current);
+  const theirNames = current.includes(LOCAL_DIRECTIVE) ? [...theirImports, 'directive'] : theirImports;
 
   const isCarried = (name: string): boolean => {
-    const isTheirs = theirNames.includes(name) || (name === 'directive' && current.includes(LOCAL_DIRECTIVE));
-
-    return LIST_GLOBALS.includes(name) || (importable.has(name) && isTheirs);
+    return LIST_GLOBALS.includes(name) || (importable.has(name) && theirNames.includes(name));
   };
 
   let merged = tree;

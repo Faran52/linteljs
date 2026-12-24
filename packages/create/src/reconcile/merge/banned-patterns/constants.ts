@@ -23,15 +23,16 @@ export const LIST_TOKENS: readonly string[] = [
   // Strings and templates.
   String.raw`'(?:\\.|[^'\\\n])*'`,
   String.raw`"(?:\\.|[^"\\\n])*"`,
-  '`(?:\\\\[\\s\\S]|[^\\\\`])*`',
+  // One that reads a value is left to its marks.
+  '`(?:\\\\[\\s\\S]|\\$(?!\\{)|[^\\\\`$])*`',
   // A regex, whose class may hold a bare slash.
   String.raw`\/(?:\\.|\[(?:\\.|[^\\\]\n])*\]|[^\/\[\\\n])+\/[a-z]*`,
   // A spread, a name, any other mark.
   String.raw`\.{3}`,
-  String.raw`[A-Za-z_$][\w$]*`,
+  String.raw`[\p{ID_Start}_$][\p{ID_Continue}$]*`,
   String.raw`\S`,
 ];
 
-export const UTILS_IMPORT = /^import \{(?<names>[^}]*)\} from ["']\.\/utils\/bannedPatternsUtils\.ts["'];?$/mu;
+export const UTILS_NAMES = /(?<=^import \{)[^}]*(?=\} from ["']\.\/utils\/bannedPatternsUtils\.ts["'])/gmu;
 
 export const IMPORT_ANCHOR = '  checkBanned,\n';

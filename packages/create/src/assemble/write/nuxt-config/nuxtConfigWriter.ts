@@ -10,7 +10,7 @@ import {
 import {
   CSS_PARTS,
   HEAD,
-  MODULES,
+  STORE_MODULE,
   STYLING_PARTS,
   type StylingParts,
 } from './constants';
@@ -51,13 +51,8 @@ const aliasLinesOf = (paths: Share, pattern: string): string[] => {
 };
 
 const moduleLinesOf = (share: Share): string[] => {
-  const dependencies = stringsOf(share, 'dependencies');
-  const names = MODULES
-    .filter((name) => {
-      return dependencies.includes(name);
-    })
-    .map(quote);
-  const lines = names.length === 0 ? [] : [`  modules: [${names.join(', ')}],`];
+  const isStored = stringsOf(share, 'dependencies').includes(STORE_MODULE);
+  const lines = isStored ? [`  modules: [${quote(STORE_MODULE)}],`] : [];
 
   return lines;
 };

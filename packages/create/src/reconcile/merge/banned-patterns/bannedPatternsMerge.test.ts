@@ -34,6 +34,25 @@ const BANNED = `const PROJECT_BANNED: BannedPattern[] = [
   },
 ];`;
 
+const UNDEFINED = "const PROJECT_BANNED: BannedPattern[] = [{ name: 'x', inComments: undefined }];";
+
+const DOLLARS = 'const PROJECT_BANNED: BannedPattern[] = [{ name: `a$ \\${b}` }];';
+
+const COMMENTED_IMPORT = "// import { BASE_SKIPPED } from './utils/bannedPatternsUtils.ts';\n";
+
+const UNIMPORTED = `${COMMENTED_IMPORT}${SHIPPED.replace('  BASE_SKIPPED,\n', '')}`;
+
+const OTHER_IMPORTING = SHIPPED.replace('  checkBanned,\n', '  checkBanned,\n  OTHER_SKIPPED,\n');
+
+const SPREADING = 'const PROJECT_SKIPPED: string[] = [...BASE_SKIPPED];';
+
+const SPREADING_OTHER = 'const PROJECT_SKIPPED: string[] = [...OTHER_SKIPPED];';
+
+const COMMENTED = `const PROJECT_BANNED: BannedPattern[] = [
+  { /* first */ name: 'x', // why
+    re: /x/u, /* off */ inComments: false },
+];`;
+
 const CALLING = `const PROJECT_BANNED: BannedPattern[] = [
   {
     name: 'todo',
@@ -59,7 +78,10 @@ describe('bannedPatternsMerge', () => {
     ['filled, over several lines and with comments', fileOf(BANNED, SKIPPED)],
     ['calling directive, which it imports', fileOf(CALLING, SKIPPED, IMPORTING)],
     ['reading as a replacement pattern', fileOf(NO_BANNED, "const PROJECT_SKIPPED: string[] = ['$& and $`'];")],
-    ['spreading what the file imports', fileOf(NO_BANNED, 'const PROJECT_SKIPPED: string[] = [...BASE_SKIPPED];')],
+    ['with a comment beside a key', fileOf(COMMENTED)],
+    ['leaving a field undefined', fileOf(UNDEFINED)],
+    ['with a dollar in a template', fileOf(DOLLARS)],
+    ['spreading what the file imports', fileOf(NO_BANNED, SPREADING)],
   ])('leaves a file alone that differs only in its lists: %s', (_lists, current) => {
     const merged = bannedPatternsMerge(current, SHIPPED);
 
@@ -124,6 +146,8 @@ ${SKIPPED}`;
     ['builds a list from another', fileOf('const PROJECT_BANNED: BannedPattern[] = OTHERS;')],
     ['calls a method on the list', fileOf('const PROJECT_BANNED: BannedPattern[] = [].concat(OTHERS);')],
     ['adds to a list later', `${SHIPPED}\nPROJECT_SKIPPED.push('src/legacy.ts');\n`],
+    ['spreads an import ours does not make', fileOf(NO_BANNED, SPREADING_OTHER, OTHER_IMPORTING)],
+    ['spreads a const of its own beside a commented import', fileOf(NO_BANNED, SPREADING, UNIMPORTED)],
     ['calls a directive of its own', `const directive = mine;\n${fileOf(CALLING)}`],
   ])('answers null for a file that %s', (_reason, current) => {
     const merged = bannedPatternsMerge(current, SHIPPED);
@@ -137,6 +161,8 @@ ${SKIPPED}`;
     ['a const by a condition', "{ name: 'x', re: true ? MINE : /x/ }"],
     ['a list it spreads', '...MINE'],
     ['a const in a template', '{ name: `${MINE}`, re: /x/ }'],
+    ['a const in a quote in a template', '`\'${MINE}\'`'],
+    ['a const with an accent', '...ñ'],
   ])('answers null for a list that reads %s', (_reason, entry) => {
     const current = fileOf(`const PROJECT_BANNED: BannedPattern[] = [${entry}];`);
 
