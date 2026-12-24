@@ -253,7 +253,7 @@ it('records a text the reader refuses once it says schema version 1', async () =
     return parseLinteljsConfig(versionOne, offersOf);
   };
 
-  expect(reading).toThrow('linteljs.config.json schema version 1 is no longer read; run linteljs-core migrate');
+  expect(reading).toThrow('linteljs.config.json schema version 1 is not read');
 });
 
 it('records a text the reader refuses once nodeVersion is dropped, naming it', async () => {

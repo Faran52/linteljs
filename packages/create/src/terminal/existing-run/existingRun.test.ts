@@ -186,6 +186,28 @@ describe('a project with no config of ours', () => {
     expect(recorded).toContain('"target": "typescript"');
   });
 
+  it('refuses a version-one config, and answers again once its message is followed', async () => {
+    const configPath = join(root, 'linteljs.config.json');
+
+    await writeFile(configPath, '{ "schemaVersion": 1 }\n');
+
+    const before = await textsUnder();
+    const refused = existingRun(YES, questions, depsOf());
+
+    await expect(refused).rejects.toThrow('delete it, then run create --existing and answer again');
+
+    const after = await textsUnder();
+
+    expect(after).toStrictEqual(before);
+
+    await rm(configPath);
+    await existingRun(YES, questions, depsOf());
+
+    const recorded = await textOf('linteljs.config.json');
+
+    expect(recorded).toContain('"schemaVersion": 2');
+  });
+
   it('refuses --yes with no framework named, writing nothing', async () => {
     const before = await textsUnder();
     const running = existingRun({

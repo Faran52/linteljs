@@ -253,7 +253,7 @@ describe('parseLinteljsConfig', () => {
     }).toThrow(/schemaVersion must be 2/);
   });
 
-  it('refuses a version-one config with the migrate command', () => {
+  it('refuses a version-one config with the way out', () => {
     const configText = JSON.stringify({
       $schema: CONFIG_SCHEMA_URL,
       schemaVersion: 1,
@@ -261,7 +261,7 @@ describe('parseLinteljsConfig', () => {
 
     expect(() => {
       return answersOf(configText);
-    }).toThrow('linteljs.config.json schema version 1 is no longer read; run linteljs-core migrate');
+    }).toThrow('schema version 1 is not read: delete it, then run create --existing and answer again');
   });
 
   const MISSING: [AnswerKey, ConfigOverrides][] = [

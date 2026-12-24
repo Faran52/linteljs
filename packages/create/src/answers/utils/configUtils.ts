@@ -58,7 +58,9 @@ const refuseSchemaVersion = (value: JsonValue | undefined): void => {
   }
 
   if (value === 1) {
-    throw new Error('linteljs.config.json schema version 1 is no longer read; run linteljs-core migrate');
+    throw new Error(
+      'linteljs.config.json schema version 1 is not read: delete it, then run create --existing and answer again',
+    );
   }
 
   if (value !== CURRENT_SCHEMA_VERSION) {
