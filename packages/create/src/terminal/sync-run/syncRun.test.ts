@@ -251,8 +251,6 @@ it('brings every project and the root back to the planned files on yes, and sett
   expect(backup).toBe('mine\n');
 
   expect(reported).toStrictEqual([
-    'Moved packages/core/eslint.config.js to packages/core/eslint.config.js.bak',
-    'Moved eslint.config.ts to eslint.config.ts.bak',
     'Wrote apps/web/package.json',
     'Wrote packages/core/package.json',
     'Wrote packages/core/eslint.config.ts',
@@ -303,7 +301,21 @@ it('writes the agent files and fails where nobody can answer the one step', asyn
 
 it('takes every step under --yes with no terminal', async () => {
   await fallBehind();
-  await syncRun(true, questions, depsOf({ isTerminal: false }));
+
+  const unasked = depsOf({ isTerminal: false });
+
+  await syncRun(true, questions, unasked);
+
+  const said = noticesOf(unasked);
+  const moved = said
+    .filter((notice) => {
+      return notice.startsWith('Moved ');
+    });
+
+  expect(moved).toStrictEqual([
+    'Moved packages/core/eslint.config.js to packages/core/eslint.config.js.bak',
+    'Moved eslint.config.ts to eslint.config.ts.bak',
+  ]);
 
   const deps = depsOf();
 

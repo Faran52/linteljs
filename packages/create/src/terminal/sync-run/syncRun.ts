@@ -58,7 +58,7 @@ export const syncRun = async (isYes: boolean, questions: readonly Question[], de
     await staged(sink, 'Write', async () => {
       await changesWrite(changes, cwd, () => {
         return true;
-      }, sink.notice, true);
+      }, sink.notice, isYes);
     });
   }
 
