@@ -17,6 +17,7 @@ import { type Runner } from './commandUtils.ts';
 import { nativeLanguagesDeclared } from './nativeUtils.ts';
 import {
   changedBetween,
+  existingProjectWritten,
   manifestRecordOf,
   projectDirsOf,
   snapshotOf,
@@ -226,6 +227,41 @@ const grown = async (caseRun: CaseRun): Promise<void> => {
   await expectNothingWritten(caseRun, 'sync', root, ['sync']);
 };
 
+// Its own commit first, so what `--existing` moves and what the fix rewrites is in the history, as its owner has it.
+const adopted = async (caseRun: CaseRun, flags: readonly string[]): Promise<void> => {
+  const { run, root } = caseRun;
+
+  existingProjectWritten(root);
+
+  await run({
+    step: 'git init',
+    argv: ['git', 'init'],
+    cwd: root,
+  });
+
+  await committed(caseRun, 'feat: start the project');
+
+  await cliRun(caseRun, 'create --existing', root, [
+    '--existing',
+    ...flags,
+    '--yes',
+    '--no-install',
+  ]);
+
+  await installed(caseRun);
+  await scriptRun(caseRun, 'lint:fix', root);
+  await scriptRun(caseRun, 'lint:css:fix', root);
+  // Through the hooks that install set up.
+  await committed(caseRun, 'chore: take the linteljs standard');
+  await gatePassed(caseRun, [root]);
+
+  await expectNothingWritten(caseRun, 'create --existing again', root, [
+    '--existing',
+    '--yes',
+    '--no-install',
+  ]);
+};
+
 // Throws at the first step that fails.
 export const caseRan = async (item: E2eCase, run: Runner, cli: Cli, dir: string): Promise<void> => {
   const root = join(dir, WORKSPACE_NAME);
@@ -235,6 +271,13 @@ export const caseRan = async (item: E2eCase, run: Runner, cli: Cli, dir: string)
     manager: item.manager,
     root,
   };
+
+  if (item.adopts) {
+    await adopted(caseRun, item.flags);
+
+    return;
+  }
+
   const args = [
     WORKSPACE_NAME,
     ...item.flags,

@@ -1,10 +1,12 @@
 import {
   globSync,
   lstatSync,
+  mkdirSync,
   readdirSync,
   readFileSync,
+  writeFileSync,
 } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { union } from 'es-toolkit';
 
@@ -12,8 +14,21 @@ import { parsedAs } from '@utils/objectUtils';
 
 import { isShare, stringRecordOf } from '@assemble/utils/shareUtils';
 
+import { EXISTING_PROJECT } from '../existing-project/constants.ts';
+
 // Each file's time and size, so a rewrite with the same content shows too.
 export type Snapshot = ReadonlyMap<string, string>;
+
+// The project somebody already has, at `root`.
+export const existingProjectWritten = (root: string): void => {
+  for (const [path, text] of Object.entries(EXISTING_PROJECT)) {
+    const file = join(root, path);
+    const folder = dirname(file);
+
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(file, text);
+  }
+};
 
 const SKIPPED = new Set(['node_modules', '.git']);
 

@@ -143,3 +143,6 @@ export const MONOREPO = [
 export const ADDED_NAME = 'docs';
 
 export const ADDED_TARGET = 'vite-vue';
+
+// What `existing-project/` is.
+export const EXISTING_TARGET = 'vite-react';

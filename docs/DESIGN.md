@@ -1233,6 +1233,9 @@ then installs, lints, checks and builds them. It never runs on a pull request or
 - pnpm takes `verify:shells`' covering set in eight shards. Combos hold languages, agents and plugins at their
   defaults, so every other case takes all their values. npm, yarn and bun take each target's defaults.
 - Every manager takes one monorepo, which then grows by `create --add` and must leave `sync` nothing to write.
+- pnpm takes one project create never made, the small Vite app in `scripts/e2e/existing-project/`: `--existing` runs in
+  it, and its own `check` must pass on its own source, suite and test config. It is the `existing` case, which a
+  `target` of `vite-react` reaches too.
 - Nothing in a project is edited to reach the local packages. The registry comes from the environment, and what create
   writes already exempts `@linteljs/*` from the release-age gate.
 - A second create and `create --existing` are held to no write at all, by each file's time and size: `git status`

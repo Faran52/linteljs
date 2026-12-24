@@ -14,6 +14,7 @@ import { TEMPLATES_ROOT } from '@disk';
 import { coveringSubset } from '../../verify-shells/utils/pairwiseUtils.ts';
 import { targetsOf } from '../../verify-shells/utils/selectionUtils.ts';
 import {
+  EXISTING_TARGET,
   MONOREPO,
   PROJECT_NAME,
   WIDENED,
@@ -26,6 +27,8 @@ export interface E2eCase {
   flags: string[];
   // Whether `create --add` and `sync` follow.
   grows: boolean;
+  // Whether `--existing` brings a project create never made under the standard, in place of a create.
+  adopts: boolean;
 }
 
 const flagsFor = (questions: readonly Question[], answered: Answered, scope: Question['scope']): string[] => {
@@ -91,6 +94,7 @@ const coveringCases = async (questions: readonly Question[], target: string): Pr
         manager: 'pnpm',
         flags: flagsOf(questions, answers),
         grows: false,
+        adopts: false,
       };
 
       return e2eCase;
@@ -105,13 +109,15 @@ const defaultCases = (targets: readonly string[], manager: PackageManager): E2eC
         manager,
         flags: ['--target', target],
         grows: false,
+        adopts: false,
       };
 
       return e2eCase;
     });
 };
 
-// The monorepo first, so the longest case never starts last. One target alone runs no monorepo.
+// The monorepo first, so the longest case never starts last. One target alone runs no monorepo. One manager takes
+// the existing project, last, so no other case changes shard.
 export const casesOf = async (manager: PackageManager, target: string | undefined): Promise<E2eCase[]> => {
   const questions = await manifestReader();
   const targets = targetsOf(questions)
@@ -128,6 +134,7 @@ export const casesOf = async (manager: PackageManager, target: string | undefine
     manager,
     flags: MONOREPO,
     grows: true,
+    adopts: false,
   };
   const monorepos = target === undefined ? [monorepo] : [];
   const covering = targets
@@ -135,7 +142,19 @@ export const casesOf = async (manager: PackageManager, target: string | undefine
       return await coveringCases(questions, name);
     });
   const own = manager === 'pnpm' ? await Promise.all(covering) : [defaultCases(targets, manager)];
-  const cases = [...monorepos, ...own.flat()];
+  const existing: E2eCase = {
+    label: 'existing',
+    manager,
+    flags: ['--target', EXISTING_TARGET],
+    grows: false,
+    adopts: true,
+  };
+  const adopted = manager === 'pnpm' && targets.includes(EXISTING_TARGET) ? [existing] : [];
+  const cases = [
+    ...monorepos,
+    ...own.flat(),
+    ...adopted,
+  ];
 
   return cases;
 };
