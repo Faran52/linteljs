@@ -59,9 +59,9 @@ describe('objectLiteral', () => {
   });
 
   it('quotes every key once one is not an identifier', () => {
-    const literal = objectLiteral([['entryPoint', 'a'], ['src/**', 'b']], 0);
+    const literal = objectLiteral([['entryPoint', 'a'], ['data-theme', 'b']], 0);
 
-    expect(literal).toBe("{\n  'entryPoint': 'a',\n  'src/**': 'b',\n}");
+    expect(literal).toBe("{\n  'entryPoint': 'a',\n  'data-theme': 'b',\n}");
   });
 });
 

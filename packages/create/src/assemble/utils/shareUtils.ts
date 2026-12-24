@@ -27,7 +27,7 @@ export const isShare = (value: unknown): value is Share => {
 
 // Objects merge deep and lists join without repeats, the left's keys and items first; one key at two different
 // values is a clash, the left kept, unless the right overrides.
-const mergeOf = (left: Share, right: Share, at: string, rightOverrides: boolean): ShareMerge => {
+const mergeOf = (left: Share, right: Share, rightOverrides: boolean, at = ''): ShareMerge => {
   const merged: Share = { ...left };
   const clashes: string[] = [];
 
@@ -42,7 +42,7 @@ const mergeOf = (left: Share, right: Share, at: string, rightOverrides: boolean)
       merged[key] = uniqWith([...current, ...value], isEqual);
     }
     else if (isShare(current) && isShare(value)) {
-      const inner = mergeOf(current, value, path, rightOverrides);
+      const inner = mergeOf(current, value, rightOverrides, path);
       merged[key] = inner.merged;
       clashes.push(...inner.clashes);
     }
@@ -62,13 +62,13 @@ const mergeOf = (left: Share, right: Share, at: string, rightOverrides: boolean)
   return result;
 };
 
-export const shareMergeOf = (left: Share, right: Share, at = ''): ShareMerge => {
-  return mergeOf(left, right, at, false);
+export const shareMergeOf = (left: Share, right: Share): ShareMerge => {
+  return mergeOf(left, right, false);
 };
 
 // The outermost folder: its keys and list items lead, and a value the folded share sets beats its own.
 export const underlaidShare = (under: Share, over: Share): Share => {
-  return mergeOf(under, over, '', true).merged;
+  return mergeOf(under, over, true).merged;
 };
 
 // A clash is an authoring error.
@@ -136,7 +136,7 @@ export const stringOf = (share: Share, key: string): string => {
 };
 
 // Exclusions take exact versions only, so a single caret, tilde or exact pin gives its lowest version.
-const SINGLE_VERSION = /^[~^]?(?<version>\d+\.\d+\.\d+(?:-[\w.]+)?)$/u;
+const SINGLE_VERSION = /^[~^]?(\d+\.\d+\.\d+(?:-[\w.]+)?)$/u;
 
 // Each package the release age gate lets through, as `name@version`, sorted.
 export const releaseAgeExcludedOf = (share: Share, versions: Readonly<Record<string, string>>): string[] => {
@@ -151,7 +151,7 @@ export const releaseAgeExcludedOf = (share: Share, versions: Readonly<Record<str
         throw new Error(`${name} has no version`);
       }
 
-      const version = SINGLE_VERSION.exec(range)?.groups?.['version'];
+      const version = SINGLE_VERSION.exec(range)?.[1];
 
       if (version === undefined) {
         throw new Error(`${name} pins ${range}, not a single version`);

@@ -104,6 +104,38 @@ describe('shareMergeOf', () => {
       flag: true,
     });
   });
+
+  it.each([
+    [
+      'a list and a string',
+      ['a'],
+      'b',
+      '["a"] in one drawer and "b"',
+    ],
+    [
+      'a string and a list',
+      'a',
+      ['b'],
+      '"a" in one drawer and ["b"]',
+    ],
+    [
+      'an object and a string',
+      { a: 1 },
+      'b',
+      '{"a":1} in one drawer and "b"',
+    ],
+    [
+      'a string and an object',
+      'a',
+      { b: 1 },
+      '"a" in one drawer and {"b":1}',
+    ],
+  ])('reports %s at one key, the left kept', (_, left, right, values) => {
+    const { merged, clashes } = shareMergeOf({ css: left }, { css: right });
+
+    expect(clashes).toEqual([`css is ${values} in another`]);
+    expect(merged).toEqual({ css: left });
+  });
 });
 
 describe('underlaidShare', () => {
@@ -243,6 +275,9 @@ describe('releaseAgeExcludedOf', () => {
     'typescript': '~6.0.3',
     '@nuxt/test-utils': '^4.5.0',
     'wide': '>=1.0.0',
+    'either': '1.0.0 || 2.0.0',
+    'jsdom': '^26.10.12',
+    'vite': '8.0.0-beta.12',
   };
 
   it('names each excluded package at the lowest version of its range, sorted', () => {
@@ -259,6 +294,12 @@ describe('releaseAgeExcludedOf', () => {
     ]);
   });
 
+  it('reads fields of several digits and a prerelease whole', () => {
+    const excluded = releaseAgeExcludedOf({ releaseAgeExclude: ['jsdom', 'vite'] }, versions);
+
+    expect(excluded).toEqual(['jsdom@26.10.12', 'vite@8.0.0-beta.12']);
+  });
+
   it('refuses a package with no version or a range that is not a single version', () => {
     const unpinned = (): void => {
       releaseAgeExcludedOf({ releaseAgeExclude: ['unpinned'] }, versions);
@@ -268,7 +309,12 @@ describe('releaseAgeExcludedOf', () => {
       releaseAgeExcludedOf({ releaseAgeExclude: ['wide'] }, versions);
     };
 
+    const either = (): void => {
+      releaseAgeExcludedOf({ releaseAgeExclude: ['either'] }, versions);
+    };
+
     expect(unpinned).toThrow('unpinned has no version');
+    expect(either).toThrow('either pins 1.0.0 || 2.0.0, not a single version');
     expect(ranged).toThrow('wide pins >=1.0.0, not a single version');
   });
 });
