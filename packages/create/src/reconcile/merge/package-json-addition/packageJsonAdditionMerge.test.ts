@@ -141,6 +141,13 @@ it('joins the workspace globs, the builds and the catalog, the version the root 
   expect(merged).toBe(expected);
 });
 
+it('keeps the engines the root names, adding none of its own', () => {
+  const merged = mergeOf({ engines: { npm: '>=10' } }, { engines: { node: '>=26' } });
+  const expected = textOf({ engines: { npm: '>=10' } });
+
+  expect(merged).toBe(expected);
+});
+
 it('keeps the bytes of a root that lacks nothing', () => {
   const world = '{ "scripts": { "lint": "mine" }, "workspaces": ["apps/*"] }';
   const tree = textOf({

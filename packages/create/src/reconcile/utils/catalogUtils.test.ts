@@ -33,6 +33,7 @@ it('reads every quoting, past comments, blank lines, an entry with no range and 
     '',
     '# a note at the margin',
     '  # a note: in the block',
+    '  #react: ^18.0.0',
     '  empty: # none',
     '  jiti: ^2.0.0 # why',
     '  "typescript": ~5.9.0\r',
