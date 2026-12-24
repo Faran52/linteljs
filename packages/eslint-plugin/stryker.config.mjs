@@ -14,6 +14,10 @@ const PARTS = {
     'src/rules/{member-newline,comment-delimiter,specifier-newline}/**/*.ts',
     'src/rules/{native-valid-accessibility-role,native-valid-accessibility-actions}/**/*.ts',
   ],
+  'rules-d': ['src/rules/{prefer-alias,name-before-use}/**/*.ts'],
+  'rules-e': [
+    'src/rules/{prefer-destructured-props,prefer-async-await,union-newline,no-eslint-disable}/**/*.ts',
+  ],
   'rest': MUTATED,
 };
 const {

@@ -100,12 +100,12 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    # Each part is a quarter of the 75 minutes a whole cold run took.
+    # A part is sized for about an hour cold.
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        part: [rules-a, rules-b, rules-c, rest]
+        part: [rules-a, rules-b, rules-c, rules-d, rules-e, rest]
     env:
       STRYKER_PART: ${{ matrix.part }}
     steps:
