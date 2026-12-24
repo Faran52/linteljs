@@ -37,7 +37,7 @@ packages:
     proxy: npmjs
 log:
   type: stdout
-  level: info
+  level: http
 `;
 
 // What this script's own launcher sets: a project's scripts would run its manager instead of the case's.
@@ -98,7 +98,10 @@ export const CONCURRENCY: Record<PackageManager, number> = {
 
 export const STEP_TIMEOUT = 900_000;
 
-export const PING_TIMEOUT = 120_000;
+// Of one verdaccio: some start, listen and never answer, so another takes its place.
+export const PING_TIMEOUT = 30_000;
+
+export const REGISTRY_ATTEMPTS = 4;
 
 export const PING_LIMIT = 5000;
 

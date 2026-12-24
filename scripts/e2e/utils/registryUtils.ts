@@ -1,5 +1,6 @@
 // The packed packages, served to every manager by a local Verdaccio: nothing here reaches a real registry.
 import { type ChildProcess, spawn } from 'node:child_process';
+import { once } from 'node:events';
 import {
   mkdirSync,
   openSync,
@@ -10,11 +11,13 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { stripVTControlCharacters } from 'node:util';
 
+import { log } from '../../../packages/create/templates/project/scripts/utils/loggerUtils.ts';
 import {
   PING_INTERVAL,
   PING_LIMIT,
   PING_TIMEOUT,
   PORT,
+  REGISTRY_ATTEMPTS,
   REGISTRY_CONFIG,
   REGISTRY_LOG,
   REGISTRY_URL,
@@ -24,10 +27,10 @@ import {
 
 import { type Runner } from './commandUtils.ts';
 
-// Its status, or why there was none: not listening yet, or not answering.
+// Its status, or why there was none: not listening yet, or not answering. A package, since verdaccio logs no `-/ping`.
 const pinged = async (): Promise<string> => {
   try {
-    const { status } = await fetch(`${REGISTRY_URL}-/ping`, { signal: AbortSignal.timeout(PING_LIMIT) });
+    const { status } = await fetch(`${REGISTRY_URL}@linteljs/create`, { signal: AbortSignal.timeout(PING_LIMIT) });
 
     return String(status);
   }
@@ -36,56 +39,80 @@ const pinged = async (): Promise<string> => {
   }
 };
 
-const untilServing = async (verdaccio: ChildProcess): Promise<void> => {
+// Null once it serves, else why it does not.
+const failureOf = async (verdaccio: ChildProcess): Promise<string | null> => {
   const deadline = Date.now() + PING_TIMEOUT;
   let answer = 'none';
 
   while (Date.now() < deadline) {
     answer = await pinged();
 
-    // Asked second: a port another verdaccio holds answers the ping too, and this one exits on it.
+    // Asked second: a port another verdaccio holds answers too, and this one exits on it.
     if (verdaccio.exitCode !== null) {
       break;
     }
 
-    if (answer === '200') {
-      return;
+    // Nothing is published yet.
+    if (answer === '404') {
+      return null;
     }
 
     await sleep(PING_INTERVAL);
   }
 
   const { exitCode, signalCode } = verdaccio;
-  const printed = readFileSync(REGISTRY_LOG, 'utf8');
 
-  verdaccio.kill();
+  return `last answer ${answer}, exit ${String(exitCode ?? signalCode)}`;
+};
 
-  throw new Error(`verdaccio does not serve ${REGISTRY_URL}: last ping ${answer}, exit ${String(exitCode ?? signalCode)}
-${stripVTControlCharacters(printed)}`);
+const stopped = async (verdaccio: ChildProcess): Promise<void> => {
+  if (verdaccio.exitCode !== null || verdaccio.signalCode !== null) {
+    return;
+  }
+
+  const exit = once(verdaccio, 'exit');
+
+  verdaccio.kill('SIGKILL');
+
+  await exit;
 };
 
 export const registryStarted = async (): Promise<ChildProcess> => {
   const config = join(RUN_DIR, 'verdaccio.yaml');
+  const failures: string[] = [];
 
   writeFileSync(config, REGISTRY_CONFIG);
 
-  const log = openSync(REGISTRY_LOG, 'w');
-  const verdaccio = spawn(VERDACCIO, [
-    '--config',
-    config,
-    '--listen',
-    `127.0.0.1:${String(PORT)}`,
-  ], {
-    stdio: [
-      'ignore',
-      log,
-      log,
-    ],
-  });
+  const output = openSync(REGISTRY_LOG, 'a');
 
-  await untilServing(verdaccio);
+  while (failures.length < REGISTRY_ATTEMPTS) {
+    const verdaccio = spawn(VERDACCIO, [
+      '--config',
+      config,
+      '--listen',
+      `127.0.0.1:${String(PORT)}`,
+    ], {
+      stdio: [
+        'ignore',
+        output,
+        output,
+      ],
+    });
+    const failure = await failureOf(verdaccio);
 
-  return verdaccio;
+    if (failure === null) {
+      return verdaccio;
+    }
+
+    failures.push(failure);
+    log(`verdaccio ${String(failures.length)} of ${String(REGISTRY_ATTEMPTS)} does not serve: ${failure}`);
+    await stopped(verdaccio);
+  }
+
+  const printed = readFileSync(REGISTRY_LOG, 'utf8');
+
+  throw new Error(`verdaccio does not serve ${REGISTRY_URL}: ${failures.join('; ')}
+${stripVTControlCharacters(printed)}`);
 };
 
 export const packagesPublished = async (run: Runner, root: string): Promise<void> => {
