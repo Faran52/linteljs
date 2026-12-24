@@ -1,0 +1,149 @@
+import {
+  mkdir,
+  mkdtemp,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+
+import {
+  afterEach,
+  beforeEach,
+  expect,
+  it,
+} from 'vitest';
+
+import { type World } from '../../types';
+
+import { compiledReader } from './compiledReader';
+
+const worldOf = (devDependencies: Record<string, string>): World => {
+  return new Map([['package.json', JSON.stringify({ devDependencies })]]);
+};
+
+const ON_FIVE = worldOf({ typescript: '~5.9.3' });
+
+let root = '';
+
+const filesWritten = async (files: Record<string, string>): Promise<string[]> => {
+  for (const [path, text] of Object.entries(files)) {
+    const file = join(root, path);
+
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, text);
+  }
+
+  return Object.keys(files);
+};
+
+beforeEach(async () => {
+  const prefix = join(tmpdir(), 'linteljs-compiled-');
+
+  root = await mkdtemp(prefix);
+});
+
+afterEach(async () => {
+  await rm(root, {
+    recursive: true,
+    force: true,
+  });
+});
+
+it.each<[string, World]>([
+  ['is on TypeScript 6', worldOf({ typescript: '^6.0.0' })],
+  ['names no TypeScript', worldOf({})],
+  ['has no package.json', new Map()],
+])('reads nothing where the project %s', async (_, world) => {
+  const compiled = await compiledReader(root, world, ['tsconfig.json']);
+
+  expect(compiled).toBeNull();
+});
+
+it('reads each config and source of the project, and none of a package in it', async () => {
+  const tracked = await filesWritten({
+    'broken/tsconfig.json': 'broken',
+    'e2e/tsconfig.json': '{}',
+    'packages/a/package.json': '{}',
+    'packages/a/src/a.ts': 'theirs',
+    'plugins/linteljs/hooks/a.ts': 'ours',
+    'README.md': 'text',
+    'src/a.ts': 'source',
+    'tsconfig.json': '{}',
+    'tsconfig.linteljs.json': '{}',
+  });
+  const compiled = await compiledReader(root, ON_FIVE, [
+    ...tracked,
+    'src/deleted.ts',
+    'gone/tsconfig.json',
+  ]);
+  const configs = [...compiled?.configs.keys() ?? []];
+  const sources = Object.fromEntries(compiled?.sources ?? []);
+
+  expect(configs).toStrictEqual(['e2e/tsconfig.json', 'tsconfig.json']);
+  expect(sources).toStrictEqual({ 'src/a.ts': 'source' });
+});
+
+it('reads the options a config inherits, from a file and from a package', async () => {
+  const tracked = await filesWritten({
+    'config/base.json': '{ "extends": "@org/config", "compilerOptions": { "outDir": "../dist", "target": "es2022" } }',
+    'node_modules/@org/config/tsconfig.json': '{ "compilerOptions": { "target": "es2020", "types": ["node"] } }',
+    'node_modules/other/strict.json': '{ "compilerOptions": { "strict": true } }',
+    'tsconfig.json': '{ "extends": ["./config/base", "other/strict"], "compilerOptions": { "noEmit": true } }',
+  });
+  const compiled = await compiledReader(root, ON_FIVE, tracked);
+  const found = compiled?.configs.get('tsconfig.json');
+
+  expect(found?.isWhole).toBe(true);
+
+  expect(found?.options).toStrictEqual({
+    outDir: 'dist',
+    target: 'es2022',
+    types: ['node'],
+    strict: true,
+    noEmit: true,
+  });
+});
+
+it.each([
+  ['a package that is not installed', '{ "extends": "@tsconfig/node20" }'],
+  ['a file that is no config', '{ "extends": "./broken.json" }'],
+  ['itself', '{ "extends": "./tsconfig.json" }'],
+])('knows that it could not read %s', async (_, text) => {
+  await filesWritten({
+    'broken.json': 'broken',
+    'tsconfig.json': text,
+  });
+
+  const compiled = await compiledReader(root, ON_FIVE, ['tsconfig.json']);
+  const found = compiled?.configs.get('tsconfig.json');
+
+  expect(found?.isWhole).toBe(false);
+});
+
+it.each<[string, World, Record<string, string>, boolean]>([
+  [
+    'in package.json',
+    worldOf({ 'typescript': '5.9.3', '@types/node': '22' }),
+    {},
+    true,
+  ],
+  [
+    'installed for another',
+    ON_FIVE,
+    { 'node_modules/@types/estree/index.d.ts': '' },
+    true,
+  ],
+  [
+    'nowhere',
+    ON_FIVE,
+    {},
+    false,
+  ],
+])('finds packages of types %s', async (_, world, files, expected) => {
+  await filesWritten(files);
+
+  const compiled = await compiledReader(root, world, []);
+
+  expect(compiled?.hasTypes).toBe(expected);
+});

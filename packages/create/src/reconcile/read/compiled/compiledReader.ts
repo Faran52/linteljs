@@ -1,0 +1,204 @@
+import { join, posix } from 'node:path';
+
+import { isNil, isString } from 'es-toolkit';
+
+import { textOf } from '@utils/contentUtils';
+import { parsedAs } from '@utils/objectUtils';
+
+import {
+  isShare,
+  type Share,
+  stringRecordOf,
+} from '@assemble/utils/shareUtils';
+import { entryExists, readIfPresent } from '@disk';
+
+import { MANIFEST } from '../../run/standard/constants';
+import {
+  CHANGED_DEFAULTS,
+  COMPILED_CONFIG,
+  COMPILED_SOURCE,
+  CONFIG_DIR,
+  TOOLING_TSCONFIG,
+  UNLINTED,
+} from '../../run/tsconfig/constants';
+import { isBehind } from '../../run/utils/moveUtils';
+import {
+  type Compiled,
+  type CompiledConfig,
+  type World,
+} from '../../types';
+import { objectAt } from '../../utils/jsonUtils';
+import { tsconfigOf } from '../../utils/tsconfigUtils';
+
+type Inherited = Pick<CompiledConfig, 'isWhole' | 'options'>;
+
+const NOTHING: Inherited = {
+  options: {},
+  isWhole: false,
+};
+
+// The files TypeScript tries for what `extends` names, from the project root.
+const candidatesOf = (from: string, base: string): string[] => {
+  const folder = posix.dirname(from);
+  const path = base.startsWith('.') ? posix.join(folder, base) : posix.join('node_modules', base);
+  const candidates = [
+    path,
+    `${path}.json`,
+    `${path}/tsconfig.json`,
+  ];
+
+  return candidates
+    .filter((candidate) => {
+      return candidate.endsWith('.json');
+    });
+};
+
+const optionsAt = (path: string, config: Share): Share => {
+  const options = objectAt(config, 'compilerOptions', path);
+  const { outDir } = options;
+
+  if (!isString(outDir)) {
+    return options;
+  }
+
+  const folder = posix.dirname(path);
+  const local = outDir.replace(CONFIG_DIR, '');
+  const located: Share = {
+    ...options,
+    outDir: posix.join(folder, local),
+  };
+
+  return located;
+};
+
+const baseTextOf = async (root: string, from: string, base: string): Promise<[string, string] | undefined> => {
+  for (const path of candidatesOf(from, base)) {
+    const text = await readIfPresent(join(root, path));
+
+    if (text !== null) {
+      const found: [string, string] = [path, text];
+
+      return found;
+    }
+  }
+
+  return undefined;
+};
+
+const inheritedBy = async (root: string, path: string, config: Share, seen: readonly string[]): Promise<Inherited> => {
+  const { extends: named = [] } = config;
+  const bases = [named]
+    .flat()
+    .filter(isString);
+  let options: Share = {};
+  let isWhole = true;
+
+  for (const base of bases) {
+    const found = await baseTextOf(root, path, base);
+    const [from, text] = found ?? [];
+    const parent = text === undefined ? null : tsconfigOf(text);
+    const isRead = from !== undefined && parent !== null && !seen.includes(from);
+    const inherited = isRead ? await inheritedBy(root, from, parent, [...seen, from]) : NOTHING;
+
+    isWhole &&= inherited.isWhole;
+
+    options = {
+      ...options,
+      ...inherited.options,
+    };
+  }
+
+  const all: Inherited = {
+    options: {
+      ...options,
+      ...optionsAt(path, config),
+    },
+    isWhole,
+  };
+
+  return all;
+};
+
+// A folder with a package.json of its own is a package of its own.
+const ownOf = (tracked: readonly string[]): string[] => {
+  const packages = tracked
+    .filter((path) => {
+      return path.endsWith(`/${MANIFEST}`);
+    })
+    .map((path) => {
+      return `${posix.dirname(path)}/`;
+    });
+
+  return tracked
+    .filter((path) => {
+      const isNested = packages
+        .some((folder) => {
+          return path.startsWith(folder);
+        });
+
+      return !isNested && !UNLINTED.test(path);
+    });
+};
+
+// Null where the project is on no TypeScript whose defaults changed since.
+export const compiledReader = async (
+  root: string,
+  world: World,
+  tracked: readonly string[],
+): Promise<Compiled | null> => {
+  const manifestText = textOf(world.get(MANIFEST));
+  const manifest = parsedAs(manifestText, isShare) ?? {};
+  const packages = {
+    ...stringRecordOf(manifest, 'dependencies'),
+    ...stringRecordOf(manifest, 'devDependencies'),
+  };
+  const { typescript } = packages;
+
+  if (isNil(typescript) || !isBehind(typescript, CHANGED_DEFAULTS)) {
+    return null;
+  }
+
+  const configs = new Map<string, CompiledConfig>();
+  const sources = new Map<string, string>();
+
+  const paths = ownOf(tracked)
+    .filter((path) => {
+      return COMPILED_CONFIG.test(path) || COMPILED_SOURCE.test(path);
+    })
+    .filter((path) => {
+      return path !== TOOLING_TSCONFIG;
+    });
+
+  for (const path of paths) {
+    const text = await readIfPresent(join(root, path));
+    const isConfig = COMPILED_CONFIG.test(path);
+    const config = isConfig && text !== null ? tsconfigOf(text) : null;
+
+    if (text !== null && config !== null) {
+      const inherited = await inheritedBy(root, path, config, [path]);
+
+      configs.set(path, {
+        ...inherited,
+        text,
+        config,
+      });
+    }
+
+    if (text !== null && !isConfig) {
+      sources.set(path, text);
+    }
+  }
+
+  const isTyped = Object.keys(packages)
+    .some((name) => {
+      return name.startsWith('@types/');
+    });
+  const hasTypes = isTyped || await entryExists(join(root, 'node_modules/@types'));
+  const compiled: Compiled = {
+    configs,
+    sources,
+    hasTypes,
+  };
+
+  return compiled;
+};

@@ -15,7 +15,11 @@ import {
 
 import { type Tree, type TreeWrite } from '../../../verify/constants';
 import { STANDARD } from '../../constants';
-import { type Tsconfigs, type World } from '../../types';
+import {
+  type Compiled,
+  type Tsconfigs,
+  type World,
+} from '../../types';
 import { jsonObjectOf, objectAt } from '../../utils/jsonUtils';
 import { isOneOf } from '../../utils/patternUtils';
 import {
@@ -29,6 +33,7 @@ import {
   BUILD_TSCONFIG,
   GLOBAL_TYPES,
   LINT_CONFIG,
+  OLDEST_TARGET,
   ROOT_CONFIGS,
   SOURCE,
   TOOLING_TSCONFIG,
@@ -36,6 +41,7 @@ import {
 } from './constants';
 import { aliasesFor } from './utils/aliasUtils';
 import { type BuildScripts } from './utils/buildScriptUtils';
+import { type Defaults, defaultsOf } from './utils/defaultUtils';
 import {
   type Configs,
   isInput,
@@ -57,6 +63,7 @@ import {
   packageJsonOf,
 } from './utils/namingUtils';
 import { outsideOf } from './utils/outsideUtils';
+import { refusedOf } from './utils/refusedUtils';
 import { splitOf } from './utils/splitUtils';
 
 export interface TsconfigOutline {
@@ -72,6 +79,13 @@ export interface TsconfigOutline {
   readonly builds: BuildScripts['rewritten'];
   // The project's builds that still run a script of the gate, and what that means.
   readonly calling: readonly string[];
+  // What of the project's TypeScript 6 refuses, or this run could not read.
+  readonly refused: readonly string[];
+}
+
+interface Kept extends Defaults {
+  // The project's text of each config this run may write.
+  readonly texts: Tsconfigs['texts'];
 }
 
 const serializedOf = (config: Share): string => {
@@ -125,6 +139,19 @@ const leftNoticeOf = (scripts: readonly string[], covered: readonly string[]): s
   return scripts.length === 0 ? '' : notice;
 };
 
+const keptNoticeOf = (kept: Share): string => {
+  const values = Object.entries(kept)
+    .map(([name, value]) => {
+      return `${name} ${JSON.stringify(value)}`;
+    });
+  const isOldest = kept['target'] === OLDEST_TARGET;
+  const oldest = isOldest ? ` It took ES5 as the target, and ${OLDEST_TARGET} is the oldest 6 takes.` : '';
+
+  return values.length === 0
+    ? ''
+    : ` TypeScript 5 took these by itself and 6 does not, so it now sets them: ${values.join(', ')}.${oldest}`;
+};
+
 const noticeOf = (
   path: string,
   text: string,
@@ -132,6 +159,7 @@ const noticeOf = (
   after: Share,
   covered: readonly string[],
   scripts: readonly string[],
+  kept: Share,
 ): string => {
   const options = changedOptionsOf(before, after);
   const gained = options.length === 0 ? [] : [`gains ${options.join(', ')}`];
@@ -147,8 +175,9 @@ const noticeOf = (
   ];
   const unnamed = path === TSCONFIG ? leftNoticeOf(scripts, covered) : '';
   const lost = isCommented(text) ? ' Its comments are in the .bak alone.' : '';
+  const held = keptNoticeOf(kept);
 
-  return `${path} keeps your build settings, and ${parts.join('; ')}.${unnamed}${lost}`;
+  return `${path} keeps your build settings, and ${parts.join('; ')}.${held}${unnamed}${lost}`;
 };
 
 const withWrites = (tree: Tree, writes: readonly TreeWrite[], isBuilt: boolean): Tree => {
@@ -233,6 +262,7 @@ const freshOf = (tree: Tree, world: World, base: Share, aliases: Share): Tsconfi
     notices: new Map(),
     builds: rewritten,
     calling,
+    refused: [],
   };
 
   return outline;
@@ -330,6 +360,61 @@ const splitWritesOf = (split: Share): TreeWrite[] => {
   return writes;
 };
 
+// The project's configs as they read once TypeScript moves, where it does.
+const keptOf = (
+  { texts }: Tsconfigs,
+  compiled: Compiled | null,
+  own: Configs,
+  world: World,
+  tracked: readonly string[],
+  strict: readonly string[],
+): Kept => {
+  if (compiled === null) {
+    const none: Kept = {
+      configs: own,
+      kept: new Map(),
+      texts,
+    };
+
+    return none;
+  }
+
+  const found = [...compiled.configs];
+  const others = found
+    .map(([path, { config }]) => {
+      const entry: [string, Share] = [path, config];
+
+      return entry;
+    });
+  const defaults = defaultsOf({
+    compiled,
+    configs: new Map([...others, ...own]),
+    world,
+    tracked,
+    strict,
+  });
+  const written = found
+    .filter(([path]) => {
+      return defaults.kept.has(path);
+    })
+    .map(([path, { text }]) => {
+      const entry: [string, string] = [path, text];
+
+      return entry;
+    });
+  const configs = [...defaults.configs]
+    .filter(([path]) => {
+      return own.has(path) || defaults.kept.has(path);
+    });
+  const kept: Kept = {
+    ...defaults,
+    configs: new Map(configs),
+    texts: new Map([...texts, ...written]),
+  };
+
+  return kept;
+};
+
 const mergedOf = (
   tree: Tree,
   world: World,
@@ -337,9 +422,16 @@ const mergedOf = (
   tracked: readonly string[],
   root: Share,
   base: Share,
+  compiled: Compiled | null,
 ): TsconfigOutline => {
-  const configs = configsOf(tsconfigs);
-  const owners = ownersOf(configs, root);
+  const before = configsOf(tsconfigs);
+  const owners = ownersOf(before, root);
+  const strictPaths = isRootExtended(before) ? union([TSCONFIG], owners) : owners;
+  const {
+    configs,
+    kept,
+    texts,
+  } = keptOf(tsconfigs, compiled, before, world, tracked, strictPaths);
   const excluded = owners
     .flatMap((path) => {
       return pathsAt(configs, path, 'exclude') ?? [];
@@ -369,7 +461,6 @@ const mergedOf = (
   const isListed = tsconfigs.listed !== null;
   const moved = isHeld ? [] : ours;
   const aliases = aliasesFor(base, tree, world, tsconfigs);
-  const strictPaths = isRootExtended(configs) ? union([TSCONFIG], owners) : owners;
 
   const mergeOf = (path: string, config: Share): Share => {
     const isStrict = strictPaths.includes(path);
@@ -381,24 +472,25 @@ const mergedOf = (
 
   const notices = new Map<string, string>();
   const writes: TreeWrite[] = [];
-  const paths = union([TSCONFIG], owners);
+  const paths = union([TSCONFIG, ...owners], [...kept.keys()]);
 
-  for (const [path, text] of tsconfigs.texts) {
+  for (const [path, text] of texts) {
     const config = configs.get(path);
+    const own = tsconfigOf(text);
 
-    if (config === undefined || !paths.includes(path)) {
+    if (config === undefined || own === null || !paths.includes(path)) {
       continue;
     }
 
     const merged = mergeOf(path, config);
-    const isChanged = !isEqual(config, merged);
+    const isChanged = !isEqual(own, merged);
     const content = isChanged ? serializedOf(merged) : text;
     const write = writeOf(path, content);
 
     writes.push(write);
 
     if (isChanged) {
-      const notice = noticeOf(path, text, config, merged, covered, left);
+      const notice = noticeOf(path, text, own, merged, covered, left, kept.get(path) ?? {});
 
       notices.set(path, notice);
     }
@@ -418,7 +510,7 @@ const mergedOf = (
     ...toolingWrites,
     ...splitWrites,
   ];
-  const { texts, build } = tsconfigs;
+  const { build } = tsconfigs;
   const outline: TsconfigOutline = {
     tree: withWrites(tree, written, isBuilt),
     found: build === null ? texts : new Map([...texts, [BUILD_TSCONFIG, build]]),
@@ -426,6 +518,7 @@ const mergedOf = (
     notices,
     builds: rewritten,
     calling: split === null ? calling : [...calling, SPLIT_NOTICE],
+    refused: compiled === null ? [] : refusedOf(compiled),
   };
 
   return outline;
@@ -438,6 +531,7 @@ export const tsconfigRun = (
   world: World,
   tsconfigs: Tsconfigs,
   tracked: readonly string[],
+  compiled: Compiled | null = null,
 ): TsconfigOutline => {
   const write = tree.writes
     .find(({ path }) => {
@@ -450,6 +544,7 @@ export const tsconfigRun = (
     notices: new Map(),
     builds: {},
     calling: [],
+    refused: [],
   };
 
   if (write === undefined) {
@@ -463,5 +558,5 @@ export const tsconfigRun = (
 
   return root === undefined
     ? freshOf(tree, world, base, aliases)
-    : mergedOf(tree, world, tsconfigs, tracked, root, base);
+    : mergedOf(tree, world, tsconfigs, tracked, root, base, compiled);
 };

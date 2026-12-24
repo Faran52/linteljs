@@ -508,6 +508,73 @@ describe('a package a major behind', () => {
   });
 });
 
+describe('a project on TypeScript 5', () => {
+  const CONFIG = '{ "compilerOptions": { "outDir": "dist", "baseUrl": "." }, "include": ["src"] }\n';
+
+  const REPLACED = 'Replace tsconfig.json? The current file is kept as tsconfig.json.bak.';
+
+  beforeEach(async () => {
+    await mkdir(join(root, 'src'));
+    await writeFile(join(root, 'src', 'index.ts'), 'mine\n');
+    await writeFile(join(root, 'package.json'), '{ "devDependencies": { "typescript": "~5.9.3" } }\n');
+    await writeFile(join(root, 'tsconfig.json'), CONFIG);
+  });
+
+  it('keeps the defaults it built with under --yes, says so, and is left alone by a second run', async () => {
+    const deps = depsOf();
+    const again = depsOf();
+
+    await existingRun(YES, questions, deps);
+
+    const before = await textsUnder();
+
+    await existingRun(YES, questions, again);
+
+    const after = await textsUnder();
+    const notices = noticesOf(deps);
+    const repeated = noticesOf(again);
+
+    expect(before['tsconfig.json']).toContain('"rootDir": "./src"');
+    expect(notices).toContainEqual(expect.stringContaining('TypeScript 5 took these by itself and 6 does not'));
+    expect(notices).toContainEqual(expect.stringContaining('baseUrl: remove it'));
+    expect(after).toStrictEqual(before);
+    expect(repeated).not.toContainEqual(expect.stringContaining('TypeScript 5 took'));
+  });
+
+  it('takes them on a yes to the move alone', async () => {
+    const answered = { [REPLACED]: ['yes'] };
+    const first = scriptedPrompter(answered);
+    const asking: Existing = {
+      ...YES,
+      yes: false,
+    };
+    const deps = depsOf({ prompter: first.prompter });
+
+    await existingRun(asking, questions, deps);
+
+    const stayed = await textOf('tsconfig.json');
+    const question = first.messages
+      .find((message) => {
+        return message.startsWith('Move these packages');
+      });
+    const second = scriptedPrompter({
+      ...answered,
+      [question ?? '']: ['yes'],
+    });
+
+    await rm(join(root, 'tsconfig.json.bak'));
+    await existingRun(asking, questions, depsOf({ prompter: second.prompter }));
+
+    const moved = await textOf('tsconfig.json');
+    const notices = noticesOf(deps);
+
+    expect(stayed).toContain('"strict": true');
+    expect(stayed).not.toContain('rootDir');
+    expect(notices).not.toContainEqual(expect.stringContaining('baseUrl'));
+    expect(moved).toContain('"rootDir": "./src"');
+  });
+});
+
 it('points the gates at the source of a project with no src/, and says which finds nothing', async () => {
   await mkdir(join(root, 'app'));
   await writeFile(join(root, 'app', 'page.tsx'), 'mine\n');

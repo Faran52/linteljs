@@ -1,5 +1,12 @@
 import { type Share } from '@assemble/utils/shareUtils';
 
+interface DeprecatedOption {
+  readonly name: string;
+  // Any value where absent.
+  readonly values?: readonly string[];
+  readonly instead: string;
+}
+
 export const TSCONFIG = 'tsconfig.json';
 
 // Holds linteljs's own files where the project's config leaves them out, so ESLint finds types for them.
@@ -138,5 +145,119 @@ export const TOOLING_OUTPUT: Share = {
   declarationDir: null,
   isolatedDeclarations: false,
   outFile: null,
+  rootDir: null,
   tsBuildInfoFile: './node_modules/.cache/linteljs/types/tsconfig.linteljs.tsbuildinfo',
 };
+
+// The first to leave out what TypeScript 5 took where a config says nothing.
+export const CHANGED_DEFAULTS = '6.0';
+
+export const COMPILED_CONFIG = /(?:^|\/)tsconfig(?:\.[^/]+)?\.json$/u;
+
+export const COMPILED_SOURCE = /\.(?:[cm]?[jt]sx?|vue)$/u;
+
+export const DECLARATION = /\.d\.(?:\w+\.)?[cm]?ts$/u;
+
+export const SCRIPT_OR_TYPED = /\.[cm]?[jt]sx?$/u;
+
+export const SCRIPT_SOURCE = /\.[cm]?jsx?$/u;
+
+// What an import may leave out, as TypeScript tries them.
+export const SOURCE_ENDS: readonly string[] = [
+  '.ts',
+  '.tsx',
+  '.mts',
+  '.cts',
+  '.d.ts',
+  '.js',
+  '.jsx',
+  '.mjs',
+  '.cjs',
+];
+
+export const RELATIVE_IMPORT = /\b(?:from|import|require)[\s(]*(?<quote>["'])(?<name>\.{1,2}(?:\/[^"']*)?)\k<quote>/gu;
+
+export const SIDE_EFFECT_IMPORT = /^[ \t]*import\s*(?<quote>["'])(?<name>[^"']+)\k<quote>/gmu;
+
+export const NAMESPACE_IMPORT = /\bimport\s*\*\s*as\s+(?<name>\w+)\s+from\s*["'][^."'][^"']*["']/gu;
+
+export const DECLARED_MODULE = /\bdeclare\s+module\s+["']\*(?<end>\.[\w.-]+)["']/gu;
+
+export const VITE_CLIENT = 'vite/client';
+
+export const VITE_TYPES = /<reference\s+types=["']vite\/client["']/u;
+
+// The styles `vite/client` declares.
+export const VITE_STYLES = /\.(?:css|less|pcss|sass|scss|sss|styl|stylus)$/u;
+
+// No module of code.
+export const ASSET = /\.(?!(?:[cm]?[jt]sx?|json)$)\w+$/u;
+
+export const NODE_MODULE = /^node(?:16|18|20|next)$/u;
+
+// What TypeScript 5 took as the target under each module that sets one.
+export const MODULE_TARGETS: ReadonlyMap<string, string> = new Map([
+  ['node16', 'es2022'],
+  ['node18', 'es2022'],
+  ['node20', 'es2023'],
+  ['nodenext', 'esnext'],
+]);
+
+// TypeScript 5 took ES5, which 6 refuses. Class fields and modules read the same under this one.
+export const OLDEST_TARGET = 'es2015';
+
+export const DEPRECATED_OPTIONS: readonly DeprecatedOption[] = [
+  {
+    name: 'allowSyntheticDefaultImports',
+    values: ['false'],
+    instead: 'remove it',
+  },
+  {
+    name: 'alwaysStrict',
+    values: ['false'],
+    instead: 'remove it',
+  },
+  {
+    name: 'baseUrl',
+    instead: 'remove it, start each path in `paths` from the folder it named, such as `./src/*`, and give an import '
+      + 'that started at it an entry there',
+  },
+  {
+    name: 'downlevelIteration',
+    instead: 'remove it',
+  },
+  {
+    name: 'esModuleInterop',
+    values: ['false'],
+    instead: 'remove it, and import a CommonJS package that is a function as a default: `import x from \'x\'`',
+  },
+  {
+    name: 'module',
+    values: [
+      'amd',
+      'none',
+      'system',
+      'umd',
+    ],
+    instead: 'write `esnext` and have a bundler write that format',
+  },
+  {
+    name: 'moduleResolution',
+    values: [
+      'classic',
+      'node',
+      'node10',
+    ],
+    instead: 'write `bundler` where a bundler or Bun reads your imports, and for Node.js `nodenext` with '
+      + '`module: nodenext`',
+  },
+  {
+    name: 'outFile',
+    instead: 'remove it and have a bundler write the one file',
+  },
+  {
+    name: 'target',
+    values: ['es3', 'es5'],
+    instead: 'write `es2015` or later, and have a bundler write ES5 where you ship it',
+  },
+];

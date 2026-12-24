@@ -18,6 +18,7 @@ import {
 } from '@disk';
 import { projectAsk } from '@prompt/ask/project/projectAsk';
 import { buildConfigsReader } from '@reconcile/read/build-configs/buildConfigsReader';
+import { compiledReader } from '@reconcile/read/compiled/compiledReader';
 import { lintConfigsReader } from '@reconcile/read/lint-configs/lintConfigsReader';
 import { tsconfigsReader } from '@reconcile/read/tsconfigs/tsconfigsReader';
 import { emptyGatesOf, sourceRun } from '@reconcile/run/source/sourceRun';
@@ -207,17 +208,20 @@ export const existingRun = async (
       const sources = sourcesOf(tracked);
       const sourced = sourceRun(tree, sources);
       const tsconfigs = await tsconfigsReader(cwd, sourced);
-      const {
-        tree: adapted,
-        found: configs,
-        notices: replaced,
-        uncovered,
-        builds,
-        calling,
-      } = tsconfigRun(sourced, found, tsconfigs, tracked);
-      const whole = new Map([...found, ...configs]);
+      const compiled = await compiledReader(cwd, found, tracked);
+      const stayed = tsconfigRun(sourced, found, tsconfigs, tracked);
+      const crossed = compiled === null
+        ? stayed
+        : tsconfigRun(sourced, found, tsconfigs, tracked, compiled);
 
       const changesWith = (isTaken: (name: string) => boolean): Change[] => {
+        const {
+          tree: adapted,
+          found: configs,
+          builds,
+        } = isTaken('typescript') ? crossed : stayed;
+        const whole = new Map([...found, ...configs]);
+
         return standardRun(adapted, whole, lintConfigs, named, isTaken, builds);
       };
 
@@ -250,6 +254,13 @@ export const existingRun = async (
       const isAsked = moves.length > 0 && !existing.yes;
       const isMoved = isAsked && await confirm(deps.prompter, moveQuestionOf(moves, keptRun));
       const changes = isMoved ? moved : kept;
+      const {
+        tree: adapted,
+        notices: replaced,
+        uncovered,
+        calling,
+        refused,
+      } = isMoved || taken.includes('typescript') ? crossed : stayed;
       const sourcing = await huskyNoticesOf(cwd, world, changes, tracked);
       const outline: Outline = {
         changes,
@@ -261,6 +272,7 @@ export const existingRun = async (
           ...sourcing,
           ...oldLintConfigNoticesOf(world, tracked),
           ...uncovered,
+          ...refused,
           ...calling,
           ...manifestNoticesOf(world, changes, taken),
           ...emptyGatesOf(adapted, tracked, sources),

@@ -976,6 +976,21 @@ on disk, and `apply/` writes the difference.
   TypeScript asks of a reference, and never shares a file with another config, which TypeScript 6 refuses (TS6305). An
   alias of ours goes in only for a folder the project has, where nothing is emitted and no build or test config of its own
   would fail to follow it, since the linter rewrites imports to it.
+- A run that moves TypeScript past 5 (`compiledReader.ts`) writes the defaults 6 changed into each config that relied on
+  one (`defaultUtils.ts`), since the project's build settings stay. Measured on the option tables and computed options of
+  5.9.3 and 6.0.3: `types` went from every `@types` package to none, `noUncheckedSideEffectImports` and `strict` from
+  off to on, `rootDir` from the folder that holds the source to the config's (TS5011), `target` from ES5 to ES2025,
+  `module` from CommonJS to ES where no target is set, `libReplacement` from on to off. Each goes in only where the
+  project shows it, read from its files, since `--existing` may run before an install. `types` is `["*"]`, which
+  TypeScript names to restore 5. A stylesheet import gets the old `noUncheckedSideEffectImports` and not `vite/client`:
+  that one brings the types of assets and `import.meta.env` along, which may clash with the project's own, and it serves
+  no other bundler. A `rootDir` moves the `.tsbuildinfo` out of `outDir`, where a build after a cleaned `outDir` would
+  find it and write nothing, so a build that keeps one names its place.
+- `moduleResolution: node10` and `esModuleInterop: false` were defaults as well, and 6 refuses both. A resolution left
+  out becomes `bundler`, which reads a package's `exports`. A call of a whole package (`import * as x`) is what breaks
+  without the second, so the run names the files that hold one. Options 6 reports as an error are named and left
+  (`refusedUtils.ts`): `ignoreDeprecations` would hide them until TypeScript 7 drops them, and what replaces a
+  resolution depends on what runs the code.
 - TypeScript the project's configs leave out, such as `tests/`, goes into `tsconfig.linteljs.json` as well
   (`outsideUtils.ts`), since the linter fails on a file in no config. That config then extends the project's main one,
   for its `jsx`, `paths`, `lib` and `types`. Under a root with files, one its source imports must stay out (TS6305), so

@@ -23,7 +23,12 @@ import {
 } from '@disk';
 
 import { type Tree, type TreeWrite } from '../../../verify/constants';
-import { type Tsconfigs, type World } from '../../types';
+import {
+  type Compiled,
+  type CompiledConfig,
+  type Tsconfigs,
+  type World,
+} from '../../types';
 
 import { STRICTNESS } from './constants';
 import { tsconfigRun } from './tsconfigRun';
@@ -89,8 +94,9 @@ const ranOn = (
   tracked: string[] = [],
   listed: Tsconfigs['listed'] = [],
   build: Tsconfigs['build'] = null,
+  compiled: Compiled | null = null,
 ) => {
-  const outline = tsconfigRun(TREE, world, tsconfigsOf(texts, folders, listed, build), tracked);
+  const outline = tsconfigRun(TREE, world, tsconfigsOf(texts, folders, listed, build), tracked, compiled);
   const contents = outline.tree.writes
     .map(({ path, content }) => {
       const entry: [string, string] = [path, textOf(content)];
@@ -653,6 +659,91 @@ describe('TypeScript no config of the project takes in', () => {
     const { compilerOptions } = configIn(contents, 'tsconfig.linteljs.json');
 
     expect(compilerOptions).toMatchObject({ types: ['node', 'jest'] });
+  });
+});
+
+describe('a project moved past TypeScript 5', () => {
+  const compiledOf = (texts: Record<string, string>, source: string): Compiled => {
+    const configs = Object.entries(texts)
+      .map(([path, text]) => {
+        const config = parsedAs(text, isShare) ?? {};
+        const compiledConfig: CompiledConfig = {
+          text,
+          config,
+          options: shareOf(config, 'compilerOptions'),
+          isWhole: true,
+        };
+        const entry: [string, CompiledConfig] = [path, compiledConfig];
+
+        return entry;
+      });
+    const compiled: Compiled = {
+      configs: new Map(configs),
+      sources: new Map([['src/index.ts', source]]),
+      hasTypes: true,
+    };
+
+    return compiled;
+  };
+
+  const SET = '"module": "esnext", "target": "es2022"';
+
+  it('writes what each of its configs left to TypeScript, and names it', () => {
+    const texts = {
+      'tsconfig.json': `{ "compilerOptions": { ${SET} }, "include": ["src"] }`,
+    };
+    const all = {
+      ...texts,
+      'tsconfig.server.json': `{ "compilerOptions": { ${SET}, "outFile": "a.js" }, "include": ["src"] }`,
+      'tsconfig.whole.json': `{ "compilerOptions": { ${SET}, "strict": true, "types": [] }, "include": ["src"] }`,
+    };
+    const compiled = compiledOf(all, '');
+    const {
+      contents,
+      found,
+      notices,
+      refused,
+    } = ranOn(texts, new Map(), [], [], [], null, compiled);
+    const root = configIn(contents, 'tsconfig.json');
+    const server = configIn(contents, 'tsconfig.server.json');
+    const kept = ' TypeScript 5 took these by itself and 6 does not, so it now sets them: ';
+    const paths = [...found.keys()];
+    const rootNotice = notices.get('tsconfig.json');
+    const serverNotice = notices.get('tsconfig.server.json');
+
+    expect(root).toMatchObject({
+      compilerOptions: {
+        strict: true,
+        types: ['*'],
+      },
+    });
+
+    expect(server).toMatchObject({
+      compilerOptions: {
+        strict: false,
+        types: ['*'],
+      },
+    });
+
+    expect(contents).not.toHaveProperty(['tsconfig.whole.json']);
+    expect(paths).toStrictEqual(['tsconfig.json', 'tsconfig.server.json']);
+    expect(rootNotice).toContain(`${kept}types ["*"].`);
+
+    expect(serverNotice).toBe(
+      `tsconfig.server.json keeps your build settings, and gains strict, types.${kept}strict false, types ["*"].`,
+    );
+
+    expect(refused).toHaveLength(1);
+  });
+
+  it('says that it could not keep ES5', () => {
+    const texts = { 'tsconfig.json': '{ "include": ["src"] }' };
+    const { contents, notices } = ranOn(texts, new Map(), [], [], [], null, compiledOf(texts, ''));
+    const root = configIn(contents, 'tsconfig.json');
+    const notice = notices.get('tsconfig.json');
+
+    expect(root).toMatchObject({ compilerOptions: { target: 'es2015' } });
+    expect(notice).toContain('It took ES5 as the target, and es2015 is the oldest 6 takes.');
   });
 });
 

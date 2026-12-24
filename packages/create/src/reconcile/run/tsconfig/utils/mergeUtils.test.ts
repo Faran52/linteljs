@@ -306,6 +306,7 @@ describe('coveringOf', () => {
         ],
         noEmit: false,
         outFile: null,
+        rootDir: null,
         tsBuildInfoFile: './node_modules/.cache/linteljs/types/tsconfig.linteljs.tsbuildinfo',
         types: ['node', 'vite/client'],
       },

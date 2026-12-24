@@ -217,6 +217,15 @@ run adds a `tsconfig.build.json` with the same files and options and has the scr
 of yours: where a script cannot be changed to it, the run says to give the folder a `tsconfig.json`. An alias is added
 only for a folder you have, where your bundler follows `tsconfig` paths.
 
+Where the run moves TypeScript from 5 to 6, some options your configs leave out would change, and your build with them.
+Each `tsconfig*.json` of yours then gets the value TypeScript 5 took, only where your project shows a difference: `types`
+(`["*"]`, every package under `@types`), `noUncheckedSideEffectImports` for an import of a stylesheet nothing declares,
+`rootDir` where the output would land one folder deeper, `target`, `module`, `strict` where the standard does not set it
+and `libReplacement`. A config with no `target` gets `es2015`, since TypeScript 6 refuses the ES5 it took before. The run
+prints each value it wrote. It names each option you set that TypeScript 6 reports as an error, such as `baseUrl` or
+`moduleResolution: node`, with what to write instead, and leaves it: your build and `typecheck` fail until you change it.
+A config that extends a package you have not installed is named and left too, so install your packages first.
+
 Where your `tsconfig.json` only references others, a script with a bare `tsc -b` is changed to name those, such as `tsc
 -b tsconfig.app.json tsconfig.node.json && vite build`, so `typecheck` covers your tests and a type error in one does
 not stop your build. A build that runs your `typecheck` script gets that script's own command, since linteljs's takes
