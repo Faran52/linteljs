@@ -34,6 +34,7 @@ tsxRuleTester.run('prefer-destructured-props', preferDestructuredProps, {
     'export default function (props) { return <i>{props.alpha}</i>; }',
 
     'items.map((props) => <i>{props.alpha}</i>);',
+    'items.map(function Row(props) { return <i>{props.alpha}</i>; });',
 
     'const { length } = function (props) { return <i>{props.alpha}</i>; };',
 
@@ -74,6 +75,10 @@ tsxRuleTester.run('prefer-destructured-props', preferDestructuredProps, {
   invalid: [
     {
       code: 'const Widget = (props) => { ({ [props.alpha]: local } = source); return <i>{props.bravo}</i>; };',
+      errors: [{ messageId: 'destructure' }],
+    },
+    {
+      code: 'const Widget = (props) => <Child style={{ color: props.alpha }} />;',
       errors: [{ messageId: 'destructure' }],
     },
     {

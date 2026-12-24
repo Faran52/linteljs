@@ -1,5 +1,6 @@
 import { COMPONENT_WRAPPERS } from '../../constants.ts';
 import {
+  type Ancestor,
   createRule,
   type FunctionNode,
   type MemberExpressionNode,
@@ -7,6 +8,7 @@ import {
   type NamedNode,
   type Ranged,
   rangeOf,
+  type RuleNode,
   type TypedNode,
 } from '../../utils/ruleUtils.ts';
 
@@ -30,13 +32,15 @@ interface Called {
   arguments: Ranged[];
 }
 
+type MaybeNamed = (TypedNode & Partial<NamedNode>) | null | undefined;
+
 const PASCAL_CASE = /^[A-Z][\dA-Za-z]*$/;
 
 const HOOK_NAME = /^use(?:[A-Z]|$)/;
 
-// A pattern or an anonymous declaration has no name, so it reads as no component.
-const nameOf = (node: (TypedNode & Partial<NamedNode>) | null | undefined): string => {
-  return node?.name ?? '';
+// A pattern has no name, and an anonymous declaration has no id at all.
+const isNamed = (node: MaybeNamed, accepts: (name: string) => boolean): boolean => {
+  return node?.name !== undefined && accepts(node.name);
 };
 
 // By identity: ESLint links `parent` on the same objects the call's `arguments` hold.
@@ -50,18 +54,18 @@ const unwrappedParentOf = (wrapped: Ranged, parent: Parent): Parent => {
     : parent;
 };
 
-const bindingNameOf = (fn: FunctionLike): string => {
+const bindingOf = (fn: FunctionLike): MaybeNamed => {
   const parent = unwrappedParentOf(fn, fn.parent);
 
   if (parent.type === 'VariableDeclarator') {
-    return nameOf(parent.id);
+    return parent.id;
   }
 
-  return fn.type === 'FunctionDeclaration' ? nameOf(fn.id) : '';
+  return fn.type === 'FunctionDeclaration' ? fn.id : null;
 };
 
-const calleeNameOf = (callee: CallExpressionNode['callee']): string => {
-  return callee.type === 'MemberExpression' ? nameOf(callee.property) : nameOf(callee);
+const calledOf = (callee: CallExpressionNode['callee']): MaybeNamed => {
+  return callee.type === 'MemberExpression' ? callee.property : callee;
 };
 
 const isFirstArgumentOf = (call: Called, node: Ranged): boolean => {
@@ -75,9 +79,11 @@ const isWrappedComponent = (fn: FunctionLike): boolean => {
     return false;
   }
 
-  const wrapperName = calleeNameOf(parent.callee);
+  const wrapper = calledOf(parent.callee);
 
-  return COMPONENT_WRAPPERS.has(wrapperName);
+  return isNamed(wrapper, (name) => {
+    return COMPONENT_WRAPPERS.has(name);
+  });
 };
 
 const spanOf = (node: Ranged): string => {
@@ -122,14 +128,12 @@ export const preferDestructuredProps = createRule('prefer-destructured-props', {
   create: (context) => {
     // A scope reference's identifier is typed without `parent`, so reading it back would take a cast.
     const memberObjects = new Map<string, boolean>();
-    const open: FunctionLike[] = [];
-    const rendering = new Set<FunctionLike>();
+    const rendering = new Set<Ancestor>();
 
-    const markRendering = (): void => {
-      const current = open.at(-1);
-
-      if (current) {
-        rendering.add(current);
+    // JSX or a hook in a nested callback renders for every enclosing function.
+    const markRendering = (node: RuleNode): void => {
+      for (const ancestor of context.sourceCode.getAncestors(node)) {
+        rendering.add(ancestor);
       }
     };
 
@@ -138,23 +142,24 @@ export const preferDestructuredProps = createRule('prefer-destructured-props', {
         return true;
       }
 
-      const bindingName = bindingNameOf(fn);
+      const binding = bindingOf(fn);
 
-      return rendering.has(fn) && PASCAL_CASE.test(bindingName);
+      return rendering.has(fn) && isNamed(binding, (name) => {
+        return PASCAL_CASE.test(name);
+      });
     };
 
     const visitors: Rule.RuleListener = {
-      ':function': (node: FunctionLike) => {
-        open.push(node);
-      },
-
       'JSXElement, JSXFragment': markRendering,
 
       'CallExpression': (node: CallExpressionNode) => {
-        const calleeName = calleeNameOf(node.callee);
+        const called = calledOf(node.callee);
+        const isHookCall = isNamed(called, (name) => {
+          return HOOK_NAME.test(name);
+        });
 
-        if (HOOK_NAME.test(calleeName)) {
-          markRendering();
+        if (isHookCall) {
+          markRendering(node);
         }
       },
 
@@ -165,13 +170,6 @@ export const preferDestructuredProps = createRule('prefer-destructured-props', {
       },
 
       ':function:exit': (node: FunctionLike) => {
-        open.pop();
-
-        // JSX or a hook in a nested callback renders for the enclosing function too.
-        if (rendering.has(node)) {
-          markRendering();
-        }
-
         if (!isComponent(node)) {
           return;
         }

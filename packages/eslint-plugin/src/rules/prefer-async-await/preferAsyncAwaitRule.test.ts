@@ -190,6 +190,7 @@ jsRuleTester.run('prefer-async-await (rejection handlers)', preferAsyncAwait, {
     'async function load() {\n  return await fetch(url);\n}',
     'async function load() {\n  return await fetch(url).then(parse);\n}',
     'async function load() {\n  return await fetch(url).finally(cleanup);\n}',
+    'async function load() {\n  return await fetch(url).finally(cleanup, extra);\n}',
 
     'async function load() {\n  return await fetch(url).catch();\n}',
 
