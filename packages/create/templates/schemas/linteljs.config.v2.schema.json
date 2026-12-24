@@ -533,8 +533,7 @@
               "required": [
                 "target",
                 "testing",
-                "libraries",
-                "languages"
+                "libraries"
               ]
             }
           }

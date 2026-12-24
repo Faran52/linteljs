@@ -116,7 +116,7 @@ the target offers it. Passing any answer flag makes the run non-interactive, wit
 | State store | `--store` | the stores the target offers | none |
 | Data fetching | `--data` | `tanstack-query`, `rtk-query` (with `redux-toolkit`; not on typescript or vite-crx) | none |
 | API mocking | `--mocking` | `msw` (not on typescript, vite-crx or expo) | none |
-| Languages | `--languages` | `en`, `ar`, `ja`, `ko`, `zh-CN`, `zh-TW`, with English always shipped (a vite-crx target needs a popup) | none |
+| Languages | `--languages` | `en`, `ar`, `ja`, `ko`, `zh-CN`, `zh-TW`, with English always shipped (a vite-crx target needs a popup; typescript is not asked) | none |
 | Type safety | `--type-safety` | `strict`, `relaxed` | `strict` |
 | AI agents | `--agents` | `claude-code`, `codex`, `copilot`, `cursor`, `gemini-cli`, `antigravity` | `claude-code` |
 | AI plugins | `--plugins` | `ponytail`, `context7`, `frontend-design` | all three; a package leaves out `frontend-design` |

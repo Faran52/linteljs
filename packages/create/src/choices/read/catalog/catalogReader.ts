@@ -1,5 +1,7 @@
 import { join } from 'node:path';
 
+import { isString } from 'es-toolkit';
+
 import { isValueOf, parsedAs } from '@utils/objectUtils';
 
 import { type AnswerKey } from '@answers';
@@ -18,7 +20,7 @@ import { type Answered, type Question } from '../manifest/manifestReader';
 export interface Catalog {
   // Per question with a folder in the shell, the values its value and group folders cover.
   values: Partial<Record<AnswerKey, string[]>>;
-  // Absent where no shell is read.
+  // Absent where the shell places no i18n files.
   languages?: string[];
   defaults: Answered;
 }
@@ -117,9 +119,10 @@ export const catalogReader = async (
   const languages = await Promise.all(languageReads);
   const common = await shareAt(join(root, COMMON_ROOT, 'share.json'));
   const share = await shareAt(join(root, shellFolder, 'share.json'));
+  const { i18n } = shareOf(share, 'place');
   const found: Catalog = {
     values: Object.fromEntries(values),
-    languages: languages.flat(),
+    ...(isString(i18n) ? { languages: languages.flat() } : {}),
     defaults: {
       ...defaultsOf(common),
       ...defaultsOf(share),

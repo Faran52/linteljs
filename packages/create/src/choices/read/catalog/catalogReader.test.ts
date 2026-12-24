@@ -60,7 +60,10 @@ const TREE: Record<string, string> = {
   'common/': '',
   'shared/i18n/locales/en/': '',
   'shared/languages/ja/': '',
-  'shells/demo/share.json': '{ "defaults": { "testing": "vitest", "libraries": ["zod"] } }',
+  'shells/demo/share.json': `{
+    "defaults": { "testing": "vitest", "libraries": ["zod"] },
+    "place": { "i18n": "src/i18n" }
+  }`,
   'shells/demo/base/src/': '',
   'shells/demo/testing/vitest/': '',
   'shells/demo/mocking/msw/testing/vitest/': '',
@@ -209,6 +212,13 @@ it.each([
   const reading = catalogReader(questions, root, shell);
 
   await expect(reading).rejects.toThrow(message);
+});
+
+it('offers no language where the shell places no i18n files', async () => {
+  const questions = await fixtureQuestions();
+  const catalog = await catalogReader(questions, root, 'bare');
+
+  expect(catalog).not.toHaveProperty('languages');
 });
 
 it('refuses an unknown target', async () => {

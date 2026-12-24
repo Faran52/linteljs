@@ -157,6 +157,21 @@ it.each<[Answered, string[]]>([
   expect(actual).toHaveProperty('surfaces', expected);
 });
 
+it('asks no typescript library for languages, and refuses the flag', async () => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'typescript');
+  const actual = answersCheck(questions, catalog, { target: 'typescript' });
+
+  expect(actual).not.toHaveProperty('languages');
+
+  expect(() => {
+    answersCheck(questions, catalog, {
+      target: 'typescript',
+      languages: ['ar'],
+    });
+  }).toThrow('--languages is not asked here');
+});
+
 it('records browsers alone where no browser is asked', async () => {
   const questions = await manifestReader();
   const browsers = questions

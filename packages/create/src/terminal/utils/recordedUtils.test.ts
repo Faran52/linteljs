@@ -36,7 +36,6 @@ const RECORD = JSON.stringify({
     target: 'typescript',
     testing: 'vitest',
     libraries: [],
-    languages: [],
   }],
 });
 
