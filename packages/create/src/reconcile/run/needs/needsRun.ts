@@ -15,7 +15,7 @@ import {
   STRING,
 } from './constants';
 
-const textsIn = (content: string, pattern: RegExp): string[] => {
+export const textsIn = (content: string, pattern: RegExp): string[] => {
   const matches = [...content.matchAll(pattern)];
 
   return matches
@@ -36,7 +36,7 @@ const wordsIn = (command: string): string[] => {
 };
 
 // A path from the root names none.
-const packagesOf = (texts: readonly string[]): string[] => {
+export const packagesOf = (texts: readonly string[]): string[] => {
   return texts
     .flatMap((text) => {
       return PACKAGE.exec(text) ?? [];

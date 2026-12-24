@@ -448,6 +448,27 @@ export const PEER_NEEDS: readonly PackageNeed[] = [
   },
 ];
 
+// The first version that takes ESLint 10 of what a run never sets up, and leaves or keeps for the source importing it.
+export const LEFT_NEEDS: ReadonlyMap<string, string> = new Map([
+  ['@angular-eslint/builder', '21.3'],
+  ['@angular-eslint/eslint-plugin', '21.3'],
+  ['@angular-eslint/eslint-plugin-template', '21.3'],
+  ['@angular-eslint/template-parser', '21.3'],
+  ['@angular-eslint/test-utils', '21.3'],
+  ['@angular-eslint/utils', '21.3'],
+  ['@babel/eslint-parser', '8.0'],
+  ['@typescript-eslint/eslint-plugin', '8.56'],
+  ['@typescript-eslint/parser', '8.56'],
+  ['@typescript-eslint/rule-tester', '8.56'],
+  ['@typescript-eslint/type-utils', '8.56'],
+  ['@typescript-eslint/utils', '8.56'],
+  ['eslint-plugin-promise', '7.3'],
+]);
+
+export const LINT_CONFIG_FILE = /(?:^|\/)(?:eslint\.config|\.eslintrc)\.[^/]+$/u;
+
+export const IMPORTED = /\b(?:from|import|require|resolve)[\s(]*["'](?<text>[^"'\n]+)["']/gu;
+
 export const HUSKY_HOOK = /^\.husky\/[^/]+$/u;
 
 export const HUSKY_SOURCING = /^(?:\.|source) .*husky\.sh/mu;

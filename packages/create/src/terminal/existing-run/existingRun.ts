@@ -44,6 +44,7 @@ import {
   EXISTING_WORKSPACE,
 } from './constants';
 import { huskyNoticesOf } from './utils/huskyNoticeUtils';
+import { importedLintPackages } from './utils/importedUtils';
 import {
   askedMovesOf,
   type ChangesTaking,
@@ -52,6 +53,7 @@ import {
   moveQuestionOf,
   requiredRunOf,
 } from './utils/keptVersionUtils';
+import { leftPluginNoticesOf } from './utils/leftPluginUtils';
 import { manifestNoticesOf } from './utils/manifestNoticeUtils';
 import { oldLintConfigNoticesOf } from './utils/oldLintConfigUtils';
 import { playwrightNoticesOf } from './utils/playwrightNoticeUtils';
@@ -205,6 +207,7 @@ export const existingRun = async (
       const lintConfigs = await lintConfigsReader(cwd);
       const found = await buildConfigsReader(cwd, world);
       const tracked = await trackedPaths(cwd);
+      const imported = await importedLintPackages(cwd, world, tracked);
       const sources = sourcesOf(tracked);
       const sourced = sourceRun(tree, sources);
       const tsconfigs = await tsconfigsReader(cwd, sourced);
@@ -222,7 +225,7 @@ export const existingRun = async (
         } = isTaken('typescript') ? crossed : stayed;
         const whole = new Map([...found, ...configs]);
 
-        return standardRun(adapted, whole, lintConfigs, named, isTaken, builds);
+        return standardRun(adapted, whole, lintConfigs, named, isTaken, builds, imported);
       };
 
       const changesTaking: ChangesTaking = (taken) => {
@@ -267,6 +270,7 @@ export const existingRun = async (
         notices: [
           ...required,
           ...(isMoved ? [] : keptNoticesOf(moves, keptRun)),
+          ...leftPluginNoticesOf(world, tree, changes),
           ...setupNoticesOf(tree, found, changes),
           ...playwrightNoticesOf(world, changes, tracked),
           ...sourcing,

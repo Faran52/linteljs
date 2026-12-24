@@ -73,7 +73,7 @@ export const manifestAfter = (world: World, changes: readonly Change[]): Share =
   return parsedAs(text, isShare) ?? {};
 };
 
-const offeredBy = ({ writes }: Tree): Strings => {
+export const offeredBy = ({ writes }: Tree): Strings => {
   const manifest = writes
     .find(({ path }) => {
       return path === MANIFEST;

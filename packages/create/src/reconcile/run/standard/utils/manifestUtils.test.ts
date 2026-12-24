@@ -49,6 +49,7 @@ const FILES: StandardFiles = {
   own: [],
   missing: [],
   named: [],
+  imported: [],
   isMoved: () => {
     return true;
   },
@@ -147,6 +148,29 @@ it('takes the scripts that change to build what they did, one of ours to its pla
       'types:app': 'tsc -b app.json',
     },
   });
+});
+
+it('keeps what the source imports, in its own field', () => {
+  const manifest = manifestOf({
+    dependencies: {
+      '@typescript-eslint/types': '^8.0.0',
+      '@typescript-eslint/utils': '^8.0.0',
+    },
+    devDependencies: {
+      '@typescript-eslint/parser': '^8.0.0',
+      '@typescript-eslint/rule-tester': '^8.0.0',
+    },
+  }, {
+    ...FILES,
+    imported: ['@typescript-eslint/utils', '@typescript-eslint/rule-tester'],
+  });
+  const runtime = manifest?.['dependencies'];
+  const development = manifest?.['devDependencies'];
+
+  expect(runtime).toHaveProperty('@typescript-eslint/utils', '^8.0.0');
+  expect(runtime).not.toHaveProperty('@typescript-eslint/types');
+  expect(development).toHaveProperty('@typescript-eslint/rule-tester', '^8.0.0');
+  expect(development).not.toHaveProperty('@typescript-eslint/parser');
 });
 
 it('leaves out a section nothing needs', () => {

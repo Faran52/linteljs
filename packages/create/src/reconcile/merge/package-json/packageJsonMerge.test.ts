@@ -257,6 +257,30 @@ describe('packageJsonMerge', () => {
     expect(merged).toBe(expected);
   });
 
+  it('drops what the lint config brings itself, but for a package of its scopes the Tree lists', () => {
+    const merged = mergeOf(textOf({
+      dependencies: {
+        '@typescript-eslint/scope-manager': '^8.0.0',
+        '@typescript-eslint/utils': '^8.0.0',
+      },
+      devDependencies: {
+        '@angular-eslint/builder': '^22.0.0',
+        '@typescript-eslint/parser': '^7.0.0',
+        '@typescript-eslint/rule-tester': '^8.0.0',
+        'eslint-plugin-import-x': '^4.0.0',
+      },
+    }), textOf({
+      dependencies: { '@typescript-eslint/utils': '^8.0.0' },
+      devDependencies: { '@typescript-eslint/rule-tester': '^8.0.0' },
+    }));
+    const expected = textOf({
+      dependencies: { '@typescript-eslint/utils': '^8.0.0' },
+      devDependencies: { '@typescript-eslint/rule-tester': '^8.0.0' },
+    });
+
+    expect(merged).toBe(expected);
+  });
+
   it('keeps a superseded devDependency the Tree lists, in its place', () => {
     const world = '{ "devDependencies": { "jsdom": "^27.0.0", "vite": "^8.0.0" } }';
     const tree = '{ "devDependencies": { "vite": "^8.0.0", "jsdom": "^27.0.0" } }';

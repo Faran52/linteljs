@@ -29,6 +29,16 @@ const LINT_CONFIGS: readonly string[] = [
   'eslint-config-wesbos',
 ];
 
+// `@linteljs/eslint-config` brings each of these itself.
+const LINT_BROUGHT: readonly string[] = [
+  'eslint-plugin-import-x',
+  'eslint-plugin-sonarjs',
+  'eslint-plugin-unused-imports',
+];
+
+// It brings these too, and a project that writes its own rules imports them.
+export const LINT_SCOPES: readonly string[] = ['@angular-eslint/', '@typescript-eslint/'];
+
 // None of these has a current release that takes ESLint 10.
 const LINT_PLUGINS: readonly string[] = [
   '@rushstack/eslint-plugin',
@@ -49,11 +59,14 @@ const LINT_PLUGINS: readonly string[] = [
 ];
 
 // Read by the old lint config alone.
-export const LINT_ONLY: readonly string[] = [...LINT_CONFIGS, ...LINT_PLUGINS];
+export const LINT_ONLY: readonly string[] = [
+  ...LINT_BROUGHT,
+  ...LINT_CONFIGS,
+  ...LINT_PLUGINS,
+];
 
 // Superseded by @linteljs/eslint-config.
 export const SUPERSEDED: readonly string[] = [
-  ...LINT_ONLY,
   'prettier',
   'eslint-config-prettier',
   'eslint-plugin-prettier',

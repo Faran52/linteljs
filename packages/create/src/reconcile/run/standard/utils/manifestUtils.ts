@@ -50,6 +50,8 @@ export interface StandardFiles {
   missing: readonly string[];
   // The packages of the answers the user gave.
   named: readonly string[];
+  // The packages of the project's own its source imports, which a merge would drop.
+  imported: readonly string[];
   // Whether a package may cross a major, or go down.
   isMoved: (name: string) => boolean;
   // The project's own scripts that change, as they would read.
@@ -177,17 +179,25 @@ export const standardManifestOf = (write: TreeWrite, current: string | null, fil
     return isAdded || Object.hasOwn(ownRuntime, name);
   };
 
-  const kept = entriesWhere(ownDevelopment, (name) => {
-    return ownNeeded.has(name);
+  const isOwnNeeded = (name: string): boolean => {
+    return ownNeeded.has(name) || files.imported.includes(name);
+  };
+
+  const kept = entriesWhere(ownDevelopment, isOwnNeeded);
+  const keptRuntime = entriesWhere(ownRuntime, (name) => {
+    return files.imported.includes(name);
   });
   const added = entriesWhere(offered, (name) => {
     return needed.has(name) && !isRuntime(name);
   });
   const sections: Share = {
     scripts: filledWith(scripts, files.builds),
-    dependencies: entriesWhere(offered, (name) => {
-      return needed.has(name) && isRuntime(name);
-    }),
+    dependencies: {
+      ...keptRuntime,
+      ...entriesWhere(offered, (name) => {
+        return needed.has(name) && isRuntime(name);
+      }),
+    },
     devDependencies: {
       ...kept,
       ...added,

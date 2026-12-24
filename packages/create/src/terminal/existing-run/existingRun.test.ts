@@ -190,6 +190,30 @@ describe('a project with no config of ours', () => {
     expect(notices).toContainEqual(expect.stringContaining('takes the place of .eslintrc.json'));
   });
 
+  it('keeps the lint library a rule of its own imports, and names a plugin npm refuses', async () => {
+    await mkdir(join(root, 'rules'));
+    await writeFile(join(root, 'rules', 'no-foo.ts'), "import { ESLintUtils } from '@typescript-eslint/utils';\n");
+
+    await writeFile(join(root, 'package.json'), JSON.stringify({
+      devDependencies: {
+        '@typescript-eslint/parser': '^7.18.0',
+        '@typescript-eslint/utils': '^8.60.0',
+        'eslint-plugin-promise': '^6.6.0',
+      },
+    }));
+
+    const deps = depsOf();
+
+    await existingRun(YES, questions, deps);
+
+    const manifest = await textOf('package.json');
+    const notices = noticesOf(deps);
+
+    expect(manifest).toContain('"@typescript-eslint/utils": "^8.60.0"');
+    expect(notices).toContainEqual(expect.stringContaining('@typescript-eslint/parser: ^7.18.0 -> removed'));
+    expect(notices).toContainEqual(expect.stringContaining('eslint-plugin-promise: ^6.6.0 (eslint 10 needs 7.3 or'));
+  });
+
   it('names the setup file the new Vitest config runs, and only where it is missing', async () => {
     const without = depsOf();
     const again = depsOf();

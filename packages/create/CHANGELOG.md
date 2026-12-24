@@ -246,6 +246,10 @@ when a version's change lives in a sibling it is described there instead:
 - `--existing` removes a lint config that npm refuses beside ESLint 10, such as `eslint-config-next`, or a plugin with
   no release for it, such as `eslint-plugin-react`, and names each, with the `.eslintrc*` file or `eslintConfig` field
   that ESLint no longer reads.
+- `--existing` removes the lint packages `@linteljs/eslint-config` brings itself, `@typescript-eslint/*`,
+  `@angular-eslint/*`, `eslint-plugin-import-x`, `eslint-plugin-sonarjs` and `eslint-plugin-unused-imports`, but for one
+  of the two scopes your own code imports. It names a lint plugin it leaves that npm refuses beside ESLint 10, with the
+  version to set.
 - `--existing --e2e playwright` installs Playwright and writes its config, and says to add a spec under `e2e/` and which
   line to change where your scripts cannot serve the app.
 - `--existing` keeps the build settings of your `tsconfig.json` and adds only the standard's checks, so a library whose

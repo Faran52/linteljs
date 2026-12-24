@@ -963,6 +963,12 @@ on disk, and `apply/` writes the difference.
   it brings plugins that stop at 9, and the Next layer runs the same `@next/next` rules through the plugin itself. The
   project's own config, the one reader, has moved aside. The other superseded packages go from `devDependencies` alone,
   since an app may run on `jsdom`.
+- The packages of `LINT_SCOPES` are libraries as well as plugins, so one stays where a tracked file other than a lint
+  config imports or requires it (`importedUtils.ts`), and so does one `angular.json` names, a `ng lint` builder. A name
+  built at run time cannot be read. The plugins and configs go wherever they are imported, since only a part of the old
+  lint config does so. `create <name>` over a directory with files does not look, and drops them all.
+- A lint plugin the setup does not list has no version of ours to move to, and may be one the user still wants, so it
+  stays, and the run names it where `PEER_NEEDS` or `LEFT_NEEDS` says npm refuses it.
 - The gates look where a project under `--existing` keeps its source (`reconcile/run/source/`): the root folders and files
   that hold tracked source, less configs, tests, tools and assets. `lint:types`, `lint:css` and the coverage list all take
   that one answer, since each passed over a missing `src/` in silence. With `src/` alone they stay as a created

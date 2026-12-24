@@ -258,11 +258,18 @@ your Expo SDK or Vitest's coverage, goes in at that one's version. Your scripts 
 `husky install` where Husky 9 goes in. A hook of yours that still loads Husky 8's `husky.sh` stays, and the run names
 it. The run prints each script and package of yours it changed or removed.
 
-The packages `@linteljs/eslint-config` replaces go: Prettier and its ESLint packages, `typescript-eslint`, `globals`,
-and a whole lint config that npm refuses beside ESLint 10 in some release, such as `eslint-config-next`,
-`eslint-config-airbnb` or `@vue/eslint-config-typescript`, and a lint plugin with no release for ESLint 10, such as
-`eslint-plugin-react`, `eslint-plugin-import` or `eslint-plugin-jsx-a11y`. An `.eslintrc*` file or an `eslintConfig`
-field stays, unread, and the run names it, so you can carry over what you still want and delete it.
+The packages `@linteljs/eslint-config` replaces go: Prettier and its ESLint packages, `globals`, and what it brings
+itself, `typescript-eslint`, every `@typescript-eslint/*` and `@angular-eslint/*` package, `eslint-plugin-import-x`,
+`eslint-plugin-sonarjs` and `eslint-plugin-unused-imports`. So do a whole lint config that npm refuses beside ESLint 10
+in some release, such as `eslint-config-next`, `eslint-config-airbnb` or `@vue/eslint-config-typescript`, and a lint
+plugin with no release for ESLint 10, such as `eslint-plugin-react`, `eslint-plugin-import` or `eslint-plugin-jsx-a11y`.
+A package of those two scopes stays where a file of yours other than a lint config imports it, as a rule of your own
+does, or `angular.json` names it. An `.eslintrc*` file or an `eslintConfig` field stays, unread, and the run names it,
+so you can carry over what you still want and delete it.
+
+A lint plugin the setup does not list stays, such as `eslint-plugin-promise`, or `eslint-plugin-storybook` without the
+stories answer. Where yours is too old for ESLint 10 or `@linteljs/eslint-config`, npm refuses the install, and the run
+names it with the version it needs.
 
 `create <name>` over a directory that already holds files rewrites, merges, keeps and asks by the same rules, and also
 writes each starter file it lacks.
