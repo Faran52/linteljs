@@ -11,7 +11,7 @@ export interface DataProviderProps {
 }
 
 // The browser keeps one client. A server is shared by every visitor, so each render there gets its own.
-const browserClient = new QueryClient();
+export const browserClient = new QueryClient();
 
 const clientNow = (): QueryClient => {
   return environmentManager.isServer() ? new QueryClient() : browserClient;
