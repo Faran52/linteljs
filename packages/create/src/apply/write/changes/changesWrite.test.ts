@@ -252,8 +252,8 @@ describe('changesWrite', () => {
 
   it.each([
     '.husky/pre-commit',
-    'apps/x/.husky/pre-commit',
-    'packages/x/.husky/commit-msg',
+    'apps/web/.husky/pre-commit',
+    'packages/core/.husky/commit-msg',
   ])('makes the hook %s executable', async (path) => {
     const changes = [changeOf('create', path, 'pnpm lint-staged\n')];
 

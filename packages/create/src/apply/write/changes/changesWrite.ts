@@ -23,11 +23,9 @@ const emptiedRemove = async (root: string, removed: string): Promise<void> => {
   }
 
   const path = await safeProjectPath(root, folder);
-  const isRemoved = await emptyFolderRemove(path);
 
-  if (isRemoved) {
-    await emptiedRemove(root, folder);
-  }
+  await emptyFolderRemove(path);
+  await emptiedRemove(root, folder);
 };
 
 // In order, one at a time: a declined conflict stays as it is and the rest still land.

@@ -1,7 +1,8 @@
 import { join } from 'node:path';
 
-import { isJsonObject, parsedAs } from '@utils/objectUtils';
+import { parsedAs } from '@utils/objectUtils';
 
+import { isShare } from '@assemble/utils/shareUtils';
 import { readIfPresent } from '@disk';
 import { runSpawn } from '@spawns';
 
@@ -12,7 +13,7 @@ interface ScriptedManifest {
 }
 
 const isScriptedManifest = (value: unknown): value is ScriptedManifest => {
-  return isJsonObject(value) && 'scripts' in value && isJsonObject(value.scripts);
+  return isShare(value) && isShare(value['scripts']);
 };
 
 const changedFiles = (fixed: number): string => {
