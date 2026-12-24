@@ -8,8 +8,6 @@
 Create a TypeScript project that starts with a passing gate: a starter app with its tests, ESLint flat config,
 Stylelint, TypeScript settings, git hooks, and coding-agent rules and hooks.
 
-This 2.0 tree ships no runnable CLI yet: the commands below are unwired until the new pipeline lands.
-
 <details open>
 <summary>npm</summary>
 
@@ -65,16 +63,14 @@ Either line works: the first is the manager's `create` alias, the second runs th
 
 ## What a run does
 
-It asks the questions below, plans and checks every file, writes them, then installs and fixes. `--no-install` leaves
-the last two out:
+It asks the questions below, then plans and checks every file before it writes one:
 
-1. **lint:** ESLint and Stylelint config.
-2. **package:** `package.json`, TypeScript config, `.gitignore`, `linteljs.config.json`, and the manager's
-   config (`pnpm-workspace.yaml`, `.yarnrc.yml` or `bunfig.toml`).
-3. **standard:** the agent plugin and hooks, git hooks and commit checks, the CI workflow, test setup, the starter
-   source and its tests, and a `README.md` with the project's commands and a section per agent you picked.
-4. **install:** the project's package manager.
-5. **fix:** ESLint and Stylelint with `--fix`.
+1. **Write:** ESLint and Stylelint config, `package.json`, TypeScript config, `.gitignore`, `linteljs.config.json`, the
+   manager's config (`pnpm-workspace.yaml`, `.yarnrc.yml` or `bunfig.toml`), the agent plugin and hooks, git hooks and
+   commit checks, the CI workflow, test setup, the starter source and its tests, and a `README.md` with the project's
+   commands and a section per agent you picked.
+2. **Steps:** `git init` outside a repository, the package manager's install, then ESLint and Stylelint with `--fix`.
+   `--no-install` leaves out the last two.
 
 The generated `eslint.config.ts` calls `linteljs` from `@linteljs/eslint-config`, one key per layer, which fixes
 the layer order. `check` runs lint, the banned-pattern check, Stylelint, the typecheck, coverage at 100%, and
@@ -99,23 +95,23 @@ the target offers it. Passing any answer flag makes the run non-interactive, wit
 
 | Question | Flag | Choices | Default |
 | --- | --- | --- | --- |
-| Project name | positional | a valid npm package name, scoped or not; the directory drops the scope | the name `package.json` records, else the directory's |
+| Project name | positional | a valid npm package name, scoped or not; the directory drops the scope | the directory's; with `--existing`, the name `package.json` records first |
 | Framework | `--target` | `vite-react`, `next`, `vite-vue`, `nuxt`, `sveltekit`, `vite-solid`, `angular-cli`, `astro`, `vite-crx`, `expo`, `typescript` | `vite-react` |
 | Browser | `--browser` | `chrome`, `firefox` (vite-crx) | `chrome` |
 | Package for | `--browsers` | `chrome`, `firefox` (vite-crx); each one past the main browser gets its own manifest | the main browser |
 | Surfaces | `--surfaces` | `popup`, `background`, `devtools-panel` (vite-crx) | `popup,background` |
 | UI framework | `--hosted` | `react`, `vue`, `svelte`, `solid` (vite-crx, astro) | none |
 | Repository layout | `--layout` | `single`, `monorepo` (1 to 20 projects under `apps/` and `packages/`; not with `--existing`) | `single` |
-| Testing | `--testing` | `vitest`, `jest` (expo only, through `jest-expo`; `vitest` reads as `jest` there) | `vitest`, `jest` on expo |
+| Testing | `--testing` | `vitest`, or `jest` on expo, through `jest-expo`; each target takes its own runner alone | `vitest`, `jest` on expo |
 | E2E testing | `--e2e` | `playwright`, `maestro` (expo only; not on typescript); recorded, the suite arrives in a later release | none |
 | Component stories | `--stories` | `storybook` (not on vite-solid, expo, vite-crx, typescript or a plain or Solid astro); recorded, the stories arrive in a later release | none |
 | Libraries | `--libraries` | `zod`, `es-toolkit`, `ts-pattern`, `t3-env` | `es-toolkit` |
-| Styling | `--styling` | `tailwind`, `stylex` (StyleX not on angular-cli or expo; not on typescript) | none |
-| Form library | `--form` | `tanstack-form`, `react-hook-form` (React Hook Form on React renderers only; not on typescript, vite-crx or vite-solid) | none |
-| Router | `--router` | `react-router`, `react-router-framework`, `tanstack-router` (vite-react) | none |
-| State store | `--store` | the stores the target offers | none |
-| Data fetching | `--data` | `tanstack-query`, `rtk-query` (with `redux-toolkit`; not on typescript or vite-crx) | none |
-| API mocking | `--mocking` | `msw` (not on typescript, vite-crx or expo) | none |
+| Styling | `--styling` | `tailwind`, `stylex`, `css` (StyleX not on angular-cli or expo; not on typescript) | `css` |
+| Form library | `--form` | `tanstack-form` (not on vite-solid, or a plain or Solid astro), `react-hook-form` (React renderers only), or the framework's own; not on typescript or vite-crx | the framework's own |
+| Router | `--router` | `react-router`, `react-router-framework`, `tanstack-router`, `single-page` (vite-react) | `single-page` |
+| State store | `--store` | the stores the target offers, and the framework's own state; not on typescript or vite-crx | the framework's own state, `nanostores` on astro |
+| Data fetching | `--data` | `tanstack-query`, `rtk-query` (with `redux-toolkit`), `fetch`; not on typescript or vite-crx | `fetch` |
+| API mocking | `--mocking` | `msw` (not on expo), `local`; not on typescript or vite-crx | `local` |
 | Languages | `--languages` | `en`, `ar`, `ja`, `ko`, `zh-CN`, `zh-TW`, with English always shipped (a vite-crx target needs a popup; typescript is not asked) | none |
 | Type safety | `--type-safety` | `strict`, `relaxed` | `strict` |
 | AI agents | `--agents` | `claude-code`, `codex`, `copilot`, `cursor`, `gemini-cli`, `antigravity` | `claude-code` |
@@ -131,15 +127,16 @@ npx @linteljs/create my-app --target sveltekit --libraries zod,es-toolkit
 @linteljs/create [name] [options]
 @linteljs/create sync [options]
 
-  --existing        run in this directory, which already exists, rather than making <name>/;
-                    a single repo, so it asks no layout;
+  --existing        run in this directory, which already exists, rather than making <name>/; it writes
+                    the tooling and never the starter, in a single repo, so it asks no layout;
                     a 1.x lintel.config.json is not read: answer again, then delete it
-  --no-install      skip the install and the eslint --fix pass that needs it
+  --no-install      skip the install
   --yes, -y         accept the defaults, ask nothing; sync: accept every step
   --add <name>      in a monorepo's root: write one more project, record it in linteljs.config.json
-                    and install it; it takes the project answers; sync --add is the same run
-  --project <name>  open a monorepo project (repeatable); the answer flags after it, but --layout,
-                    --type-safety, --agents and --plugins, apply to it alone
+                    and install it; it takes the project answers;
+                    sync --add is the same run
+  --project <name>  open a monorepo project (repeatable); the project answers after it apply
+                    to it alone
   --version, -v
   --help, -h
 ```
@@ -267,8 +264,7 @@ default, and a project overrides them with `CONTEXT_WARN_TOKENS` and `CONTEXT_CE
 which the badges follow too.
 `.claude/settings.json` adds a `[CTX nK]` badge for the session and for
 each subagent: green, amber past 130K, red past 150K. A status line of your own is kept. A band above the prompt
-shows the gate's state for the work tree (passed, failed, running, stale or not run); it needs Claude Code
-2.1.250 or so, and an older one runs every other hook without it. The plugin is linteljs's tooling, so your
+shows the gate's state for the work tree (passed, failed, running, stale or not run). The plugin is linteljs's tooling, so your
 `tsconfig.json` and ESLint config leave `plugins/linteljs/` out.
 
 | Path | Written for | Owned by |

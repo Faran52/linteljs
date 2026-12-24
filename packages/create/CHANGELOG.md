@@ -31,8 +31,8 @@ when a version's change lives in a sibling it is described there instead:
 - **The generated ESLint config is `eslint.config.ts`, calling `linteljs` from `@linteljs/eslint-config`.**
   `jiti` is a new dev dependency, which ESLint loads a TypeScript config through. `sync` offers to move the old
   `eslint.config.js` to `.bak` and write the new file, and offers `jiti` with the `@linteljs/eslint-config`
-  peers. It passes the answers as `linteljs` options: `framework` (`expo` on React Native, `sveltekit` on Svelte,
-  `astro` and `vite-crx` with the hosted framework as `islands`), `testing`, `e2e` and `stories`, with
+  peers. It passes the answers as `linteljs` options: `framework` (`expo` on React Native, `astro` with
+  the hosted framework as `islands`, the hosted framework itself on a web extension), `testing`, `e2e` and `stories`, with
   `eslint-plugin-playwright` or `eslint-plugin-storybook` as a dev dependency, `router`, `data`, `styling` and
   `tailwind: { entryPoint }` where the target has a stylesheet. Next and Nuxt no longer list their build
   output in `ignores`: their layers ignore it.
@@ -63,7 +63,7 @@ when a version's change lives in a sibling it is described there instead:
     `create --existing` reapplies them, but for the build and framework configs, the test setup and `ci.yml`, which are
     written once.
 - **The web extension asks no form, data or mocking question.** It renders no contact page, so those answers
-  wrote dependencies nothing used. A `linteljs.config.json` for `webextension` that carries `form`, `data` or
+  wrote dependencies nothing used. A `linteljs.config.json` for `vite-crx` that carries `form`, `data` or
   `mocking` is now refused; remove the key. The hosted framework still brings its plugin, `tsconfig` and lint layer.
 - **Every project has tests.** `--testing none` is refused, and so is a `linteljs.config.json` that records
   `"testing": "none"`: name the target's runner, `jest` on expo and `vitest` elsewhere.
@@ -73,7 +73,7 @@ when a version's change lives in a sibling it is described there instead:
 - In Claude Code, `LINTELJS_GATE_WORKTREES=off` in the settings `env` lets a commit in a linked git worktree
   through without the gate hold, for a project that runs the check once before the merge; the main working tree is
   held as before.
-- `--e2e` (`playwright`, or `maestro` on react-native) and `--stories` (`storybook`) are asked per project and
+- `--e2e` (`playwright`, or `maestro` on expo) and `--stories` (`storybook`) are asked per project and
   recorded in `linteljs.config.json`; the files they emit arrive in a later release.
 - Nuxt is a target.
 - Nuxt renders the contact page with a form library, Vue's `ContactView` at `/contact`, and under MSW starts
@@ -85,8 +85,8 @@ when a version's change lives in a sibling it is described there instead:
 - Astro hosting React renders the contact page with a form library, React's `ContactPage` as an island at
   `/contact`, and under MSW starts the browser worker from the page in development, so the form posts to
   `/api/contact`. Under languages the page hands the island its words from the locale files, and the form
-  re-renders when the language switcher changes the language. Astro hosting nothing has no contact page, since
-  nothing there renders a form.
+  re-renders when the language switcher changes the language. Astro hosting nothing posts its contact page
+  through an Astro action.
 - Astro hosting Vue renders the same contact page, Vue's `ContactView` as an island, with the same mocked
   worker start and translated words.
 - Astro hosting Solid offers no TanStack Form and no store, since neither has a Solid 2 release: its contact page
@@ -112,7 +112,7 @@ when a version's change lives in a sibling it is described there instead:
   | `form` | TanStack Form, or React Hook Form where the target renders with React |
   | `mocking` | MSW |
   | `router` | on React (Vite): React Router or TanStack Router, both declared in code, or React Router's framework mode, with its own build, route modules and generated types |
-  | `store` | Zustand, Redux Toolkit or TanStack Store on React, Next and React Native; Pinia or TanStack Store on Vue and Nuxt; TanStack Store on Svelte and Solid; NgRx Signals on Angular; Nano Stores on Astro |
+  | `store` | Zustand, Redux Toolkit or TanStack Store on React, Next and React Native; Pinia or TanStack Store on Vue; TanStack Store on Svelte; NgRx Signals on Angular; Nano Stores on Astro, but not hosting Solid |
   | `libraries` | es-toolkit (the default), ts-pattern and t3-env beside Zod |
 
 - **Languages.** `--languages` takes any of `en`, `ar`, `ja`, `ko`, `zh-CN`, `zh-TW`, off by default, with English
@@ -138,8 +138,8 @@ when a version's change lives in a sibling it is described there instead:
   | Web extension popup | a resolver, with no library; `chrome.i18n` cannot switch at runtime. An extension without a popup is not asked |
 
 - **The starter.** Every target but the extension has a header with a "LintelJS Starter" label and tabs, Home, About
-  and Version pages; React, Next, React Native, Vue, Svelte and Solid add Contact with a form library. Angular
-  renders it under every answer, through Reactive Forms or TanStack Form's `injectForm`, and lazy-loads it. React
+  and Version pages; each adds Contact, through the form library chosen or the framework's own forms. Angular
+  lazy-loads it. React
   Native's Contact is a tab that scrolls its Send button clear of the keyboard, sends through the chosen data layer,
   and mounts React's store and data providers in its root layout, so Redux and TanStack Query hooks have their
   ancestor. React Native keeps its tabs in a route group apart from the 404, so VoiceOver counts only the tabs,
@@ -155,7 +155,7 @@ when a version's change lives in a sibling it is described there instead:
   framework, read from `src/config/statuses.ts`. A crash shows the 500 page with "Try again", through the
   framework's own boundary, and a path nothing routes the 404. A `ForbiddenError`, the class
   `src/lib/utils/statusUtils.ts` ships, shows the 403 with no retry, as does a loader or server refusal on React
-  Router, Nuxt and SvelteKit. Astro, rendered at build, writes its three pages over one `StatusLayout.astro`.
+  Router, Nuxt and SvelteKit. Astro, rendered at build, writes its three pages over one `StatusView.astro`.
 - **The starter follows the system colour scheme.** Each colour token is `light-dark()` under
   `color-scheme: light dark`, a `.light` or `.dark` class pins either, and Tailwind's `dark:` variant matches the
   same condition. React Native reads the same token values through `useColorScheme`. Every text token meets
@@ -209,8 +209,7 @@ when a version's change lives in a sibling it is described there instead:
 - In Claude Code a band above the prompt shows the commit gate's state for the work tree as a coloured glyph and
   a word (`✓ check passed`, `✗ check failed`, `◐ check running`, `◐ check stale`, `○ check none`), read at session
   start and after each main-session turn. It is `hooks/checkBand.tsx`, registered
-  by `hooks/register.tsx`, the function-hooks module `hooks/hooks.json` names under `modules`; Claude Code from about 2.1.250 draws it,
-  and older versions run the other hooks without it. Codex reads `hooks/codexHooks.json`, which has no commit
+  by `hooks/register.tsx`, the function-hooks module `hooks/hooks.json` names under `modules`; Claude Code from about 2.1.250 draws it. Codex reads `hooks/codexHooks.json`, which has no commit
   gate, and every generated `tsconfig.json` excludes `plugins/linteljs`.
 - A generated project declares its manager in `packageManager`, `engines` and `devEngines.packageManager` with
   `onFail: "error"`; Bun gets `engines.bun` only. CI runs the Node major that ran `create`.
@@ -281,7 +280,7 @@ when a version's change lives in a sibling it is described there instead:
 - **With MSW, the contact copy says the form posts.** The pages, their suites and every locale file say it posts
   to `/api/contact`, mocked in development, instead of saying nothing is sent. The words are the same locale keys
   either way, so a project carries only the ones that are true of it.
-- **Svelte moves to SvelteKit 3 and `@sveltejs/adapter-auto` 8.** `#lib/*` comes from a `package.json` `imports`
+- **Svelte moves to SvelteKit 3 and `@sveltejs/adapter-auto` 10.** `#lib/*` comes from a `package.json` `imports`
   entry in place of `$lib`, and every import names its file with the extension; `tsconfig.json` extends
   `$app/tsconfig` and takes its types from `$app/types`. `$app/environment` is `$app/env`, the error page calls
   `refreshAll` in place of `invalidateAll`, and the hooks import `Handle` and `ResolveOptions` from
@@ -292,10 +291,8 @@ when a version's change lives in a sibling it is described there instead:
   (the `jest-expo` preset, a module mapper from `tsconfig.json`'s paths, 100% thresholds on all four metrics),
   `jest`, `@types/jest`, `eslint-plugin-jest`, `jest-expo` and `@react-native/jest-preset`, the `jest` lint layer and
   Jest's types, and drops the Vitest plugin that stood in for the native renderer, `@vitejs/plugin-react` and the
-  `esbuild` build approval. Coverage stays at 100%, and RNTL's `hostComponentNames` warning is gone. Jest is held
-  to 29, jest-expo 57's own major; suites compile through Babel to CommonJS, and a run takes about 3.6 s where
-  Vitest took 1.4 s. Each test gets 15 s, since a file's first render transforms React Native lazily. With msw,
-  the config resolves `msw/node` and transforms its ES-only dependencies; with redux-toolkit, it transforms
+  `esbuild` build approval. Coverage stays at 100%, and RNTL's `hostComponentNames` warning is gone. Suites compile through Babel to CommonJS, and a run takes about 3.6 s where
+  Vitest took 1.4 s. Each test gets 15 s, since a file's first render transforms React Native lazily. With redux-toolkit, the config transforms
   `immer` and `react-redux`. A React Native project from before 2.0 keeps its suites on Vitest until they are
   ported: `sync` writes nothing there and exits 1, naming both runners.
 - **A new project passes its own `check` with nothing from the fix stage.** Every emitted file lands as
@@ -346,9 +343,6 @@ when a version's change lives in a sibling it is described there instead:
 - **The commit gate records a pass only for a check that finished and succeeded.** A run moved to the
   background used to count as passed the moment it moved, and a failed or interrupted call seen as `PostToolUse` did
   too; such a run now stays running or reads as failed.
-
-- **A React Native project installs with plain `npm install`.** `@types/react-dom` follows Expo SDK 57's
-  `@types/react ~19.2.2` at `~19.2.3`, where `^19.3.0` peered `@types/react ^19.3.0` and npm stopped on ERESOLVE.
 
 - **React Native with languages mirrors its layout for a right-to-left language in a build.** A switch or a
   cold launch whose language runs the other way forces the new direction and reloads the app, and an iOS build
