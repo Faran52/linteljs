@@ -1,3 +1,5 @@
+import { difference } from 'es-toolkit';
+
 import { serializedPackageJson } from '@assemble/utils/packageJsonUtils';
 import {
   isShare,
@@ -17,7 +19,8 @@ import {
 
 type Manifest = Map<string, ShareValue>;
 
-const ownOf = (theirs: Share): Manifest => {
+// A superseded package the Tree lists is one the project still needs, and keeps its place.
+const ownOf = (theirs: Share, listed: ShareValue | undefined): Manifest => {
   const own: Manifest = new Map(Object.entries(theirs));
   const devDependencies = own.get('devDependencies');
 
@@ -27,7 +30,9 @@ const ownOf = (theirs: Share): Manifest => {
     const entries = Object.entries(devDependencies);
     const kept = new Map(entries);
 
-    for (const name of SUPERSEDED) {
+    const dropped = isShare(listed) ? difference(SUPERSEDED, Object.keys(listed)) : SUPERSEDED;
+
+    for (const name of dropped) {
       kept.delete(name);
     }
 
@@ -65,8 +70,8 @@ const fieldOf = (key: string, own: Manifest, value: ShareValue): ShareValue => {
 // The project's fields keep their place; the Tree's fields replace or join them.
 export const packageJsonMerge = (world: string, tree: string, path: string): string => {
   const theirs = jsonObjectOf(world, path);
-  const own = ownOf(theirs);
   const ours = jsonObjectOf(tree, path);
+  const own = ownOf(theirs, ours['devDependencies']);
 
   for (const [key, value] of Object.entries(ours)) {
     own.set(key, fieldOf(key, own, value));

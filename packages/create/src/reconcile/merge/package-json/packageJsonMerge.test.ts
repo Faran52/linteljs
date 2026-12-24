@@ -231,6 +231,20 @@ describe('packageJsonMerge', () => {
     expect(merged).toBe(expected);
   });
 
+  it('keeps a superseded devDependency the Tree lists, in its place', () => {
+    const world = '{ "devDependencies": { "jsdom": "^27.0.0", "vite": "^8.0.0" } }';
+    const tree = '{ "devDependencies": { "vite": "^8.0.0", "jsdom": "^27.0.0" } }';
+    const merged = packageJsonMerge(world, tree, 'package.json');
+
+    expect(merged).toBe(`{
+  "devDependencies": {
+    "jsdom": "^27.0.0",
+    "vite": "^8.0.0"
+  }
+}
+`);
+  });
+
   it('drops the superseded devDependencies when the Tree lists none', () => {
     const merged = mergeOf(textOf({ devDependencies: { globals: '^16.0.0' } }), textOf({ private: true }));
     const expected = textOf({
