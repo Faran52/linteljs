@@ -18,7 +18,8 @@ import { type Answered, type Question } from '../manifest/manifestReader';
 export interface Catalog {
   // Per question with a folder in the shell, the values its value and group folders cover.
   values: Partial<Record<AnswerKey, string[]>>;
-  languages: string[];
+  // Absent where no shell is read.
+  languages?: string[];
   defaults: Answered;
 }
 

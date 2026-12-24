@@ -1,4 +1,4 @@
-import { partition } from 'es-toolkit';
+import { partition, range } from 'es-toolkit';
 
 import { MAX_PROJECTS } from '@config/constants';
 
@@ -73,8 +73,8 @@ export const projectsAsk = async (
   });
   const taken: string[] = [];
 
-  const namedAsk = async (): Promise<RawProject> => {
-    const name = await nameAsk(prompter, taken.length + 1, taken, nameErrorOf);
+  const namedAsk = async (position: number): Promise<RawProject> => {
+    const name = await nameAsk(prompter, position, taken, nameErrorOf);
     const answered = await projectAsk(prompter, projectQuestions, laidOut);
 
     taken.push(name);
@@ -87,11 +87,11 @@ export const projectsAsk = async (
     return named;
   };
 
-  const first = await namedAsk();
+  const first = await namedAsk(1);
   const rest: RawProject[] = [];
 
-  while (taken.length < count) {
-    const project = await namedAsk();
+  for (const position of range(2, count + 1)) {
+    const project = await namedAsk(position);
 
     rest.push(project);
   }

@@ -22,6 +22,20 @@ it('asks the framework first, then what its shell offers', async () => {
   });
 });
 
+it('asks the workspace questions after the ones of the shell', async () => {
+  const { prompter, messages } = scriptedPrompter();
+
+  await projectAsk(prompter, questions, { layout: 'single' });
+
+  const closing = messages.slice(-3);
+
+  expect(closing).toStrictEqual([
+    'Type safety',
+    'AI agents',
+    'AI plugins',
+  ]);
+});
+
 it('never asks a given framework', async () => {
   const { prompter, messages } = scriptedPrompter();
 

@@ -50,8 +50,8 @@ export const shellOffersOf = (questions: readonly Question[], catalog: Catalog):
       return !ALWAYS_OFFERED.has(question.key);
     })
     .map((question) => {
-      const offered = question.key === 'languages' ? catalog.languages : catalog.values[question.key] ?? [];
-      const entry: [AnswerKey, readonly string[]] = [question.key, offered];
+      const covered = question.key === 'languages' ? catalog.languages : catalog.values[question.key];
+      const entry: [AnswerKey, readonly string[]] = [question.key, covered ?? []];
 
       return entry;
     });

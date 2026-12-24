@@ -2,7 +2,11 @@ import { pick } from 'es-toolkit';
 
 import { offersCheck } from '@choices/check/offers/offersCheck';
 import { type Catalog } from '@choices/read/catalog/catalogReader';
-import { type Answered, type Question } from '@choices/read/manifest/manifestReader';
+import {
+  type Answered,
+  type Label,
+  type Question,
+} from '@choices/read/manifest/manifestReader';
 import {
   choiceDefaultOf,
   multiDefaultOf,
@@ -18,9 +22,14 @@ const answerOf = async (
   offers: readonly string[],
   first: string,
 ): Promise<string | string[]> => {
-  const values = Object.entries(question.values)
-    .filter(([value]) => {
-      return offers.includes(value);
+  const labels = {
+    ...question.values,
+    none: question.none,
+  };
+  const options = Object.entries(labels)
+    // Every offer is a value of the question, or its none.
+    .filter((entry): entry is [string, Label] => {
+      return offers.includes(entry[0]);
     })
     .map(([value, described]) => {
       const option = {
@@ -30,13 +39,6 @@ const answerOf = async (
 
       return option;
     });
-  const none = question.none !== undefined && offers.includes('none')
-    ? [{
-        value: 'none',
-        ...question.none,
-      }]
-    : [];
-  const options = [...values, ...none];
 
   const asking = question.kind === 'choice'
     ? prompter.select({

@@ -37,11 +37,7 @@ export const offersCheck = (catalog: Catalog, question: Question, answered: Answ
       return true;
     }
 
-    if (question.key === 'languages') {
-      return catalog.languages.includes(value);
-    }
-
-    const covered = catalog.values[question.key];
+    const covered = question.key === 'languages' ? catalog.languages : catalog.values[question.key];
 
     return covered?.includes(value) === true;
   };

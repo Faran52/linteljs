@@ -6,6 +6,7 @@ import {
 } from 'vitest';
 
 import { manifestReader } from '@choices/read/manifest/manifestReader';
+import { type Prompter } from '@terminal';
 
 import { type NameErrorOf, projectsAsk } from './projectsAsk';
 
@@ -192,6 +193,46 @@ describe('a monorepo', () => {
 
     expect(projects).toHaveLength(20);
     expect(countTimes).toBe(refused.length + 1);
+  });
+
+  it('says which counts it takes', async () => {
+    const { prompter } = scriptedPrompter({
+      'Repository layout': ['monorepo'],
+      [COUNT]: ['21', '1'],
+    });
+    const refusals: (string | undefined)[] = [];
+
+    const text: Prompter['text'] = async (request) => {
+      return await prompter.text({
+        ...request,
+        validate: (value) => {
+          const refusal = request.validate(value);
+
+          refusals.push(refusal);
+
+          return refusal;
+        },
+      });
+    };
+
+    await projectsAsk({
+      ...prompter,
+      text,
+    }, questions, nameErrorOf);
+
+    expect(refusals).toStrictEqual(['Enter a number from 1 to 20.', undefined]);
+  });
+
+  it('opens a name empty', async () => {
+    const { prompter } = scriptedPrompter({
+      'Repository layout': ['monorepo'],
+      [COUNT]: ['2'],
+      'Project 2 name': ['admin'],
+    });
+
+    const [first] = await projectsAsk(prompter, questions, nameErrorOf);
+
+    expect(first.name).toBe('');
   });
 
   it.each([COUNT, 'Project 2 name'])('stops where %s is cancelled', async (cancelAt) => {
