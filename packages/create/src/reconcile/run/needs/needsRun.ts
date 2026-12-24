@@ -1,3 +1,5 @@
+import { textOf } from '@utils/contentUtils';
+
 import { type TreeWrite } from '../../../verify/constants';
 import { isOneOf } from '../../utils/patternUtils';
 import { ESLINT_CONFIG_PEERS } from '../dependencies/constants';
@@ -43,7 +45,7 @@ const packagesOf = (texts: readonly string[]): string[] => {
 
 // `types` names a type root by the name its package takes under `@types/`.
 const configNamesOf = ({ path, content }: TreeWrite): string[] => {
-  const strings = textsIn(content, STRING);
+  const strings = textsIn(textOf(content), STRING);
   const names = packagesOf(strings);
   const typed = names
     .flatMap((name) => {
@@ -57,10 +59,11 @@ const configNamesOf = ({ path, content }: TreeWrite): string[] => {
 
 const namesIn = (write: TreeWrite): string[] => {
   const { path, content } = write;
+  const text = textOf(content);
   const configured = isOneOf(path, CONFIGS) ? configNamesOf(write) : [];
-  const imports = textsIn(content, IMPORT);
+  const imports = textsIn(text, IMPORT);
   const imported = isOneOf(path, MODULES) ? packagesOf(imports) : [];
-  const run = isOneOf(path, COMMANDS) ? wordsIn(content) : [];
+  const run = isOneOf(path, COMMANDS) ? wordsIn(text) : [];
   // The config names a layer, and the layer loads its plugin.
   const isLint = path === 'eslint.config.ts';
   const linted = isLint ? ESLINT_CONFIG_PEERS : [];

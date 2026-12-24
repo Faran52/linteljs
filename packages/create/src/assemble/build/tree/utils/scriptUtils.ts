@@ -1,5 +1,6 @@
 import { posix } from 'node:path';
 
+import { textOf } from '@utils/contentUtils';
 import { parsedAs } from '@utils/objectUtils';
 
 import { type TreeWrite } from '../../../../verify/constants';
@@ -15,7 +16,7 @@ const scriptsOf = (writes: readonly TreeWrite[], path: string): Record<string, s
     return {};
   }
 
-  const manifest = parsedAs(written.content, isShare);
+  const manifest = parsedAs(textOf(written.content), isShare);
 
   if (manifest === null) {
     throw new TypeError(`${path} is not an object`);

@@ -286,7 +286,7 @@ describe('expoConfiguredOf', () => {
 
   it('declares the languages in the app config alone, English first', () => {
     const writes = expoConfiguredOf([config, page], 'shop', { languages: ['ar'] });
-    const text = expoConfigWriter(config.content, 'shop', ['en', 'ar']);
+    const text = expoConfigWriter(template, 'shop', ['en', 'ar']);
 
     const expected = [writeOf(config.path, text, config.source), page];
     expect(writes).toEqual(expected);

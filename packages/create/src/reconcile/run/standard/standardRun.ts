@@ -4,6 +4,8 @@ import {
   partition,
 } from 'es-toolkit';
 
+import { textOf } from '@utils/contentUtils';
+
 import { type Tree, type TreeWrite } from '../../../verify/constants';
 import { REFRESHED, STANDARD } from '../../constants';
 import {
@@ -30,7 +32,7 @@ import { type StandardFiles, standardManifestOf } from './utils/manifestUtils';
 
 const isPackedElsewhere = (world: World): boolean => {
   const text = world.get(MANIFEST);
-  const manifest = isNil(text) ? {} : jsonObjectOf(text, MANIFEST);
+  const manifest = isString(text) ? jsonObjectOf(text, MANIFEST) : {};
   const { build } = objectAt(manifest, 'scripts', MANIFEST);
 
   return isString(build) && !build.includes('tsdown');
@@ -54,7 +56,7 @@ const setupsNamedIn = (tree: Tree, written: readonly TreeWrite[]): TreeWrite[] =
     .filter(({ path }) => {
       return matches(path, SETUP) && written
         .some(({ content }) => {
-          return content.includes(path);
+          return textOf(content).includes(path);
         });
     });
 };
@@ -111,9 +113,10 @@ export const standardRun = (tree: Tree, world: World, lintConfigs: readonly Lint
   const files = filesOf(tree, compared, world);
   const writes = standard
     .map((write) => {
-      const current = world.get(MANIFEST) ?? null;
+      const current = world.get(MANIFEST);
+      const own = isString(current) ? current : null;
 
-      return write.path === MANIFEST ? standardManifestOf(write, current, files) : write;
+      return write.path === MANIFEST ? standardManifestOf(write, own, files) : write;
     });
   const lintChanges = lintWrites
     .flatMap((write) => {

@@ -1,4 +1,5 @@
 export {
+  contentIfPresent,
   directoriesIn,
   emptyFolderRemove,
   entryExists,

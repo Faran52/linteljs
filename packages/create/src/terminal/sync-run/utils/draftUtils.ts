@@ -1,6 +1,8 @@
 import { posix } from 'node:path';
 
-import { isNil, uniq } from 'es-toolkit';
+import { isString, uniq } from 'es-toolkit';
+
+import { textOf } from '@utils/contentUtils';
 
 import { bunCatalogMerge } from '@reconcile/merge/bun-catalog/bunCatalogMerge';
 import { pnpmCatalogMerge } from '@reconcile/merge/pnpm-catalog/pnpmCatalogMerge';
@@ -85,11 +87,11 @@ const rangeDraftsOf = (tree: Tree, world: World, dir: string): RangeDraft[] => {
     const { path, content } = planned;
     const text = world.get(path);
 
-    if (isNil(text)) {
+    if (!isString(text)) {
       continue;
     }
 
-    const { upgrades, peers } = run(content, text, path);
+    const { upgrades, peers } = run(textOf(content), text, path);
 
     if (upgrades.length > 0 || peers.length > 0) {
       drafts.push({

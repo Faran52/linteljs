@@ -6,12 +6,12 @@ import {
 
 import { uniq, zip } from 'es-toolkit';
 
-import { type TextReader } from '@assemble/build/tree/treeBuild';
+import { type ContentReader } from '@assemble/build/tree/treeBuild';
 import {
+  contentIfPresent,
   directoriesIn,
   entryExists,
   filesUnder,
-  readIfPresent,
 } from '@disk';
 
 import { type Tree } from '../../../verify/constants';
@@ -83,7 +83,7 @@ const strippedIn = async (root: string): Promise<string[]> => {
     });
 };
 
-export const worldReader = async (tree: Tree, root: string, read: TextReader = readIfPresent): Promise<World> => {
+export const worldReader = async (tree: Tree, root: string, read: ContentReader = contentIfPresent): Promise<World> => {
   const written = tree.writes
     .map((write) => {
       return write.path;
@@ -95,14 +95,14 @@ export const worldReader = async (tree: Tree, root: string, read: TextReader = r
     ...removable,
     ...stripped,
   ]);
-  const texts = await Promise.all(paths
+  const contents = await Promise.all(paths
     .map(async (path) => {
       const full = join(root, path);
 
       return read(full);
     }));
 
-  const entries = zip(paths, texts);
+  const entries = zip(paths, contents);
 
   return new Map(entries);
 };

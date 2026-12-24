@@ -20,6 +20,7 @@ import {
 } from 'vitest';
 
 import {
+  contentIfPresent,
   directoriesIn,
   emptyFolderRemove,
   entryExists,
@@ -136,6 +137,32 @@ describe('readIfPresent', () => {
   it('rethrows a failure that is not absence', async () => {
     const reading = readIfPresent(cwd);
     await expect(reading).rejects.toThrow();
+  });
+});
+
+describe('contentIfPresent', () => {
+  it('reads UTF-8 as its text, a byte order mark kept', async () => {
+    await writeFile(join(cwd, 'present.txt'), '\uFEFFtext\n', 'utf8');
+
+    const content = await contentIfPresent(join(cwd, 'present.txt'));
+    expect(content).toBe('\uFEFFtext\n');
+  });
+
+  it('reads what is not UTF-8 as its bytes', async () => {
+    const bytes = Buffer.from([
+      0x89,
+      0x50,
+      0xFF,
+    ]);
+    await writeFile(join(cwd, 'icon.png'), bytes);
+
+    const content = await contentIfPresent(join(cwd, 'icon.png'));
+    expect(content).toStrictEqual(bytes);
+  });
+
+  it('reads absence as null', async () => {
+    const content = await contentIfPresent(join(cwd, 'absent.txt'));
+    expect(content).toBeNull();
   });
 });
 

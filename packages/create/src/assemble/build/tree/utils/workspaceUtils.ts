@@ -1,6 +1,6 @@
 import { posix } from 'node:path';
 
-import { pick } from 'es-toolkit';
+import { isEqual, pick } from 'es-toolkit';
 
 import { type Host } from '@config/types';
 
@@ -26,7 +26,7 @@ import {
   keyedOf,
   managerFilesOf,
   packageJsonOf,
-  writeOf,
+  rewrittenOf,
 } from './generatedUtils';
 
 // What a monorepo writes at the workspace root and into each project's dir, and the share the root .gitignore reads.
@@ -70,9 +70,10 @@ export const namedOf = (writes: readonly TreeWrite[], name: string, packageName 
   return writes
     .map((write) => {
       const isManifest = posix.basename(write.path) === 'package.json';
-      const content = write.content.replaceAll(NAME_TOKEN, isManifest ? packageName : name);
 
-      return writeOf(write.path, content, write.source);
+      return rewrittenOf(write, (text) => {
+        return text.replaceAll(NAME_TOKEN, isManifest ? packageName : name);
+      });
     });
 };
 
@@ -103,7 +104,7 @@ export const rootToolingOf = (projects: readonly ProjectTooling[]): TreeWrite[] 
           write,
         });
       }
-      else if (earlier.write.content !== write.content) {
+      else if (!isEqual(earlier.write.content, write.content)) {
         throw new Error(`${earlier.name} and ${name} each write their own ${write.path} at the root`);
       }
     }

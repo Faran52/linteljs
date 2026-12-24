@@ -1,5 +1,7 @@
 import { isNil } from 'es-toolkit';
 
+import { textOf } from '@utils/contentUtils';
+
 import { type Change, type World } from '@reconcile/types';
 import { matches } from '@reconcile/utils/patternUtils';
 
@@ -33,7 +35,7 @@ export const setupNoticesOf = (tree: Tree, world: World, changes: readonly Chang
 
       return missing
         .filter(({ path }) => {
-          return change.content.includes(path);
+          return textOf(change.content).includes(path);
         })
         .map(({ path }) => {
           return `${change.path} runs ${path} before every suite, and there is none: add it with what your suites `

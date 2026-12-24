@@ -1,3 +1,4 @@
+import { isUtf8 } from 'node:buffer';
 import {
   mkdir,
   mkdtemp,
@@ -12,6 +13,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 import { byName } from '@mocks/byName';
+import { shippedTree } from '@mocks/shippedTree';
 import {
   afterEach,
   beforeEach,
@@ -21,6 +23,13 @@ import {
   vi,
 } from 'vitest';
 
+import { QUESTIONS } from '@config/vocabulary';
+
+import { keysOf } from '@utils/objectUtils';
+
+import { filesUnder, TEMPLATES_ROOT } from '@disk';
+import { worldReader } from '@reconcile/read/world/worldReader';
+import { changesRun } from '@reconcile/run/changes/changesRun';
 import { type Change, type WrittenChange } from '@reconcile/types';
 
 import { changesWrite } from './changesWrite';
@@ -340,4 +349,72 @@ describe('changesWrite', () => {
       force: true,
     });
   });
+});
+
+const imagesIn = async (): Promise<string[]> => {
+  const files = await filesUnder(TEMPLATES_ROOT);
+  const images: string[] = [];
+
+  for (const file of files) {
+    const path = join(TEMPLATES_ROOT, file);
+    const bytes = await readFile(path);
+
+    if (!isUtf8(bytes)) {
+      images.push(path);
+    }
+  }
+
+  return images;
+};
+
+it('writes every shipped image byte for byte, and nothing of it on a second run', async () => {
+  const images = await imagesIn();
+  const written: string[] = [];
+
+  for (const target of keysOf(QUESTIONS[0].values)) {
+    const tree = await shippedTree(target);
+    const writes = tree.writes
+      .filter(({ source }) => {
+        return images.includes(source);
+      });
+    const pictured = {
+      ...tree,
+      writes,
+    };
+    const project = join(root, target);
+    await mkdir(project);
+
+    const empty = await worldReader(pictured, project);
+    const changes = changesRun(pictured, empty);
+    await changesWrite(changes, project, declineAll, vi.fn(), false);
+
+    for (const { path, source } of writes) {
+      const template = await readFile(source);
+      const file = await readFile(join(project, path));
+
+      expect(file).toStrictEqual(template);
+      written.push(source);
+    }
+
+    const world = await worldReader(pictured, project);
+    const again = changesRun(pictured, world);
+    expect(again).toStrictEqual([]);
+  }
+
+  const landed = written.toSorted(byName);
+  const shipped = images.toSorted(byName);
+
+  expect(shipped).not.toStrictEqual([]);
+  expect(landed).toStrictEqual(shipped);
+});
+
+it('moves a file that is not UTF-8 aside byte for byte', async () => {
+  const latin = Buffer.from('caf\u00E9\n', 'latin1');
+  await writeFile(join(root, '.gitignore'), latin);
+
+  const change = changeOf('conflict', '.gitignore', 'dist/\n');
+  await changesWrite([change], root, approveAll, vi.fn(), false);
+
+  const kept = await readFile(join(root, '.gitignore.bak'));
+  expect(kept).toStrictEqual(latin);
 });

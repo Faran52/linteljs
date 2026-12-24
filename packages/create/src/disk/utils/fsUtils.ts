@@ -1,3 +1,4 @@
+import { isUtf8 } from 'node:buffer';
 import {
   accessSync,
   constants,
@@ -18,6 +19,8 @@ import {
   join,
   relative,
 } from 'node:path';
+
+import { type Content } from '@utils/contentUtils';
 
 interface CodedError extends Error {
   code: string;
@@ -68,9 +71,9 @@ export const entryExists = async (path: string): Promise<boolean> => {
   }
 };
 
-export const readIfPresent = async (path: string): Promise<string | null> => {
+const bytesIfPresent = async (path: string): Promise<Buffer | null> => {
   try {
-    return await readFile(path, 'utf8');
+    return await readFile(path);
   }
   catch (error) {
     if (hasCode(error, 'ENOENT')) {
@@ -79,6 +82,19 @@ export const readIfPresent = async (path: string): Promise<string | null> => {
 
     throw error;
   }
+};
+
+export const readIfPresent = async (path: string): Promise<string | null> => {
+  const bytes = await bytesIfPresent(path);
+
+  return bytes === null ? null : bytes.toString('utf8');
+};
+
+// For what is written back or compared: decoding a file that is not UTF-8 loses bytes.
+export const contentIfPresent = async (path: string): Promise<Content | null> => {
+  const bytes = await bytesIfPresent(path);
+
+  return bytes !== null && isUtf8(bytes) ? bytes.toString('utf8') : bytes;
 };
 
 // A missing directory holds nothing, so a framework without a styling's drawers reads as none.

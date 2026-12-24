@@ -4,6 +4,8 @@ import {
   it,
 } from 'vitest';
 
+import { type Content } from '@utils/contentUtils';
+
 import { type Tree, type TreeWrite } from '../../../verify/constants';
 import { type Change, type World } from '../../types';
 
@@ -21,7 +23,7 @@ const EMPTY: Tree = {
   ],
 };
 
-const writeOf = (path: string, content: string): TreeWrite => {
+const writeOf = (path: string, content: Content): TreeWrite => {
   const write: TreeWrite = {
     path,
     content,
@@ -31,7 +33,7 @@ const writeOf = (path: string, content: string): TreeWrite => {
   return write;
 };
 
-const changesOf = (path: string, content: string, current: string | null): Change[] => {
+const changesOf = (path: string, content: Content, current: Content | null): Change[] => {
   const tree: Tree = {
     writes: [writeOf(path, content)],
     projects: [
@@ -71,6 +73,55 @@ describe('changesRun', () => {
         needsApproval: false,
       },
     ]);
+  });
+
+  it('creates an image, leaves the same one alone and asks before it replaces another', () => {
+    const ours = Buffer.from([0x89, 0x50]);
+    const created = changesOf('public/icon.png', ours, null);
+    const kept = changesOf('public/icon.png', ours, Buffer.from(ours));
+    const replaced = changesOf('public/icon.png', ours, Buffer.from([0x89, 0x51]));
+
+    expect(created).toStrictEqual([
+      {
+        kind: 'create',
+        path: 'public/icon.png',
+        content: ours,
+        needsApproval: false,
+      },
+    ]);
+
+    expect(kept).toStrictEqual([]);
+
+    expect(replaced).toStrictEqual([
+      {
+        kind: 'conflict',
+        path: 'public/icon.png',
+        content: ours,
+        needsApproval: true,
+      },
+    ]);
+  });
+
+  it('asks before it replaces a merged file that is not UTF-8', () => {
+    const latin = Buffer.from('caf\u00E9/\n', 'latin1');
+    const changes = changesOf('.gitignore', 'dist/\n', latin);
+
+    expect(changes).toStrictEqual([
+      {
+        kind: 'conflict',
+        path: '.gitignore',
+        content: 'dist/\n',
+        needsApproval: true,
+      },
+    ]);
+  });
+
+  it('leaves a dropped agent\'s files alone where they are not UTF-8', () => {
+    const block = Buffer.from(`caf\u00E9\n${BLOCK}`, 'latin1');
+    const world: World = new Map([['AGENTS.md', block], ['CLAUDE.md', block]]);
+    const changes = changesRun(EMPTY, world);
+
+    expect(changes).toStrictEqual([]);
   });
 
   it('creates a file the World never read', () => {

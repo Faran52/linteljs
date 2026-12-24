@@ -2,7 +2,7 @@ import { join } from 'node:path';
 
 import { isNil } from 'es-toolkit';
 
-import { readIfPresent } from '@disk';
+import { contentIfPresent } from '@disk';
 
 import { isBirthOnly } from '../../run/changes/changesRun';
 import { type World } from '../../types';
@@ -22,15 +22,15 @@ const EXTENSIONS = [
 export const buildConfigsReader = async (root: string, world: World): Promise<World> => {
   const found = new Map(world);
 
-  for (const [path, text] of world) {
+  for (const [path, content] of world) {
     const tool = CONFIG.exec(path)?.groups?.['tool'];
 
-    if (tool === undefined || !isNil(text) || !isBirthOnly(path)) {
+    if (tool === undefined || !isNil(content) || !isBirthOnly(path)) {
       continue;
     }
 
     for (const extension of EXTENSIONS) {
-      const own = await readIfPresent(join(root, `${tool}.${extension}`));
+      const own = await contentIfPresent(join(root, `${tool}.${extension}`));
 
       if (own !== null) {
         found.set(path, own);

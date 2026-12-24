@@ -2,13 +2,15 @@ import { constants } from 'node:fs';
 import { mkdir, open } from 'node:fs/promises';
 import { dirname } from 'node:path';
 
+import { type Content } from '@utils/contentUtils';
+
 import { hasCode } from '../../utils/fsUtils';
 import { safeProjectPath } from '../../utils/pathUtils';
 
 // Read and write for all, less the umask, as `writeFile` creates it.
 const NEW_FILE_MODE = 0o666;
 
-export const projectFileWriter = async (cwd: string, target: string, text: string): Promise<void> => {
+export const projectFileWriter = async (cwd: string, target: string, content: Content): Promise<void> => {
   const path = await safeProjectPath(cwd, target);
 
   await mkdir(dirname(path), { recursive: true });
@@ -24,7 +26,7 @@ export const projectFileWriter = async (cwd: string, target: string, text: strin
     );
 
     try {
-      await file.writeFile(text);
+      await file.writeFile(content);
     }
     finally {
       await file.close();

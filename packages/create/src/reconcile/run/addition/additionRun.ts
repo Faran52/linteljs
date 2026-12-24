@@ -1,5 +1,7 @@
 import { isEmptyObject } from 'es-toolkit';
 
+import { textOf } from '@utils/contentUtils';
+
 import { type Tree, type TreeWrite } from '../../../verify/constants';
 import { ADDITION_POLICY, UNIONS } from '../../constants';
 import { type Change, type World } from '../../types';
@@ -28,9 +30,10 @@ export const additionRun = (tree: Tree, world: World, dir: string): Change[] => 
     })
     .map((write) => {
       const { path, content } = write;
+      const text = textOf(content);
       const pinned: TreeWrite = {
         ...write,
-        content: path === manifest ? pinnedOver(content, path, catalog, held) : content,
+        content: path === manifest ? pinnedOver(text, path, catalog, held) : content,
       };
 
       return pinned;

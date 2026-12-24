@@ -4,6 +4,8 @@ import {
   it,
 } from 'vitest';
 
+import { textOf } from '@utils/contentUtils';
+
 import { type TreeWrite } from '../../../../verify/constants';
 import { type RuleProject } from '../../../write/utils/ruleGroupUtils';
 
@@ -45,11 +47,12 @@ const manifestOf = (path: string, scripts: Record<string, string>): TreeWrite =>
 };
 
 const contentAt = (writes: readonly TreeWrite[], path: string): string | undefined => {
-  return writes
+  const found = writes
     .find((write) => {
       return write.path === path;
-    })
-    ?.content;
+    });
+
+  return found === undefined ? undefined : textOf(found.content);
 };
 
 describe('agentWritesOf', () => {

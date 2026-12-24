@@ -6,6 +6,8 @@ import {
 
 import { type Host, type PackageManager } from '@config/types';
 
+import { textOf } from '@utils/contentUtils';
+
 import { NAME_TOKEN, type TreeWrite } from '../../../../verify/constants';
 import { type Drawn } from '../../../read/drawer/drawerReader';
 import { type Share } from '../../../utils/shareUtils';
@@ -58,6 +60,18 @@ describe('namedOf', () => {
     expect(scoped).toEqual([writeOf('apps/web/package.json', '@acme/web'), writeOf('README.md', '# web')]);
     expect(plain).toEqual([writeOf('apps/web/package.json', 'web'), writeOf('README.md', '# web')]);
   });
+
+  it('leaves bytes that spell the token alone', () => {
+    const bytes = Buffer.from(`\u00FF${NAME_TOKEN}`, 'latin1');
+    const image: TreeWrite = {
+      path: 'icon.png',
+      content: bytes,
+      source: 'shells/demo/base/icon.png',
+    };
+    const named = namedOf([image], 'web');
+
+    expect(named).toEqual([image]);
+  });
 });
 
 const hostOf = (packageManager: PackageManager): Host => {
@@ -83,7 +97,7 @@ const drawnOf = (share: Share): Drawn => {
 const contentsOf = (writes: readonly TreeWrite[]): Record<string, string> => {
   const entries = writes
     .map(({ path, content }) => {
-      const entry: [string, string] = [path, content];
+      const entry: [string, string] = [path, textOf(content)];
 
       return entry;
     });
@@ -244,6 +258,32 @@ describe('rootToolingOf', () => {
     ]);
 
     expect(tooling).toEqual([HOOK, checker]);
+  });
+
+  it('writes an image every project has once', () => {
+    const imageOf = (): TreeWrite => {
+      const write: TreeWrite = {
+        path: '.github/logo.png',
+        content: Buffer.from([0x89, 0x50]),
+        source: 'project/.github/logo.png',
+      };
+
+      return write;
+    };
+
+    const first = imageOf();
+    const tooling = rootToolingOf([
+      {
+        name: 'web',
+        tooling: [first],
+      },
+      {
+        name: 'core',
+        tooling: [imageOf()],
+      },
+    ]);
+
+    expect(tooling).toEqual([first]);
   });
 
   it('refuses two texts for one path, naming both projects', () => {

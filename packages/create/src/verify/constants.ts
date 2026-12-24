@@ -1,9 +1,11 @@
+import { type Content } from '@utils/contentUtils';
+
 import { type Share } from '@assemble/utils/shareUtils';
 
 // One file placed in the tree, with the template that wrote it, so a second writer of a path stays visible.
 export interface TreeWrite {
   readonly path: string;
-  readonly content: string;
+  readonly content: Content;
   readonly source: string;
 }
 

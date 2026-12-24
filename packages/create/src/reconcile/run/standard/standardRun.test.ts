@@ -2,6 +2,7 @@ import { byName } from '@mocks/byName';
 import { difference, uniq } from 'es-toolkit';
 import { expect, it } from 'vitest';
 
+import { textOf } from '@utils/contentUtils';
 import { parsedAs } from '@utils/objectUtils';
 
 import { treeBuild } from '@assemble/build/tree/treeBuild';
@@ -185,7 +186,7 @@ it('adds what the written test config and the setup it names import, not what a 
         return path === 'package.json';
       });
 
-    return change?.kind === 'create' ? change.content : undefined;
+    return change?.kind === 'create' ? textOf(change.content) : undefined;
   };
 
   const written = manifestIn(new Map());
@@ -266,7 +267,8 @@ const packagesIn = (files: readonly Pick<TreeWrite, 'path' | 'content'>[]): stri
     .find(({ path }) => {
       return path === 'package.json';
     });
-  const parsed = parsedAs(manifest?.content ?? null, isShare) ?? {};
+  const text = manifest === undefined ? '' : textOf(manifest.content);
+  const parsed = parsedAs(text, isShare) ?? {};
   const { dependencies, devDependencies } = parsed;
 
   return Object.keys({

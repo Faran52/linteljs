@@ -4,6 +4,8 @@ import {
   mapValues,
 } from 'es-toolkit';
 
+import { textOf } from '@utils/contentUtils';
+
 import { serializedPackageJson } from '@assemble/utils/packageJsonUtils';
 import {
   isShare,
@@ -63,7 +65,7 @@ const settledField = (key: string, held: ShareValue | undefined, value: ShareVal
 // The package.json without what only a starter needs, over the project's own: a package goes in for a file or a script
 // of this run, in the field that lists it already, and one the project's own files or scripts name stays.
 export const standardManifestOf = (write: TreeWrite, current: string | null, files: StandardFiles): TreeWrite => {
-  const manifest = jsonObjectOf(write.content, MANIFEST);
+  const manifest = jsonObjectOf(textOf(write.content), MANIFEST);
   const own = current === null ? {} : jsonObjectOf(current, MANIFEST);
   const ownScripts = objectAt(own, 'scripts', MANIFEST);
   const ownRuntime = objectAt(own, 'dependencies', MANIFEST);

@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 
+import { textOf } from '@utils/contentUtils';
 import { parsedAs } from '@utils/objectUtils';
 
 import { isShare, type Share } from '@assemble/utils/shareUtils';
@@ -54,7 +55,9 @@ const manifestOf = (own: Share | null, files = FILES): Share | null => {
   const current = own === null ? null : JSON.stringify(own);
   const { content } = standardManifestOf(write, current, files);
 
-  return parsedAs(content, isShare);
+  const text = textOf(content);
+
+  return parsedAs(text, isShare);
 };
 
 it('lists what a file or a script needs, and nothing of the starter', () => {

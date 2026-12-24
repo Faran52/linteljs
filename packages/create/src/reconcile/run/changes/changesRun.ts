@@ -1,6 +1,12 @@
 import { posix } from 'node:path';
 
-import { isNil } from 'es-toolkit';
+import {
+  isEqual,
+  isNil,
+  isString,
+} from 'es-toolkit';
+
+import { textOf } from '@utils/contentUtils';
 
 import { AGENTS_IMPORT } from '@assemble/write/claude-md/constants';
 
@@ -46,7 +52,7 @@ const changeOf = (write: TreeWrite, world: World, policy: readonly PolicyEntry[]
     return created;
   }
 
-  if (current === content) {
+  if (isEqual(current, content)) {
     return null;
   }
 
@@ -57,7 +63,10 @@ const changeOf = (write: TreeWrite, world: World, policy: readonly PolicyEntry[]
     return null;
   }
 
-  const merged = entry?.kind === 'merged' ? entry.merge(current, content, path) : null;
+  // A merge would write back what decoding lost of a file that is not UTF-8.
+  const merged = entry?.kind === 'merged' && isString(current)
+    ? entry.merge(current, textOf(content), path)
+    : null;
   const next = entry?.kind === 'owned' ? content : merged;
 
   if (next === null) {
@@ -147,7 +156,7 @@ const stripsOf = (paths: ReadonlySet<string>, world: World): Change[] => {
         });
       const isStale = entry !== undefined && !paths.has(local) && !paths.has(path);
 
-      return isStale && !isNil(current) ? strippedOf(path, current, entry.strip) : null;
+      return isStale && isString(current) ? strippedOf(path, current, entry.strip) : null;
     })
     .filter((change) => {
       return change !== null;
@@ -166,11 +175,9 @@ const importsOf = (strips: readonly Change[], world: World): Change[] => {
       return posix.join(dir, 'CLAUDE.md');
     })
     .filter((path) => {
-      const text = world
-        .get(path)
-        ?.trim();
+      const text = world.get(path);
 
-      return text === AGENTS_IMPORT;
+      return isString(text) && text.trim() === AGENTS_IMPORT;
     })
     .map(removalOf);
 };

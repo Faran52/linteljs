@@ -1,3 +1,5 @@
+import { type Content } from '@utils/contentUtils';
+
 // With no kind the run asks before it replaces the file, as it does for a path no entry matches.
 interface AskedPolicyEntry {
   readonly pattern: string;
@@ -17,8 +19,8 @@ interface MergedPolicyEntry {
 
 export type PolicyEntry = AskedPolicyEntry | PlainPolicyEntry | MergedPolicyEntry;
 
-// Each Tree path's text on disk, null where the file is absent, and the text of each file of ours found there.
-export type World = ReadonlyMap<string, string | null>;
+// What each Tree path holds on disk, null where the file is absent, and what each file of ours found there does.
+export type World = ReadonlyMap<string, Content | null>;
 
 // The path names the file in an error. Null where it cannot keep the project's part: the run asks, as for a file no
 // entry matches.
@@ -35,7 +37,7 @@ export interface StripEntry {
 export interface WrittenChange {
   readonly kind: 'create' | 'update' | 'conflict';
   readonly path: string;
-  readonly content: string;
+  readonly content: Content;
   readonly needsApproval: boolean;
   // The file a conflict moves aside, where that is not the one at `path`.
   readonly replaces?: string;

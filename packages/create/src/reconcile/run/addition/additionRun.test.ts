@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest';
 
+import { textOf } from '@utils/contentUtils';
+
 import { type Tree, type TreeWrite } from '../../../verify/constants';
 import { type World } from '../../types';
 
@@ -81,7 +83,7 @@ it('adds to the root package.json only what it lacks', () => {
   });
   const world: World = new Map([['package.json', current]]);
   const [change] = additionRun(tree, world, 'apps/mobile');
-  const written = change?.kind === 'update' ? change.content : '';
+  const written = change?.kind === 'update' ? textOf(change.content) : '';
   const manifest: unknown = JSON.parse(written);
 
   expect(manifest).toStrictEqual({

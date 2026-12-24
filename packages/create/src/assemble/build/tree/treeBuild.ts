@@ -9,8 +9,10 @@ import {
 
 import { type Host } from '@config/types';
 
+import { type Content, textOf } from '@utils/contentUtils';
+
 import { type Answered, type Question } from '@choices/read/manifest/manifestReader';
-import { readIfPresent } from '@disk';
+import { contentIfPresent } from '@disk';
 import {
   type Plan,
   type PlannedProject,
@@ -63,6 +65,8 @@ import {
   managerFilesOf,
   packageJsonOf,
   playwrightConfiguredOf,
+  rewrittenAt,
+  rewrittenOf,
   writeOf,
 } from './utils/generatedUtils';
 import { isShippedFor } from './utils/pluginUtils';
@@ -77,7 +81,11 @@ import {
   workspaceWritesOf,
 } from './utils/workspaceUtils';
 
-export type TextReader = (path: string) => Promise<string | null>;
+export type ContentReader = (path: string) => Promise<Content | null>;
+
+interface ReadFile extends TextFile {
+  content: Content;
+}
 
 // The project folder, then every folder the answers pick, layers then the shell in read order, and the share folded
 // over those.
@@ -148,21 +156,22 @@ const factsOf = (share: Share): Given => {
   return Object.fromEntries(entries);
 };
 
-const textFilesOf = async (files: readonly DrawnFile[], read: TextReader): Promise<TextFile[]> => {
+const readFilesOf = async (files: readonly DrawnFile[], read: ContentReader): Promise<ReadFile[]> => {
   const reads = files
     .map(async (file) => {
-      const text = await read(file.source);
+      const content = await read(file.source);
 
-      if (text === null) {
+      if (content === null) {
         throw new Error(`${file.source} is gone`);
       }
 
-      const textFile: TextFile = {
+      const readFile: ReadFile = {
         ...file,
-        text,
+        content,
+        text: textOf(content),
       };
 
-      return textFile;
+      return readFile;
     });
 
   return await Promise.all(reads);
@@ -345,16 +354,16 @@ export const selectionOf = async (
   return selection;
 };
 
-const unplacedOf = async (drawn: readonly Drawn[], read: TextReader): Promise<TreeWrite[]> => {
-  const texts = await textFilesOf(filesOf(drawn), read);
+const unplacedOf = async (drawn: readonly Drawn[], read: ContentReader): Promise<TreeWrite[]> => {
+  const files = await readFilesOf(filesOf(drawn), read);
 
-  return texts
+  return files
     .map(({
       path,
-      text,
+      content,
       source,
     }) => {
-      return writeOf(path, text, source);
+      return writeOf(path, content, source);
     });
 };
 
@@ -362,26 +371,17 @@ const projectWritesOf = async (
   project: Drawn,
   { typeSafety }: Answered,
   { nodeVersion }: Host,
-  read: TextReader,
+  read: ContentReader,
 ): Promise<TreeWrite[]> => {
   const writes = await unplacedOf([project], read);
 
-  return writes
-    .map((write) => {
-      if (write.path === CHECKER_PATH) {
-        const content = bannedPatternsWriter(write.content, typeSafety);
+  const checked = rewrittenAt(writes, CHECKER_PATH, (text) => {
+    return bannedPatternsWriter(text, typeSafety);
+  });
 
-        return writeOf(write.path, content, write.source);
-      }
-
-      if (write.path === CI_WORKFLOW_PATH) {
-        const content = ciWorkflowWriter(write.content, nodeVersion);
-
-        return writeOf(write.path, content, write.source);
-      }
-
-      return write;
-    });
+  return rewrittenAt(checked, CI_WORKFLOW_PATH, (text) => {
+    return ciWorkflowWriter(text, nodeVersion);
+  });
 };
 
 const localisedOf = (writes: readonly TreeWrite[], share: Share, { mocking }: Answered): readonly TreeWrite[] => {
@@ -399,9 +399,9 @@ const localisedOf = (writes: readonly TreeWrite[], share: Share, { mocking }: An
         return write;
       }
 
-      const content = localeWriter(write.content, mocking);
-
-      return writeOf(write.path, content, write.source);
+      return rewrittenOf(write, (text) => {
+        return localeWriter(text, mocking);
+      });
     });
 };
 
@@ -415,16 +415,9 @@ const standardOf = (writes: readonly TreeWrite[], share: Share, answers: Answere
   const standard = posix.join(config, 'standard.ts');
   const agents = picksOf(answers, 'agents');
 
-  return writes
-    .map((write) => {
-      if (write.path !== standard) {
-        return write;
-      }
-
-      const content = standardPathsWriter(write.content, agents);
-
-      return writeOf(write.path, content, write.source);
-    });
+  return rewrittenAt(writes, standard, (text) => {
+    return standardPathsWriter(text, agents);
+  });
 };
 
 const isSource = ({ path }: TreeWrite): boolean => {
@@ -439,7 +432,7 @@ const projectBuild = async (
     workspace,
   }: Selection,
   project: ProjectSelection,
-  read: TextReader,
+  read: ContentReader,
 ): Promise<ProjectBuilt> => {
   const {
     name,
@@ -449,11 +442,11 @@ const projectBuild = async (
     share,
     answers,
   } = project;
-  const layerTexts = await textFilesOf(filesOf(layers), read);
+  const layerFiles = await readFilesOf(filesOf(layers), read);
   // A shell without layer files may carry no place to parse.
-  const placedFiles = layerTexts.length === 0 ? [] : filesPlace(layerTexts, share);
-  const placed = zipWith(placedFiles, layerTexts, (file, { text }) => {
-    return writeOf(file.path, file.text ?? text, file.source);
+  const placedFiles = layerFiles.length === 0 ? [] : filesPlace(layerFiles, share);
+  const placed = zipWith(placedFiles, layerFiles, (file, { content }) => {
+    return writeOf(file.path, file.text ?? content, file.source);
   });
   const suited = playwrightConfiguredOf(placed, share);
   const localised = localisedOf(suited, share, answers);
@@ -488,7 +481,7 @@ const workspaceBuild = async (
   host: Host,
   workspace: WorkspaceRead,
   projects: readonly ProjectSelection[],
-  read: TextReader,
+  read: ContentReader,
 ): Promise<TreeWrite[]> => {
   const rootFiles = await unplacedOf([workspace.root], read);
 
@@ -540,7 +533,7 @@ const treeProjectOf = ({
 // the README at the root.
 export const selectionBuild = async (
   selection: Selection,
-  read: TextReader = readIfPresent,
+  read: ContentReader = contentIfPresent,
 ): Promise<Tree> => {
   const {
     host,
@@ -566,7 +559,7 @@ export const selectionBuild = async (
       return memberWritesOf(project, projectFiles);
     });
   const located = [...members, ...namedOf(atRoot, host.name, host.packageName)];
-  const ruleTexts = await textFilesOf(rules.files, read);
+  const ruleTexts = await readFilesOf(rules.files, read);
   const agentWrites = agentWritesOf(projects, host.packageManager, ruleTexts, located);
   const readme = readmeWriteOf(host, questions, projects, located);
   const tree: Tree = {

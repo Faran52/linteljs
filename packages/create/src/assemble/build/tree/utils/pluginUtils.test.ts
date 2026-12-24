@@ -9,6 +9,7 @@ import {
 
 import { type Agent } from '@config/vocabulary';
 
+import { textOf } from '@utils/contentUtils';
 import { keysOf } from '@utils/objectUtils';
 
 import { TEMPLATES_ROOT } from '@disk';
@@ -62,7 +63,7 @@ const wiredFor = (agent: Agent): string[] => {
 
   return agentWritesOf([project], 'pnpm', RULES, [])
     .flatMap(({ content }) => {
-      const scripts = content.match(/hooks\/\w+Hook\.ts/gu) ?? [];
+      const scripts = textOf(content).match(/hooks\/\w+Hook\.ts/gu) ?? [];
 
       return scripts
         .map((script) => {

@@ -1,4 +1,4 @@
-import { isNil } from 'es-toolkit';
+import { isString } from 'es-toolkit';
 
 import { isShare } from '@assemble/utils/shareUtils';
 
@@ -33,8 +33,8 @@ export const bunCatalogIn = (text: string, path: string): Ranges => {
 export const catalogRangesIn = (world: World): Ranges => {
   const settings = world.get('pnpm-workspace.yaml');
   const manifest = world.get('package.json');
-  const pnpm = isNil(settings) ? [] : pnpmCatalogIn(settings);
-  const bun = isNil(manifest) ? [] : bunCatalogIn(manifest, 'package.json');
+  const pnpm = isString(settings) ? pnpmCatalogIn(settings) : [];
+  const bun = isString(manifest) ? bunCatalogIn(manifest, 'package.json') : [];
 
   return new Map([...pnpm, ...bun]);
 };

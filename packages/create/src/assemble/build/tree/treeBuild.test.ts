@@ -21,6 +21,7 @@ import {
 import { type Host } from '@config/types';
 import { type Layout, QUESTIONS as VOCABULARY } from '@config/vocabulary';
 
+import { type Content, textOf } from '@utils/contentUtils';
 import {
   isJsonObject,
   keysOf,
@@ -69,23 +70,24 @@ interface Manifest {
 const vanished = new Set<string>();
 
 const contentOf = (tree: Tree, path: string): string | undefined => {
-  return tree.writes
+  const found = tree.writes
     .find((write) => {
       return write.path === path;
-    })
-    ?.content;
+    });
+
+  return found === undefined ? undefined : textOf(found.content);
 };
 
 vi.mock('@disk', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@disk')>();
 
-  const readIfPresent = async (path: string): Promise<string | null> => {
-    return vanished.has(path) ? null : await actual.readIfPresent(path);
+  const contentIfPresent = async (path: string): Promise<Content | null> => {
+    return vanished.has(path) ? null : await actual.contentIfPresent(path);
   };
 
   const mocked = {
     ...actual,
-    readIfPresent,
+    contentIfPresent,
   };
 
   return mocked;
@@ -438,6 +440,31 @@ describe('treeBuild on a crafted shell', () => {
       RECORD,
       README,
     ]);
+  });
+
+  it.each<Layout>(['single', 'monorepo'])('carries the images of a %s tree as their bytes', async (layout) => {
+    const bytes = Buffer.from([
+      0x89,
+      0x50,
+      0xFF,
+    ]);
+    await writeFile(join(root, 'kit/ui/logo.png'), bytes);
+    await writeFile(join(root, 'shells/demo/base/icon.png'), bytes);
+
+    const tree = await treeBuild(root, QUESTIONS, craftedOf('demo', {
+      target: 'demo',
+      styling: 'extra',
+      testing: 'vitest',
+    }, layout), RECORD);
+    const images = tree.writes
+      .filter(({ path }) => {
+        return path.endsWith('.png');
+      })
+      .map(({ content }) => {
+        return content;
+      });
+
+    expect(images).toEqual([bytes, bytes]);
   });
 
   it('writes each keyed generated file from the folded share, in folder order without repeats', async () => {
@@ -813,7 +840,7 @@ describe.each([
       });
     const twinned = locales
       .filter(({ content }) => {
-        return content.includes('Msw"');
+        return textOf(content).includes('Msw"');
       });
 
     expect(locales).toHaveLength(3);
@@ -828,7 +855,7 @@ describe.each([
         const template = await readFile(source, 'utf8');
         const lines = new Set(template.split('\n'));
 
-        return content
+        return textOf(content)
           .split('\n')
           .filter((line) => {
             return !lines.has(line) && !line.startsWith('  "contact');
@@ -931,13 +958,10 @@ it.each([
     .find(({ path }) => {
       return path === 'eslint.config.ts';
     });
-  const packageJson = tree.writes
-    .find(({ path }) => {
-      return path === 'package.json';
-    });
+  const packageJson = contentOf(tree, 'package.json');
   const linted = paths.includes('stylelint.config.js');
-  const stylexPlugin = packageJson?.content.includes('"@stylexjs/unplugin"');
-  const mswInit = packageJson?.content.includes('msw init');
+  const stylexPlugin = packageJson?.includes('"@stylexjs/unplugin"');
+  const mswInit = packageJson?.includes('msw init');
 
   expect(eslintConfig?.content).toContain('framework: \'vue\'');
   expect(gitignore?.content).toContain('coverage/\n*.tsbuildinfo\ndist\ndist-ssr\n*.local\n');
@@ -998,13 +1022,10 @@ it.each([
     .find(({ path }) => {
       return path === 'eslint.config.ts';
     });
-  const packageJson = tree.writes
-    .find(({ path }) => {
-      return path === 'package.json';
-    });
+  const packageJson = contentOf(tree, 'package.json');
   const linted = paths.includes('stylelint.config.js');
-  const stylexPlugin = packageJson?.content.includes('"@stylexjs/unplugin"');
-  const mswInit = packageJson?.content.includes('msw init');
+  const stylexPlugin = packageJson?.includes('"@stylexjs/unplugin"');
+  const mswInit = packageJson?.includes('msw init');
 
   expect(eslintConfig?.content).toContain('framework: \'solid\'');
   expect(gitignore?.content).toContain('coverage/\n*.tsbuildinfo\ndist\ndist-ssr\n*.local\n');
@@ -1063,13 +1084,10 @@ it.each([
     .find(({ path }) => {
       return path === 'eslint.config.ts';
     });
-  const packageJson = tree.writes
-    .find(({ path }) => {
-      return path === 'package.json';
-    });
+  const packageJson = contentOf(tree, 'package.json');
   const linted = paths.includes('stylelint.config.js');
-  const stylexPlugin = packageJson?.content.includes('"@stylexjs/unplugin"');
-  const mswInit = packageJson?.content.includes('msw init');
+  const stylexPlugin = packageJson?.includes('"@stylexjs/unplugin"');
+  const mswInit = packageJson?.includes('msw init');
 
   expect(eslintConfig?.content).toContain('framework: \'next\'');
   const nextIgnores = [
@@ -1749,7 +1767,7 @@ it.each([
       return path.startsWith('manifest.');
     })
     .map(({ path, content }) => {
-      const entry: [string, string] = [path, content];
+      const entry: [string, string] = [path, textOf(content)];
 
       return entry;
     });
@@ -1763,12 +1781,9 @@ it('allows the builds the angular-cli shell carries in its pnpm-workspace.yaml',
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'angular-cli');
   const plan = plannedOf(questions, catalog, { target: 'angular-cli' }, 'demo-app');
   const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
-  const workspace = tree.writes
-    .find(({ path }) => {
-      return path === 'pnpm-workspace.yaml';
-    });
-  const allowBuilds = workspace?.content
-    .split('\n\n')
+  const workspace = contentOf(tree, 'pnpm-workspace.yaml');
+  const allowBuilds = workspace
+    ?.split('\n\n')
     .find((block) => {
       return block.startsWith('allowBuilds:');
     });
@@ -1792,12 +1807,9 @@ it('allows the builds the common share carries in a shell that names none', asyn
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'typescript');
   const plan = plannedOf(questions, catalog, { target: 'typescript' }, 'demo-app');
   const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
-  const workspace = tree.writes
-    .find(({ path }) => {
-      return path === 'pnpm-workspace.yaml';
-    });
-  const allowBuilds = workspace?.content
-    .split('\n\n')
+  const workspace = contentOf(tree, 'pnpm-workspace.yaml');
+  const allowBuilds = workspace
+    ?.split('\n\n')
     .find((block) => {
       return block.startsWith('allowBuilds:');
     });
@@ -2539,7 +2551,9 @@ const packageJsonsOf = (tree: Tree): Share[] => {
       return path.endsWith('package.json');
     })
     .map(({ content }) => {
-      return shareParsed(content);
+      const text = textOf(content);
+
+      return shareParsed(text);
     });
 };
 
@@ -2650,7 +2664,7 @@ it.each(PLAIN_CASES)('writes plain versions and no catalog for %s in a %s layout
   const ranges = packageJsons.flatMap(rangesOf);
   const catalogued = tree.writes
     .filter(({ content }) => {
-      return content.includes('catalog');
+      return textOf(content).includes('catalog');
     });
 
   expect(ranges).not.toContain('catalog:');
@@ -2773,7 +2787,7 @@ it.each(RECORDING_MANAGERS)('records %s and the node floor at a monorepo root on
       return path !== 'package.json' && path.endsWith('package.json');
     })
     .map(({ content }) => {
-      const packageJson = shareParsed(content);
+      const packageJson = shareParsed(textOf(content));
 
       return pick(packageJson, RECORDED_FIELDS);
     });
@@ -2791,7 +2805,7 @@ const privateModulesOf = (tree: Tree): string[] => {
         return false;
       }
 
-      const { type, private: isPrivate } = shareParsed(content);
+      const { type, private: isPrivate } = shareParsed(textOf(content));
 
       return type === 'module' && isPrivate === true;
     })

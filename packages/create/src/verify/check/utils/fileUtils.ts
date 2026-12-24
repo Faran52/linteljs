@@ -1,12 +1,14 @@
 import { posix } from 'node:path';
 
+import { textOf } from '@utils/contentUtils';
+
 import { stringsOf } from '@assemble/utils/shareUtils';
 
 import { EXTENSIONS, type Tree } from '../../constants';
 
 export type Files = ReadonlyMap<string, string>;
 
-// Every written path with its content, and every path a share's generator writes later, empty.
+// Every written path with its text, and every path a share's generator writes later, empty.
 export const filesOf = (tree: Tree): Files => {
   const generated = tree.projects
     .flatMap(({ dir, shares }) => {
@@ -22,7 +24,7 @@ export const filesOf = (tree: Tree): Files => {
     });
   const written = tree.writes
     .map((write) => {
-      const entry: [string, string] = [write.path, write.content];
+      const entry: [string, string] = [write.path, textOf(write.content)];
 
       return entry;
     });

@@ -1,4 +1,4 @@
-import { isNil } from 'es-toolkit';
+import { isString } from 'es-toolkit';
 
 import { parsedAs } from '@utils/objectUtils';
 
@@ -30,7 +30,7 @@ export const pinsOf = ({ shares }: TreeProject): Pins => {
 // The ranges the project's package.json on disk lists; none where it has none to read.
 export const listedIn = (world: World, dir: string): Pins => {
   const text = world.get(`${dir}/package.json`);
-  const manifest: Share | null = isNil(text) ? null : parsedAs(text, isShare);
+  const manifest: Share | null = isString(text) ? parsedAs(text, isShare) : null;
   const listed: Pins = manifest === null
     ? {}
     : {

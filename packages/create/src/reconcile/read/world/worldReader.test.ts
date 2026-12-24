@@ -18,7 +18,7 @@ import {
   vi,
 } from 'vitest';
 
-import { readIfPresent } from '@disk';
+import { contentIfPresent } from '@disk';
 
 import { type Tree } from '../../../verify/constants';
 
@@ -28,7 +28,7 @@ vi.mock('@disk', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@disk')>();
   const mocked = {
     ...actual,
-    readIfPresent: vi.fn<(path: string) => Promise<string | null>>(),
+    contentIfPresent: vi.fn<(path: string) => Promise<string | null>>(),
   };
 
   return mocked;
@@ -84,8 +84,8 @@ describe('worldReader', () => {
     expect(read.mock.calls).toStrictEqual([['/work/app/package.json'], ['/work/app/apps/web/src/a.ts']]);
   });
 
-  it('reads through readIfPresent by default', async () => {
-    vi.mocked(readIfPresent).mockImplementation(fake);
+  it('reads through contentIfPresent by default', async () => {
+    vi.mocked(contentIfPresent).mockImplementation(fake);
     const world = await worldReader(TREE, ROOT);
     const text = world.get('package.json');
 

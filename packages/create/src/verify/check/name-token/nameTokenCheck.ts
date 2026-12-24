@@ -1,3 +1,5 @@
+import { textOf } from '@utils/contentUtils';
+
 import {
   type Finding,
   NAME_TOKEN,
@@ -7,7 +9,7 @@ import {
 export const nameTokenCheck = (tree: Tree): Finding[] => {
   return tree.writes
     .filter((write) => {
-      return write.content.includes(NAME_TOKEN);
+      return textOf(write.content).includes(NAME_TOKEN);
     })
     .map((write) => {
       const finding: Finding = {

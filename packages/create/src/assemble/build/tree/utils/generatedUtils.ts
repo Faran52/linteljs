@@ -4,6 +4,8 @@ import { isString } from 'es-toolkit';
 
 import { type Host, type Language } from '@config/types';
 
+import { type Content } from '@utils/contentUtils';
+
 import { LANGUAGES } from '@answers';
 import { type Answered, type Question } from '@choices/read/manifest/manifestReader';
 
@@ -55,7 +57,7 @@ interface KeyedWriter {
   writer: (share: Share) => string;
 }
 
-export const writeOf = (path: string, content: string, source: string): TreeWrite => {
+export const writeOf = (path: string, content: Content, source: string): TreeWrite => {
   const write: TreeWrite = {
     path,
     content,
@@ -63,6 +65,33 @@ export const writeOf = (path: string, content: string, source: string): TreeWrit
   };
 
   return write;
+};
+
+export const rewrittenOf = (write: TreeWrite, rewrite: (text: string) => string): TreeWrite => {
+  const {
+    path,
+    content,
+    source,
+  } = write;
+
+  if (!isString(content)) {
+    return write;
+  }
+
+  const rewritten = rewrite(content);
+
+  return writeOf(path, rewritten, source);
+};
+
+export const rewrittenAt = (
+  writes: readonly TreeWrite[],
+  path: string,
+  rewrite: (text: string) => string,
+): TreeWrite[] => {
+  return writes
+    .map((write) => {
+      return write.path === path ? rewrittenOf(write, rewrite) : write;
+    });
 };
 
 const eslintConfigOf = (share: Share): string => {
@@ -168,16 +197,9 @@ export const expoConfiguredOf = (
   const isLocalised = picksOf(answers, 'languages').length > 0;
   const languages = isLocalised ? languagesOf(answers) : [];
 
-  return writes
-    .map((write) => {
-      if (write.path !== EXPO_CONFIG_PATH) {
-        return write;
-      }
-
-      const content = expoConfigWriter(write.content, name, languages);
-
-      return writeOf(write.path, content, write.source);
-    });
+  return rewrittenAt(writes, EXPO_CONFIG_PATH, (text) => {
+    return expoConfigWriter(text, name, languages);
+  });
 };
 
 export const playwrightConfiguredOf = (
@@ -186,9 +208,9 @@ export const playwrightConfiguredOf = (
 ): readonly TreeWrite[] => {
   return writes
     .map((write) => {
-      const content = playwrightWriter(write.path, write.content, share);
-
-      return writeOf(write.path, content, write.source);
+      return rewrittenOf(write, (text) => {
+        return playwrightWriter(write.path, text, share);
+      });
     });
 };
 

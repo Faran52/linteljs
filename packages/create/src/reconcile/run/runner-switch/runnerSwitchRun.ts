@@ -1,8 +1,10 @@
 import { posix } from 'node:path';
 
-import { isNil } from 'es-toolkit';
+import { isString } from 'es-toolkit';
 
 import { type Testing } from '@config/vocabulary';
+
+import { textOf } from '@utils/contentUtils';
 
 import { type Tree } from '../../../verify/constants';
 import { type World } from '../../types';
@@ -38,11 +40,11 @@ export const runnerSwitchRun = (tree: Tree, world: World): RunnerSwitch | undefi
         });
       const current = world.get(path);
 
-      if (planned === undefined || isNil(current)) {
+      if (planned === undefined || !isString(current)) {
         return undefined;
       }
 
-      const [to] = runnersIn(planned.content, path);
+      const [to] = runnersIn(textOf(planned.content), path);
       const installed = runnersIn(current, path);
       const [from] = installed;
 
