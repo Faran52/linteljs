@@ -2,10 +2,16 @@ import { join } from 'node:path';
 
 import { isString } from 'es-toolkit';
 
+import { textOf } from '@utils/contentUtils';
+
 import { contentIfPresent, entryExists } from '@disk';
 
 import { type Tree } from '../../../verify/constants';
-import { TOOLING_TSCONFIG, TSCONFIG } from '../../run/tsconfig/constants';
+import {
+  BUILD_TSCONFIG,
+  TOOLING_TSCONFIG,
+  TSCONFIG,
+} from '../../run/tsconfig/constants';
 import { aliasFoldersOf } from '../../run/tsconfig/utils/aliasUtils';
 import { isSolution } from '../../run/tsconfig/utils/inputUtils';
 import { type Tsconfigs } from '../../types';
@@ -62,10 +68,12 @@ export const tsconfigsReader = async (root: string, tree: Tree): Promise<Tsconfi
     }
   }
 
+  const build = await contentIfPresent(join(root, BUILD_TSCONFIG));
   const found: Tsconfigs = {
     texts,
     folders: present,
     listed: isWhole ? files : null,
+    build: build === null ? null : textOf(build),
   };
 
   return found;

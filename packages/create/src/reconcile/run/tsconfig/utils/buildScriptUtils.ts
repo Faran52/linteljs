@@ -24,6 +24,13 @@ import {
 } from './commandUtils';
 import { gateCallRewrite } from './gateCallUtils';
 
+export interface BuildNames {
+  // What a bare `tsc -b` names.
+  readonly projects: readonly string[];
+  // Whether a config a build names already leaves ours out.
+  readonly isApart: (path: string) => boolean;
+}
+
 export interface GateCall {
   readonly name: string;
   readonly gate: string;
@@ -34,6 +41,8 @@ export interface GateCall {
 export interface BuildScripts {
   // The scripts that change, as they would read.
   readonly rewritten: Readonly<Record<string, string>>;
+  // Those that name a config they did not.
+  readonly named: readonly string[];
   // Those left as they are that may build the root config, and what it now references.
   readonly left: readonly string[];
   // Those that still run a script of the gate, which is ours now.
@@ -63,13 +72,13 @@ export const projectsOf = ({ references }: Share): string[] => {
     });
 };
 
-const isRootProject = (path: string): boolean => {
+export const isRootProject = (path: string): boolean => {
   const project = posix.normalize(path);
 
   return ROOT_PROJECTS.includes(project);
 };
 
-const commandRewrite = (command: string, projects: readonly string[]): Rewrite => {
+const commandRewrite = (command: string, { projects, isApart }: BuildNames): Rewrite => {
   const { head, rest = '' } = PLAIN_BUILD.exec(command)?.groups ?? {};
   const named = rest
     .replaceAll(BUILD_VALUE, '')
@@ -93,7 +102,7 @@ const commandRewrite = (command: string, projects: readonly string[]): Rewrite =
 
   const isElsewhere = named.length > 0 && named
     .every((path) => {
-      return PLAIN_PATH.test(path) && !isRootProject(path);
+      return PLAIN_PATH.test(path) && isApart(path);
     });
   const kept: Rewrite = {
     text: command,
@@ -103,8 +112,8 @@ const commandRewrite = (command: string, projects: readonly string[]): Rewrite =
   return kept;
 };
 
-const buildRewrite = (script: string, projects: readonly string[] | null): Rewrite => {
-  if (projects === null) {
+const buildRewrite = (script: string, names: BuildNames | null): Rewrite => {
+  if (names === null) {
     return unchangedOf(script);
   }
 
@@ -113,7 +122,7 @@ const buildRewrite = (script: string, projects: readonly string[] | null): Rewri
   };
 
   return scriptRewrite(script, isBuild, (command) => {
-    return commandRewrite(command, projects);
+    return commandRewrite(command, names);
   });
 };
 
@@ -142,18 +151,18 @@ const inlinedOf = (script: string, gates: readonly string[], scripts: Readonly<R
 /**
  * A bare `tsc -b` builds what the root references, so each names what that was before ours joined it, and a script that
  * runs the project's `typecheck` or `check` takes its text, since ours has the name. The gate's scripts check it all.
- * `projects` is null where no `tsc -b` changes, and `ours` empty where the project has our scripts already.
+ * `names` is null where no `tsc -b` changes, and `ours` empty where the project has our scripts already.
  */
 export const buildScriptsOf = (
   scripts: Readonly<Record<string, string>>,
-  projects: readonly string[] | null,
+  names: BuildNames | null,
   ours: Readonly<Record<string, string>>,
 ): BuildScripts => {
   const wider = [...WIDER_GATES.keys()]
     .filter((gate) => {
       const { [gate]: own = '' } = scripts;
 
-      return ours[gate] !== undefined && (own !== ours[gate] || buildRewrite(own, projects).text !== own);
+      return ours[gate] !== undefined && (own !== ours[gate] || buildRewrite(own, names).text !== own);
     });
   const rewrites = Object.entries(scripts)
     .filter(([name]) => {
@@ -167,11 +176,11 @@ export const buildScriptsOf = (
             ?.test(name);
         });
       const inlined = inlinedOf(script, gates, scripts);
-      const { text, isLeft } = buildRewrite(inlined.text, projects);
+      const { text, isLeft } = buildRewrite(inlined.text, names);
       const calls = inlined.calls
         .map((gate) => {
           const { [gate]: own = '' } = scripts;
-          const { text: command } = buildRewrite(own, projects);
+          const { text: command } = buildRewrite(own, names);
           const call: GateCall = {
             name,
             gate,
@@ -183,6 +192,7 @@ export const buildScriptsOf = (
       const rewrite = {
         name,
         text,
+        isNamed: text !== inlined.text,
         isLeft,
         calls,
       };
@@ -200,6 +210,13 @@ export const buildScriptsOf = (
     });
   const built: BuildScripts = {
     rewritten: Object.fromEntries(changed),
+    named: rewrites
+      .filter(({ isNamed }) => {
+        return isNamed;
+      })
+      .map(({ name }) => {
+        return name;
+      }),
     left: rewrites
       .filter(({ isLeft }) => {
         return isLeft;

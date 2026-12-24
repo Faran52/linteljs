@@ -76,4 +76,6 @@ export interface Tsconfigs {
   readonly folders: ReadonlySet<string>;
   // What TypeScript reads under a root config with files of its own, and null where that or a config is not known.
   readonly listed: readonly string[] | null;
+  // The text of its tsconfig.build.json.
+  readonly build: string | null;
 }

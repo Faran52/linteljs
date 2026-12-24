@@ -69,12 +69,14 @@ const tsconfigsOf = (
   texts: Record<string, string>,
   folders: string[] = [],
   listed: Tsconfigs['listed'] = [],
+  build: Tsconfigs['build'] = null,
 ): Tsconfigs => {
   const entries = Object.entries(texts);
   const tsconfigs: Tsconfigs = {
     texts: new Map(entries),
     folders: new Set(folders),
     listed,
+    build,
   };
 
   return tsconfigs;
@@ -86,8 +88,9 @@ const ranOn = (
   folders: string[] = [],
   tracked: string[] = [],
   listed: Tsconfigs['listed'] = [],
+  build: Tsconfigs['build'] = null,
 ) => {
-  const outline = tsconfigRun(TREE, world, tsconfigsOf(texts, folders, listed), tracked);
+  const outline = tsconfigRun(TREE, world, tsconfigsOf(texts, folders, listed, build), tracked);
   const contents = outline.tree.writes
     .map(({ path, content }) => {
       const entry: [string, string] = [path, textOf(content)];
@@ -447,8 +450,8 @@ describe('TypeScript no config of the project takes in', () => {
   });
 
   it.each([
-    'tsc -b',
-    'vue-tsc --build && vite build',
+    'tsc -b .',
+    'tsc -b && tsc -b tsconfig.other.json',
     'tsc --noEmit -b',
   ])('stays out where %s builds it', (build) => {
     const world = scriptsOf({
@@ -598,12 +601,41 @@ describe('TypeScript no config of the project takes in', () => {
     expect(calling).toStrictEqual([]);
   });
 
-  it('leaves the build of a root with files as it is', () => {
-    const { builds, notices } = ranOn(LIBRARY_ALONE, scriptsOf({ build: 'tsc -b' }), [], TRACKED, LISTED);
-    const notice = notices.get('tsconfig.json');
+  it('gives the build of a root with files a config of its own, once', () => {
+    const {
+      builds,
+      calling,
+      contents,
+      found,
+      uncovered,
+    } = ranOn(LIBRARY_ALONE, scriptsOf({ build: 'tsc -b' }), [], TRACKED, LISTED);
+    const { include } = configIn(contents, 'tsconfig.linteljs.json');
+    const build = configIn(contents, 'tsconfig.build.json');
+    const text = contents['tsconfig.build.json'] ?? '';
+    const again = ranOn(LIBRARY_ALONE, scriptsOf(builds), [], TRACKED, LISTED, text);
+    const kept = again.found.get('tsconfig.build.json');
+    const isFound = found.has('tsconfig.build.json');
 
-    expect(builds).toStrictEqual({});
-    expect(notice).not.toContain('stays as it is');
+    expect(builds).toStrictEqual({ build: 'tsc -b tsconfig.build.json' });
+
+    expect(build).toStrictEqual({
+      extends: './tsconfig.json',
+      compilerOptions: { tsBuildInfoFile: './dist/tsconfig.tsbuildinfo' },
+    });
+
+    expect(include).toContain('tests/**/*');
+    expect(uncovered).toStrictEqual([]);
+    expect(isFound).toBe(false);
+
+    expect(calling).toStrictEqual([
+      'tsconfig.build.json is what your build reads now, with the files and options of tsconfig.json. That one serves '
+      + 'lint and your editor, and leads them to the files your build leaves out.',
+    ]);
+
+    expect(again.builds).toStrictEqual({});
+    expect(again.calling).toStrictEqual([]);
+    expect(again.contents).not.toHaveProperty(['tsconfig.build.json']);
+    expect(kept).toBe(text);
   });
 
   it('is read under the root where that references nothing of the project', () => {

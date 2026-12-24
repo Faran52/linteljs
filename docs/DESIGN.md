@@ -978,11 +978,16 @@ on disk, and `apply/` writes the difference.
   its `jsx`, `paths`, `lib` and `types`. Under a root with files, one its source imports must stay out (TS6305), so the
   project's own `tsc --listFilesOnly` says what is read, or `vue-tsc`, which follows a component. Our reading of `include`
   cannot see an import, and without the project's packages nothing is covered and the run says so. Under a root that only
-  references others, the linter looks at what each `include` names and not at imports, so that reading is the answer. A
-  root with files that a script builds with `tsc -b` covers nothing: a composite config refuses the source `tests/`
-  imports (TS6307), and holding that source too fails the root (TS6305). A folder with a `tsconfig.json` answers for itself.
-  Naming the root's references cannot open that case, since the root itself has files to build: it would take a second
-  config for the build, which moves the build's `.tsbuildinfo`.
+  references others, the linter looks at what each `include` names and not at imports, so that reading is the answer. A folder with a
+  `tsconfig.json` answers for itself.
+- A root with files that a script builds with `tsc -b` gets a `tsconfig.build.json` (`splitUtils.ts`), and the scripts
+  name it. TypeScript would build the reference to our config too, and a composite one refuses the source `tests/`
+  imports (TS6307), while holding that source as well fails the root (TS6305). The new config extends the root, so it has
+  its files and options, and repeats the project's `references`, which are not inherited. It names the root's
+  `.tsbuildinfo`, which TypeScript would call after the config, so the build writes the same files as before and no
+  ignore line has to follow. The root's `include` stays, so a plain `tsc`, tsup, tsdown, Next or a declaration plugin
+  that reads the root sees no test. Where a script names the root or another config, cannot be read, or the project has
+  a `tsconfig.build.json` that a bare build does not name, nothing is split or covered and the run says so.
 - Where the root only references others, a bare `tsc -b` in a script would now build `tsconfig.linteljs.json` too, and a
   type error in a test would stop a build that passed. `tsconfig.json` serves lint and the editor, and a build names its
   own configs, so the run writes what the root referenced before into the command (`buildScriptUtils.ts`). That goes for

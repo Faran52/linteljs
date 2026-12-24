@@ -6,12 +6,9 @@ import {
   union,
 } from 'es-toolkit';
 
-import { type Content, textOf } from '@utils/contentUtils';
-import { parsedAs } from '@utils/objectUtils';
+import { textOf } from '@utils/contentUtils';
 
-import { CONFIG_PATH } from '@answers/constants';
 import {
-  isShare,
   type Share,
   stringRecordOf,
 } from '@assemble/utils/shareUtils';
@@ -27,10 +24,9 @@ import {
   tsconfigOf,
 } from '../../utils/tsconfigUtils';
 import { isBirthOnly } from '../changes/changesRun';
-import { MANIFEST } from '../standard/constants';
 
 import {
-  BUILDS_REFERENCES,
+  BUILD_TSCONFIG,
   GLOBAL_TYPES,
   LINT_CONFIG,
   ROOT_CONFIGS,
@@ -39,12 +35,7 @@ import {
   TSCONFIG,
 } from './constants';
 import { aliasesFor } from './utils/aliasUtils';
-import {
-  type BuildScripts,
-  buildScriptsOf,
-  type GateCall,
-  projectsOf,
-} from './utils/buildScriptUtils';
+import { type BuildScripts } from './utils/buildScriptUtils';
 import {
   type Configs,
   isInput,
@@ -60,14 +51,13 @@ import {
   toolingOf,
   withTooling,
 } from './utils/mergeUtils';
+import {
+  builtScripts,
+  namingOf,
+  packageJsonOf,
+} from './utils/namingUtils';
 import { outsideOf } from './utils/outsideUtils';
-
-interface Naming {
-  readonly rewritten: BuildScripts['rewritten'];
-  readonly left: BuildScripts['left'];
-  // What the run says of a build that still runs a script of the gate.
-  readonly calling: readonly string[];
-}
+import { splitOf } from './utils/splitUtils';
 
 export interface TsconfigOutline {
   // Ours, with each tsconfig as it would stand in this project.
@@ -161,13 +151,6 @@ const noticeOf = (
   return `${path} keeps your build settings, and ${parts.join('; ')}.${unnamed}${lost}`;
 };
 
-// `tsc` alone checks nothing in a config that only references others.
-const builtScripts = (content: Content): string => {
-  const text = textOf(content);
-
-  return text.replaceAll('tsc --noEmit', 'tsc -b --noEmit');
-};
-
 const withWrites = (tree: Tree, writes: readonly TreeWrite[], isBuilt: boolean): Tree => {
   const paths = writes
     .map(({ path }) => {
@@ -228,81 +211,6 @@ const isRootExtended = (configs: Configs): boolean => {
     });
 };
 
-const packageJsonOf = (world: World): Share => {
-  const text = textOf(world.get(MANIFEST));
-
-  return parsedAs(text, isShare) ?? {};
-};
-
-// Ours takes the place of a `typecheck`.
-const buildersOf = (world: World): string[] => {
-  const manifest = packageJsonOf(world);
-  const scripts = stringRecordOf(manifest, 'scripts');
-
-  return Object.entries(scripts)
-    .filter(([name, command]) => {
-      return name !== 'typecheck' && BUILDS_REFERENCES.test(command);
-    })
-    .map(([name]) => {
-      return name;
-    });
-};
-
-const callNoticeOf = ({
-  name,
-  gate,
-  command,
-}: GateCall): string => {
-  const effect = gate === 'check'
-    ? 'runs your build in turn, so the two never end'
-    : 'may check more, such as your tests, so a type error there stops it';
-
-  return `Your ${name} script runs ${gate}, which is linteljs's now and ${effect}. Put `
-    + `\`${command}\`, which it ran before, in the place of the call.`;
-};
-
-// None in a project a run has been through, whose scripts of those names are ours.
-const gateScriptsOf = (tree: Tree, world: World, isBuilt: boolean): Record<string, string> => {
-  const record = world.get(CONFIG_PATH);
-  const write = tree.writes
-    .find(({ path }) => {
-      return path === MANIFEST;
-    });
-
-  if (!isNil(record) || write === undefined) {
-    return {};
-  }
-
-  const content = isBuilt ? builtScripts(write.content) : write.content;
-  const ours: World = new Map([[MANIFEST, content]]);
-  const manifest = packageJsonOf(ours);
-
-  return stringRecordOf(manifest, 'scripts');
-};
-
-const namingOf = (tree: Tree, world: World, root: Share): Naming => {
-  const manifest = packageJsonOf(world);
-  const scripts = stringRecordOf(manifest, 'scripts');
-  const isBuilt = isSolution(root);
-  const projects = isBuilt ? projectsOf(root) : null;
-  const ours = gateScriptsOf(tree, world, isBuilt);
-  const {
-    rewritten,
-    left,
-    calls,
-  } = buildScriptsOf(scripts, projects, ours);
-  const naming: Naming = {
-    rewritten,
-    left,
-    calling: calls
-      .map((call) => {
-        return callNoticeOf(call);
-      }),
-  };
-
-  return naming;
-};
-
 // No config to keep: ours whole, less the aliases that lead nowhere here.
 const freshOf = (tree: Tree, world: World, base: Share, aliases: Share): TsconfigOutline => {
   const options = objectAt(base, 'compilerOptions', TSCONFIG);
@@ -317,7 +225,7 @@ const freshOf = (tree: Tree, world: World, base: Share, aliases: Share): Tsconfi
     compilerOptions,
   };
   const write = writeOf(TSCONFIG, serializedOf(fresh));
-  const { rewritten, calling } = namingOf(tree, world, {});
+  const { rewritten, calling } = namingOf(tree, world, null);
   const outline: TsconfigOutline = {
     tree: withWrites(tree, [write], false),
     found: new Map(),
@@ -412,6 +320,16 @@ const uncoveredOf = (outside: readonly string[], builders: readonly string[], is
   return builders.length === 0 ? [] : unbuilt;
 };
 
+const SPLIT_NOTICE = `${BUILD_TSCONFIG} is what your build reads now, with the files and options of ${TSCONFIG}. That `
+  + 'one serves lint and your editor, and leads them to the files your build leaves out.';
+
+const splitWritesOf = (split: Share): TreeWrite[] => {
+  const text = serializedOf(split);
+  const writes = [writeOf(BUILD_TSCONFIG, text)];
+
+  return writes;
+};
+
 const mergedOf = (
   tree: Tree,
   world: World,
@@ -429,11 +347,26 @@ const mergedOf = (
   const ours = oursOf(tree, world, excluded);
   const outside = outsideIn(tree, configs, owners, ours, tracked, tsconfigs);
   const isBuilt = isSolution(root);
-  // TypeScript builds every config a root with files references, and refuses source that another one holds.
-  const builders = isBuilt || outside.length === 0 ? [] : buildersOf(world);
+  const {
+    builders,
+    isHeld,
+    covered,
+    split,
+    naming: {
+      rewritten,
+      left,
+      calling,
+    },
+  } = splitOf({
+    tree,
+    world,
+    tsconfigs,
+    configs,
+    root,
+    outside,
+    isToolingHeld: isToolingHeld(configs, root, ours),
+  });
   const isListed = tsconfigs.listed !== null;
-  const covered = isListed && builders.length === 0 ? outside : [];
-  const isHeld = covered.length === 0 && isToolingHeld(configs, root, ours);
   const moved = isHeld ? [] : ours;
   const aliases = aliasesFor(base, tree, world, tsconfigs);
   const strictPaths = isRootExtended(configs) ? union([TSCONFIG], owners) : owners;
@@ -446,11 +379,6 @@ const mergedOf = (
     return path === TSCONFIG && !isHeld ? withTooling(strict) : strict;
   };
 
-  const {
-    rewritten,
-    left,
-    calling,
-  } = namingOf(tree, world, root);
   const notices = new Map<string, string>();
   const writes: TreeWrite[] = [];
   const paths = union([TSCONFIG], owners);
@@ -483,14 +411,21 @@ const mergedOf = (
     : coveringOf(tooling, covered, mainOwner, configs, globalsOf(world));
   const toolingText = serializedOf(covering);
   const toolingWrite = writeOf(TOOLING_TSCONFIG, toolingText);
-  const written = isHeld ? writes : [...writes, toolingWrite];
+  const splitWrites = split === null ? [] : splitWritesOf(split);
+  const toolingWrites = isHeld ? [] : [toolingWrite];
+  const written = [
+    ...writes,
+    ...toolingWrites,
+    ...splitWrites,
+  ];
+  const { texts, build } = tsconfigs;
   const outline: TsconfigOutline = {
     tree: withWrites(tree, written, isBuilt),
-    found: tsconfigs.texts,
+    found: build === null ? texts : new Map([...texts, [BUILD_TSCONFIG, build]]),
     uncovered: uncoveredOf(outside, builders, isListed),
     notices,
     builds: rewritten,
-    calling,
+    calling: split === null ? calling : [...calling, SPLIT_NOTICE],
   };
 
   return outline;

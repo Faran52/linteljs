@@ -2,7 +2,12 @@ import { expect, it } from 'vitest';
 
 import { type Share } from '@assemble/utils/shareUtils';
 
-import { buildScriptsOf, projectsOf } from './buildScriptUtils';
+import {
+  type BuildNames,
+  buildScriptsOf,
+  isRootProject,
+  projectsOf,
+} from './buildScriptUtils';
 
 const rootOf = (...paths: string[]): Share => {
   const references = paths
@@ -19,7 +24,18 @@ const rootOf = (...paths: string[]): Share => {
   return root;
 };
 
-const ROOT = projectsOf(rootOf('./app.json', './packages/node', './tsconfig.linteljs.json'));
+const namesOf = (root: Share): BuildNames => {
+  const names: BuildNames = {
+    projects: projectsOf(root),
+    isApart: (path) => {
+      return !isRootProject(path);
+    },
+  };
+
+  return names;
+};
+
+const ROOT = namesOf(rootOf('./app.json', './packages/node', './tsconfig.linteljs.json'));
 
 it.each([
   ['tsc -b', 'tsc -b app.json packages/node'],
@@ -33,9 +49,14 @@ it.each([
   ['./node_modules/.bin/tsc -b', './node_modules/.bin/tsc -b app.json packages/node'],
   ['echo "a" \'b\' || tsc -b', 'echo "a" \'b\' || tsc -b app.json packages/node'],
 ])('has %s name what the root referenced', (build, expected) => {
-  const { rewritten, left } = buildScriptsOf({ build }, ROOT, {});
+  const {
+    rewritten,
+    named,
+    left,
+  } = buildScriptsOf({ build }, ROOT, {});
 
   expect(rewritten).toStrictEqual({ build: expected });
+  expect(named).toStrictEqual(['build']);
   expect(left).toStrictEqual([]);
 });
 
@@ -73,6 +94,7 @@ it.each([
 
   expect(built).toStrictEqual({
     rewritten: {},
+    named: [],
     left: [],
     calls: [],
   });
@@ -172,8 +194,8 @@ it.each<[string, Share]>([
   ['no list', { references: 'app.json' }],
   ['a path that needs quotes', rootOf('./my app.json')],
 ])('leaves the build of a root that references %s', (_, root) => {
-  const projects = projectsOf(root);
-  const { rewritten, left } = buildScriptsOf({ build: 'tsc -b' }, projects, {});
+  const names = namesOf(root);
+  const { rewritten, left } = buildScriptsOf({ build: 'tsc -b' }, names, {});
 
   expect(rewritten).toStrictEqual({});
   expect(left).toStrictEqual(['build']);

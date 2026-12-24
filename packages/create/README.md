@@ -212,8 +212,10 @@ file of its own, keeps yours as a `.bak` and prints what changed. Comments are r
 so. linteljs's own files, `eslint.config.ts` and `scripts/`, go in a `tsconfig.linteljs.json` it references, so your
 build never emits them. TypeScript your own config leaves out, such as a `tests/` folder, goes in there too, so lint
 finds types for it; what your config takes in and builds stays. The run asks your installed TypeScript what that is, so
-install your packages first. Where a script runs `tsc -b` on a `tsconfig.json` with files of its own, that build would
-refuse them, and the run says to give the folder a `tsconfig.json`. An alias is added only for a folder you have, where
+install your packages first. Where a script runs a bare `tsc -b` on a `tsconfig.json` with
+files of its own, the run adds a `tsconfig.build.json` with the same files and options and has the script build that. It
+never overwrites one of yours: where a script cannot be changed to it, the run says to give the folder a `tsconfig.json`.
+An alias is added only for a folder you have, where
 your bundler follows `tsconfig` paths.
 
 Where your `tsconfig.json` only references others, a script with a bare `tsc -b` is changed to name those, such as

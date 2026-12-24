@@ -250,7 +250,8 @@ when a version's change lives in a sibling it is described there instead:
 - `--existing` keeps the build settings of your `tsconfig.json` and adds only the standard's checks, so a library whose
   build extends it still emits. `tsconfig.linteljs.json` holds linteljs's own files for the linter, and the TypeScript
   your config leaves out, such as `tests/`. A script that runs a bare `tsc -b` on a `tsconfig.json` that only references
-  others now names those, so a type error in a test fails `typecheck` and not the build. A build that runs your
+  others now names those, so a type error in a test fails `typecheck` and not the build. On one with files of its
+  own it now builds a new `tsconfig.build.json`, so lint covers the tests there too. A build that runs your
   `typecheck` or `check` script takes that script's own command, since the name now runs linteljs's.
 - `--existing` points `lint:types`, `lint:css` and the coverage at the folders that hold your source, where they only read
   `src/`, and says so where one would check nothing.

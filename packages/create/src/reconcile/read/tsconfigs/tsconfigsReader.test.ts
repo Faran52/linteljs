@@ -123,3 +123,16 @@ it('leaves unread a config that is not UTF-8, which it could not write back', as
 
   expect(texts.size).toBe(0);
 });
+
+it.each([
+  ['its text where the project has one', '{ "include": ["src"] }'],
+  ['null where it has none', null],
+])('answers the build config with %s', async (_, text) => {
+  if (text !== null) {
+    await writeFile(join(root, 'tsconfig.build.json'), text);
+  }
+
+  const { build } = await tsconfigsReader(root, TREE);
+
+  expect(build).toBe(text);
+});

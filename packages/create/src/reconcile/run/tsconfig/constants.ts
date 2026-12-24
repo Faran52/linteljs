@@ -5,6 +5,9 @@ export const TSCONFIG = 'tsconfig.json';
 // Holds linteljs's own files where the project's config leaves them out, so ESLint finds types for them.
 export const TOOLING_TSCONFIG = 'tsconfig.linteljs.json';
 
+// What a build reads in the place of a root config with files of its own, which then serves lint and the editor.
+export const BUILD_TSCONFIG = 'tsconfig.build.json';
+
 // What only checks. Every other option decides what a project builds or resolves, so its own config keeps it.
 export const STRICTNESS: readonly string[] = [
   'strict',

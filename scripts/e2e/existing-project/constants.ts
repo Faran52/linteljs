@@ -151,4 +151,17 @@ it('counts what goes in the basket', () => {
   expect(button.textContent).toBe('1 in the basket')
 })
 `,
+  // Outside the project's tsconfig, which builds `src` alone.
+  'tests/heading.test.tsx': `import { render, screen } from '@testing-library/react'
+import { expect, it } from 'vitest'
+import { App } from '../src/App'
+
+it('names the shop', () => {
+  render(<App />)
+
+  const heading = screen.getByRole('heading')
+
+  expect(heading.textContent).toBe('Shop')
+})
+`,
 };
