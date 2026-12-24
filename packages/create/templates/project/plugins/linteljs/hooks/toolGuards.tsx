@@ -87,12 +87,7 @@ const systemOf = async ($: EngineInterface): Promise<HookSystem> => {
     dirname,
     sep: SEP,
     readText: async (path) => {
-      try {
-        return await $.fs.read(path);
-      }
-      catch {
-        return undefined;
-      }
+      return await $.fs.read(path);
     },
     writeText: async (path, text) => {
       await $.fs.write(path, text);

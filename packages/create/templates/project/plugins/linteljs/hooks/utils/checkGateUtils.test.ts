@@ -691,6 +691,35 @@ describe('commitGateReason', () => {
     expect(sincePass).toBeUndefined();
   });
 
+  it('lets a commit through unchecked when no file differs from HEAD', async () => {
+    git('add', 'package.json');
+    git('-c', 'user.name=x', '-c', 'user.email=x@x', 'commit', '--quiet', '-m', 'x');
+    const reason = await commitGateReason(nodeSystem, shell('git commit --allow-empty'));
+
+    expect(reason).toBeUndefined();
+  });
+
+  it('lets markdown through against HEAD after a pass on code since taken out', async () => {
+    git('add', 'package.json');
+    git('-c', 'user.name=x', '-c', 'user.email=x@x', 'commit', '--quiet', '-m', 'x');
+    writeFileSync(join(root, 'a.ts'), 'x');
+    await runCheck('pnpm check');
+    rmSync(join(root, 'a.ts'));
+    writeFileSync(join(root, 'README.md'), 'x');
+    const reason = await commitGateReason(nodeSystem, shell('git commit'));
+
+    expect(reason).toBeUndefined();
+  });
+
+  it('holds markdown added since a failed run on code', async () => {
+    writeFileSync(join(root, 'a.ts'), 'x');
+    await runCheck('pnpm check', 'PostToolUseFailure');
+    writeFileSync(join(root, 'README.md'), 'x');
+    const reason = await commitGateReason(nodeSystem, shell('git commit'));
+
+    expect(reason).toContain('it failed when it last ran');
+  });
+
   it('names `npm run check` for an npm project', async () => {
     writeManifest({ scripts: { check: 'true' } });
     const reason = await commitGateReason(nodeSystem, shell('git commit'));

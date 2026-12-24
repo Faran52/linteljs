@@ -11,6 +11,7 @@ import {
 } from './commandParserUtils.ts';
 import { GIT_GLOBAL_VALUED } from './gitSafetyUtils.ts';
 import {
+  attempt,
   fieldAt,
   type HookSystem,
   hostOf,
@@ -57,30 +58,19 @@ const isResult = (value: Json | undefined): value is Result => {
   return RESULTS.has(value);
 };
 
-const attempt = async (read: () => Promise<string | undefined>): Promise<string | undefined> => {
-  try {
-    return await read();
-  }
-  catch {
-    // Not a repository, or git refused: there is no tree to vouch for.
-  }
-
-  return undefined;
-};
-
 const textAt = (value: Json | undefined, key: string): string | undefined => {
   const field = fieldAt(value, key);
   return typeof field === 'string' ? field : undefined;
 };
 
 const jsonAt = async (system: HookSystem, path: string): Promise<object | undefined> => {
-  const text = await system.readText(path);
+  return await attempt(async () => {
+    const text = await system.readText(path);
 
-  return text === undefined
-    ? undefined
-    : jsonObjectOf(() => {
-        return text;
-      });
+    return jsonObjectOf(() => {
+      return text;
+    });
+  });
 };
 
 // `devEngines` names the manager on every manager, bun included; `packageManager` is the older field.
@@ -164,25 +154,28 @@ export const projectOf = async (system: HookSystem, cwd: string): Promise<Projec
 
 // The work tree as a tree object, built in a copy of the real index so the real one is never touched: untracked
 // files join it, ignored ones do not unless already tracked, and unchanged files are not rehashed.
-export const treeOf = async (system: HookSystem, project: Project): Promise<string | undefined> => {
+const writeTree = async (system: HookSystem, project: Project): Promise<string> => {
   const scratch = system.join(project.directory, 'index');
+  await system.makeDirectory(project.directory);
+  await system.remove(scratch);
 
-  return await attempt(async () => {
-    await system.makeDirectory(project.directory);
-    await system.remove(scratch);
+  const indexed = await system.exists(project.index);
 
-    const indexed = await system.exists(project.index);
+  if (indexed) {
+    await system.copy(project.index, scratch);
+  }
 
-    if (indexed) {
-      await system.copy(project.index, scratch);
-    }
+  await system.git(project.root, [
+    'add',
+    '--all',
+  ], scratch);
 
-    await system.git(project.root, [
-      'add',
-      '--all',
-    ], scratch);
+  return await system.git(project.root, ['write-tree'], scratch);
+};
 
-    return await system.git(project.root, ['write-tree'], scratch);
+export const treeOf = async (system: HookSystem, project: Project): Promise<string | undefined> => {
+  return await attempt(() => {
+    return writeTree(system, project);
   });
 };
 
@@ -264,12 +257,8 @@ const claudeCommandOf = (system: HookSystem, payload: object): Located | undefin
 
 // The git options before `commit`, or nothing when the command is no commit.
 const commitOptionsOf = ({ tokens }: ParsedCommand): string[] | undefined => {
-  const index = skipOptions(tokens, 1, GIT_GLOBAL_VALUED);
-
-  if (index === undefined) {
-    return undefined;
-  }
-
+  // An option left without its value takes every token, so no subcommand follows.
+  const index = skipOptions(tokens, 1, GIT_GLOBAL_VALUED) ?? tokens.length;
   const commits = commandName(tokens[0]) === 'git' && tokens[index] === 'commit';
 
   return commits ? tokens.slice(1, index) : undefined;
@@ -411,11 +400,11 @@ export const finishCheck = async (system: HookSystem, payload: object): Promise<
   });
 };
 
-const WHY: Record<Exclude<CheckState, 'passed'>, string> = {
+const WHY: Record<Result | 'none', string> = {
   none: 'it has not run on these files',
   running: 'it has not finished, or was stopped',
   failed: 'it failed when it last ran',
-  stale: 'files changed since it passed',
+  passed: 'files changed since it passed',
 };
 
 const docsOnlySince = async (system: HookSystem, project: Project, tree: string, base: string): Promise<boolean> => {
@@ -440,27 +429,29 @@ const docsOnlySince = async (system: HookSystem, project: Project, tree: string,
     });
 };
 
-// Markdown needs no check: files that differ from HEAD, or from the last pass, only in `.md` commit freely.
-const docsOnly = async (system: HookSystem, project: Project): Promise<boolean> => {
-  const tree = await treeOf(system, project);
-  const checkRecord = await readRecord(system, project);
-  const passed = checkRecord?.result === 'passed' ? checkRecord.tree : 'HEAD';
+// Files that match HEAD or the last pass commit freely, and so do ones that differ only in `.md`.
+const needsNoCheck = async (system: HookSystem, project: Project, last: CheckRecord | undefined): Promise<boolean> => {
+  const bases = ['HEAD'];
 
-  if (tree === undefined) {
-    return false;
+  if (last?.result === 'passed') {
+    bases.push(last.tree);
   }
 
-  const bases = ['HEAD', passed];
+  const free = await attempt(async () => {
+    const tree = await writeTree(system, project);
 
-  for (const base of bases) {
-    const since = await docsOnlySince(system, project, tree, base);
+    for (const base of bases) {
+      const since = await docsOnlySince(system, project, tree, base);
 
-    if (since) {
-      return true;
+      if (since) {
+        return true;
+      }
     }
-  }
 
-  return false;
+    return false;
+  });
+
+  return free ?? false;
 };
 
 // A project that sets `LINTELJS_GATE_WORKTREES=off` runs the check once before a branch merges, so a linked
@@ -478,21 +469,17 @@ const heldReason = async (system: HookSystem, project: Project): Promise<string 
     return undefined;
   }
 
-  const state = await stateOf(system, project);
+  const last = await readRecord(system, project);
+  const isFree = await needsNoCheck(system, project, last);
 
-  if (state === 'passed') {
-    return undefined;
-  }
-
-  const isDocsOnly = await docsOnly(system, project);
-
-  if (isDocsOnly) {
+  if (isFree) {
     return undefined;
   }
 
   const check = checkOf(project);
+  const result = last?.result ?? 'none';
 
-  return `Commit held: \`${check}\` has not passed on these files (${WHY[state]}). Allowing this commit skips `
+  return `Commit held: \`${check}\` has not passed on these files (${WHY[result]}). Allowing this commit skips `
     + `the check. To pass it instead, run \`${check}\` on its own, or with its output redirected to a file outside `
     + `the work tree (\`${check} > /tmp/check.log 2>&1\`), and commit once it passes, from the work tree or after `
     + '`cd <dir> &&`, with leading `NAME=value` assignments or none. A run piped into another command or chained '

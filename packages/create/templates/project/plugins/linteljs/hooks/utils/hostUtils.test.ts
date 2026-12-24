@@ -11,6 +11,7 @@ import {
 } from 'vitest';
 
 import {
+  attempt,
   type CursorEvent,
   type DecisionKind,
   decisionOf,
@@ -28,6 +29,21 @@ const SHELL_DIALECTS: [NodeJS.Platform, Dialect][] = [
   ['darwin', 'bash'],
   ['win32', 'powershell'],
 ];
+
+describe('attempt', () => {
+  it('answers what was read, and nothing when the read fails', async () => {
+    const read = await attempt(() => {
+      return Promise.resolve('text');
+    });
+    const refusal = new Error('refused');
+    const refused = await attempt(() => {
+      throw refusal;
+    });
+
+    expect(read).toBe('text');
+    expect(refused).toBeUndefined();
+  });
+});
 
 describe('jsonObjectOf', () => {
   const unreadable = (): string => {

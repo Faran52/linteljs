@@ -1,11 +1,12 @@
 import { spawnSync } from 'node:child_process';
 import {
+  existsSync,
   mkdtempSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 
 import {
   afterEach,
@@ -20,6 +21,10 @@ import {
   readPayload,
   writeDecision,
 } from './nodeSystemUtils.ts';
+
+const gitVersion = (): Promise<string> => {
+  return nodeSystem.git('/', ['--version']);
+};
 
 describe('writeDecision', () => {
   afterEach(() => {
@@ -65,6 +70,78 @@ describe('readPayload', () => {
     rmSync(directory, { recursive: true });
 
     expect(payload).toStrictEqual(expected);
+  });
+});
+
+describe('nodeSystem', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('answers the directory the process runs in', () => {
+    expect(nodeSystem.cwd).toBe(process.cwd());
+  });
+
+  it('removes a file, and leaves one already gone', async () => {
+    const prefix = join(tmpdir(), 'linteljs-remove-');
+    const directory = mkdtempSync(prefix);
+    const file = join(directory, 'index');
+    writeFileSync(file, 'x');
+
+    await nodeSystem.remove(file);
+    const found = existsSync(file);
+    await nodeSystem.remove(file);
+    rmSync(directory, { recursive: true });
+
+    expect(found).toBe(false);
+  });
+
+  it('writes, copies and reads files in a folder it makes', async () => {
+    const prefix = join(tmpdir(), 'linteljs-files-');
+    const directory = mkdtempSync(prefix);
+    const folder = nodeSystem.join(directory, 'a', 'b');
+    const file = nodeSystem.join(folder, 'one.txt');
+    const copied = nodeSystem.join(folder, 'two.txt');
+
+    await nodeSystem.makeDirectory(folder);
+    const before = await nodeSystem.exists(file);
+    await nodeSystem.writeText(file, 'text');
+    await nodeSystem.copy(file, copied);
+    const after = await nodeSystem.exists(copied);
+    const text = await nodeSystem.readText(copied);
+    rmSync(directory, { recursive: true });
+
+    expect(before).toBe(false);
+    expect(after).toBe(true);
+    expect(text).toBe('text');
+  });
+
+  it('reads the home directory and the worktree setting when asked', async () => {
+    vi.stubEnv('HOME', '/somewhere');
+    vi.stubEnv('LINTELJS_GATE_WORKTREES', 'off');
+
+    const worktrees = await nodeSystem.gateWorktrees();
+
+    expect(nodeSystem.home).toBe('/somewhere');
+    expect(worktrees).toBe('off');
+  });
+
+  it('answers what git prints, trimmed', async () => {
+    const version = await gitVersion();
+    expect(version).toMatch(/^git version \S.*\S$/u);
+  });
+
+  it('says it found no git with no PATH', () => {
+    vi.stubEnv('PATH', undefined);
+
+    expect(gitVersion).toThrow('No git in an absolute PATH entry');
+  });
+
+  it('runs no git from a relative PATH entry', () => {
+    const relativeBin = relative(process.cwd(), '/usr/bin');
+    vi.stubEnv('PATH', relativeBin);
+
+    expect(gitVersion).toThrow('No git in an absolute PATH entry');
   });
 });
 

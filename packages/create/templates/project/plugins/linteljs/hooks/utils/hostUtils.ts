@@ -48,15 +48,15 @@ export interface HookSystem {
   resolve: (...parts: string[]) => string;
   dirname: (path: string) => string;
   sep: string;
-  // `undefined` for a file that is missing or cannot be read.
-  readText: (path: string) => Promise<string | undefined>;
+  // Rejects for a file that is missing or cannot be read.
+  readText: (path: string) => Promise<string>;
   writeText: (path: string, text: string) => Promise<void>;
   exists: (path: string) => Promise<boolean>;
   makeDirectory: (path: string) => Promise<void>;
   remove: (path: string) => Promise<void>;
   copy: (from: string, to: string) => Promise<void>;
-  // Git's trimmed output, `undefined` where no git is found; rejects when git fails. `index` is `GIT_INDEX_FILE`.
-  git: (cwd: string, arguments_: string[], index?: string) => Promise<string | undefined>;
+  // Git's trimmed output; rejects when git fails or is not found. `index` is `GIT_INDEX_FILE`.
+  git: (cwd: string, arguments_: string[], index?: string) => Promise<string>;
   // A TypeScript file run by the same Node that runs the hooks: its exit status, and stdout then stderr.
   node: (script: string, arguments_: string[]) => Promise<NodeRun>;
 }
@@ -74,6 +74,18 @@ const isObject = (value: unknown): value is object => {
 const isJsonEntry = (entry: [string, unknown]): entry is [string, Json] => {
   const [, field] = entry;
   return typeof field === 'number' || typeof field === 'string' || isObject(field);
+};
+
+// What the machine refuses reads as nothing.
+export const attempt = async <T>(read: () => Promise<T>): Promise<T | undefined> => {
+  try {
+    return await read();
+  }
+  catch {
+    // Falls through to nothing.
+  }
+
+  return undefined;
 };
 
 // Unreadable, or JSON that is not an object, reads as nothing.

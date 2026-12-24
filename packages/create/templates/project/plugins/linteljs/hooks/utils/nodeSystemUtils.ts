@@ -32,60 +32,44 @@ const GIT_NAMES = ['git', 'git.exe'];
 const ENCODING = 'utf8';
 
 // From an absolute PATH entry, so a `git` planted in the working directory is never the one run.
-const gitCandidates = (): string[] => {
-  const path = process.env['PATH'];
-
-  if (path === undefined) {
-    return [];
-  }
-
-  const directories = path
-    .split(delimiter)
+const gitBinary = (): string | undefined => {
+  return process.env['PATH']
+    ?.split(delimiter)
     .filter((directory) => {
       return isAbsolute(directory);
-    });
-
-  return directories
+    })
     .flatMap((directory) => {
       return GIT_NAMES
         .map((name) => {
           return join(directory, name);
         });
+    })
+    .find((binary) => {
+      return existsSync(binary);
     });
 };
 
 // A piped stderr is kept from the hook's own output.
-const git = (cwd: string, arguments_: string[], index?: string): Promise<string | undefined> => {
-  for (const binary of gitCandidates()) {
-    if (existsSync(binary)) {
-      const output = execFileSync(binary, arguments_, {
-        cwd,
-        encoding: ENCODING,
-        env: {
-          ...process.env,
-          GIT_INDEX_FILE: index,
-        },
-        stdio: 'pipe',
-      });
+const git = (cwd: string, arguments_: string[], index?: string): Promise<string> => {
+  const binary = gitBinary();
 
-      const trimmed = output.trim();
-
-      return Promise.resolve(trimmed);
-    }
+  if (binary === undefined) {
+    throw new Error('No git in an absolute PATH entry.');
   }
 
-  return Promise.resolve(undefined);
-};
+  const output = execFileSync(binary, arguments_, {
+    cwd,
+    encoding: ENCODING,
+    env: {
+      ...process.env,
+      GIT_INDEX_FILE: index,
+    },
+    stdio: 'pipe',
+  });
 
-const readText = (path: string): Promise<string | undefined> => {
-  try {
-    const text = readFileSync(path, ENCODING);
+  const trimmed = output.trim();
 
-    return Promise.resolve(text);
-  }
-  catch {
-    return Promise.resolve(undefined);
-  }
+  return Promise.resolve(trimmed);
 };
 
 const node = (script: string, arguments_: string[]): Promise<NodeRun> => {
@@ -117,7 +101,11 @@ export const nodeSystem: HookSystem = {
   resolve,
   dirname,
   sep,
-  readText,
+  readText: (path) => {
+    const text = readFileSync(path, ENCODING);
+
+    return Promise.resolve(text);
+  },
   writeText: (path, text) => {
     writeFileSync(path, text);
 
