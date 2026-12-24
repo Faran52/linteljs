@@ -190,6 +190,11 @@ describe('simplifiedOnce', () => {
       'x = <a {...{ \'1a\': 1 }} />;',
     ],
     [
+      'a key that only opens as an attribute name does, left alone',
+      'x = <a {...{ \'a b\': 1 }} />;',
+      'x = <a {...{ \'a b\': 1 }} />;',
+    ],
+    [
       'a method among the members, left alone',
       'x = <a {...{ m() {} }} />;',
       'x = <a {...{ m() {} }} />;',
@@ -393,6 +398,11 @@ describe('simplifiedOnce', () => {
       'a spread alone on its line with no comma, of a literal that ends with none',
       'x = {\n  ...{\n    b: 1\n  }\n};',
       'x = {\n  b: 1\n};',
+    ],
+    [
+      'a spread alone on its line with no comma, of a literal of two members that ends with none',
+      'x = {\n  ...{\n    b: 1,\n    c: 2\n  }\n};',
+      'x = {\n  b: 1,\n  c: 2\n};',
     ],
     [
       'a spread alone on its line with no comma, of a literal that ends with one',

@@ -1,5 +1,5 @@
 import {
-  IMPORT_STYLES,
+  IMPORT_STYLE,
   MAX_INLINE,
   SORT_COLLATION,
   SORT_MARK,
@@ -11,8 +11,6 @@ import { type ImportEntry, localsOf } from './bindingUtils';
 
 // Groups of regular expression sources, as `simple-import-sort` takes them: the longest match places an import.
 export type ImportGroups = readonly (readonly string[])[];
-
-type ImportStyle = 'namespace' | 'default' | 'named';
 
 // Where an import sorts: its group, then the pattern of that group that took it.
 interface Place {
@@ -77,15 +75,13 @@ const sortKeyOf = (entry: ImportEntry): string => {
 
 // A namespace import shares a line with a default one at most, so it never joins the named imports.
 const keyOf = (entry: ImportEntry): string => {
-  const parts = [
+  return JSON.stringify([
     entry.specifier,
-    String(entry.isType),
-    String(entry.isBare),
-    String(entry.namespaceName !== undefined),
-    entry.attributes ?? '',
-  ];
-
-  return parts.join('\n');
+    entry.isType,
+    entry.isBare,
+    typeof entry.namespaceName,
+    entry.attributes,
+  ]);
 };
 
 const emptyLike = (entry: ImportEntry): ImportEntry => {
@@ -93,14 +89,11 @@ const emptyLike = (entry: ImportEntry): ImportEntry => {
     specifier: entry.specifier,
     isType: entry.isType,
     isBare: entry.isBare,
+    attributes: entry.attributes,
     comment: undefined,
     names: new Map(),
     typeNames: new Set(),
   };
-
-  if (entry.attributes !== undefined) {
-    empty.attributes = entry.attributes;
-  }
 
   return empty;
 };
@@ -152,38 +145,45 @@ const merged = (entries: readonly ImportEntry[], read: ReadonlySet<string>): Imp
   const values = localsOfKind(entries, false);
   const types = localsOfKind(entries, true);
 
-  const isTaken = (entry: ImportEntry, local: string | undefined): local is string => {
-    if (local === undefined || !read.has(local)) {
-      return false;
-    }
+  const takenOf = (entry: ImportEntry): string[] => {
+    return localsOf(entry)
+      .filter((local) => {
+        return read.has(local);
+      })
+      .filter((local) => {
+        if (entry.isType) {
+          return !values.has(local);
+        }
 
-    if (entry.isType) {
-      return !values.has(local);
-    }
-
-    return !entry.typeNames.has(local) || (!values.has(local) && !types.has(local));
+        return !entry.typeNames.has(local) || (!values.has(local) && !types.has(local));
+      });
   };
 
   for (const entry of entries) {
     const key = keyOf(entry);
     const known = byKey.get(key) ?? emptyLike(entry);
     const { defaultName, namespaceName } = entry;
+    const taken = new Set<string | undefined>(takenOf(entry));
+
+    const isTaken = (local: string | undefined): local is string => {
+      return taken.has(local);
+    };
 
     for (const [local, exported] of entry.names) {
-      if (isTaken(entry, local)) {
+      if (isTaken(local)) {
         known.names.set(local, exported);
       }
 
-      if (isTaken(entry, local) && entry.typeNames.has(local)) {
+      if (isTaken(local) && entry.typeNames.has(local)) {
         known.typeNames.add(local);
       }
     }
 
-    if (isTaken(entry, defaultName)) {
+    if (isTaken(defaultName)) {
       known.defaultName = wholeOf(entry.specifier, known.defaultName, defaultName);
     }
 
-    if (isTaken(entry, namespaceName)) {
+    if (isTaken(namespaceName)) {
       known.namespaceName = wholeOf(entry.specifier, known.namespaceName, namespaceName);
     }
 
@@ -244,18 +244,18 @@ const lineOf = (entry: ImportEntry): string => {
 
 // The plugin's compare: the collator, then code units for keys it takes as equal.
 const compared = (left: string, right: string): number => {
-  const byCode = left < right ? -1 : Number(left > right);
+  const byCode = Number(left > right) - Number(left < right);
 
   return left.localeCompare(right, 'en', SORT_COLLATION) || byCode;
 };
 
 // The plugin's style of a line, read off its first specifier; a side-effect import is placed before.
-const styleOf = (entry: ImportEntry): ImportStyle => {
+const styleOf = (entry: ImportEntry): number => {
   if (entry.defaultName !== undefined) {
-    return 'default';
+    return IMPORT_STYLE.default;
   }
 
-  return entry.namespaceName === undefined ? 'named' : 'namespace';
+  return entry.namespaceName === undefined ? IMPORT_STYLE.named : IMPORT_STYLE.namespace;
 };
 
 // Two lines of one group: their modules, then type before value, then namespace, default and named.
@@ -264,9 +264,7 @@ const byLine = (left: ImportEntry, right: ImportEntry): number => {
   const rightKey = sortKeyOf(right);
   const byKey = compared(leftKey, rightKey);
   const byKind = Number(right.isType) - Number(left.isType);
-  const leftStyle = styleOf(left);
-  const rightStyle = styleOf(right);
-  const byStyle = IMPORT_STYLES.indexOf(leftStyle) - IMPORT_STYLES.indexOf(rightStyle);
+  const byStyle = styleOf(left) - styleOf(right);
 
   return byKey || byKind || byStyle;
 };

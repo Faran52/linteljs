@@ -2,7 +2,6 @@ import ts from 'typescript';
 
 import {
   BASE_FILE,
-  COMPILER_OPTIONS,
   TYPE_ONLY_DECLARATIONS,
   VALUE_ONLY_DECLARATIONS,
 } from '../constants';
@@ -61,7 +60,7 @@ const programOf = (
   files.set(BASE_FILE, base);
 
   const host: ts.CompilerHost = {
-    ...ts.createCompilerHost(COMPILER_OPTIONS),
+    ...ts.createCompilerHost({}),
     getSourceFile: (name) => {
       return files.get(name);
     },
@@ -84,7 +83,7 @@ const programOf = (
   };
   const program = ts.createProgram({
     rootNames: [...files.keys()],
-    options: COMPILER_OPTIONS,
+    options: {},
     host,
   });
 

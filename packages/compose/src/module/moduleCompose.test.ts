@@ -55,6 +55,15 @@ interface DisorderedCase extends Ordered {
   message: string;
 }
 
+const IMPORT_GROUPS = [
+  ['^node:'],
+  [String.raw`^@?\w`],
+  [String.raw`^\.\.(?!/?$)`, String.raw`^\.\./?$`],
+  [String.raw`^\./`],
+  [String.raw`^(?!.*[.](?:css|json)$)[^.].*\u0000$`, String.raw`^[.].*\u0000$`],
+  [String.raw`^.+\.s?css$`],
+];
+
 const rewrites = vi.hoisted(() => {
   const mode = { isOneAtATime: false };
 
@@ -461,6 +470,7 @@ describe('moduleCompose, on children that act, rendered after other code', () =>
       modules: {},
       plainData,
       pureCalls,
+      importGroups: IMPORT_GROUPS,
     });
 
     expect(composed).toBe(expected);
@@ -480,6 +490,7 @@ describe('moduleCompose, on children that act, rendered after other code', () =>
         modules: {},
         plainData,
         pureCalls,
+        importGroups: IMPORT_GROUPS,
       });
     };
 
@@ -499,6 +510,7 @@ describe('moduleCompose, on a member read it moves', () => {
       modules: {},
       plainData: [],
       pureCalls: [],
+      importGroups: IMPORT_GROUPS,
     });
 
     expect(composed).toBe('export const y = [1, 2];\n');
@@ -512,6 +524,7 @@ describe('moduleCompose, on a member read it moves', () => {
         modules: {},
         plainData: [],
         pureCalls: [],
+        importGroups: IMPORT_GROUPS,
       });
     };
 
@@ -525,6 +538,7 @@ describe('moduleCompose, on a member read it moves', () => {
       modules: { './t': 'export const t = { a: 1 };\n' },
       plainData: [],
       pureCalls: [],
+      importGroups: IMPORT_GROUPS,
     });
 
     expect(composed).toBe('import { t } from \'./t\';\n\nexport const y = t.a;\n');
@@ -538,6 +552,7 @@ describe('moduleCompose, on a member read it moves', () => {
         modules: { './t': 'export const t = { get a() { return 1; } };\n' },
         plainData: [],
         pureCalls: [],
+        importGroups: IMPORT_GROUPS,
       });
     };
 
@@ -552,6 +567,7 @@ describe('moduleCompose, on a member read it moves', () => {
         modules: {},
         plainData: [],
         pureCalls: [],
+        importGroups: IMPORT_GROUPS,
       });
     };
 
@@ -568,6 +584,7 @@ describe('moduleCompose, on a member read it moves', () => {
       modules: {},
       plainData: ['./*.styles'],
       pureCalls: [],
+      importGroups: IMPORT_GROUPS,
     });
 
     expect(composed).toBe('import { t } from \'./t.styles\';\n\nexport const y = t.a.b;\n');
@@ -581,49 +598,11 @@ describe('moduleCompose, on a member read it moves', () => {
         modules: {},
         plainData: ['./*.styles'],
         pureCalls: [],
+        importGroups: IMPORT_GROUPS,
       });
     };
 
     expect(run).toThrow('"a" of ./a/t.styles is not shown to be a plain property');
-  });
-});
-
-describe('moduleCompose, on inputs that open with a byte order mark', () => {
-  it('keeps the base\'s mark in front of what replaces its imports', () => {
-    const base = '\uFEFFimport { x } from \'./p\';\n\nexport const y = x;\n';
-    const composed = moduleCompose({
-      base,
-      options: { './p': 'export const x = 1;\n' },
-      modules: {},
-      plainData: [],
-      pureCalls: [],
-    });
-
-    expect(composed).toBe('\uFEFFexport const y = 1;\n');
-  });
-
-  it('keeps the mark of a base that opens with no import', () => {
-    const composed = moduleCompose({
-      base: '\uFEFFexport const y = 1;\n',
-      options: {},
-      modules: {},
-      plainData: [],
-      pureCalls: [],
-    });
-
-    expect(composed).toBe('\uFEFFexport const y = 1;\n');
-  });
-
-  it('writes no mark for a base without one, whatever its options open with', () => {
-    const composed = moduleCompose({
-      base: 'import { x } from \'./p\';\n\nexport const y = x;\n',
-      options: { './p': '\uFEFFexport const x = 1;\n' },
-      modules: {},
-      plainData: [],
-      pureCalls: [],
-    });
-
-    expect(composed).toBe('export const y = 1;\n');
   });
 });
 
@@ -1728,6 +1707,7 @@ describe('moduleCompose, one rule at a time', () => {
       modules: {},
       plainData: [],
       pureCalls: [],
+      importGroups: IMPORT_GROUPS,
     });
 
     expect(composed).toBe(expected);
@@ -1829,49 +1809,8 @@ describe('moduleCompose, on the types, side effects, arrays and classes an optio
       modules: {},
       plainData: [],
       pureCalls: [],
+      importGroups: IMPORT_GROUPS,
     });
-
-    expect(composed).toBe(expected);
-  });
-});
-
-describe('moduleCompose, with no import groups given', () => {
-  it('groups the imports as the base layer does for a project with no alias', () => {
-    const base = [
-      'import styles from \'./a.module.css\';',
-      'import { y } from \'pkg\';',
-      'import { p } from \'path\';',
-      'import { f } from \'fs\';',
-      'import { u } from \'node:url\';',
-      'import { s } from \'./s\';',
-      'import { q } from \'../q\';',
-      '',
-      'export const x = [y, p, f, u, s, q, styles];',
-      '',
-    ].join('\n');
-    const composed = moduleCompose({
-      base,
-      options: {},
-      modules: {},
-      plainData: [],
-      pureCalls: [],
-    });
-    const expected = [
-      'import { u } from \'node:url\';',
-      'import { f } from \'fs\';',
-      'import { p } from \'path\';',
-      '',
-      'import { y } from \'pkg\';',
-      '',
-      'import { q } from \'../q\';',
-      '',
-      'import { s } from \'./s\';',
-      '',
-      'import styles from \'./a.module.css\';',
-      '',
-      'export const x = [y, p, f, u, s, q, styles];',
-      '',
-    ].join('\n');
 
     expect(composed).toBe(expected);
   });
@@ -1889,6 +1828,7 @@ describe('moduleCompose, on option modules that import each other', () => {
         modules: {},
         plainData: [],
         pureCalls: [],
+        importGroups: IMPORT_GROUPS,
       });
     };
 
@@ -1905,6 +1845,7 @@ describe('moduleCompose, on an option module outside the base\'s directory', () 
         modules: {},
         plainData: [],
         pureCalls: [],
+        importGroups: IMPORT_GROUPS,
       });
     };
 
@@ -1925,6 +1866,7 @@ describe('moduleCompose, refusing', () => {
         modules: {},
         plainData: [],
         pureCalls: [],
+        importGroups: IMPORT_GROUPS,
       });
     };
 

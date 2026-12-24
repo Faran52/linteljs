@@ -172,39 +172,22 @@ export const SORT_COLLATION: Intl.CollatorOptions = {
 };
 
 // The plugin's order of import styles for one module, as its `getStyle` ranks them past a side effect.
-export const IMPORT_STYLES: readonly string[] = [
-  'namespace',
-  'default',
-  'named',
-];
+export const IMPORT_STYLE = {
+  namespace: 0,
+  default: 1,
+  named: 2,
+};
 
 // The characters `simple-import-sort` swaps in its sort key, so a path segment sorts before a dashed name.
 export const SORT_SWAPPED = './_-';
 
 export const SORT_SWAPS = '_-./';
 
-// The base layer's import groups for a project with no alias, in the convention `simple-import-sort` reads.
-export const DEFAULT_IMPORT_GROUPS = [
-  [
-    '^node:',
-    '^fs$',
-    '^path$',
-  ],
-  [String.raw`^@?\w`],
-  [String.raw`^\.\.(?!/?$)`, String.raw`^\.\./?$`],
-  [String.raw`^\./`],
-  [String.raw`^(?!.*[.](?:css|json)$)[^.].*\u0000$`, String.raw`^[.].*\u0000$`],
-  [String.raw`^.+\.s?css$`],
-];
-
 // The comma a literal written over several lines ends its last member with.
 export const TRAILING_COMMA = /,$/u;
 
 // Where a line of JSX text meets the next: the breaks, blank lines among them, and the spaces JSX trims around them.
 export const JSX_BREAK = /(?<![\t ])[\t ]*[\n\r][\t\n\r ]*/u;
-
-// The mark some editors open a file with; the base keeps it, an option's text lands inside the base without it.
-export const BYTE_ORDER_MARK = '\uFEFF';
 
 // Every line break of a text the engine reads, each LF.
 export const LINE_BREAKS = /\n/gu;
@@ -368,10 +351,3 @@ export const PRIMITIVE_ANSWERS = new Set([
 
 // The name the checker gives the body it is asked about.
 export const BASE_FILE = '/base.tsx';
-
-export const COMPILER_OPTIONS: ts.CompilerOptions = {
-  jsx: ts.JsxEmit.Preserve,
-  noEmit: true,
-  noLib: true,
-  types: [],
-};

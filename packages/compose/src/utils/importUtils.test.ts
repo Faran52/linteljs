@@ -159,6 +159,13 @@ describe('importBlock', () => {
     expect(block).toBe('import { a } from \'./a\';\nimport { b } from \'bee\';');
   });
 
+  it('reads a group\'s pattern as Unicode, as the sort does', () => {
+    const { imports } = sourcesOf('import { a } from \'a\';\nimport { b } from \'Bee\';\n', {}, {}, NO_TRUST);
+    const block = importBlock(imports, new Set(['a', 'b']), [[String.raw`^\p{Lu}`], [String.raw`^\p{Ll}`]]);
+
+    expect(block).toBe('import { b } from \'Bee\';\n\nimport { a } from \'a\';');
+  });
+
   it('joins the names two lines take from one module, sorted, and drops what is not read', () => {
     const block = blockOf(['import { b, gone } from \'pkg\';', 'import { c as a } from \'pkg\';'], ['a', 'b']);
 
@@ -319,8 +326,8 @@ describe('importBlock', () => {
 
   it('keeps an import\'s attributes, apart from an import of the same module without them', () => {
     const block = blockOf([
-      'import data from \'./data.json\' with { type: \'json\' };',
       'import { raw } from \'./data.json\';',
+      'import data from \'./data.json\' with { type: \'json\' };',
       'import \'./side.css\' with { type: \'css\' };',
     ], ['data', 'raw']);
     const expected = [

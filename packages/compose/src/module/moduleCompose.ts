@@ -2,9 +2,7 @@ import { mapValues } from 'es-toolkit';
 import ts from 'typescript';
 
 import {
-  BYTE_ORDER_MARK,
   COMMENT_ENDS,
-  DEFAULT_IMPORT_GROUPS,
   OTHER_LINE_ENDS,
 } from '../constants';
 import {
@@ -52,7 +50,7 @@ export interface ComposeRequest {
   // proven on their own, may be moved past. A separate trust from `plainData`, matched the same way.
   pureCalls: readonly string[];
   // The project's import groups, as its lint config hands them to `simple-import-sort`.
-  importGroups?: ImportGroups;
+  importGroups: ImportGroups;
 }
 
 interface Before {
@@ -163,11 +161,9 @@ const beforeOf = (base: string, file: ts.SourceFile, sources: Sources): Before =
   return before;
 };
 
-// A source as the engine reads it: every line ended by LF, no byte order mark.
+// A source as the engine reads it: every line ended by LF.
 const plainOf = (source: string): string => {
-  const unmarked = source.startsWith(BYTE_ORDER_MARK) ? source.slice(BYTE_ORDER_MARK.length) : source;
-
-  return unmarked.replaceAll(OTHER_LINE_ENDS, '\n');
+  return source.replaceAll(OTHER_LINE_ENDS, '\n');
 };
 
 // The base with every parameter filled from its option module, simplified until none of the machinery is left.
@@ -175,7 +171,6 @@ export const moduleCompose = (request: ComposeRequest): string => {
   const base = plainOf(request.base);
   const options = mapValues(request.options, plainOf);
   const modules = mapValues(request.modules, plainOf);
-  const mark = request.base.startsWith(BYTE_ORDER_MARK) ? BYTE_ORDER_MARK : '';
   const sources = sourcesOf(base, options, modules, request);
   const commented = withComments(sources.body, sources);
   const start = parse(commented);
@@ -196,8 +191,8 @@ export const moduleCompose = (request: ComposeRequest): string => {
       return identifier.text;
     });
   const read = new Set([...identifiers, ...unread]);
-  const imports = importBlock(sources.imports, read, request.importGroups ?? DEFAULT_IMPORT_GROUPS);
+  const imports = importBlock(sources.imports, read, request.importGroups);
   const body = imports === '' ? file.text : `${imports}\n\n${file.text}`;
 
-  return wellFormed(mark + sources.header + body);
+  return wellFormed(sources.header + body);
 };

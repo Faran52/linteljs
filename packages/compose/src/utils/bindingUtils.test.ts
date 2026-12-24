@@ -238,9 +238,18 @@ describe('sourcesOf, on option modules that import each other', () => {
 });
 
 describe('sourcesOf, on where an option module sits', () => {
+  it('takes one beside the base whose name opens with dots', () => {
+    const { modules } = sourcesOf('export const x = 1;\n', { './..a': 'export const a = 1;\n' }, {}, NO_TRUST);
+
+    const isTaken = modules.has('./..a');
+
+    expect(isTaken).toBe(true);
+  });
+
   it.each([
     ['../shared/styling'],
     ['./sub/styling'],
+    ['shared./styling'],
     ['@styles/styling'],
     ['styling'],
     ['./'],
