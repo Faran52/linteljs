@@ -186,7 +186,8 @@ const refusalOf = (subject: Subject, variant: Variant, trust: Trust): string | u
     composedFrom(subject, variant, trust, LF);
   }
   catch (error) {
-    return String(error);
+    // The refusal itself, under the one that names the shipped file.
+    return String(error instanceof Error ? error.cause : error);
   }
 
   return undefined;

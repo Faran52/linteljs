@@ -158,7 +158,7 @@ describe('settled', () => {
       });
     };
 
-    expect(run).toThrow(/did not settle/u);
+    expect(run).toThrow('The composition did not settle in 100 steps');
     expect(asked).toHaveLength(100);
   });
 });

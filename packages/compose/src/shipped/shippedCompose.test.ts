@@ -91,6 +91,22 @@ describe('shippedCompose', () => {
     expect(composed).toBe('import { z } from \'z\';\n\nimport { a } from \'a\';\n\nexport const y = a(z);\n');
   });
 
+  it('names the file whose composition needs more steps than the limit', () => {
+    const reads = Array.from({ length: 101 }, () => {
+      return 'v';
+    });
+    const read = readerOf({
+      'shared/a/a.ts': `import { v } from './part';\n\nexport const x = [${reads.join(', ')}];\n`,
+      'shared/a/part.one.ts': 'export const v = 1;\n',
+    });
+
+    const run = (): string => {
+      return shippedCompose(SUBJECT, VARIANT, read);
+    };
+
+    expect(run).toThrow('app/part/one/src/a.ts: Error: The composition did not settle in 100 steps');
+  });
+
   it('reads a module the subject names from the sources root', () => {
     const read = readerOf({
       'shared/a/a.ts': 'import { x } from \'./part\';\n\nexport const y = x.m;\n',

@@ -6,7 +6,7 @@ import { moduleCompose } from '../module/moduleCompose';
 
 import type { Subject, Variant } from './utils/variantUtils';
 
-// `read` takes a name under `codegen/compose-sources/`.
+// `read` takes a name under `codegen/compose-sources/`. A refusal names the file it was composing.
 export const shippedCompose = (subject: Subject, variant: Variant, read: (name: string) => string): string => {
   const baseDir = dirname(subject.base);
   const base = read(subject.base);
@@ -17,12 +17,17 @@ export const shippedCompose = (subject: Subject, variant: Variant, read: (name: 
   });
   const modules = mapValues(subject.modules, read);
 
-  return moduleCompose({
-    base,
-    options,
-    modules,
-    plainData: subject.plainData,
-    pureCalls: subject.pureCalls,
-    importGroups: subject.groups,
-  });
+  try {
+    return moduleCompose({
+      base,
+      options,
+      modules,
+      plainData: subject.plainData,
+      pureCalls: subject.pureCalls,
+      importGroups: subject.groups,
+    });
+  }
+  catch (error) {
+    throw new Error(`${variant.shipped}: ${String(error)}`, { cause: error });
+  }
 };

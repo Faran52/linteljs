@@ -66,7 +66,9 @@ export const settled = (start: ts.SourceFile, once: Step, watch?: Watch): ts.Sou
     file = parse(next);
   }
 
-  throw new Error('The composition did not settle; an option module refers back to itself.');
+  const limit = String(STEP_LIMIT);
+
+  throw new Error(`The composition did not settle in ${limit} steps: one statement needs more, or a fill never ends.`);
 };
 
 const statementOf = (node: ts.Node): ts.Node => {
