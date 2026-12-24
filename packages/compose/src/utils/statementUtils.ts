@@ -85,7 +85,6 @@ interface Holder extends Landing {
 }
 
 const LEADING_OPERATOR = /^[&|]/u;
-const BLANK_LINE = /^[\t ]*\n[\t ]*\n/u;
 const EMPTY_OBJECT = /^Record<never,\s*never>$/u;
 const LEADING_BLANK_LINES = /^(?:[\t ]*\n)+/u;
 const PLAIN_ANSWER = 'Statements spliced into the base must answer an object of plain names';
@@ -388,19 +387,8 @@ const memberText = (member: ts.ClassElement, indent: string): string => {
   return `${indent}${moved}`;
 };
 
-// What follows the landed members: a blank line before the base's own first member.
-const followingOf = (rest: string, hasMember: boolean, indent: string): string => {
-  const isBroken = rest.includes('\n');
-
-  if (!hasMember) {
-    return isBroken ? rest : `\n${indent}`;
-  }
-
-  if (!isBroken) {
-    return `\n\n${indent}`;
-  }
-
-  return BLANK_LINE.test(rest) ? rest : `\n${rest}`;
+const endOf = ({ end }: ts.CommentRange): number => {
+  return end;
 };
 
 // `class C extends X`: the members of the option's class land first in C, and the clause goes.
@@ -444,18 +432,21 @@ export const flattenClass = (
 
   const open = target.members.pos;
   const first = target.members.at(0);
-  const start = ts.getTrailingCommentRanges(text, open)?.at(-1)?.end ?? open;
+  const noted = ts.getTrailingCommentRanges(text, open);
+  const start = noted === undefined ? open : Math.max(...noted.map(endOf));
   const end = first === undefined ? target.getEnd() - 1 : commentedSpan(first).start;
   const rest = text.slice(start, end);
   const classIndent = indentOf(text, target);
-  const isFirstLed = first !== undefined && rest.includes('\n');
-  const indent = isFirstLed ? indentOf(text, first) : `${classIndent}  `;
+  const isBroken = rest.includes('\n');
+  const indent = first !== undefined && isBroken ? indentOf(text, first) : `${classIndent}  `;
   const members = given
     .map((member) => {
       return memberText(member, indent);
     })
     .join('\n\n');
-  const following = followingOf(rest, first !== undefined, first === undefined ? classIndent : indent);
+  // The class's end keeps what stands before it; a member the base already had takes one blank line above it.
+  const closing = isBroken ? rest : `\n${classIndent}`;
+  const following = first === undefined ? closing : `\n\n${indent}`;
   const landing: Span = {
     start,
     end,

@@ -487,6 +487,18 @@ describe('flattenClass', () => {
       lines('class C { // why', FIELD_A, '', FIELD_B, '}'),
     ],
     [
+      'a field under two comments on the brace\'s line',
+      lines(`${CLASS_OPEN} /* one */ // two`, FIELD_B, '}'),
+      FIELD,
+      lines('class C { /* one */ // two', FIELD_A, '', FIELD_B, '}'),
+    ],
+    [
+      'a field into a class that holds only a comment',
+      lines(CLASS_OPEN, '  // why', '}'),
+      FIELD,
+      lines('class C {', FIELD_A, '  // why', '}'),
+    ],
+    [
       'a field into a class on one line',
       'class C extends x { b = 1; }\n',
       FIELD,
@@ -573,6 +585,11 @@ describe('flattenClass', () => {
     ],
     [
       'class C extends x<A> {}\n',
+      FIELD,
+      NO_CLASS_ARGUMENTS,
+    ],
+    [
+      'class C extends x<A>, D {}\n',
       FIELD,
       NO_CLASS_ARGUMENTS,
     ],
