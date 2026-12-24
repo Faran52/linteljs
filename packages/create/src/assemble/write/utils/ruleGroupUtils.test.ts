@@ -208,14 +208,21 @@ describe('ruleGroupsOf', () => {
       { hostedFramework: 'react' },
       ['react-state.md', 'hooks-order.md'],
     ],
-  ])('gives %s with %o its state rules', (target, answers, expected) => {
-    const names = namesOf({
-      target,
-      ...answers,
-    });
+  ])('gives %s with %o the standard structure and its state rules', (target, answers, expected) => {
+    const files = filesOf([
+      projectOf('.', {
+        target,
+        ...answers,
+      }),
+    ]);
+    const structure = files[1]?.[1];
+    const state = files
+      .slice(3)
+      .map(([name]) => {
+        return name;
+      });
 
-    const state = names.slice(3);
-
+    expect(structure).toContain('repo-structure.standard.md');
     expect(state).toStrictEqual(expected);
   });
 

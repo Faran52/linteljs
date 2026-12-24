@@ -251,7 +251,7 @@ export const PATHS = /^---\npaths:\n((?: {2}- .+\n)+)---\n/u;
 
 export const QUOTED = /(?<=")[^"\n]+(?=")/gu;
 
-export const HEADING = /^# (.+)$/mu;
+export const HEADING = /^# (.+)/mu;
 
 // A run the answers dropped leaves the blank lines that stood on both sides of it.
 export const BLANK_LINES = /\n{3,}/gu;

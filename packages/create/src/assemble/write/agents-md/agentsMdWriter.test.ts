@@ -109,6 +109,16 @@ describe('agentsMdWriter', () => {
     expect(content).toContain(`npm run ${scripts.join('')}`);
   });
 
+  it('names no script of a directory with no package.json', () => {
+    const content = contentOf({
+      ...SINGLE,
+      scripts: new Map(),
+    });
+
+    expect(content).toContain('- Read `package.json`');
+    expect(content).not.toContain('npm run');
+  });
+
   it('lists a monorepo\'s projects at the root and gives each its facts', () => {
     const [root, ...own] = agentsMdWriter({
       manager: 'pnpm',

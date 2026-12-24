@@ -52,6 +52,13 @@ describe('bodyOf', () => {
     expect(body).toBe('# Testing Rules\n\nOne.\n\n## Standard\n\nb\n');
   });
 
+  it('keeps a path list that is not the front matter', () => {
+    const sample = '# Skills\n\n---\npaths:\n  - "src/**"\n---\n';
+    const body = bodyOf(groupOf(['sample.md']), new Map([['sample.md', sample]]));
+
+    expect(body).toBe(sample);
+  });
+
   it('refuses a fragment the templates do not carry', () => {
     const group = groupOf(['absent.md']);
 

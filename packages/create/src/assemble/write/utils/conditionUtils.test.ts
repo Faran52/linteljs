@@ -54,6 +54,12 @@ describe('forProjects', () => {
     expect(lines).toStrictEqual(['a', 'c']);
   });
 
+  it('leaves a marker that does not end its line as text', () => {
+    const lines = linesOf(['a <!-- when msw --> b'], [SITE]);
+
+    expect(lines).toStrictEqual(['a <!-- when msw --> b']);
+  });
+
   it('drops the spaces that aligned a marker', () => {
     const lines = linesOf(['a   <!-- when msw -->'], [WEB]);
 
@@ -90,7 +96,7 @@ describe('forProjects', () => {
   it('names them at the end of a run in a fence', () => {
     const source = [
       '- list',
-      '  ```',
+      '  ```text',
       '  a/ <!-- when msw -->',
       '  b/ <!-- when msw -->',
       '  ```',
@@ -100,7 +106,7 @@ describe('forProjects', () => {
 
     expect(lines).toStrictEqual([
       '- list',
-      '  ```',
+      '  ```text',
       '  a/',
       '  b/  (apps/web only)',
       '  ```',
@@ -119,6 +125,51 @@ describe('forProjects', () => {
     [
       'store',
       { store: 'zustand' },
+      true,
+    ],
+    [
+      'store',
+      { store: 'pinia' },
+      true,
+    ],
+    [
+      'store',
+      { store: 'ngrx-signals' },
+      true,
+    ],
+    [
+      'no-store',
+      { store: 'react-state' },
+      true,
+    ],
+    [
+      'no-store',
+      { store: 'vue-reactivity' },
+      true,
+    ],
+    [
+      'no-store',
+      { store: 'nuxt-state' },
+      true,
+    ],
+    [
+      'no-store',
+      { store: 'signals' },
+      true,
+    ],
+    [
+      'react-router',
+      { router: 'react-router' },
+      true,
+    ],
+    [
+      'no-react-router-framework',
+      { router: 'react-router' },
+      true,
+    ],
+    [
+      'no-react-router-framework',
+      { router: 'tanstack-router' },
       true,
     ],
     [

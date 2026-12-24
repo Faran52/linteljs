@@ -30,10 +30,10 @@ export interface AgentsMd {
   content: string;
 }
 
-const blockOf = (dir: string, sections: readonly string[]): AgentsMd => {
+const blockOf = (path: string, sections: readonly string[]): AgentsMd => {
   const body = sections.join('\n\n');
   const file: AgentsMd = {
-    path: posix.join(dir, 'AGENTS.md'),
+    path,
     content: `${BLOCK_BEGIN}\n${BLOCK_NOTE}\n\n${body}\n${BLOCK_END}\n`,
   };
 
@@ -102,13 +102,13 @@ export const agentsMdWriter = (facts: AgentsMdFacts): AgentsMd[] => {
     });
 
   if (inMonorepo.length === 0) {
-    const single = [blockOf('.', instructions)];
+    const single = [blockOf('AGENTS.md', instructions)];
 
     return single;
   }
 
   const projectLines = inMonorepo.map(projectLineOf);
-  const root = blockOf('.', [
+  const root = blockOf('AGENTS.md', [
     ...instructions,
     '## Projects',
     'Each has its own `AGENTS.md` naming its rule files.',
@@ -116,7 +116,9 @@ export const agentsMdWriter = (facts: AgentsMdFacts): AgentsMd[] => {
   ]);
   const own = inMonorepo
     .map((project) => {
-      return blockOf(project.dir, [`# ${project.name}`, projectFactsOf(facts, project)]);
+      const path = posix.join(project.dir, 'AGENTS.md');
+
+      return blockOf(path, [`# ${project.name}`, projectFactsOf(facts, project)]);
     });
   const files = [root, ...own];
 
