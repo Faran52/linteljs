@@ -20,8 +20,10 @@ import { projectAsk } from '@prompt/ask/project/projectAsk';
 import { buildConfigsReader } from '@reconcile/read/build-configs/buildConfigsReader';
 import { lintConfigsReader } from '@reconcile/read/lint-configs/lintConfigsReader';
 import { tsconfigsReader } from '@reconcile/read/tsconfigs/tsconfigsReader';
+import { emptyGatesOf, sourceRun } from '@reconcile/run/source/sourceRun';
 import { standardRun } from '@reconcile/run/standard/standardRun';
 import { tsconfigRun } from '@reconcile/run/tsconfig/tsconfigRun';
+import { sourcesOf } from '@reconcile/utils/sourceUtils';
 import { type RawAnswers } from '@resolve/types';
 
 import { isValidProjectName } from '../argv/utils/projectNameUtils';
@@ -40,6 +42,7 @@ import {
 } from './constants';
 import { manifestNoticesOf } from './utils/manifestNoticeUtils';
 import { setupNoticesOf } from './utils/setupUtils';
+import { trackedPaths } from './utils/trackedUtils';
 
 export interface Existing {
   answers: Answered;
@@ -187,17 +190,24 @@ export const existingRun = async (
 
       const lintConfigs = await lintConfigsReader(cwd);
       const found = await buildConfigsReader(cwd, world);
-      const tsconfigs = await tsconfigsReader(cwd, tree);
+      const tracked = await trackedPaths(cwd);
+      const sources = sourcesOf(tracked);
+      const sourced = sourceRun(tree, sources);
+      const tsconfigs = await tsconfigsReader(cwd, sourced);
       const {
         tree: adapted,
         found: configs,
         notices: replaced,
-      } = tsconfigRun(tree, found, tsconfigs);
+      } = tsconfigRun(sourced, found, tsconfigs);
       const whole = new Map([...found, ...configs]);
       const changes = standardRun(adapted, whole, lintConfigs, named);
       const outline: Outline = {
         changes,
-        notices: [...manifestNoticesOf(world, changes), ...setupNoticesOf(tree, found, changes)],
+        notices: [
+          ...manifestNoticesOf(world, changes),
+          ...setupNoticesOf(tree, found, changes),
+          ...emptyGatesOf(adapted, tracked, sources),
+        ],
         replaced,
       };
 

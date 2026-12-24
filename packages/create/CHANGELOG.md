@@ -236,6 +236,8 @@ when a version's change lives in a sibling it is described there instead:
   scripts and fields but for `lint`, `lint:*`, `typecheck`, `test:coverage` and `check`; `prepare` runs both.
 - `--existing` keeps the build settings of your `tsconfig.json` and adds only the standard's checks, so a library whose
   build extends it still emits. `tsconfig.linteljs.json` holds linteljs's own files for the linter.
+- `--existing` points `lint:types`, `lint:css` and the coverage at the folders that hold your source, where they only read
+  `src/`, and says so where one would check nothing.
 - `--project <name>`, up to 20 times, writes a monorepo in one run: the answer flags after a `--project` apply to
   that project, and the run asks nothing, with or without `--yes`. `--target typescript` opens a package, any other
   target an app.

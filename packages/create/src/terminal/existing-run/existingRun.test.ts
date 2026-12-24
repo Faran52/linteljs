@@ -295,6 +295,28 @@ describe('a tsconfig.json of its own', () => {
   });
 });
 
+it('points the gates at the source of a project with no src/, and says which finds nothing', async () => {
+  await mkdir(join(root, 'app'));
+  await writeFile(join(root, 'app', 'page.tsx'), 'mine\n');
+  await writeFile(join(root, 'proxy.ts'), 'mine\n');
+
+  const deps = depsOf();
+
+  await existingRun({
+    ...YES,
+    answers: { target: 'next' },
+  }, questions, deps);
+
+  const manifest = await textOf('package.json');
+  const runner = await textOf('vitest.config.ts');
+  const notices = noticesOf(deps);
+
+  expect(manifest).toContain('checkBannedPatterns.ts app proxy.ts"');
+  expect(runner).toContain("include: ['app/**/*.{ts,tsx,mts,js,jsx,mjs}', 'proxy.ts']");
+  expect(runner).toContain("'app/layout.tsx'");
+  expect(notices).toContainEqual(expect.stringContaining('lint:css checks nothing yet'));
+});
+
 describe('the package of an answer', () => {
   const PACKAGES = [
     '@tanstack/react-query',

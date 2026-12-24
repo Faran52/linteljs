@@ -1,0 +1,159 @@
+import {
+  describe,
+  expect,
+  it,
+} from 'vitest';
+
+import { type Tree } from '../../../verify/constants';
+import { type Sources } from '../../utils/sourceUtils';
+
+import { emptyGatesOf, sourceRun } from './sourceRun';
+
+const SCRIPTS = {
+  'lint:types': 'node scripts/checkBannedPatterns.ts src',
+  'lint:css': 'stylelint "src/**/*.{css,vue}" --allow-empty-input',
+};
+
+const COVERAGE = `coverage: {
+  include: ['src/**/*.{ts,vue}'],
+  exclude: ['**/*.test.*', 'src/app/layout.tsx', '!src/typings/**'],
+}
+`;
+
+const treeOf = (scripts: Readonly<Record<string, string>> = SCRIPTS): Tree => {
+  const source = 'shells/next/base';
+  const tree: Tree = {
+    writes: [
+      {
+        path: 'package.json',
+        content: JSON.stringify({ scripts }),
+        source,
+      },
+      {
+        path: 'vitest.config.ts',
+        content: COVERAGE,
+        source,
+      },
+      {
+        path: 'next.config.ts',
+        content: COVERAGE,
+        source,
+      },
+    ],
+    projects: [],
+  };
+
+  return tree;
+};
+
+const sourcesIn = (folders: string[], files: string[] = []): Sources => {
+  const sources: Sources = {
+    folders,
+    files,
+  };
+
+  return sources;
+};
+
+it.each([
+  ['in src/ alone', sourcesIn(['src'])],
+  ['nowhere yet', sourcesIn([])],
+])('leaves every gate as it is with the source %s', (_, sources) => {
+  const tree = treeOf();
+  const sourced = sourceRun(tree, sources);
+
+  expect(sourced).toBe(tree);
+});
+
+it('points every gate at the folders and files that hold the source', () => {
+  const { writes } = sourceRun(treeOf(), sourcesIn(['app', 'my lib'], ['globals.css', 'proxy.ts']));
+  const [
+    manifest,
+    config,
+    other,
+  ] = writes;
+  const scripts = JSON.stringify({
+    scripts: {
+      'lint:types': 'node scripts/checkBannedPatterns.ts app "my lib" proxy.ts',
+      'lint:css': 'stylelint "{app,my lib}/**/*.{css,vue}" "globals.css" --allow-empty-input',
+    },
+  });
+
+  expect(manifest?.content).toBe(scripts);
+
+  expect(config?.content).toBe(`coverage: {
+  include: ['{app,my lib}/**/*.{ts,vue}', 'proxy.ts'],
+  exclude: ['**/*.test.*', 'app/layout.tsx', '!typings/**'],
+}
+`);
+
+  expect(other?.content).toBe(COVERAGE);
+});
+
+it.each([
+  [
+    'src/ and another folder',
+    sourcesIn(['lib', 'src']),
+    '{lib,src}/**/*.{ts,vue}',
+  ],
+  [
+    'root files alone',
+    sourcesIn([], ['App.tsx']),
+    'src/**/*.{ts,vue}\', \'App.tsx',
+  ],
+])('covers %s', (_, sources, expected) => {
+  const { writes } = sourceRun(treeOf(), sources);
+  const config = writes
+    .find(({ path }) => {
+      return path === 'vitest.config.ts';
+    });
+
+  expect(config?.content).toContain(`include: ['${expected}']`);
+});
+
+describe('emptyGatesOf', () => {
+  it('says that no gate finds a file in a project with no source', () => {
+    const notices = emptyGatesOf(treeOf(), [], sourcesIn([]));
+
+    expect(notices).toStrictEqual([
+      'lint:types, lint:css and the coverage look in src/, and this project has no source file yet: '
+      + 'they check nothing until it does.',
+    ]);
+  });
+
+  it('says where no stylesheet is', () => {
+    const paths = ['app/page.tsx', 'public/reset.css'];
+    const notices = emptyGatesOf(treeOf(), paths, sourcesIn(['app'], ['proxy.ts']));
+
+    expect(notices).toStrictEqual([
+      'lint:css checks nothing yet: there is no stylesheet where this project keeps its source (app, proxy.ts).',
+    ]);
+  });
+
+  it.each([
+    [
+      'a stylesheet in a folder',
+      treeOf(),
+      ['app/page.css'],
+    ],
+    [
+      'a component that may hold one',
+      treeOf(),
+      ['app/page.vue'],
+    ],
+    [
+      'a stylesheet at the root',
+      treeOf(),
+      ['globals.css'],
+    ],
+    [
+      'no Stylelint gate',
+      treeOf({}),
+      [],
+    ],
+  ])('says nothing with %s', (_, tree, paths) => {
+    const notices = emptyGatesOf(tree, paths, sourcesIn(['app'], ['globals.css']));
+
+    expect(notices).toStrictEqual([]);
+  });
+});

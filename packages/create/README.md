@@ -213,6 +213,10 @@ so. linteljs's own files, `eslint.config.ts` and `scripts/`, go in a `tsconfig.l
 build never emits them. An alias is added only for a folder you have, where your bundler follows `tsconfig` paths.
 `typecheck` never emits.
 
+Where your source is not in `src/`, such as an `app/` at the root, `lint:types`, `lint:css` and the coverage of a test config
+the run writes look in the folders and root files that hold it: what git tracks, less configs, tests, `scripts/` and
+assets. The run says so where a gate would find nothing to check. A test config of yours keeps its own coverage list.
+
 In `package.json`, a package is added only where a config, a script, a lint layer, a git hook or the test setup of this
 run needs it, or where you name it: a library, form, data or store answer given by a flag or in the prompt adds its
 package as well as its lint layer, and one that is only a default under `--yes` does not. Your own

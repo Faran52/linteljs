@@ -931,6 +931,10 @@ on disk, and `apply/` writes the difference.
   new target needs no list; `BESIDE` holds only the peers no file names. The package of an answer the user gave
   (`NAMED_ANSWERS`) goes in too, read from that answer's folders; a default confirmed in the prompt counts as given. The suite pins what every shell leaves out. A
   script the project has stays unless the gate runs it by name: a `build` replaced by ours would publish another folder.
+- The gates look where a project under `--existing` keeps its source (`reconcile/run/source/`): the root folders and files
+  that hold tracked source, less configs, tests, tools and assets. `lint:types`, `lint:css` and the coverage list all take
+  that one answer, since each passed over a missing `src/` in silence. With `src/` alone they stay as a created
+  project's, byte for byte, and the run names a gate that would find nothing.
 - The project's `tsconfig.json` stays under `--existing` (`reconcile/run/tsconfig/`), since a build config that extends it
   took our `noEmit` and wrote nothing. Only the options in `STRICTNESS`, which check and never change an output, go over
   it, or over the configs it references where it lists no file itself, which `typecheck` then reads with `tsc -b`; the
