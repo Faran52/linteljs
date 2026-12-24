@@ -8,7 +8,12 @@ import {
 } from '@assemble/utils/shareUtils';
 import { Refused } from '@choices/errors/refused/refusedError';
 import { needsRun } from '@reconcile/run/needs/needsRun';
-import { isBehind, stepOf } from '@reconcile/run/utils/moveUtils';
+import { RELEASED_WITH } from '@reconcile/run/standard/constants';
+import {
+  breakingOf,
+  isBehind,
+  stepOf,
+} from '@reconcile/run/utils/moveUtils';
 import {
   type Change,
   type World,
@@ -50,11 +55,12 @@ export type ChangesTaking = (taken: readonly string[]) => Change[];
 
 export interface RequiredRun {
   readonly changes: readonly Change[];
+  readonly taken: readonly string[];
   readonly notices: readonly string[];
 }
 
-const TAKING = 'To take them, set those versions in package.json and install, or run create --existing alone in a '
-  + 'terminal and answer Yes.';
+const TAKING = 'To take them, set those versions in package.json and install, or run create --existing without '
+  + '--yes in a terminal and answer Yes.';
 
 export const manifestAfter = (world: World, changes: readonly Change[]): Share => {
   const written = changes
@@ -112,7 +118,7 @@ const needOf = ({
   version,
   isCeiling = false,
 }: PackageNeed): string => {
-  const wanted = isCeiling ? `one below ${version}` : `${version} or later`;
+  const wanted = isCeiling ? `a version below ${version}` : `${version} or later`;
 
   return `${by} needs ${wanted}`;
 };
@@ -122,21 +128,30 @@ const needsOf = (move: AskedMove, packages: Strings, ours: Strings): string[] =>
     .filter((need) => {
       return isMissed(need, move);
     })
-    .map((need) => {
-      return `${needOf(need)}, and check fails without it`;
-    });
+    .map(needOf);
   const peers = PEER_NEEDS
     .filter((need) => {
+      return isMissed(need, move);
+    })
+    .flatMap((need) => {
       const { [need.by]: held } = packages;
       const { [need.by]: range } = ours;
-      const isOurs = held !== undefined && range !== undefined && stepOf(held, range) !== 'major';
 
-      return isOurs && isMissed(need, move);
-    })
-    .map((need) => {
-      return `${needOf(need)}, and npm refuses to install them together`;
+      if (held === undefined || range === undefined || stepOf(held, range) === 'major') {
+        return [];
+      }
+
+      const by = `${need.by} ${breakingOf(range)}`;
+
+      return needOf({
+        ...need,
+        by,
+      });
     });
-  const needs = [...gate, ...peers];
+  const needs = [
+    ...(gate.length === 0 ? [] : [`${gate.join(' and ')}, and check fails without it`]),
+    ...(peers.length === 0 ? [] : [`${peers.join(' and ')}, and npm refuses to install them together`]),
+  ];
 
   return needs;
 };
@@ -201,7 +216,8 @@ const readersOf = (name: string, manifest: Share, kept: readonly Change[]): stri
     .map(([script]) => {
       return script;
     });
-  const run = scripts.length === 0 ? [] : [`the scripts ${scripts.join(', ')}`];
+  const noun = scripts.length === 1 ? 'script' : 'scripts';
+  const run = scripts.length === 0 ? [] : [`the ${noun} ${scripts.join(', ')}`];
   const readers = [...files, ...run];
 
   return readers;
@@ -219,6 +235,7 @@ export const keptNoticesOf = (moves: readonly AskedMove[], {
 
   const manifest = manifestAfter(world, kept);
   const packages = packagesIn(manifest);
+  const before = packagesIn(manifestAfter(world, []));
   const ours = offeredBy(tree);
   const lines = moves
     .map((move) => {
@@ -227,11 +244,18 @@ export const keptNoticesOf = (moves: readonly AskedMove[], {
         from,
         to,
       } = move;
+      const release = RELEASED_WITH.get(name);
+      const isAdded = release !== undefined && before[name] === undefined;
+      const added = isAdded ? [`added to match your ${release.lead}`] : [];
       const readers = readersOf(name, manifest, kept);
       const used = readers.length === 0 ? [] : [`used by ${readers.join(', ')}`];
       const needs = needsOf(move, packages, ours);
 
-      return lineOf(`${name}: ${from}, where linteljs sets up ${to}`, [...used, ...needs]);
+      return lineOf(`${name}: ${from}, where linteljs sets up ${to}`, [
+        ...added,
+        ...used,
+        ...needs,
+      ]);
     });
   const notice = `package.json keeps your version of these packages:${lines.join('')}\n  ${TAKING}`;
 
@@ -284,9 +308,10 @@ export const requiredRunOf = (
     throw new Refused(`${STOPPED}${stops.join('')}\n  ${UPGRADING}`);
   }
 
-  const title = 'package.json takes our version of these packages, which the setup cannot do without:';
+  const title = 'package.json takes the version linteljs sets up for these packages, which it cannot do without:';
   const run: RequiredRun = {
     changes,
+    taken,
     notices: lines.length === 0 ? [] : [`${title}${lines.join('')}`],
   };
 

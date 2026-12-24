@@ -151,14 +151,14 @@ export const projectRun = async (
     await changesWrite(changes, directory, approved, sink.notice, isYes);
   });
 
+  for (const notice of notices) {
+    sink.notice(notice);
+  }
+
   for (const [path, notice] of replaced) {
     if (approved(path)) {
       sink.notice(notice);
     }
-  }
-
-  for (const notice of notices) {
-    sink.notice(notice);
   }
 
   await staged(sink, 'Steps', async () => {

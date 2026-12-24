@@ -45,9 +45,17 @@ it('names each script and package of the project that changed, as it was', () =>
   const notices = manifestNoticesOf(world, [updateTo('.gitignore', 'dist\n'), updateTo('package.json', AFTER)]);
 
   expect(notices).toStrictEqual([
-    'package.json scripts changed:\n  lint: oxlint -> eslint .',
-    'package.json packages changed:\n  oxlint: ^1.0.0 -> removed\n  typescript: ~7.1.2 -> ~6.0.3',
+    'package.json scripts changed:\n    lint: oxlint -> eslint .',
+    'package.json packages changed:\n    oxlint: ^1.0.0 -> removed\n    typescript: ~7.1.2 -> ~6.0.3',
   ]);
+});
+
+it('leaves out a package the run names elsewhere', () => {
+  const world = new Map([['package.json', BEFORE]]);
+  const notices = manifestNoticesOf(world, [updateTo('package.json', AFTER)], ['typescript']);
+  const packages = notices.at(-1);
+
+  expect(packages).toBe('package.json packages changed:\n    oxlint: ^1.0.0 -> removed');
 });
 
 it('says nothing where the project keeps all it had', () => {

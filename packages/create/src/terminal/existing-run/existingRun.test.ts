@@ -358,11 +358,14 @@ describe('a package a major behind', () => {
 
     expect(eslint).toMatch(/^\^10\./u);
     expect(others).toStrictEqual(['^4.0.0', '^4.0.0']);
-    expect(notices).toContainEqual(expect.stringMatching(/takes our version[^]*eslint: \^9\.39\.0 -> \^10\./u));
+    expect(notices).toContainEqual(expect.stringMatching(/cannot do without:[^]*eslint: \^9\.39\.0 -> \^10\./u));
+    expect(notices).toContainEqual(expect.stringMatching(/coverage-v8: .+ \(added to match your vitest; used by/u));
+    expect(repeated).not.toContainEqual(expect.stringContaining('added to match'));
 
     expect(notices).toContainEqual(expect.stringContaining('vitest: ^4.0.0, where linteljs sets up ^5.'));
     expect(notices).not.toContainEqual(expect.stringContaining('eslint: ^9.39.0, where'));
-    expect(repeated).not.toContainEqual(expect.stringContaining('takes our version'));
+    expect(notices).not.toContainEqual(expect.stringContaining('packages changed'));
+    expect(repeated).not.toContainEqual(expect.stringContaining('which it cannot do without'));
     expect(repeated).toContainEqual(expect.stringContaining('vitest: ^4.0.0, where linteljs sets up ^5.'));
   });
 

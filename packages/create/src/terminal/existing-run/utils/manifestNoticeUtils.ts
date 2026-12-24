@@ -1,3 +1,5 @@
+import { omit } from 'es-toolkit';
+
 import { textOf } from '@utils/contentUtils';
 
 import { type Share, stringRecordOf } from '@assemble/utils/shareUtils';
@@ -25,15 +27,20 @@ const noticeOf = (title: string, before: Strings, after: Strings): string[] => {
     .map(([name, value]) => {
       const { [name]: now = 'removed' } = after;
 
-      return `\n  ${name}: ${value} -> ${now}`;
+      return `\n    ${name}: ${value} -> ${now}`;
     });
   const notices = lines.length === 0 ? [] : [`${title}${lines.join('')}`];
 
   return notices;
 };
 
-// What the merge changed of the project's own in package.json, since a merged file keeps no `.bak`.
-export const manifestNoticesOf = (world: World, changes: readonly Change[]): string[] => {
+// What the merge changed of the project's own in package.json, since a merged file keeps no `.bak`. A package the run
+// names elsewhere, with its reason, is `said`.
+export const manifestNoticesOf = (
+  world: World,
+  changes: readonly Change[],
+  said: readonly string[] = [],
+): string[] => {
   const current = world.get(MANIFEST);
 
   return changes
@@ -49,7 +56,8 @@ export const manifestNoticesOf = (world: World, changes: readonly Change[]): str
         stringRecordOf(before, 'scripts'),
         stringRecordOf(after, 'scripts'),
       );
-      const packages = noticeOf('package.json packages changed:', packagesIn(before), packagesIn(after));
+      const unsaid = omit(packagesIn(before), said);
+      const packages = noticeOf('package.json packages changed:', unsaid, packagesIn(after));
       const notices = [...scripts, ...packages];
 
       return notices;

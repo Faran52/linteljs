@@ -121,7 +121,7 @@ it('asks about every package at once, and says which move goes down and what our
 
   expect(question).toBe(`Move these packages to the major version linteljs sets up? No keeps yours.
     eslint: ^9.39.0 -> ^10.17.0 (the lint config needs 10.0 or later, and check fails without it)
-    typescript: ~7.1.2 -> ~6.0.3 (a step down; the lint config needs one below 6.1, and check fails without it)
+    typescript: ~7.1.2 -> ~6.0.3 (a step down; the lint config needs a version below 6.1, and check fails without it)
     tsdown: ^0.22.0 -> ^0.23.11
 `);
 });
@@ -135,11 +135,11 @@ it('says what was left, what of ours reads it, and how to take it', () => {
   const notices = keptNoticesOf([ESLINT, moveOf('zod', '^3.0.0', '^4.6.7')], runOf(kept));
 
   expect(notices).toStrictEqual([`package.json keeps your version of these packages:
-    eslint: ^9.39.0, where linteljs sets up ^10.17.0 (used by eslint.config.ts, the scripts lint; \
+    eslint: ^9.39.0, where linteljs sets up ^10.17.0 (used by eslint.config.ts, the script lint; \
 the lint config needs 10.0 or later, and check fails without it)
     zod: ^3.0.0, where linteljs sets up ^4.6.7
-  To take them, set those versions in package.json and install, or run create --existing \
-alone in a terminal and answer Yes.`]);
+  To take them, set those versions in package.json and install, or run create --existing without \
+--yes in a terminal and answer Yes.`]);
 });
 
 it('says nothing where every version moved unasked', () => {
@@ -150,7 +150,7 @@ it('says nothing where every version moved unasked', () => {
 
 it('names what a package of ours needs, and nothing for one held a major behind', () => {
   const moves = [moveOf('typescript', '~5.9.3', '~6.0.3')];
-  const need = `${PLUGIN} needs 6.0 or later, and npm refuses to install them together`;
+  const need = `${PLUGIN} 1 needs 6.0 or later, and npm refuses to install them together`;
 
   const noticeWith = (packages: Record<string, string>): string => {
     const run = runOf([manifestChange(packages)]);
@@ -234,10 +234,11 @@ describe('requiredRunOf', () => {
 
     expect(changes).toStrictEqual([settled]);
 
-    expect(notices).toStrictEqual([`package.json takes our version of these packages, which the setup cannot do without:
-    typescript: ~5.9.2 -> ~6.0.3 (@vitest/eslint-plugin needs 6.0 or later, and npm refuses to install them together)
-    vite: ^5.4.0 -> ^8.4.5 (vitest needs 6.4 or later, and npm refuses to install them together)
-    @vitejs/plugin-react: ^4.3.0 -> ^6.3.1 (vite needs 5.2 or later, and npm refuses to install them together)`]);
+    expect(notices).toStrictEqual([`package.json takes the version linteljs sets up for these packages, which it \
+cannot do without:
+    typescript: ~5.9.2 -> ~6.0.3 (@vitest/eslint-plugin 1 needs 6.0 or later, and npm refuses to install them together)
+    vite: ^5.4.0 -> ^8.4.5 (vitest 5 needs 6.4 or later, and npm refuses to install them together)
+    @vitejs/plugin-react: ^4.3.0 -> ^6.3.1 (vite 8 needs 5.2 or later, and npm refuses to install them together)`]);
   });
 
   it('stops where a package of ours needs a newer framework, naming it and the ways on', () => {
@@ -247,11 +248,11 @@ describe('requiredRunOf', () => {
         'react-router': '^8.5.5',
         'typescript': '~5.9.2',
       });
-    }).toThrow(new Refused(`nothing was written: this setup needs a newer major version of the framework your app is \
-written in, and your code may have to change for it.
-    react: ^18.3.1 -> ^19.3.1 (react-router needs 19.2 or later, and npm refuses to install them together)
-  Upgrade it first with its own upgrade guide and run this again, or run create --existing in a terminal and answer \
-Yes, which changes the version numbers and not your code.`));
+    }).toThrow(new Refused(`linteljs needs a newer major version of the framework your app is written in, and your \
+code may have to change for it. Nothing was written.
+    react: ^18.3.1 -> ^19.3.1 (react-router 8 needs 19.2 or later, and npm refuses to install them together)
+  Upgrade it first with its own upgrade guide and run this again, or run create --existing without --yes in a terminal \
+and answer Yes, which changes the version numbers and not your code.`));
   });
 
   it('stops where the need for one comes from a tool it moves, and names no tool on the way', () => {
@@ -264,7 +265,9 @@ Yes, which changes the version numbers and not your code.`));
       });
     };
 
-    expect(stopped).toThrow('@angular/core: ^21.1.0 -> ^22.3.4 (@angular/build needs 22.0 or later');
+    expect(stopped).toThrow('@angular/core: ^21.1.0 -> ^22.3.4 (@angular/build 22 needs 22.0 or later and '
+      + '@angular/compiler-cli 22 needs 22.0 or later, and npm refuses to install them together)');
+
     expect(stopped).not.toThrow('typescript: ');
   });
 
@@ -273,7 +276,7 @@ Yes, which changes the version numbers and not your code.`));
 
     const notice = notices.join('');
 
-    expect(notice).toContain('typescript: ~7.1.2 -> ~6.0.3 (the lint config needs one below 6.1');
+    expect(notice).toContain('typescript: ~7.1.2 -> ~6.0.3 (the lint config needs a version below 6.1');
   });
 
   it('keeps every version the setup runs with, and says nothing', () => {

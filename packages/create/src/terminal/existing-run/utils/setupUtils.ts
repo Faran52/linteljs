@@ -38,8 +38,8 @@ export const setupNoticesOf = (tree: Tree, world: World, changes: readonly Chang
           return textOf(change.content).includes(path);
         })
         .map(({ path }) => {
-          return `${change.path} runs ${path} before every suite, and there is none: add it with what your suites `
-            + 'share, such as the mocks and the cleanup, or take its line out.';
+          return `${change.path} runs ${path} before every suite, and there is none, so tests fail: add it with `
+            + 'what your suites share, such as the mocks and the cleanup, or take its line out.';
         });
     });
 };

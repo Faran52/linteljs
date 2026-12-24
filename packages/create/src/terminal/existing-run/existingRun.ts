@@ -226,10 +226,15 @@ export const existingRun = async (
       const moved = changesWith(() => {
         return true;
       });
-      const { changes: kept, notices: required } = existing.yes
+      const {
+        changes: kept,
+        taken,
+        notices: required,
+      } = existing.yes
         ? requiredRunOf(world, tree, moved, changesTaking)
         : {
             changes: changesTaking([]),
+            taken: [],
             notices: [],
           };
       const moves = askedMovesOf(world, kept, moved);
@@ -244,12 +249,12 @@ export const existingRun = async (
       const outline: Outline = {
         changes,
         notices: [
-          ...manifestNoticesOf(world, changes),
           ...required,
           ...(isMoved ? [] : keptNoticesOf(moves, keptRun)),
           ...setupNoticesOf(tree, found, changes),
           ...playwrightNoticesOf(world, changes, tracked),
           ...uncovered,
+          ...manifestNoticesOf(world, changes, taken),
           ...emptyGatesOf(adapted, tracked, sources),
         ],
         replaced,

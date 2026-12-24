@@ -351,8 +351,8 @@ export const PLAYWRIGHT_NO_SPEC = `${PLAYWRIGHT_CONFIG} runs the specs in e2e/ w
 
 export const ANOTHER_PORT = `${PLAYWRIGHT_CONFIG} opens another: change its BASE_URL line.`;
 
-export const STOPPED = 'nothing was written: this setup needs a newer major version of the framework your app is '
-  + 'written in, and your code may have to change for it.';
+export const STOPPED = 'linteljs needs a newer major version of the framework your app is written in, and your code '
+  + 'may have to change for it. Nothing was written.';
 
-export const UPGRADING = 'Upgrade it first with its own upgrade guide and run this again, or run create --existing in '
-  + 'a terminal and answer Yes, which changes the version numbers and not your code.';
+export const UPGRADING = 'Upgrade it first with its own upgrade guide and run this again, or run create --existing '
+  + 'without --yes in a terminal and answer Yes, which changes the version numbers and not your code.';

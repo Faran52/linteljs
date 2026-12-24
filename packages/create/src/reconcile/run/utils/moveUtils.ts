@@ -38,7 +38,7 @@ export const isBehind = (range: string, than: string): boolean => {
 };
 
 // Under 1.0 each minor may break what the one before it ran.
-const breakingOf = (range: string): string => {
+export const breakingOf = (range: string): string => {
   const [major = '', minor = ''] = versionOf(range)
     .split('.');
 

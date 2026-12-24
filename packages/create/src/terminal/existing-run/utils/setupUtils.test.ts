@@ -53,8 +53,8 @@ it.each(['vitest.config.ts', 'jest.config.js'])('names the setup file a new %s r
   const notices = noticesOf(change);
 
   expect(notices).toStrictEqual([
-    `${path} runs ${SETUP} before every suite, and there is none: add it with what your suites share, such as the `
-    + 'mocks and the cleanup, or take its line out.',
+    `${path} runs ${SETUP} before every suite, and there is none, so tests fail: add it with what your suites share, `
+    + 'such as the mocks and the cleanup, or take its line out.',
   ]);
 });
 
