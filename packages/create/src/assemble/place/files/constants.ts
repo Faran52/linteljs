@@ -10,3 +10,7 @@ export const CORE_ALIASES: readonly string[] = [
   '@ui',
   '@utils',
 ];
+
+export const RELATIVE_SPECIFIER = /(["'])(\.\.?\/[^\n"']*)\1/g;
+
+export const ALIAS_SPECIFIER = /(["'])(@[^\n"']*)\1/g;

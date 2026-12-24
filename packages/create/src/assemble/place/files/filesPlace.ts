@@ -11,7 +11,11 @@ import {
   stringsOf,
 } from '../../utils/shareUtils';
 
-import { CORE_ALIASES } from './constants';
+import {
+  ALIAS_SPECIFIER,
+  CORE_ALIASES,
+  RELATIVE_SPECIFIER,
+} from './constants';
 
 export interface TextFile extends DrawnFile {
   text: string;
@@ -36,10 +40,6 @@ interface Placed {
 }
 
 interface Move extends TextFile, Placed {}
-
-const RELATIVE_SPECIFIER = /(["'])(\.\.?\/[^\n"']*)\1/g;
-
-const ALIAS_SPECIFIER = /(["'])(@[^\n"']*)\1/g;
 
 const NAMINGS = new Set(['camel', 'kebab']);
 
