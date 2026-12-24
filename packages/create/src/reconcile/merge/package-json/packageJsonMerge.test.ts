@@ -148,6 +148,42 @@ describe('packageJsonMerge', () => {
     expect(merged).toBe(expected);
   });
 
+  it('keeps the globs a project lists beside the catalog Bun reads', () => {
+    const merged = mergeOf(textOf({ workspaces: ['libs/*'] }), textOf({
+      workspaces: {
+        packages: ['apps/*'],
+        catalog: { vite: '^8.0.0' },
+      },
+    }));
+    const expected = textOf({
+      workspaces: {
+        packages: ['libs/*', 'apps/*'],
+        catalog: { vite: '^8.0.0' },
+      },
+    });
+
+    expect(merged).toBe(expected);
+  });
+
+  it('keeps every library field the project has', () => {
+    const own = textOf({
+      name: 'mine',
+      version: '3.1.0',
+      types: './lib/index.d.ts',
+      exports: { '.': './lib/index.js' },
+      files: ['lib'],
+    });
+    const merged = mergeOf(own, textOf({
+      name: 'ours',
+      version: '0.0.0',
+      types: './dist/index.d.ts',
+      exports: { '.': './dist/index.js' },
+      files: ['dist'],
+    }));
+
+    expect(merged).toBe(own);
+  });
+
   it('keeps the project library fields over the Tree defaults', () => {
     const merged = mergeOf(textOf({
       version: '3.1.0',
@@ -172,9 +208,17 @@ describe('packageJsonMerge', () => {
     const merged = mergeOf(textOf({
       linteljs: { target: 'react' },
       devDependencies: {
-        prettier: '^3.0.0',
-        jsdom: '^26.0.0',
-        vite: '^7.0.0',
+        '@eslint/js': '^9.0.0',
+        'eslint-config-prettier': '^10.0.0',
+        'eslint-plugin-prettier': '^5.0.0',
+        'eslint-plugin-react-refresh': '^0.4.0',
+        'globals': '^16.0.0',
+        'jsdom': '^26.0.0',
+        'oxlint': '^1.0.0',
+        'prettier': '^3.0.0',
+        'typescript-eslint': '^8.0.0',
+        'vite': '^7.0.0',
+        'vite-plugin-vue-devtools': '^8.0.0',
       },
     }), textOf({ devDependencies: { '@linteljs/eslint-config': '^2.0.0' } }));
     const expected = textOf({
@@ -197,11 +241,17 @@ describe('packageJsonMerge', () => {
     expect(merged).toBe(expected);
   });
 
-  it('takes the Tree value where the project value is not an object', () => {
-    const merged = mergeOf(textOf({ scripts: 'odd' }), textOf({ scripts: { lint: 'eslint .' } }));
-    const expected = textOf({ scripts: { lint: 'eslint .' } });
+  it('takes the Tree value where the project value has another shape', () => {
+    const ours = textOf({
+      scripts: { lint: 'eslint .' },
+      workspaces: { catalog: { vite: '^8.0.0' } },
+    });
+    const merged = mergeOf(textOf({
+      scripts: 'odd',
+      workspaces: { catalog: ['odd'] },
+    }), ours);
 
-    expect(merged).toBe(expected);
+    expect(merged).toBe(ours);
   });
 
   it('throws for a manifest that holds no object', () => {

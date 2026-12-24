@@ -1,4 +1,4 @@
-import { omit, uniq } from 'es-toolkit';
+import { omit } from 'es-toolkit';
 
 import {
   isShare,
@@ -12,34 +12,10 @@ import {
   mergedTextOf,
   objectAt,
 } from '../../utils/jsonUtils';
+import { unionOf } from '../../utils/unionUtils';
 import { SPREAD, UNITED } from '../package-json/constants';
 
 const DEPENDENCY_FIELDS: readonly string[] = ['dependencies', 'devDependencies'];
-
-const unionOf = (current: ShareValue, value: ShareValue): ShareValue => {
-  if (Array.isArray(current) && Array.isArray(value)) {
-    return uniq([...current, ...value]);
-  }
-
-  if (!isShare(current) || !isShare(value)) {
-    return current;
-  }
-
-  const entries = Object.entries(value)
-    .map(([key, item]) => {
-      const held = current[key];
-      const joined = held === undefined ? item : unionOf(held, item);
-      const entry: [string, ShareValue] = [key, joined];
-
-      return entry;
-    });
-  const union = {
-    ...current,
-    ...Object.fromEntries(entries),
-  };
-
-  return union;
-};
 
 const fieldOf = (key: string, current: ShareValue | undefined, value: ShareValue): ShareValue => {
   if (current === undefined) {
@@ -50,7 +26,13 @@ const fieldOf = (key: string, current: ShareValue | undefined, value: ShareValue
     return filledWith(current, value);
   }
 
-  return UNITED.includes(key) ? unionOf(current, value) : current;
+  if (!UNITED.includes(key)) {
+    return current;
+  }
+
+  return unionOf(current, value, (held) => {
+    return held;
+  });
 };
 
 // A dependency the project moved to the other field is one it has.

@@ -1,5 +1,3 @@
-import { uniq } from 'es-toolkit';
-
 import { serializedPackageJson } from '@assemble/utils/packageJsonUtils';
 import {
   isShare,
@@ -8,6 +6,7 @@ import {
 } from '@assemble/utils/shareUtils';
 
 import { jsonObjectOf } from '../../utils/jsonUtils';
+import { unionOf } from '../../utils/unionUtils';
 
 import {
   KEPT,
@@ -38,29 +37,6 @@ const ownOf = (theirs: Share): Manifest => {
   return own;
 };
 
-const unionOf = (current: ShareValue | undefined, value: ShareValue): ShareValue => {
-  if (Array.isArray(current) && Array.isArray(value)) {
-    return uniq([...current, ...value]);
-  }
-
-  if (!isShare(current) || !isShare(value)) {
-    return value;
-  }
-
-  const entries = Object.entries(value)
-    .map(([key, item]) => {
-      const entry: [string, ShareValue] = [key, unionOf(current[key], item)];
-
-      return entry;
-    });
-  const joined = {
-    ...current,
-    ...Object.fromEntries(entries),
-  };
-
-  return joined;
-};
-
 const fieldOf = (key: string, own: Manifest, value: ShareValue): ShareValue => {
   const current = own.get(key);
 
@@ -77,7 +53,13 @@ const fieldOf = (key: string, own: Manifest, value: ShareValue): ShareValue => {
     return joined;
   }
 
-  return UNITED.includes(key) ? unionOf(current, value) : value;
+  if (!UNITED.includes(key)) {
+    return value;
+  }
+
+  return unionOf(current, value, (_theirs, ours) => {
+    return ours;
+  });
 };
 
 // The project's fields keep their place; the Tree's fields replace or join them.
