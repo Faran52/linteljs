@@ -25,17 +25,21 @@ spawns/     running a binary and waiting. Reads disk/ for isExecutableFile, neve
 The pipeline is `REWRITE_RINGS`, which has no zones:
 
 ```
-choices/    the question manifest, the shell catalog, what each question offers, the checked answers and the recorded
-config. Reads @answers and @disk. resolve/    the Plan: each project's answers, directory and shell, and the host.
-prompt/     asking the questions; throws Cancelled. assemble/   reads layers, builds the Tree and places layer files;
-its writers write what the answers decide, such as package.json, eslint.config.ts and the agent files, from the merged
-share. `build/tree/constants.ts` holds `VERSIONS`; `utils/` holds `quoteUtils.ts`, `sourceUtils.ts` (source literals),
-`shareUtils.ts`, `installUtils.ts` (the install settings of the root package.json) and `packageJsonUtils.ts`. Reads
-@choices and @disk. verify/     pure checks over a composed Tree (`constants.ts`: every write with its source, every
-share read), each `check/<subject>/<subject>Check.ts` answering every Finding: path-collision, name-token, missing-file,
-unresolved-import, share-clash; `run/checks/checksRun.ts` runs them all. Reads @assemble. reconcile/  the Tree against
-the disk: `constants.ts` holds `POLICY`, `STANDARD` and `REMOVABLE`, `merge/` and `strip/` what a shared file gains and
-loses, `run/` what each command compares. apply/      writes the changes, then the steps: install, fix and git init.
+choices/    the question manifest, the shell catalog, what each question offers, the checked answers and the
+            recorded config. Reads @answers and @disk.
+resolve/    the Plan: each project's answers, directory and shell, and the host.
+prompt/     asking the questions; throws Cancelled.
+assemble/   reads layers, builds the Tree and places layer files; its writers write what the answers decide, such as
+            package.json, eslint.config.ts and the agent files, from the merged share. `build/tree/constants.ts` holds
+            `VERSIONS`; `utils/` holds `quoteUtils.ts`, `sourceUtils.ts` (source literals), `shareUtils.ts`,
+            `installUtils.ts` (the install settings of the root package.json) and `packageJsonUtils.ts`. Reads
+            @choices and @disk.
+verify/     pure checks over a composed Tree (`constants.ts`: every write with its source, every share read),
+            each `check/<subject>/<subject>Check.ts` answering every Finding: path-collision, name-token,
+            missing-file, unresolved-import, share-clash; `run/checks/checksRun.ts` runs them all. Reads @assemble.
+reconcile/  the Tree against the disk: `constants.ts` holds `POLICY`, `STANDARD` and `REMOVABLE`, `merge/` and
+            `strip/` what a shared file gains and loses, `run/` what each command compares.
+apply/      writes the changes, then the steps: install, fix and git init.
 ```
 
 None has a barrel, since each is read by file; `meta.test.ts` lists them in `BARRELLESS`.
@@ -47,8 +51,8 @@ in `src/` imports it.
   `node:child_process` means `spawns/`, `node:process` means `terminal/`. Nothing else may reach a world, so the
   inner rings stay pure. Caught by `no-restricted-imports` (`@linteljs/workspace/create-worlds`).
 - **The inner three point one way**: `answers/` to `utils/` to `config/`. That is why the answer unions and
-  `Answers` live in `config/types.ts`, over the unions
-  generated into `config/vocabulary.ts`. `answers/registry.test.ts` holds `Answers` to one field per question.
+  `Answers` live in `config/types.ts`, over the unions generated into `config/vocabulary.ts`.
+  `answers/registry.test.ts` holds `Answers` to one field per question.
 
 ## One shape for every ring
 
@@ -83,8 +87,7 @@ in `src/` imports it.
   required question the shell does not ask counts as met.
 - `types.ts` holds the question shape the readers take, `OptionalKey` (the keys `Answers` may leave out) and
   `ShellOffers`; `constants.ts` holds `OPTIONAL_ANSWERS`, keyed by `OptionalKey`.
-- `registry.ts` holds what derives from `QUESTIONS`: `ANSWER_KEYS` in ask order and
-  `LinteljsConfig`.
+- `registry.ts` holds what derives from `QUESTIONS`: `ANSWER_KEYS` in ask order and `LinteljsConfig`.
 - `answers/utils/`: `readUtils.ts` (parsed JSON read against its question, `questionOf`, `isAnswerKey`),
   `recordUtils.ts` (`unmetOf`), `configUtils.ts` (`parseLinteljsConfig`),
   `projectUtils.ts` (`workspaceConfigOf`, flat answers to the v2 shape, and `projectAnswersOf`, one project's flat

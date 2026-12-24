@@ -26,17 +26,17 @@ so everything in it is outward-facing.
 - `pnpm test` inside a package runs that package's suite alone (every package declares `test`, since pnpm's
   shorthand exits 0 where the script is missing). Coverage is a root-only gate:
   one global 100% block over the root `coverage.include`.
-- `pnpm check` runs `build`, then `lint`, `lint:types`, `lint:css`, `typecheck`, `test:coverage`, `typegen` (rewrites
-  `eslint-config`'s `src/typegen.d.ts`, failing when that changed it), `compose` (rewrites each composed template file
-  from `templates/codegen/compose-sources/`, failing when that changed one), `tailwind-styles` (rewrites each shell's
-  tailwind `X.styles.ts` from the shared tables, failing when that changed one), `css-markup` (rewrites each shell's
-  css markup from the shared markup and class maps, failing when that changed one) and `test:band` (`claude plugin
-  test` on the shipped check band, with the `@anthropic-ai/claude-code` devDependency) and `verify:shells` (every
-  shell's Tree through the verify checks) at once (in series under `CI`), each logged to
-  `node_modules/.cache/linteljs-gate/<step>.log`; a failed step prints a short excerpt and its log's path, so read
-  that, not the whole run. `build` goes first because the packages typecheck against each other's built declarations.
-  `lint:css` reads the templates' CSS. Outside `CI` a step whose every input matches its last pass is skipped whole
-  (`docs/DESIGN.md`, Gate cache); `LINTELJS_GATE_NO_CACHE=1` reruns them all.
+- `pnpm check` runs `build`, then `lint`, `lint:types`, `lint:css`, `typecheck`,
+  `test:coverage`, `typegen` (rewrites `eslint-config`'s `src/typegen.d.ts`, failing when that changed it),
+  `compose` (rewrites each composed template file from `templates/codegen/compose-sources/`, failing when that changed one),
+  `tailwind-styles` (rewrites each shell's tailwind `X.styles.ts` from the shared tables, failing when that changed one),
+  `css-markup` (rewrites each shell's css markup from the shared markup and class maps, failing when that changed one) and
+  `test:band` (`claude plugin test` on the shipped check band, with the `@anthropic-ai/claude-code` devDependency) and
+  `verify:shells` (every shell's Tree through the verify checks) at once (in series under `CI`), each logged to `node_modules/.cache/linteljs-gate/<step>.log`;
+  a failed step prints a short excerpt and its log's path, so read that, not the whole run. `build` goes first
+  because the packages typecheck against each other's built declarations. `lint:css` reads the
+  templates' CSS. Outside `CI` a step whose every input matches
+  its last pass is skipped whole (`docs/DESIGN.md`, Gate cache); `LINTELJS_GATE_NO_CACHE=1` reruns them all.
 - A commit is held until `pnpm check` has passed on the work tree it would commit: until then the hook asks the user,
   who can allow that one commit, and a session with nobody to answer is refused. Run it on its own or redirected
   to a file outside the tree (`pnpm check > /tmp/check.log 2>&1`), never piped or chained, or it does
