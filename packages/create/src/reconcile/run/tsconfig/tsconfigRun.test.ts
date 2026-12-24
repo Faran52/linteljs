@@ -59,7 +59,7 @@ const TREE: Tree = {
     writeOf('vitest.config.ts', 'ours\n'),
     writeOf('next.config.ts', 'ours\n'),
     writeOf('README.md', 'tsc --noEmit\n'),
-    writeOf('package.json', '{ "scripts": { "typecheck": "vue-tsc --noEmit" } }\n'),
+    writeOf('package.json', '{ "scripts": { "check": "a", "typecheck": "vue-tsc --noEmit" } }\n'),
     writeOf('tsconfig.json', `${JSON.stringify(OURS, null, 2)}\n`),
   ],
   projects: [],
@@ -533,6 +533,60 @@ describe('TypeScript no config of the project takes in', () => {
       + 'checks linteljs\'s own files, tests/**/* too, and a type error there stops it. Name the configs it should '
       + 'build.',
     );
+  });
+
+  it.each<[string, Record<string, string>, string]>([
+    [
+      'a solution',
+      { 'tsconfig.json': SOLUTION },
+      'tsc -b tsconfig.node.json tsconfig.app.json --noEmit && vite build',
+    ],
+    [
+      'no config',
+      {},
+      'npm run typecheck && vite build',
+    ],
+  ])('checks in a build what its typecheck did, with %s', (_, texts, expected) => {
+    const scripts = {
+      build: 'npm run typecheck && vite build',
+      typecheck: 'tsc -b --noEmit',
+    };
+    const { builds, calling } = ranOn(texts, scriptsOf(scripts), [], TRACKED);
+
+    expect(builds).toStrictEqual({ build: expected });
+    expect(calling).toStrictEqual([]);
+  });
+
+  it('says what a script of the gate does to a build that still runs it', () => {
+    const { builds, calling } = ranOn(LIBRARY_ALONE, scriptsOf({
+      build: 'run-p check "bundle -- {@}"',
+      check: 'biome ci',
+      dev: 'run-p typecheck "vite"',
+      typecheck: 'tsc',
+    }), [], TRACKED, LISTED);
+
+    expect(builds).toStrictEqual({});
+
+    expect(calling).toStrictEqual([
+      'Your build script runs check, which is linteljs\'s now and runs your build in turn, so the two never end. It '
+      + 'ran `biome ci` before: put that in the place of the call.',
+      'Your dev script runs typecheck, which is linteljs\'s now and may check more, such as your tests, so a type '
+      + 'error there stops it. It ran `tsc` before: put that in the place of the call.',
+    ]);
+  });
+
+  it('leaves a build that runs ours in a project a run has been through', () => {
+    const world = new Map([
+      ...scriptsOf({
+        build: 'npm run typecheck',
+        typecheck: 'tsc',
+      }),
+      ['linteljs.config.json', '{}'],
+    ]);
+    const { builds, calling } = ranOn(LIBRARY_ALONE, world, [], TRACKED, LISTED);
+
+    expect(builds).toStrictEqual({});
+    expect(calling).toStrictEqual([]);
   });
 
   it('leaves the build of a root with files as it is', () => {

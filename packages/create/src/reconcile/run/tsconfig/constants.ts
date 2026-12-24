@@ -83,6 +83,25 @@ export const QUOTED_WHOLE = /^(?:[^"'`\\]|"[^"`\\]*"|'[^']*')*$/u;
 
 export const CHANGES_FOLDER = /(?:^|[\s(])(?:cd|pushd)\s/u;
 
+// Binds otherwise than `&&`, so a chain in its place would run otherwise.
+export const OTHER_SEPARATOR = /\|\||[;|\n]|(?<!&)&(?!&)/u;
+
+// A runner before the name of one script.
+export const RUNS_SCRIPT = String.raw`(?:npm|pnpm|yarn|bun)\s+(?:(?:run|run-script|-s|--silent)\s+)*|node\s+--run\s+`;
+
+// One that takes several names, or flags that may move it elsewhere.
+export const RUNS_SCRIPTS = [
+  String.raw`(?:run-s|run-p|npm-run-all2?)\s+(?:.*\s)?`,
+  String.raw`(?:npm|pnpm|yarn|bun)\s+(?:(?:run|-\S+)\s+)*`,
+].join('|');
+
+// The gate's own that check more than the project's did, and the scripts that must not run it. Our `check` runs the
+// build, so a build that runs it never ends.
+export const WIDER_GATES: ReadonlyMap<string, RegExp> = new Map([
+  ['check', /^(?:pre|post)?build$/u],
+  ['typecheck', /^/u],
+]);
+
 export const CLEANS = /\s--clean\b/u;
 
 // A build at the project root, its variables and its runner before it.

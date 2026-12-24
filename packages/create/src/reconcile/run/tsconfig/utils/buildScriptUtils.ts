@@ -9,30 +9,43 @@ import {
   BUILD_FLAG,
   BUILD_VALUE,
   BUILDS_REFERENCES,
-  CHANGES_FOLDER,
   CLEANS,
-  COMMAND_SEPARATOR,
   PLAIN_BUILD,
   PLAIN_PATH,
-  QUOTED_WHOLE,
   ROOT_PROJECTS,
   TOOLING_TSCONFIG,
+  WIDER_GATES,
 } from '../constants';
+
+import {
+  type Rewrite,
+  scriptRewrite,
+  unchangedOf,
+} from './commandUtils';
+import { gateCallRewrite } from './gateCallUtils';
+
+export interface GateCall {
+  readonly name: string;
+  readonly gate: string;
+}
 
 export interface BuildScripts {
   // The scripts that change, as they would read.
   readonly rewritten: Readonly<Record<string, string>>;
   // Those left as they are that may build the root config, and what it now references.
   readonly left: readonly string[];
+  // Those that still run a script of the gate, which is ours now.
+  readonly calls: readonly GateCall[];
 }
 
-interface Rewrite {
+interface Inlined {
   readonly text: string;
-  readonly isLeft: boolean;
+  // The gate's scripts it still runs.
+  readonly calls: readonly string[];
 }
 
 // What the root references of the project's own, as a command names it.
-const projectsOf = ({ references }: Share): string[] => {
+export const projectsOf = ({ references }: Share): string[] => {
   const listed = Array.isArray(references) ? references : [];
 
   return listed
@@ -88,56 +101,85 @@ const commandRewrite = (command: string, projects: readonly string[]): Rewrite =
   return kept;
 };
 
-const scriptRewrite = (script: string, projects: readonly string[]): Rewrite => {
-  const parts = script.split(COMMAND_SEPARATOR);
-  const isWhole = parts
-    .every((part) => {
-      return QUOTED_WHOLE.test(part);
-    });
-  const rewrites = parts
-    .map((part, index): Rewrite => {
-      const isBuild = BUILDS_REFERENCES.test(part) && !CLEANS.test(part);
-      const isMoved = parts
-        .slice(0, index)
-        .some((earlier) => {
-          return CHANGES_FOLDER.test(earlier);
-        });
-      const isRead = isBuild && isWhole && !isMoved;
-      const kept: Rewrite = {
-        text: part,
-        isLeft: isBuild,
-      };
+const buildRewrite = (script: string, projects: readonly string[] | null): Rewrite => {
+  if (projects === null) {
+    return unchangedOf(script);
+  }
 
-      return isRead ? commandRewrite(part, projects) : kept;
-    });
-  const text = rewrites
-    .map((rewrite) => {
-      return rewrite.text;
-    })
-    .join('');
-  const rewrite: Rewrite = {
-    text,
-    isLeft: rewrites
-      .some(({ isLeft }) => {
-        return isLeft;
-      }),
+  const isBuild = (command: string): boolean => {
+    return BUILDS_REFERENCES.test(command) && !CLEANS.test(command);
   };
 
-  return rewrite;
+  return scriptRewrite(script, isBuild, (command) => {
+    return commandRewrite(command, projects);
+  });
 };
 
-// A bare `tsc -b` builds what the root references, so each names what that was before ours joined it. The gate's
-// scripts check every config.
-export const buildScriptsOf = (scripts: Readonly<Record<string, string>>, root: Share): BuildScripts => {
-  const projects = projectsOf(root);
+const inlinedOf = (script: string, gates: readonly string[], scripts: Readonly<Record<string, string>>): Inlined => {
+  let text = script;
+  const calls: string[] = [];
+
+  for (const gate of gates) {
+    const rewrite = gateCallRewrite(text, gate, scripts);
+
+    text = rewrite.text;
+
+    if (rewrite.isLeft) {
+      calls.push(gate);
+    }
+  }
+
+  const inlined: Inlined = {
+    text,
+    calls,
+  };
+
+  return inlined;
+};
+
+/**
+ * A bare `tsc -b` builds what the root references, so each names what that was before ours joined it, and a script that
+ * runs the project's `typecheck` or `check` takes its text, since ours has the name. The gate's scripts check it all.
+ * `projects` is null where no `tsc -b` changes, and `ours` empty where the project has our scripts already.
+ */
+export const buildScriptsOf = (
+  scripts: Readonly<Record<string, string>>,
+  projects: readonly string[] | null,
+  ours: Readonly<Record<string, string>>,
+): BuildScripts => {
+  const wider = [...WIDER_GATES.keys()]
+    .filter((gate) => {
+      const { [gate]: own = '' } = scripts;
+
+      return ours[gate] !== undefined && (own !== ours[gate] || buildRewrite(own, projects).text !== own);
+    });
   const rewrites = Object.entries(scripts)
     .filter(([name]) => {
       return !GATE_SCRIPT.test(name);
     })
     .map(([name, script]) => {
+      const gates = wider
+        .filter((gate) => {
+          return WIDER_GATES
+            .get(gate)
+            ?.test(name);
+        });
+      const inlined = inlinedOf(script, gates, scripts);
+      const { text, isLeft } = buildRewrite(inlined.text, projects);
+      const calls = inlined.calls
+        .map((gate) => {
+          const call: GateCall = {
+            name,
+            gate,
+          };
+
+          return call;
+        });
       const rewrite = {
         name,
-        ...scriptRewrite(script, projects),
+        text,
+        isLeft,
+        calls,
       };
 
       return rewrite;
@@ -151,16 +193,19 @@ export const buildScriptsOf = (scripts: Readonly<Record<string, string>>, root: 
 
       return entry;
     });
-  const left = rewrites
-    .filter(({ isLeft }) => {
-      return isLeft;
-    })
-    .map(({ name }) => {
-      return name;
-    });
   const built: BuildScripts = {
     rewritten: Object.fromEntries(changed),
-    left,
+    left: rewrites
+      .filter(({ isLeft }) => {
+        return isLeft;
+      })
+      .map(({ name }) => {
+        return name;
+      }),
+    calls: rewrites
+      .flatMap(({ calls }) => {
+        return calls;
+      }),
   };
 
   return built;

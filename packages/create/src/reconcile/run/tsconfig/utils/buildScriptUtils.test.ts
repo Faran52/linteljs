@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 
 import { type Share } from '@assemble/utils/shareUtils';
 
-import { buildScriptsOf } from './buildScriptUtils';
+import { buildScriptsOf, projectsOf } from './buildScriptUtils';
 
 const rootOf = (...paths: string[]): Share => {
   const references = paths
@@ -19,7 +19,7 @@ const rootOf = (...paths: string[]): Share => {
   return root;
 };
 
-const ROOT = rootOf('./app.json', './packages/node', './tsconfig.linteljs.json');
+const ROOT = projectsOf(rootOf('./app.json', './packages/node', './tsconfig.linteljs.json'));
 
 it.each([
   ['tsc -b', 'tsc -b app.json packages/node'],
@@ -33,7 +33,7 @@ it.each([
   ['./node_modules/.bin/tsc -b', './node_modules/.bin/tsc -b app.json packages/node'],
   ['echo "a" \'b\' || tsc -b', 'echo "a" \'b\' || tsc -b app.json packages/node'],
 ])('has %s name what the root referenced', (build, expected) => {
-  const { rewritten, left } = buildScriptsOf({ build }, ROOT);
+  const { rewritten, left } = buildScriptsOf({ build }, ROOT, {});
 
   expect(rewritten).toStrictEqual({ build: expected });
   expect(left).toStrictEqual([]);
@@ -55,7 +55,7 @@ it.each([
   'cd packages/node && tsc -b',
   '(cd packages/node && make) && tsc -b',
 ])('leaves %s as it is, and names it', (build) => {
-  const { rewritten, left } = buildScriptsOf({ build }, ROOT);
+  const { rewritten, left } = buildScriptsOf({ build }, ROOT, {});
 
   expect(rewritten).toStrictEqual({});
   expect(left).toStrictEqual(['build']);
@@ -69,12 +69,101 @@ it.each([
   ['typecheck', 'tsc -b'],
   ['lint:types', 'tsc -b'],
 ])('has nothing to say of the %s script %s', (name, script) => {
-  const built = buildScriptsOf({ [name]: script }, ROOT);
+  const built = buildScriptsOf({ [name]: script }, ROOT, {});
 
   expect(built).toStrictEqual({
     rewritten: {},
     left: [],
+    calls: [],
   });
+});
+
+const OURS = {
+  check: 'npm run typecheck && npm run build',
+  typecheck: 'tsc -b --noEmit',
+};
+
+it.each<[string, string, Record<string, string>, string]>([
+  [
+    'its own text',
+    'typecheck',
+    { typecheck: 'tsc -p app.json' },
+    'tsc -p app.json && vite build',
+  ],
+  [
+    'the configs of its own',
+    'typecheck',
+    { typecheck: 'tsc -b' },
+    'tsc -b app.json packages/node && vite build',
+  ],
+  [
+    'those of one that reads as ours',
+    'typecheck',
+    OURS,
+    'tsc -b app.json packages/node --noEmit && vite build',
+  ],
+  [
+    'what a check ran, and the typecheck in it',
+    'check',
+    {
+      check: 'biome ci && npm run typecheck',
+      typecheck: 'tsc -p app.json',
+    },
+    'biome ci && tsc -p app.json && vite build',
+  ],
+])('gives a build that runs a script of the gate %s', (_, gate, own, build) => {
+  const scripts = {
+    ...own,
+    build: `npm run ${gate} && vite build`,
+  };
+  const { rewritten, calls } = buildScriptsOf(scripts, ROOT, OURS);
+
+  expect(rewritten).toStrictEqual({ build });
+  expect(calls).toStrictEqual([]);
+});
+
+it.each<[string, Record<string, string>, Record<string, string>]>([
+  [
+    'the project has our text already',
+    { typecheck: 'tsc --noEmit' },
+    { typecheck: 'tsc --noEmit' },
+  ],
+  [
+    'no script of ours takes its place',
+    { typecheck: 'tsc' },
+    {},
+  ],
+  [
+    'it has none',
+    {},
+    OURS,
+  ],
+])('leaves a call to typecheck where %s', (_, own, ours) => {
+  const scripts = {
+    ...own,
+    build: 'npm run typecheck && vite build',
+  };
+  const { rewritten, calls } = buildScriptsOf(scripts, null, ours);
+
+  expect(rewritten).toStrictEqual({});
+  expect(calls).toStrictEqual([]);
+});
+
+it('names a call it cannot replace, and leaves the check of a script that is no build', () => {
+  const scripts = {
+    build: 'run-p typecheck bundle',
+    ci: 'npm run check',
+    check: 'biome ci',
+    typecheck: 'tsc -p app.json',
+  };
+  const { rewritten, calls } = buildScriptsOf(scripts, null, OURS);
+
+  expect(rewritten).toStrictEqual({});
+
+  expect(calls).toStrictEqual([{
+    name: 'build',
+    gate: 'typecheck',
+  }]);
 });
 
 it.each<[string, Share]>([
@@ -82,18 +171,19 @@ it.each<[string, Share]>([
   ['no list', { references: 'app.json' }],
   ['a path that needs quotes', rootOf('./my app.json')],
 ])('leaves the build of a root that references %s', (_, root) => {
-  const { rewritten, left } = buildScriptsOf({ build: 'tsc -b' }, root);
+  const projects = projectsOf(root);
+  const { rewritten, left } = buildScriptsOf({ build: 'tsc -b' }, projects, {});
 
   expect(rewritten).toStrictEqual({});
   expect(left).toStrictEqual(['build']);
 });
 
 it('reads past a reference with no path', () => {
-  const { rewritten } = buildScriptsOf({ build: 'tsc -b' }, { references: [
+  const projects = projectsOf({ references: [
     {},
     { path: './app.json' },
     'other',
   ] });
 
-  expect(rewritten).toStrictEqual({ build: 'tsc -b app.json' });
+  expect(projects).toStrictEqual(['app.json']);
 });

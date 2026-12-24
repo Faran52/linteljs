@@ -990,6 +990,11 @@ on disk, and `apply/` writes the difference.
   that project's `build` runs the second. `typecheck` stays bare and checks every config. `--clean` stays too. A call
   that names the root, sits in quotes, follows a `cd` or has a runner we do not know stays as it is, and the run says
   what it now checks.
+- A build that runs the project's `typecheck` takes that script's own text in the place of the call
+  (`gateCallUtils.ts`), since ours takes the name and checks the tests too. The same for `check`, in the build scripts
+  alone: ours ends with the build, so a build that runs it never ends. A call to `lint` stays,
+  since replacing the project's lint is what the run is for. A call among several (`run-p`), in quotes, after a `cd`, or to a script with a `pre` or `post` hook stays, and
+  the run says what it now does. A project a run has been through is left alone, since those scripts are ours there.
 - `sync` builds the same Tree from the recorded answers, for every project, so no other project's rule reads as stale,
   and compares the plugin and the agent files (`reconcile/run/agent-files/`), then the `@linteljs/*` ranges and the
   lint peers, in each manifest and the root catalog, and the ESLint configs. No script, other dependency,

@@ -9,6 +9,7 @@ import {
 import { type Content, textOf } from '@utils/contentUtils';
 import { parsedAs } from '@utils/objectUtils';
 
+import { CONFIG_PATH } from '@answers/constants';
 import {
   isShare,
   type Share,
@@ -38,7 +39,12 @@ import {
   TSCONFIG,
 } from './constants';
 import { aliasesFor } from './utils/aliasUtils';
-import { type BuildScripts, buildScriptsOf } from './utils/buildScriptUtils';
+import {
+  type BuildScripts,
+  buildScriptsOf,
+  type GateCall,
+  projectsOf,
+} from './utils/buildScriptUtils';
 import {
   type Configs,
   isInput,
@@ -56,6 +62,13 @@ import {
 } from './utils/mergeUtils';
 import { outsideOf } from './utils/outsideUtils';
 
+interface Naming {
+  readonly rewritten: BuildScripts['rewritten'];
+  readonly left: BuildScripts['left'];
+  // What the run says of a build that still runs a script of the gate.
+  readonly calling: readonly string[];
+}
+
 export interface TsconfigOutline {
   // Ours, with each tsconfig as it would stand in this project.
   readonly tree: Tree;
@@ -67,6 +80,8 @@ export interface TsconfigOutline {
   readonly notices: ReadonlyMap<string, string>;
   // The project's scripts that change to build what they did, by name.
   readonly builds: BuildScripts['rewritten'];
+  // The project's builds that still run a script of the gate, and what that means.
+  readonly calling: readonly string[];
 }
 
 const serializedOf = (config: Share): string => {
@@ -180,31 +195,6 @@ const withWrites = (tree: Tree, writes: readonly TreeWrite[], isBuilt: boolean):
   return whole;
 };
 
-// No config to keep: ours whole, less the aliases that lead nowhere here.
-const freshOf = (tree: Tree, base: Share, aliases: Share): TsconfigOutline => {
-  const options = objectAt(base, 'compilerOptions', TSCONFIG);
-  const compilerOptions = isEqual(aliases, {})
-    ? omit(options, ['paths'])
-    : {
-        ...options,
-        paths: aliases,
-      };
-  const fresh: Share = {
-    ...base,
-    compilerOptions,
-  };
-  const write = writeOf(TSCONFIG, serializedOf(fresh));
-  const outline: TsconfigOutline = {
-    tree: withWrites(tree, [write], false),
-    found: new Map(),
-    uncovered: [],
-    notices: new Map(),
-    builds: {},
-  };
-
-  return outline;
-};
-
 // The configs that name the files a build reads: the root one, or those it hands them to.
 const ownersOf = (configs: Configs, root: Share): string[] => {
   const referenced = referencedOf(TSCONFIG, root)
@@ -258,11 +248,82 @@ const buildersOf = (world: World): string[] => {
     });
 };
 
-const namingOf = (world: World, root: Share): BuildScripts => {
-  const manifest = packageJsonOf(world);
-  const scripts = isSolution(root) ? stringRecordOf(manifest, 'scripts') : {};
+const callNoticeOf = ({ name, gate }: GateCall, own = ''): string => {
+  const effect = gate === 'check'
+    ? 'runs your build in turn, so the two never end'
+    : 'may check more, such as your tests, so a type error there stops it';
 
-  return buildScriptsOf(scripts, root);
+  return `Your ${name} script runs ${gate}, which is linteljs's now and ${effect}. It ran `
+    + `\`${own}\` before: put that in the place of the call.`;
+};
+
+// None in a project a run has been through, whose scripts of those names are ours.
+const gateScriptsOf = (tree: Tree, world: World, isBuilt: boolean): Record<string, string> => {
+  const record = world.get(CONFIG_PATH);
+  const write = tree.writes
+    .find(({ path }) => {
+      return path === MANIFEST;
+    });
+
+  if (!isNil(record) || write === undefined) {
+    return {};
+  }
+
+  const content = isBuilt ? builtScripts(write.content) : write.content;
+  const ours: World = new Map([[MANIFEST, content]]);
+  const manifest = packageJsonOf(ours);
+
+  return stringRecordOf(manifest, 'scripts');
+};
+
+const namingOf = (tree: Tree, world: World, root: Share): Naming => {
+  const manifest = packageJsonOf(world);
+  const scripts = stringRecordOf(manifest, 'scripts');
+  const isBuilt = isSolution(root);
+  const projects = isBuilt ? projectsOf(root) : null;
+  const ours = gateScriptsOf(tree, world, isBuilt);
+  const {
+    rewritten,
+    left,
+    calls,
+  } = buildScriptsOf(scripts, projects, ours);
+  const naming: Naming = {
+    rewritten,
+    left,
+    calling: calls
+      .map((call) => {
+        return callNoticeOf(call, scripts[call.gate]);
+      }),
+  };
+
+  return naming;
+};
+
+// No config to keep: ours whole, less the aliases that lead nowhere here.
+const freshOf = (tree: Tree, world: World, base: Share, aliases: Share): TsconfigOutline => {
+  const options = objectAt(base, 'compilerOptions', TSCONFIG);
+  const compilerOptions = isEqual(aliases, {})
+    ? omit(options, ['paths'])
+    : {
+        ...options,
+        paths: aliases,
+      };
+  const fresh: Share = {
+    ...base,
+    compilerOptions,
+  };
+  const write = writeOf(TSCONFIG, serializedOf(fresh));
+  const { rewritten, calling } = namingOf(tree, world, {});
+  const outline: TsconfigOutline = {
+    tree: withWrites(tree, [write], false),
+    found: new Map(),
+    uncovered: [],
+    notices: new Map(),
+    builds: rewritten,
+    calling,
+  };
+
+  return outline;
 };
 
 const globalsOf = (world: World): string[] => {
@@ -381,7 +442,11 @@ const mergedOf = (
     return path === TSCONFIG && !isHeld ? withTooling(strict) : strict;
   };
 
-  const { rewritten, left } = namingOf(world, root);
+  const {
+    rewritten,
+    left,
+    calling,
+  } = namingOf(tree, world, root);
   const notices = new Map<string, string>();
   const writes: TreeWrite[] = [];
   const paths = union([TSCONFIG], owners);
@@ -421,6 +486,7 @@ const mergedOf = (
     uncovered: uncoveredOf(outside, builders, isListed),
     notices,
     builds: rewritten,
+    calling,
   };
 
   return outline;
@@ -444,6 +510,7 @@ export const tsconfigRun = (
     uncovered: [],
     notices: new Map(),
     builds: {},
+    calling: [],
   };
 
   if (write === undefined) {
@@ -455,5 +522,7 @@ export const tsconfigRun = (
     .get(TSCONFIG);
   const aliases = aliasesFor(base, tree, world, tsconfigs);
 
-  return root === undefined ? freshOf(tree, base, aliases) : mergedOf(tree, world, tsconfigs, tracked, root, base);
+  return root === undefined
+    ? freshOf(tree, world, base, aliases)
+    : mergedOf(tree, world, tsconfigs, tracked, root, base);
 };

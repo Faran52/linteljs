@@ -218,7 +218,8 @@ your bundler follows `tsconfig` paths.
 
 Where your `tsconfig.json` only references others, a script with a bare `tsc -b` is changed to name those, such as
 `tsc -b tsconfig.app.json tsconfig.node.json && vite build`, so `typecheck` covers your tests and a type error in one
-does not stop your build. The run prints each script it changes, and names any it had to leave.
+does not stop your build. A build that runs your `typecheck` script gets that script's own command, since
+linteljs's takes the name. The run prints each script it changes, and names any it had to leave.
 
 `typecheck` never emits.
 

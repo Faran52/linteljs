@@ -213,6 +213,7 @@ export const existingRun = async (
         notices: replaced,
         uncovered,
         builds,
+        calling,
       } = tsconfigRun(sourced, found, tsconfigs, tracked);
       const whole = new Map([...found, ...configs]);
 
@@ -260,6 +261,7 @@ export const existingRun = async (
           ...sourcing,
           ...oldLintConfigNoticesOf(world, tracked),
           ...uncovered,
+          ...calling,
           ...manifestNoticesOf(world, changes, taken),
           ...emptyGatesOf(adapted, tracked, sources),
         ],
