@@ -481,6 +481,8 @@ when a version's change lives in a sibling it is described there instead:
   `@stylexjs/unplugin` 0.19.1 leaves a timer that only an HTTP server's close clears, and vitest's server has none.
 - Every web starter's header tabs, and its language picker, are at least 44px tall, the minimum tap target, where
   they were 29px on a phone. The end-to-end browser pass measures each tab at 375px wide.
+- A Yarn project with Vitest runs its suites on every target. Vitest peers on `vite` and Yarn installs no peers, so
+  Next, Astro and TypeScript projects now list `vite` themselves; on Next and TypeScript the run found none.
 
 ## 1.5.3
 

@@ -4,6 +4,7 @@
     "@vitest/coverage-v8",
     "@vitest/eslint-plugin",
     "happy-dom",
+    "vite",
     "vitest"
   ],
   "tsconfig": {

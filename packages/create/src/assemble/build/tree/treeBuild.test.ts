@@ -2128,6 +2128,25 @@ it('runs the project\'s check through the manager it is handed', async () => {
   expect(packageJson).toMatch(/"check": "npm run lint && npm run /u);
 });
 
+it.each([
+  'angular-cli',
+  'astro',
+  'next',
+  'nuxt',
+  'sveltekit',
+  'typescript',
+  'vite-crx',
+  'vite-react',
+  'vite-solid',
+  'vite-vue',
+])('names in a %s project the vite that vitest peers on, which yarn does not install', async (target) => {
+  const tree = await managerTreeOf('yarn', target, 'single');
+  const packageJson = contentOf(tree, 'package.json');
+
+  expect(packageJson).toContain(`"vitest": "${String(VERSIONS['vitest'])}"`);
+  expect(packageJson).toContain(`"vite": "${String(VERSIONS['vite'])}"`);
+});
+
 it('extends at a monorepo root the packages the root and the project install, behind the age gate', async () => {
   const tree = await managerTreeOf('yarn', 'nuxt', 'monorepo');
   const yarnrc = contentOf(tree, '.yarnrc.yml');

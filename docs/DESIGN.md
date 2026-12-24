@@ -824,6 +824,9 @@ the asker. `postcss-html` on `postcss` is answered by supplying it: stylelint 17
 optional leaves YN0002 printing. A blanket `YN0002`/`YN0060` discard would also blind the suite's no-warnings
 assertion on yarn. No target filters anything.
 
+Vitest's hard peer on `vite` is answered by the project listing it: each `testing/vitest` share whose shell does not
+build with vite names it beside `vitest`, at the catalog range the other managers would resolve the peer to.
+
 ### The executor's manager and Node
 
 The package manager is not asked and not flagged: it is the one that invoked the CLI, recorded, and refused below

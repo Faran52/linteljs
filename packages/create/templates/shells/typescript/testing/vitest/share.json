@@ -3,6 +3,7 @@
   "devDependencies": [
     "@vitest/coverage-v8",
     "@vitest/eslint-plugin",
+    "vite",
     "vitest"
   ],
   "scripts": {
