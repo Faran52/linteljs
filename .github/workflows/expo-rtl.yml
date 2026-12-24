@@ -103,7 +103,10 @@ jobs:
 
       - name: build the release app and install it
         working-directory: ${{ runner.temp }}/rtl/shop
-        run: pnpm exec expo run:ios --configuration Release --no-bundler --device "$SIMULATOR"
+        run: |
+          # Expo writes a marker there and does not make the directory.
+          mkdir -p ~/.expo
+          pnpm exec expo run:ios --configuration Release --no-bundler --device "$SIMULATOR"
 
       - name: choose Arabic in the running app
         run: maestro --device "$SIMULATOR" test -e APP_ID="$APP_ID" --test-output-dir "$RUNNER_TEMP/maestro-output" scripts/expo-rtl/rtl.flow.yaml
