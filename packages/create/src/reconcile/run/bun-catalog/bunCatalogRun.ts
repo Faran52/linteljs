@@ -1,21 +1,6 @@
-import { isShare } from '@assemble/utils/shareUtils';
-
 import { type DependencyMoves } from '../../types';
-import { jsonObjectOf, objectAt } from '../../utils/jsonUtils';
-import {
-  catalogMovesOf,
-  type Ranges,
-  rangesOf,
-} from '../utils/moveUtils';
-
-export const bunCatalogIn = (text: string, path: string): Ranges => {
-  const { workspaces } = jsonObjectOf(text, path);
-
-  // A list of globs holds no catalog.
-  const catalog = isShare(workspaces) ? objectAt(workspaces, 'catalog', path) : {};
-
-  return rangesOf(catalog);
-};
+import { bunCatalogIn } from '../../utils/workspaceCatalogUtils';
+import { catalogMovesOf } from '../utils/moveUtils';
 
 export const bunCatalogRun = (planned: string, current: string, path: string): DependencyMoves => {
   const offered = bunCatalogIn(planned, path);

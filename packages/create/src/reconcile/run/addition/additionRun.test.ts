@@ -117,3 +117,45 @@ it('keeps the version the catalog holds, and has the new project say the one it 
     needsApproval: false,
   }]);
 });
+
+it('takes the version a pinning project has on disk, unless the new one pins its own', () => {
+  const versions = { react: '19.3.0' };
+  const content = '{ "dependencies": { "react": "19.3.0" } }';
+  const tree: Tree = {
+    writes: ['apps/admin/package.json', 'apps/watch/package.json']
+      .map((path) => {
+        const write: TreeWrite = {
+          ...writeOf(path),
+          content,
+        };
+
+        return write;
+      }),
+    projects: [
+      {
+        dir: 'apps/mobile',
+        shares: [{
+          source: 'shells/expo',
+          share: { versions },
+        }],
+      },
+      {
+        dir: 'apps/admin',
+        shares: [],
+      },
+      {
+        dir: 'apps/watch',
+        shares: [{
+          source: 'shells/expo',
+          share: { versions },
+        }],
+      },
+    ],
+  };
+  const world: World = new Map([['apps/mobile/package.json', '{ "dependencies": { "react": "19.2.0" } }']]);
+  const beside = additionRun(tree, world, 'apps/admin');
+  const pinning = additionRun(tree, world, 'apps/watch');
+
+  expect(beside).toMatchObject([{ content: '{\n  "dependencies": {\n    "react": "19.2.0"\n  }\n}\n' }]);
+  expect(pinning).toMatchObject([{ content: '{\n  "dependencies": {\n    "react": "19.3.0"\n  }\n}\n' }]);
+});

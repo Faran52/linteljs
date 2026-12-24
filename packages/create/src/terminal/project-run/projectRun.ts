@@ -19,6 +19,8 @@ import { type Planning, projectPlan } from '../project-plan/projectPlan';
 import { type MainDeps, type Prompter } from '../types';
 import { staged } from '../utils/stageUtils';
 
+import { pinNoticesOf } from './utils/pinNoticeUtils';
+
 // What a run writes, and what it says once that is written.
 export interface Outline {
   readonly changes: readonly Change[];
@@ -120,10 +122,15 @@ export const projectRun = async (
       return name === added;
     });
   const world = await worldReader(tree, directory);
-  const whole: Outline = {
-    changes: addition === undefined ? changesRun(tree, world) : additionRun(tree, world, addition.dir),
-    notices: [],
-  };
+  const whole: Outline = addition === undefined
+    ? {
+        changes: changesRun(tree, world),
+        notices: [],
+      }
+    : {
+        changes: additionRun(tree, world, addition.dir),
+        notices: pinNoticesOf(tree, world, addition.dir),
+      };
   const { changes, notices } = outlineOf === undefined ? whole : await outlineOf(tree, world);
   const approved = await approvalOf(changes, directory, deps.prompter, isYes);
   // The fix step lints each project it is given.

@@ -234,6 +234,8 @@ when a version's change lives in a sibling it is described there instead:
   `<rule>.package`, the other rules one copy each, globbed over the project directories they serve. Each project
   gets its own `AGENTS.md` with its facts, and each root adapter a projects block that `sync`
   keeps current. A single repo keeps `repo-structure.md`.
+- A monorepo with an Expo project holds one React: every React project installs the exact `react`, `react-dom` and types
+  that Expo pins. `create --add` of an Expo project names the projects to move and leaves them alone.
 - `sync` syncs every project of a monorepo, and `create --add <name>` or `sync --add <name>` writes a new one: a
   TypeScript package to `packages/<name>/` for `--target typescript`, any other target's app to `apps/<name>/`, from
   the answer flags, `--yes` or the questions in a terminal. It writes the project's own files on the recorded

@@ -10,30 +10,9 @@ import { parsedAs } from '@utils/objectUtils';
 import { VERSIONS } from '@assemble/build/tree/constants';
 import { isShare, type Share } from '@assemble/utils/shareUtils';
 
-import { catalogRangesIn, pinnedOver } from './catalogPinUtils';
+import { pinnedOver } from './catalogPinUtils';
 
 const PINNED = pick(VERSIONS, ['expo', 'typescript']);
-
-describe('catalogRangesIn', () => {
-  it('reads pnpm\'s catalog and Bun\'s', () => {
-    const pnpm = catalogRangesIn(new Map([
-      ['pnpm-workspace.yaml', "catalog:\n  react: '^18.0.0'\n"],
-      ['package.json', '{}'],
-    ]));
-    const bun = catalogRangesIn(new Map([
-      ['package.json', '{ "workspaces": { "packages": [], "catalog": { "react": "^18.0.0" } } }'],
-    ]));
-
-    expect([...pnpm]).toStrictEqual([['react', '^18.0.0']]);
-    expect([...bun]).toStrictEqual([['react', '^18.0.0']]);
-  });
-
-  it('reads none where there is no root file', () => {
-    const catalog = catalogRangesIn(new Map([['package.json', null]]));
-
-    expect([...catalog]).toStrictEqual([]);
-  });
-});
 
 describe('pinnedOver', () => {
   const pinnedWith = (dependencies: Record<string, string>, held: Record<string, string>): Share | null => {
@@ -41,7 +20,7 @@ describe('pinnedOver', () => {
     const text = pinnedOver(JSON.stringify({
       name: 'mobile',
       dependencies,
-    }), 'apps/mobile/package.json', catalog);
+    }), 'apps/mobile/package.json', catalog, {});
 
     return parsedAs(text, isShare);
   };
@@ -90,5 +69,22 @@ describe('pinnedOver', () => {
     const manifest = pinnedWith({ [name]: range }, held);
 
     expect(manifest).toHaveProperty(['dependencies', name], range);
+  });
+
+  it('takes the version another project pins, over the catalog and ours', () => {
+    const text = pinnedOver(JSON.stringify({
+      dependencies: {
+        qs: '^6.0.0',
+        react: '19.3.0',
+      },
+    }), 'apps/web/package.json', new Map([['react', '^19.3.1']]), { react: '19.2.0' });
+    const manifest = parsedAs(text, isShare);
+
+    expect(manifest).toStrictEqual({
+      dependencies: {
+        qs: '^6.0.0',
+        react: '19.2.0',
+      },
+    });
   });
 });

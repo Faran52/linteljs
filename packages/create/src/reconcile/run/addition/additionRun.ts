@@ -1,16 +1,27 @@
+import { isEmptyObject } from 'es-toolkit';
+
 import { type Tree, type TreeWrite } from '../../../verify/constants';
 import { ADDITION_POLICY, UNIONS } from '../../constants';
 import { type Change, type World } from '../../types';
 import { isAgentFile } from '../../utils/patternUtils';
+import { heldPinsOf, pinsOf } from '../../utils/pinUtils';
+import { catalogRangesIn } from '../../utils/workspaceCatalogUtils';
 import { changesRun } from '../changes/changesRun';
 
-import { catalogRangesIn, pinnedOver } from './utils/catalogPinUtils';
+import { pinnedOver } from './utils/catalogPinUtils';
 
 // The Tree holds every project, so no other project's rules go. Of its files, only what the project in `dir` brings is
 // compared: its own, the root files that hold every project's entries, and the agent files.
 export const additionRun = (tree: Tree, world: World, dir: string): Change[] => {
   const manifest = `${dir}/package.json`;
   const catalog = catalogRangesIn(world);
+  const added = tree.projects
+    .find((project) => {
+      return project.dir === dir;
+    });
+  const pins = added === undefined ? {} : pinsOf(added);
+  // A project that pins its own needs those, and no older ones.
+  const held = isEmptyObject(pins) ? heldPinsOf(tree, world, dir) : {};
   const writes = tree.writes
     .filter(({ path }) => {
       return path.startsWith(`${dir}/`) || UNIONS.includes(path) || isAgentFile(path);
@@ -19,7 +30,7 @@ export const additionRun = (tree: Tree, world: World, dir: string): Change[] => 
       const { path, content } = write;
       const pinned: TreeWrite = {
         ...write,
-        content: path === manifest ? pinnedOver(content, path, catalog) : content,
+        content: path === manifest ? pinnedOver(content, path, catalog, held) : content,
       };
 
       return pinned;

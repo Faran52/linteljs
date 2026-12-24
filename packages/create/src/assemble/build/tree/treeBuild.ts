@@ -71,6 +71,7 @@ import {
   overriddenBy,
   rootRecordedOf,
   rootToolingOf,
+  withSharedPins,
   type WorkspaceRead,
   workspaceWritesOf,
 } from './utils/workspaceUtils';
@@ -330,14 +331,14 @@ export const selectionOf = async (
     .map(async (project) => {
       return await projectSelectionOf(root, questions, host, project, workspace, common, disk);
     });
-  const projects = await Promise.all(reads);
+  const selected = await Promise.all(reads);
   const selection: Selection = {
     host,
     questions,
     workspace,
     rules,
     record,
-    projects,
+    projects: withSharedPins(selected),
   };
 
   return selection;

@@ -52,6 +52,10 @@ interface HeldWrite {
   write: TreeWrite;
 }
 
+interface Shared {
+  share: Share;
+}
+
 const pathsOf = (writes: readonly TreeWrite[]): Set<string> => {
   const paths = writes
     .map(({ path }) => {
@@ -127,6 +131,28 @@ const inlangShareOf = (shares: readonly Share[]): Share => {
   const inlang = { devDependencies: [INLANG_PLUGIN] };
 
   return inlang;
+};
+
+// One version of a package for the whole workspace: what one shell pins, as Expo pins React, every project installs.
+export const withSharedPins = <T extends Shared>(projects: readonly T[]): T[] => {
+  const pins = projects
+    .map(({ share }) => {
+      return pick(share, ['versions']);
+    })
+    .reduce(mergedShare, {});
+
+  return projects
+    .map((project) => {
+      const pinned: T = {
+        ...project,
+        share: {
+          ...project.share,
+          ...pins,
+        },
+      };
+
+      return pinned;
+    });
 };
 
 // The package.json at the install root: the host and the install settings of the projects' share.

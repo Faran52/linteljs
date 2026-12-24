@@ -273,3 +273,24 @@ it('writes nothing where the workspace refuses the name', async () => {
 
   expect(after).toStrictEqual(before);
 });
+
+it('names the projects a new Expo project needs on its React, and leaves them alone', async () => {
+  const before = await textsUnder();
+  const deps = depsOf();
+
+  await addRun(MOBILE, questions, deps);
+
+  const after = await textsUnder();
+  const manifest = join('apps', 'web', 'package.json');
+
+  const notices = vi.mocked(deps.printer.notice)
+    .mock.calls
+    .flat()
+    .join('\n');
+
+  expect(notices).toContain('apps/web/package.json: react ');
+  const own = before.get(manifest);
+  const kept = after.get(manifest);
+
+  expect(kept).toBe(own);
+});

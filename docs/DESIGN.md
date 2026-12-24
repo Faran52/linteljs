@@ -772,9 +772,12 @@ run behind it.
 
 react-native, react, Reanimated, worklets and the Expo modules sit at exactly what the SDK's default template pins,
 which `expo-doctor` checks; no Expo SDK is tested against a newer react-native. react, react-dom and their types are
-pinned under `versions` in the expo shell's `share.json`, not `VERSIONS`, since other targets are newer. A pnpm or Bun
-catalog holds one version per package, so in a monorepo the project writes those ranges out in place of `catalog:`. A
-template release is taken only once every floor it names passes pnpm's `minimumReleaseAge`.
+pinned under `versions` in the expo shell's `share.json`, not `VERSIONS`, since other targets are newer. In a monorepo
+every React project takes them, or npm installs two Reacts and the root's `check` fails, and each writes them out in
+place of `catalog:`, so one project moving them moves no other. `create --add` of a React project takes what the Expo
+project has on disk, which a later SDK may have moved; `create --add` of an Expo project names the projects on another
+React and edits none, since a dependency there is the user's. A template release is taken only once every floor it names
+passes pnpm's `minimumReleaseAge`.
 
 The project declares `@react-native/metro-config` at react-native's version, or the CLI plugin's exact peer and
 worklets' `*` peer resolve apart. Yarn's YN0086 reports inside Expo's own tree each get a `packageExtensions`
@@ -884,7 +887,7 @@ moved under its directory, so nothing that writes a file knows the layout. A sin
   stale, then compares only what the new project brings: its own directory, the root files that hold every project's
   entries (`UNIONS` in `reconcile/constants.ts`) and the agent files. The root `package.json` only gains what it lacks
   (`ADDITION_POLICY`): `create`'s merge would reset an edited script and drop a `prettier` added on purpose. The catalog
-  too, since the other projects run on it, so an exact or tilde version it contradicts is in the new project`s own
+  too, since the other projects run on it, so an exact or tilde version it contradicts is in the new project's own
   `package.json` (`reconcile/run/addition/utils/`). The fix step runs on the new project alone. It
   reads the recorded answers as written, since the parsed config drops each `none`, and takes the workspace's name
   from the root `package.json`, since a clone can sit in any directory.

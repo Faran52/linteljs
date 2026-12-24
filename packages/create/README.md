@@ -207,8 +207,8 @@ before anything is written, as `sync` refuses it, and so is a repo whose own fil
 In `package.json`, a package is added only where a config, a script, a lint layer, a git hook or the test setup of this
 run needs it, so what you answer for libraries, forms, data or stores adds a lint layer and not the package. Your own
 version stays unless it is behind ours, or past a version the lint layers refuse. Your scripts and fields stay, but for
-`lint`, `lint:*`, `typecheck`, `test:coverage` and `check`, which are the standard's; your `prepare` runs after ours. The run
-prints each script and package of yours it changed or removed.
+`lint`, `lint:*`, `typecheck`, `test:coverage` and `check`, which are the standard's; your `prepare` runs after ours.
+The run prints each script and package of yours it changed or removed.
 
 `create <name>` over a directory that already holds files rewrites, merges, keeps and asks by the same rules, and also
 writes each starter file it lacks.
@@ -255,12 +255,14 @@ In a monorepo, `sync` syncs every project, then the root, each with its own ques
 to the `projects` of `linteljs.config.json`, adds what the project needs to the root files every project shares (the
 root `package.json`, `.gitignore` and the package manager's own file), rewrites the agent files for every project, then
 runs `<pm> install` so the lockfile takes it (`--no-install` skips that) and `eslint --fix` over the new project alone.
-No other project's source or config is touched. The root `package.json` and the catalog of a pnpm or Bun workspace only gain what they lack: every
-script, dependency, field and catalog version keeps its value. Where the new project needs an exact or tilde version and
-your catalog holds another, as with Expo's, its own `package.json` says that version instead of `catalog:`. A `.yarnrc.yml` or `bunfig.toml` is merged the same way, without asking: it
-takes the keys and list entries it lacks. `<name>` is kebab-case, and the run refuses a directory with no
-`linteljs.config.json`, a single repo, a name the config already records or `apps/` or `packages/` already holds, the root
-package's name, and a 21st project.
+No other project's source or config is touched. The root `package.json` and the catalog of a pnpm or Bun workspace only
+gain what they lack: every script, dependency, field and catalog version keeps its value. Where the new project needs an
+exact or tilde version and your catalog holds another, as with Expo's, its own `package.json` says that version instead
+of `catalog:`. A workspace with an Expo project runs on the one React that Expo pins: a new React project takes it, and
+adding Expo prints which of your projects must move to which version and leaves them as they are. A `.yarnrc.yml` or
+`bunfig.toml` is merged the same way, without asking: it takes the keys and list entries it lacks. `<name>` is
+kebab-case, and the run refuses a directory with no `linteljs.config.json`, a single repo, a name the config already
+records or `apps/` or `packages/` already holds, the root package's name, and a 21st project.
 
 ## Agents
 

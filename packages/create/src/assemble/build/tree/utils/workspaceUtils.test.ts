@@ -16,6 +16,7 @@ import {
   overriddenBy,
   rootRecordedOf,
   rootToolingOf,
+  withSharedPins,
   workspaceWritesOf,
 } from './workspaceUtils';
 
@@ -89,6 +90,21 @@ const contentsOf = (writes: readonly TreeWrite[]): Record<string, string> => {
 
   return Object.fromEntries(entries);
 };
+
+it('has every project install what one shell pins', () => {
+  const projects = [{ share: { dependencies: ['react'] } }, { share: { versions: { react: '19.3.0' } } }];
+  const pinned = withSharedPins(projects);
+
+  expect(pinned).toStrictEqual([
+    {
+      share: {
+        dependencies: ['react'],
+        versions: { react: '19.3.0' },
+      },
+    },
+    { share: { versions: { react: '19.3.0' } } },
+  ]);
+});
 
 describe('rootRecordedOf', () => {
   it('records the manager beside the install settings it reads', () => {
