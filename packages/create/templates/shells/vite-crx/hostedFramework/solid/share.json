@@ -14,7 +14,9 @@
   ],
   "framework": "solid",
   "eslint": {
-    "framework": "solid",
+    "islands": [
+      "solid"
+    ],
     "naming": {
       "src/**/*.tsx": "!([a-z]*[A-Z]*)",
       "src/**/!(*.d|*.test|*.spec|*.styles).ts": "CAMEL_CASE"

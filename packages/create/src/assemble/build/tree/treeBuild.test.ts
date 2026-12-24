@@ -1301,6 +1301,7 @@ it.each([
   const eslintConfig = contentOf(tree, 'eslint.config.ts');
   const gitignore = contentOf(tree, '.gitignore');
   const packageJson = contentOf(tree, 'package.json');
+  const record = contentOf(tree, 'src/config/linteljs.ts');
   const svelteIgnores = [
     '*.tsbuildinfo',
     '.output',
@@ -1321,7 +1322,8 @@ it.each([
   expect(teardown).toBe(stylex);
   expect(setupTests).toBe(setup.join('\n'));
   expect(linted).toBe(sheets);
-  expect(eslintConfig).toContain('framework: \'svelte\'');
+  expect(eslintConfig).toContain('framework: \'sveltekit\'');
+  expect(record).toContain('name: \'svelte\',');
   expect(gitignore).toContain(svelteIgnores);
   expect(packageJson).toContain(prepare);
 });
@@ -1527,7 +1529,7 @@ it.each([
     configExcluded: false,
     popupPage: true,
     sheets: true,
-    framework: undefined,
+    islands: undefined,
     html: true,
     lintCss: String.raw`stylelint \"src/**/*.css\" --allow-empty-input`,
   },
@@ -1544,7 +1546,7 @@ it.each([
     configExcluded: false,
     popupPage: true,
     sheets: true,
-    framework: 'react',
+    islands: 'react',
     html: true,
     lintCss: String.raw`stylelint \"src/**/*.css\" --allow-empty-input`,
   },
@@ -1557,7 +1559,7 @@ it.each([
     configExcluded: true,
     popupPage: false,
     sheets: false,
-    framework: 'svelte',
+    islands: 'svelte',
     html: false,
     lintCss: undefined,
   },
@@ -1570,7 +1572,7 @@ it.each([
   configExcluded,
   popupPage,
   sheets,
-  framework,
+  islands,
   html,
   lintCss,
 }) => {
@@ -1604,7 +1606,11 @@ it.each([
   const hasConfigExclude = vitestConfig?.includes('\'src/config/linteljs.ts\',');
   const hasPopupPage = paths.includes('index.html');
   const linted = paths.includes('stylelint.config.js');
-  const hasFramework = eslintConfig?.includes(`framework: '${String(framework)}'`);
+  const island = eslintConfig
+    ?.match(/islands: \['(.*)'\]/u)
+    ?.at(1);
+  const record = contentOf(tree, 'src/config/linteljs.ts');
+  const hasStackRow = record?.includes(`name: '${String(islands)}'`);
   const hasHtml = eslintConfig?.includes('html: true');
   const lintCssScript = packageJson
     ?.match(/"lint:css": "(.*)",?$/mu)
@@ -1628,7 +1634,9 @@ it.each([
   expect(hasConfigExclude).toBe(configExcluded);
   expect(hasPopupPage).toBe(popupPage);
   expect(linted).toBe(sheets);
-  expect(hasFramework).toBe(framework !== undefined);
+  expect(eslintConfig).toContain('framework: \'vite-crx\',');
+  expect(island).toBe(islands);
+  expect(hasStackRow).toBe(islands !== undefined);
   expect(hasHtml).toBe(html);
   expect(gitignore).toContain('dist\ndist-ssr\n*.local\n');
   expect(packageJson).toContain('"preview": "vite preview"');

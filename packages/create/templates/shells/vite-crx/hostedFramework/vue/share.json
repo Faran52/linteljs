@@ -20,7 +20,9 @@
   ],
   "framework": "vue",
   "eslint": {
-    "framework": "vue",
+    "islands": [
+      "vue"
+    ],
     "naming": {
       "src/**/*.vue": "!([a-z]*[A-Z]*)",
       "src/**/!(*.d|*.test|*.spec|*.styles).ts": "CAMEL_CASE"

@@ -45,6 +45,7 @@
     "build"
   ],
   "eslint": {
+    "framework": "vite-crx",
     "typescript": true,
     "naming": {
       "src/**/*.styles.ts": "!([a-z]*[A-Z]*)",

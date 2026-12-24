@@ -16,7 +16,9 @@
   ],
   "framework": "svelte",
   "eslint": {
-    "framework": "svelte",
+    "islands": [
+      "svelte"
+    ],
     "naming": {
       "src/**/*.svelte": "!([a-z]*[A-Z]*)",
       "src/**/!(*.d|*.test|*.spec|*.styles).ts": "CAMEL_CASE"

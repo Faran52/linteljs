@@ -68,7 +68,7 @@
     "build"
   ],
   "eslint": {
-    "framework": "svelte",
+    "framework": "sveltekit",
     "typescript": true,
     "html": true,
     "naming": {

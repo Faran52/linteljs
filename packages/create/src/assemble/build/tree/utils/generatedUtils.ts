@@ -213,6 +213,17 @@ const nuxtConfigsOf = (share: Share): TreeWrite[] => {
   return config;
 };
 
+// The ESLint option names a meta-framework or a host here, where the stack row takes the framework that renders.
+const RENDERED_WITHIN = new Set(['sveltekit', 'vite-crx']);
+
+const stackFrameworkOf = (share: Share): string | undefined => {
+  const { framework: linted } = shareOf(share, 'eslint');
+  const { framework: rendered } = share;
+  const named = isString(linted) && RENDERED_WITHIN.has(linted) ? rendered : linted;
+
+  return isString(named) && named !== 'none' ? named : undefined;
+};
+
 // Written into the share's config folder; a library places none, having no starter page to read it.
 const linteljsRecordsOf = (
   share: Share,
@@ -228,11 +239,10 @@ const linteljsRecordsOf = (
     return none;
   }
 
-  const { framework } = shareOf(share, 'eslint');
   const record: LinteljsRecord = {
     name: project.name,
     host: project.host,
-    framework: isString(framework) ? framework : undefined,
+    framework: stackFrameworkOf(share),
     scripts: rootScriptsIn(packageFiles),
     gates: stringsOf(share, 'gate'),
     questions: project.questions,

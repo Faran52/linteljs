@@ -19,7 +19,9 @@
   ],
   "framework": "react",
   "eslint": {
-    "framework": "react",
+    "islands": [
+      "react"
+    ],
     "naming": {
       "src/**/*.tsx": "!([a-z]*[A-Z]*)",
       "src/**/!(*.d|*.test|*.spec|*.styles).ts": "CAMEL_CASE"
