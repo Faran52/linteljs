@@ -198,7 +198,44 @@ describe('pinnedPassOf', () => {
   });
 });
 
+it('tries a pinned value only on a target that offers it', async () => {
+  const asked = await questionsOf(['target', 'languages']);
+  const questions = asked
+    .map((question) => {
+      const ar = {
+        label: 'Arabic',
+        requires: { target: 'next' },
+      };
+      const limited: Question = {
+        ...question,
+        values: question.key === 'languages' ? { ar } : question.values,
+      };
+
+      return limited;
+    });
+  const catalog = catalogOf({});
+  const next = pinnedPassOf(questions, catalog, 'next');
+  const react = pinnedPassOf(questions, catalog, 'vite-react');
+
+  expect(next).toEqual([
+    {
+      target: 'next',
+      languages: ['ar'],
+    },
+  ]);
+
+  expect(react).toEqual([]);
+});
+
 describe('answeredAxesOf', () => {
+  it('gives no axis to a question the answers leave out', async () => {
+    const questions = await questionsOf(['target', 'libraries']);
+    const catalog = catalogOf({ libraries: ['zod'] });
+    const actual = answeredAxesOf(questions, catalog, { target: 'vite-react' });
+
+    expect(actual).toEqual({ target: 'vite-react' });
+  });
+
   it('gives a choice its value and each offered multi value a presence axis', async () => {
     const questions = await questionsOf([
       'target',

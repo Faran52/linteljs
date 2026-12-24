@@ -73,7 +73,8 @@ const TREE: Record<string, string> = {
   'shells/demo/libraries/zod-off/': '',
   'shells/bare/base/': '',
   'shells/no-value/testing/mocha/': '',
-  'shells/no-group-value/styling/share.json': '{ "groups": { "sheets": ["plain", "tailwind"] } }',
+  'shells/no-none/testing/none/': '',
+  'shells/no-group-value/styling/share.json': '{ "groups": { "sheets": ["plain", "tailwind", "fancy"] } }',
   'shells/no-group-value/styling/sheets/': '',
   'shells/no-off-value/libraries/lodash-off/': '',
   'shells/not-object/testing/share.json': '[]',
@@ -86,6 +87,7 @@ const FIXTURE_SHELLS = [
   'overlap',
   'bare',
   'no-value',
+  'no-none',
   'no-group-value',
   'no-off-value',
   'not-object',
@@ -196,7 +198,8 @@ it('reads a shell with no question folder and no share.json as offering nothing'
 
 it.each([
   ['no-value', 'shells/no-value/testing/mocha names no value of testing: mocha'],
-  ['no-group-value', 'shells/no-group-value/styling/sheets names no value of styling: plain'],
+  ['no-none', 'shells/no-none/testing/none names no value of testing: none'],
+  ['no-group-value', 'shells/no-group-value/styling/sheets names no value of styling: plain, fancy'],
   ['no-off-value', 'shells/no-off-value/libraries/lodash-off names no value of libraries: lodash'],
   ['not-object', 'shells/not-object/testing/share.json is not an object'],
   ['bad-default', 'share key libraries must be a list of strings'],

@@ -142,6 +142,18 @@ it.each([
   expect(actual).toHaveProperty('browsers', expected);
 });
 
+it('records browsers alone where no browser is asked', async () => {
+  const questions = await manifestReader();
+  const browsers = questions
+    .filter((question) => {
+      return question.key === 'browsers';
+    });
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-crx');
+  const actual = answersCheck(browsers, catalog, { browsers: ['firefox'] });
+
+  expect(actual).toStrictEqual({ browsers: ['firefox'] });
+});
+
 it.each(['vite-vue', 'nuxt'])('accepts v-model form and local mocking on the %s target', async (target) => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, target);
@@ -167,6 +179,19 @@ it.each<[string, Answered, RegExp]>([
     'a value the shell lacks',
     { testing: 'jest' },
     /--testing jest is not offered here; pick from: vitest$/u,
+  ],
+  [
+    'a value beside several the shell has',
+    { styling: 'stylex' },
+    /--styling stylex is not offered here; pick from: tailwind, css$/u,
+  ],
+  [
+    'a list for a question that went unasked',
+    {
+      agents: [],
+      plugins: ['ponytail'],
+    },
+    /--plugins is not asked here/u,
   ],
   [
     'an unasked question',

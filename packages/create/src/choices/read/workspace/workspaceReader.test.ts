@@ -123,17 +123,31 @@ it.each<[string, Answered]>([
   expect(again).toBe(text);
 });
 
-it('reads the name of the root package.json, and none where there is no manifest', async () => {
+it('reads the name of the root package.json, and none where no manifest has one', async () => {
   await written({});
 
   const unnamed = await workspaceReader(root, questions, catalogOf);
+
+  await writeFile(join(root, 'package.json'), '{ "private": true }\n');
+
+  const nameless = await workspaceReader(root, questions, catalogOf);
 
   await writeFile(join(root, 'package.json'), '{ "name": "shop-workspace" }\n');
 
   const named = await workspaceReader(root, questions, catalogOf);
 
   expect(unnamed).not.toHaveProperty('rootName');
+  expect(nameless).not.toHaveProperty('rootName');
   expect(named.rootName).toBe('shop-workspace');
+});
+
+it('reads the name of a project beside its answers, not as one', async () => {
+  await written({});
+
+  const { projects: [project] } = await workspaceReader(root, questions, catalogOf);
+
+  expect(project.name).toBe(targets[0]);
+  expect(project.answered).not.toHaveProperty('name');
 });
 
 it('refuses a directory with no config', async () => {

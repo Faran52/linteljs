@@ -1,6 +1,5 @@
 import {
   type AnswerKey,
-  isAnswerKey,
   type ShellOffers,
   WORKSPACE_KEYS,
 } from '@answers';
@@ -36,12 +35,12 @@ export const targetOf = ({ target }: Answered): string => {
 
 // Whether another answer can exclude every value the shell offers, so a record may lack the question.
 const canGoUnasked = (question: Question, catalog: Catalog): boolean => {
-  const offered = catalog.values[question.key] ?? [];
-
-  return offered.length > 0 && offered
-    .every((value) => {
+  const isExcludable = catalog.values[question.key]
+    ?.every((value) => {
       return question.values[value]?.excludes !== undefined;
     });
+
+  return isExcludable === true;
 };
 
 // What the shell offers per question, empty where it has no folder for one, for the config reader to hold a record to.
@@ -58,17 +57,12 @@ export const shellOffersOf = (questions: readonly Question[], catalog: Catalog):
     });
   // The keys a default record keeps, by answersCheck's own rule, and the workspace answers every record carries.
   const defaults = answersCheck(questions, catalog, {});
-  const optional = questions
+  const kept = questions
     .filter((question) => {
-      return canGoUnasked(question, catalog);
+      return defaults[question.key] !== undefined && !canGoUnasked(question, catalog);
     })
     .map((question) => {
       return question.key;
-    });
-  const kept = Object.keys(defaults)
-    .filter(isAnswerKey)
-    .filter((key) => {
-      return !optional.includes(key);
     });
   const required = [...new Set([...kept, ...WORKSPACE_KEYS])];
   const offers: ShellOffers = {

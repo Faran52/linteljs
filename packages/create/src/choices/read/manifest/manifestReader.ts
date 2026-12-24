@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 
-import { isJsonObject, parsedAs } from '@utils/objectUtils';
+import { parsedAs } from '@utils/objectUtils';
 
 import {
   type AnswerKey,
@@ -8,6 +8,7 @@ import {
   type JsonValue,
   type Requires,
 } from '@answers';
+import { isShare, type Share } from '@assemble/utils/shareUtils';
 import {
   entryExists,
   readIfPresent,
@@ -41,20 +42,15 @@ const isKind = (value: unknown): value is Question['kind'] => {
   return value === 'choice' || value === 'multi';
 };
 
-const isAnswered = (value: object): boolean => {
-  return 'key' in value && typeof value.key === 'string' && isAnswerKey(value.key);
-};
-
-const isShown = (value: object): boolean => {
-  return 'prompt' in value && typeof value.prompt === 'string';
-};
-
-const isListed = (value: object): boolean => {
-  return 'kind' in value && isKind(value.kind) && 'values' in value && isJsonObject(value.values);
+const isPrompted = (value: Share): boolean => {
+  return isAnswerKey(value['key']) && typeof value['prompt'] === 'string';
 };
 
 const isQuestion = (value: unknown): value is Question => {
-  return isJsonObject(value) && isAnswered(value) && isShown(value) && isListed(value);
+  return isShare(value)
+    && isPrompted(value)
+    && isKind(value['kind'])
+    && isShare(value['values']);
 };
 
 // Every target value is the name of its shell folder, which the catalog reads.
@@ -90,7 +86,7 @@ const isList = (value: unknown): value is JsonValue[] => {
 
 // A question with no flag is recorded, never asked or offered.
 const isAsked = (value: JsonValue): boolean => {
-  return !isJsonObject(value) || ('flag' in value && typeof value.flag === 'string');
+  return !isShare(value) || typeof value['flag'] === 'string';
 };
 
 const isManifest = (value: JsonValue[]): value is Question[] => {

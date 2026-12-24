@@ -236,6 +236,25 @@ describe('a manifest on disk', () => {
       kind: 'choice',
       values: {},
     }]],
+    ['a prompt that is no string', [{
+      key: 'target',
+      flag: 'target',
+      prompt: 1,
+      kind: 'choice',
+      values: {},
+    }]],
+    ['one broken question after a sound one', [{
+      key: 'testing',
+      flag: 'testing',
+      prompt: 'Testing',
+      kind: 'choice',
+      values: {},
+    }, {
+      key: 'styling',
+      flag: 'styling',
+      prompt: 'Styling',
+      kind: 'choice',
+    }]],
     ['values that are no object', [{
       key: 'target',
       flag: 'target',

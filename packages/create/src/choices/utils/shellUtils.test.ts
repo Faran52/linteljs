@@ -28,8 +28,12 @@ const target = (values: Question['values']): Question => {
   return question;
 };
 
-it('names a target value its own shell folder', () => {
-  const questions = [target({ 'vite-react': { label: 'React' } })];
+it('names a target value its own shell folder, whatever is asked before it', () => {
+  const layout: Question = {
+    ...target({ single: { label: 'Single' } }),
+    key: 'layout',
+  };
+  const questions = [layout, target({ 'vite-react': { label: 'React' } })];
   const shell = shellOf(questions, 'vite-react');
 
   expect(shell).toBe('vite-react');

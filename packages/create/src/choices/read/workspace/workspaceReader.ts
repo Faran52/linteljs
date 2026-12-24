@@ -8,6 +8,7 @@ import { isJsonObject, parsedAs } from '@utils/objectUtils';
 
 import { parseLinteljsConfig, WORKSPACE_KEYS } from '@answers';
 import { CONFIG_PATH, LEGACY_CONFIG_PATH } from '@answers/constants';
+import { isShare } from '@assemble/utils/shareUtils';
 import { entryExists, readIfPresent } from '@disk';
 
 import { Refused } from '../../errors/refused/refusedError';
@@ -47,7 +48,7 @@ const isRecord = (value: unknown): value is WorkspaceRecord => {
 };
 
 const isNamed = (value: unknown): value is NamedManifest => {
-  return isJsonObject(value) && 'name' in value && typeof value.name === 'string';
+  return isShare(value) && typeof value['name'] === 'string';
 };
 
 // The answers as linteljs.config.json records them: the parsed config leaves out each `none`, which would then read as

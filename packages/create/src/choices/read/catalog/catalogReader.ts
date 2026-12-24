@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 
-import { keysOf, parsedAs } from '@utils/objectUtils';
+import { isValueOf, parsedAs } from '@utils/objectUtils';
 
 import { type AnswerKey } from '@answers';
 import { COMMON_ROOT } from '@assemble/build/tree/constants';
@@ -55,14 +55,13 @@ const valuesOf = async (root: string, folder: string, question: Question): Promi
   const share = await shareAt(join(root, folder, 'share.json'));
   const groups = shareOf(share, 'groups');
   const names = await directoriesIn(join(root, folder));
-  const known = [...keysOf(question.values), ...(question.none === undefined ? [] : ['none'])];
 
   const offered = names
     .flatMap((name) => {
       const served = servedBy(name, groups);
       const unknown = served
         .filter((value) => {
-          return !known.includes(value);
+          return value === 'none' ? question.none === undefined : !isValueOf(value, question.values);
         });
 
       if (unknown.length > 0) {
