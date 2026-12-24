@@ -69,6 +69,59 @@ minimumReleaseAge = 172800
 `);
 });
 
+it('adds the keys after the last of an indented table, past a comment that looks like one', () => {
+  const merged = mergeOf(`[test]
+minimumReleaseAge = 1
+
+  [install]
+  optional=["a"]
+  exact = true
+# minimumReleaseAge = 60
+`);
+
+  expect(merged).toBe(`[test]
+minimumReleaseAge = 1
+
+  [install]
+  optional=["a"]
+  exact = true
+minimumReleaseAge = 172800
+minimumReleaseAgeExcludes = ["@linteljs/eslint-config", "nuxt@4.0.0"]
+# minimumReleaseAge = 60
+`);
+});
+
+it('reads no line inside a value as a table or a key', () => {
+  const world = `[install]
+pairs = [
+  ["a"],
+  ["b"]
+]
+exact = true`;
+  const merged = mergeOf(world);
+
+  expect(merged).toBe(`${world}
+minimumReleaseAge = 172800
+minimumReleaseAgeExcludes = ["@linteljs/eslint-config", "nuxt@4.0.0"]`);
+});
+
+it('leaves a key the file gives another kind of value, dotted or not', () => {
+  const world = `install.minimumReleaseAge=60
+install.minimumReleaseAgeExcludes = "nuxt"
+`;
+  const merged = mergeOf(world);
+
+  expect(merged).toBe(world);
+});
+
+it('names the file whose list never closes', () => {
+  const merging = (): string => {
+    return mergeOf('[install]\nminimumReleaseAgeExcludes = [\n');
+  };
+
+  expect(merging).toThrow(new SyntaxError('bunfig.toml opens a list it never closes'));
+});
+
 it('fills a table with no key and no last newline', () => {
   const merged = mergeOf('[install]');
 

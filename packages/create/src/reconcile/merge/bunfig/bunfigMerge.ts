@@ -15,9 +15,11 @@ interface Statement {
   end: number;
 }
 
-const HEADER = /^\s*\[{1,2}(?<name>[^[\]=,]+)\]{1,2}\s*(?:#.*)?$/u;
+// Up to the bracket that closes it.
+const HEADER = /^\s*\[[^\]]+/u;
 
-const ASSIGNMENT = /^(?<left>\s*(?<key>[^\s=#[\]][^=#]*)=\s*)\S/u;
+// Up to the value.
+const ASSIGNMENT = /^\s*[^\s=#[\]][^=#]*=\s*(?=\S)/u;
 
 const pathOf = (name: string): string => {
   return name
@@ -37,51 +39,64 @@ const lineEndOf = (text: string, from: number): number => {
 };
 
 const statementsOf = (text: string, path: string): Statement[] => {
-  const statements: Statement[] = [];
   let table = '';
-  let at = 0;
+  let end = 0;
 
-  while (at < text.length) {
-    const lineEnd = lineEndOf(text, at);
-    const line = text.slice(at, lineEnd);
-    const name = HEADER.exec(line)?.groups?.['name'];
-    const { left = '', key } = ASSIGNMENT.exec(line)?.groups ?? {};
-    let end = lineEnd;
+  const lines = [...text.matchAll(/[^\n]+/gu)];
 
-    if (name !== undefined) {
-      table = pathOf(name);
+  return lines
+    .map(({ 0: line, index: at }) => {
+      // A line inside a value that spans several.
+      if (at < end) {
+        return undefined;
+      }
 
-      statements.push({
-        table,
-        path: table,
-        line,
-        value: lineEnd,
-        end,
-      });
-    }
-    else if (key !== undefined) {
+      end = at + line.length;
+
+      const header = HEADER.exec(line)?.[0];
+
+      if (header !== undefined) {
+        const name = header.replaceAll('[', '');
+
+        table = pathOf(name);
+
+        const opened: Statement = {
+          table,
+          path: table,
+          line,
+          value: end,
+          end,
+        };
+
+        return opened;
+      }
+
+      const left = ASSIGNMENT.exec(line)?.[0];
+
+      if (left === undefined) {
+        return undefined;
+      }
+
       const value = at + left.length;
-      const isBracketed = text[value] === '[' || text[value] === '{';
+      const close = closeOf(text, value, path);
 
-      const valueEnd = isBracketed ? closeOf(text, value, path) : value;
+      end = lineEndOf(text, close);
 
-      end = lineEndOf(text, valueEnd);
-
+      const key = left.slice(0, left.indexOf('='));
       const dotted = table === '' ? key : `${table}.${key}`;
-
-      statements.push({
+      const assigned: Statement = {
         table,
         path: pathOf(dotted),
         line: text.slice(at, end),
         value,
         end,
-      });
-    }
+      };
 
-    at = end + 1;
-  }
-
-  return statements;
+      return assigned;
+    })
+    .filter((statement) => {
+      return statement !== undefined;
+    });
 };
 
 const withLineAfter = (text: string, end: number, line: string): string => {
@@ -98,7 +113,7 @@ const withStatement = (text: string, tree: string, ours: Statement, path: string
     });
 
   if (held !== undefined) {
-    if (text[held.value] !== '[' || tree[ours.value] !== '[') {
+    if (text[held.value] !== '[') {
       return text;
     }
 
