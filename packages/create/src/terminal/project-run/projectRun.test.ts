@@ -126,6 +126,19 @@ const noticesOf = ({ printer }: MainDeps): string[] => {
     });
 };
 
+// Each command, and the directory under the root it ran in.
+const spawnedIn = (): string[] => {
+  return vi.mocked(runSpawn)
+    .mock.calls
+    .map(([
+      ,
+      args,
+      cwd,
+    ]) => {
+      return `${args.join(' ')} in ${cwd.slice(root.length)}`;
+    });
+};
+
 it('deletes and names a dropped agent\'s files, and keeps the project\'s own rule beside them', async () => {
   const rules = join(root, '.cursor', 'rules');
 
@@ -199,25 +212,29 @@ describe('a conflict', () => {
 });
 
 describe('a run with an outline of its own', () => {
-  const outlined = (isYes: boolean): ProjectRun => {
-    const replacing = ['eslint.config.js', 'eslint.config.ts']
-      .map((replaces) => {
-        const change: Change = {
-          kind: 'conflict',
-          path: 'eslint.config.ts',
-          content: 'ours\n',
-          needsApproval: true,
-          replaces,
-        };
+  const replacing = (path: string, replaces: string): Change => {
+    const change: Change = {
+      kind: 'conflict',
+      path,
+      content: 'ours\n',
+      needsApproval: true,
+      replaces,
+    };
 
-        return change;
-      });
+    return change;
+  };
 
+  const LINT_CHANGES = ['eslint.config.ts', 'eslint.config.mts']
+    .map((replaces) => {
+      return replacing('eslint.config.ts', replaces);
+    });
+
+  const outlined = (isYes: boolean, changes: readonly Change[] = LINT_CHANGES): ProjectRun => {
     return singleOf({}, {
       isYes,
       outlineOf: async () => {
         const outline = {
-          changes: replacing,
+          changes,
           notices: ['Said after'],
         };
 
@@ -227,7 +244,7 @@ describe('a run with an outline of its own', () => {
   };
 
   beforeEach(async () => {
-    await writeFile(join(root, 'eslint.config.js'), 'js\n');
+    await writeFile(join(root, 'eslint.config.mts'), 'mts\n');
     await writeFile(join(root, 'eslint.config.ts'), 'ts\n');
   });
 
@@ -241,7 +258,7 @@ describe('a run with an outline of its own', () => {
     const notices = noticesOf(deps);
 
     expect(sorted).toStrictEqual([
-      'eslint.config.js.bak',
+      'eslint.config.mts.bak',
       'eslint.config.ts',
       'eslint.config.ts.bak',
     ]);
@@ -255,10 +272,69 @@ describe('a run with an outline of its own', () => {
     await projectRun(outlined(false), depsOf({ prompter }));
 
     expect(messages).toStrictEqual([
-      'Replace eslint.config.js, eslint.config.ts with eslint.config.ts? The current files are kept as '
-      + 'eslint.config.js.bak, eslint.config.ts.bak.',
+      'Replace eslint.config.ts, eslint.config.mts with eslint.config.ts? The current files are kept as '
+      + 'eslint.config.ts.bak, eslint.config.mts.bak.',
     ]);
   });
+
+  it('asks for each path in conflict by the file that moves aside for it', async () => {
+    const { prompter, messages } = scriptedPrompter();
+    const created: Change = {
+      kind: 'create',
+      path: 'tsconfig.app.json',
+      content: 'ours\n',
+      needsApproval: false,
+    };
+    const run = outlined(false, [
+      created,
+      replacing('eslint.config.ts', 'eslint.config.mts'),
+      replacing('tsconfig.json', 'tsconfig.json'),
+    ]);
+
+    await projectRun(run, depsOf({ prompter }));
+
+    expect(messages).toStrictEqual([
+      'Replace eslint.config.mts with eslint.config.ts? The current file is kept as eslint.config.mts.bak.',
+      'Replace tsconfig.json? The current file is kept as tsconfig.json.bak.',
+    ]);
+  });
+});
+
+it('names each stage of a fresh project, lints it, and says nothing but what its steps say', async () => {
+  const deps = depsOf();
+  const run = singleOf();
+
+  await projectRun({
+    ...run,
+    raw: {
+      ...run.raw,
+      install: true,
+    },
+  }, deps);
+
+  const stages = vi.mocked(deps.printer.stage)
+    .mock.calls
+    .flat();
+  const notices = noticesOf(deps);
+  const spawned = spawnedIn();
+
+  expect(stages).toStrictEqual([
+    'Plan',
+    'Write',
+    'Steps',
+  ]);
+
+  expect(notices).toStrictEqual([
+    'git unavailable, skipping repository setup: git is stubbed',
+    'installing with pnpm',
+    'fix --fix: nothing to fix',
+  ]);
+
+  expect(spawned).toStrictEqual([
+    'install in ',
+    'run lint:fix in ',
+    'run lint:css:fix in ',
+  ]);
 });
 
 it('writes and lints the added project alone', async () => {
@@ -292,15 +368,7 @@ it('writes and lints the added project alone', async () => {
   }, depsOf());
 
   const after = await readFile(edited, 'utf8');
-  const spawned = vi.mocked(runSpawn)
-    .mock.calls
-    .map(([
-      ,
-      args,
-      cwd,
-    ]) => {
-      return `${args.join(' ')} in ${cwd.slice(root.length)}`;
-    });
+  const spawned = spawnedIn();
 
   expect(after).toBe(CHANGED);
   expect(spawned).toStrictEqual(['install in ', 'run lint:fix in /packages/core']);

@@ -67,14 +67,13 @@ const approvalOf = async (
   prompter: Prompter,
   isYes: boolean,
 ): Promise<(path: string) => boolean> => {
-  const conflicts = conflictsIn(changes);
-
-  if (isYes || conflicts.length === 0) {
+  if (isYes) {
     return () => {
       return true;
     };
   }
 
+  const conflicts = conflictsIn(changes);
   const replaced = new Set<string>();
 
   const paths = uniq(conflicts
