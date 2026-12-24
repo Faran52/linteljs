@@ -26,17 +26,12 @@ import {
   mainContextOf,
   modelBadgeOf,
   modelNameOf,
+  startedAtOf,
   subagentRowsOf,
   subagentTranscriptOf,
   tokensFromEnv,
   transcriptModelOf,
 } from './contextUtils.ts';
-
-// Hoisted above the import, so the limits a session exports cannot move the module's defaults.
-vi.hoisted(() => {
-  vi.stubEnv('CONTEXT_WARN_TOKENS', undefined);
-  vi.stubEnv('CONTEXT_CEILING_TOKENS', undefined);
-});
 
 const assistant = (input: number, read: number, created: number): string => {
   return JSON.stringify({
@@ -60,12 +55,23 @@ const transcriptOf = (lines: string[], name = 'main.jsonl'): string => {
   return path;
 };
 
+const nextDescriptorOf = (path: string): number => {
+  const descriptor = openSync(path, 'r');
+  closeSync(descriptor);
+  return descriptor;
+};
+
+// The limits a session exports would move the badge's colours.
 beforeEach(() => {
+  vi.stubEnv('CONTEXT_WARN_TOKENS', undefined);
+  vi.stubEnv('CONTEXT_CEILING_TOKENS', undefined);
   const prefix = join(tmpdir(), 'linteljs-context-');
   directory = mkdtempSync(prefix);
 });
 
 afterEach(() => {
+  vi.unstubAllEnvs();
+
   rmSync(directory, {
     recursive: true,
     force: true,
@@ -113,15 +119,9 @@ describe('contextOf', () => {
   it('closes the transcript it reads', () => {
     const path = transcriptOf([assistant(1, 0, 0)]);
 
-    const nextDescriptor = (): number => {
-      const descriptor = openSync(path, 'r');
-      closeSync(descriptor);
-      return descriptor;
-    };
-
-    const before = nextDescriptor();
+    const before = nextDescriptorOf(path);
     contextOf(path);
-    const after = nextDescriptor();
+    const after = nextDescriptorOf(path);
 
     expect(after).toBe(before);
   });
@@ -209,13 +209,20 @@ describe('badgeOf', () => {
 
     expect(badge).toBe(`\u001B[38;5;${String(colour)}m${text}\u001B[0m`);
   });
+
+  it('follows the limits the project sets', () => {
+    vi.stubEnv('CONTEXT_WARN_TOKENS', '10000');
+    vi.stubEnv('CONTEXT_CEILING_TOKENS', '20000');
+
+    const near = badgeOf(10_000);
+    const over = badgeOf(20_000);
+
+    expect(near).toBe('\u001B[38;5;173m[CTX 10K]\u001B[0m');
+    expect(over).toBe('\u001B[38;5;167m[CTX 20K]\u001B[0m');
+  });
 });
 
 describe('tokensFromEnv', () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   it.each([
     ['300000', 300_000],
     ['', 7],
@@ -254,6 +261,9 @@ describe('modelNameOf', () => {
     ['claude-fable-5-1[1m]', 'FABLE 5.1'],
     ['claude-haiku-4-5-20251001', 'HAIKU 4.5'],
     ['claude-sonnet-4-20250514', 'SONNET 4'],
+    ['claude-opus-10-1', 'OPUS 10.1'],
+    ['claude-opus-5-12', 'OPUS 5.12'],
+    ['anthropic.claude-opus-5-5', undefined],
     ['<synthetic>', undefined],
     [undefined, undefined],
   ])('names %s as %s', (id, name) => {
@@ -275,9 +285,49 @@ describe('transcriptModelOf', () => {
     expect(model).toBe('OPUS 5.5');
   });
 
+  it('names no model from an entry the assistant did not write', () => {
+    const user = JSON.stringify({ type: 'user', message: { model: 'claude-opus-5-5' } });
+    const path = transcriptOf([user]);
+
+    const model = transcriptModelOf(path);
+
+    expect(model).toBeUndefined();
+  });
+
   it('names nothing for a missing transcript', () => {
     const model = transcriptModelOf(join(directory, 'missing.jsonl'));
     expect(model).toBeUndefined();
+  });
+});
+
+describe('startedAtOf', () => {
+  it('reads the first timestamp, and closes the transcript', () => {
+    const path = transcriptOf([
+      '{"timestamp":"2026-10-14T07:00:00.000Z"}',
+      '{"timestamp":"2026-10-14T08:00:00.000Z"}',
+    ]);
+
+    const before = nextDescriptorOf(path);
+    const startedAt = startedAtOf(path);
+    const after = nextDescriptorOf(path);
+
+    expect(startedAt).toBe(Date.parse('2026-10-14T07:00:00.000Z'));
+    expect(after).toBe(before);
+  });
+
+  it.each([
+    ['no timestamp', '{"type":"user"}'],
+    ['a first timestamp that is no date', '{"timestamp":"soon"}\n{"timestamp":"2026-10-14T08:00:00.000Z"}'],
+  ])('answers nothing for a transcript with %s', (_label, text) => {
+    const path = transcriptOf([text]);
+    const startedAt = startedAtOf(path);
+
+    expect(startedAt).toBeUndefined();
+  });
+
+  it('answers nothing for a missing transcript', () => {
+    const startedAt = startedAtOf(join(directory, 'missing.jsonl'));
+    expect(startedAt).toBeUndefined();
   });
 });
 
@@ -426,6 +476,12 @@ describe('subagentRowsOf', () => {
     expect(narrow).toEqual([{ id: 'a1', content: `${left} R 12m` }]);
     const tight = subagentRowsOf({ columns: 10, tasks: [{ ...task, tokenCount: 5 }] }, now);
     expect(tight).toEqual([{ id: 'a1', content: `${left} 12m` }]);
+    const unlabelled = subagentRowsOf({ columns: 30, tasks: [{
+      ...task,
+      label: undefined,
+      tokenCount: 5,
+    }] }, now);
+    expect(unlabelled).toEqual([{ id: 'a1', content: `${left}        12m` }]);
   });
 
   it('answers no rows without tasks', () => {

@@ -34,10 +34,6 @@ export const tokensFromEnv = (name: string, fallback: number): number => {
   return Number.isInteger(value) && value > 0 ? value : fallback;
 };
 
-const CONTEXT_WARN_TOKENS = tokensFromEnv('CONTEXT_WARN_TOKENS', DEFAULT_CONTEXT_WARN_TOKENS);
-
-const CONTEXT_CEILING_TOKENS = tokensFromEnv('CONTEXT_CEILING_TOKENS', DEFAULT_CONTEXT_CEILING_TOKENS);
-
 const USAGE_KEYS = [
   'input_tokens',
   'cache_read_input_tokens',
@@ -97,18 +93,10 @@ const tailOf = (path: string, tailBytes: number): string => {
 
 // `claude-opus-5-5[1m]` reads `OPUS 5.5`, `claude-sonnet-4-20250514` reads `SONNET 4`; anything else has no name.
 export const modelNameOf = (id: string | undefined): string | undefined => {
-  if (id === undefined) {
-    return undefined;
-  }
-
-  const name = /^claude-[a-z]+-\d+(?:-\d{1,2})?(?=-|\[|$)/u.exec(id)?.[0];
-
-  if (name === undefined) {
-    return undefined;
-  }
+  const [name] = id?.match(/^claude-[a-z]+-\d+(?:-\d{1,2})?(?=-|\[|$)/u) ?? [];
 
   return name
-    .replace(/^claude-/u, '')
+    ?.replace('claude-', '')
     .toUpperCase()
     .replace('-', ' ')
     .replace('-', '.');
@@ -179,14 +167,21 @@ const headOf = (path: string, headBytes: number): string => {
 // A transcript starts when its first entry was written.
 export const startedAtOf = (transcript: string, headBytes = TRANSCRIPT_HEAD_BYTES): number | undefined => {
   try {
-    const head = headOf(transcript, headBytes);
-    const stamp = /"timestamp":"([^"]+)"/u.exec(head)?.[1];
-    const time = stamp === undefined ? Number.NaN : Date.parse(stamp);
-    return Number.isNaN(time) ? undefined : time;
+    return headOf(transcript, headBytes)
+      .matchAll(/(?<="timestamp":")[^"]+/gu)
+      .take(1)
+      .map(([stamp]) => {
+        return Date.parse(stamp);
+      })
+      .find((time) => {
+        return !Number.isNaN(time);
+      });
   }
   catch {
-    return undefined;
+    // An unreadable transcript answers nothing.
   }
+
+  return undefined;
 };
 
 export const elapsedOf = (milliseconds: number): string => {
@@ -205,12 +200,14 @@ export const subagentTranscriptOf = (transcript: string, agentId: string): strin
 // The number is always printed, so the colour is never the only cue. A status line command gets no plugin options,
 // so the colours follow the project's env limits, else the options' manifest defaults.
 export const badgeOf = (tokens: number): string => {
+  const warnAt = tokensFromEnv('CONTEXT_WARN_TOKENS', DEFAULT_CONTEXT_WARN_TOKENS);
+  const ceiling = tokensFromEnv('CONTEXT_CEILING_TOKENS', DEFAULT_CONTEXT_CEILING_TOKENS);
   let colour: number = BADGE_COLOURS.over;
 
-  if (tokens < CONTEXT_WARN_TOKENS) {
+  if (tokens < warnAt) {
     colour = BADGE_COLOURS.under;
   }
-  else if (tokens < CONTEXT_CEILING_TOKENS) {
+  else if (tokens < ceiling) {
     colour = BADGE_COLOURS.near;
   }
 
@@ -223,16 +220,25 @@ export const modelBadgeOf = (name: string): string => {
   return `\u001B[38;5;${String(MODEL_BADGE_COLOUR)}m[${name}]\u001B[0m`;
 };
 
-const namedContextOf = (payload: object, pathOf: (transcript: string) => string): number => {
+// What `read` finds in the transcript `pathOf` names, or nothing when the payload names no transcript.
+const fromTranscript = <T>(
+  payload: object,
+  pathOf: (transcript: string) => string,
+  read: (path: string) => T,
+): T | undefined => {
   const transcript = stringAt(payload, 'transcript_path');
 
   if (transcript === undefined) {
-    return 0;
+    return undefined;
   }
 
   const path = pathOf(transcript);
 
-  return contextOf(path);
+  return read(path);
+};
+
+const mainTranscriptOf = (transcript: string): string => {
+  return transcript;
 };
 
 // Claude Code sends the last API call's prompt size as `total_input_tokens`; an older one sends no
@@ -240,23 +246,16 @@ const namedContextOf = (payload: object, pathOf: (transcript: string) => string)
 export const mainContextOf = (payload: object): number => {
   const reported = numberAt(objectAt(payload, 'context_window'), 'total_input_tokens');
 
-  if (reported !== undefined) {
-    return reported;
-  }
-
-  return namedContextOf(payload, (transcript) => {
-    return transcript;
-  });
+  return reported ?? fromTranscript(payload, mainTranscriptOf, contextOf) ?? 0;
 };
 
 // Claude Code sends the session's model id; without it the transcript answers.
 export const mainModelOf = (payload: object): string | undefined => {
-  const transcript = stringAt(payload, 'transcript_path');
   const model = objectAt(payload, 'model');
   const id = stringAt(model, 'id');
   const reported = modelNameOf(id);
 
-  return reported ?? (transcript === undefined ? undefined : transcriptModelOf(transcript));
+  return reported ?? fromTranscript(payload, mainTranscriptOf, transcriptModelOf);
 };
 
 // The context badge, then the model badge when the model is known.
@@ -302,7 +301,6 @@ const rowOf = (
 // task's start time and model; the subagent's transcript answers when it does not.
 export const subagentRowsOf = (payload: object, now = Date.now()): SubagentRow[] => {
   const tasks = objectAt(payload, 'tasks') ?? {};
-  const transcript = stringAt(payload, 'transcript_path');
 
   return Object.keys(tasks)
     .flatMap((key) => {
@@ -313,16 +311,17 @@ export const subagentRowsOf = (payload: object, now = Date.now()): SubagentRow[]
         return [];
       }
 
-      const read = namedContextOf(payload, (path) => {
-        return subagentTranscriptOf(path, id);
-      });
+      const ownTranscriptOf = (transcript: string): string => {
+        return subagentTranscriptOf(transcript, id);
+      };
+
+      const read = fromTranscript(payload, ownTranscriptOf, contextOf) ?? 0;
       const tokens = read === 0 ? numberAt(task, 'tokenCount') ?? 0 : read;
       const label = stringAt(task, 'label') ?? stringAt(task, 'description');
-      const own = transcript === undefined ? undefined : subagentTranscriptOf(transcript, id);
-      const startedAt = numberAt(task, 'startTime') ?? (own === undefined ? undefined : startedAtOf(own));
+      const startedAt = numberAt(task, 'startTime') ?? fromTranscript(payload, ownTranscriptOf, startedAtOf);
       const elapsed = startedAt === undefined ? undefined : elapsedOf(now - startedAt);
       const sent = stringAt(task, 'model');
-      const model = modelNameOf(sent) ?? (own === undefined ? undefined : transcriptModelOf(own));
+      const model = modelNameOf(sent) ?? fromTranscript(payload, ownTranscriptOf, transcriptModelOf);
       const badge = badgeOf(tokens);
       const left = model === undefined ? badge : `${badge} ${modelBadgeOf(model)}`;
       const content = rowOf(left, label, elapsed, numberAt(payload, 'columns'));
