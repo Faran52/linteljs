@@ -44,6 +44,7 @@ const FILES: StandardFiles = {
   written: [VITEST],
   own: [],
   missing: [],
+  named: [],
 };
 
 const manifestOf = (own: Share | null, files = FILES): Share | null => {

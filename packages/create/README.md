@@ -206,7 +206,8 @@ config that names a setup file you do not have, it says so. A project on another
 before anything is written, as `sync` refuses it, and so is a repo whose own files list workspace packages.
 
 In `package.json`, a package is added only where a config, a script, a lint layer, a git hook or the test setup of this
-run needs it, so what you answer for libraries, forms, data or stores adds a lint layer and not the package. Your own
+run needs it, or where you name it: a library, form, data or store answer given by a flag or in the prompt adds its
+package as well as its lint layer, and one that is only a default under `--yes` does not. Your own
 version stays unless it is behind ours, or past a version the lint layers refuse. Your scripts and fields stay, but for
 `lint`, `lint:*`, `typecheck`, `test:coverage` and `check`, which are the standard's; your `prepare` runs after ours.
 The run prints each script and package of yours it changed or removed.

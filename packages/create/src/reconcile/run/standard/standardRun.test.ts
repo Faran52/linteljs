@@ -59,7 +59,7 @@ it('writes the tooling and the agent files, and no starter file', () => {
     'src/index.css',
     'src/main.tsx',
   );
-  const changes = standardRun(tree, new Map(), []);
+  const changes = standardRun(tree, new Map(), [], {});
   const paths = changes
     .map(({ path }) => {
       return path;
@@ -74,7 +74,7 @@ it('moves an ESLint config of another spelling aside for ours', () => {
     text: 'old\n',
   }];
   const tree = treeOf('eslint.config.ts');
-  const changes = standardRun(tree, new Map(), found);
+  const changes = standardRun(tree, new Map(), found, {});
 
   expect(changes).toStrictEqual([{
     kind: 'conflict',
@@ -97,7 +97,7 @@ it.each([
 ])('makes one %s of a %s that differs', (kind, path) => {
   const tree = treeOf(path);
   const world: World = new Map([[path, 'old\n']]);
-  const changes = standardRun(tree, world, []);
+  const changes = standardRun(tree, world, [], {});
 
   expect(changes).toStrictEqual([{
     kind,
@@ -126,7 +126,7 @@ it('replaces the checker unasked, with the lists the project filled', () => {
   const world: World = new Map([[path, current]]);
   const content = checkerOf("'src/legacy.ts'", 'new();');
 
-  const changes = standardRun(tree, world, []);
+  const changes = standardRun(tree, world, [], {});
 
   expect(changes).toStrictEqual([{
     kind: 'update',
@@ -145,7 +145,7 @@ it('packs with tsdown only where the project has no build of its own', () => {
   const pathsWith = (manifest: string): string[] => {
     const world: World = new Map([['package.json', manifest]]);
 
-    return standardRun(tree, world, [])
+    return standardRun(tree, world, [], {})
       .map(({ path }) => {
         return path;
       });
@@ -206,7 +206,7 @@ it('adds what the written test config and the setup it names import, not what a 
   };
 
   const manifestIn = (world: World): string | undefined => {
-    const change = standardRun(tree, world, [])
+    const change = standardRun(tree, world, [], {})
       .find(({ path }) => {
         return path === 'package.json';
       });
@@ -269,7 +269,7 @@ it('leaves out of every shell only the files a starter needs', async () => {
   const leftOut = trees
     .flatMap((tree) => {
       const world: World = new Map();
-      const written = standardRun(tree, world, [])
+      const written = standardRun(tree, world, [], {})
         .map(({ path }) => {
           return path;
         });
@@ -355,7 +355,7 @@ it('leaves out of every shell only the packages a starter needs', async () => {
   const leftOut = trees
     .flatMap((tree) => {
       const world: World = new Map();
-      const changes = standardRun(tree, world, [])
+      const changes = standardRun(tree, world, [], {})
         .filter((change) => {
           return change.kind !== 'remove';
         });

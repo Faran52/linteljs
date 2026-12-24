@@ -6,6 +6,8 @@ import {
 
 import { textOf } from '@utils/contentUtils';
 
+import { type Answered } from '@choices/read/manifest/manifestReader';
+
 import { type Tree, type TreeWrite } from '../../../verify/constants';
 import { REFRESHED, STANDARD } from '../../constants';
 import {
@@ -29,6 +31,7 @@ import {
   SETUP,
 } from './constants';
 import { type StandardFiles, standardManifestOf } from './utils/manifestUtils';
+import { namedPackagesOf } from './utils/namedUtils';
 
 const isPackedElsewhere = (world: World): boolean => {
   const text = world.get(MANIFEST);
@@ -61,7 +64,12 @@ const setupsNamedIn = (tree: Tree, written: readonly TreeWrite[]): TreeWrite[] =
     });
 };
 
-const filesOf = (tree: Tree, standard: readonly TreeWrite[], world: World): StandardFiles => {
+const filesOf = (
+  tree: Tree,
+  standard: readonly TreeWrite[],
+  world: World,
+  answered: Answered,
+): StandardFiles => {
   const written = standard
     .filter(({ path, content }) => {
       const current = world.get(path);
@@ -94,6 +102,7 @@ const filesOf = (tree: Tree, standard: readonly TreeWrite[], world: World): Stan
     written: [...written, ...setups],
     own,
     missing,
+    named: namedPackagesOf(tree, answered),
   };
 
   return files;
@@ -101,7 +110,12 @@ const filesOf = (tree: Tree, standard: readonly TreeWrite[], world: World): Stan
 
 // What a project that already has its source takes: the tooling and the packages it needs, and never a starter file.
 // ESLint loads one config, so one in another spelling moves aside for ours.
-export const standardRun = (tree: Tree, world: World, lintConfigs: readonly LintConfig[]): Change[] => {
+export const standardRun = (
+  tree: Tree,
+  world: World,
+  lintConfigs: readonly LintConfig[],
+  named: Answered,
+): Change[] => {
   const [lintWrites, others] = partition(tree.writes, ({ path }) => {
     return path === LINT_CONFIG;
   });
@@ -110,7 +124,7 @@ export const standardRun = (tree: Tree, world: World, lintConfigs: readonly Lint
       return isStandard(path, world);
     });
   const compared = [...lintWrites, ...standard];
-  const files = filesOf(tree, compared, world);
+  const files = filesOf(tree, compared, world, named);
   const writes = standard
     .map((write) => {
       const current = world.get(MANIFEST);

@@ -41,6 +41,8 @@ export interface StandardFiles {
   own: readonly TreeWrite[];
   // The starter paths the project does not have.
   missing: readonly string[];
+  // The packages of the answers the user gave.
+  named: readonly string[];
 }
 
 // The project's range, unless ours is ahead of it or holds it back.
@@ -62,8 +64,11 @@ const settledField = (key: string, held: ShareValue | undefined, value: ShareVal
   return key !== 'engines' && isShare(held) && isShare(value) ? filledWith(held, value) : held;
 };
 
-// The package.json without what only a starter needs, over the project's own: a package goes in for a file or a script
-// of this run, in the field that lists it already, and one the project's own files or scripts name stays.
+/**
+ * The package.json without what only a starter needs, over the project's own: a package goes in for a file or a script
+ * of this run, or for an answer the user gave, in the field that lists it already, and one the project's own files or
+ * scripts name stays.
+ */
 export const standardManifestOf = (write: TreeWrite, current: string | null, files: StandardFiles): TreeWrite => {
   const manifest = jsonObjectOf(textOf(write.content), MANIFEST);
   const own = current === null ? {} : jsonObjectOf(current, MANIFEST);
@@ -78,7 +83,8 @@ export const standardManifestOf = (write: TreeWrite, current: string | null, fil
   const untouched = entriesWhere(ownScripts, (name) => {
     return !Object.hasOwn(scripts, name);
   });
-  const needed = needsRun(files.written, commandsOf(scripts));
+  const read = needsRun(files.written, commandsOf(scripts));
+  const needed = new Set([...read, ...files.named]);
   const ownNeeded = needsRun(files.own, commandsOf(untouched));
   const held: Share = {
     ...ownDevelopment,

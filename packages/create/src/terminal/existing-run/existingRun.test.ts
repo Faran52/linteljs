@@ -242,6 +242,66 @@ describe('a project with no config of ours', () => {
   });
 });
 
+describe('the package of an answer', () => {
+  const PACKAGES = [
+    '@tanstack/react-query',
+    'es-toolkit',
+    'react-hook-form',
+    'zod',
+    'zustand',
+  ];
+
+  const installedOf = async (): Promise<string[]> => {
+    const manifest = await textOf('package.json');
+
+    return PACKAGES
+      .filter((name) => {
+        return manifest.includes(`"${name}": "`);
+      });
+  };
+
+  it('goes in for each one a flag names, and for no default', async () => {
+    await existingRun({
+      ...YES,
+      answers: {
+        target: 'vite-react',
+        libraries: ['zod'],
+        data: 'tanstack-query',
+        form: 'react-hook-form',
+        store: 'zustand',
+      },
+    }, questions, depsOf());
+
+    const installed = await installedOf();
+
+    expect(installed).toStrictEqual([
+      '@tanstack/react-query',
+      'react-hook-form',
+      'zod',
+      'zustand',
+    ]);
+  });
+
+  it('stays out where the run took the default unasked', async () => {
+    await existingRun(YES, questions, depsOf());
+
+    const installed = await installedOf();
+
+    expect(installed).toStrictEqual([]);
+  });
+
+  it('goes in for a default confirmed in the prompt', async () => {
+    await existingRun({
+      ...YES,
+      yes: false,
+    }, questions, depsOf());
+
+    const installed = await installedOf();
+
+    expect(installed).toContain('es-toolkit');
+  });
+});
+
 it.each([
   ['no package.json', undefined],
   ['a package.json with no name', '{ "private": true }\n'],

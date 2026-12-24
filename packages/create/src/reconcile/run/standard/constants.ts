@@ -1,3 +1,5 @@
+import { type AnswerKey } from '@config/vocabulary';
+
 export const MANIFEST = 'package.json';
 
 export const LINT_CONFIG = 'eslint.config.ts';
@@ -21,6 +23,14 @@ export const STARTER_FIELDS: readonly string[] = [
 
 // Run on install, so the project's own command there runs after ours.
 export const INSTALL_SCRIPTS: readonly string[] = ['prepare', 'postinstall'];
+
+// The answers whose value is a package the project uses, and not only a setup or a lint layer.
+export const NAMED_ANSWERS: readonly AnswerKey[] = [
+  'data',
+  'form',
+  'libraries',
+  'store',
+];
 
 // The scripts the standard runs by name; any other the project has is its own.
 export const GATE_SCRIPT = /^(?:check|lint(?::.+)?|test:coverage|typecheck)$/u;

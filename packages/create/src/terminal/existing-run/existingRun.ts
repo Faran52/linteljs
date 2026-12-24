@@ -45,6 +45,12 @@ export interface Existing {
   install: boolean;
 }
 
+interface Asked {
+  planning: Planning;
+  // What the user gave or picked; a default a run took unasked is not among it.
+  named: Answered;
+}
+
 // The directory's where package.json has none that npm takes.
 const nameOf = async (root: string): Promise<string> => {
   const text = await readIfPresent(join(root, 'package.json'));
@@ -68,7 +74,7 @@ const recordedPlanning = async (
   { answers, install }: Existing,
   questions: readonly Question[],
   { cwd, printer }: MainDeps,
-): Promise<Planning> => {
+): Promise<Asked> => {
   const { workspace, catalogOf } = await recordedRead(cwd, questions);
 
   if (workspace.answers.layout === 'monorepo') {
@@ -95,8 +101,12 @@ const recordedPlanning = async (
     questions,
     catalogOf,
   };
+  const asked: Asked = {
+    planning,
+    named: {},
+  };
 
-  return planning;
+  return asked;
 };
 
 const askedPlanning = async (
@@ -107,7 +117,7 @@ const askedPlanning = async (
   }: Existing,
   questions: readonly Question[],
   { cwd, prompter }: MainDeps,
-): Promise<Planning> => {
+): Promise<Asked> => {
   if (yes && answers.target === undefined) {
     throw new Refused(EXISTING_NEEDS_TARGET);
   }
@@ -141,8 +151,12 @@ const askedPlanning = async (
     questions,
     catalogOf,
   };
+  const asked: Asked = {
+    planning,
+    named: yes ? answers : answered,
+  };
 
-  return planning;
+  return asked;
 };
 
 // Brings the single project at `deps.cwd` under the standard, and leaves its source alone.
@@ -153,7 +167,7 @@ export const existingRun = async (
 ): Promise<void> => {
   const { cwd } = deps;
   const isRecorded = await entryExists(join(cwd, CONFIG_PATH));
-  const { raw, catalogOf } = isRecorded
+  const { planning: { raw, catalogOf }, named } = isRecorded
     ? await recordedPlanning(existing, questions, deps)
     : await askedPlanning(existing, questions, deps);
   const workspaceName = await nameOf(cwd);
@@ -171,7 +185,7 @@ export const existingRun = async (
 
       const lintConfigs = await lintConfigsReader(cwd);
       const found = await buildConfigsReader(cwd, world);
-      const changes = standardRun(tree, found, lintConfigs);
+      const changes = standardRun(tree, found, lintConfigs, named);
       const outline = {
         changes,
         notices: [...manifestNoticesOf(world, changes), ...setupNoticesOf(tree, found, changes)],
