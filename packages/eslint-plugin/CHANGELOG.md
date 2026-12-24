@@ -18,8 +18,9 @@ when a version's change lives in a sibling it is described there instead:
 - **`member-newline` covers object literals too**, at one threshold with patterns, interfaces and type
   literals: three or more members go one per line, and two or fewer sit on one line or go fully one per
   line. A half-split pair such as `const { alpha,\n  bravo }` is fixed to one per line, and a split pair
-  is no longer joined. A rest element counts like any other member, and a one-line object pattern holding a multi-line member goes one member per
-  line. The base layer of `@linteljs/eslint-config` turns `@stylistic/object-property-newline` off to match.
+  is no longer joined. A rest element counts like any other member, and a one-line object pattern
+  holding a multi-line member goes one member per line. The base layer of `@linteljs/eslint-config` turns
+  `@stylistic/object-property-newline` off to match.
 - **`member-newline` loses `maxPropertiesWithRest`**, and its `multilineProperty` message.
   The fix is whitespace only, so a comment inside a pattern no longer blocks it and a trailing comma is left
   for `comma-dangle`. Remove the option from your config.

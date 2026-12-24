@@ -94,6 +94,7 @@ a reviewable diff.
 
 ```sh
 pnpm install
+pnpm mod-types
 pnpm check
 ```
 
