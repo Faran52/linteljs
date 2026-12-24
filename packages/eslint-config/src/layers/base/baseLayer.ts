@@ -66,14 +66,14 @@ const gitignored = (root: string): Layer => {
 const tsconfigHost = {
   ...ts.sys,
   readDirectory: (): string[] => {
-    return [];
+    return Array.of();
   },
 };
 
 const NODE_MODULES = /(?:^|\/)node_modules\//;
 
 // A path into node_modules redirects a package (Nuxt maps `nuxt/app`), which sorts with the packages.
-const isProjectAlias = ([, targets]: [string, string[]]): boolean => {
+const isProjectAlias = (targets: string[]): boolean => {
   return !targets
     .every((target) => {
       return NODE_MODULES.test(target);
@@ -81,34 +81,40 @@ const isProjectAlias = ([, targets]: [string, string[]]): boolean => {
 };
 
 // No directory walk: only `paths` is read, through `extends` and `references`. A missing tsconfig parses as empty.
-const aliasesIn = (path: string, seen = new Set<string>()): string[] => {
-  if (seen.has(path)) {
-    return [];
+const aliasesIn = (path: string): string[] => {
+  // Read while it grows: a Set visits what is added once, so a cycle of references ends.
+  const tsconfigs = new Set([path]);
+  const aliases = new Set<string>();
+
+  for (const tsconfigPath of tsconfigs) {
+    const tsconfig = ts.readConfigFile(tsconfigPath, (file) => {
+      return ts.sys.readFile(file);
+    });
+    const { options, projectReferences } = ts.parseJsonConfigFileContent(
+      tsconfig.config,
+      tsconfigHost,
+      dirname(tsconfigPath),
+    );
+
+    if (options.paths) {
+      for (const [alias, targets] of Object.entries(options.paths)) {
+        if (isProjectAlias(targets)) {
+          aliases.add(alias);
+        }
+      }
+    }
+
+    if (projectReferences) {
+      for (const reference of projectReferences) {
+        const referencePath = ts.resolveProjectReferencePath(reference);
+        tsconfigs.add(referencePath);
+      }
+    }
   }
 
-  seen.add(path);
-  const tsconfig = ts.readConfigFile(path, (file) => {
-    return ts.sys.readFile(file);
-  });
-  const { options, projectReferences } = ts.parseJsonConfigFileContent(tsconfig.config, tsconfigHost, dirname(path));
-  const own = options.paths
-    ? Object.entries(options.paths)
-        .filter(isProjectAlias)
-        .map(([alias]) => {
-          return alias;
-        })
-    : [];
-  const referenced = projectReferences
-    ? projectReferences
-        .flatMap((reference) => {
-          const referencePath = ts.resolveProjectReferencePath(reference);
+  const mapped = [...aliases];
 
-          return aliasesIn(referencePath, seen);
-        })
-    : [];
-  const aliases = [...own, ...referenced];
-
-  return aliases;
+  return mapped;
 };
 
 // Nothing here is type-aware, so `base` alone works on plain JavaScript.
@@ -151,13 +157,13 @@ export const base = (options: BaseOptions = {}): Layer => {
   const importResolver: Linter.Config['settings'] = {
     typescript: {
       alwaysTryTypes: true,
-      ...(project === undefined ? {} : { project }),
+      project,
       ...(resolver?.conditionNames === undefined ? {} : { conditionNames: resolver.conditionNames }),
       ...(resolver?.noWarnOnMultipleProjects === true ? { noWarnOnMultipleProjects: true } : {}),
     },
   };
 
-  const aliases = tsconfigPath === undefined ? [] : aliasesIn(tsconfigPath);
+  const aliases = tsconfigPath === undefined ? undefined : aliasesIn(tsconfigPath);
 
   const layer: Layer = [
     ...(root !== undefined && gitignore ? gitignored(root) : []),
