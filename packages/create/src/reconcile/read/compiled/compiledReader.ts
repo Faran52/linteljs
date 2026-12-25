@@ -21,7 +21,8 @@ import {
   TOOLING_TSCONFIG,
   UNLINTED,
 } from '../../run/tsconfig/constants';
-import { isBehind } from '../../run/utils/moveUtils';
+import { typescriptPinIn } from '../../run/typescript-pins/typescriptPinsRun';
+import { isBelow, isUnjudgedTypescript } from '../../run/utils/moveUtils';
 import {
   type Compiled,
   type CompiledConfig,
@@ -140,6 +141,19 @@ const ownOf = (tracked: readonly string[]): string[] => {
     });
 };
 
+// An open range says no version, so what is installed does, and else what an alias names.
+const isOnOlder = async (root: string, range: string): Promise<boolean> => {
+  if (!isUnjudgedTypescript('typescript', range)) {
+    return isBelow(range, CHANGED_DEFAULTS);
+  }
+
+  const text = await readIfPresent(join(root, 'node_modules/typescript', MANIFEST));
+  const { version } = parsedAs(text, isShare) ?? {};
+  const named = range.replace(/^npm:.+@/u, '');
+
+  return isBelow(isString(version) ? version : named, CHANGED_DEFAULTS);
+};
+
 // Null where the project is on no TypeScript whose defaults changed since.
 export const compiledReader = async (
   root: string,
@@ -152,9 +166,11 @@ export const compiledReader = async (
     ...stringRecordOf(manifest, 'dependencies'),
     ...stringRecordOf(manifest, 'devDependencies'),
   };
-  const { typescript } = packages;
+  const { typescript: listed } = packages;
+  const range = typescriptPinIn(world) ?? listed;
+  const isOlder = !isNil(range) && await isOnOlder(root, range);
 
-  if (isNil(typescript) || !isBehind(typescript, CHANGED_DEFAULTS)) {
+  if (!isOlder) {
     return null;
   }
 

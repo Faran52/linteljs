@@ -1,7 +1,11 @@
 import { type Share } from '@assemble/utils/shareUtils';
 
 import { type RangeMove } from '../../types';
-import { jsonObjectOf, objectAt } from '../../utils/jsonUtils';
+import {
+  indentedAs,
+  jsonObjectOf,
+  objectAt,
+} from '../../utils/jsonUtils';
 
 // Before the first name that sorts after it, so a sorted list stays sorted and an unsorted one keeps its order. A name
 // already there keeps its place, since `fromEntries` overwrites a repeated key where it first stood.
@@ -28,8 +32,5 @@ export const rangesMerge = (text: string, moves: readonly RangeMove[], path: str
     merged[field] = withRange(objectAt(merged, field, path), name, to);
   }
 
-  const indent = /^[\t ]+/mu.exec(text)?.[0] ?? '  ';
-  const written = JSON.stringify(merged, null, indent);
-
-  return `${written}\n`;
+  return indentedAs(text, merged);
 };

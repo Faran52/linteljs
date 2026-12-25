@@ -1,6 +1,8 @@
+import { TYPESCRIPT_FLOOR } from '@reconcile/run/standard/constants';
 import {
   breakingOf,
   isBehind,
+  isUnjudgedTypescript,
   stepOf,
 } from '@reconcile/run/utils/moveUtils';
 import { type Change, type World } from '@reconcile/types';
@@ -69,6 +71,8 @@ export const askedMovesOf = (world: World, kept: readonly Change[], moved: reado
     });
 };
 
+const UNJUDGED = 'linteljs needs 6.0, and this range does not say which version it installs';
+
 const isMissed = ({
   name,
   version,
@@ -123,8 +127,9 @@ const peerNeedsOf = (move: AskedMove, packages: Strings, ours: Strings): PeerNee
 };
 
 export const needsOf = (move: AskedMove, packages: Strings, ours: Strings): string[] => {
-  const floor = missedOf(FLOOR_NEEDS, move);
-  const gate = missedOf(GATE_NEEDS, move);
+  const isOpen = isUnjudgedTypescript(move.name, move.from);
+  const floor = isOpen ? [UNJUDGED] : missedOf(FLOOR_NEEDS, move);
+  const gate = isOpen ? [] : missedOf(GATE_NEEDS, move);
   const hooks = missedOf(HOOK_NEEDS, move);
   const peers = peerNeedsOf(move, packages, ours)
     .map(({ said }) => {
@@ -146,6 +151,11 @@ export const lineOf = (title: string, notes: readonly string[]): string => {
   return `\n    ${title}${noted}`;
 };
 
+// Whether a project on this range has to move up to TypeScript 6, or cannot say that it is there.
+export const isFloorMissed = (range: string): boolean => {
+  return isBehind(range, TYPESCRIPT_FLOOR) || isUnjudgedTypescript(TYPESCRIPT, range);
+};
+
 export const isRefusedTypescript = (range: string): boolean => {
   const held: AskedMove = {
     name: TYPESCRIPT,
@@ -153,7 +163,7 @@ export const isRefusedTypescript = (range: string): boolean => {
     to: range,
   };
 
-  return missedOf([...FLOOR_NEEDS, ...GATE_NEEDS], held).length > 0;
+  return isUnjudgedTypescript(TYPESCRIPT, range) || missedOf([...FLOOR_NEEDS, ...GATE_NEEDS], held).length > 0;
 };
 
 // Moves what ours cannot install or run without, and on a no only TypeScript and what that one asks for in turn. One

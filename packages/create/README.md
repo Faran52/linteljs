@@ -251,7 +251,10 @@ the other version, and how to take it: set those versions, or run `create --exis
 answer Yes. TypeScript 6 is required, so the run takes it whichever way you answer, with what it needs in turn, and the
 question says so. Where it needs a newer version of the framework your app is written in, such as Angular 22, a no stops
 the run before it writes anything. A TypeScript above 6.0 comes down to it the same way. A `catalog:` range that stands
-for one of those becomes a range of its own in `package.json`. The lint config needs ESLint 10, so `check` fails on a
+for one of those becomes a range of its own in `package.json`. So does a TypeScript range that does not say which version
+it installs, such as `latest`, `<6` or a named catalog. A pin on `typescript` in `overrides`, `resolutions` or
+`pnpm.overrides`, or under `overrides` in `pnpm-workspace.yaml`, moves to our range where it would install another, and
+the run names each one. A pin for one package alone, such as `knip>typescript`, stays. The lint config needs ESLint 10, so `check` fails on a
 kept ESLint 9, and `prepare` runs the bare `husky`, which installs no commit hook on a kept Husky 8. `--yes` asks
 nothing and takes ours only where the setup cannot install or run without it, such as ESLint 10, Husky 9, TypeScript 6,
 `@linteljs/eslint-config` 2 in a 1.x project and what those need in turn, a lint plugin that refuses ESLint 10 among
@@ -311,7 +314,8 @@ would strand are yours to port. Otherwise it takes four steps:
 3. TypeScript below 6 moves to 6 without a question, in each `package.json` or in the catalog that holds it, and the run
    says so. Each `tsconfig*.json` of a project it moves gets what TypeScript 5 took by itself and
    `"ignoreDeprecations": "6.0"` where it needs them, as under `create --existing`, with yours kept as a `.bak`. Where 6
-   needs a newer version of the framework, such as Angular 22, `sync` stops before it writes anything.
+   needs a newer version of the framework, such as Angular 22, `sync` stops before it writes anything. A range that does
+   not say which version it installs, such as `latest`, and a pin in `overrides` or `resolutions` move the same way.
 4. The other peers `@linteljs/eslint-config` needs that are missing or behind get their own y/N, the root's with those
    behind in its catalog; on yes a missing one is written to `package.json`, one behind is updated where it stands,
    and the `<pm> install` to run is printed.

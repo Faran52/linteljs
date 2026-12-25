@@ -273,6 +273,9 @@ when a version's change lives in a sibling it is described there instead:
 - `sync` moves a project below TypeScript 6 to 6 whatever its other questions are answered, in its `package.json` or the
   one catalog range a monorepo shares, and helps the `tsconfig*.json` files of each project the same way. Where 6 needs
   a newer major of a framework, it stops before any write.
+- `--existing` and `sync` move a pin on `typescript` in `overrides`, `resolutions` or pnpm's `overrides` that would
+  install a TypeScript the setup cannot take, and name each one. A TypeScript range that does not say which version it
+  installs (`latest`, `<6`, an alias, a named catalog) takes ours too, and Yarn's catalog is read as pnpm's is.
 - `--existing` points `lint:types`, `lint:css` and the coverage at the folders that hold your source, where they only read
   `src/`, and says so where one would check nothing.
 - `--project <name>`, up to 20 times, writes a monorepo in one run: the answer flags after a `--project` apply to

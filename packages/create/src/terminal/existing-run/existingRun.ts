@@ -24,12 +24,15 @@ import { tsconfigsReader } from '@reconcile/read/tsconfigs/tsconfigsReader';
 import { emptyGatesOf, sourceRun } from '@reconcile/run/source/sourceRun';
 import { standardRun } from '@reconcile/run/standard/standardRun';
 import { tsconfigRun } from '@reconcile/run/tsconfig/tsconfigRun';
-import { type Change } from '@reconcile/types';
+import { typescriptPinsRun } from '@reconcile/run/typescript-pins/typescriptPinsRun';
+import { type Change, type World } from '@reconcile/types';
 import { sourcesOf } from '@reconcile/utils/sourceUtils';
+import { catalogRangesIn } from '@reconcile/utils/workspaceCatalogUtils';
 import { type RawAnswers } from '@resolve/types';
 
 import { isValidProjectName } from '../argv/utils/projectNameUtils';
 import { confirm } from '../confirm/confirm';
+import { TYPESCRIPT } from '../constants';
 import { defaultsPrompter } from '../defaults-prompter/defaultsPrompter';
 import { hostOf } from '../host/host';
 import { type Planning } from '../project-plan/projectPlan';
@@ -41,6 +44,7 @@ import { recordedRawOf, recordedRead } from '../utils/recordedUtils';
 import {
   askedMovesOf,
   type ChangesTaking,
+  isRefusedTypescript,
   requiredNoticesOf,
   requiredRunOf,
 } from '../utils/requiredVersionUtils';
@@ -80,6 +84,8 @@ interface Asked {
   named: Answered;
 }
 
+const YARN_SETTINGS = '.yarnrc.yml';
+
 // The directory's where package.json has none that npm takes.
 const nameOf = async (root: string): Promise<string> => {
   const text = await readIfPresent(join(root, 'package.json'));
@@ -96,6 +102,14 @@ const isWorkspace = async (root: string): Promise<boolean> => {
   const settings = await readIfPresent(join(root, PNPM_SETTINGS));
 
   return manifest?.['workspaces'] !== undefined || (settings !== null && /^packages:/mu.test(settings));
+};
+
+// What pnpm and Yarn read, whichever manager runs create.
+const settingsWorldOf = async (root: string): Promise<World> => {
+  const settings = await readIfPresent(join(root, PNPM_SETTINGS));
+  const yarnrc = await readIfPresent(join(root, YARN_SETTINGS));
+
+  return new Map([[PNPM_SETTINGS, settings], [YARN_SETTINGS, yarnrc]]);
 };
 
 // On the manager and the answers the config records.
@@ -210,8 +224,11 @@ export const existingRun = async (
     catalogOf,
     isYes: existing.yes,
     outlineOf: async (tree, read) => {
-      const settings = await readIfPresent(join(cwd, PNPM_SETTINGS));
-      const world = uncataloguedOf(read, settings);
+      const settings = await settingsWorldOf(cwd);
+      const catalog = catalogRangesIn(settings)
+        .get(TYPESCRIPT);
+      const whole = new Map([...settings, ...read]);
+      const world = uncataloguedOf(whole, catalog);
 
       runnerCheck(tree, world, 'create --existing');
 
@@ -223,20 +240,19 @@ export const existingRun = async (
       const sourced = sourceRun(tree, sources);
       const tsconfigs = await tsconfigsReader(cwd, sourced);
       const compiled = await compiledReader(cwd, found, tracked);
-      const stayed = tsconfigRun(sourced, found, tsconfigs, tracked);
-      const crossed = compiled === null
-        ? stayed
-        : tsconfigRun(sourced, found, tsconfigs, tracked, compiled);
+      const {
+        tree: adapted,
+        found: configs,
+        builds,
+        notices: replaced,
+        uncovered,
+        calling,
+        refused,
+      } = tsconfigRun(sourced, found, tsconfigs, tracked, compiled);
+      const written = new Map([...found, ...configs]);
 
       const changesWith = (isTaken: (name: string) => boolean): Change[] => {
-        const {
-          tree: adapted,
-          found: configs,
-          builds,
-        } = isTaken('typescript') ? crossed : stayed;
-        const whole = new Map([...found, ...configs]);
-
-        return standardRun(adapted, whole, lintConfigs, named, isTaken, builds, imported);
+        return standardRun(adapted, written, lintConfigs, named, isTaken, builds, imported);
       };
 
       const changesTaking: ChangesTaking = (taken) => {
@@ -264,14 +280,10 @@ export const existingRun = async (
         throw new Refused(stop);
       }
 
-      const changes = isMoved ? moved : kept;
       const {
-        tree: adapted,
-        notices: replaced,
-        uncovered,
-        calling,
-        refused,
-      } = isMoved || taken.includes('typescript') ? crossed : stayed;
+        changes,
+        notices: pinned,
+      } = typescriptPinsRun(world, isMoved ? moved : kept, isRefusedTypescript);
       const sourcing = await huskyNoticesOf(cwd, world, changes, tracked);
       const legacy = await legacyConfigNoticesOf(cwd);
       const releaseAge = await releaseAgeNoticesOf(cwd, world, changes);
@@ -280,6 +292,7 @@ export const existingRun = async (
         notices: [
           ...(isMoved ? [] : requiredNoticesOf(required.lines)),
           ...(isMoved ? [] : keptNoticesOf(moves, keptRun)),
+          ...pinned,
           ...leftPluginNoticesOf(world, tree, changes),
           ...setupNoticesOf(tree, found, changes),
           ...playwrightNoticesOf(world, changes, tracked),

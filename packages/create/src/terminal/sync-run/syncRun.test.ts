@@ -377,6 +377,40 @@ it('takes TypeScript 6 on a no, with what the config of each project needs, and 
   ]);
 });
 
+it('moves a pin that would keep TypeScript 5, and says all is up to date after it', async () => {
+  await replaceIn('package.json', /^\{/u, '{\n  "overrides": { "typescript": "5.9.3" },');
+
+  const deps = depsOf();
+
+  await syncRun(false, questions, deps);
+
+  const manifest = await textAt('package.json');
+  const notices = noticesOf(deps);
+  const again = depsOf();
+
+  await syncRun(false, questions, again);
+
+  const settled = noticesOf(again);
+
+  expect(manifest).toMatch(/"overrides": \{\s+"typescript": "~6\.0\.3"/u);
+  expect(notices).toContain('Install the lint dependencies:\n  npm install');
+  expect(notices).toContainEqual(expect.stringContaining('package.json overrides: 5.9.3 -> ~6.0.3'));
+  expect(settled).toStrictEqual([UP_TO_DATE]);
+});
+
+it('takes TypeScript 6 for a range that does not say which it installs', async () => {
+  await replaceIn('packages/core/package.json', TYPESCRIPT, '$1latest"');
+
+  const deps = depsOf();
+
+  await syncRun(false, questions, deps);
+
+  const manifest = await textAt('packages/core/package.json');
+
+  expect(manifest).toContain('"typescript": "~6.0.3"');
+  expect(deps.printer.notice).toHaveBeenCalledWith(expect.stringContaining('typescript  latest -> ~6.0.3'));
+});
+
 it('stops before any write where TypeScript 6 needs a newer framework', async () => {
   await main([
     'ng',

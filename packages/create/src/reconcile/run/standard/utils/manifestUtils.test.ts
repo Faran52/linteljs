@@ -223,8 +223,14 @@ it.each([
     '~6.0.3',
   ],
   [
-    'a tag stays under our ceiling',
+    'a tag, which may stand for any TypeScript, takes ours',
     'typescript',
+    'latest',
+    '~6.0.3',
+  ],
+  [
+    'a tag of another package stays',
+    'vite',
     'latest',
     'latest',
   ],
@@ -254,6 +260,11 @@ it.each([
     'typescript',
     '^5.9.0',
     '^5.9.0',
+  ],
+  [
+    'typescript',
+    'latest',
+    'latest',
   ],
 ])('leaves %s at %s to a user who has not agreed to move it', (name, held, range) => {
   const manifest = manifestOf({ devDependencies: { [name]: held } }, {

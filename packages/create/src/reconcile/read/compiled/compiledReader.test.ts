@@ -121,6 +121,64 @@ it.each([
   expect(found?.isWhole).toBe(false);
 });
 
+const INSTALLED = 'node_modules/typescript/package.json';
+
+it.each<[string, string, Record<string, string>, boolean]>([
+  [
+    'a tag, by the version installed',
+    'latest',
+    { [INSTALLED]: '{ "version": "5.9.3" }' },
+    true,
+  ],
+  [
+    'a tag that installed 6',
+    'latest',
+    { [INSTALLED]: '{ "version": "6.0.3" }' },
+    false,
+  ],
+  [
+    'a tag with nothing installed',
+    'latest',
+    {},
+    false,
+  ],
+  [
+    'an alias, by the version it names',
+    'npm:typescript@^5.9.0',
+    {},
+    true,
+  ],
+  [
+    'a ceiling at 6',
+    '<6',
+    {},
+    true,
+  ],
+  [
+    'a ceiling past 6',
+    '<7',
+    {},
+    false,
+  ],
+])('reads %s', async (_, range, files, expected) => {
+  await filesWritten(files);
+
+  const world = worldOf({ typescript: range });
+  const compiled = await compiledReader(root, world, []);
+
+  expect(compiled !== null).toBe(expected);
+});
+
+it('reads a project a pin holds on 5, whatever it lists', async () => {
+  const world: World = new Map([['package.json', JSON.stringify({
+    devDependencies: { typescript: '~6.0.3' },
+    overrides: { typescript: '5.9.3' },
+  })]]);
+  const compiled = await compiledReader(root, world, []);
+
+  expect(compiled).not.toBeNull();
+});
+
 it.each<[string, World, Record<string, string>, boolean]>([
   [
     'in package.json',

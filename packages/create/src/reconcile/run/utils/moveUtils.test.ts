@@ -8,7 +8,10 @@ import {
   catalogMovesOf,
   isAskedStep,
   isBehind,
+  isBelow,
   isCapped,
+  isDefaultCatalog,
+  isUnjudgedTypescript,
   movesOf,
   rangesOf,
   stepOf,
@@ -48,6 +51,76 @@ describe('isBehind', () => {
 
     expect(answer).toBe(expected);
   });
+});
+
+it.each([
+  ['~5.9.3', true],
+  ['<6', true],
+  ['<=5.9', true],
+  ['<7', false],
+  ['^6.0.2', false],
+  ['latest', false],
+])('says whether %s takes no version from 6.0 on', (range, expected) => {
+  const isOlder = isBelow(range, '6.0');
+
+  expect(isOlder).toBe(expected);
+});
+
+it.each([
+  ['catalog:', true],
+  ['catalog:default', true],
+  ['catalog:legacy', false],
+])('says whether %s is the default catalog', (range, expected) => {
+  const isShared = isDefaultCatalog(range);
+
+  expect(isShared).toBe(expected);
+});
+
+it.each([
+  [
+    'typescript',
+    'latest',
+    true,
+  ],
+  [
+    'typescript',
+    '*',
+    true,
+  ],
+  [
+    'typescript',
+    '<6',
+    true,
+  ],
+  [
+    'typescript',
+    'npm:typescript@5.9.3',
+    true,
+  ],
+  [
+    'typescript',
+    'catalog:legacy',
+    true,
+  ],
+  [
+    'typescript',
+    'catalog:',
+    false,
+  ],
+  [
+    'typescript',
+    '>=5.0',
+    false,
+  ],
+  [
+    '@typescript/native',
+    'npm:typescript@7.1.2',
+    false,
+  ],
+])('says whether %s at %s may stand for any TypeScript', (name, range, expected) => {
+  const isOpen = isUnjudgedTypescript(name, range);
+
+  expect(isOpen).toBe(expected);
 });
 
 describe('isCapped', () => {
@@ -205,6 +278,18 @@ describe('rangesOf', () => {
 });
 
 describe('movesOf', () => {
+  it('moves a TypeScript that does not say which it installs, and no other such range', () => {
+    const planned = new Map([['eslint', '^10.0.0'], ['typescript', '~6.0.3']]);
+    const installed = new Map([['eslint', 'latest'], ['typescript', 'latest']]);
+    const { peers } = movesOf(planned, installed);
+
+    expect(peers).toStrictEqual([{
+      name: 'typescript',
+      from: 'latest',
+      to: '~6.0.3',
+    }]);
+  });
+
   it('splits what is behind or missing into upgrades and peers, and leaves every other name', () => {
     const moves = movesOf(PLANNED, new Map([
       ['@linteljs/eslint-config', '^1.5.0'],

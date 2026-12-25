@@ -23,6 +23,7 @@ import { needsRun } from '../../needs/needsRun';
 import {
   isAskedStep,
   isBehind,
+  isUnjudgedTypescript,
   stepOf,
   versionOf,
 } from '../../utils/moveUtils';
@@ -109,10 +110,16 @@ const ledRange = (
 
 const settledRanges = (held: Share, listed: Share, isMoved: StandardFiles['isMoved']): Share => {
   const settled = mapValues(listed, (range, name) => {
-    const led = held[name] === undefined ? ledRange(name, held, listed, isMoved) : undefined;
+    const { [name]: own } = held;
     const isTaken = isMoved(name);
 
-    return led === undefined ? settledRange(held[name], range, isTaken) : led;
+    if (isTaken && isString(own) && isUnjudgedTypescript(name, own)) {
+      return range;
+    }
+
+    const led = own === undefined ? ledRange(name, held, listed, isMoved) : undefined;
+
+    return led === undefined ? settledRange(own, range, isTaken) : led;
   });
 
   return entriesWhere(settled, (_name, range) => {

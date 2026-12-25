@@ -673,6 +673,86 @@ describe('a project on TypeScript 5', () => {
     expect(after).toStrictEqual(before);
   });
 
+  it.each([
+    'latest',
+    '*',
+    'next',
+    '<6',
+    'npm:typescript@5.9.3',
+    'catalog:legacy',
+  ])('takes TypeScript 6 for %s, and leaves an alias under another name', async (range) => {
+    await mkdir(join(root, 'node_modules/typescript'), { recursive: true });
+    await writeFile(join(root, 'node_modules/typescript/package.json'), '{ "version": "5.9.3" }');
+
+    await writeFile(join(root, 'package.json'), `${JSON.stringify({
+      devDependencies: {
+        '@typescript/native': 'npm:typescript@7.1.2',
+        'typescript': range,
+      },
+    })}\n`);
+
+    const deps = depsOf();
+
+    await existingRun(YES, questions, deps);
+
+    const manifest = await textOf('package.json');
+    const config = await textOf('tsconfig.json');
+    const notices = noticesOf(deps);
+
+    expect(manifest).toContain('"typescript": "~6.0.3"');
+    expect(manifest).toContain('"@typescript/native": "npm:typescript@7.1.2"');
+    expect(config).toContain('"ignoreDeprecations": "6.0"');
+    expect(notices).toContainEqual(expect.stringContaining(`typescript: ${range} -> ~6.0.3`));
+  });
+
+  it.each(['yes', 'no'])('moves a pin that would keep TypeScript 5 on a %s', async (answer) => {
+    await writeFile(join(root, 'package.json'), `${JSON.stringify({
+      overrides: { typescript: '5.9.3' },
+      devDependencies: { typescript: '~6.0.3' },
+    })}\n`);
+
+    const { prompter } = scriptedPrompter({ [REPLACED]: ['yes'] });
+    const deps = depsOf({ prompter });
+
+    await existingRun({
+      ...YES,
+      yes: answer === 'yes',
+    }, questions, deps);
+
+    const manifest = await textOf('package.json');
+    const config = await textOf('tsconfig.json');
+    const notices = noticesOf(deps);
+
+    expect(manifest).not.toContain('5.9.3');
+    expect(config).toContain('"ignoreDeprecations": "6.0"');
+    expect(notices).toContainEqual(expect.stringContaining('package.json overrides: 5.9.3 -> ~6.0.3'));
+  });
+
+  it('moves a pin in the pnpm settings, whichever manager runs create', async () => {
+    vi.stubEnv('npm_config_user_agent', 'npm/12.0.0 node/v26.0.0 darwin arm64');
+    await writeFile(join(root, 'package.json'), `${JSON.stringify({ devDependencies: { typescript: '~5.9.3' } })}\n`);
+    await writeFile(join(root, 'pnpm-workspace.yaml'), 'overrides:\n  typescript: 5.9.3\n');
+    await existingRun(YES, questions, depsOf());
+
+    const settings = await textOf('pnpm-workspace.yaml');
+
+    expect(settings).toBe('overrides:\n  typescript: ~6.0.3\n');
+  });
+
+  it('takes TypeScript 6 where the catalog of Yarn holds 5', async () => {
+    await writeFile(join(root, 'package.json'), `${JSON.stringify({
+      packageManager: 'yarn@4.10.0',
+      devDependencies: { typescript: 'catalog:' },
+    })}\n`);
+
+    await writeFile(join(root, '.yarnrc.yml'), 'catalog:\n  typescript: ~5.9.3\n');
+    await existingRun(YES, questions, depsOf());
+
+    const manifest = await textOf('package.json');
+
+    expect(manifest).toContain('"typescript": "~6.0.3"');
+  });
+
   it('takes TypeScript 6 where a catalog holds 5', async () => {
     await writeFile(join(root, 'package.json'), `${JSON.stringify({
       packageManager: 'pnpm@12.0.0',

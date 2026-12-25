@@ -1,10 +1,10 @@
 import { mapValues } from 'es-toolkit';
 
 import { serializedPackageJson } from '@assemble/utils/packageJsonUtils';
-import { isShare, type ShareValue } from '@assemble/utils/shareUtils';
+import { isShare } from '@assemble/utils/shareUtils';
 import { MANIFEST } from '@reconcile/run/standard/constants';
+import { isDefaultCatalog } from '@reconcile/run/utils/moveUtils';
 import { type World } from '@reconcile/types';
-import { pnpmCatalogIn } from '@reconcile/utils/workspaceCatalogUtils';
 
 import { TYPESCRIPT } from '../constants';
 
@@ -13,21 +13,9 @@ import { isRefusedTypescript } from './requiredVersionUtils';
 
 const FIELDS: readonly string[] = ['dependencies', 'devDependencies'];
 
-const DEFAULT_CATALOG: readonly string[] = ['catalog:', 'catalog:default'];
-
-export const isDefaultCatalog = (range: ShareValue): boolean => {
-  return DEFAULT_CATALOG
-    .some((shared) => {
-      return shared === range;
-    });
-};
-
 // `catalog:` hides which TypeScript a project is on. One the setup cannot take is read as the project's own range, so
-// it moves as that would. The settings are what pnpm-workspace.yaml holds, whichever manager runs create.
-export const uncataloguedOf = (world: World, settings: string | null): World => {
-  const range = pnpmCatalogIn(settings ?? '')
-    .get(TYPESCRIPT);
-
+// it moves as that would.
+export const uncataloguedOf = (world: World, range: string | undefined): World => {
   if (range === undefined || !isRefusedTypescript(range)) {
     return world;
   }

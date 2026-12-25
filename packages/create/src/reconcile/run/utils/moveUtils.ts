@@ -2,7 +2,7 @@ import { isString } from 'es-toolkit';
 
 import { rankOf } from '@utils/versionUtils';
 
-import { type Share } from '@assemble/utils/shareUtils';
+import { type Share, type ShareValue } from '@assemble/utils/shareUtils';
 
 import { type DependencyMoves, type RangeMove } from '../../types';
 import {
@@ -37,6 +37,26 @@ export const isCapped = (range: string): boolean => {
 
 export const isBehind = (range: string, than: string): boolean => {
   return rankOfRange(range) < rankOfRange(than);
+};
+
+// Whether a range takes no version from `than` on.
+export const isBelow = (range: string, than: string): boolean => {
+  const isCeiling = range.startsWith('<');
+
+  return isBehind(range, than) || (isCeiling && rankOfRange(range) === rankOfRange(than));
+};
+
+export const isDefaultCatalog = (range: ShareValue): boolean => {
+  return range === 'catalog:' || range === 'catalog:default';
+};
+
+// A tag, an alias, a named catalog or a ceiling alone may stand for any TypeScript. The default catalog is read as the
+// range it holds.
+export const isUnjudgedTypescript = (name: string, range: string): boolean => {
+  const rank = rankOfRange(range);
+  const isOpen = range.startsWith('<') || Number.isNaN(rank);
+
+  return name === 'typescript' && isOpen && !isDefaultCatalog(range);
 };
 
 // Under 1.0 each minor may break what the one before it ran.
@@ -115,8 +135,12 @@ export const movesOf = (planned: Ranges, installed: Ranges): DependencyMoves => 
 
       return move;
     })
-    .filter(({ from, to }) => {
-      return from === undefined || isBehind(from, to);
+    .filter(({
+      name,
+      from,
+      to,
+    }) => {
+      return from === undefined || isBehind(from, to) || isUnjudgedTypescript(name, from);
     });
   const found: DependencyMoves = {
     upgrades: moves

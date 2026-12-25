@@ -22,10 +22,6 @@ const worldOf = (held: string): World => {
   return world;
 };
 
-const settingsOf = (version: string): string => {
-  return `catalog:\n  eslint: ^9.0.0\n  typescript: ${version}\n`;
-};
-
 const manifestOf = (world: World): Share => {
   const text = world.get('package.json');
 
@@ -35,10 +31,10 @@ const manifestOf = (world: World): Share => {
 it.each([
   ['catalog:', '~5.9.3'],
   ['catalog:default', '~7.1.2'],
+  ['catalog:', 'latest'],
 ])('reads %s as the %s it stands for', (held, version) => {
   const world = worldOf(held);
-  const settings = settingsOf(version);
-  const read = uncataloguedOf(world, settings);
+  const read = uncataloguedOf(world, version);
   const manifest = manifestOf(read);
 
   expect(manifest).toStrictEqual({
@@ -53,8 +49,7 @@ it.each([
 
 it('leaves a range of the project own as it is', () => {
   const world = worldOf('^6.0.2');
-  const settings = settingsOf('~5.9.3');
-  const read = uncataloguedOf(world, settings);
+  const read = uncataloguedOf(world, '~5.9.3');
   const manifest = manifestOf(read);
 
   expect(manifest).toHaveProperty('devDependencies.typescript', '^6.0.2');
@@ -62,15 +57,14 @@ it('leaves a range of the project own as it is', () => {
 
 it('leaves a catalog the setup can take', () => {
   const world = worldOf('catalog:');
-  const settings = settingsOf('~6.0.3');
-  const read = uncataloguedOf(world, settings);
+  const read = uncataloguedOf(world, '~6.0.3');
 
   expect(read).toBe(world);
 });
 
 it('leaves a project without a catalog', () => {
   const world = worldOf('~5.9.3');
-  const read = uncataloguedOf(world, null);
+  const read = uncataloguedOf(world, undefined);
 
   expect(read).toBe(world);
 });

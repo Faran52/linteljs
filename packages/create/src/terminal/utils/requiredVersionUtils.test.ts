@@ -19,6 +19,7 @@ import { PEER_NEEDS } from '../constants';
 import {
   type AskedMove,
   askedMovesOf,
+  isFloorMissed,
   isRefusedTypescript,
   lineOf,
   requiredNoticesOf,
@@ -88,13 +89,42 @@ it('notes why a package moves, where there is a why', () => {
 });
 
 it.each([
-  ['~5.9.3', true],
-  ['~6.0.2', false],
-  ['~7.1.2', true],
-])('says whether the setup refuses TypeScript %s', (range, expected) => {
+  [
+    '~5.9.3',
+    true,
+    true,
+  ],
+  [
+    '~6.0.2',
+    false,
+    false,
+  ],
+  [
+    '~7.1.2',
+    true,
+    false,
+  ],
+  [
+    'latest',
+    true,
+    true,
+  ],
+  [
+    '<6',
+    true,
+    true,
+  ],
+  [
+    'catalog:legacy',
+    true,
+    true,
+  ],
+])('says whether the setup refuses TypeScript %s, and whether it may be below 6', (range, refused, missed) => {
   const isRefused = isRefusedTypescript(range);
+  const isMissed = isFloorMissed(range);
 
-  expect(isRefused).toBe(expected);
+  expect(isRefused).toBe(refused);
+  expect(isMissed).toBe(missed);
 });
 
 describe('requiredRunOf', () => {
@@ -246,6 +276,17 @@ code may have to change for it. Nothing was written.
 
     expect(taken).toStrictEqual(['typescript']);
     expect(notice).toContain('typescript: ~5.9.2 -> ~6.0.3 (linteljs needs 6.0 or later)');
+  });
+
+  it('takes TypeScript 6 for a range that does not say which it installs', () => {
+    const { taken, notices } = takenFrom({ typescript: 'latest' }, false);
+    const notice = notices.join('');
+
+    expect(taken).toStrictEqual(['typescript']);
+
+    expect(notice).toContain(
+      'typescript: latest -> ~6.0.3 (linteljs needs 6.0, and this range does not say which version it installs)',
+    );
   });
 
   it('leaves the rest of what the setup needs to a no', () => {

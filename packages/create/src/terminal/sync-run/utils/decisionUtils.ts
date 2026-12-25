@@ -3,8 +3,6 @@ import { posix } from 'node:path';
 import { partition, uniq } from 'es-toolkit';
 
 import { freeBackup } from '@disk';
-import { TYPESCRIPT_FLOOR } from '@reconcile/run/standard/constants';
-import { isBehind } from '@reconcile/run/utils/moveUtils';
 import {
   type Change,
   type DependencyMoves,
@@ -13,6 +11,7 @@ import {
 
 import { TYPESCRIPT } from '../../constants';
 import { type MainDeps } from '../../types';
+import { isFloorMissed } from '../../utils/requiredVersionUtils';
 
 import { type Draft, type RangeDraft } from './draftUtils';
 import {
@@ -38,7 +37,7 @@ interface SplitDraft extends RangeDraft {
 }
 
 const isRequired = ({ name, from }: RangeMove): boolean => {
-  return name === TYPESCRIPT && from !== undefined && isBehind(from, TYPESCRIPT_FLOOR);
+  return name === TYPESCRIPT && from !== undefined && isFloorMissed(from);
 };
 
 const splitOf = (draft: RangeDraft): SplitDraft => {

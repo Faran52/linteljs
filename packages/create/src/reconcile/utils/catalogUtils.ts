@@ -1,6 +1,6 @@
 import { unquoted } from './listUtils';
 
-export interface CatalogLine {
+export interface EntryLine {
   // Its place among the file's lines.
   readonly index: number;
   readonly name: string;
@@ -15,7 +15,7 @@ const ENTRY_KEY = /^\s+(?:'[^']*'|"[^"]*"|[^\s"'#:][^\s:]*)\s*:\s+/u;
 
 const ENTRY_RANGE = /^(?:'[^']*'|"[^"]*"|[^\s"'#][^#]*)/u;
 
-const catalogLineOf = (line: string, index: number): CatalogLine | null => {
+const entryLineOf = (line: string, index: number): EntryLine | null => {
   const before = ENTRY_KEY.exec(line)?.[0];
 
   if (before === undefined) {
@@ -35,7 +35,7 @@ const catalogLineOf = (line: string, index: number): CatalogLine | null => {
     .trim()
     .slice(0, -1)
     .trimEnd();
-  const found: CatalogLine = {
+  const found: EntryLine = {
     index,
     name: unquoted(key),
     range,
@@ -46,19 +46,20 @@ const catalogLineOf = (line: string, index: number): CatalogLine | null => {
   return found;
 };
 
-// The entries of a pnpm-workspace.yaml's default catalog, one per line; `catalogs` is another key.
-export const catalogLinesOf = (text: string): CatalogLine[] => {
-  const found: CatalogLine[] = [];
+// The entries of a top-level block, one per line.
+export const entryLinesOf = (text: string, block: string): EntryLine[] => {
+  const found: EntryLine[] = [];
+  const heading = new RegExp(String.raw`^(?<quote>["']?)${block}\k<quote>\s*:`, 'u');
   let isInside = false;
 
   for (const [index, line] of text
     .split('\n')
     .entries()) {
     if (/^[^\s#]/u.test(line)) {
-      isInside = /^(?<quote>["']?)catalog\k<quote>\s*:/u.test(line);
+      isInside = heading.test(line);
     }
 
-    const entry = isInside ? catalogLineOf(line, index) : null;
+    const entry = isInside ? entryLineOf(line, index) : null;
 
     if (entry !== null) {
       found.push(entry);
@@ -66,4 +67,23 @@ export const catalogLinesOf = (text: string): CatalogLine[] => {
   }
 
   return found;
+};
+
+// `catalogs` is another key.
+export const catalogLinesOf = (text: string): EntryLine[] => {
+  return entryLinesOf(text, 'catalog');
+};
+
+// The line with another range, in the quotes the file gives it.
+export const movedLineOf = ({
+  range,
+  before,
+  after,
+}: EntryLine, to: string): string => {
+  const moved = range
+    .replace(unquoted(range), () => {
+      return to;
+    });
+
+  return `${before}${moved}${after}`;
 };

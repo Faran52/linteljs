@@ -958,7 +958,12 @@ on disk, and `apply/` writes the difference.
   `@vitejs/plugin-react`. The rest of the user's stay. A move that ends at one of `FRAMEWORKS`, as TypeScript 6 does at
   Angular 22, stops the run before any write: create changes the version and runs no migration, so nobody there would
   see the app break. TypeScript is not the user's to keep: no project leaves `create` below `TYPESCRIPT_FLOOR`, so a no
-  in the terminal takes it as well, with only what it brings, and stops where that ends at a framework. The other tools
+  in the terminal takes it as well, with only what it brings, and stops where that ends at a framework. A range that
+  names no version (`isUnjudgedTypescript`) takes ours, since nothing says it is on 6; which defaults the project built
+  with is then read from `node_modules`. A pin decides what installs whatever the manifest lists, so one the setup
+  refuses takes ours as well (`typescriptPinsRun`, under `sync` too): npm refuses an override that differs from a direct
+  dependency, so it is our range to the letter. One scoped to another package, one on versions below 6 alone and
+  `$typescript` stay. The other tools
   of `GATE_NEEDS` stay on a no. All three (`terminal/constants.ts`) list what a run can break by keeping
   one: Husky 8 takes the bare `husky` of our `prepare`, prints its usage and exits 0, so a kept one keeps its own `husky
   install` beside ours. A lint plugin has one row, for ESLint 10 or for the peer range of `@linteljs/eslint-config`,

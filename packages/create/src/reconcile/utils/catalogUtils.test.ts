@@ -1,6 +1,11 @@
 import { expect, it } from 'vitest';
 
-import { type CatalogLine, catalogLinesOf } from './catalogUtils';
+import {
+  catalogLinesOf,
+  type EntryLine,
+  entryLinesOf,
+  movedLineOf,
+} from './catalogUtils';
 
 const rangesIn = (text: string): string[][] => {
   return catalogLinesOf(text)
@@ -14,7 +19,7 @@ const rangesIn = (text: string): string[][] => {
 it('splits an entry around its range, so the line can be put back together', () => {
   const text = "catalog:\n  'eslint' : '^9.0.0'  # held\n";
   const lines = catalogLinesOf(text);
-  const expected: CatalogLine[] = [{
+  const expected: EntryLine[] = [{
     index: 1,
     name: 'eslint',
     range: "'^9.0.0'",
@@ -63,4 +68,14 @@ it('reads a quoted key, and neither a named catalog nor any other block', () => 
   const ranges = rangesIn(text);
 
   expect(ranges).toStrictEqual([['eslint', '^9.0.0']]);
+});
+
+it('reads another block, and writes a line back with another range in its quotes', () => {
+  const text = "catalog:\n  zod: ^3.0.0\noverrides:\n  typescript: '5.9.3' # held\n";
+  const lines = entryLinesOf(text, 'overrides')
+    .map((line) => {
+      return movedLineOf(line, '~6.0.3');
+    });
+
+  expect(lines).toStrictEqual(["  typescript: '~6.0.3' # held"]);
 });

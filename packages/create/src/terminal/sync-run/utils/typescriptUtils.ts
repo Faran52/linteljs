@@ -8,9 +8,10 @@ import { parsedAs } from '@utils/objectUtils';
 import { isShare, type Share } from '@assemble/utils/shareUtils';
 import { entryExists } from '@disk';
 import { compiledReader } from '@reconcile/read/compiled/compiledReader';
-import { MANIFEST, TYPESCRIPT_FLOOR } from '@reconcile/run/standard/constants';
+import { MANIFEST } from '@reconcile/run/standard/constants';
 import { movedConfigsOf } from '@reconcile/run/tsconfig/tsconfigRun';
-import { isBehind, type Ranges } from '@reconcile/run/utils/moveUtils';
+import { typescriptPinIn } from '@reconcile/run/typescript-pins/typescriptPinsRun';
+import { isDefaultCatalog, type Ranges } from '@reconcile/run/utils/moveUtils';
 import {
   type Change,
   type Compiled,
@@ -21,10 +22,10 @@ import { catalogRangesIn } from '@reconcile/utils/workspaceCatalogUtils';
 
 import { type Tree } from '../../../verify/constants';
 import { TYPESCRIPT } from '../../constants';
-import { isDefaultCatalog, uncataloguedOf } from '../../utils/heldCatalogUtils';
+import { uncataloguedOf } from '../../utils/heldCatalogUtils';
 import { packagesIn, type Strings } from '../../utils/manifestUtils';
 import { prefixOf } from '../../utils/prefixUtils';
-import { requiredRunOf } from '../../utils/requiredVersionUtils';
+import { isFloorMissed, requiredRunOf } from '../../utils/requiredVersionUtils';
 import { trackedPaths } from '../../utils/trackedUtils';
 import { SYNC_UPGRADING } from '../constants';
 
@@ -49,12 +50,11 @@ const plannedWorldOf = ({ writes }: Tree): World => {
 // A single repo is planned with no catalog, so one of its own that holds TypeScript 5 gives way to a range.
 export const ownRangeOf = (tree: Tree, world: World): World => {
   const planned = catalogRangesIn(plannedWorldOf(tree));
-  const settings = textOf(world.get('pnpm-workspace.yaml'));
   const held = catalogRangesIn(world)
-    .get(TYPESCRIPT) ?? '';
-  const isLeft = planned.has(TYPESCRIPT) || !isBehind(held, TYPESCRIPT_FLOOR);
+    .get(TYPESCRIPT);
+  const isLeft = planned.has(TYPESCRIPT) || held === undefined || !isFloorMissed(held);
 
-  return isLeft ? world : uncataloguedOf(world, settings);
+  return isLeft ? world : uncataloguedOf(world, held);
 };
 
 // One project's package.json, each `catalog:` read as the range it stands for.
@@ -155,6 +155,8 @@ export const typescriptMoveOf = async (tree: Tree, world: World, root: string): 
   const changes: WrittenChange[] = [];
   const notices: string[] = [];
 
+  const pin = typescriptPinIn(world);
+
   for (const dir of uniq([...dirs, '.'])) {
     const manifest = manifestAt(world, dir, catalog);
     const held: Share = {
@@ -162,6 +164,7 @@ export const typescriptMoveOf = async (tree: Tree, world: World, root: string): 
       dependencies: {
         ...(shared[TYPESCRIPT] === undefined ? {} : { typescript: shared[TYPESCRIPT] }),
         ...packagesIn(manifest),
+        ...(pin === undefined ? {} : { typescript: pin }),
       },
     };
     const local: World = new Map([[MANIFEST, JSON.stringify(held)]]);

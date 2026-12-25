@@ -23,6 +23,12 @@ it('reads none of Bun\'s from a list of globs', () => {
 });
 
 describe('catalogRangesIn', () => {
+  it('reads Yarn\'s catalog', () => {
+    const yarn = catalogRangesIn(new Map([['.yarnrc.yml', 'catalog:\n  react: ^18.0.0\n']]));
+
+    expect([...yarn]).toStrictEqual([['react', '^18.0.0']]);
+  });
+
   it('reads pnpm\'s catalog and Bun\'s', () => {
     const pnpm = catalogRangesIn(new Map([
       ['pnpm-workspace.yaml', "catalog:\n  react: '^18.0.0'\n"],

@@ -59,6 +59,13 @@ export const filledWith = (theirs: Share, ours: Share): Share => {
   return filled;
 };
 
+// In the indent the file has.
+export const indentedAs = (text: string, value: Share): string => {
+  const indent = /^[\t ]+/mu.exec(text)?.[0] ?? '  ';
+
+  return `${JSON.stringify(value, null, indent)}\n`;
+};
+
 // A file the merge leaves as it was keeps its bytes.
 export const mergedTextOf = (text: string, parsed: Share, merged: Share): string => {
   return isEqual(parsed, merged) ? text : `${JSON.stringify(merged, null, 2)}\n`;

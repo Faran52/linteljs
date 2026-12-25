@@ -6,6 +6,7 @@ import {
 
 import {
   filledWith,
+  indentedAs,
   jsonObjectOf,
   listAt,
   mergedTextOf,
@@ -100,6 +101,23 @@ describe('filledWith', () => {
       ['c', 3],
     ]);
   });
+});
+
+it.each([
+  [
+    'the file has',
+    '{\n\t"a": 1\n}',
+    '{\n\t"b": 2\n}\n',
+  ],
+  [
+    'of two spaces where it has none',
+    '{}',
+    '{\n  "b": 2\n}\n',
+  ],
+])('writes with the indent %s', (_, text, expected) => {
+  const written = indentedAs(text, { b: 2 });
+
+  expect(written).toBe(expected);
 });
 
 describe('mergedTextOf', () => {
