@@ -14,7 +14,7 @@ const COMMENTED = `\uFEFF{
   // the app
   "include": ["src/**/*", "a//b",], /* the
   rest */
-  "files": ["say \\"/* hi */\\"",],
+  "files": ["say \\"/* hi */\\"", "{a,b,}, [c,]",],
 }
 `;
 
@@ -29,7 +29,7 @@ it('reads comments and trailing commas as TypeScript does, and leaves a string a
 
   expect(config).toStrictEqual({
     include: ['src/**/*', 'a//b'],
-    files: ['say "/* hi */"'],
+    files: ['say "/* hi */"', '{a,b,}, [c,]'],
   });
 });
 
@@ -46,6 +46,7 @@ it.each([
   [true, COMMENTED],
   [false, '{ "include": ["src/**/*"] }'],
   [false, '\uFEFF{}'],
+  [false, '{ "include": ["\uFEFF"] }'],
 ])('answers %s for whether a config holds a comment', (expected, text) => {
   const answer = isCommented(text);
 
@@ -64,6 +65,7 @@ it.each([
       '@tsconfig/node24',
       '../shared.json',
       './base.json',
+      5,
     ],
     ['base.json'],
   ],

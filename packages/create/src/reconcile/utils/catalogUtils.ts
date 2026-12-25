@@ -35,16 +35,6 @@ const CATALOG_FILES = [
   '.yarnrc.yml',
 ];
 
-const catalogKeysOf = ([first, ...rest]: readonly string[]): readonly string[] => {
-  if (first === 'catalog') {
-    const keys = [DEFAULT, ...rest];
-
-    return keys;
-  }
-
-  return first === 'catalogs' ? rest : [];
-};
-
 export const catalogEntriesIn = (text: string, path: string): CatalogEntry[] => {
   const isJson = path.endsWith('.json');
   const entries = isJson ? jsonEntriesOf(text) : yamlEntriesOf(text, path);
@@ -53,10 +43,11 @@ export const catalogEntriesIn = (text: string, path: string): CatalogEntry[] => 
     .flatMap((entry) => {
       const { keys } = entry;
       // Bun reads them beside its workspace globs too.
-      const own = isJson && keys[0] === 'workspaces' ? keys.slice(1) : keys;
-      const [catalog, name] = catalogKeysOf(own);
+      const [field, ...rest] = isJson && keys[0] === 'workspaces' ? keys.slice(1) : keys;
+      const [catalog, name] = field === 'catalog' ? [DEFAULT, ...rest] : rest;
+      const isHeld = field === 'catalog' || field === 'catalogs';
 
-      if (isNil(catalog) || isNil(name)) {
+      if (!isHeld || isNil(catalog) || isNil(name)) {
         return [];
       }
 
@@ -97,9 +88,13 @@ export const defaultRangesOf = (entries: readonly CatalogEntry[]): Ranges => {
 
 // The catalog a range names, undefined where it names none.
 export const catalogNamed = (range: ShareValue | undefined): string | undefined => {
-  const named = isString(range) ? /^catalog:(?<name>.*)$/u.exec(range)?.groups?.['name'] : undefined;
+  const protocol = 'catalog:';
 
-  return named === '' ? DEFAULT : named;
+  if (!isString(range) || !range.startsWith(protocol)) {
+    return undefined;
+  }
+
+  return range === protocol ? DEFAULT : range.slice(protocol.length);
 };
 
 // The range a `catalog:` stands for, undefined where the range is no such one or its catalog lacks the name.

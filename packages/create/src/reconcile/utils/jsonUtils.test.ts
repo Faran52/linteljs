@@ -198,4 +198,15 @@ describe('jsonEntriesOf', () => {
       '"4"',
     ]);
   });
+
+  it('reads a string that is under no key', () => {
+    const entries = jsonEntriesOf('"a"');
+
+    expect(entries).toStrictEqual([{
+      keys: [''],
+      range: 'a',
+      start: 1,
+      end: 2,
+    }]);
+  });
 });

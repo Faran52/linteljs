@@ -101,7 +101,8 @@ export const yamlEntriesOf = (text: string, path: string): RangeEntry[] => {
   const [error] = document.errors;
 
   if (error !== undefined) {
-    const [reason = ''] = error.message.split(':\n');
+    // The lines of the file it quotes follow.
+    const reason = error.message.replace(/:\n[^]*/u, '');
 
     throw new SyntaxError(`${path} is not valid YAML: ${reason}`, { cause: error });
   }

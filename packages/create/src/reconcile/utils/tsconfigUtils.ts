@@ -33,10 +33,9 @@ export const isCommented = (text: string): boolean => {
 };
 
 // Relative to the project root, and none for a package or a path outside the project.
-const localOf = (from: string, path: string, suffix: string): string[] => {
+const localOf = (from: string, path: string): string[] => {
   const folder = posix.dirname(from);
-  const named = path.endsWith('.json') ? path : posix.join(path, suffix);
-  const local = posix.join(folder, named);
+  const local = posix.join(folder, path);
   const isLocal = path.startsWith('.') && !local.startsWith('../');
 
   const found = isLocal ? [local] : [];
@@ -44,25 +43,32 @@ const localOf = (from: string, path: string, suffix: string): string[] => {
   return found;
 };
 
-export const basesOf = (from: string, { extends: bases = [] }: Share): string[] => {
-  const listed = [bases].flat();
+export const basesOf = (from: string, { extends: bases }: Share): string[] => {
+  const listed = [bases];
 
   return listed
+    .flat()
     .filter(isString)
     .flatMap((base) => {
       const path = base.endsWith('.json') ? base : `${base}.json`;
 
-      return localOf(from, path, '');
+      return localOf(from, path);
     });
 };
 
 export const referencedOf = (from: string, { references }: Share): string[] => {
-  const listed = Array.isArray(references) ? references : [];
+  const listed = [references];
 
   return listed
-    .flatMap((reference) => {
-      const path = isShare(reference) ? reference['path'] : undefined;
+    .flat()
+    .filter(isShare)
+    .map(({ path }) => {
+      return path;
+    })
+    .filter(isString)
+    .flatMap((named) => {
+      const path = named.endsWith('.json') ? named : `${named}/tsconfig.json`;
 
-      return isString(path) ? localOf(from, path, 'tsconfig.json') : [];
+      return localOf(from, path);
     });
 };

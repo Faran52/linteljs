@@ -3,6 +3,7 @@ import {
   expect,
   it,
 } from 'vitest';
+import { YAMLParseError } from 'yaml';
 
 import { type RangeEntry } from '../types';
 
@@ -125,7 +126,9 @@ describe('yamlEntriesOf', () => {
       return yamlEntriesOf('catalog:\n  a: ^5\n b: ^6\n', PATH);
     };
 
-    expect(read)
-      .toThrow(/^pnpm-workspace\.yaml is not valid YAML: .+ at line 3, column 1$/u);
+    const message = 'pnpm-workspace.yaml is not valid YAML: All mapping items must start at the same column at line 3, '
+      + 'column 1';
+
+    expect(read).toThrow(new SyntaxError(message, { cause: expect.any(YAMLParseError) }));
   });
 });
