@@ -6,6 +6,7 @@ import {
   basesOf,
   isCommented,
   referencedOf,
+  serializedTsconfig,
   tsconfigOf,
 } from './tsconfigUtils';
 
@@ -16,6 +17,12 @@ const COMMENTED = `\uFEFF{
   "files": ["say \\"/* hi */\\"",],
 }
 `;
+
+it('writes a config as an editor would, with a line at its end', () => {
+  const text = serializedTsconfig({ files: [] });
+
+  expect(text).toBe('{\n  "files": []\n}\n');
+});
 
 it('reads comments and trailing commas as TypeScript does, and leaves a string alone', () => {
   const config = tsconfigOf(COMMENTED);

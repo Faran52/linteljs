@@ -341,6 +341,66 @@ it('writes nothing at all where a step is cancelled', async () => {
   expect(after).toStrictEqual(before);
 });
 
+const TYPESCRIPT = /("typescript": ")[^"]+"/u;
+
+const RESOLUTION = '"moduleResolution": "bundler"';
+
+it('takes TypeScript 6 on a no, with what the config of each project needs, and says so once', async () => {
+  await replaceIn('apps/web/package.json', TYPESCRIPT, '$1~5.9.3"');
+  await replaceIn('apps/web/tsconfig.json', RESOLUTION, '"moduleResolution": "node"');
+  await replaceIn('packages/core/package.json', / {4}"jiti": "[^"]+",\n/u, '');
+
+  const deps = depsOf();
+
+  await syncRun(false, questions, deps);
+
+  const manifest = await textAt('apps/web/package.json');
+  const config = await textAt('apps/web/tsconfig.json');
+  const backup = await textAt('apps/web/tsconfig.json.bak');
+  const core = await textAt('packages/core/package.json');
+  const notices = noticesOf(deps);
+
+  expect(manifest).toContain('"typescript": "~6.0.3"');
+  expect(core).not.toContain('"jiti"');
+  expect(config).toContain('"ignoreDeprecations": "6.0"');
+  expect(backup).not.toContain('ignoreDeprecations');
+
+  expect(notices).toStrictEqual([
+    'apps/web: linteljs requires TypeScript 6, so this run moves it in package.json:\n  typescript  ~5.9.3 -> ~6.0.3',
+    expect.stringContaining('packages/core: lint dependencies missing or behind:'),
+    'Moved apps/web/tsconfig.json to apps/web/tsconfig.json.bak',
+    'Wrote apps/web/package.json',
+    'Wrote apps/web/tsconfig.json',
+    'Install the lint dependencies:\n  npm install',
+    expect.stringContaining('apps/web: tsconfig.json keeps your build settings, and gains '),
+    expect.stringContaining('apps/web: tsconfig.json sets what TypeScript 7 drops'),
+  ]);
+});
+
+it('stops before any write where TypeScript 6 needs a newer framework', async () => {
+  await main([
+    'ng',
+    '--no-install',
+    '--target',
+    'angular-cli',
+  ], depsOf({ cwd: parent }));
+
+  root = join(parent, 'ng');
+
+  await replaceIn('package.json', TYPESCRIPT, '$1~5.9.3"');
+  await replaceIn('package.json', /("@angular\/[\w-]+": ")[^"]+"/gu, '$1^21.1.0"');
+  await writeFile(join(root, 'plugins/linteljs/hooks/hooks.json'), 'edited\n');
+
+  const before = await textsUnder();
+  const syncing = syncRun(true, questions, depsOf());
+
+  await expect(syncing).rejects.toThrow('Upgrade it first with its own upgrade guide and run sync again.');
+
+  const after = await textsUnder();
+
+  expect(after).toStrictEqual(before);
+});
+
 it('refuses a project on another test runner before any write', async () => {
   await replaceIn('apps/web/package.json', '"vitest":', '"jest":');
   await rm(join(root, 'plugins/linteljs/hooks/hooks.json'));

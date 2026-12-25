@@ -24,6 +24,10 @@ export const tsconfigOf = (text: string): Share | null => {
   return parsedAs(plain, isShare);
 };
 
+export const serializedTsconfig = (config: Share): string => {
+  return `${JSON.stringify(config, null, 2)}\n`;
+};
+
 export const isCommented = (text: string): boolean => {
   return uncommentedOf(text) !== text.replace(/^\uFEFF/u, '');
 };

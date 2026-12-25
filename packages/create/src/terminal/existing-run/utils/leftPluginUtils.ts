@@ -12,9 +12,11 @@ import {
   type PackageNeed,
   PEER_NEEDS,
 } from '../../constants';
-
-import { manifestAfter, offeredBy } from './keptVersionUtils';
-import { packagesIn } from './manifestNoticeUtils';
+import {
+  manifestAfter,
+  offeredBy,
+  packagesIn,
+} from '../../utils/manifestUtils';
 
 const LEFT = [...LEFT_NEEDS]
   .map(([name, version]) => {

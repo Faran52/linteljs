@@ -15,6 +15,7 @@ import {
   lintConfigOffer,
   type Offer,
   peersOffer,
+  requiredHeadingOf,
   upgradesOffer,
 } from './offerUtils';
 
@@ -65,6 +66,27 @@ it('shows the lint peers of a project under its dir', () => {
     heading: `apps/web: lint dependencies missing or behind:\n${TABLE}`,
     question: 'apps/web: Add or update them in package.json and pnpm-workspace.yaml?',
   });
+});
+
+it('names each file TypeScript 6 goes into', () => {
+  const required: RangeMove[] = [{
+    name: 'typescript',
+    from: '~5.9.3',
+    to: '~6.0.3',
+  }];
+  const heading = requiredHeadingOf('apps/web', [
+    {
+      path: 'apps/web/package.json',
+      required,
+    },
+    {
+      path: 'pnpm-workspace.yaml',
+      required,
+    },
+  ]);
+
+  expect(heading).toBe('apps/web: linteljs requires TypeScript 6, so this run moves it in package.json:\n'
+    + '  typescript  ~5.9.3 -> ~6.0.3\nand in pnpm-workspace.yaml:\n  typescript  ~5.9.3 -> ~6.0.3');
 });
 
 it('names each config that moves, and its backup', () => {

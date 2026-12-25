@@ -456,3 +456,24 @@ export const LEFT_NEEDS: ReadonlyMap<string, string> = new Map([
   ['eslint-plugin-promise', '7.3'],
   ['eslint-plugin-testing-library', '7.16'],
 ]);
+
+// What an app is written in. A new major of one may ask for changes to the app's own code.
+export const FRAMEWORKS: readonly string[] = [
+  '@angular/core',
+  '@sveltejs/kit',
+  'astro',
+  'expo',
+  'next',
+  'nuxt',
+  'react',
+  'react-native',
+  'react-router',
+  'solid-js',
+  'svelte',
+  'vue',
+];
+
+export const STOPPED = 'linteljs needs a newer major version of the framework your app is written in, and your code '
+  + 'may have to change for it. Nothing was written.';
+
+export const TYPESCRIPT = 'typescript';

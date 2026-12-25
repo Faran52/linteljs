@@ -19,12 +19,13 @@ import {
   type Compiled,
   type Tsconfigs,
   type World,
+  type WrittenChange,
 } from '../../types';
 import { jsonObjectOf, objectAt } from '../../utils/jsonUtils';
 import { isOneOf } from '../../utils/patternUtils';
 import {
-  isCommented,
   referencedOf,
+  serializedTsconfig,
   tsconfigOf,
 } from '../../utils/tsconfigUtils';
 import { isBirthOnly } from '../changes/changesRun';
@@ -34,7 +35,6 @@ import {
   DECLARATION,
   GLOBAL_TYPES,
   LINT_CONFIG,
-  OLDEST_TARGET,
   ROOT_CONFIGS,
   SOURCE,
   TOOLING_TSCONFIG,
@@ -52,7 +52,6 @@ import {
   pathsAt,
 } from './utils/inputUtils';
 import {
-  changedOptionsOf,
   coveringOf,
   extendsRoot,
   strictOf,
@@ -64,6 +63,7 @@ import {
   namingOf,
   packageJsonOf,
 } from './utils/namingUtils';
+import { noticeOf } from './utils/noticeUtils';
 import { outsideOf } from './utils/outsideUtils';
 import { refusedOf } from './utils/refusedUtils';
 import { splitOf } from './utils/splitUtils';
@@ -92,9 +92,10 @@ interface Kept extends Defaults {
   readonly texts: Tsconfigs['texts'];
 }
 
-const serializedOf = (config: Share): string => {
-  return `${JSON.stringify(config, null, 2)}\n`;
-};
+export interface MovedConfigs {
+  readonly changes: readonly WrittenChange[];
+  readonly notices: readonly string[];
+}
 
 const writeOf = (path: string, content: string): TreeWrite => {
   const write: TreeWrite = {
@@ -133,58 +134,6 @@ const configsOf = ({ texts }: Tsconfigs): Configs => {
   }
 
   return configs;
-};
-
-const leftNoticeOf = (scripts: readonly string[], covered: readonly string[]): string => {
-  const checked = ["linteljs's own files", ...covered].join(', ');
-  const notice = ` The \`tsc -b\` in your ${scripts.join(', ')} script stays as it is: where it builds ${TSCONFIG}, it `
-    + `now checks ${checked} too, and a type error there stops it. Name the configs it should build.`;
-
-  return scripts.length === 0 ? '' : notice;
-};
-
-const keptNoticeOf = (kept: Share): string => {
-  const values = Object.entries(kept)
-    .map(([name, value]) => {
-      return `${name} ${JSON.stringify(value)}`;
-    });
-  const isOldest = kept['target'] === OLDEST_TARGET;
-  const oldest = isOldest ? ` It took ES5 as the target, and ${OLDEST_TARGET} is the oldest 6 takes.` : '';
-
-  return values.length === 0
-    ? ''
-    : ` TypeScript 5 took these by itself and 6 does not, so it now sets them: ${values.join(', ')}.${oldest}`;
-};
-
-const noticeOf = (
-  path: string,
-  text: string,
-  before: Share,
-  after: Share,
-  covered: readonly string[],
-  scripts: readonly string[],
-  kept: Share,
-): string => {
-  const options = changedOptionsOf(before, after);
-  const gained = options.length === 0 ? [] : [`gains ${options.join(', ')}`];
-  const left = isEqual(before['exclude'], after['exclude']) ? [] : ['leaves out linteljs\'s own files'];
-  const found = ["linteljs's own files", ...covered].join(', ');
-  const linked = isEqual(before['references'], after['references'])
-    ? []
-    : [`references ${TOOLING_TSCONFIG}, where ESLint finds ${found}`];
-  const parts = [
-    ...gained,
-    ...left,
-    ...linked,
-  ];
-  const unnamed = path === TSCONFIG ? leftNoticeOf(scripts, covered) : '';
-  const ignoring = options.includes('ignoreDeprecations')
-    ? ' `ignoreDeprecations` has TypeScript 6 take the options it deprecates, and 7 will not.'
-    : '';
-  const lost = isCommented(text) ? ' Its comments are in the .bak alone.' : '';
-  const held = keptNoticeOf(kept);
-
-  return `${path} keeps your build settings, and ${parts.join('; ')}.${held}${ignoring}${unnamed}${lost}`;
 };
 
 const withWrites = (tree: Tree, writes: readonly TreeWrite[], isBuilt: boolean): Tree => {
@@ -260,7 +209,7 @@ const freshOf = (tree: Tree, world: World, base: Share, aliases: Share): Tsconfi
     ...base,
     compilerOptions,
   };
-  const write = writeOf(TSCONFIG, serializedOf(fresh));
+  const write = writeOf(TSCONFIG, serializedTsconfig(fresh));
   const { rewritten, calling } = namingOf(tree, world, null);
   const outline: TsconfigOutline = {
     tree: withWrites(tree, [write], false),
@@ -370,7 +319,7 @@ const SPLIT_NOTICE = `${BUILD_TSCONFIG} is what your build reads now, with the f
   + 'one serves lint and your editor, and leads them to the files your build leaves out.';
 
 const splitWritesOf = (split: Share): TreeWrite[] => {
-  const text = serializedOf(split);
+  const text = serializedTsconfig(split);
   const writes = [writeOf(BUILD_TSCONFIG, text)];
 
   return writes;
@@ -378,7 +327,7 @@ const splitWritesOf = (split: Share): TreeWrite[] => {
 
 // The project's configs as they read once TypeScript moves, where it does.
 const keptOf = (
-  { texts }: Tsconfigs,
+  texts: Tsconfigs['texts'],
   compiled: Compiled | null,
   own: Configs,
   world: World,
@@ -452,7 +401,7 @@ const mergedOf = (
     kept,
     changed,
     texts,
-  } = keptOf(tsconfigs, compiled, before, world, tracked, strictPaths);
+  } = keptOf(tsconfigs.texts, compiled, before, world, tracked, strictPaths);
   const excluded = owners
     .flatMap((path) => {
       return pathsAt(configs, path, 'exclude') ?? [];
@@ -505,7 +454,7 @@ const mergedOf = (
 
     const merged = mergeOf(path, config);
     const isChanged = !isEqual(own, merged);
-    const content = isChanged ? serializedOf(merged) : text;
+    const content = isChanged ? serializedTsconfig(merged) : text;
     const write = writeOf(path, content);
 
     writes.push(write);
@@ -523,7 +472,7 @@ const mergedOf = (
   const covering = covered.length === 0
     ? tooling
     : coveringOf(tooling, [...declared, ...covered], mainOwner, configs, globalsOf(world));
-  const toolingText = serializedOf(covering);
+  const toolingText = serializedTsconfig(covering);
   const toolingWrite = writeOf(TOOLING_TSCONFIG, toolingText);
   const splitWrites = split === null ? [] : splitWritesOf(split);
   const toolingWrites = isHeld ? [] : [toolingWrite];
@@ -581,4 +530,37 @@ export const tsconfigRun = (
   return root === undefined
     ? freshOf(tree, world, base, aliases)
     : mergedOf(tree, world, tsconfigs, tracked, root, base, compiled);
+};
+
+// The project's configs for TypeScript 6 and nothing of the standard, for a run that writes no config of ours.
+export const movedConfigsOf = (compiled: Compiled, world: World, tracked: readonly string[]): MovedConfigs => {
+  const { configs, kept } = keptOf(new Map(), compiled, new Map(), world, tracked, []);
+  const changes: WrittenChange[] = [];
+  const notices: string[] = [];
+
+  for (const [path, { text, config: own }] of compiled.configs) {
+    const config = configs.get(path);
+
+    if (config === undefined) {
+      continue;
+    }
+
+    const notice = noticeOf(path, text, own, config, [], [], kept.get(path) ?? {});
+
+    changes.push({
+      kind: 'conflict',
+      path,
+      content: serializedTsconfig(config),
+      needsApproval: true,
+    });
+
+    notices.push(notice);
+  }
+
+  const moved: MovedConfigs = {
+    changes,
+    notices: [...notices, ...refusedOf(compiled)],
+  };
+
+  return moved;
 };

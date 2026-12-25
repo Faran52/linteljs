@@ -16,6 +16,7 @@ import { SYNC_NEEDS_YES, UP_TO_DATE } from './constants';
 import { type Decision, decisionOf } from './utils/decisionUtils';
 import { draftsOf, isSettled } from './utils/draftUtils';
 import { expoNoticesOf } from './utils/expoNoticeUtils';
+import { ownRangeOf, typescriptMoveOf } from './utils/typescriptUtils';
 
 // Brings the workspace at `deps.cwd` up to date with the answers its config records. Every step is asked before the
 // first write, so a cancelled run leaves the workspace as it was.
@@ -28,12 +29,14 @@ export const syncRun = async (isYes: boolean, questions: readonly Question[], de
     questions,
     catalogOf,
   }, sink);
-  const world = await worldReader(tree, cwd);
+  const found = await worldReader(tree, cwd);
+  const world = ownRangeOf(tree, found);
 
   runnerCheck(tree, world, 'sync');
 
   const agentFiles = agentFilesRun(tree, world);
   const drafts = await draftsOf(tree, world, cwd);
+  const typescript = await typescriptMoveOf(tree, world, cwd);
   const expoNotices = expoNoticesOf(plan, world);
 
   if (agentFiles.length === 0 && drafts.every(isSettled)) {
@@ -44,6 +47,12 @@ export const syncRun = async (isYes: boolean, questions: readonly Question[], de
     }
 
     return;
+  }
+
+  if (typescript.stops.length > 0) {
+    const stopped = typescript.stops.join('\n');
+
+    throw new Refused(stopped);
   }
 
   const decisions: Decision[] = [];
@@ -65,10 +74,14 @@ export const syncRun = async (isYes: boolean, questions: readonly Question[], de
       await changesWrite(changes, cwd, () => {
         return true;
       }, sink.notice, isYes);
+
+      await changesWrite(typescript.changes, cwd, () => {
+        return true;
+      }, sink.notice, true);
     });
   }
 
-  const written = changes
+  const written = [...changes, ...typescript.changes]
     .filter(({ kind }) => {
       return kind !== 'remove';
     })
@@ -89,7 +102,9 @@ export const syncRun = async (isYes: boolean, questions: readonly Question[], de
     sink.notice(`Install the lint dependencies:\n  ${plan.workspace.packageManager} install`);
   }
 
-  for (const notice of expoNotices) {
+  const said = [...typescript.notices, ...expoNotices];
+
+  for (const notice of said) {
     sink.notice(notice);
   }
 

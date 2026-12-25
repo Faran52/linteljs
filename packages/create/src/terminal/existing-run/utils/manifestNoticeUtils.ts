@@ -2,22 +2,12 @@ import { omit } from 'es-toolkit';
 
 import { textOf } from '@utils/contentUtils';
 
-import { type Share, stringRecordOf } from '@assemble/utils/shareUtils';
+import { stringRecordOf } from '@assemble/utils/shareUtils';
+import { MANIFEST } from '@reconcile/run/standard/constants';
 import { type Change, type World } from '@reconcile/types';
 import { jsonObjectOf } from '@reconcile/utils/jsonUtils';
 
-export type Strings = Record<string, string>;
-
-export const MANIFEST = 'package.json';
-
-export const packagesIn = (manifest: Share): Strings => {
-  const packages: Strings = {
-    ...stringRecordOf(manifest, 'devDependencies'),
-    ...stringRecordOf(manifest, 'dependencies'),
-  };
-
-  return packages;
-};
+import { packagesIn, type Strings } from '../../utils/manifestUtils';
 
 const noticeOf = (title: string, before: Strings, after: Strings): string[] => {
   const lines = Object.entries(before)

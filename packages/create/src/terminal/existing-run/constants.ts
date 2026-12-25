@@ -6,22 +6,6 @@ export const EXISTING_NEEDS_TARGET = '--existing never guesses a framework: name
 export const EXISTING_WORKSPACE = '--existing runs in a single repo, and the package.json or pnpm-workspace.yaml here '
   + 'lists workspace packages: run it in one that stands alone.';
 
-// What an app is written in. A new major of one may ask for changes to the app's own code.
-export const FRAMEWORKS: readonly string[] = [
-  '@angular/core',
-  '@sveltejs/kit',
-  'astro',
-  'expo',
-  'next',
-  'nuxt',
-  'react',
-  'react-native',
-  'react-router',
-  'solid-js',
-  'svelte',
-  'vue',
-];
-
 export const PNPM_SETTINGS = 'pnpm-workspace.yaml';
 
 export const RELEASE_AGE_ADDED = `${PNPM_SETTINGS} now has pnpm install only releases that are two days old. If pnpm `
@@ -53,13 +37,8 @@ export const PLAYWRIGHT_NO_SPEC = `${PLAYWRIGHT_CONFIG} runs the specs in e2e/ w
 
 export const ANOTHER_PORT = `${PLAYWRIGHT_CONFIG} opens another: change its BASE_URL line.`;
 
-export const STOPPED = 'linteljs needs a newer major version of the framework your app is written in, and your code '
-  + 'may have to change for it. Nothing was written.';
-
 export const UPGRADING = 'Upgrade it first with its own upgrade guide and run this again, or run create --existing '
   + 'without --yes in a terminal and answer Yes, which changes the version numbers and not your code.';
-
-export const TYPESCRIPT = 'typescript';
 
 export const KEEPING = 'No keeps yours.';
 

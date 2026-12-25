@@ -31,7 +31,7 @@ import {
 } from '../../types';
 
 import { STRICTNESS } from './constants';
-import { tsconfigRun } from './tsconfigRun';
+import { movedConfigsOf, tsconfigRun } from './tsconfigRun';
 
 const OURS: Share = {
   compilerOptions: {
@@ -766,6 +766,46 @@ describe('a project moved past TypeScript 5', () => {
 
     expect(notice).toBe('tsconfig.app.json keeps your build settings, and gains ignoreDeprecations. '
       + '`ignoreDeprecations` has TypeScript 6 take the options it deprecates, and 7 will not.');
+  });
+
+  it('gets its own configs alone, and none of the standard, where the run writes no config of ours', () => {
+    const texts = {
+      'tsconfig.json': `{ "compilerOptions": { ${SET}, "strict": true, "baseUrl": "." }, "include": ["src"] }`,
+      'tsconfig.old.json': `{ "compilerOptions": { ${SET}, "strict": true, "types": [], "outFile": "a.js" } }`,
+      'tsconfig.whole.json': `{ "compilerOptions": { ${SET}, "strict": true, "types": [] }, "include": ["src"] }`,
+    };
+    const { changes, notices } = movedConfigsOf(compiledOf(texts, ''), new Map(), ['src/index.ts']);
+    const [change] = changes;
+    const written = parsedAs(textOf(change?.content), isShare);
+    const [
+      gained,
+      old,
+      dropped,
+    ] = notices;
+
+    expect(changes).toHaveLength(2);
+
+    expect(change).toMatchObject({
+      kind: 'conflict',
+      path: 'tsconfig.json',
+    });
+
+    expect(written).toStrictEqual({
+      compilerOptions: {
+        module: 'esnext',
+        target: 'es2022',
+        strict: true,
+        baseUrl: '.',
+        types: ['*'],
+        ignoreDeprecations: '6.0',
+      },
+      include: ['src'],
+    });
+
+    expect(notices).toHaveLength(4);
+    expect(gained).toContain('tsconfig.json keeps your build settings, and gains types, ignoreDeprecations.');
+    expect(old).toContain('tsconfig.old.json keeps your build settings, and gains ignoreDeprecations. `ignore');
+    expect(dropped).toContain('tsconfig.json sets what TypeScript 7 drops');
   });
 
   it('says that it could not keep ES5', () => {

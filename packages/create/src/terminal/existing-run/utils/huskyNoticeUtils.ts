@@ -5,10 +5,8 @@ import { HUSKY_FLOOR } from '@reconcile/run/standard/constants';
 import { isBehind } from '@reconcile/run/utils/moveUtils';
 import { type Change, type World } from '@reconcile/types';
 
+import { manifestAfter, packagesIn } from '../../utils/manifestUtils';
 import { HUSKY_HOOK, HUSKY_SOURCING } from '../constants';
-
-import { manifestAfter } from './keptVersionUtils';
-import { packagesIn } from './manifestNoticeUtils';
 
 // The hooks this run leaves as they are, with the lines Husky 8 put in each.
 export const huskyNoticesOf = async (

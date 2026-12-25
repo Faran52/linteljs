@@ -41,9 +41,8 @@ when a version's change lives in a sibling it is described there instead:
   scripts; the `.sh` hooks, `commandParser.js` and `.claude-plugin/marketplace.json` are gone, and `sync` and
   `create --existing` remove them. Reinstall the plugin in Codex
   after a `sync` that changes `plugins/linteljs/`, since Codex runs a cached copy.
-- **`sync` writes only `plugins/linteljs/` and the agent files without asking, and asks before each other step.**
-  `--force` is gone,
-  and `sync` no longer prints a diff per file.
+- **`sync` writes only `plugins/linteljs/` and the agent files without asking, and asks before each other step**, but for TypeScript 6
+  where a project is below it. `--force` is gone, and `sync` no longer prints a diff per file.
   - A test-runner switch is refused first: it writes nothing and exits 1.
   - `plugins/linteljs/` is rewritten. A path recorded there and no longer written is deleted, and the directories
     left empty with it. Outside `plugins/linteljs/` only a rule file of ours is.
@@ -270,6 +269,9 @@ when a version's change lives in a sibling it is described there instead:
   single repo and a second copy in the other dependency field move too, the last also under `create <name>` over a
   directory with files.
 - `create <name>` over a directory with files lists each package it takes out of a `package.json` there, with its version.
+- `sync` moves a project below TypeScript 6 to 6 whatever its other questions are answered, in its `package.json` or the
+  one catalog range a monorepo shares, and helps the `tsconfig*.json` files of each project the same way. Where 6 needs
+  a newer major of a framework, it stops before any write.
 - `--existing` points `lint:types`, `lint:css` and the coverage at the folders that hold your source, where they only read
   `src/`, and says so where one would check nothing.
 - `--project <name>`, up to 20 times, writes a monorepo in one run: the answer flags after a `--project` apply to

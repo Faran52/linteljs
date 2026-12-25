@@ -1041,7 +1041,8 @@ on disk, and `apply/` writes the difference.
 - `sync` builds the same Tree from the recorded answers, for every project, so no other project's rule reads as stale,
   and compares the plugin and the agent files (`reconcile/run/agent-files/`), then the `@linteljs/*` ranges and the
   lint peers, in each manifest and the root catalog, and the ESLint configs. No script, other dependency,
-  `tsconfig.json`, workflow or build config is compared, since each is the project's after its birth.
+  workflow or build config is compared, since each is the project's after its birth, and a `tsconfig` is read only
+  where TypeScript moves to 6.
 - `sync --add <name>` is a birth: `create --add <name>` under another name ([Monorepo layout](#monorepo-layout)).
 
 `sync` reads `linteljs.config.json` and, but for `--add`, never writes it, so a reformatted config keeps its bytes.
@@ -1074,7 +1075,13 @@ The runner-switch refusal runs first. Then:
   version behind every `catalog:`, so a sync that read the manifests alone would call an old one current. Only a
   range that is behind changes, in place, since a YAML or JSON round-trip would reformat the project's lines. A name
   the catalog lacks is not added, and a named catalog is the project's.
-- **The lint dependencies missing or behind** get their own y/N. Every other dependency stays the project's.
+- **TypeScript below `TYPESCRIPT_FLOOR` moves unasked**, as under `--existing`, in the manifest or the one catalog range
+  that holds it, with nobody to answer as well. Each project it moves is read as `--existing` reads one, with its
+  `catalog:` ranges resolved and the root's TypeScript where it lists none, and gets the same options and notices, but
+  none of our strictness (`movedConfigsOf`). The types installed at the root count for every project. Where the move ends
+  at a framework, the run stops before any write (`requiredRunOf`). A single repo is planned with no catalog, so one of
+  its own that holds TypeScript 5 gives way to a range in `package.json`.
+- **The other lint dependencies missing or behind** get their own y/N. Every other dependency stays the project's.
 - **The ESLint config** is written unasked when none exists; one that differs gets a y/N and is moved to the first
   free `.bak`, so nothing is lost. Every other spelling ESLint loads moves with it, since `eslint.config.js` is read
   before `eslint.config.ts`.
@@ -1090,7 +1097,7 @@ writes nothing.
 ### Birth-only and merged files
 
 Every file outside `plugins/linteljs/`, the agent files and the ESLint config is the project's once written, and
-`sync` writes none but for the ranges it asks about.
+`sync` writes none but for the ranges it asks about, and TypeScript 6 with the options a `tsconfig` needs for it.
 
 **The build and framework configs are birth-only**: `vite.config`, `vitest.config`, `astro.config`, `next.config`,
 `nuxt.config`, `react-router.config`, `metro.config`, `.babelrc`, `jest.config` and `tsdown.config`,

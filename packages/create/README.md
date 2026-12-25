@@ -306,10 +306,14 @@ would strand are yours to port. Otherwise it takes four steps:
    behind `catalog:` is in the root's catalog, so the root's own table shows the ones behind there too, and on yes
    they change in `pnpm-workspace.yaml`, or in `workspaces.catalog` of the root `package.json` on Bun. Only those
    versions change in the catalog, and a named catalog (`catalogs`) is never touched.
-3. The peers `@linteljs/eslint-config` needs that are missing or behind get their own y/N, the root's with those
+3. TypeScript below 6 moves to 6 without a question, in each `package.json` or in the catalog that holds it, and the run
+   says so. Each `tsconfig*.json` of a project it moves gets what TypeScript 5 took by itself and
+   `"ignoreDeprecations": "6.0"` where it needs them, as under `create --existing`, with yours kept as a `.bak`. Where 6
+   needs a newer version of the framework, such as Angular 22, `sync` stops before it writes anything.
+4. The other peers `@linteljs/eslint-config` needs that are missing or behind get their own y/N, the root's with those
    behind in its catalog; on yes a missing one is written to `package.json`, one behind is updated where it stands,
    and the `<pm> install` to run is printed.
-4. A missing ESLint config is written without asking. One that differs from what linteljs would write gets a
+5. A missing ESLint config is written without asking. One that differs from what linteljs would write gets a
    y/N; on yes it moves to the first free `.bak`, `.bak.1` and so on, in whichever spelling ESLint loads it, and a
    fresh `eslint.config.ts` is written.
 
@@ -319,7 +323,7 @@ prints the lines to add and where they go, and leaves the file as it is.
 Every step is asked before the first write, so Ctrl+C at one leaves the workspace as it was. `--yes` accepts every
 step. Without a terminal and without `--yes`, a step that would ask writes nothing, the run says so on stderr and
 exits 1. Declining a step exits 0. Nothing else is touched: your other dependencies and
-scripts, `tsconfig.json`, `.github/workflows/ci.yml`, the build and test configs, a `CLAUDE.md` with text of your own (a
+scripts, a `tsconfig.json` on TypeScript 6, `.github/workflows/ci.yml`, the build and test configs, a `CLAUDE.md` with text of your own (a
 missing one is written), the text of an `AGENTS.md` outside its linteljs block, `linteljs.config.json`, your README and the
 starter source are yours after `create`. A project from 1.x has no `linteljs.config.json`, so `sync` refuses it: run
 `create --existing` once and answer again, then delete `lintel.config.json` yourself, as the run says.

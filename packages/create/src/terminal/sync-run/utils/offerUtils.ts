@@ -1,8 +1,15 @@
+import { posix } from 'node:path';
+
 import { type RangeMove } from '@reconcile/types';
 
 import { confirm } from '../../confirm/confirm';
 import { type MainDeps } from '../../types';
 import { prefixOf } from '../../utils/prefixUtils';
+
+export interface Required {
+  readonly path: string;
+  readonly required: readonly RangeMove[];
+}
 
 export interface Offer {
   readonly heading: string;
@@ -33,6 +40,15 @@ const tableOf = (moves: readonly RangeMove[]): string => {
       return `  ${name.padEnd(width)}  ${from} -> ${to}`;
     })
     .join('\n');
+};
+
+export const requiredHeadingOf = (dir: string, drafts: readonly Required[]): string => {
+  const tables = drafts
+    .map(({ path, required }) => {
+      return `in ${posix.basename(path)}:\n${tableOf(required)}`;
+    });
+
+  return `${prefixOf(dir)}linteljs requires TypeScript 6, so this run moves it ${tables.join('\nand ')}`;
 };
 
 export const upgradesOffer = (dir: string, moves: readonly RangeMove[], files: readonly string[]): Offer => {

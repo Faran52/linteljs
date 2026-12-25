@@ -8,10 +8,8 @@ import { packagesOf, textsIn } from '@reconcile/run/needs/needsRun';
 import { CODE } from '@reconcile/run/source/constants';
 import { type World } from '@reconcile/types';
 
+import { manifestAfter, packagesIn } from '../../utils/manifestUtils';
 import { IMPORTED, LINT_CONFIG_FILE } from '../constants';
-
-import { manifestAfter } from './keptVersionUtils';
-import { packagesIn } from './manifestNoticeUtils';
 
 // The lint libraries package.json lists that code outside a lint config imports, as a project's own rule does.
 export const importedLintPackages = async (

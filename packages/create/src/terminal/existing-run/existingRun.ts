@@ -35,26 +35,30 @@ import { hostOf } from '../host/host';
 import { type Planning } from '../project-plan/projectPlan';
 import { type Outline, projectRun } from '../project-run/projectRun';
 import { type MainDeps } from '../types';
+import { uncataloguedOf } from '../utils/heldCatalogUtils';
 import { recordedRawOf, recordedRead } from '../utils/recordedUtils';
+import {
+  askedMovesOf,
+  type ChangesTaking,
+  requiredNoticesOf,
+  requiredRunOf,
+} from '../utils/requiredVersionUtils';
 import { runnerCheck } from '../utils/runnerUtils';
+import { trackedPaths } from '../utils/trackedUtils';
 
 import {
   EXISTING_MONOREPO,
   EXISTING_NEEDS_TARGET,
   EXISTING_WORKSPACE,
   PNPM_SETTINGS,
+  UPGRADING,
 } from './constants';
-import { uncataloguedOf } from './utils/heldCatalogUtils';
 import { huskyNoticesOf } from './utils/huskyNoticeUtils';
 import { importedLintPackages } from './utils/importedUtils';
 import {
-  askedMovesOf,
-  type ChangesTaking,
   keptNoticesOf,
   type KeptRun,
   moveQuestionOf,
-  requiredNoticesOf,
-  requiredRunOf,
 } from './utils/keptVersionUtils';
 import { leftPluginNoticesOf } from './utils/leftPluginUtils';
 import { legacyConfigNoticesOf } from './utils/legacyConfigUtils';
@@ -63,7 +67,6 @@ import { oldLintConfigNoticesOf } from './utils/oldLintConfigUtils';
 import { playwrightNoticesOf } from './utils/playwrightNoticeUtils';
 import { releaseAgeNoticesOf } from './utils/releaseAgeUtils';
 import { setupNoticesOf } from './utils/setupUtils';
-import { trackedPaths } from './utils/trackedUtils';
 
 export interface Existing {
   answers: Answered;
@@ -245,7 +248,7 @@ export const existingRun = async (
       const moved = changesWith(() => {
         return true;
       });
-      const required = requiredRunOf(world, tree, moved, changesTaking, existing.yes);
+      const required = requiredRunOf(world, tree, moved, changesTaking, existing.yes, UPGRADING);
       const { taken, stop } = required;
       const kept = stop === null ? required.changes : changesTaking([]);
       const moves = askedMovesOf(world, kept, moved);

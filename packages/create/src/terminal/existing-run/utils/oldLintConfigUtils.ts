@@ -2,11 +2,10 @@ import { textOf } from '@utils/contentUtils';
 import { parsedAs } from '@utils/objectUtils';
 
 import { isShare } from '@assemble/utils/shareUtils';
+import { MANIFEST } from '@reconcile/run/standard/constants';
 import { type World } from '@reconcile/types';
 
 import { OLD_LINT_CONFIG } from '../constants';
-
-import { MANIFEST } from './manifestNoticeUtils';
 
 // An eslintrc config stays where it is, and extends packages the run may have removed.
 export const oldLintConfigNoticesOf = (world: World, tracked: readonly string[]): string[] => {

@@ -5,6 +5,7 @@ import { textOf } from '@utils/contentUtils';
 import { stringRecordOf } from '@assemble/utils/shareUtils';
 import { type Change, type World } from '@reconcile/types';
 
+import { manifestAfter } from '../../utils/manifestUtils';
 import {
   ANOTHER_PORT,
   PLAYWRIGHT_CONFIG,
@@ -14,8 +15,6 @@ import {
   SERVED_PORT,
   SERVER_SCRIPT,
 } from '../constants';
-
-import { manifestAfter } from './keptVersionUtils';
 
 const portIn = (text: string, pattern: RegExp): string | undefined => {
   return pattern.exec(text)?.groups?.['port'];

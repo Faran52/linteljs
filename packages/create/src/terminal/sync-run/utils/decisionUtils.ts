@@ -1,17 +1,20 @@
 import { posix } from 'node:path';
 
-import { uniq } from 'es-toolkit';
+import { partition, uniq } from 'es-toolkit';
 
 import { freeBackup } from '@disk';
+import { TYPESCRIPT_FLOOR } from '@reconcile/run/standard/constants';
+import { isBehind } from '@reconcile/run/utils/moveUtils';
 import {
   type Change,
   type DependencyMoves,
   type RangeMove,
 } from '@reconcile/types';
 
+import { TYPESCRIPT } from '../../constants';
 import { type MainDeps } from '../../types';
 
-import { type Draft } from './draftUtils';
+import { type Draft, type RangeDraft } from './draftUtils';
 import {
   type Approval,
   approvalOf,
@@ -19,6 +22,7 @@ import {
   lintConfigOffer,
   type Offer,
   peersOffer,
+  requiredHeadingOf,
   upgradesOffer,
 } from './offerUtils';
 
@@ -27,6 +31,26 @@ export interface Decision {
   readonly isBlocked: boolean;
   readonly addsPeers: boolean;
 }
+
+// A draft whose TypeScript goes in unasked.
+interface SplitDraft extends RangeDraft {
+  readonly required: readonly RangeMove[];
+}
+
+const isRequired = ({ name, from }: RangeMove): boolean => {
+  return name === TYPESCRIPT && from !== undefined && isBehind(from, TYPESCRIPT_FLOOR);
+};
+
+const splitOf = (draft: RangeDraft): SplitDraft => {
+  const [required, peers] = partition([...draft.peers], isRequired);
+  const split: SplitDraft = {
+    ...draft,
+    required,
+    peers,
+  };
+
+  return split;
+};
 
 const asidesOf = async ({ lintConfig }: Draft, root: string): Promise<Aside[]> => {
   const asides: Aside[] = [];
@@ -47,11 +71,8 @@ const asidesOf = async ({ lintConfig }: Draft, root: string): Promise<Aside[]> =
 
 // The steps of one directory, asked in turn.
 export const decisionOf = async (draft: Draft, isYes: boolean, deps: MainDeps): Promise<Decision> => {
-  const {
-    dir,
-    ranges,
-    lintConfig,
-  } = draft;
+  const { dir, lintConfig } = draft;
+  const ranges = draft.ranges.map(splitOf);
   const approvals = new Set<Approval>();
   const changes: Change[] = [];
 
@@ -90,6 +111,17 @@ export const decisionOf = async (draft: Draft, isYes: boolean, deps: MainDeps): 
     return await isApproved(offer);
   };
 
+  const forced = ranges
+    .filter(({ required }) => {
+      return required.length > 0;
+    });
+
+  if (forced.length > 0) {
+    const heading = requiredHeadingOf(dir, forced);
+
+    deps.printer.notice(heading);
+  }
+
   const isUpgraded = await isMoved('upgrades', upgradesOffer);
   const addsPeers = await isMoved('peers', peersOffer);
   // By path, since a Bun root keeps its catalog in the package.json its own ranges are in.
@@ -99,10 +131,15 @@ export const decisionOf = async (draft: Draft, isYes: boolean, deps: MainDeps): 
     path,
     text,
     merge,
+    required,
     upgrades,
     peers,
   } of ranges) {
-    const moves = [...(isUpgraded ? upgrades : []), ...(addsPeers ? peers : [])];
+    const moves = [
+      ...required,
+      ...(isUpgraded ? upgrades : []),
+      ...(addsPeers ? peers : []),
+    ];
 
     if (moves.length > 0) {
       const content = merge(contents.get(path) ?? text, moves, path);
@@ -131,7 +168,7 @@ export const decisionOf = async (draft: Draft, isYes: boolean, deps: MainDeps): 
   const decision: Decision = {
     changes: [...changes, ...written],
     isBlocked: approvals.has('blocked'),
-    addsPeers,
+    addsPeers: addsPeers || forced.length > 0,
   };
 
   return decision;
