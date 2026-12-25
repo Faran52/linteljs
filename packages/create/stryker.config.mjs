@@ -28,6 +28,9 @@ for (const sibling of SIBLINGS) {
 const PARTS = {
   'terminal-answers': ['src/{terminal,answers}/**/*.ts'],
   'config-utils-rings': ['src/{config/**/*,utils/**/*,rings}.ts'],
+  'reconcile-run': ['src/reconcile/run/**/*.ts'],
+  'reconcile': ['src/reconcile/**/*.ts'],
+  'assemble': ['src/assemble/**/*.ts'],
   'rest': ['src/**/*.ts'],
   'templates': ['templates/project/**/utils/*.ts'],
 };
