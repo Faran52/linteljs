@@ -4,19 +4,24 @@ import {
   enabledRuleIdsFor,
   frameworkRuleIdsFor,
   ownBlockNames,
+  programsOverTwoParsesOf,
   ruleEntryFor,
   ruleIdsForFile,
   ruleNamesFor,
 } from '@mocks/lintText';
 import {
+  afterEach,
   describe,
   expect,
   it,
+  vi,
 } from 'vitest';
 
 import base from '../base/baseLayer';
 
 import typescript from './typescriptLayer';
+
+const DEPRECATED_FILE = join(import.meta.dirname, '../../../__mocks__/fixtures/typed/deprecated.ts');
 
 const TYPED_FILE = join(import.meta.dirname, '../../../__mocks__/fixtures/typed/floating.ts');
 
@@ -29,6 +34,10 @@ const DESTRUCTURING_FILE = join(import.meta.dirname, '../../../__mocks__/fixture
 const PROPERTIES_FILE = join(import.meta.dirname, '../../../__mocks__/fixtures/typed/properties.ts');
 
 describe('typescript', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it('reports a floating promise, which needs type information to see', async () => {
     const config = [...base(), ...typescript()];
     const actual = await ruleIdsForFile(config, TYPED_FILE);
@@ -45,6 +54,14 @@ describe('typescript', () => {
     expect(ruleIds).not.toContain('sonarjs/unused-import');
     expect(ruleIds).not.toContain('sonarjs/no-unused-vars');
     expect(ruleIds).not.toContain('no-unused-vars');
+  });
+
+  it('leaves one owner for a deprecated use once the typed layer is composed', async () => {
+    const config = [...base(), ...typescript()];
+    const ruleIds = await ruleIdsForFile(config, DEPRECATED_FILE);
+
+    expect(ruleIds).toContain('@typescript-eslint/no-deprecated');
+    expect(ruleIds).not.toContain('sonarjs/deprecation');
   });
 
   it('permits a require of a bundler asset while still reporting a require of a module', async () => {
@@ -129,6 +146,18 @@ describe('typescript', () => {
 
     const enabledRuleIds = await enabledRuleIdsFor(config, 'src/tool.js');
     expect(enabledRuleIds).not.toContain('@typescript-eslint/no-floating-promises');
+  });
+
+  it.each([
+    'js',
+    'jsx',
+    'mjs',
+    'cjs',
+  ])('hands a .%s file no program on the second parse of a CI run', async (extension) => {
+    vi.stubEnv('CI', 'true');
+    const programs = await programsOverTwoParsesOf(typescript(), 'run();\n', `src/second-parse.${extension}`);
+
+    expect(programs).toEqual([false, false]);
   });
 
   it('restates the prefer-alias defaults', () => {

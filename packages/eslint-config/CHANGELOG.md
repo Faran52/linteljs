@@ -175,8 +175,11 @@ when a version's change lives in a sibling it is described there instead:
   inline `type` on each type-only name. Its default fix put values inside `import type { … }`, which fails to
   compile.
 - One owner per rule. `@eslint-react`'s nine copies of the `react-hooks` rules are off, so a React project no
-  longer reports every hook defect twice. `sonarjs/no-unused-vars`, `sonarjs/no-array-delete` and
-  `sonarjs/prefer-regexp-exec` are off behind `unused-imports` and `typescript-eslint`.
+  longer reports every hook defect twice. `sonarjs/no-unused-vars`, `sonarjs/no-array-delete`,
+  `sonarjs/prefer-regexp-exec` and `sonarjs/deprecation` are off behind `unused-imports` and `typescript-eslint`.
+- `eslint --fix-dry-run` no longer crashes in a sonarjs rule on a `.js`, `.jsx`, `.mjs`, `.cjs` or `.astro` file with a
+  fix to apply, nor do `eslint --fix --concurrency` and a fix through the Node API under `CI=true`. Every fix pass now
+  lints such a file without type information, as the first one does.
 - `astro()` names typescript-eslint's parser for `.astro` frontmatter and `<script>` blocks rather than resolving
   it from the working directory, which under pnpm or Yarn PnP fell back to espree and failed on every `interface`.
 - `svelte()` no longer parses a `.svelte.js` rune module with typescript-eslint, which failed outside every

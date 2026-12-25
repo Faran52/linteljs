@@ -137,10 +137,7 @@ const config = [
     languageOptions: {
       parserOptions: { projectService: { EXPERIMENTAL_backend: 'tsgo' } },
     },
-    rules: {
-      'sonarjs/deprecation': 'off',
-      'sonarjs/function-return-type': 'off',
-    },
+    rules: { 'sonarjs/function-return-type': 'off' },
   },
 
   // docs/DESIGN.md: `@linteljs/workspace/tsgo-intersection`
@@ -261,10 +258,7 @@ const config = [
   {
     name: '@linteljs/workspace/typegen',
     files: ['packages/eslint-config/scripts/typegen/typegenScript.ts'],
-    rules: {
-      'sonarjs/deprecation': 'off',
-      '@typescript-eslint/no-deprecated': 'off',
-    },
+    rules: { '@typescript-eslint/no-deprecated': 'off' },
   },
 
   // sonarjs cannot read an AST identity check. docs/DESIGN.md: `@linteljs/workspace/ast-identity`

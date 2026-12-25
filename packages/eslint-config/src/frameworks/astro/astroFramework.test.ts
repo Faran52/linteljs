@@ -3,6 +3,7 @@ import {
   enabledRuleIdsFor,
   functionOf,
   ownBlockNames,
+  programsOverTwoParsesOf,
   ruleIdsFor,
   ruleNamesFor,
   startsWith,
@@ -10,9 +11,11 @@ import {
 import { layerWithoutConfig } from '@mocks/presets';
 import tseslint from 'typescript-eslint';
 import {
+  afterEach,
   describe,
   expect,
   it,
+  vi,
 } from 'vitest';
 
 import base from '../../layers/base/baseLayer';
@@ -33,6 +36,10 @@ const PAGE = (body: string): string => {
 };
 
 describe('astro', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it('parses a template and reports an astro rule', async () => {
     const ruleIds = await ruleIdsFor(
       WITH_BASE(),
@@ -124,6 +131,24 @@ describe('astro', () => {
 
     expect(names).toContain('@typescript-eslint/no-floating-promises');
     expect(enabled).not.toContain('@typescript-eslint/no-floating-promises');
+  });
+
+  it('hands a template and its script no program on the second parse of a CI run', async () => {
+    vi.stubEnv('CI', 'true');
+    const config = [
+      ...base({ astro: true }),
+      ...typescript(),
+      ...astro(),
+    ];
+    const page = PAGE('<script>run();</script>');
+    const programs = await programsOverTwoParsesOf(config, page, 'src/pages/second-parse.astro');
+
+    expect(programs).toEqual([
+      false,
+      false,
+      false,
+      false,
+    ]);
   });
 
   it('names the TypeScript parser for a template and its virtual scripts', () => {

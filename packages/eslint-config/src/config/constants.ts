@@ -20,6 +20,14 @@ export const JS_MARKUP_FILES = ['**/*.{js,jsx}'];
 
 export const SCRIPT_AND_SFC_FILES = [`**/*.{${SCRIPT_EXTENSIONS},vue,svelte}`];
 
+// `disableTypeChecked` sets `project: false`, which typescript-estree counts as a project in a single run: the second
+// parse of a file (the next fix pass) then carries a one-file program. typescript-eslint#13441.
+export const UNTYPED_PARSER_OPTIONS = {
+  program: null,
+  project: null,
+  projectService: false,
+};
+
 // Exempts a line that is one long attribute, not every line with a template literal.
 export const MAX_LEN = {
   code: 120,

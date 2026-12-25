@@ -287,7 +287,17 @@ holds that even where the flag is unset.
   (279 and 324 findings).
 - `import-x/no-named-as-default`: 70 findings, all a value exported both ways on purpose.
 - `import-x/default`, `named`, `namespace`: TypeScript reports each (TS1192, TS2305, TS2339).
-- `import-x/no-deprecated`: `@typescript-eslint/no-deprecated` and `sonarjs/deprecation` already report it.
+- `import-x/no-deprecated`: `@typescript-eslint/no-deprecated` already reports it.
+- `sonarjs/deprecation`: in a sample of 37 deprecated uses it adds none to `@typescript-eslint/no-deprecated`, which
+  reports 3 re-exports it misses. Its 11 other reports repeat a use at its import (10) or its closing tag (1).
+
+### An untyped file carries no program
+
+`disableTypeChecked` sets `project: false`, which typescript-estree 8.77 takes for a project in a single run
+(typescript-eslint#13441), so a file's second parse, the next fix pass, carries a program of that one file.
+`UNTYPED_PARSER_OPTIONS` sets `project: null` instead. Measured over 200 `.js` files of ESLint's `lib/` with that
+program: 25 sonarjs rules threw, `sonarjs/deprecation` not counted. Turning rules off by `requiresTypeChecking` is no
+substitute: sonarjs sets it on regex rules that report without types too.
 
 ### Rules `typescript()` leaves off, measured
 
@@ -1589,7 +1599,7 @@ which otherwise reports 6 findings. `base()` still stands the rule down under `s
 
 `typegenScript.ts` reads ESLint's own rules from `builtinRules` in `eslint/use-at-your-own-risk`, marked deprecated
 with no replacement: it is the only export that hands over the core rule modules and their schemas. Without the
-block: 3 findings, all that one import (`sonarjs/deprecation` twice, `@typescript-eslint/no-deprecated` once).
+block: 1 finding, that import.
 
 ### `@linteljs/workspace/ast-identity`
 
@@ -1642,9 +1652,7 @@ The workspace lint takes its type information from TypeScript 7.1.2 (`@typescrip
 `projectService: { EXPERIMENTAL_backend: 'tsgo' }`; `typescript` 6 still parses, and generated projects stay on 6.
 Each block below was measured by removing it and running `pnpm lint`.
 
-`@linteljs/workspace/tsgo`: two sonarjs rules crash the run under tsgo. `sonarjs/deprecation` throws
-`TypeError: checker.getSuggestionDiagnostics is not a function` (sonarjs `cjs/S1874/rule.js:75`), first at
-`.claude/skills/linteljs/hooks/constants.ts:1`. `sonarjs/function-return-type` throws
+`@linteljs/workspace/tsgo`: `sonarjs/function-return-type` crashes the run under tsgo. It throws
 `TypeError: Cannot read properties of undefined (reading 'kind')` from typescript-estree's
 `native/nativeNodeAdapter.js:204` (`isHeritageTypeReference`), first at `.claude/skills/linteljs/hooks/ciBand.tsx:72`.
 

@@ -1,5 +1,7 @@
 import tseslint from 'typescript-eslint';
 
+import { UNTYPED_PARSER_OPTIONS } from '../../config/constants';
+
 import type { Layer, TypescriptOptions } from '../../types';
 
 export const typescript = ({ aliasExempt = [], enforceRelativeImports = false }: TypescriptOptions = {}): Layer => {
@@ -27,6 +29,7 @@ export const typescript = ({ aliasExempt = [], enforceRelativeImports = false }:
       ...tseslint.configs.disableTypeChecked,
       name: 'linteljs/typescript/untyped',
       files: ['**/*.{js,jsx,mjs,cjs}', '**/*.html'],
+      languageOptions: { parserOptions: UNTYPED_PARSER_OPTIONS },
     },
 
     {

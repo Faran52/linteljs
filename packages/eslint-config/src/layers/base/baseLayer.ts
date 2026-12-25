@@ -298,9 +298,10 @@ export const base = (options: BaseOptions = {}): Layer => {
         'unused-imports/no-unused-imports': 'error',
         'unused-imports/no-unused-vars': 'error',
 
-        // `typescript-eslint` owns both; sonarjs's copies report the same defect twice once `typescript()` is composed.
+        // `typescript-eslint` owns all three; sonarjs's copies report the same defect twice beside `typescript()`.
         'sonarjs/no-array-delete': 'off',
         'sonarjs/prefer-regexp-exec': 'off',
+        'sonarjs/deprecation': 'off',
 
         // Framework rules in a framework-blind preset; the React core, `vue()` and `angular()` turn them back on.
         'sonarjs/jsx-no-leaked-render': 'off',

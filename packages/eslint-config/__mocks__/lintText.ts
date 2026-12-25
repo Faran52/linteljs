@@ -8,9 +8,22 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { ESLint, type Linter } from 'eslint';
+import {
+  ESLint,
+  type Linter,
+  type Rule,
+} from 'eslint';
 
 import type { Layer } from '../src/types';
+
+interface ParserServices {
+  program?: object | null;
+}
+
+// ESLint types `parserServices` as `any`.
+interface ServicesHost {
+  parserServices: ParserServices;
+}
 
 // `projectService: true` needs the file inside a real tsconfig; `fixtures/sfc/` carries one.
 export const SFC_FIXTURES = join(import.meta.dirname, 'fixtures/sfc');
@@ -137,6 +150,36 @@ export const ruleIdsFor = async (config: Layer, code: string, filePath: string):
     .map((message) => {
       return message.ruleId;
     });
+};
+
+const carriesProgram = ({ parserServices }: ServicesHost): boolean => {
+  return Boolean(parserServices.program);
+};
+
+// Whether each parse of the file, the second standing for the next fix pass, hands its rules a TypeScript program.
+export const programsOverTwoParsesOf = async (config: Layer, code: string, filePath: string): Promise<boolean[]> => {
+  const programs: boolean[] = [];
+  const probe: Rule.RuleModule = {
+    create: ({ sourceCode }) => {
+      const hasProgram = carriesProgram(sourceCode);
+      programs.push(hasProgram);
+
+      return {};
+    },
+  };
+  const probed: Layer = [
+    ...config,
+    {
+      name: 'test/program-probe',
+      plugins: { probe: { rules: { program: probe } } },
+      rules: { 'probe/program': 'error' },
+    },
+  ];
+
+  await ruleIdsFor(probed, code, filePath);
+  await ruleIdsFor(probed, code, filePath);
+
+  return programs;
 };
 
 export const fixedTextFor = async (config: Layer, code: string, filePath: string): Promise<string> => {

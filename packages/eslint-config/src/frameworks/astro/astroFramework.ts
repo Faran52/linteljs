@@ -2,7 +2,7 @@ import stylistic from '@stylistic/eslint-plugin';
 import astroPlugin from 'eslint-plugin-astro';
 import tseslint from 'typescript-eslint';
 
-import { JSX_LAYOUT_RULES } from '../../config/constants';
+import { JSX_LAYOUT_RULES, UNTYPED_PARSER_OPTIONS } from '../../config/constants';
 import { presetOf } from '../../utils/presetUtils';
 
 import type { Layer } from '../../types';
@@ -73,6 +73,7 @@ export const astro = (): Layer => {
       ...tseslint.configs.disableTypeChecked,
       name: 'linteljs/astro/untyped',
       files: ASTRO_TYPELESS,
+      languageOptions: { parserOptions: UNTYPED_PARSER_OPTIONS },
     },
   ];
 
