@@ -6,6 +6,8 @@ import {
   union,
 } from 'es-toolkit';
 
+import { textOf } from '@utils/contentUtils';
+
 import { type Share } from '@assemble/utils/shareUtils';
 
 import { type Tree } from '../../../../verify/constants';
@@ -80,7 +82,7 @@ const recordOf = (configs: Configs): string | undefined => {
 
   const name = TSCONFIG.replace('.json', '.tsbuildinfo');
   const outDir = locationOf(configs, 'outDir');
-  const rootDir = locationOf(configs, 'rootDir') ?? '.';
+  const rootDir = locationOf(configs, 'rootDir') ?? '';
   const relative = posix.relative(rootDir, name);
   const record = outDir === undefined ? name : posix.join(outDir, relative);
 
@@ -117,7 +119,8 @@ const namesOf = (root: Share, build: string | null): BuildNames => {
     return names;
   }
 
-  const own = tsconfigOf(build ?? '') ?? {};
+  const text = textOf(build);
+  const own = tsconfigOf(text) ?? {};
   const isLeading = referencedOf(BUILD_TSCONFIG, own)
     .includes(TSCONFIG);
   const names: BuildNames = {

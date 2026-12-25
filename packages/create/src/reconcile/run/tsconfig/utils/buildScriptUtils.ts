@@ -49,17 +49,28 @@ export interface BuildScripts {
   readonly calls: readonly GateCall[];
 }
 
+// A script of the project's that ours of the same name replaces.
+interface WiderGate {
+  readonly gate: string;
+  // The scripts that must not run ours.
+  readonly callers: RegExp;
+  // What the project's own ran.
+  readonly command: string;
+}
+
 interface Inlined {
   readonly text: string;
   // The gate's scripts it still runs.
-  readonly calls: readonly string[];
+  readonly calls: readonly WiderGate[];
 }
 
 // What the root references of the project's own, as a command names it.
 export const projectsOf = ({ references }: Share): string[] => {
-  const listed = Array.isArray(references) ? references : [];
+  if (!Array.isArray(references)) {
+    return [];
+  }
 
-  return listed
+  return references
     .map((reference) => {
       return isShare(reference) ? reference['path'] : undefined;
     })
@@ -79,10 +90,21 @@ export const isRootProject = (path: string): boolean => {
 };
 
 const commandRewrite = (command: string, { projects, isApart }: BuildNames): Rewrite => {
-  const { head, rest = '' } = PLAIN_BUILD.exec(command)?.groups ?? {};
+  const left: Rewrite = {
+    text: command,
+    isLeft: true,
+  };
+  const start = PLAIN_BUILD.exec(command);
+
+  if (start === null) {
+    return left;
+  }
+
+  const [head] = start;
+  const rest = command.slice(head.length);
   const named = rest
     .replaceAll(BUILD_VALUE, '')
-    .split(/\s+/u)
+    .split(/\s/u)
     .filter((word) => {
       return word !== '' && !BUILD_FLAG.test(word);
     });
@@ -91,7 +113,7 @@ const commandRewrite = (command: string, { projects, isApart }: BuildNames): Rew
       return PLAIN_PATH.test(path);
     });
 
-  if (head !== undefined && named.length === 0 && isNamed) {
+  if (named.length === 0 && isNamed) {
     const rewrite: Rewrite = {
       text: `${head} ${projects.join(' ')}${rest}`,
       isLeft: false,
@@ -104,12 +126,8 @@ const commandRewrite = (command: string, { projects, isApart }: BuildNames): Rew
     .every((path) => {
       return PLAIN_PATH.test(path) && isApart(path);
     });
-  const kept: Rewrite = {
-    text: command,
-    isLeft: !isElsewhere,
-  };
 
-  return kept;
+  return isElsewhere ? unchangedOf(command) : left;
 };
 
 const buildRewrite = (script: string, names: BuildNames | null): Rewrite => {
@@ -126,12 +144,12 @@ const buildRewrite = (script: string, names: BuildNames | null): Rewrite => {
   });
 };
 
-const inlinedOf = (script: string, gates: readonly string[], scripts: Readonly<Record<string, string>>): Inlined => {
+const inlinedOf = (script: string, gates: readonly WiderGate[], scripts: Readonly<Record<string, string>>): Inlined => {
   let text = script;
-  const calls: string[] = [];
+  const calls: WiderGate[] = [];
 
   for (const gate of gates) {
-    const rewrite = gateCallRewrite(text, gate, scripts);
+    const rewrite = gateCallRewrite(text, gate.gate, scripts);
 
     text = rewrite.text;
 
@@ -158,11 +176,23 @@ export const buildScriptsOf = (
   names: BuildNames | null,
   ours: Readonly<Record<string, string>>,
 ): BuildScripts => {
-  const wider = [...WIDER_GATES.keys()]
-    .filter((gate) => {
-      const { [gate]: own = '' } = scripts;
+  const wider = [...WIDER_GATES]
+    .flatMap(([gate, callers]) => {
+      const { [gate]: own } = scripts;
+      const { [gate]: our } = ours;
 
-      return ours[gate] !== undefined && (own !== ours[gate] || buildRewrite(own, names).text !== own);
+      if (own === undefined || our === undefined) {
+        return [];
+      }
+
+      const { text: command } = buildRewrite(own, names);
+      const replaced: WiderGate = {
+        gate,
+        callers,
+        command,
+      };
+
+      return own === our && command === own ? [] : replaced;
     });
   const rewrites = Object.entries(scripts)
     .filter(([name]) => {
@@ -170,17 +200,13 @@ export const buildScriptsOf = (
     })
     .map(([name, script]) => {
       const gates = wider
-        .filter((gate) => {
-          return WIDER_GATES
-            .get(gate)
-            ?.test(name);
+        .filter(({ callers }) => {
+          return callers.test(name);
         });
       const inlined = inlinedOf(script, gates, scripts);
       const { text, isLeft } = buildRewrite(inlined.text, names);
       const calls = inlined.calls
-        .map((gate) => {
-          const { [gate]: own = '' } = scripts;
-          const { text: command } = buildRewrite(own, names);
+        .map(({ gate, command }) => {
           const call: GateCall = {
             name,
             gate,

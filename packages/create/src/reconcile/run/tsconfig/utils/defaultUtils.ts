@@ -34,7 +34,7 @@ export interface DefaultsInput {
   readonly world: World;
   readonly tracked: readonly string[];
   // The configs that take our strictness.
-  readonly strict: readonly string[];
+  readonly strict: ReadonlySet<string>;
 }
 
 export interface Defaults {
@@ -217,7 +217,7 @@ export const defaultsOf = (input: DefaultsInput): Defaults => {
         return Object.entries(given);
       });
     const inherited: Share = Object.fromEntries(entries);
-    const isStrict = strict.includes(path) || inherited['strict'] === true;
+    const isStrict = strict.has(path) || inherited['strict'] === true;
     const isLeft = !isWhole || isSolution(config) || isBaseAlone(path, configs, world);
     const wanted: Share = isLeft
       ? {}

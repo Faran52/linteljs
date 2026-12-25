@@ -270,3 +270,67 @@ it('names the option alone where the project turned the interop off', () => {
   expect(refused).toHaveLength(1);
   expect(refused[0]).toContain('esModuleInterop: remove it');
 });
+
+it('names an option again where a config sets another value than the one it extends', () => {
+  const configs = new Map<string, CompiledConfig>([
+    ['tsconfig.json', {
+      text: '',
+      config: {},
+      options: { moduleResolution: 'node', esModuleInterop: true },
+      isWhole: true,
+    }],
+    ['tsconfig.old.json', {
+      text: '',
+      config: { extends: './tsconfig.json' },
+      options: { moduleResolution: 'classic', esModuleInterop: true },
+      isWhole: true,
+    }],
+  ]);
+  const refused = refusedOf({
+    configs,
+    sources: new Map(),
+    hasTypes: false,
+  }, configs);
+
+  expect(refused).toHaveLength(2);
+  expect(refused[1]).toContain('tsconfig.old.json sets what TypeScript 7 drops');
+});
+
+it('names every file that calls a whole package', () => {
+  const compiled: Compiled = {
+    ...compiledOf({ module: 'commonjs' }, CALLING, false),
+    sources: new Map([['src/a.ts', CALLING], ['src/b.ts', CALLING]]),
+  };
+  const refused = refusedOf(compiled, compiled.configs);
+
+  const calling = refused.at(-1);
+
+  expect(calling).toContain('src/a.ts, src/b.ts: calls a package');
+});
+
+it('says what to change before 7 where one of two configs has the interop turned off', () => {
+  const { sources } = compiledOf({}, CALLING);
+
+  const configOf = (options: Share): CompiledConfig => {
+    const config: CompiledConfig = {
+      text: '',
+      config: {},
+      options,
+      isWhole: true,
+    };
+
+    return config;
+  };
+
+  const other = configOf({ esModuleInterop: true });
+  const configs = new Map([['tsconfig.json', configOf({})], ['tsconfig.app.json', other]]);
+  const after = new Map([['tsconfig.json', configOf({ esModuleInterop: false })], ['tsconfig.app.json', other]]);
+  const refused = refusedOf({
+    configs,
+    sources,
+    hasTypes: false,
+  }, after);
+  const calling = refused.at(-1);
+
+  expect(calling).toContain('which TypeScript 7 refuses');
+});

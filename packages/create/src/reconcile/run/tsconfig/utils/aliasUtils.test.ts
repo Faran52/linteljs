@@ -12,7 +12,8 @@ const OURS: Share = {
     paths: {
       '@lib/*': ['./src/lib/*'],
       '@odd': './src/odd',
-      '@ui': ['./src/ui'],
+      '@parts/*': ['./src/*/parts'],
+      '@ui': ['./src/ui', 1],
     },
   },
 };
@@ -53,7 +54,11 @@ const TSCONFIGS: Tsconfigs = {
 it('names the folder each alias of ours reads', () => {
   const folders = aliasFoldersOf(TREE);
 
-  expect(folders).toStrictEqual(['src/lib', 'src/ui']);
+  expect(folders).toStrictEqual([
+    'src/lib',
+    'src/*/parts',
+    'src/ui',
+  ]);
 });
 
 it.each<[string, World, Share]>([

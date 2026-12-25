@@ -69,6 +69,8 @@ it.each([
   'tsc -b > out.log',
   'tsc -b $FLAGS',
   'tsc -b -v>build.log',
+  'tsc -b-w',
+  'time tsc -b',
   'tsc --noEmit -b',
   'tsc -b app.json && tsc -b .',
   'dotenv -- tsc -b',
@@ -207,6 +209,7 @@ it.each<[string, Share]>([
   ['no config of the project', rootOf('./tsconfig.linteljs.json')],
   ['no list', { references: 'app.json' }],
   ['a path that needs quotes', rootOf('./my app.json')],
+  ['one that needs them beside one that does not', rootOf('./app.json', './my app.json')],
 ])('leaves the build of a root that references %s', (_, root) => {
   const names = namesOf(root);
   const { rewritten, left } = buildScriptsOf({ build: 'tsc -b' }, names, {});
@@ -223,4 +226,10 @@ it('reads past a reference with no path', () => {
   ] });
 
   expect(projects).toStrictEqual(['app.json']);
+});
+
+it('reads no project where the references are no list', () => {
+  const projects = projectsOf({ references: 'app.json' });
+
+  expect(projects).toStrictEqual([]);
 });

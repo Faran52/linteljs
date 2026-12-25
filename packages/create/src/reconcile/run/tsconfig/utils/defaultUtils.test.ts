@@ -63,7 +63,7 @@ const keptIn = ({
     configs: new Map(entries),
     world: new Map([['package.json', JSON.stringify(manifest)]]),
     tracked: Object.keys(sources),
-    strict,
+    strict: new Set(strict),
   };
   const { kept } = defaultsOf(input);
 
@@ -196,7 +196,7 @@ it('writes the config whole, with what it had', () => {
     configs: new Map([[ROOT, config], ['base.json', {}]]),
     world: new Map(),
     tracked: [],
-    strict: [],
+    strict: new Set(),
   });
 
   const written = Object.fromEntries(configs);
@@ -364,6 +364,28 @@ it('leaves `strict` where ours is written, there or in what a config extends', (
   expect(kept).toStrictEqual({ 'tsconfig.server.json': { strict: false } });
 });
 
+it('says that a config which takes our strictness has it', () => {
+  const { taken } = defaultsOf({
+    compiled: {
+      configs: new Map([[ROOT, {
+        text: '',
+        config: {},
+        options: { module: 'esnext', target: 'es2022' },
+        isWhole: true,
+      }]]),
+      sources: new Map(),
+      hasTypes: false,
+    },
+    configs: new Map([[ROOT, {}]]),
+    world: new Map(),
+    tracked: [],
+    strict: new Set([ROOT]),
+  });
+  const options = taken.get(ROOT);
+
+  expect(options).toStrictEqual({ strict: true });
+});
+
 it('gives nothing to a config that compiles nothing, or that it cannot tell of', () => {
   const app: Share = { extends: './tsconfig.base.json' };
   const kept = keptIn({
@@ -411,4 +433,54 @@ it.each<[string, Share, Share]>([
   });
 
   expect(kept).toStrictEqual({ 'tsconfig.base.json': { types: ['*'] } });
+});
+
+it('keeps a library that a package of the app replaces', () => {
+  const { [ROOT]: kept } = keptIn({
+    configs: { [ROOT]: { compilerOptions: SET } },
+    manifest: { dependencies: { '@typescript/lib-dom': 'npm:@types/web' } },
+  });
+
+  expect(kept).toStrictEqual({ libReplacement: true });
+});
+
+it.each<[string, Record<string, string>]>([
+  ['its source starts beside it', { 'a.ts': '', 'src/b.ts': '' }],
+  ['it compiles nothing', { 'a.js': '' }],
+])('sets no folder and no record where %s', (_, sources) => {
+  const kept = keptIn({
+    configs: {
+      [ROOT]: {
+        compilerOptions: {
+          ...SET,
+          outDir: 'dist',
+          incremental: true,
+        },
+      },
+    },
+    sources,
+  });
+
+  expect(kept).toStrictEqual({});
+});
+
+it('reads past a base that is not there, and configs that extend each other', () => {
+  const compilerOptions: Share = {
+    module: 'esnext',
+    target: 'es2022',
+  };
+  const kept = keptIn({
+    configs: {
+      [ROOT]: {
+        extends: ['./gone.json', './tsconfig.app.json'],
+        compilerOptions,
+      },
+      'tsconfig.app.json': {
+        extends: './tsconfig.json',
+        compilerOptions,
+      },
+    },
+  });
+
+  expect(kept).toStrictEqual({ [ROOT]: { strict: false } });
 });

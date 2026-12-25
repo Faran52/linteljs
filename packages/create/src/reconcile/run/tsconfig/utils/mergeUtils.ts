@@ -32,6 +32,7 @@ import {
   type Configs,
   isInput,
   isRootWide,
+  listAt,
   nearestOf,
   pathsAt,
 } from './inputUtils';
@@ -143,8 +144,8 @@ export const toolingOf = (base: Share, ours: readonly string[], owners: readonly
     });
   const named = owners
     .flatMap((path) => {
-      const files = pathsAt(configs, path, 'files') ?? [];
-      const include = pathsAt(configs, path, 'include') ?? [];
+      const files = listAt(configs, path, 'files');
+      const include = listAt(configs, path, 'include');
       const listed = [...files, ...include];
 
       return listed;

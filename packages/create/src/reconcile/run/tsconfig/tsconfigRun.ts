@@ -27,7 +27,6 @@ import { isOneOf } from '../../utils/patternUtils';
 import {
   referencedOf,
   serializedTsconfig,
-  tsconfigOf,
 } from '../../utils/tsconfigUtils';
 import { isBirthOnly } from '../changes/changesRun';
 
@@ -47,10 +46,12 @@ import { type Defaults, defaultsOf } from './utils/defaultUtils';
 import { ignoringOf, withIgnoring } from './utils/deprecatedUtils';
 import {
   type Configs,
+  configsOf,
   isInput,
   isRootWide,
   isSolution,
-  pathsAt,
+  listAt,
+  readIn,
 } from './utils/inputUtils';
 import {
   coveringOf,
@@ -88,7 +89,7 @@ export interface TsconfigOutline {
 
 interface Kept extends Omit<Defaults, 'taken'> {
   // The configs TypeScript 6 asks more of, by path.
-  readonly changed: readonly string[];
+  readonly changed: ReadonlySet<string>;
   // The project's text of each config this run may write.
   readonly texts: Tsconfigs['texts'];
   readonly refused: readonly string[];
@@ -122,20 +123,6 @@ const oursOf = (tree: Tree, world: World, excluded: readonly string[]): string[]
     .map(({ path }) => {
       return path;
     });
-};
-
-const configsOf = ({ texts }: Tsconfigs): Configs => {
-  const configs = new Map<string, Share>();
-
-  for (const [path, text] of texts) {
-    const config = tsconfigOf(text);
-
-    if (config !== null) {
-      configs.set(path, config);
-    }
-  }
-
-  return configs;
 };
 
 const withWrites = (tree: Tree, writes: readonly TreeWrite[], isBuilt: boolean): Tree => {
@@ -320,7 +307,11 @@ const uncoveredOf = (outside: readonly string[], builders: readonly string[], is
 const SPLIT_NOTICE = `${BUILD_TSCONFIG} is what your build reads now, with the files and options of ${TSCONFIG}. That `
   + 'one serves lint and your editor, and leads them to the files your build leaves out.';
 
-const splitWritesOf = (split: Share): TreeWrite[] => {
+const splitWritesOf = (split: Share | null): TreeWrite[] => {
+  if (split === null) {
+    return [];
+  }
+
   const text = serializedTsconfig(split);
   const writes = [writeOf(BUILD_TSCONFIG, text)];
 
@@ -334,13 +325,13 @@ const keptOf = (
   own: Configs,
   world: World,
   tracked: readonly string[],
-  strict: readonly string[],
+  strict: ReadonlySet<string>,
 ): Kept => {
   if (compiled === null) {
     const none: Kept = {
       configs: own,
       kept: new Map(),
-      changed: [],
+      changed: new Set(),
       texts,
       refused: [],
     };
@@ -377,10 +368,10 @@ const keptOf = (
     });
   const after = new Map(settled);
   const ignoring = ignoringOf(after);
-  const changed = union([...defaults.kept.keys()], ignoring);
+  const changed = new Set([...defaults.kept.keys(), ...ignoring]);
   const written = found
     .filter(([path]) => {
-      return changed.includes(path);
+      return changed.has(path);
     })
     .map(([path, { text }]) => {
       const entry: [string, string] = [path, text];
@@ -389,7 +380,7 @@ const keptOf = (
     });
   const configs = [...withIgnoring(defaults.configs, ignoring)]
     .filter(([path]) => {
-      return own.has(path) || changed.includes(path);
+      return own.has(path) || changed.has(path);
     });
   const kept: Kept = {
     kept: defaults.kept,
@@ -411,7 +402,7 @@ const mergedOf = (
   base: Share,
   compiled: Compiled | null,
 ): TsconfigOutline => {
-  const before = configsOf(tsconfigs);
+  const before = configsOf(tsconfigs.texts);
   const owners = ownersOf(before, root);
   const strictPaths = isRootExtended(before) ? union([TSCONFIG], owners) : owners;
   const {
@@ -420,10 +411,10 @@ const mergedOf = (
     changed,
     texts,
     refused,
-  } = keptOf(tsconfigs.texts, compiled, before, world, tracked, strictPaths);
+  } = keptOf(tsconfigs.texts, compiled, before, world, tracked, new Set(strictPaths));
   const excluded = owners
     .flatMap((path) => {
-      return pathsAt(configs, path, 'exclude') ?? [];
+      return listAt(configs, path, 'exclude');
     });
   const ours = oursOf(tree, world, excluded);
   const outside = outsideIn(tree, configs, owners, ours, tracked, tsconfigs);
@@ -459,15 +450,26 @@ const mergedOf = (
     return path === TSCONFIG && !isHeld ? withTooling(strict) : strict;
   };
 
+  const beside = {
+    covered,
+    scripts: left,
+  };
   const notices = new Map<string, string>();
   const writes: TreeWrite[] = [];
-  const paths = union([TSCONFIG, ...owners], changed);
+  const paths = new Set([
+    TSCONFIG,
+    ...owners,
+    ...changed,
+  ]);
 
-  for (const [path, text] of texts) {
-    const config = configs.get(path);
-    const own = tsconfigOf(text);
+  for (const {
+    path,
+    text,
+    own,
+  } of readIn(texts)) {
+    const config = paths.has(path) ? configs.get(path) : undefined;
 
-    if (config === undefined || own === null || !paths.includes(path)) {
+    if (config === undefined) {
       continue;
     }
 
@@ -479,7 +481,7 @@ const mergedOf = (
     writes.push(write);
 
     if (isChanged) {
-      const notice = noticeOf(path, text, own, merged, covered, left, kept.get(path) ?? {});
+      const notice = noticeOf(path, text, own, merged, beside, kept.get(path) ?? {});
 
       notices.set(path, notice);
     }
@@ -493,7 +495,7 @@ const mergedOf = (
     : coveringOf(tooling, [...declared, ...covered], mainOwner, configs, globalsOf(world));
   const toolingText = serializedTsconfig(covering);
   const toolingWrite = writeOf(TOOLING_TSCONFIG, toolingText);
-  const splitWrites = split === null ? [] : splitWritesOf(split);
+  const splitWrites = splitWritesOf(split);
   const toolingWrites = isHeld ? [] : [toolingWrite];
   const written = [
     ...writes,
@@ -542,7 +544,7 @@ export const tsconfigRun = (
   }
 
   const base = jsonObjectOf(textOf(write.content), TSCONFIG);
-  const root = configsOf(tsconfigs)
+  const root = configsOf(tsconfigs.texts)
     .get(TSCONFIG);
   const aliases = aliasesFor(base, tree, world, tsconfigs);
 
@@ -557,7 +559,7 @@ export const movedConfigsOf = (compiled: Compiled, world: World, tracked: readon
     configs,
     kept,
     refused,
-  } = keptOf(new Map(), compiled, new Map(), world, tracked, []);
+  } = keptOf(new Map(), compiled, new Map(), world, tracked, new Set());
   const changes: WrittenChange[] = [];
   const notices: string[] = [];
 
@@ -568,7 +570,7 @@ export const movedConfigsOf = (compiled: Compiled, world: World, tracked: readon
       continue;
     }
 
-    const notice = noticeOf(path, text, own, config, [], [], kept.get(path) ?? {});
+    const notice = noticeOf(path, text, own, config, null, kept.get(path) ?? {});
 
     changes.push({
       kind: 'conflict',

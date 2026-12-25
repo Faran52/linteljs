@@ -33,6 +33,11 @@ describe('a root config with files of its own', () => {
       ['tests/**/*'],
     ],
     [
+      'two folders, by their names',
+      ['tests/a.ts', 'e2e/a.ts'],
+      ['e2e/**/*', 'tests/**/*'],
+    ],
+    [
       'a file at the root',
       ['seed.mts'],
       ['seed.mts'],

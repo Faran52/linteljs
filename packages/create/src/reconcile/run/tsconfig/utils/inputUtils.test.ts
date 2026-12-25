@@ -7,9 +7,11 @@ import {
 import { type Share } from '@assemble/utils/shareUtils';
 
 import {
+  configsOf as configsIn,
   isInput,
   isRootWide,
   isSolution,
+  listAt,
   pathsAt,
 } from './inputUtils';
 
@@ -21,6 +23,13 @@ const configsOf = (config: Share, base: Share = {}): ReadonlyMap<string, Share> 
 
   return configs;
 };
+
+it('reads the configs that can be read', () => {
+  const configs = configsIn(new Map([['tsconfig.json', '{ "files": [] }'], ['broken.json', '{']]));
+  const read = Object.fromEntries(configs);
+
+  expect(read).toStrictEqual({ 'tsconfig.json': { files: [] } });
+});
 
 describe('isInput', () => {
   it.each<[string, Share, boolean]>([
@@ -117,6 +126,12 @@ describe('isInput', () => {
   });
 });
 
+it('takes any one letter for a question mark, a rare one too', () => {
+  const answer = isInput(configsOf({ include: ['src/?.ts'] }), 'tsconfig.json', 'src/\u{20BB7}.ts');
+
+  expect(answer).toBe(true);
+});
+
 describe('pathsAt', () => {
   it('takes the nearest list, the last base first, relative to the project', () => {
     const configs = new Map<string, Share>([
@@ -136,12 +151,29 @@ describe('pathsAt', () => {
     expect(include).toStrictEqual(['src', 'lib/${configDir}/src']);
   });
 
+  it('takes the list of an earlier base where the last has none', () => {
+    const configs = new Map<string, Share>([
+      ['tsconfig.json', { extends: ['./first', './config/base'] }],
+      ['first.json', { include: ['first'] }],
+      ['config/base.json', {}],
+    ]);
+    const include = pathsAt(configs, 'tsconfig.json', 'include');
+
+    expect(include).toStrictEqual(['first']);
+  });
+
   it('ends where a config extends itself', () => {
     const configs = configsOf({ extends: './tsconfig.json' });
     const include = pathsAt(configs, 'tsconfig.json', 'include');
 
     expect(include).toBeUndefined();
   });
+});
+
+it('lists nothing where no config has the list', () => {
+  const files = listAt(configsOf({}), 'tsconfig.json', 'files');
+
+  expect(files).toStrictEqual([]);
 });
 
 it.each<[string, Share, boolean]>([

@@ -61,6 +61,8 @@ const TREE: Tree = {
     writeOf('eslint.config.ts', 'ours\n'),
     writeOf('scripts/check.ts', 'ours\n'),
     writeOf('scripts/check.js', 'ours\n'),
+    writeOf('scripts/check.ts.md', 'ours\n'),
+    writeOf('e2e/scripts/seed.ts', 'ours\n'),
     writeOf('vitest.config.ts', 'ours\n'),
     writeOf('next.config.ts', 'ours\n'),
     writeOf('README.md', 'tsc --noEmit\n'),
@@ -131,7 +133,15 @@ it('leaves a Tree with no tsconfig.json as it is', () => {
   };
   const outline = tsconfigRun(tree, new Map(), tsconfigsOf({}), []);
 
-  expect(outline.tree).toBe(tree);
+  expect(outline).toStrictEqual({
+    tree,
+    found: new Map(),
+    uncovered: [],
+    notices: new Map(),
+    builds: {},
+    calling: [],
+    refused: [],
+  });
 });
 
 describe('a project with no config to keep', () => {
@@ -155,7 +165,12 @@ describe('a project with no config to keep', () => {
       [],
     ],
   ])('takes %s', (_, texts, folders, expected) => {
-    const { contents, notices } = ranOn(texts, new Map(), folders);
+    const {
+      contents,
+      notices,
+      refused,
+      uncovered,
+    } = ranOn(texts, new Map(), folders);
     const { compilerOptions, include } = configIn(contents, 'tsconfig.json');
     const options = isShare(compilerOptions) ? compilerOptions : {};
     const paths = shareOf(options, 'paths');
@@ -167,6 +182,8 @@ describe('a project with no config to keep', () => {
     expect(include).toStrictEqual(['**/*.ts']);
     expect(contents).not.toHaveProperty(['tsconfig.linteljs.json']);
     expect(notices.size).toBe(0);
+    expect(refused).toStrictEqual([]);
+    expect(uncovered).toStrictEqual([]);
   });
 });
 
@@ -212,7 +229,20 @@ describe('a library that emits', () => {
       'scripts/check.ts',
     ]);
 
-    expect(paths).toStrictEqual(uniq(paths));
+    expect(paths).toStrictEqual([
+      'eslint.config.ts',
+      'scripts/check.ts',
+      'scripts/check.js',
+      'scripts/check.ts.md',
+      'e2e/scripts/seed.ts',
+      'vitest.config.ts',
+      'next.config.ts',
+      'README.md',
+      'package.json',
+      'tsconfig.json',
+      'tsconfig.linteljs.json',
+    ]);
+
     expect(contents['package.json']).toContain('"vue-tsc --noEmit"');
 
     expect([...notices]).toStrictEqual([[
@@ -273,6 +303,43 @@ describe('a library that emits', () => {
       'scripts/check.ts',
       ...covered,
     ]);
+  });
+
+  it('holds a build config of ours, the first time and once the project leaves it out', () => {
+    const { contents: first } = ranOn({ 'tsconfig.json': '{}' });
+    const { contents: later } = ranOn({ 'tsconfig.json': '{ "exclude": ["vitest.config.ts"] }' }, STARTED);
+    const { contents: own } = ranOn({ 'tsconfig.json': '{ "exclude": ["vitest.config.ts"] }' }, OWN_RUNNER);
+    const { exclude } = configIn(first, 'tsconfig.json');
+    const added = configIn(first, 'tsconfig.linteljs.json');
+    const kept = configIn(later, 'tsconfig.linteljs.json');
+    const covering = configIn(own, 'tsconfig.linteljs.json');
+    const ours = [
+      'eslint.config.ts',
+      'scripts/check.ts',
+      'vitest.config.ts',
+    ];
+
+    expect(exclude).toStrictEqual([
+      'node_modules',
+      ...ours,
+      'plugins/linteljs',
+    ]);
+
+    expect(added['include']).toStrictEqual(ours);
+    expect(added).not.toHaveProperty('extends');
+    expect(kept['include']).toStrictEqual(ours);
+    expect(kept).not.toHaveProperty('extends');
+    expect(covering['extends']).toBe('./tsconfig.json');
+  });
+
+  it('needs the second config where the first holds only some of our files', () => {
+    const text = JSON.stringify({
+      compilerOptions: { allowImportingTsExtensions: true },
+      include: ['scripts'],
+    });
+    const { contents } = ranOn({ 'tsconfig.json': text });
+
+    expect(contents).toHaveProperty(['tsconfig.linteljs.json']);
   });
 
   it.each([
@@ -451,6 +518,41 @@ describe('TypeScript no config of the project takes in', () => {
     expect(include).toStrictEqual(['src']);
     expect(notice).toContain('where ESLint finds linteljs\'s own files, tests/**/*.');
     expect(uncovered).toStrictEqual([]);
+  });
+
+  it('stays in that config on a second run', () => {
+    const { contents: first } = ranOn(LIBRARY_ALONE, new Map(), [], TRACKED, LISTED);
+    const { 'tsconfig.json': root = '', 'tsconfig.linteljs.json': tooling = '' } = first;
+    const { contents } = ranOn({
+      'tsconfig.json': root,
+      'tsconfig.linteljs.json': tooling,
+    }, new Map(), [], TRACKED, LISTED);
+
+    expect(contents['tsconfig.linteljs.json']).toBe(tooling);
+    expect(tooling).toContain('tests/**/*');
+  });
+
+  it('takes in a root config that the one config to hold them all leaves out', () => {
+    const { contents } = ranOn({
+      'tsconfig.json': SOLUTION,
+      'tsconfig.app.json': '{ "exclude": ["own.config.ts"] }',
+      'tsconfig.node.json': '{ "include": ["vite.config.ts"] }',
+    }, new Map(), [], [...TRACKED, 'own.config.ts']);
+    const { include } = configIn(contents, 'tsconfig.linteljs.json');
+
+    expect(include).toContain('own.config.ts');
+  });
+
+  it('is named with every script that builds the root', () => {
+    const world = scriptsOf({
+      build: 'tsc -b .',
+      ci: 'tsc -b .',
+    });
+    const { uncovered } = ranOn(LIBRARY_ALONE, world, [], [...TRACKED, 'demo/a.ts'], LISTED);
+
+    expect(uncovered).toHaveLength(1);
+    expect(uncovered[0]).toContain('demo/**/*, tests/**/*: no tsconfig.json takes these in');
+    expect(uncovered[0]).toContain('Your build, ci script builds every config');
   });
 
   it('gets that config where the project\'s own holds all of ours', () => {
@@ -802,6 +904,7 @@ describe('a project moved past TypeScript 5', () => {
     expect(change).toMatchObject({
       kind: 'conflict',
       path: 'tsconfig.json',
+      needsApproval: true,
     });
 
     expect(written).toStrictEqual({
@@ -817,7 +920,11 @@ describe('a project moved past TypeScript 5', () => {
     });
 
     expect(notices).toHaveLength(4);
-    expect(gained).toContain('tsconfig.json keeps your build settings, and gains types, ignoreDeprecations.');
+
+    expect(gained).toBe('tsconfig.json keeps your build settings, and gains types, ignoreDeprecations. TypeScript 5 '
+      + 'took these by itself and 6 does not, so it now sets them: types ["*"]. `ignoreDeprecations` has TypeScript 6 '
+      + 'take the options it deprecates, and 7 will not.');
+
     expect(old).toContain('tsconfig.old.json keeps your build settings, and gains ignoreDeprecations. `ignore');
     expect(dropped).toContain('tsconfig.json sets what TypeScript 7 drops');
   });

@@ -4,7 +4,8 @@ import { isString } from 'es-toolkit';
 
 import { type Share } from '@assemble/utils/shareUtils';
 
-import { basesOf } from '../../../utils/tsconfigUtils';
+import { type Tsconfigs } from '../../../types';
+import { basesOf, tsconfigOf } from '../../../utils/tsconfigUtils';
 import {
   CONFIG_DIR,
   GLOB,
@@ -12,6 +13,46 @@ import {
 } from '../constants';
 
 export type Configs = ReadonlyMap<string, Share>;
+
+// A config as the project has it.
+interface ReadConfig {
+  readonly path: string;
+  readonly text: string;
+  readonly own: Share;
+}
+
+// Those of the texts that can be read.
+export const readIn = (texts: Tsconfigs['texts']): ReadConfig[] => {
+  const entries = [...texts];
+
+  return entries
+    .flatMap(([path, text]) => {
+      const own = tsconfigOf(text);
+
+      if (own === null) {
+        return [];
+      }
+
+      const read: ReadConfig = {
+        path,
+        text,
+        own,
+      };
+
+      return read;
+    });
+};
+
+export const configsOf = (texts: Tsconfigs['texts']): Configs => {
+  const entries = readIn(texts)
+    .map(({ path, own }) => {
+      const entry: [string, Share] = [path, own];
+
+      return entry;
+    });
+
+  return new Map(entries);
+};
 
 const sourceOf = (pattern: string): string => {
   return pattern
@@ -22,10 +63,9 @@ const sourceOf = (pattern: string): string => {
 
 // `src` and `src/**` both stand for everything under it.
 const isMatch = (path: string, pattern: string): boolean => {
-  const folder = pattern.replace(/^\.$/u, '');
-  const matcher = new RegExp(`^${sourceOf(folder)}(?:/|$)`, 'u');
+  const matcher = new RegExp(`^${sourceOf(pattern)}(?:/|$)`, 'u');
 
-  return folder === '' || matcher.test(path);
+  return pattern === '.' || matcher.test(path);
 };
 
 const isAnyMatch = (path: string, patterns: readonly string[]): boolean => {
@@ -87,6 +127,11 @@ export const pathsAt = (configs: Configs, path: string, key: string): string[] |
   });
 };
 
+// The same, empty where none has the list.
+export const listAt = (configs: Configs, path: string, key: string): string[] => {
+  return pathsAt(configs, path, key) ?? [];
+};
+
 const isIncluded = (configs: Configs, path: string, file: string): boolean => {
   const files = pathsAt(configs, path, 'files');
   const include = pathsAt(configs, path, 'include');
@@ -95,9 +140,9 @@ const isIncluded = (configs: Configs, path: string, file: string): boolean => {
 };
 
 export const isInput = (configs: Configs, path: string, file: string): boolean => {
-  const isListed = pathsAt(configs, path, 'files')
-    ?.includes(file) === true;
-  const exclude = pathsAt(configs, path, 'exclude') ?? [];
+  const isListed = listAt(configs, path, 'files')
+    .includes(file);
+  const exclude = listAt(configs, path, 'exclude');
   const isExcluded = isAnyMatch(file, exclude);
 
   return isListed || (!isExcluded && isIncluded(configs, path, file));

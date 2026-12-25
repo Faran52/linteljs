@@ -1,10 +1,11 @@
 import { posix } from 'node:path';
 
-import { isString } from 'es-toolkit';
+import { textOf } from '@utils/contentUtils';
 
 import { type Share } from '@assemble/utils/shareUtils';
 
 import { type Compiled } from '../../../types';
+import { textsIn } from '../../needs/needsRun';
 import {
   ASSET,
   DECLARATION,
@@ -22,6 +23,7 @@ import {
 } from '../constants';
 
 import { type Configs, isInput } from './inputUtils';
+import { foldersOf } from './outsideUtils';
 
 export type Sources = Compiled['sources'];
 
@@ -30,17 +32,6 @@ interface EmittedInput {
   readonly configs: Configs;
   readonly tracked: readonly string[];
 }
-
-// The last group of each pattern.
-const namesIn = (text: string, pattern: RegExp): string[] => {
-  const matches = [...text.matchAll(pattern)];
-
-  return matches
-    .map((match) => {
-      return match.at(-1);
-    })
-    .filter(isString);
-};
 
 // The file a relative import reads, as TypeScript looks for it.
 const importedBy = (path: string, name: string, files: ReadonlySet<string>): string | undefined => {
@@ -93,11 +84,16 @@ const emittedOf = (path: string, options: Share, input: EmittedInput): string[] 
 
   // A Set visits what is added to it on the way.
   for (const file of reached) {
-    const text = sources.get(file) ?? '';
-    const names = namesIn(text, RELATIVE_IMPORT);
+    const text = textOf(sources.get(file));
+    const found = textsIn(text, RELATIVE_IMPORT)
+      .map((name) => {
+        return importedBy(file, name, files);
+      })
+      .filter((imported) => {
+        return imported !== undefined;
+      });
 
-    for (const name of names) {
-      const imported = importedBy(file, name, files) ?? '';
+    for (const imported of found) {
       const isData = resolveJsonModule === true && imported.endsWith('.json');
 
       if (isData || isCompiled(imported)) {
@@ -113,19 +109,22 @@ const emittedOf = (path: string, options: Share, input: EmittedInput): string[] 
 
 // The folder that holds them all, from the project root, undefined where a config compiles nothing.
 export const sourceRootOf = (path: string, options: Share, input: EmittedInput): string | undefined => {
-  const [first, ...rest] = emittedOf(path, options, input)
-    .map((file) => {
-      return posix.dirname(file);
-    });
-  let common = first;
+  const files = emittedOf(path, options, input);
+  const [first] = files;
 
-  for (const folder of rest) {
-    while (common !== undefined && common !== '.' && !`${folder}/`.startsWith(`${common}/`)) {
-      common = posix.dirname(common);
-    }
+  if (first === undefined) {
+    return undefined;
   }
 
-  return common;
+  const common = foldersOf(first)
+    .findLast((folder) => {
+      return files
+        .every((file) => {
+          return file.startsWith(`${folder}/`);
+        });
+    });
+
+  return common ?? '.';
 };
 
 // Whether the project imports, for its effect alone, a file this config finds no declaration of.
@@ -147,12 +146,12 @@ export const isUndeclared = (configs: Configs, path: string, options: Share, sou
     });
   const ends = declaring
     .flatMap((text) => {
-      return namesIn(text, DECLARED_MODULE);
+      return textsIn(text, DECLARED_MODULE);
     });
 
   return all
     .some(([file, text]) => {
-      const names = namesIn(text, SIDE_EFFECT_IMPORT);
+      const names = textsIn(text, SIDE_EFFECT_IMPORT);
 
       return names
         .some((name) => {
@@ -173,11 +172,11 @@ export const callersOf = (sources: Sources): string[] => {
 
   return all
     .filter(([, text]) => {
-      const names = namesIn(text, NAMESPACE_IMPORT);
+      const names = textsIn(text, NAMESPACE_IMPORT);
 
       return names
         .some((name) => {
-          const call = new RegExp(String.raw`(?<![.\w$])${name}\s*\(`, 'u');
+          const call = new RegExp(String.raw`(?<![.\w$])${name}\s*\(`);
 
           return call.test(text);
         });

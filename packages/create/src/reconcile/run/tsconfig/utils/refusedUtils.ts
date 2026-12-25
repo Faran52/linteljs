@@ -65,9 +65,14 @@ const callingOf = ({ sources, configs }: Compiled, after: Compiled['configs']): 
     .filter(([, { options }]) => {
       return isInteropOff(options);
     });
-  const isKept = off
-    .some(([path]) => {
-      return after.get(path)?.options['esModuleInterop'] === false;
+  const names = off
+    .map(([path]) => {
+      return path;
+    });
+  const offPaths = new Set(names);
+  const isKept = [...after]
+    .some(([path, { options }]) => {
+      return offPaths.has(path) && options['esModuleInterop'] === false;
     });
   const isUnread = off
     .some(([, { isWhole }]) => {

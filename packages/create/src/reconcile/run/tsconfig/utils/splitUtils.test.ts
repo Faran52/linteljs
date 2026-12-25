@@ -230,3 +230,17 @@ it('covers nothing it could not list, and keeps our files from the build', () =>
   expect(covered).toStrictEqual([]);
   expect(split).not.toBeNull();
 });
+
+it.each<[string, string[]]>([
+  ['tsc -b app.json --force', []],
+  ['tsc -b tsconfig.json', ['build']],
+])('says of a solution whether %s builds the root', (script, expected) => {
+  const { naming } = splitWith(script, {
+    root: {
+      files: [],
+      references: [{ path: './app.json' }],
+    },
+  });
+
+  expect(naming.left).toStrictEqual(expected);
+});

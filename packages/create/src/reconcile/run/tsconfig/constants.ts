@@ -114,11 +114,11 @@ export const WIDER_GATES: ReadonlyMap<string, RegExp> = new Map([
 
 export const CLEANS = /\s--clean\b/u;
 
-// A build at the project root, its variables and its runner before it.
+// The start of a build at the project root: its variables, its runner and the flag.
 const PLAIN_BUILD_SOURCE = [
-  String.raw`^(?<head>\s*(?:cross-env\s+)?(?:\w+=[\w./:-]*\s+)*`,
+  String.raw`^\s*(?:cross-env\s+)?(?:\w+=[\w./:-]*\s+)*`,
   String.raw`(?:(?:npx|bunx|bun|pnpm|yarn)\s+(?:(?:exec|run|x|--bun|--no-install|--yes|-y)\s+)*|npm\s+exec\s+--\s+)?`,
-  String.raw`(?:(?:\./)?node_modules/\.bin/)?(?:vue-)?tsc\s+(?:-b|--build))(?<rest>(?:\s.*)?)$`,
+  String.raw`(?:(?:\./)?node_modules/\.bin/)?(?:vue-)?tsc\s+(?:-b|--build)(?=\s|$)`,
 ].join('');
 
 export const PLAIN_BUILD = new RegExp(PLAIN_BUILD_SOURCE);

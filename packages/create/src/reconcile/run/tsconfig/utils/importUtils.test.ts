@@ -130,6 +130,13 @@ describe('sourceRootOf', () => {
     expect(root).toBe(expected);
   });
 
+  it('counts no stylesheet where JSON files are read', () => {
+    const files = { 'src/a.ts': "import '../styles/a.css';" };
+    const root = rootOf(files, { resolveJsonModule: true }, ['styles/a.css']);
+
+    expect(root).toBe('src');
+  });
+
   it('follows an import of the folder over the source', () => {
     const path = 'app/tsconfig.json';
     const files = new Map([['app/src/a.ts', "export * from '..';"], ['app/index.ts', '']]);
@@ -147,7 +154,7 @@ describe('sourceRootOf', () => {
   });
 
   it.each([[true, '.'], [false, 'src']])('counts an imported JSON file where it is read: %s', (isRead, expected) => {
-    const files = { 'src/a.ts': "import manifest from '../package.json';" };
+    const files = { 'src/a.ts': "import manifest from '../package.json';\nimport './gone';" };
     const root = rootOf(files, { resolveJsonModule: isRead }, ['package.json']);
 
     expect(root).toBe(expected);
@@ -249,6 +256,12 @@ describe('isUndeclared', () => {
     [
       'a module of scripts written in TypeScript',
       { 'src/a.ts': "import './b.mjs';", 'src/b.mts': '' },
+      {},
+      false,
+    ],
+    [
+      'a module named for a script',
+      { 'src/a.ts': "import './chart.js';", 'src/chart.js.ts': '' },
       {},
       false,
     ],

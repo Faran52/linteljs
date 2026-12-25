@@ -31,11 +31,15 @@ const ignoredIn = (options: Share): string | undefined => {
 
 // Whether a config reads the setting from one it extends, once this run is done. The last it extends wins, and what a
 // package holds stays.
-const isInherited = ({ config, options }: CompiledConfig, path: string, configs: Compiled['configs']): boolean => {
-  const { extends: named = [] } = config;
+const isInherited = (
+  { config, options }: CompiledConfig,
+  path: string,
+  configs: ReadonlyMap<string | undefined, CompiledConfig>,
+): boolean => {
+  const { extends: named } = config;
   const listed = [named].flat();
   const bases = basesOf(path, config);
-  const lastPath = bases.at(-1) ?? '';
+  const lastPath = bases.at(-1);
   const last = configs.get(lastPath);
   const isLocal = bases.length === listed.length;
   const isRaised = isLocal && last !== undefined && isDeprecated(last);

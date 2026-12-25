@@ -86,3 +86,13 @@ it('leaves the calls where there is no package.json of ours', () => {
 
   expect(rewritten).toStrictEqual({});
 });
+
+it('takes our typecheck as it is written where nothing says otherwise', () => {
+  const world = worldOf({
+    build: 'npm run typecheck',
+    typecheck: 'tsc --noEmit',
+  });
+  const { rewritten } = namingOf(TREE, world, null);
+
+  expect(rewritten).toStrictEqual({});
+});

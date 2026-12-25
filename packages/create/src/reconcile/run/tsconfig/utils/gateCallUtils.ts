@@ -31,8 +31,8 @@ export const gateCallRewrite = (script: string, name: string, scripts: Scripts):
     return unchangedOf(script);
   }
 
-  const call = new RegExp(String.raw`\b(?:${RUNS_SCRIPT}|${RUNS_SCRIPTS})["']?${name}(?![\w:.-])`, 'u');
-  const plainCall = new RegExp(String.raw`^(?<before>\s*)(?:${RUNS_SCRIPT})${name}(?<after>\s*)$`, 'u');
+  const call = new RegExp(String.raw`\b(?:${RUNS_SCRIPT}|${RUNS_SCRIPTS})["']?${name}(?![\w:.-])`);
+  const plainCall = new RegExp(String.raw`^\s*(?:${RUNS_SCRIPT})${name}\s*$`);
   const isRead = isInlinable(script, text, name, scripts);
 
   const isCall = (command: string): boolean => {
@@ -40,10 +40,13 @@ export const gateCallRewrite = (script: string, name: string, scripts: Scripts):
   };
 
   return scriptRewrite(script, isCall, (command) => {
-    const { before = '', after = '' } = plainCall.exec(command)?.groups ?? {};
     const isPlain = isRead && plainCall.test(command);
+    const inlined = command
+      .replace(command.trim(), () => {
+        return text;
+      });
     const rewrite: Rewrite = {
-      text: isPlain ? `${before}${text}${after}` : command,
+      text: isPlain ? inlined : command,
       isLeft: !isPlain,
     };
 

@@ -257,6 +257,29 @@ describe('toolingOf', () => {
     });
   });
 
+  it('leaves out the root configs alone, by their names', () => {
+    const configs = new Map<string, Share>([['tsconfig.json', {
+      include: [
+        'app/vite.config.ts',
+        'demo.config.tsx',
+        'vite.config.ts',
+      ],
+    }]]);
+    const { exclude } = toolingOf(BASE, OURS, ['tsconfig.json'], configs);
+
+    expect(exclude).toStrictEqual(['vite.config.ts']);
+  });
+
+  it('holds our files alone where one of two configs takes every root config', () => {
+    const configs = new Map<string, Share>([
+      ['tsconfig.app.json', {}],
+      ['tsconfig.node.json', { include: ['vite.config.ts'] }],
+    ]);
+    const { include } = toolingOf(BASE, OURS, [...configs.keys()], configs);
+
+    expect(include).toStrictEqual(OURS);
+  });
+
   it('takes no option that only the source of a starter needs', () => {
     const base: Share = {
       compilerOptions: {
@@ -313,7 +336,11 @@ describe('coveringOf', () => {
       }],
       ['base.json', {
         compilerOptions: {
-          lib: ['es2022', 'webworker'],
+          lib: [
+            'es2022',
+            1,
+            'webworker',
+          ],
           types: ['other'],
         },
       }],

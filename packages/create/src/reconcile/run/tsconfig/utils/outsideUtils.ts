@@ -24,7 +24,8 @@ export interface OutsideInput {
   readonly isOurs: (path: string) => boolean;
 }
 
-const foldersOf = (path: string): string[] => {
+// From the highest down.
+export const foldersOf = (path: string): string[] => {
   const segments = path
     .split('/')
     .slice(0, -1);
@@ -63,7 +64,7 @@ export const outsideOf = ({
     .filter((path) => {
       return TYPED.test(path) && !UNLINTED.test(path);
     });
-  const known = new Set(listed === null ? [] : tracked);
+  const known: ReadonlySet<string> = listed === null ? new Set() : new Set(tracked);
   const matched = files
     .filter((path) => {
       return holders
@@ -71,7 +72,7 @@ export const outsideOf = ({
           return isInput(configs, holder, path) && (holder !== TSCONFIG || !known.has(path));
         });
     });
-  const held = union([...listed ?? []], matched);
+  const held = union([...new Set(listed)], matched);
   const heldPaths = new Set(held);
   const nested = tracked
     .filter((path) => {

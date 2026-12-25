@@ -24,6 +24,7 @@ it.each([
   'npm-run-all --parallel "typecheck" bundle',
   'npm run typecheck -- --watch',
   'pnpm -r typecheck',
+  'CI=1 npm run typecheck',
   'cd app && npm run typecheck',
   'concurrently "npm run typecheck" "vite"',
 ])('leaves %s, and says so', (script) => {

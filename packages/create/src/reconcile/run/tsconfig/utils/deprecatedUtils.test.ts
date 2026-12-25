@@ -109,6 +109,11 @@ it.each<[string, Record<string, Given>, string[]]>([
     [ROOT],
   ],
   [
+    'where a file that is not there may set it',
+    { [ROOT]: [{ extends: './gone.json' }, OLD] },
+    [ROOT],
+  ],
+  [
     'where a package it extends as well may say otherwise',
     {
       [BASE]: [{ compilerOptions: OLD }],
@@ -181,4 +186,14 @@ it('adds the setting to those configs alone, over an older one', () => {
     },
     [BASE]: { compilerOptions: OLD },
   });
+});
+
+it('asks for the setting where the last of two it extends sets nothing', () => {
+  const paths = ignoringIn({
+    [BASE]: [{ compilerOptions: OLD }],
+    'tsconfig.paths.json': [{}],
+    [ROOT]: [{ extends: [`./${BASE}`, './tsconfig.paths.json'] }, OLD],
+  });
+
+  expect(paths).toStrictEqual([BASE, ROOT]);
 });
