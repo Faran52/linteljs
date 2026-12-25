@@ -218,17 +218,18 @@ of yours: where a script cannot be changed to it, the run says to give the folde
 only for a folder you have, where your bundler follows `tsconfig` paths.
 
 Where the run moves TypeScript from 5 to 6, some options your configs leave out would change, and your build with them.
-Each `tsconfig*.json` of yours then gets the value TypeScript 5 took, only where your project shows a difference: `types`
-(`["*"]`, every package under `@types`), `noUncheckedSideEffectImports` for an import of a stylesheet nothing declares,
-`rootDir` where the output would land one folder deeper, `target`, `module`, `strict` where the standard does not set it
-and `libReplacement`. A config with no `target` gets `es2015`, since TypeScript 6 refuses the ES5 it took before. The run
-prints each value it wrote. A config that sets an option TypeScript 6 deprecates, such as `baseUrl` or
+Each `tsconfig*.json` of yours then gets the value TypeScript 5 took, only where your project shows a difference:
+`types` (`["*"]`, every package under `@types`), `noUncheckedSideEffectImports` for an import of a stylesheet nothing
+declares, `rootDir` where the output would land one folder deeper, `target`, `module`, `strict` where the standard does
+not set it and `libReplacement`. A config with no `target` gets `es2015`, since TypeScript 6 refuses the ES5 it took
+before. The run prints each value it wrote. A config that sets an option TypeScript 6 deprecates, such as `baseUrl` or
 `moduleResolution: node`, keeps it and gets `"ignoreDeprecations": "6.0"`, so your build and `typecheck` still pass.
 TypeScript 7 drops both, so the run names each such option with what to write instead. An option 6 no longer takes at
-all, such as `target: es3`, still fails your build: the run names it and leaves it.
-A file that calls a package it imports with `import * as` keeps building too: your config gets `"esModuleInterop": false`,
-and the run names each such file with what to write before TypeScript 7.
-A config that extends a package you have not installed is named and left too, so install your packages first.
+all, such as `target: es3`, still fails your build: the run names it and leaves it. A file that calls a package it
+imports with `import * as` keeps building too: your config gets `"esModuleInterop": false`, and the run names each such
+file with what to write before TypeScript 7. A config that extends a package you have not installed is named and left
+too, so install your packages first. So is every config where your TypeScript range names no version, such as `latest`,
+and none is installed.
 
 Where your `tsconfig.json` only references others, a script with a bare `tsc -b` is changed to name those, such as `tsc
 -b tsconfig.app.json tsconfig.node.json && vite build`, so `typecheck` covers your tests and a type error in one does
@@ -322,7 +323,8 @@ would strand are yours to port. Otherwise it takes four steps:
    `"ignoreDeprecations": "6.0"` where it needs them, as under `create --existing`, with yours kept as a `.bak`. Where 6
    needs a newer version of the framework, such as Angular 22, `sync` stops before it writes anything. A range that does
    not say which version it installs, such as `latest`, one that lets TypeScript 7 in, such as `>=6`, and a pin in
-   `overrides` or `resolutions` move the same way.
+   `overrides` or `resolutions` move the same way. Where nothing is installed to say which version `latest` was, the run
+   names the `tsconfig*.json` files it could not check.
 4. The other peers `@linteljs/eslint-config` needs that are missing or behind get their own y/N, the root's with those
    behind in its catalog; on yes a missing one is written to `package.json`, one behind is updated where it stands,
    and the `<pm> install` to run is printed.

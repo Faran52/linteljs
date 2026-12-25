@@ -182,6 +182,42 @@ describe('typescriptMoveOf', () => {
     expect(shared).toStrictEqual(single);
   });
 
+  it('names in one notice the configs of every project whose TypeScript nothing says', async () => {
+    const latest = manifestOf({ typescript: 'latest' });
+    const files = {
+      'package.json': manifestOf({}),
+      'apps/web/package.json': latest,
+      'apps/web/tsconfig.json': CONFIG,
+      'packages/core/package.json': latest,
+      'packages/core/tsconfig.json': CONFIG,
+    };
+    const planned = {
+      'apps/web/package.json': OURS,
+      'packages/core/package.json': OURS,
+    };
+    const { changes, notices } = await movedFrom(files, planned, ['apps/web', 'packages/core']);
+
+    expect(changes).toStrictEqual([]);
+
+    expect(notices).toStrictEqual([
+      expect.stringContaining('may matter to apps/web/tsconfig.json, packages/core/tsconfig.json, which'),
+    ]);
+  });
+
+  it('reads the TypeScript installed at the root for a project whose range says none', async () => {
+    const files = {
+      'package.json': manifestOf({ '@types/node': '^26.0.0' }),
+      'node_modules/typescript/package.json': '{ "version": "5.9.3" }',
+      'apps/web/package.json': manifestOf({ typescript: 'latest' }),
+      'apps/web/tsconfig.json': CONFIG,
+    };
+    const move = await movedFrom(files, { 'apps/web/package.json': OURS }, ['apps/web']);
+    const paths = pathsOf(move);
+
+    expect(paths).toStrictEqual(['apps/web/tsconfig.json']);
+    expect(move.notices).not.toContainEqual(expect.stringContaining('Nothing says'));
+  });
+
   it('changes no config that says all TypeScript 6 asks, and none of a single repo on 6', async () => {
     const whole = await movedFrom({
       'package.json': manifestOf({ typescript: '^5.9.0' }),

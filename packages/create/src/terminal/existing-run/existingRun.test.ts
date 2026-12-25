@@ -607,6 +607,22 @@ describe('a project on TypeScript 5', () => {
     expect(repeated).not.toContainEqual(expect.stringContaining('TypeScript 5 took'));
   });
 
+  it('says once that nothing tells which TypeScript its config was for', async () => {
+    await writeFile(join(root, 'package.json'), `${JSON.stringify({ devDependencies: { typescript: 'latest' } })}\n`);
+
+    const deps = depsOf();
+    const again = depsOf();
+
+    await existingRun(YES, questions, deps);
+    await existingRun(YES, questions, again);
+
+    const notices = noticesOf(deps);
+    const repeated = noticesOf(again);
+
+    expect(notices).toContainEqual(expect.stringContaining('may matter to tsconfig.json, which this run could not'));
+    expect(repeated).not.toContainEqual(expect.stringContaining('Nothing says which TypeScript'));
+  });
+
   it('takes TypeScript 6 and them with no question where nothing else crosses a major', async () => {
     const { prompter, messages } = scriptedPrompter({ [REPLACED]: ['yes'] });
     const deps = depsOf({ prompter });

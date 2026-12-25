@@ -34,6 +34,7 @@ import {
 import { prefixOf } from '../../utils/prefixUtils';
 import { requiredMovesOf } from '../../utils/requiredVersionUtils';
 import { trackedPaths } from '../../utils/trackedUtils';
+import { unjudgedNoticesOf } from '../../utils/unjudgedNoticeUtils';
 import { SYNC_UPGRADING } from '../constants';
 
 export interface TypescriptMove {
@@ -107,6 +108,7 @@ export const typescriptMoveOf = async (tree: Tree, world: World, root: string): 
   const stops: string[] = [];
   const changes: WrittenChange[] = [];
   const notices: string[] = [];
+  const unread: string[] = [];
 
   const pin = typescriptPinIn(world);
 
@@ -124,7 +126,11 @@ export const typescriptMoveOf = async (tree: Tree, world: World, root: string): 
     };
     const local: World = new Map([[MANIFEST, JSON.stringify(held)]]);
     const own = trackedIn(tracked, dir);
-    const compiled = await compiledReader(join(root, dir), local, own);
+    const { compiled, unjudged } = await compiledReader(join(root, dir), local, own, root);
+
+    for (const config of unjudged) {
+      unread.push(posix.join(dir, config));
+    }
 
     if (compiled === null) {
       continue;
@@ -159,7 +165,7 @@ export const typescriptMoveOf = async (tree: Tree, world: World, root: string): 
   const move: TypescriptMove = {
     stops,
     changes,
-    notices,
+    notices: [...notices, ...unjudgedNoticesOf(unread)],
   };
 
   return move;

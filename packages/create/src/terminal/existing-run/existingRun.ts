@@ -53,6 +53,7 @@ import {
 } from '../utils/requiredVersionUtils';
 import { runnerCheck } from '../utils/runnerUtils';
 import { trackedPaths } from '../utils/trackedUtils';
+import { unjudgedNoticesOf } from '../utils/unjudgedNoticeUtils';
 
 import {
   EXISTING_MONOREPO,
@@ -242,7 +243,7 @@ export const existingRun = async (
       const sources = sourcesOf(tracked);
       const sourced = sourceRun(tree, sources);
       const tsconfigs = await tsconfigsReader(cwd, sourced);
-      const compiled = await compiledReader(cwd, found, tracked);
+      const { compiled, unjudged } = await compiledReader(cwd, found, tracked);
       const {
         tree: adapted,
         found: configs,
@@ -310,6 +311,7 @@ export const existingRun = async (
           ...uncovered,
           ...refused,
           ...calling,
+          ...unjudgedNoticesOf(unjudged),
           ...manifestNoticesOf(world, merged, said),
           ...emptyGatesOf(adapted, tracked, sources),
           ...releaseAge,

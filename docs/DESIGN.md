@@ -966,15 +966,16 @@ on disk, and `apply/` writes the difference.
   names no version (`isUnjudgedTypescript`) takes ours, since nothing says it is on 6, and so does one that lets 7 in
   (`isOpenTypescript`), as `>=6` does: npm would install the newest, which typescript-eslint refuses. It refuses 6.1
   too, but none is published, so `^6.0.0` is accepted. Which defaults a project on such a range built with is read from
-  `node_modules`. A pin decides what installs whatever the manifest lists, so one the setup refuses takes ours as well
-  (`typescriptPinsRun`, under every `create` and `sync`): npm refuses an override that differs from a direct dependency,
-  so it is our range to the letter. One scoped to another package, one on versions below 6 alone and `$typescript` stay.
-  The other tools of `GATE_NEEDS` stay on a no. All three (`terminal/constants.ts`) list what a run can break by keeping
-  one: Husky 8 takes the bare `husky` of our `prepare`, prints its usage and exits 0, so a kept one keeps its own `husky
-  install` beside ours. A lint plugin has one row, for ESLint 10 or for the peer range of `@linteljs/eslint-config`,
-  whichever asks for more. A package released in step with one the project keeps goes in at that one's release
-  (`RELEASED_WITH`): `@vitest/coverage-v8` by Vitest, `jest-expo` by the Expo SDK, Angular's compiler and build by
-  `@angular/core`, `@react-router/*` by `react-router`.
+  `node_modules`, the workspace's too, and with nothing there the run names the configs it cannot judge
+  (`unjudgedNoticeUtils.ts`). A pin decides what installs whatever the manifest lists, so one the setup refuses takes
+  ours as well (`typescriptPinsRun`, under every `create` and `sync`): npm refuses an override that differs from a
+  direct dependency, so it is our range to the letter. One scoped to another package, one on versions below 6 alone and
+  `$typescript` stay. The other tools of `GATE_NEEDS` stay on a no. All three (`terminal/constants.ts`) list what a run
+  can break by keeping one: Husky 8 takes the bare `husky` of our `prepare`, prints its usage and exits 0, so a kept one
+  keeps its own `husky install` beside ours. A lint plugin has one row, for ESLint 10 or for the peer range of
+  `@linteljs/eslint-config`, whichever asks for more. A package released in step with one the project keeps goes in at
+  that one's release (`RELEASED_WITH`): `@vitest/coverage-v8` by Vitest, `jest-expo` by the Expo SDK, Angular's compiler
+  and build by `@angular/core`, `@react-router/*` by `react-router`.
 - A lint config or plugin in `LINT_ONLY` (`reconcile/merge/package-json/constants.ts`) goes by name and not by version,
   from `dependencies` as well, where some projects list it. Each config has a release whose peer range stops before
   ESLint 10, and no plugin there has a current one that takes it. `eslint-config-next` 16 takes any ESLint from 9, but

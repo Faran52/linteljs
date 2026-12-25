@@ -55,9 +55,12 @@ it.each<[string, World]>([
   ['names no TypeScript', worldOf({})],
   ['has no package.json', new Map()],
 ])('reads nothing where the project %s', async (_, world) => {
-  const compiled = await compiledReader(root, world, ['tsconfig.json']);
+  const read = await compiledReader(root, world, ['tsconfig.json']);
 
-  expect(compiled).toBeNull();
+  expect(read).toStrictEqual({
+    compiled: null,
+    unjudged: [],
+  });
 });
 
 it('reads nothing where a catalog holds the TypeScript, whichever is installed', async () => {
@@ -68,7 +71,7 @@ it('reads nothing where a catalog holds the TypeScript, whichever is installed',
 
   await filesWritten({ 'node_modules/typescript/package.json': '{ "version": "5.9.3" }' });
 
-  const compiled = await compiledReader(root, world, []);
+  const { compiled } = await compiledReader(root, world, []);
 
   expect(compiled).toBeNull();
 });
@@ -85,7 +88,7 @@ it('reads each config and source of the project, and none of a package in it', a
     'tsconfig.json': '{}',
     'tsconfig.linteljs.json': '{}',
   });
-  const compiled = await compiledReader(root, ON_FIVE, [
+  const { compiled } = await compiledReader(root, ON_FIVE, [
     ...tracked,
     'src/deleted.ts',
     'gone/tsconfig.json',
@@ -104,7 +107,7 @@ it('reads the options a config inherits, from a file and from a package', async 
     'node_modules/other/strict.json': '{ "compilerOptions": { "strict": true } }',
     'tsconfig.json': '{ "extends": ["./config/base", "other/strict"], "compilerOptions": { "noEmit": true } }',
   });
-  const compiled = await compiledReader(root, ON_FIVE, tracked);
+  const { compiled } = await compiledReader(root, ON_FIVE, tracked);
   const found = compiled?.configs.get('tsconfig.json');
 
   expect(found?.isWhole).toBe(true);
@@ -128,7 +131,7 @@ it.each([
     'tsconfig.json': text,
   });
 
-  const compiled = await compiledReader(root, ON_FIVE, ['tsconfig.json']);
+  const { compiled } = await compiledReader(root, ON_FIVE, ['tsconfig.json']);
   const found = compiled?.configs.get('tsconfig.json');
 
   expect(found?.isWhole).toBe(false);
@@ -189,9 +192,75 @@ it.each<[string, string, Record<string, string>, boolean]>([
   await filesWritten(files);
 
   const world = worldOf({ typescript: range });
-  const compiled = await compiledReader(root, world, []);
+  const { compiled } = await compiledReader(root, world, []);
 
   expect(compiled !== null).toBe(expected);
+});
+
+it.each<[string, string, Record<string, string>, string[]]>([
+  [
+    'a tag with nothing installed',
+    'latest',
+    {},
+    ['config/tsconfig.json', 'tsconfig.json'],
+  ],
+  [
+    'any version with nothing installed',
+    '*',
+    {},
+    ['config/tsconfig.json', 'tsconfig.json'],
+  ],
+  [
+    'an alias of a tag with nothing installed',
+    'npm:typescript@next',
+    {},
+    ['config/tsconfig.json', 'tsconfig.json'],
+  ],
+  [
+    'a tag with 6 installed',
+    'latest',
+    { [INSTALLED]: '{ "version": "6.0.3" }' },
+    [],
+  ],
+  [
+    'a tag with 5 installed',
+    'latest',
+    { [INSTALLED]: '{ "version": "5.9.3" }' },
+    [],
+  ],
+  [
+    'a floor of 6 with nothing installed',
+    '>=6',
+    {},
+    [],
+  ],
+])('names the configs it cannot judge under %s', async (_, range, files, expected) => {
+  await filesWritten(files);
+
+  const world = worldOf({ typescript: range });
+  const tracked = [
+    'config/tsconfig.json',
+    'tsconfig.json',
+    'tsconfig.linteljs.json',
+    'src/index.ts',
+  ];
+  const { unjudged } = await compiledReader(root, world, tracked);
+
+  expect(unjudged).toStrictEqual(expected);
+});
+
+it('reads the TypeScript installed at the root of a workspace, after the one of the package', async () => {
+  await filesWritten({ [INSTALLED]: '{ "version": "5.9.3" }' });
+
+  const world = worldOf({ typescript: 'latest' });
+  const { compiled: shared } = await compiledReader(join(root, 'packages/core'), world, [], root);
+
+  await filesWritten({ [`packages/core/${INSTALLED}`]: '{ "version": "6.0.3" }' });
+
+  const { compiled: own } = await compiledReader(join(root, 'packages/core'), world, [], root);
+
+  expect(shared).not.toBeNull();
+  expect(own).toBeNull();
 });
 
 it('reads a project a pin holds on 5, whatever it lists', async () => {
@@ -199,7 +268,7 @@ it('reads a project a pin holds on 5, whatever it lists', async () => {
     devDependencies: { typescript: '~6.0.3' },
     overrides: { typescript: '5.9.3' },
   })]]);
-  const compiled = await compiledReader(root, world, []);
+  const { compiled } = await compiledReader(root, world, []);
 
   expect(compiled).not.toBeNull();
 });
@@ -226,7 +295,7 @@ it.each<[string, World, Record<string, string>, boolean]>([
 ])('finds packages of types %s', async (_, world, files, expected) => {
   await filesWritten(files);
 
-  const compiled = await compiledReader(root, world, []);
+  const { compiled } = await compiledReader(root, world, []);
 
   expect(compiled?.hasTypes).toBe(expected);
 });

@@ -22,7 +22,11 @@ import {
   UNLINTED,
 } from '../../run/tsconfig/constants';
 import { typescriptPinIn } from '../../run/typescript-pins/typescriptPinsRun';
-import { isBelow, isOpenTypescript } from '../../run/utils/moveUtils';
+import {
+  isBelow,
+  isOpenTypescript,
+  isUnjudgedTypescript,
+} from '../../run/utils/moveUtils';
 import {
   type Compiled,
   type CompiledConfig,
@@ -34,6 +38,13 @@ import {
 } from '../../utils/catalogUtils';
 import { objectAt } from '../../utils/jsonUtils';
 import { tsconfigOf } from '../../utils/tsconfigUtils';
+
+export interface CompiledRead {
+  // Null where the project is on no TypeScript whose defaults changed since.
+  readonly compiled: Compiled | null;
+  // The configs of a project that nothing says the TypeScript of.
+  readonly unjudged: readonly string[];
+}
 
 type Inherited = Pick<CompiledConfig, 'isWhole' | 'options'>;
 
@@ -146,24 +157,30 @@ const ownOf = (tracked: readonly string[]): string[] => {
 };
 
 // An open range says no version, so what is installed does, and else its lower bound or what an alias names.
-const isOnOlder = async (root: string, range: string): Promise<boolean> => {
+const saidBy = async (range: string, folders: readonly string[]): Promise<string> => {
   if (!isOpenTypescript('typescript', range)) {
-    return isBelow(range, CHANGED_DEFAULTS);
+    return range;
   }
 
-  const text = await readIfPresent(join(root, 'node_modules/typescript', MANIFEST));
-  const { version } = parsedAs(text, isShare) ?? {};
-  const named = range.replace(/^npm:.+@/u, '');
+  for (const folder of folders) {
+    const text = await readIfPresent(join(folder, 'node_modules/typescript', MANIFEST));
+    const { version } = parsedAs(text, isShare) ?? {};
 
-  return isBelow(isString(version) ? version : named, CHANGED_DEFAULTS);
+    if (isString(version)) {
+      return version;
+    }
+  }
+
+  return range.replace(/^npm:.+@/u, '');
 };
 
-// Null where the project is on no TypeScript whose defaults changed since.
+// `workspace` is where a manager may install what the packages of a monorepo share.
 export const compiledReader = async (
   root: string,
   world: World,
   tracked: readonly string[],
-): Promise<Compiled | null> => {
+  workspace = root,
+): Promise<CompiledRead> => {
   const manifestText = textOf(world.get(MANIFEST));
   const manifest = parsedAs(manifestText, isShare) ?? {};
   const packages = {
@@ -175,14 +192,15 @@ export const compiledReader = async (
   const catalogs = catalogsIn(world);
   // The run leaves one its catalog holds where it is.
   const isShared = heldRangeOf(catalogs, 'typescript', range) !== undefined;
-  const isOlder = !isNil(range) && !isShared && await isOnOlder(root, range);
 
-  if (!isOlder) {
-    return null;
+  if (isNil(range) || isShared) {
+    const none: CompiledRead = {
+      compiled: null,
+      unjudged: [],
+    };
+
+    return none;
   }
-
-  const configs = new Map<string, CompiledConfig>();
-  const sources = new Map<string, string>();
 
   const paths = ownOf(tracked)
     .filter((path) => {
@@ -191,6 +209,23 @@ export const compiledReader = async (
     .filter((path) => {
       return path !== TOOLING_TSCONFIG;
     });
+  const said = await saidBy(range, [root, workspace]);
+
+  if (!isBelow(said, CHANGED_DEFAULTS)) {
+    const own = paths
+      .filter((path) => {
+        return COMPILED_CONFIG.test(path);
+      });
+    const newer: CompiledRead = {
+      compiled: null,
+      unjudged: isUnjudgedTypescript('typescript', said) ? own : [],
+    };
+
+    return newer;
+  }
+
+  const configs = new Map<string, CompiledConfig>();
+  const sources = new Map<string, string>();
 
   for (const path of paths) {
     const text = await readIfPresent(join(root, path));
@@ -222,6 +257,10 @@ export const compiledReader = async (
     sources,
     hasTypes,
   };
+  const older: CompiledRead = {
+    compiled,
+    unjudged: [],
+  };
 
-  return compiled;
+  return older;
 };
