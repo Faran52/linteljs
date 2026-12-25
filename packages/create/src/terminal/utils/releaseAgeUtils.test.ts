@@ -22,7 +22,7 @@ const SETTINGS = 'pnpm-workspace.yaml';
 const RULE = 'minimumReleaseAge: 2880\n';
 
 const ADDED = 'pnpm-workspace.yaml now has pnpm install only releases that are two days old. If pnpm refuses '
-  + 'pnpm-lock.yaml over a newer one, run `pnpm clean --lockfile`, which deletes the lockfile and node_modules, and '
+  + 'pnpm-lock.yaml over a newer one, run `pnpm purge --lockfile`, which deletes the lockfile and node_modules, and '
   + 'install again, or wait until that release is two days old.';
 
 const writing = (content: string, kind: 'create' | 'update' = 'update', path = SETTINGS): Change => {

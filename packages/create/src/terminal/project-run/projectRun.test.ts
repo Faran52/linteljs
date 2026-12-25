@@ -27,6 +27,7 @@ import { type Change } from '@reconcile/types';
 import { type RawAnswers } from '@resolve/types';
 import { runSpawn } from '@spawns';
 
+import { RELEASE_AGE_ADDED } from '../constants';
 import { type MainDeps } from '../types';
 
 import { type ProjectRun, projectRun } from './projectRun';
@@ -261,6 +262,23 @@ it('lists what it replaces in a package.json the directory had, once', async () 
   );
 
   expect(changedAgain).toStrictEqual([]);
+});
+
+it('says what to do where pnpm refuses the lockfile the directory had, and only when it adds the rule', async () => {
+  await writeFile(join(root, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\n");
+
+  const first = depsOf();
+  const second = depsOf();
+  const run = singleOf();
+
+  await projectRun(run, first);
+  await projectRun(run, second);
+
+  const said = noticesOf(first);
+  const again = noticesOf(second);
+
+  expect(said).toContain(RELEASE_AGE_ADDED);
+  expect(again).not.toContain(RELEASE_AGE_ADDED);
 });
 
 describe('a run with an outline of its own', () => {

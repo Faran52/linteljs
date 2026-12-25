@@ -271,8 +271,8 @@ removed.
 
 The package manager's file gets a rule that a release waits two days before it installs, unless you have such a rule.
 pnpm holds `pnpm-lock.yaml` to it as well, so where yours has a newer release the next `pnpm install` is refused. Run
-`pnpm clean --lockfile`, which deletes the lockfile and `node_modules`, and install again, or wait until that release is
-two days old. The run says so when it adds the rule to a project with a `pnpm-lock.yaml`.
+`pnpm purge --lockfile`, which deletes the lockfile and `node_modules`, and install again, or wait until that release is
+two days old. The run says so when it adds the rule to a project with a `pnpm-lock.yaml`, and so does `create <name>`.
 
 The packages `@linteljs/eslint-config` replaces go: Prettier and its ESLint packages, `globals`, and what it brings
 itself, `typescript-eslint`, every `@typescript-eslint/*` and `@angular-eslint/*` package, `eslint-plugin-import-x`,

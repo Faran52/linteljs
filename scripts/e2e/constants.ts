@@ -72,7 +72,7 @@ export const INSTALL: Record<PackageManager, string[]> = {
 // What `create --existing` says to run where pnpm refuses a lockfile over a release under two days old.
 export const LOCKFILE_CLEAN: readonly string[] = [
   'pnpm',
-  'clean',
+  'purge',
   '--lockfile',
 ];
 

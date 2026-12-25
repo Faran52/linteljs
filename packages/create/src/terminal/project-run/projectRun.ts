@@ -18,6 +18,7 @@ import { confirm } from '../confirm/confirm';
 import { type Planning, projectPlan } from '../project-plan/projectPlan';
 import { type MainDeps, type Prompter } from '../types';
 import { manifestNoticesOf } from '../utils/manifestNoticeUtils';
+import { releaseAgeNoticesOf } from '../utils/releaseAgeUtils';
 import { staged } from '../utils/stageUtils';
 
 import { pinNoticesOf } from './utils/pinNoticeUtils';
@@ -103,11 +104,13 @@ const approvalOf = async (
 // This run does not look for imports of a package it removes.
 const REMOVED_ADVICE = '. Put back a removed one your code uses';
 
-const wholeOutline = (tree: Tree, world: World): Outline => {
+const wholeOutline = async (tree: Tree, world: World, root: string): Promise<Outline> => {
   const changes = changesRun(tree, world);
+  const manifest = manifestNoticesOf(world, changes, [], REMOVED_ADVICE);
+  const releaseAge = await releaseAgeNoticesOf(root, world, changes);
   const outline: Outline = {
     changes,
-    notices: manifestNoticesOf(world, changes, [], REMOVED_ADVICE),
+    notices: [...manifest, ...releaseAge],
   };
 
   return outline;
@@ -147,7 +150,9 @@ export const projectRun = async (
       return name === added;
     });
   const world = await worldReader(tree, directory);
-  const whole = addition === undefined ? wholeOutline(tree, world) : additionOutline(tree, world, addition.dir);
+  const whole = addition === undefined
+    ? await wholeOutline(tree, world, directory)
+    : additionOutline(tree, world, addition.dir);
   const {
     changes,
     notices,

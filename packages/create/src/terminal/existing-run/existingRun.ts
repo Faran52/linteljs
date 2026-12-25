@@ -41,6 +41,7 @@ import { type MainDeps } from '../types';
 import { uncataloguedOf } from '../utils/heldCatalogUtils';
 import { manifestNoticesOf } from '../utils/manifestNoticeUtils';
 import { recordedRawOf, recordedRead } from '../utils/recordedUtils';
+import { releaseAgeNoticesOf } from '../utils/releaseAgeUtils';
 import {
   askedMovesOf,
   type ChangesTaking,
@@ -68,7 +69,6 @@ import { leftPluginNoticesOf } from './utils/leftPluginUtils';
 import { legacyConfigNoticesOf } from './utils/legacyConfigUtils';
 import { oldLintConfigNoticesOf } from './utils/oldLintConfigUtils';
 import { playwrightNoticesOf } from './utils/playwrightNoticeUtils';
-import { releaseAgeNoticesOf } from './utils/releaseAgeUtils';
 import { setupNoticesOf } from './utils/setupUtils';
 
 export interface Existing {

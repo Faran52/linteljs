@@ -158,8 +158,8 @@ describe('a project with no config of ours', () => {
     const said = noticesOf(first);
     const again = noticesOf(second);
 
-    expect(said).toContainEqual(expect.stringContaining('run `pnpm clean --lockfile`'));
-    expect(again).not.toContainEqual(expect.stringContaining('run `pnpm clean --lockfile`'));
+    expect(said).toContainEqual(expect.stringContaining('run `pnpm purge --lockfile`'));
+    expect(again).not.toContainEqual(expect.stringContaining('run `pnpm purge --lockfile`'));
   });
 
   it('names a 1.x lintel.config.json and leaves it', async () => {
