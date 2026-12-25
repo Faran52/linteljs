@@ -2,7 +2,11 @@ import { isString } from 'es-toolkit';
 
 import { rankOf } from '@utils/versionUtils';
 
-import { type Share, type ShareValue } from '@assemble/utils/shareUtils';
+import {
+  type Share,
+  type ShareValue,
+  stringRecordOf,
+} from '@assemble/utils/shareUtils';
 
 import { type DependencyMoves, type RangeMove } from '../../types';
 import {
@@ -10,7 +14,7 @@ import {
   ESLINT_CONFIG_PEERS,
   LINTELJS_SCOPE,
 } from '../dependencies/constants';
-import { TYPESCRIPT_REFUSED } from '../standard/constants';
+import { TYPESCRIPT_FLOOR, TYPESCRIPT_REFUSED } from '../standard/constants';
 
 export type Ranges = ReadonlyMap<string, string>;
 
@@ -45,6 +49,15 @@ export const isBelow = (range: string, than: string): boolean => {
   const isCeiling = range.startsWith('<');
 
   return isBehind(range, than) || (isCeiling && rankOfRange(range) === rankOfRange(than));
+};
+
+// The TypeScript a package.json lists. One in both fields is on the older where the setup refuses that.
+export const listedTypescriptIn = (manifest: Share): string | undefined => {
+  const { typescript: runtime } = stringRecordOf(manifest, 'dependencies');
+  const { typescript: development } = stringRecordOf(manifest, 'devDependencies');
+  const isOlder = development !== undefined && isBelow(development, TYPESCRIPT_FLOOR);
+
+  return isOlder ? development : runtime ?? development;
 };
 
 // Whether any alternative of a range takes a version from `than` on.

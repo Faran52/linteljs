@@ -1,17 +1,19 @@
 import { join, posix } from 'node:path';
 
 import {
+  mapValues,
   omit,
   pick,
   uniq,
 } from 'es-toolkit';
 
-import { type Share } from '@assemble/utils/shareUtils';
+import { type Share, stringRecordOf } from '@assemble/utils/shareUtils';
 import { entryExists } from '@disk';
 import { compiledReader } from '@reconcile/read/compiled/compiledReader';
 import { MANIFEST } from '@reconcile/run/standard/constants';
 import { movedConfigsOf } from '@reconcile/run/tsconfig/tsconfigRun';
 import { typescriptPinIn } from '@reconcile/run/typescript-pins/typescriptPinsRun';
+import { listedTypescriptIn } from '@reconcile/run/utils/moveUtils';
 import {
   type Compiled,
   type World,
@@ -47,16 +49,26 @@ export interface TypescriptMove {
 // One project's package.json, each `catalog:` read as the range it stands for.
 const manifestAt = (world: World, path: string, catalogs: readonly CatalogEntry[]): Share => {
   const manifest = manifestIn(world, path);
-  const listed = packagesIn(manifest);
-  const packages = Object.entries(listed)
-    .map(([name, range]) => {
-      const entry: [string, string] = [name, heldRangeOf(catalogs, name, range) ?? range];
 
-      return entry;
+  const rangesAt = (field: string): Strings => {
+    const ranges = stringRecordOf(manifest, field);
+
+    return mapValues(ranges, (range, name) => {
+      return heldRangeOf(catalogs, name, range) ?? range;
     });
+  };
+
+  const listed: Share = {
+    dependencies: rangesAt('dependencies'),
+    devDependencies: rangesAt('devDependencies'),
+  };
+  const typescript = listedTypescriptIn(listed);
   const read: Share = {
     ...omit(manifest, ['devDependencies']),
-    dependencies: Object.fromEntries(packages),
+    dependencies: {
+      ...packagesIn(listed),
+      ...(typescript === undefined ? {} : { typescript }),
+    },
   };
 
   return read;

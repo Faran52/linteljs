@@ -63,6 +63,19 @@ it.each<[string, World]>([
   });
 });
 
+it.each([
+  ['~5.9.3', '~6.0.3'],
+  ['~6.0.3', '~5.9.3'],
+])('reads a project that depends on %s and on %s for development', async (runtime, development) => {
+  const manifest = JSON.stringify({
+    dependencies: { typescript: runtime },
+    devDependencies: { typescript: development },
+  });
+  const { compiled } = await compiledReader(root, new Map([['package.json', manifest]]), []);
+
+  expect(compiled).not.toBeNull();
+});
+
 it('reads nothing where a catalog holds the TypeScript, whichever is installed', async () => {
   const world = new Map([
     ...worldOf({ typescript: 'catalog:new' }),

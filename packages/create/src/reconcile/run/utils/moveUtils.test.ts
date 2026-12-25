@@ -15,6 +15,7 @@ import {
   isDefaultCatalog,
   isOpenTypescript,
   isUnjudgedTypescript,
+  listedTypescriptIn,
   rangesOf,
   stepOf,
 } from './moveUtils';
@@ -24,6 +25,48 @@ const ESLINT: RangeMove = {
   from: '^9.0.0',
   to: '^10.4.0',
 };
+
+describe('listedTypescriptIn', () => {
+  it.each<[string | undefined, string | undefined, string | undefined]>([
+    [
+      '~6.0.3',
+      '~5.9.3',
+      '~5.9.3',
+    ],
+    [
+      '~5.9.3',
+      '~6.0.3',
+      '~5.9.3',
+    ],
+    [
+      '~6.0.2',
+      '~6.0.3',
+      '~6.0.2',
+    ],
+    [
+      undefined,
+      '~6.0.3',
+      '~6.0.3',
+    ],
+    [
+      '~6.0.3',
+      undefined,
+      '~6.0.3',
+    ],
+    [
+      undefined,
+      undefined,
+      undefined,
+    ],
+  ])('reads %s and %s for development as %s', (runtime, development, expected) => {
+    const listed = listedTypescriptIn({
+      dependencies: runtime === undefined ? {} : { typescript: runtime },
+      devDependencies: development === undefined ? {} : { typescript: development },
+    });
+
+    expect(listed).toBe(expected);
+  });
+});
 
 describe('isBehind', () => {
   it.each([

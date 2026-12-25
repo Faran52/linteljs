@@ -26,6 +26,7 @@ import {
   isBelow,
   isOpenTypescript,
   isUnjudgedTypescript,
+  listedTypescriptIn,
 } from '../../run/utils/moveUtils';
 import {
   type Compiled,
@@ -187,8 +188,7 @@ export const compiledReader = async (
     ...stringRecordOf(manifest, 'dependencies'),
     ...stringRecordOf(manifest, 'devDependencies'),
   };
-  const { typescript: listed } = packages;
-  const range = typescriptPinIn(world) ?? listed;
+  const range = typescriptPinIn(world) ?? listedTypescriptIn(manifest);
   const catalogs = catalogsIn(world);
   // The run leaves one its catalog holds where it is.
   const isShared = heldRangeOf(catalogs, 'typescript', range) !== undefined;

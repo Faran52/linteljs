@@ -255,6 +255,30 @@ describe('typescriptMoveOf', () => {
     expect(paths).toStrictEqual(['apps/web/tsconfig.json']);
   });
 
+  it.each<[string, Record<string, string>]>([
+    ['dependencies', { typescript: '~5.9.3' }],
+    ['devDependencies', { typescript: '~5.9.3' }],
+    ['devDependencies, by the catalog', { typescript: 'catalog:' }],
+  ])('helps a project on 5 in its %s, and on 6 in the other field', async (name, held) => {
+    const current = {
+      'typescript': '~6.0.3',
+      '@types/node': '^26.0.0',
+    };
+    const isRuntime = name === 'dependencies';
+    const manifest = JSON.stringify({
+      dependencies: isRuntime ? held : current,
+      devDependencies: isRuntime ? current : held,
+    });
+    const move = await movedFrom({
+      'package.json': manifest,
+      [WORKSPACE]: catalogOf('~5.9.3'),
+      'tsconfig.json': CONFIG,
+    }, { 'package.json': OURS }, ['.']);
+    const paths = pathsOf(move);
+
+    expect(paths).toStrictEqual(['tsconfig.json']);
+  });
+
   it('helps a project a pin at the root holds on 5, whatever it lists', async () => {
     const move = await movedFrom({
       'package.json': '{ "overrides": { "typescript": "5.9.3" } }',
