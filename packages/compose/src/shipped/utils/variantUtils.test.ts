@@ -42,7 +42,7 @@ const COUNTS = {
   'vite-react vite.config.ts styling css': 3,
   'vite-react vite.config.ts styling tailwind': 3,
   'vite-react vite.config.ts styling stylex': 3,
-  'vite-react vitest.config.ts': 8,
+  'vite-react vitest.config.ts': 4,
   'astro src/lib/apis/contact/contactEndpoints.test.ts form libraries mocking local': 1,
   'astro src/lib/apis/contact/contactEndpoints.test.ts form libraries mocking msw': 1,
   'astro src/views/contact/ContactPage.test.tsx': 2,
@@ -52,7 +52,7 @@ const COUNTS = {
   'astro astro.config.mjs styling css': 9,
   'astro astro.config.mjs styling tailwind': 9,
   'astro astro.config.mjs styling stylex': 9,
-  'astro vitest.config.ts': 10,
+  'astro vitest.config.ts': 5,
   'astro stylelint.config.js': 10,
   'sveltekit src/lib/apis/contact/contactEndpoints.test.ts mocking local': 1,
   'sveltekit src/lib/apis/contact/contactEndpoints.test.ts form tanstack-form mocking msw': 1,
@@ -83,7 +83,7 @@ const COUNTS = {
   'vite-crx vite.config.ts styling css': 10,
   'vite-crx vite.config.ts styling tailwind': 10,
   'vite-crx vite.config.ts styling stylex': 10,
-  'vite-crx vitest.config.ts': 20,
+  'vite-crx vitest.config.ts': 10,
   'vite-crx stylelint.config.js': 10,
 };
 
