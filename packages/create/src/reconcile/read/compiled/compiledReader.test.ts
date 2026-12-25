@@ -192,6 +192,20 @@ it('reads an output folder named from that of the config', async () => {
   expect(found?.options).toStrictEqual({ outDir: 'e2e/dist' });
 });
 
+it('reads an inherited one named so from that of the config that extends, through each between', async () => {
+  const tracked = await filesWritten({
+    'config/base.json': '{ "compilerOptions": { "outDir": "${configDir}/dist" } }',
+    'config/lib/tsconfig.json': '{ "extends": "../base.json" }',
+    'app/tsconfig.json': '{ "extends": "../config/lib/tsconfig.json" }',
+  });
+  const { compiled } = await compiledReader(root, ON_FIVE, tracked);
+  const app = compiled?.configs.get('app/tsconfig.json');
+  const lib = compiled?.configs.get('config/lib/tsconfig.json');
+
+  expect(app?.options).toStrictEqual({ outDir: 'app/dist' });
+  expect(lib?.options).toStrictEqual({ outDir: 'config/lib/dist' });
+});
+
 const INSTALLED = 'node_modules/typescript/package.json';
 
 it.each<[string, string, Record<string, string>, boolean]>([

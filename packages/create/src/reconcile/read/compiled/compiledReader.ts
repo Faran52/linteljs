@@ -76,7 +76,8 @@ const candidatesOf = (from: string, base: string): string[] => {
     });
 };
 
-const optionsAt = (path: string, config: Share): Share => {
+// `${configDir}` in one that others extend is the folder of the config read, `reader`.
+const optionsAt = (path: string, config: Share, reader: string): Share => {
   const options = objectAt(config, 'compilerOptions', path);
   const { outDir } = options;
 
@@ -84,7 +85,8 @@ const optionsAt = (path: string, config: Share): Share => {
     return options;
   }
 
-  const folder = posix.dirname(path);
+  const from = CONFIG_DIR.test(outDir) ? reader : path;
+  const folder = posix.dirname(from);
   const local = outDir.replace(CONFIG_DIR, '');
   const located: Share = {
     ...options,
@@ -119,12 +121,13 @@ const baseOf = async (root: string, from: string, named: string): Promise<Base |
   return null;
 };
 
-// `seen` holds the configs that led here, since configs may extend each other.
+// `seen` holds the configs that led here, the one read last, since configs may extend each other.
 const inheritedBy = async (root: string, { path, config }: Base, ...seen: string[]): Promise<Inherited> => {
   const { extends: named } = config;
   const bases = [named]
     .flat()
     .filter(isString);
+  const reader = seen.at(-1) ?? path;
   let options: Share = {};
   let isWhole = true;
 
@@ -144,7 +147,7 @@ const inheritedBy = async (root: string, { path, config }: Base, ...seen: string
   const all: Inherited = {
     options: {
       ...options,
-      ...optionsAt(path, config),
+      ...optionsAt(path, config, reader),
     },
     isWhole,
   };
