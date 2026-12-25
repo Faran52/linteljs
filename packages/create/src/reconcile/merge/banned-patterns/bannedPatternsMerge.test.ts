@@ -42,6 +42,8 @@ const COMMENTED_IMPORT = "// import { BASE_SKIPPED } from './utils/bannedPattern
 
 const UNIMPORTED = `${COMMENTED_IMPORT}${SHIPPED.replace('  BASE_SKIPPED,\n', '')}`;
 
+const IMPORTED_ELSEWHERE = `import { BASE_SKIPPED } from './own.ts';\n${UNIMPORTED}`;
+
 const OTHER_IMPORTING = SHIPPED.replace('  checkBanned,\n', '  checkBanned,\n  OTHER_SKIPPED,\n');
 
 const SPREADING = 'const PROJECT_SKIPPED: string[] = [...BASE_SKIPPED];';
@@ -148,6 +150,7 @@ ${SKIPPED}`;
     ['adds to a list later', `${SHIPPED}\nPROJECT_SKIPPED.push('src/legacy.ts');\n`],
     ['spreads an import ours does not make', fileOf(NO_BANNED, SPREADING_OTHER, OTHER_IMPORTING)],
     ['spreads a const of its own beside a commented import', fileOf(NO_BANNED, SPREADING, UNIMPORTED)],
+    ['spreads a const of another file', fileOf(NO_BANNED, SPREADING, IMPORTED_ELSEWHERE)],
     ['calls a directive of its own', `const directive = mine;\n${fileOf(CALLING)}`],
   ])('answers null for a file that %s', (_reason, current) => {
     const merged = bannedPatternsMerge(current, SHIPPED);

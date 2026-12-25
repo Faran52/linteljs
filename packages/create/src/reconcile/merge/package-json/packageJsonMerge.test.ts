@@ -257,6 +257,86 @@ describe('packageJsonMerge', () => {
     expect(merged).toBe(expected);
   });
 
+  it.each<[string, readonly string[]]>([
+    ['Airbnb', [
+      'eslint-config-airbnb',
+      'eslint-config-airbnb-base',
+      'eslint-config-airbnb-typescript',
+      'eslint-config-airbnb-typescript-prettier',
+      'eslint-plugin-jsx-a11y',
+    ]],
+    ['Standard', [
+      'eslint-config-semistandard',
+      'eslint-config-standard',
+      'eslint-config-standard-jsx',
+      'eslint-config-standard-react',
+      'eslint-config-standard-with-typescript',
+    ]],
+    ['Vue', [
+      '@vue/eslint-config-airbnb',
+      '@vue/eslint-config-airbnb-with-typescript',
+      '@vue/eslint-config-standard',
+      '@vue/eslint-config-standard-with-typescript',
+      'eslint-plugin-vitest',
+    ]],
+    ['Nuxt', [
+      '@nuxt/eslint-config',
+      '@nuxtjs/eslint-config',
+      '@nuxtjs/eslint-config-typescript',
+    ]],
+    ['React', [
+      '@remix-run/eslint-config',
+      'eslint-config-preact',
+      'eslint-config-react-app',
+      'eslint-plugin-flowtype',
+    ]],
+    ['React Native', [
+      '@react-native/eslint-config',
+      'eslint-config-expo',
+      'eslint-plugin-ft-flow',
+      'eslint-plugin-react-native',
+      'eslint-plugin-react-native-a11y',
+    ]],
+    ['Rush or Shopify', [
+      '@rushstack/eslint-config',
+      '@rushstack/eslint-plugin',
+      '@shopify/eslint-plugin',
+    ]],
+    ['RxJS', [
+      'eslint-plugin-deprecation',
+      'eslint-plugin-etc',
+      'eslint-plugin-rxjs',
+      'eslint-plugin-rxjs-angular',
+    ]],
+    ['strict TypeScript', [
+      'eslint-config-canonical',
+      'eslint-config-hardcore',
+      'eslint-config-wesbos',
+      'eslint-plugin-sonarjs',
+      'eslint-plugin-typescript-sort-keys',
+      'eslint-plugin-unused-imports',
+    ]],
+  ])('drops the lint packages of a %s project that ESLint 10 or ours leaves no place for', (_, names) => {
+    const entries = names
+      .map((name) => {
+        const entry: [string, string] = [name, '^1.0.0'];
+
+        return entry;
+      });
+    const merged = mergeOf(textOf({
+      dependencies: {
+        ...Object.fromEntries(entries),
+        ky: '^1.0.0',
+      },
+    }), textOf({ private: true }));
+    const expected = textOf({
+      dependencies: { ky: '^1.0.0' },
+      private: true,
+    });
+
+    expect(merged).toBe(expected);
+  });
+
   it('drops what the lint config brings itself, but for a package of its scopes the Tree lists', () => {
     const merged = mergeOf(textOf({
       dependencies: {
@@ -295,6 +375,18 @@ describe('packageJsonMerge', () => {
 `);
   });
 
+  it('keeps a lint package the Tree lists in dependencies, in its place', () => {
+    const own = textOf({
+      dependencies: {
+        '@typescript-eslint/utils': '^8.0.0',
+        'ky': '^1.0.0',
+      },
+    });
+    const merged = mergeOf(own, textOf({ dependencies: { '@typescript-eslint/utils': '^8.0.0' } }));
+
+    expect(merged).toBe(own);
+  });
+
   it('drops the superseded devDependencies when the Tree lists none', () => {
     const merged = mergeOf(textOf({ devDependencies: { globals: '^16.0.0' } }), textOf({ private: true }));
     const expected = textOf({
@@ -316,6 +408,25 @@ describe('packageJsonMerge', () => {
     });
 
     expect(merged).toBe(expected);
+  });
+
+  it('adds no TypeScript to a field that lists none', () => {
+    const merged = mergeOf(textOf({ dependencies: { ky: '^1.0.0' } }), textOf({
+      devDependencies: { typescript: '~6.0.3' },
+    }));
+    const expected = textOf({
+      dependencies: { ky: '^1.0.0' },
+      devDependencies: { typescript: '~6.0.3' },
+    });
+
+    expect(merged).toBe(expected);
+  });
+
+  it('keeps the TypeScript of a project where the Tree lists none', () => {
+    const own = textOf({ devDependencies: { typescript: '~6.0.3' } });
+    const merged = mergeOf(own, textOf({ devDependencies: {} }));
+
+    expect(merged).toBe(own);
   });
 
   it('takes the Tree value where the project value has another shape', () => {
