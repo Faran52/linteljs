@@ -254,7 +254,7 @@ answer Yes. TypeScript 6 is required, so the run takes it whichever way you answ
 question says so. Where it needs a newer version of the framework your app is written in, such as Angular 22, a no stops
 the run before it writes anything. A TypeScript above 6.0 comes down to it the same way. A `catalog:` range that stands
 for one of those becomes a range of its own in `package.json`. So does a TypeScript range that does not say which version
-it installs, such as `latest`, `<6` or a named catalog. A pin on `typescript` in `overrides`, `resolutions` or
+it installs, such as `latest` or `<6`. A pin on `typescript` in `overrides`, `resolutions` or
 `pnpm.overrides`, or under `overrides` in `pnpm-workspace.yaml`, moves to our range where it would install another, and
 the run names each one. A pin for one package alone, such as `knip>typescript`, stays. The lint config needs ESLint 10, so `check` fails on a
 kept ESLint 9, and `prepare` runs the bare `husky`, which installs no commit hook on a kept Husky 8. `--yes` asks
@@ -312,10 +312,11 @@ would strand are yours to port. Otherwise it takes four steps:
    the `AGENTS.md` it imports; with any other text, or beside an `AGENTS.md` that stays, it is never touched. The
    folders of `plugins/linteljs/` this empties go too. No other file or folder is ever deleted.
 2. The `@linteljs/*` versions in `package.json` that are missing or behind are shown as a table, then a y/N. A range
-   that is not a version, such as `workspace:*` or `catalog:`, is never moved. In a pnpm or Bun monorepo the version
-   behind `catalog:` is in the root's catalog, so the root's own table shows the ones behind there too, and on yes
-   they change in `pnpm-workspace.yaml`, or in `workspaces.catalog` of the root `package.json` on Bun. Only those
-   versions change in the catalog, and a named catalog (`catalogs`) is never touched.
+   that is not a version, such as `workspace:*`, is never moved. The version behind a `catalog:` is in a catalog of the
+   root, so the root's own table shows the ones behind there too, and on yes they change in `pnpm-workspace.yaml`,
+   `.yarnrc.yml`, or the root `package.json` on Bun. Only those versions change there. One in a named catalog
+   (`catalogs`) changes where a `package.json` takes that package from it. An entry that is a YAML alias gets the
+   version itself, and the anchor stays.
 3. TypeScript below 6 moves to 6 without a question, in each `package.json` or in the catalog that holds it, and the run
    says so. Each `tsconfig*.json` of a project it moves gets what TypeScript 5 took by itself and
    `"ignoreDeprecations": "6.0"` where it needs them, as under `create --existing`, with yours kept as a `.bak`. Where 6

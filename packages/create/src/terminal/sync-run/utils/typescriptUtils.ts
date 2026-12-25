@@ -12,17 +12,19 @@ import { compiledReader } from '@reconcile/read/compiled/compiledReader';
 import { MANIFEST } from '@reconcile/run/standard/constants';
 import { movedConfigsOf } from '@reconcile/run/tsconfig/tsconfigRun';
 import { typescriptPinIn } from '@reconcile/run/typescript-pins/typescriptPinsRun';
-import { isDefaultCatalog, type Ranges } from '@reconcile/run/utils/moveUtils';
 import {
   type Compiled,
   type World,
   type WrittenChange,
 } from '@reconcile/types';
-import { catalogRangesIn } from '@reconcile/utils/workspaceCatalogUtils';
+import {
+  type CatalogEntry,
+  catalogsIn,
+  heldRangeOf,
+} from '@reconcile/utils/catalogUtils';
 
 import { type Tree } from '../../../verify/constants';
 import { TYPESCRIPT } from '../../constants';
-import { uncataloguedOf } from '../../utils/heldCatalogUtils';
 import {
   manifestIn,
   packagesIn,
@@ -30,7 +32,7 @@ import {
   type Strings,
 } from '../../utils/manifestUtils';
 import { prefixOf } from '../../utils/prefixUtils';
-import { isFloorMissed, requiredMovesOf } from '../../utils/requiredVersionUtils';
+import { requiredMovesOf } from '../../utils/requiredVersionUtils';
 import { trackedPaths } from '../../utils/trackedUtils';
 import { SYNC_UPGRADING } from '../constants';
 
@@ -41,24 +43,13 @@ export interface TypescriptMove {
   readonly notices: readonly string[];
 }
 
-// A single repo is planned with no catalog, so one of its own that holds TypeScript 5 gives way to a range.
-export const ownRangeOf = (tree: Tree, world: World): World => {
-  const planned = catalogRangesIn(plannedWorldOf(tree));
-  const held = catalogRangesIn(world)
-    .get(TYPESCRIPT);
-  const isLeft = planned.has(TYPESCRIPT) || held === undefined || !isFloorMissed(held);
-
-  return isLeft ? world : uncataloguedOf(world, held);
-};
-
 // One project's package.json, each `catalog:` read as the range it stands for.
-const manifestAt = (world: World, path: string, catalog: Ranges): Share => {
+const manifestAt = (world: World, path: string, catalogs: readonly CatalogEntry[]): Share => {
   const manifest = manifestIn(world, path);
   const listed = packagesIn(manifest);
   const packages = Object.entries(listed)
     .map(([name, range]) => {
-      const shared = isDefaultCatalog(range) ? catalog.get(name) : undefined;
-      const entry: [string, string] = [name, shared ?? range];
+      const entry: [string, string] = [name, heldRangeOf(catalogs, name, range) ?? range];
 
       return entry;
     });
@@ -100,9 +91,9 @@ const trackedIn = (tracked: readonly string[], dir: string): string[] => {
 // What each project below TypeScript 6 asks for to move to it: its configs, or a framework only the user can move.
 export const typescriptMoveOf = async (tree: Tree, world: World, root: string): Promise<TypescriptMove> => {
   const offered = plannedWorldOf(tree);
-  const plannedCatalog = catalogRangesIn(offered);
-  const catalog = catalogRangesIn(world);
-  const shared = packagesIn(manifestAt(world, MANIFEST, catalog));
+  const plannedCatalogs = catalogsIn(offered);
+  const catalogs = catalogsIn(world);
+  const shared = packagesIn(manifestAt(world, MANIFEST, catalogs));
   const hasTypesInstalled = await entryExists(join(root, 'node_modules/@types'));
   const isTypedAtRoot = hasTypesInstalled || Object.keys(shared)
     .some((name) => {
@@ -121,7 +112,7 @@ export const typescriptMoveOf = async (tree: Tree, world: World, root: string): 
 
   for (const dir of uniq([...dirs, '.'])) {
     const path = posix.join(dir, MANIFEST);
-    const manifest = manifestAt(world, path, catalog);
+    const manifest = manifestAt(world, path, catalogs);
     const dependencies: Strings = {
       ...pick(shared, [TYPESCRIPT]),
       ...packagesIn(manifest),
@@ -140,7 +131,7 @@ export const typescriptMoveOf = async (tree: Tree, world: World, root: string): 
     }
 
     const prefix = prefixOf(dir);
-    const planned = manifestAt(offered, path, plannedCatalog);
+    const planned = manifestAt(offered, path, plannedCatalogs);
     const stop = stopOf(dependencies, packagesIn(planned));
 
     if (stop !== null) {

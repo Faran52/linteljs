@@ -71,7 +71,8 @@
   },
   "dependencies": {
     "@inquirer/prompts": "^10.0.2",
-    "es-toolkit": "catalog:"
+    "es-toolkit": "catalog:",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@linteljs/eslint-config": "workspace:*",

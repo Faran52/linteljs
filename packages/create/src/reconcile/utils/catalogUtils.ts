@@ -1,89 +1,132 @@
-import { unquoted } from './listUtils';
+import {
+  isNil,
+  isString,
+  sortBy,
+  uniqBy,
+} from 'es-toolkit';
 
-export interface EntryLine {
-  // Its place among the file's lines.
-  readonly index: number;
+import { textOf } from '@utils/contentUtils';
+
+import { type ShareValue } from '@assemble/utils/shareUtils';
+
+import { type Ranges } from '../run/utils/moveUtils';
+import { type RangeEntry, type World } from '../types';
+
+import { jsonEntriesOf } from './jsonUtils';
+import { yamlEntriesOf } from './yamlUtils';
+
+// One package's version in a catalog.
+export interface CatalogEntry extends RangeEntry {
+  readonly catalog: string;
   readonly name: string;
-  // As the file spells it, quotes included.
-  readonly range: string;
-  readonly before: string;
-  readonly after: string;
 }
 
-// Down to the range, the space before it included.
-const ENTRY_KEY = /^\s+(?:'[^']*'|"[^"]*"|[^\s"'#:][^\s:]*)\s*:\s+/u;
+export interface EntryMove {
+  readonly entry: RangeEntry;
+  readonly to: string;
+}
 
-const ENTRY_RANGE = /^(?:'[^']*'|"[^"]*"|[^\s"'#][^#]*)/u;
+const DEFAULT = 'default';
 
-const entryLineOf = (line: string, index: number): EntryLine | null => {
-  const before = ENTRY_KEY.exec(line)?.[0];
+// A package.json may still hold one for Bun that pnpm and Yarn never read, so theirs come last and win.
+const CATALOG_FILES = [
+  'package.json',
+  'pnpm-workspace.yaml',
+  '.yarnrc.yml',
+];
 
-  if (before === undefined) {
-    return null;
+const catalogKeysOf = ([first, ...rest]: readonly string[]): readonly string[] => {
+  if (first === 'catalog') {
+    const keys = [DEFAULT, ...rest];
+
+    return keys;
   }
 
-  const value = line.slice(before.length);
-  const range = ENTRY_RANGE
-    .exec(value)?.[0]
-    .trimEnd();
-
-  if (range === undefined) {
-    return null;
-  }
-
-  const key = before
-    .trim()
-    .slice(0, -1)
-    .trimEnd();
-  const found: EntryLine = {
-    index,
-    name: unquoted(key),
-    range,
-    before,
-    after: value.slice(range.length),
-  };
-
-  return found;
+  return first === 'catalogs' ? rest : [];
 };
 
-// The entries of a top-level block, one per line.
-export const entryLinesOf = (text: string, block: string): EntryLine[] => {
-  const found: EntryLine[] = [];
-  const heading = new RegExp(String.raw`^(?<quote>["']?)${block}\k<quote>\s*:`, 'u');
-  let isInside = false;
+export const catalogEntriesIn = (text: string, path: string): CatalogEntry[] => {
+  const isJson = path.endsWith('.json');
+  const entries = isJson ? jsonEntriesOf(text) : yamlEntriesOf(text, path);
 
-  for (const [index, line] of text
-    .split('\n')
-    .entries()) {
-    if (/^[^\s#]/u.test(line)) {
-      isInside = heading.test(line);
-    }
+  return entries
+    .flatMap((entry) => {
+      const { keys } = entry;
+      // Bun reads them beside its workspace globs too.
+      const own = isJson && keys[0] === 'workspaces' ? keys.slice(1) : keys;
+      const [catalog, name] = catalogKeysOf(own);
 
-    const entry = isInside ? entryLineOf(line, index) : null;
+      if (isNil(catalog) || isNil(name)) {
+        return [];
+      }
 
-    if (entry !== null) {
-      found.push(entry);
-    }
-  }
+      const read: CatalogEntry = {
+        ...entry,
+        catalog,
+        name,
+      };
 
-  return found;
+      return read;
+    });
 };
 
-// `catalogs` is another key.
-export const catalogLinesOf = (text: string): EntryLine[] => {
-  return entryLinesOf(text, 'catalog');
+// What the catalogs of the workspace hold, whichever manager reads them.
+export const catalogsIn = (world: World): CatalogEntry[] => {
+  return CATALOG_FILES
+    .flatMap((path) => {
+      const text = textOf(world.get(path));
+
+      return catalogEntriesIn(text, path);
+    });
 };
 
-// The line with another range, in the quotes the file gives it.
-export const movedLineOf = ({
-  range,
-  before,
-  after,
-}: EntryLine, to: string): string => {
-  const moved = range
-    .replace(unquoted(range), () => {
-      return to;
+export const defaultRangesOf = (entries: readonly CatalogEntry[]): Ranges => {
+  const ranges = entries
+    .flatMap(({
+      catalog,
+      name,
+      range,
+    }) => {
+      const entry: [string, string][] = catalog === DEFAULT ? [[name, range]] : [];
+
+      return entry;
     });
 
-  return `${before}${moved}${after}`;
+  return new Map(ranges);
+};
+
+// The catalog a range names, undefined where it names none.
+export const catalogNamed = (range: ShareValue | undefined): string | undefined => {
+  const named = isString(range) ? /^catalog:(?<name>.*)$/u.exec(range)?.groups?.['name'] : undefined;
+
+  return named === '' ? DEFAULT : named;
+};
+
+// The range a `catalog:` stands for, undefined where the range is no such one or its catalog lacks the name.
+export const heldRangeOf = (
+  entries: readonly CatalogEntry[],
+  name: string,
+  range: ShareValue | undefined,
+): string | undefined => {
+  const catalog = catalogNamed(range);
+
+  return entries
+    .findLast((entry) => {
+      return entry.catalog === catalog && entry.name === name;
+    })
+    ?.range;
+};
+
+// The text with each range replaced where it stands, and every other byte kept. Catalogs may share a place.
+export const movedText = (text: string, moves: readonly EntryMove[]): string => {
+  const placed = uniqBy(moves, ({ entry }) => {
+    return entry.start;
+  });
+
+  return sortBy(placed, [({ entry }) => {
+    return entry.start;
+  }])
+    .reduceRight((moved, { entry: { start, end }, to }) => {
+      return `${moved.slice(0, start)}${to}${moved.slice(end)}`;
+    }, text);
 };

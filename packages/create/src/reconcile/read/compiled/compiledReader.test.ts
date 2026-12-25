@@ -60,6 +60,19 @@ it.each<[string, World]>([
   expect(compiled).toBeNull();
 });
 
+it('reads nothing where a catalog holds the TypeScript, whichever is installed', async () => {
+  const world = new Map([
+    ...worldOf({ typescript: 'catalog:new' }),
+    ['pnpm-workspace.yaml', 'catalogs:\n  new:\n    typescript: ~6.0.2\n'],
+  ]);
+
+  await filesWritten({ 'node_modules/typescript/package.json': '{ "version": "5.9.3" }' });
+
+  const compiled = await compiledReader(root, world, []);
+
+  expect(compiled).toBeNull();
+});
+
 it('reads each config and source of the project, and none of a package in it', async () => {
   const tracked = await filesWritten({
     'broken/tsconfig.json': 'broken',

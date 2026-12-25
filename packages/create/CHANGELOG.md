@@ -53,8 +53,8 @@ when a version's change lives in a sibling it is described there instead:
     yours; one that held linteljs's alone is deleted. A `CLAUDE.md` that says only `@AGENTS.md` goes with the
     `AGENTS.md` it imports.
   - The `@linteljs/*` versions missing or behind are shown as a table, then a y/N. The `@linteljs/eslint-config` peers
-    and `jiti` missing or behind get their own y/N, then the `<pm> install` to run is printed. In a pnpm or Bun
-    monorepo the root's tables also show the ones behind in the root catalog, and only those versions change there.
+    and `jiti` missing or behind get their own y/N, then the `<pm> install` to run is printed. The
+    root's tables also show the ones behind in a catalog, and only those versions change there.
   - A missing ESLint config is written. One that differs gets a y/N that moves it to the first free `.bak`,
     `.bak.1` and so on, then writes `eslint.config.ts`.
   - `--yes` accepts every step. Without a terminal and without `--yes`, a step writes nothing, says so on stderr,
@@ -275,11 +275,14 @@ when a version's change lives in a sibling it is described there instead:
   `pnpm-workspace.yaml` and the `ignoredBuiltDependencies` it drops. A range that becomes `catalog:` shows the version
   the catalog holds.
 - `sync` moves a project below TypeScript 6 to 6 whatever its other questions are answered, in its `package.json` or the
-  one catalog range a monorepo shares, and helps the `tsconfig*.json` files of each project the same way. Where 6 needs
+  catalog that holds it, and helps the `tsconfig*.json` files of each project the same way. Where 6 needs
   a newer major of a framework, it stops before any write.
 - `--existing` and `sync` move a pin on `typescript` in `overrides`, `resolutions` or pnpm's `overrides` that would
   install a TypeScript the setup cannot take, and name each one. A TypeScript range that does not say which version it
-  installs (`latest`, `<6`, an alias, a named catalog) takes ours too, and Yarn's catalog is read as pnpm's is.
+  installs (`latest`, `<6`, an alias) takes ours too.
+- Every catalog of pnpm, Yarn and Bun is read, the default and the named ones, in every way YAML can write one, and
+  `sync` moves a version in the catalog that holds it, with your quotes, spacing and comments kept. A
+  `pnpm-workspace.yaml` or `.yarnrc.yml` that is not valid YAML stops the run before any write.
 - `--existing` points `lint:types`, `lint:css` and the coverage at the folders that hold your source, where they only read
   `src/`, and says so where one would check nothing.
 - `--project <name>`, up to 20 times, writes a monorepo in one run: the answer flags after a `--project` apply to
@@ -367,7 +370,7 @@ when a version's change lives in a sibling it is described there instead:
 - A scoped override reaches every manager: `overrides` in `package.json` for npm and Bun, `resolutions` for Yarn,
   `pnpm-workspace.yaml` for pnpm. An Expo project with Tailwind needs its `lightningcss` pin to build. Bun reads a
   scoped override from 1.4.0; an older one warns and installs without it.
-- `es-toolkit` joins `@inquirer/prompts`, now 10, as a runtime dependency of this package.
+- `es-toolkit` and `yaml` join `@inquirer/prompts`, now 10, as the runtime dependencies of this package.
 - The emitted agent instructions say each thing once: `CLAUDE.md`, `AGENTS.md`, Copilot's and Cursor's always-on
   file carry the gate and the git rules, and the plugin `SKILL.md` only routes a change to its reference. The rule
   files drop their "shipped verbatim" note.

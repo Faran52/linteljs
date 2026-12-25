@@ -28,6 +28,10 @@ import {
   type CompiledConfig,
   type World,
 } from '../../types';
+import {
+  catalogsIn,
+  heldRangeOf,
+} from '../../utils/catalogUtils';
 import { objectAt } from '../../utils/jsonUtils';
 import { tsconfigOf } from '../../utils/tsconfigUtils';
 
@@ -168,7 +172,10 @@ export const compiledReader = async (
   };
   const { typescript: listed } = packages;
   const range = typescriptPinIn(world) ?? listed;
-  const isOlder = !isNil(range) && await isOnOlder(root, range);
+  const catalogs = catalogsIn(world);
+  // The run leaves one its catalog holds where it is.
+  const isShared = heldRangeOf(catalogs, 'typescript', range) !== undefined;
+  const isOlder = !isNil(range) && !isShared && await isOnOlder(root, range);
 
   if (!isOlder) {
     return null;

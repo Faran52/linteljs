@@ -1,8 +1,12 @@
 import { isEmptyObject, isNotNil } from 'es-toolkit';
 
 import { type World } from '@reconcile/types';
+import {
+  catalogNamed,
+  catalogsIn,
+  heldRangeOf,
+} from '@reconcile/utils/catalogUtils';
 import { listedIn, pinsOf } from '@reconcile/utils/pinUtils';
-import { catalogRangesIn } from '@reconcile/utils/workspaceCatalogUtils';
 
 import { type Tree } from '../../../verify/constants';
 
@@ -13,7 +17,7 @@ export const pinNoticesOf = ({ projects }: Tree, world: World, added: string): s
       return dir === added;
     });
   const pins = addition === undefined ? {} : pinsOf(addition);
-  const catalog = catalogRangesIn(world);
+  const catalogs = catalogsIn(world);
   const lines = projects
     .filter((project) => {
       const own = pinsOf(project);
@@ -25,7 +29,7 @@ export const pinNoticesOf = ({ projects }: Tree, world: World, added: string): s
       const moves = Object.entries(pins)
         .map(([name, pin]) => {
           const { [name]: range } = listed;
-          const held = range === 'catalog:' ? catalog.get(name) : range;
+          const held = catalogNamed(range) === undefined ? range : heldRangeOf(catalogs, name, range);
 
           return held === undefined || held === pin ? null : `${name} ${held} -> ${pin}`;
         })

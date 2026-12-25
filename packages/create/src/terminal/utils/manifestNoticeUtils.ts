@@ -17,11 +17,16 @@ import {
 import { UNITED } from '@reconcile/merge/package-json/constants';
 import { supersededIn } from '@reconcile/merge/pnpm-workspace/pnpmWorkspaceMerge';
 import { MANIFEST } from '@reconcile/run/standard/constants';
-import { isDefaultCatalog, type Ranges } from '@reconcile/run/utils/moveUtils';
 import { type Change, type World } from '@reconcile/types';
+import {
+  catalogEntriesIn,
+  type CatalogEntry,
+  catalogsIn,
+  defaultRangesOf,
+  heldRangeOf,
+} from '@reconcile/utils/catalogUtils';
 import { jsonObjectOf } from '@reconcile/utils/jsonUtils';
-import { catalogRangesIn, pnpmCatalogIn } from '@reconcile/utils/workspaceCatalogUtils';
-import { contentAfter } from '@reconcile/utils/worldUtils';
+import { worldAfter } from '@reconcile/utils/worldUtils';
 
 import { PNPM_SETTINGS } from '../constants';
 
@@ -34,18 +39,18 @@ const shownOf = (value: ShareValue): string => {
 };
 
 // `catalog:` with the version it stands for.
-const nowOf = (name: string, now: ShareValue | undefined, catalogOf: () => Ranges): string => {
+const nowOf = (name: string, now: ShareValue | undefined, catalogs: readonly CatalogEntry[]): string => {
   if (now === undefined) {
     return 'removed';
   }
 
-  const held = isDefaultCatalog(now) ? catalogOf().get(name) : undefined;
+  const held = heldRangeOf(catalogs, name, now);
   const shown = shownOf(now);
 
   return held === undefined ? shown : `${shown} (${held})`;
 };
 
-const linesOf = (before: Share, after: Share, catalogOf: () => Ranges, at = ''): string[] => {
+const linesOf = (before: Share, after: Share, catalogs: readonly CatalogEntry[], at = ''): string[] => {
   return Object.entries(before)
     .flatMap(([key, value]) => {
       const path = `${at}${key}`;
@@ -54,18 +59,18 @@ const linesOf = (before: Share, after: Share, catalogOf: () => Ranges, at = ''):
       if (isShare(value)) {
         const inner = recordOf(now);
 
-        return linesOf(value, inner, catalogOf, `${path}.`);
+        return linesOf(value, inner, catalogs, `${path}.`);
       }
 
-      const shown = nowOf(key, now, catalogOf);
+      const shown = nowOf(key, now, catalogs);
       const lines = isEqual(value, now) ? [] : [`${path}: ${shownOf(value)} -> ${shown}`];
 
       return lines;
     });
 };
 
-const noticeOf = (title: string, before: Share, after: Share, catalogOf: () => Ranges): string[] => {
-  const lines = linesOf(before, after, catalogOf);
+const noticeOf = (title: string, before: Share, after: Share, catalogs: readonly CatalogEntry[]): string[] => {
+  const lines = linesOf(before, after, catalogs);
   const notice = [`${title}:`, ...lines].join('\n    ');
   const notices = lines.length === 0 ? [] : [notice];
 
@@ -109,24 +114,13 @@ const fieldsOf = (manifest: Share, said: ReadonlySet<string>): Share => {
 // What the merge may replace or drop of pnpm's settings.
 const settingsOf = (text: string): Share => {
   const superseded = supersededIn(text, PNPM_SETTINGS);
-  const catalog = pnpmCatalogIn(text);
+  const catalog = defaultRangesOf(catalogEntriesIn(text, PNPM_SETTINGS));
   const settings: Share = {
     catalog: Object.fromEntries(catalog),
     ...(superseded === undefined ? {} : { ignoredBuiltDependencies: superseded }),
   };
 
   return settings;
-};
-
-const worldAfter = (world: World, changes: readonly Change[]): World => {
-  const written = changes
-    .map(({ path }) => {
-      const entry: [string, string] = [path, contentAfter(world, changes, path)];
-
-      return entry;
-    });
-
-  return new Map([...world, ...written]);
 };
 
 // What the merge changed of the project's own in each package.json and in pnpm's settings, since a merged file keeps no
@@ -138,11 +132,7 @@ export const manifestNoticesOf = (
   removedAdvice = '',
 ): string[] => {
   const finished = worldAfter(world, changes);
-
-  // Read only for a `catalog:`, since a catalog no project uses may be one it would refuse.
-  const catalogOf = (): Ranges => {
-    return catalogRangesIn(finished);
-  };
+  const catalogs = catalogsIn(finished);
 
   return changes
     .flatMap((change) => {
@@ -158,7 +148,7 @@ export const manifestNoticesOf = (
         const own = settingsOf(text);
         const settings = settingsOf(merged);
 
-        return noticeOf(`${path} fields changed`, own, settings, catalogOf);
+        return noticeOf(`${path} fields changed`, own, settings, catalogs);
       }
 
       if (posix.basename(path) !== MANIFEST) {
@@ -179,9 +169,9 @@ export const manifestNoticesOf = (
       const fields = fieldsOf(before, said);
       const advice = isRemoving ? removedAdvice : '';
       const notices = [
-        ...noticeOf(`${path} scripts changed`, scripts, scriptsAfter, catalogOf),
-        ...noticeOf(`${path} packages changed${advice}`, unsaid, packages, catalogOf),
-        ...noticeOf(`${path} fields changed`, fields, after, catalogOf),
+        ...noticeOf(`${path} scripts changed`, scripts, scriptsAfter, catalogs),
+        ...noticeOf(`${path} packages changed${advice}`, unsaid, packages, catalogs),
+        ...noticeOf(`${path} fields changed`, fields, after, catalogs),
       ];
 
       return notices;

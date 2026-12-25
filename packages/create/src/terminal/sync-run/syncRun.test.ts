@@ -482,18 +482,7 @@ it('names no directory in the refusal of a single repo', async () => {
   await expect(syncing).rejects.toThrow(/^nothing was written: /u);
 });
 
-it.each([
-  [
-    'pnpm/12.0.0',
-    'pnpm-workspace.yaml',
-    /('@linteljs\/eslint-config': ')[^']+(')/u,
-  ],
-  [
-    'bun/1.4.0',
-    'package.json',
-    /("@linteljs\/eslint-config": ")\^[^"]+(")/u,
-  ],
-])('offers the root catalog of a %s monorepo, under the root\'s own step', async (agent, file, entry) => {
+const monoWith = async (agent: string): Promise<void> => {
   vi.stubEnv('npm_config_user_agent', `${agent} node/v26.0.0 darwin arm64`);
 
   await main([
@@ -510,6 +499,21 @@ it.each([
   ], depsOf({ cwd: parent }));
 
   root = join(parent, 'mono');
+};
+
+it.each([
+  [
+    'pnpm/12.0.0',
+    'pnpm-workspace.yaml',
+    /('@linteljs\/eslint-config': ')[^']+(')/u,
+  ],
+  [
+    'bun/1.4.0',
+    'package.json',
+    /("@linteljs\/eslint-config": ")\^[^"]+(")/u,
+  ],
+])('offers the root catalog of a %s monorepo, under the root\'s own step', async (agent, file, entry) => {
+  await monoWith(agent);
 
   const planned = await textAt(file);
 
@@ -531,6 +535,79 @@ it.each([
     '@linteljs/* versions behind:\n  @linteljs/eslint-config  ^1.0.0 -> ^2.0.0',
     `Wrote ${file}`,
   ]);
+});
+
+it.each([
+  [
+    'a named catalog of pnpm',
+    'pnpm/12.0.0',
+    'pnpm-workspace.yaml',
+    "\ncatalogs:\n  old: # until the port\n    typescript: '~5.9.3'   # held\n    react: ^18.3.1\n",
+  ],
+  [
+    'a catalog of pnpm on one line',
+    'pnpm/12.0.0',
+    'pnpm-workspace.yaml',
+    '\ncatalogs: { old: { "react": ^18.3.1, typescript: ~5.9.3 } }\n',
+  ],
+  [
+    'a catalog of pnpm with an alias',
+    'pnpm/12.0.0',
+    'pnpm-workspace.yaml',
+    '\ncatalogs:\n  mine: &mine\n    typescript: ~5.9.3\n  old: *mine\n',
+  ],
+  [
+    'a catalog of Yarn',
+    'yarn/4.10.0',
+    '.yarnrc.yml',
+    '\ncatalogs:\n  old:\n    typescript: "~5.9.3"\n',
+  ],
+  [
+    'a catalog of Bun at the top level',
+    'bun/1.4.0',
+    'package.json',
+    ',\n  "catalogs": { "old": { "typescript": "~5.9.3" } }\n}\n',
+  ],
+])('moves TypeScript in %s, where it stands', async (_, agent, file, catalogs) => {
+  await monoWith(agent);
+
+  const held = await replaceIn(file, file === 'package.json' ? /\n\}\n$/u : /$/u, catalogs);
+  const manifest = await replaceIn('apps/web/package.json', TYPESCRIPT, '$1catalog:old"');
+  const deps = depsOf();
+
+  await syncRun(false, questions, deps);
+
+  const synced = await textAt(file);
+  const kept = await textAt('apps/web/package.json');
+  const notices = noticesOf(deps);
+  const again = depsOf();
+
+  await syncRun(false, questions, again);
+
+  const settled = noticesOf(again);
+
+  expect(synced).toBe(held.replace('~5.9.3', '~6.0.3'));
+  expect(kept).toBe(manifest);
+
+  expect(notices).toContain(
+    `linteljs requires TypeScript 6, so this run moves it in ${file}:\n  typescript  ~5.9.3 -> ~6.0.3`,
+  );
+
+  expect(settled).toStrictEqual([UP_TO_DATE]);
+});
+
+it('writes nothing where the pnpm settings are not YAML, and names the file', async () => {
+  await monoWith('pnpm/12.0.0');
+  await writeFile(join(root, 'pnpm-workspace.yaml'), 'catalog:\n  typescript: ~5.9.3\n eslint: ^9.0.0\n');
+
+  const before = await textsUnder();
+  const syncing = syncRun(true, questions, depsOf());
+
+  await expect(syncing).rejects.toThrow('pnpm-workspace.yaml is not valid YAML: ');
+
+  const after = await textsUnder();
+
+  expect(after).toStrictEqual(before);
 });
 
 it('names the lines an Expo project lacks for a language recorded later, and leaves its app config', async () => {

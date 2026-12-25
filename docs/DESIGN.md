@@ -1084,16 +1084,18 @@ The runner-switch refusal runs first. Then:
 - **The `@linteljs/*` versions missing or behind** are shown, then a y/N. A non-version range like `workspace:*` or
   `catalog:` never moves; a lint peer a monorepo's project lacks is written as its version, since the catalog may
   lack it too.
-- **The root catalog of a pnpm or Bun monorepo** is offered in the root's own steps, by the same comparison: it holds the
-  version behind every `catalog:`, so a sync that read the manifests alone would call an old one current. Only a
-  range that is behind changes, in place, since a YAML or JSON round-trip would reformat the project's lines. A name
-  the catalog lacks is not added, and a named catalog is the project's.
-- **TypeScript below `TYPESCRIPT_FLOOR` moves unasked**, as under `--existing`, in the manifest or the one catalog range
+- **The root's catalogs**, pnpm's, Yarn's or Bun's, are offered in the root's own steps, by the same comparison: they hold
+  the version behind every `catalog:`, so a sync that read the manifests alone would call an old one current. Only a
+  range that is behind changes, in place, since a YAML or JSON round-trip would reformat the project's lines: the `yaml`
+  package says where each value stands (`yamlUtils.ts`), and only that text is replaced. A name the catalog lacks is not
+  added, and a named catalog's moves only where a manifest takes the package from it. An alias is replaced and its
+  anchor left, since other packages may use it. A file that is not YAML stops the run, as the package manager would.
+- **TypeScript below `TYPESCRIPT_FLOOR` moves unasked**, as under `--existing`, in the manifest or the catalog
   that holds it, with nobody to answer as well. Each project it moves is read as `--existing` reads one, with its
   `catalog:` ranges resolved and the root's TypeScript where it lists none, and gets the same options and notices, but
   none of our strictness (`movedConfigsOf`). The types installed at the root count for every project. Where the move ends
-  at a framework, the run stops before any write (`requiredRunOf`). A single repo is planned with no catalog, so one of
-  its own that holds TypeScript 5 gives way to a range in `package.json`.
+  at a framework, the run stops before any write (`requiredRunOf`). A single repo's own catalog moves in place too, though
+  its Tree has none.
 - **The other lint dependencies missing or behind** get their own y/N. Every other dependency stays the project's.
 - **The ESLint config** is written unasked when none exists; one that differs gets a y/N and is moved to the first
   free `.bak`, so nothing is lost. Every other spelling ESLint loads moves with it, since `eslint.config.js` is read

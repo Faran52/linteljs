@@ -50,8 +50,8 @@ export const isDefaultCatalog = (range: ShareValue): boolean => {
   return range === 'catalog:' || range === 'catalog:default';
 };
 
-// A tag, an alias, a named catalog or a ceiling alone may stand for any TypeScript. The default catalog is read as the
-// range it holds.
+// A tag, an alias, a catalog with no such entry or a ceiling alone may stand for any TypeScript. Where a catalog has
+// the entry, its range is judged instead.
 export const isUnjudgedTypescript = (name: string, range: string): boolean => {
   const rank = rankOfRange(range);
   const isOpen = range.startsWith('<') || Number.isNaN(rank);
@@ -122,19 +122,9 @@ export const rangesOf = (field: Share): Ranges => {
   return new Map(entries);
 };
 
-// The planned ranges the project lacks or is behind on.
-export const movesOf = (planned: Ranges, installed: Ranges): DependencyMoves => {
-  const moves = [...planned]
-    .map(([name, to]) => {
-      const from = installed.get(name);
-      const move: RangeMove = {
-        name,
-        ...(from === undefined ? {} : { from }),
-        to,
-      };
-
-      return move;
-    })
+// Those the project lacks or is behind on, of what a sync moves.
+export const dependencyMovesOf = (moves: readonly RangeMove[]): DependencyMoves => {
+  const due = moves
     .filter(({
       name,
       from,
@@ -143,27 +133,15 @@ export const movesOf = (planned: Ranges, installed: Ranges): DependencyMoves => 
       return from === undefined || isBehind(from, to) || isUnjudgedTypescript(name, from);
     });
   const found: DependencyMoves = {
-    upgrades: moves
+    upgrades: due
       .filter(({ name }) => {
         return name.startsWith(LINTELJS_SCOPE);
       }),
-    peers: moves
+    peers: due
       .filter(({ name }) => {
         return ESLINT_CONFIG_PEERS.includes(name) || name === CONFIG_LOADER;
       }),
   };
 
   return found;
-};
-
-// A name the project's catalog lacks is left out: a manifest that needs it takes the version itself.
-export const catalogMovesOf = (planned: Ranges, installed: Ranges): DependencyMoves => {
-  const shared = [...planned]
-    .filter(([name]) => {
-      return installed.has(name);
-    });
-
-  const offered = new Map(shared);
-
-  return movesOf(offered, installed);
 };

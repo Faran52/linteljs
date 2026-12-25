@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 
 import { type Change, type World } from '../types';
 
-import { contentAfter } from './worldUtils';
+import { contentAfter, worldAfter } from './worldUtils';
 
 const PATH = 'package.json';
 
@@ -33,4 +33,15 @@ it('reads what a run writes at the path, and else what the project has', () => {
   expect(written).toBe('ours');
   expect(kept).toBe('theirs');
   expect(absent).toBe('');
+});
+
+it('leaves the project with what a run writes, and all else it has', () => {
+  const world: World = new Map([...WORLD, ['kept.json', 'theirs']]);
+  const after = worldAfter(world, [writing(PATH), writing('new.json')]);
+
+  expect([...after]).toStrictEqual([
+    [PATH, 'ours'],
+    ['kept.json', 'theirs'],
+    ['new.json', 'ours'],
+  ]);
 });

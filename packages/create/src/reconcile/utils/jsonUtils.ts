@@ -6,6 +6,11 @@ import {
   type ShareValue,
 } from '@assemble/utils/shareUtils';
 
+import { type RangeEntry } from '../types';
+
+// A string, with the colon after it where it is a key, or a bracket.
+const TOKEN = /(?<quoted>"(?:\\.|[^"\\])*")(?<colon>\s*:)?|[[\]{}]/gu;
+
 // Refuses rather than reads as empty, since the merged text would replace what the project wrote.
 export const jsonObjectOf = (text: string, path: string): Share => {
   try {
@@ -57,6 +62,45 @@ export const filledWith = (theirs: Share, ours: Share): Share => {
   };
 
   return filled;
+};
+
+// Each string of the text, with the keys down to it.
+export const jsonEntriesOf = (text: string): RangeEntry[] => {
+  const entries: RangeEntry[] = [];
+  const parents: string[] = [];
+  let key = '';
+
+  for (const {
+    0: token,
+    index,
+    groups,
+  } of text.matchAll(TOKEN)) {
+    const { quoted, colon } = groups ?? {};
+
+    if (token === '{' || token === '[') {
+      parents.push(key);
+    }
+    else if (quoted === undefined) {
+      parents.pop();
+    }
+    else if (colon === undefined) {
+      const range = quoted.slice(1, -1);
+      const start = index + 1;
+
+      entries.push({
+        // The file itself is under no key.
+        keys: [...parents.slice(1), key],
+        range,
+        start,
+        end: start + range.length,
+      });
+    }
+    else {
+      key = quoted.slice(1, -1);
+    }
+  }
+
+  return entries;
 };
 
 // In the indent the file has.

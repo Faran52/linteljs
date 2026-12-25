@@ -15,3 +15,15 @@ export const contentAfter = (world: World, changes: readonly Change[], path: str
 
   return textOf(written?.content ?? world.get(path));
 };
+
+// The project as a run leaves it.
+export const worldAfter = (world: World, changes: readonly Change[]): World => {
+  const written = changes
+    .map(({ path }) => {
+      const entry: [string, string] = [path, contentAfter(world, changes, path)];
+
+      return entry;
+    });
+
+  return new Map([...world, ...written]);
+};

@@ -1,5 +1,7 @@
 import { posix } from 'node:path';
 
+import { uniq } from 'es-toolkit';
+
 import { type RangeMove } from '@reconcile/types';
 
 import { confirm } from '../../confirm/confirm';
@@ -31,14 +33,17 @@ const tableOf = (moves: readonly RangeMove[]): string => {
     });
   const width = Math.max(...widths);
 
-  return moves
+  const lines = moves
     .map(({
       name,
       from = 'none',
       to,
     }) => {
       return `  ${name.padEnd(width)}  ${from} -> ${to}`;
-    })
+    });
+
+  // Two catalogs may hold the same range of a package.
+  return uniq(lines)
     .join('\n');
 };
 

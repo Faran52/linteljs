@@ -89,6 +89,17 @@ it('names each file TypeScript 6 goes into', () => {
     + '  typescript  ~5.9.3 -> ~6.0.3\nand in pnpm-workspace.yaml:\n  typescript  ~5.9.3 -> ~6.0.3');
 });
 
+it('shows once what two catalogs of a file hold alike', () => {
+  const [move] = MOVES;
+  const twice = [move, move]
+    .filter((found) => {
+      return found !== undefined;
+    });
+  const { heading } = peersOffer('.', twice, ['pnpm-workspace.yaml']);
+
+  expect(heading).toBe('lint dependencies missing or behind:\n  eslint  ^9.0.0 -> ^10.0.0');
+});
+
 it('names each config that moves, and its backup', () => {
   const offer = lintConfigOffer('eslint.config.ts', [
     {

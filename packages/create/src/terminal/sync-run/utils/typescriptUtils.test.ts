@@ -21,11 +21,7 @@ import { type World } from '@reconcile/types';
 
 import { type Tree } from '../../../verify/constants';
 
-import {
-  ownRangeOf,
-  type TypescriptMove,
-  typescriptMoveOf,
-} from './typescriptUtils';
+import { type TypescriptMove, typescriptMoveOf } from './typescriptUtils';
 
 const CONFIG = JSON.stringify({
   compilerOptions: {
@@ -280,32 +276,29 @@ in, and your code may have to change for it. Nothing was written.
 
     expect(stops).toStrictEqual([]);
   });
-});
 
-describe('ownRangeOf', () => {
-  const HELD: World = new Map([
-    ['package.json', manifestOf({ typescript: 'catalog:' })],
-    [WORKSPACE, catalogOf('~5.9.3')],
-  ]);
+  it('helps a project whose named catalog holds 5, and none whose own holds 6', async () => {
+    const move = await movedFrom({
+      'package.json': '{}',
+      [WORKSPACE]: 'catalogs:\n  old: { typescript: ~5.9.3 }\n  new: { typescript: ~6.0.2 }\n',
+      'node_modules/typescript/package.json': '{ "version": "5.9.3" }',
+      'apps/web/package.json': manifestOf({
+        'typescript': 'catalog:old',
+        '@types/node': '^26.0.0',
+      }),
+      'apps/web/tsconfig.json': CONFIG,
+      'apps/admin/package.json': manifestOf({
+        'typescript': 'catalog:new',
+        '@types/node': '^26.0.0',
+      }),
+      'apps/admin/tsconfig.json': CONFIG,
+    }, {
+      'package.json': '{}',
+      'apps/web/package.json': OURS,
+      'apps/admin/package.json': OURS,
+    }, ['apps/web', 'apps/admin']);
+    const paths = pathsOf(move);
 
-  it('gives a single repo a range where its own catalog holds TypeScript 5', () => {
-    const read = ownRangeOf(treeOf({ 'package.json': OURS }, ['.']), HELD);
-    const text = textOf(read.get('package.json'));
-
-    expect(text).toContain('"typescript": "~5.9.3"');
-  });
-
-  it('leaves a catalog this run moves, one past 5 and a project without one', () => {
-    const moving = treeOf({ [WORKSPACE]: catalogOf('~6.0.3') }, ['.']);
-    const single = treeOf({ 'package.json': OURS }, ['.']);
-    const later: World = new Map([...HELD, [WORKSPACE, catalogOf('~7.1.2')]]);
-    const plain: World = new Map([['package.json', OURS]]);
-    const moved = ownRangeOf(moving, HELD);
-    const past = ownRangeOf(single, later);
-    const without = ownRangeOf(single, plain);
-
-    expect(moved).toBe(HELD);
-    expect(past).toBe(later);
-    expect(without).toBe(plain);
+    expect(paths).toStrictEqual(['apps/web/tsconfig.json']);
   });
 });

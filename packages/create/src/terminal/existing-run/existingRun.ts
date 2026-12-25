@@ -27,8 +27,8 @@ import { standardRun } from '@reconcile/run/standard/standardRun';
 import { tsconfigRun } from '@reconcile/run/tsconfig/tsconfigRun';
 import { typescriptPinsRun } from '@reconcile/run/typescript-pins/typescriptPinsRun';
 import { type Change, type World } from '@reconcile/types';
+import { catalogsIn, heldRangeOf } from '@reconcile/utils/catalogUtils';
 import { sourcesOf } from '@reconcile/utils/sourceUtils';
-import { catalogRangesIn } from '@reconcile/utils/workspaceCatalogUtils';
 import { type RawAnswers } from '@resolve/types';
 
 import { isValidProjectName } from '../argv/utils/projectNameUtils';
@@ -41,6 +41,7 @@ import { type Outline, projectRun } from '../project-run/projectRun';
 import { type MainDeps } from '../types';
 import { uncataloguedOf } from '../utils/heldCatalogUtils';
 import { manifestNoticesOf } from '../utils/manifestNoticeUtils';
+import { manifestIn, packagesIn } from '../utils/manifestUtils';
 import { recordedRawOf, recordedRead } from '../utils/recordedUtils';
 import { releaseAgeNoticesOf } from '../utils/releaseAgeUtils';
 import {
@@ -226,10 +227,11 @@ export const existingRun = async (
     isYes: existing.yes,
     outlineOf: async (tree, read) => {
       const settings = await settingsWorldOf(cwd);
-      const catalog = catalogRangesIn(settings)
-        .get(TYPESCRIPT);
       const whole = new Map([...settings, ...read]);
-      const world = uncataloguedOf(whole, catalog);
+      const catalogs = catalogsIn(whole);
+      const world = uncataloguedOf(whole, catalogs);
+      const { [TYPESCRIPT]: listed } = packagesIn(manifestIn(world));
+      const isShared = heldRangeOf(catalogs, TYPESCRIPT, listed) !== undefined;
 
       runnerCheck(tree, world, 'create --existing');
 
@@ -253,7 +255,10 @@ export const existingRun = async (
       const written = new Map([...found, ...configs]);
 
       const changesWith = (isTaken: (name: string) => boolean): Change[] => {
-        return standardRun(adapted, written, lintConfigs, named, isTaken, builds, imported);
+        return standardRun(adapted, written, lintConfigs, named, (name) => {
+          // A catalog that holds one the setup takes keeps it.
+          return isTaken(name) && !(isShared && name === TYPESCRIPT);
+        }, builds, imported);
       };
 
       const changesTaking: ChangesTaking = (taken) => {

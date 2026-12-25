@@ -1,81 +1,160 @@
-import { expect, it } from 'vitest';
+import {
+  describe,
+  expect,
+  it,
+} from 'vitest';
 
 import {
-  catalogLinesOf,
-  type EntryLine,
-  entryLinesOf,
-  movedLineOf,
+  catalogEntriesIn,
+  catalogNamed,
+  catalogsIn,
+  defaultRangesOf,
+  heldRangeOf,
+  movedText,
 } from './catalogUtils';
 
-const rangesIn = (text: string): string[][] => {
-  return catalogLinesOf(text)
-    .map(({ name, range }) => {
-      const entry = [name, range];
-
-      return entry;
+const rangesIn = (text: string, path: string): string[] => {
+  return catalogEntriesIn(text, path)
+    .map(({
+      catalog,
+      name,
+      range,
+    }) => {
+      return `${catalog} ${name} ${range}`;
     });
 };
 
-it('splits an entry around its range, so the line can be put back together', () => {
-  const text = "catalog:\n  'eslint' : '^9.0.0'  # held\n";
-  const lines = catalogLinesOf(text);
-  const expected: EntryLine[] = [{
-    index: 1,
-    name: 'eslint',
-    range: "'^9.0.0'",
-    before: "  'eslint' : ",
-    after: '  # held',
-  }];
+describe('catalogEntriesIn', () => {
+  it.each(['pnpm-workspace.yaml', '.yarnrc.yml'])('reads the default and the named catalogs of %s alone', (path) => {
+    const text = [
+      'catalog:',
+      '  react: ^19.0.0',
+      'catalogs:',
+      '  old: { react: ^18.0.0 }',
+      '  bare: ^1.0.0',
+      'overrides:',
+      '  react: ^17.0.0',
+      'workspaces:',
+      '  catalog:',
+      '    react: ^16.0.0',
+    ].join('\n');
+    const ranges = rangesIn(text, path);
 
-  expect(lines).toStrictEqual(expected);
-});
+    expect(ranges).toStrictEqual(['default react ^19.0.0', 'old react ^18.0.0']);
+  });
 
-it('reads every quoting, past comments, blank lines, an entry with no range and a line above the first key', () => {
-  const text = [
-    '  above: ^1.0.0',
-    'catalog: # shared',
-    "  '@linteljs/eslint-config': \"^1.0.0\"",
-    '',
-    '# a note at the margin',
-    '  # a note: in the block',
-    '  #react: ^18.0.0',
-    '  empty: # none',
-    '  jiti: ^2.0.0 # why',
-    '  "typescript": ~5.9.0\r',
-    '',
-  ].join('\n');
-  const ranges = rangesIn(text);
-
-  expect(ranges).toStrictEqual([
-    ['@linteljs/eslint-config', '"^1.0.0"'],
-    ['jiti', '^2.0.0'],
-    ['typescript', '~5.9.0'],
-  ]);
-});
-
-it('reads a quoted key, and neither a named catalog nor any other block', () => {
-  const text = [
-    'my-catalog:',
-    '  eslint: ^6.0.0',
-    'catalogs:',
-    '  legacy:',
-    '    eslint: ^8.0.0',
-    "'catalog':",
-    '  eslint: ^9.0.0',
-    'overrides:',
-    '  eslint: ^7.0.0',
-  ].join('\n');
-  const ranges = rangesIn(text);
-
-  expect(ranges).toStrictEqual([['eslint', '^9.0.0']]);
-});
-
-it('reads another block, and writes a line back with another range in its quotes', () => {
-  const text = "catalog:\n  zod: ^3.0.0\noverrides:\n  typescript: '5.9.3' # held\n";
-  const lines = entryLinesOf(text, 'overrides')
-    .map((line) => {
-      return movedLineOf(line, '~6.0.3');
+  it('reads Bun\'s, beside its workspace globs and at the top level', () => {
+    const text = JSON.stringify({
+      workspaces: {
+        packages: ['apps/*'],
+        catalog: { react: '^19.0.0' },
+        catalogs: { old: { react: '^18.0.0' } },
+      },
+      catalog: { zod: '^4.0.0' },
+      catalogs: { old: { zod: '^3.0.0' } },
+      dependencies: { react: 'catalog:' },
     });
+    const ranges = rangesIn(text, 'package.json');
 
-  expect(lines).toStrictEqual(["  typescript: '~6.0.3' # held"]);
+    expect(ranges).toStrictEqual([
+      'default react ^19.0.0',
+      'old react ^18.0.0',
+      'default zod ^4.0.0',
+      'old zod ^3.0.0',
+    ]);
+  });
+});
+
+describe('catalogsIn', () => {
+  it.each([
+    ['pnpm-workspace.yaml', 'catalog:\n  react: ^19.0.0\n'],
+    ['.yarnrc.yml', 'catalog:\n  react: ^19.0.0\n'],
+  ])('takes the version of %s over one a package.json still holds for Bun', (path, text) => {
+    const entries = catalogsIn(new Map([
+      [path, text],
+      ['package.json', '{ "catalog": { "react": "^18.0.0" } }'],
+    ]));
+    const held = heldRangeOf(entries, 'react', 'catalog:');
+    const ranges = defaultRangesOf(entries);
+
+    expect(held).toBe('^19.0.0');
+    expect([...ranges]).toStrictEqual([['react', '^19.0.0']]);
+  });
+
+  it('reads none where there is no root file', () => {
+    const entries = catalogsIn(new Map([['package.json', null]]));
+
+    expect(entries).toStrictEqual([]);
+  });
+});
+
+it('gives the ranges of the default catalog, and none of a named one', () => {
+  const entries = catalogEntriesIn('catalogs:\n  old:\n    zod: ^3.0.0\ncatalog:\n  react: ^19.0.0\n', '.yarnrc.yml');
+  const ranges = defaultRangesOf(entries);
+
+  expect([...ranges]).toStrictEqual([['react', '^19.0.0']]);
+});
+
+it.each([
+  ['catalog:', 'default'],
+  ['catalog:default', 'default'],
+  ['catalog:old', 'old'],
+  ['npm:catalog:old', undefined],
+  ['^19.0.0', undefined],
+  [undefined, undefined],
+])('reads the catalog %s names', (range, expected) => {
+  const named = catalogNamed(range);
+
+  expect(named).toBe(expected);
+});
+
+it.each([
+  [
+    'react',
+    'catalog:',
+    '^19.0.0',
+  ],
+  [
+    'react',
+    'catalog:old',
+    '^18.0.0',
+  ],
+  [
+    'react',
+    'catalog:none',
+    undefined,
+  ],
+  [
+    'zod',
+    'catalog:',
+    undefined,
+  ],
+  [
+    'react',
+    '^19.0.0',
+    undefined,
+  ],
+])('holds for %s at %s', (name, range, expected) => {
+  const text = 'catalog: { react: ^19.0.0 }\ncatalogs: { old: { react: ^18.0.0 } }\n';
+  const entries = catalogEntriesIn(text, '.yarnrc.yml');
+  const held = heldRangeOf(entries, name, range);
+
+  expect(held).toBe(expected);
+});
+
+it('writes each range once where it stands, whatever order the moves come in', () => {
+  const text = 'catalog: &all { a: ^1.0.0, b: "^2" }\ncatalogs: { same: *all }\n';
+  const moves = catalogEntriesIn(text, '.yarnrc.yml')
+    .toReversed()
+    .map((entry) => {
+      const move = {
+        entry,
+        to: '~10.0.0',
+      };
+
+      return move;
+    });
+  const moved = movedText(text, moves);
+
+  expect(moved).toBe('catalog: &all { a: ~10.0.0, b: "~10.0.0" }\ncatalogs: { same: *all }\n');
 });

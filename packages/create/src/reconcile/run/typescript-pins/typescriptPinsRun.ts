@@ -10,11 +10,15 @@ import {
 } from '@assemble/utils/shareUtils';
 
 import { type Change, type World } from '../../types';
-import { entryLinesOf, movedLineOf } from '../../utils/catalogUtils';
+import {
+  catalogsIn,
+  type EntryMove,
+  heldRangeOf,
+  movedText,
+} from '../../utils/catalogUtils';
 import { indentedAs } from '../../utils/jsonUtils';
-import { unquoted } from '../../utils/listUtils';
-import { catalogRangesIn } from '../../utils/workspaceCatalogUtils';
-import { contentAfter } from '../../utils/worldUtils';
+import { contentAfter, worldAfter } from '../../utils/worldUtils';
+import { yamlEntriesOf } from '../../utils/yamlUtils';
 import { MANIFEST, TYPESCRIPT_FLOOR } from '../standard/constants';
 import { isBelow, isDefaultCatalog } from '../utils/moveUtils';
 
@@ -90,17 +94,24 @@ const movedManifest = (manifest: Share, move: PinMove): Share => {
 };
 
 const movedSettings = (text: string, move: PinMove): string => {
-  const lines = text.split('\n');
+  const moves = yamlEntriesOf(text, SETTINGS)
+    .flatMap((entry) => {
+      const {
+        keys: [field, name = ''],
+        range,
+      } = entry;
+      const isMoved = field === 'overrides' && isPinned(name);
+      const moved: EntryMove[] = isMoved
+        ? [{
+            entry,
+            to: move(range, field),
+          }]
+        : [];
 
-  for (const line of entryLinesOf(text, 'overrides')) {
-    if (isPinned(line.name)) {
-      const to = move(unquoted(line.range), 'overrides');
+      return moved;
+    });
 
-      lines[line.index] = movedLineOf(line, to);
-    }
-  }
-
-  return lines.join('\n');
+  return movedText(text, moves);
 };
 
 // `$typescript` is the range the project lists, and `-` leaves the package out.
@@ -113,8 +124,6 @@ export const typescriptPinIn = (world: World): string | undefined => {
   const settings = contentAfter(world, [], SETTINGS);
   const text = contentAfter(world, [], MANIFEST);
   const manifest = parsedAs(text, isShare) ?? {};
-  const shared = catalogRangesIn(world)
-    .get('typescript');
   const found: string[] = [];
 
   const read: PinMove = (range) => {
@@ -131,7 +140,9 @@ export const typescriptPinIn = (world: World): string | undefined => {
       return !isReference(range);
     });
 
-  return isDefaultCatalog(pin ?? '') ? shared : pin;
+  const held = heldRangeOf(catalogsIn(world), 'typescript', pin);
+
+  return held ?? (isDefaultCatalog(pin ?? '') ? undefined : pin);
 };
 
 const withContent = (changes: readonly Change[], path: string, content: string): Change[] => {
@@ -169,19 +180,13 @@ export const typescriptPinsRun = (
   const { typescript: ours = '' } = VERSIONS;
   const manifest = contentAfter(world, changes, MANIFEST);
   const settings = contentAfter(world, changes, SETTINGS);
-  const read: [string, string][] = [[MANIFEST, manifest], [SETTINGS, settings]];
-  const present = read
-    .filter(([, text]) => {
-      return text !== '';
-    });
-  const after = new Map([...world, ...present]);
-  const shared = catalogRangesIn(after)
-    .get('typescript') ?? '';
+  const catalogs = catalogsIn(worldAfter(world, changes));
   const lines: string[] = [];
 
   const moveIn = (path: string): PinMove => {
     return (range, field) => {
-      const held = isDefaultCatalog(range) ? shared : range;
+      // The default catalog may lack it.
+      const held = heldRangeOf(catalogs, 'typescript', range) ?? range.replace(/^catalog:(?:default)?$/u, '');
 
       if (isReference(range) || !isRefused(held)) {
         return range;

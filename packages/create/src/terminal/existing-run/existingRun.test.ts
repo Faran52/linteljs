@@ -784,34 +784,76 @@ describe('a project on TypeScript 5', () => {
     expect(settings).toBe('overrides:\n  typescript: ~6.0.3\n');
   });
 
-  it('takes TypeScript 6 where the catalog of Yarn holds 5', async () => {
+  it.each([
+    [
+      'Yarn',
+      'yarn@4.10.0',
+      '.yarnrc.yml',
+      'catalog:',
+      'catalog:\n  typescript: ~5.9.3\n',
+    ],
+    [
+      'pnpm',
+      'pnpm@12.0.0',
+      'pnpm-workspace.yaml',
+      'catalog:',
+      'catalog:\n  typescript: ~5.9.3\n',
+    ],
+    [
+      'pnpm, a named one',
+      'pnpm@12.0.0',
+      'pnpm-workspace.yaml',
+      'catalog:old',
+      'catalogs:\n  old:\n    typescript: ~5.9.3\n',
+    ],
+    [
+      'pnpm, on one line',
+      'pnpm@12.0.0',
+      'pnpm-workspace.yaml',
+      'catalog:',
+      'catalog: { "typescript": ~5.9.3 }\n',
+    ],
+    [
+      'pnpm, by an alias',
+      'pnpm@12.0.0',
+      'pnpm-workspace.yaml',
+      'catalog:',
+      'ts: &ts ~5.9.3\ncatalog:\n  typescript: *ts\n',
+    ],
+  ])('takes TypeScript 6 where a catalog holds 5: %s', async (_, packageManager, file, range, text) => {
     await writeFile(join(root, 'package.json'), `${JSON.stringify({
-      packageManager: 'yarn@4.10.0',
-      devDependencies: { typescript: 'catalog:' },
+      packageManager,
+      devDependencies: { typescript: range },
     })}\n`);
 
-    await writeFile(join(root, '.yarnrc.yml'), 'catalog:\n  typescript: ~5.9.3\n');
-    await existingRun(YES, questions, depsOf());
-
-    const manifest = await textOf('package.json');
-
-    expect(manifest).toContain('"typescript": "~6.0.3"');
-  });
-
-  it('takes TypeScript 6 where a catalog holds 5', async () => {
-    await writeFile(join(root, 'package.json'), `${JSON.stringify({
-      packageManager: 'pnpm@12.0.0',
-      devDependencies: { typescript: 'catalog:' },
-    })}\n`);
-
-    await writeFile(join(root, 'pnpm-workspace.yaml'), 'catalog:\n  typescript: ~5.9.3\n');
+    await writeFile(join(root, file), text);
     await existingRun(YES, questions, depsOf());
 
     const manifest = await textOf('package.json');
     const config = await textOf('tsconfig.json');
 
-    expect(manifest).toContain('"typescript": "~6.0.');
+    expect(manifest).toContain('"typescript": "~6.0.3"');
     expect(config).toContain('"ignoreDeprecations": "6.0"');
+  });
+
+  it('leaves a range its named catalog holds on 6', async () => {
+    await writeFile(join(root, 'package.json'), `${JSON.stringify({
+      packageManager: 'pnpm@12.0.0',
+      devDependencies: {
+        eslint: '^9.39.0',
+        typescript: 'catalog:new',
+      },
+    })}\n`);
+
+    await writeFile(join(root, 'pnpm-workspace.yaml'), 'catalogs:\n  new:\n    typescript: ~6.0.2\n');
+    await existingRun(YES, questions, depsOf());
+
+    const manifest = await textOf('package.json');
+    const settings = await textOf('pnpm-workspace.yaml');
+
+    expect(manifest).toContain('"typescript": "catalog:new"');
+    expect(manifest).toContain('"eslint": "^10.');
+    expect(settings).toContain('typescript: ~6.0.2');
   });
 });
 

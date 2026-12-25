@@ -53,8 +53,20 @@ export interface Removal {
 
 export type Change = WrittenChange | Removal;
 
+// A range as a file holds it.
+export interface RangeEntry {
+  // The keys down to it.
+  readonly keys: readonly string[];
+  readonly range: string;
+  // Where another range goes in the text, inside the quotes.
+  readonly start: number;
+  readonly end: number;
+}
+
 export interface RangeMove {
   readonly name: string;
+  // The catalog that holds it.
+  readonly at?: string;
   // Absent for a dependency the project lacks.
   readonly from?: string;
   readonly to: string;

@@ -7,6 +7,7 @@ import {
 import {
   filledWith,
   indentedAs,
+  jsonEntriesOf,
   jsonObjectOf,
   listAt,
   mergedTextOf,
@@ -169,5 +170,32 @@ describe('strippedTextOf', () => {
     const text = strippedTextOf('text', { version: 1 }, { version: 1 }, SHAPE);
 
     expect(text).toBe('text');
+  });
+});
+
+describe('jsonEntriesOf', () => {
+  it('reads each string with the keys down to it and its place inside the quotes', () => {
+    const text = '{ "a" : "1", "b": { "c": { "d": "say \\"x\\": {" }, "e": [true] }, "f": 3, "g": "4" }';
+    const entries = jsonEntriesOf(text);
+    const read = entries
+      .map(({ keys, range }) => {
+        return `${keys.join(' ')} = ${range}`;
+      });
+    const placed = entries
+      .map(({ start, end }) => {
+        return text.slice(start - 1, end + 1);
+      });
+
+    expect(read).toStrictEqual([
+      'a = 1',
+      String.raw`b c d = say \"x\": {`,
+      'g = 4',
+    ]);
+
+    expect(placed).toStrictEqual([
+      '"1"',
+      String.raw`"say \"x\": {"`,
+      '"4"',
+    ]);
   });
 });

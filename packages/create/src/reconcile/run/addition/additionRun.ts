@@ -5,9 +5,9 @@ import { textOf } from '@utils/contentUtils';
 import { type Tree, type TreeWrite } from '../../../verify/constants';
 import { ADDITION_POLICY, UNIONS } from '../../constants';
 import { type Change, type World } from '../../types';
+import { catalogsIn, defaultRangesOf } from '../../utils/catalogUtils';
 import { isAgentFile } from '../../utils/patternUtils';
 import { heldPinsOf, pinsOf } from '../../utils/pinUtils';
-import { catalogRangesIn } from '../../utils/workspaceCatalogUtils';
 import { changesRun } from '../changes/changesRun';
 
 import { pinnedOver } from './utils/catalogPinUtils';
@@ -16,7 +16,7 @@ import { pinnedOver } from './utils/catalogPinUtils';
 // compared: its own, the root files that hold every project's entries, and the agent files.
 export const additionRun = (tree: Tree, world: World, dir: string): Change[] => {
   const manifest = `${dir}/package.json`;
-  const catalog = catalogRangesIn(world);
+  const catalog = defaultRangesOf(catalogsIn(world));
   const added = tree.projects
     .find((project) => {
       return project.dir === dir;

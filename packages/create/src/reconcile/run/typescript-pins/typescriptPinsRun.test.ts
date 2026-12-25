@@ -227,6 +227,24 @@ describe('typescriptPinsRun', () => {
     expect(changes).toStrictEqual([]);
   });
 
+  it('moves a pin on a named catalog that is on 5, and none on one that is on 6', () => {
+    const world = new Map([
+      ...worldOf({
+        overrides: { typescript: 'catalog:old' },
+        resolutions: { typescript: 'catalog:new' },
+      }),
+      [SETTINGS, 'catalogs:\n  old: { typescript: ~5.9.3 }\n  new: { typescript: ~6.0.2 }\n'],
+    ]);
+    const { changes } = typescriptPinsRun(world, [], isRefused);
+
+    expect(changes).toStrictEqual([
+      manifestChange({
+        overrides: { typescript: '~6.0.3' },
+        resolutions: { typescript: 'catalog:new' },
+      }),
+    ]);
+  });
+
   it('leaves a pin the setup takes, and one that follows the project', () => {
     const world = worldOf({
       overrides: { typescript: '$typescript' },

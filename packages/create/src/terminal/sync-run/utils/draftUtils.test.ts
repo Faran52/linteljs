@@ -14,8 +14,7 @@ import {
   it,
 } from 'vitest';
 
-import { bunCatalogMerge } from '@reconcile/merge/bun-catalog/bunCatalogMerge';
-import { pnpmCatalogMerge } from '@reconcile/merge/pnpm-catalog/pnpmCatalogMerge';
+import { catalogMerge } from '@reconcile/merge/catalog/catalogMerge';
 import { rangesMerge } from '@reconcile/merge/ranges/rangesMerge';
 import { type World } from '@reconcile/types';
 
@@ -42,6 +41,11 @@ const PEER = {
   name: 'eslint',
   from: '^9.0.0',
   to: '^10.0.0',
+};
+
+const SHARED = {
+  ...PEER,
+  at: 'default',
 };
 
 const MANIFEST: RangeDraft = {
@@ -170,6 +174,7 @@ describe('draftsOf', () => {
     const tree: Tree = {
       writes: [
         writeOf('package.json', planned),
+        writeOf('bunfig.toml', ''),
         writeOf('pnpm-workspace.yaml', 'catalog:\n  eslint: ^10.0.0\n'),
       ],
       projects: [],
@@ -188,16 +193,96 @@ describe('draftsOf', () => {
         rootManifest,
         {
           ...rootManifest,
-          merge: bunCatalogMerge,
+          merge: catalogMerge,
+          peers: [SHARED],
         },
         {
           ...rootManifest,
           path: 'pnpm-workspace.yaml',
           text: workspace,
-          merge: pnpmCatalogMerge,
+          merge: catalogMerge,
+          peers: [SHARED],
         },
       ],
     }]);
+  });
+
+  it.each(['pnpm-workspace.yaml', '.yarnrc.yml'])('drafts a range %s holds in that file alone', async (path) => {
+    const manifest = '{"catalog":{"eslint":"^9.0.0"},"devDependencies":{"eslint":"catalog:"}}';
+    const text = 'catalog:\n  eslint: ^9.0.0\n';
+    const world: World = new Map([['package.json', manifest], [path, text]]);
+    const other: Tree = {
+      writes: [writeOf('package.json', LINT)],
+      projects: [],
+    };
+    const tree: Tree = {
+      ...other,
+      writes: [...other.writes, writeOf(path, 'theirs: true\n')],
+    };
+    const drafts = await draftsOf(tree, world, root);
+    const unread = await draftsOf(other, world, root);
+
+    expect(drafts).toStrictEqual([{
+      ...SETTLED,
+      ranges: [{
+        path,
+        text,
+        merge: catalogMerge,
+        upgrades: [],
+        peers: [SHARED],
+      }],
+    }]);
+
+    expect(unread).toStrictEqual([SETTLED]);
+  });
+
+  it('drafts a named catalog\'s range for the package some project takes from it, in either field', async () => {
+    const text = 'catalogs:\n  a: { eslint: ^9.0.0, jiti: ^2.0.0 }\n  b: { eslint: ^9.0.0, jiti: ^2.0.0 }\n';
+    const ours = '{"devDependencies":{"eslint":"^10.0.0","jiti":"^2.7.0"}}';
+    const tree: Tree = {
+      writes: [
+        writeOf('package.json', '{}'),
+        writeOf('pnpm-workspace.yaml', ''),
+        writeOf('apps/web/package.json', ours),
+        writeOf('apps/admin/package.json', ours),
+      ],
+      projects: [
+        {
+          dir: 'apps/web',
+          shares: [],
+        },
+        {
+          dir: 'apps/admin',
+          shares: [],
+        },
+      ],
+    };
+    const drafts = await draftsOf(tree, new Map([
+      ['pnpm-workspace.yaml', text],
+      ['apps/web/package.json', '{"dependencies":{"eslint":"catalog:a"}}'],
+      ['apps/admin/package.json', '{"devDependencies":{"jiti":"catalog:b"}}'],
+    ]), root);
+    const peers = drafts
+      .find(({ dir }) => {
+        return dir === '.';
+      })
+      ?.ranges
+      .flatMap((draft) => {
+        return draft.peers;
+      });
+
+    expect(peers).toStrictEqual([
+      {
+        ...PEER,
+        at: 'a',
+      },
+      {
+        name: 'jiti',
+        at: 'b',
+        from: '^2.0.0',
+        to: '^2.7.0',
+      },
+    ]);
   });
 });
 

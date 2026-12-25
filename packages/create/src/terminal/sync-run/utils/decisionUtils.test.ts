@@ -15,8 +15,7 @@ import {
   it,
 } from 'vitest';
 
-import { bunCatalogMerge } from '@reconcile/merge/bun-catalog/bunCatalogMerge';
-import { pnpmCatalogMerge } from '@reconcile/merge/pnpm-catalog/pnpmCatalogMerge';
+import { catalogMerge } from '@reconcile/merge/catalog/catalogMerge';
 import { rangesMerge } from '@reconcile/merge/ranges/rangesMerge';
 import { type Change, type WrittenChange } from '@reconcile/types';
 
@@ -282,8 +281,13 @@ it('asks once for a manifest and its catalog, and writes each file', async () =>
     ranges: [MANIFEST, {
       path: 'pnpm-workspace.yaml',
       text: "catalog:\n  '@linteljs/eslint-config': '^1.0.0' # mine\n",
-      merge: pnpmCatalogMerge,
-      upgrades: MANIFEST.upgrades,
+      merge: catalogMerge,
+      upgrades: [{
+        name: '@linteljs/eslint-config',
+        at: 'default',
+        from: '^1.0.0',
+        to: '^2.0.0',
+      }],
       peers: [],
     }],
     lintConfig: [],
@@ -321,10 +325,11 @@ it('writes one package.json for a root whose catalog is in it', async () => {
       {
         path: 'package.json',
         text,
-        merge: bunCatalogMerge,
+        merge: catalogMerge,
         upgrades: [],
         peers: [{
           name: 'eslint',
+          at: 'default',
           from: '^9.0.0',
           to: '^10.0.0',
         }],

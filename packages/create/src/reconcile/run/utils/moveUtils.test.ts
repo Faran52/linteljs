@@ -4,25 +4,25 @@ import {
   it,
 } from 'vitest';
 
+import { type RangeMove } from '../../types';
+
 import {
-  catalogMovesOf,
+  dependencyMovesOf,
   isAskedStep,
   isBehind,
   isBelow,
   isCapped,
   isDefaultCatalog,
   isUnjudgedTypescript,
-  movesOf,
   rangesOf,
   stepOf,
 } from './moveUtils';
 
-const PLANNED = new Map([
-  ['@linteljs/eslint-config', '^2.0.0'],
-  ['eslint', '^10.4.0'],
-  ['jiti', '^2.7.0'],
-  ['vitest', '^5.0.0'],
-]);
+const ESLINT: RangeMove = {
+  name: 'eslint',
+  from: '^9.0.0',
+  to: '^10.4.0',
+};
 
 describe('isBehind', () => {
   it.each([
@@ -277,43 +277,49 @@ describe('rangesOf', () => {
   });
 });
 
-describe('movesOf', () => {
+describe('dependencyMovesOf', () => {
   it('moves a TypeScript that does not say which it installs, and no other such range', () => {
-    const planned = new Map([['eslint', '^10.0.0'], ['typescript', '~6.0.3']]);
-    const installed = new Map([['eslint', 'latest'], ['typescript', 'latest']]);
-    const { peers } = movesOf(planned, installed);
-
-    expect(peers).toStrictEqual([{
+    const typescript: RangeMove = {
       name: 'typescript',
       from: 'latest',
       to: '~6.0.3',
-    }]);
+    };
+    const { peers } = dependencyMovesOf([
+      {
+        name: 'eslint',
+        from: 'latest',
+        to: '^10.0.0',
+      },
+      typescript,
+    ]);
+
+    expect(peers).toStrictEqual([typescript]);
   });
 
   it('splits what is behind or missing into upgrades and peers, and leaves every other name', () => {
-    const moves = movesOf(PLANNED, new Map([
-      ['@linteljs/eslint-config', '^1.5.0'],
-      ['eslint', '^9.0.0'],
-      ['vitest', '^4.0.0'],
-    ]));
+    const upgrade: RangeMove = {
+      name: '@linteljs/eslint-config',
+      from: '^1.5.0',
+      to: '^2.0.0',
+    };
+    const missing: RangeMove = {
+      name: 'jiti',
+      to: '^2.7.0',
+    };
+    const moves = dependencyMovesOf([
+      upgrade,
+      ESLINT,
+      missing,
+      {
+        name: 'vitest',
+        from: '^4.0.0',
+        to: '^5.0.0',
+      },
+    ]);
 
     expect(moves).toStrictEqual({
-      upgrades: [{
-        name: '@linteljs/eslint-config',
-        from: '^1.5.0',
-        to: '^2.0.0',
-      }],
-      peers: [
-        {
-          name: 'eslint',
-          from: '^9.0.0',
-          to: '^10.4.0',
-        },
-        {
-          name: 'jiti',
-          to: '^2.7.0',
-        },
-      ],
+      upgrades: [upgrade],
+      peers: [ESLINT, missing],
     });
   });
 });
@@ -325,13 +331,13 @@ describe('the range a project is on', () => {
     '>= 9.0.0',
     '10.3 <11',
   ])('is behind at %s', (from) => {
-    const { peers } = catalogMovesOf(PLANNED, new Map([['eslint', from]]));
-
-    expect(peers).toStrictEqual([{
-      name: 'eslint',
+    const move: RangeMove = {
+      ...ESLINT,
       from,
-      to: '^10.4.0',
-    }]);
+    };
+    const { peers } = dependencyMovesOf([move]);
+
+    expect(peers).toStrictEqual([move]);
   });
 
   it.each([
@@ -341,23 +347,11 @@ describe('the range a project is on', () => {
     'catalog:',
     'latest',
   ])('is left alone at %s', (from) => {
-    const { peers } = catalogMovesOf(PLANNED, new Map([['eslint', from]]));
+    const { peers } = dependencyMovesOf([{
+      ...ESLINT,
+      from,
+    }]);
 
     expect(peers).toStrictEqual([]);
-  });
-});
-
-describe('catalogMovesOf', () => {
-  it('moves what is behind and never adds a name the catalog lacks', () => {
-    const moves = catalogMovesOf(PLANNED, new Map([['eslint', '^9.0.0']]));
-
-    expect(moves).toStrictEqual({
-      upgrades: [],
-      peers: [{
-        name: 'eslint',
-        from: '^9.0.0',
-        to: '^10.4.0',
-      }],
-    });
   });
 });

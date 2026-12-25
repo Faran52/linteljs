@@ -45,11 +45,11 @@ const TREE: Tree = {
 };
 
 const WORLD: World = new Map([
-  ['pnpm-workspace.yaml', "catalog:\n  '@types/react': '^19.3.4'\n"],
+  ['pnpm-workspace.yaml', "catalog:\n  '@types/react': '^19.3.4'\ncatalogs:\n  old:\n    react: ^18.3.1\n"],
   ['apps/web/package.json', '{ "dependencies": { "react": "^19.3.1", "@types/react": "catalog:" } }'],
   ['apps/admin/package.json', '{ "dependencies": { "react": "19.3.0" } }'],
   ['apps/kiosk/package.json', '{ "dependencies": { "react": "19.2.0" } }'],
-  ['packages/ui/package.json', '{ "devDependencies": { "react": "^18.3.1" } }'],
+  ['packages/ui/package.json', '{ "devDependencies": { "react": "catalog:old" } }'],
   ['packages/core/package.json', '{ "devDependencies": { "typescript": "~6.0.3" } }'],
 ]);
 
