@@ -773,15 +773,19 @@ describe('a project on TypeScript 5', () => {
     expect(notices).not.toContainEqual(expect.stringContaining('fields changed'));
   });
 
-  it('moves a pin in the pnpm settings, whichever manager runs create', async () => {
+  it.each([
+    ['overrides:\n  typescript: 5.9.3\n', 'overrides:\n  typescript: ~6.0.3\n'],
+    ['overrides: { typescript: ^5.9.3 }\n', 'overrides: { typescript: ~6.0.3 }\n'],
+    ['overrides: {}\n', 'overrides: {}\n'],
+  ])('moves a pin in the pnpm settings, whichever manager runs create: %j', async (held, moved) => {
     vi.stubEnv('npm_config_user_agent', 'npm/12.0.0 node/v26.0.0 darwin arm64');
     await writeFile(join(root, 'package.json'), `${JSON.stringify({ devDependencies: { typescript: '~5.9.3' } })}\n`);
-    await writeFile(join(root, 'pnpm-workspace.yaml'), 'overrides:\n  typescript: 5.9.3\n');
+    await writeFile(join(root, 'pnpm-workspace.yaml'), held);
     await existingRun(YES, questions, depsOf());
 
     const settings = await textOf('pnpm-workspace.yaml');
 
-    expect(settings).toBe('overrides:\n  typescript: ~6.0.3\n');
+    expect(settings).toBe(moved);
   });
 
   it.each([

@@ -398,6 +398,21 @@ it('moves a pin that would keep TypeScript 5, and says all is up to date after i
   expect(settled).toStrictEqual([UP_TO_DATE]);
 });
 
+it('moves a pin the pnpm settings hold on one line, and leaves the rest of it', async () => {
+  await monoWith('pnpm/12.0.0');
+
+  const held = await replaceIn('pnpm-workspace.yaml', /$/u, '\noverrides: { semver: ^7.0.0, typescript: "^5.9.3" }\n');
+  const deps = depsOf();
+
+  await syncRun(false, questions, deps);
+
+  const settings = await textAt('pnpm-workspace.yaml');
+  const notices = noticesOf(deps);
+
+  expect(settings).toBe(held.replace('^5.9.3', '~6.0.3'));
+  expect(notices).toContainEqual(expect.stringContaining('pnpm-workspace.yaml overrides: ^5.9.3 -> ~6.0.3'));
+});
+
 it('takes TypeScript 6 for a range that does not say which it installs', async () => {
   await replaceIn('packages/core/package.json', TYPESCRIPT, '$1latest"');
 

@@ -255,7 +255,7 @@ question says so. Where it needs a newer version of the framework your app is wr
 the run before it writes anything. A TypeScript above 6.0 comes down to it the same way. A `catalog:` range that stands
 for one of those becomes a range of its own in `package.json`. So does a TypeScript range that does not say which version
 it installs, such as `latest` or `<6`. A pin on `typescript` in `overrides`, `resolutions` or
-`pnpm.overrides`, or under `overrides` in `pnpm-workspace.yaml`, moves to our range where it would install another, and
+`pnpm.overrides`, or under `overrides` in `pnpm-workspace.yaml`, on one line or several, moves to our range where it would install another, and
 the run names each one. A pin for one package alone, such as `knip>typescript`, stays. The lint config needs ESLint 10, so `check` fails on a
 kept ESLint 9, and `prepare` runs the bare `husky`, which installs no commit hook on a kept Husky 8. `--yes` asks
 nothing and takes ours only where the setup cannot install or run without it, such as ESLint 10, Husky 9, TypeScript 6,

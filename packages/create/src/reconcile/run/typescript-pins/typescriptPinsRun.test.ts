@@ -76,6 +76,16 @@ describe('typescriptPinIn', () => {
       '5.9.3',
     ],
     [
+      'an override in the pnpm settings on one line',
+      worldOf({}, 'overrides: { semver: 7.0.0, "typescript@>=5": 5.9.3 }\n'),
+      '5.9.3',
+    ],
+    [
+      'none in pnpm settings that override nothing',
+      worldOf({}, 'overrides: {}\ncatalog: { typescript: ~5.9.3 }\n'),
+      undefined,
+    ],
+    [
       'the range its catalog holds',
       worldOf({}, 'overrides:\n  typescript: "catalog:"\ncatalog:\n  typescript: ~5.8.0\n'),
       '~5.8.0',
@@ -225,6 +235,32 @@ describe('typescriptPinsRun', () => {
     const { changes } = typescriptPinsRun(world, [], isRefused);
 
     expect(changes).toStrictEqual([]);
+  });
+
+  it.each([
+    [
+      'on one line',
+      'overrides: { knip>typescript: 5.9.3, "typescript": \'^5.9.3\' } # held\n',
+      'overrides: { knip>typescript: 5.9.3, "typescript": \'~6.0.3\' } # held\n',
+    ],
+    [
+      'by an alias, whose anchor stays',
+      'mine: &ts ^5.9.3\noverrides:\n  typescript: *ts\n  knip>typescript: *ts\n',
+      'mine: &ts ^5.9.3\noverrides:\n  typescript: ~6.0.3\n  knip>typescript: *ts\n',
+    ],
+  ])('moves a pin of the pnpm settings %s', (_, settings, content) => {
+    const world = worldOf({}, settings);
+    const run = typescriptPinsRun(world, [], isRefused);
+
+    expect(run).toStrictEqual({
+      changes: [{
+        kind: 'update',
+        path: SETTINGS,
+        content,
+        needsApproval: false,
+      }],
+      notices: [`${SAID}\n    pnpm-workspace.yaml overrides: ^5.9.3 -> ~6.0.3`],
+    });
   });
 
   it('moves a pin on a named catalog that is on 5, and none on one that is on 6', () => {
