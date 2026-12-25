@@ -69,7 +69,8 @@ It asks the questions below, then plans and checks every file before it writes o
 1. **Write:** ESLint and Stylelint config, `package.json`, TypeScript config, `.gitignore`, `linteljs.config.json`, the
    manager's config (`pnpm-workspace.yaml`, `.yarnrc.yml` or `bunfig.toml`), the agent plugin and hooks, git hooks and
    commit checks, the CI workflow, test setup, the starter source and its tests, and a `README.md` with the project's
-   commands and a section per agent you picked.
+   commands and a section per agent you picked. `.vscode/extensions.json` recommends the ESLint extension, Stylelint's
+   where the project has it, and the framework's official one if there is one.
 2. **Steps:** `git init` outside a repository, the package manager's install, then ESLint and Stylelint with `--fix`.
    `--no-install` leaves out the last two.
 
@@ -195,7 +196,9 @@ the one `package.json` records, else the directory's.
 
 It writes the tooling and never a starter file; `src/config/linteljs.ts`, which only the starter's page reads, is brought
 up to date where you have it and never added. `linteljs.config.json`, `plugins/linteljs/` and the `linteljs-*` rule
-files are linteljs's and are rewritten. `package.json`, `.gitignore` and the package manager's file are merged; a
+files are linteljs's and are rewritten. `package.json`, `.gitignore` and the package manager's file are merged;
+`.vscode/extensions.json` gains the recommendations it lacks, never one it lists as unwanted, and stays as it is where
+it holds a comment; a
 build or framework config, in any spelling, a test setup, `README.md` or CI workflow you have stays as it is; any other file that
 differs, such as `.husky/pre-commit`, is replaced after a y/N, or under `--yes`, with yours kept as
 a `.bak`, and an ESLint config in another spelling moves aside the same way. The question names each `.bak`; under `--yes`
@@ -349,8 +352,8 @@ In a monorepo, `sync` syncs every project, then the root, each with its own ques
 `create --add <name>` or `sync --add <name>` writes a new project: a TypeScript package to `packages/<name>/` for
 `--target typescript`, any other target's app to `apps/<name>/`. It writes the project's own files, appends the project
 to the `projects` of `linteljs.config.json`, adds what the project needs to the root files every project shares (the
-root `package.json`, `.gitignore` and the package manager's own file), rewrites the agent files for every project, then
-runs `<pm> install` so the lockfile takes it (`--no-install` skips that) and `eslint --fix` over the new project alone.
+root `package.json`, `.gitignore`, `.vscode/extensions.json` and the package manager's own file), rewrites the agent
+files for every project, then runs `<pm> install` so the lockfile takes it (`--no-install` skips that) and `eslint --fix` over the new project alone.
 No other project's source or config is touched. The root `package.json` and the catalog of a pnpm or Bun workspace only
 gain what they lack: every script, dependency, field and catalog version keeps its value, but for a pin on `typescript`
 that would install another than the setup takes, which moves as under `--existing`. Where the new project needs an exact

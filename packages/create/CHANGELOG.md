@@ -305,6 +305,10 @@ when a version's change lives in a sibling it is described there instead:
   lockfile takes it and a frozen CI install passes (`--no-install` leaves it to you). It refuses a single repo, an
   invalid name, the root package's name, a name the config records or `apps/` or `packages/` already holds, a 21st
   project, and the workspace's flags (`--layout`, `--type-safety`, `--agents`, `--plugins`).
+- **`.vscode/extensions.json`** recommends the ESLint extension, Stylelint's where the project has it, and the official
+  one of Vue, Nuxt, Svelte, SvelteKit, Angular, Astro or Expo, an island's framework included. A monorepo has one file
+  at its root. `--existing` and `--add` add what yours lacks, never one it lists as unwanted, and leave a file with
+  comments as it is; `sync` does not touch it.
 - Angular with `--store ngrx-signals` gets an NgRx Signals `CounterStore` in `src/lib/store/counter/` and a home
   page that counts up through it.
 - Every MSW project with a contact page gets the `/api/contact` handler in `__mocks__/msw/handlers.ts`, whatever

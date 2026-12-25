@@ -5,6 +5,7 @@ import {
   PLUGIN_FILES,
 } from '@assemble/write/constants';
 import { REFERENCES_DIR } from '@assemble/write/rule-references/constants';
+import { EXTENSIONS_PATH } from '@assemble/write/vscode-extensions/constants';
 
 import { bannedPatternsMerge } from './merge/banned-patterns/bannedPatternsMerge';
 import { bunfigMerge } from './merge/bunfig/bunfigMerge';
@@ -18,6 +19,7 @@ import { packageJsonMerge } from './merge/package-json/packageJsonMerge';
 import { packageJsonAdditionMerge } from './merge/package-json-addition/packageJsonAdditionMerge';
 import { pnpmWorkspaceMerge } from './merge/pnpm-workspace/pnpmWorkspaceMerge';
 import { pnpmWorkspaceAdditionMerge } from './merge/pnpm-workspace-addition/pnpmWorkspaceAdditionMerge';
+import { vscodeExtensionsMerge } from './merge/vscode-extensions/vscodeExtensionsMerge';
 import { yarnrcMerge } from './merge/yarnrc/yarnrcMerge';
 import { claudeSettingsStrip } from './strip/claude-settings/claudeSettingsStrip';
 import { codexMarketplaceStrip } from './strip/codex-marketplace/codexMarketplaceStrip';
@@ -196,6 +198,11 @@ export const POLICY: readonly PolicyEntry[] = [
     merge: gitignoreMerge,
   },
   {
+    pattern: EXTENSIONS_PATH,
+    kind: 'merged',
+    merge: vscodeExtensionsMerge,
+  },
+  {
     pattern: 'pnpm-workspace.yaml',
     kind: 'merged',
     merge: pnpmWorkspaceMerge,
@@ -251,6 +258,7 @@ export const STANDARD: readonly string[] = [
   '.github/workflows/ci.yml',
   '.gitignore',
   '.husky/**',
+  EXTENSIONS_PATH,
   '.yarnrc.yml',
   'README.md',
   'angular.json',
@@ -310,6 +318,7 @@ export const UNIONS: readonly string[] = [
   '.yarnrc.yml',
   'bunfig.toml',
   '.gitignore',
+  EXTENSIONS_PATH,
 ];
 
 export const PROJECT_DIR = /^(?:apps|packages)\/[^/]+\//u;

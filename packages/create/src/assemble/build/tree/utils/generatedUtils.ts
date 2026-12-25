@@ -34,6 +34,8 @@ import { providersPathOf, providersWriter } from '../../../write/providers/provi
 import { setupTestsWriter } from '../../../write/setup-tests/setupTestsWriter';
 import { tsconfigWriter } from '../../../write/tsconfig/tsconfigWriter';
 import { chosenLanguagesOf, languagesOf } from '../../../write/utils/languageUtils';
+import { EXTENSIONS_PATH } from '../../../write/vscode-extensions/constants';
+import { vscodeExtensionsWriter } from '../../../write/vscode-extensions/vscodeExtensionsWriter';
 import { yarnrcWriter } from '../../../write/yarnrc/yarnrcWriter';
 import { EXPO_CONFIG_PATH, VERSIONS } from '../constants';
 
@@ -46,6 +48,10 @@ export interface RecordProject {
   dir: string;
   host: Host;
   questions: readonly Question[];
+}
+
+interface Shared {
+  readonly share: Share;
 }
 
 interface KeyedWriter {
@@ -292,6 +298,16 @@ export const packageJsonOf = (share: Share, host: Host, catalogued: boolean): Tr
   const text = packageJsonWriter(share, VERSIONS, host.packageManager, catalogued);
 
   return writeOf('package.json', text, 'assemble/write/package-json');
+};
+
+export const extensionsOf = (projects: readonly Shared[]): TreeWrite => {
+  const shares = projects
+    .map(({ share }) => {
+      return share;
+    });
+  const text = vscodeExtensionsWriter(shares);
+
+  return writeOf(EXTENSIONS_PATH, text, 'assemble/write/vscode-extensions');
 };
 
 export const keyedOf = (share: Share): TreeWrite[] => {

@@ -154,6 +154,7 @@ it('writes the new project and what it shares, and leaves the edits of every oth
   expect(isWritten).toBe(true);
 
   expect(sorted).toStrictEqual([
+    '.vscode/extensions.json',
     '.yarnrc.yml',
     'AGENTS.md',
     'linteljs.config.json',

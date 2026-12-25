@@ -61,6 +61,7 @@ import {
 import { agentWritesOf } from './utils/agentUtils';
 import {
   expoConfiguredOf,
+  extensionsOf,
   generatedOf,
   managerFilesOf,
   packageJsonOf,
@@ -553,6 +554,7 @@ export const selectionBuild = async (
   const atRoot = overriddenBy(rootToolingOf(built), [
     ...workspaceWrites,
     writeOf('linteljs.config.json', record, 'choices/record/config'),
+    extensionsOf(projects),
   ]);
   const members = built
     .flatMap((project) => {
