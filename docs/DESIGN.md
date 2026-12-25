@@ -278,8 +278,9 @@ holds that even where the flag is unset.
 
 ### Rules `base` leaves off, measured
 
-- `@stylistic/curly-newline`: reports a `catch {` holding only a comment (six findings, four unfixable), or, with
-  `consistent: true`, only what `brace-style` already reports.
+- `@stylistic/curly-newline`: no finding in this repo (895 files), the rendered templates (3,512 files) or the fixer
+  samples, by default or with `consistent: true`; `always` reports only `class X extends Error {}` here (4). All it
+  adds is the braces of a `case` or bare block, which `brace-style` skips.
 - The `export` entry of `padding-line-between-statements`: never settles in a barrel (46 findings left after
   `--fix`).
 - `import-x/consistent-type-specifier-style`: neither style matches the workspace's `prefer-inline` merges
