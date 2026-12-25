@@ -449,6 +449,22 @@ describe('a config that only references others', () => {
     ]);
   });
 
+  it('hands them to a folder named without a leading dot', () => {
+    const { contents, notices } = ranOn({
+      'lib/tsconfig.json': '{ "include": ["src"] }',
+      'tsconfig.json': '{ "files": [], "references": [{ "path": "lib" }] }',
+    });
+    const lib = configIn(contents, 'lib/tsconfig.json');
+    const changed = [...notices.keys()];
+
+    expect(lib).toStrictEqual({
+      include: ['src'],
+      compilerOptions: { strict: true },
+    });
+
+    expect(changed).toStrictEqual(['lib/tsconfig.json', 'tsconfig.json']);
+  });
+
   it('changes nothing on a second run', () => {
     const { contents: first } = ranOn({
       'tsconfig.app.json': '{ "include": ["src"] }',

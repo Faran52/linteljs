@@ -32,11 +32,11 @@ export const isCommented = (text: string): boolean => {
   return uncommentedOf(text) !== text.replace(/^\uFEFF/u, '');
 };
 
-// Relative to the project root, and none for a package or a path outside the project.
+// Relative to the project root, and none for a path outside the project.
 const localOf = (from: string, path: string): string[] => {
   const folder = posix.dirname(from);
   const local = posix.join(folder, path);
-  const isLocal = path.startsWith('.') && !local.startsWith('../');
+  const isLocal = !posix.isAbsolute(path) && !local.startsWith('../');
 
   const found = isLocal ? [local] : [];
 
@@ -49,6 +49,10 @@ export const basesOf = (from: string, { extends: bases }: Share): string[] => {
   return listed
     .flat()
     .filter(isString)
+    // Any other names a package.
+    .filter((base) => {
+      return base.startsWith('.');
+    })
     .flatMap((base) => {
       const path = base.endsWith('.json') ? base : `${base}.json`;
 

@@ -86,6 +86,9 @@ it('follows references to a file or a folder, from the config that lists them', 
     references: [
       { path: './tsconfig.app.json' },
       { path: '../lib' },
+      { path: 'nested' },
+      { path: 'tsconfig.node.json' },
+      { path: '/lib' },
       { path: '../../out' },
       { prepend: true },
       { path: 5 },
@@ -94,6 +97,12 @@ it('follows references to a file or a folder, from the config that lists them', 
   });
   const none = referencedOf('tsconfig.json', {});
 
-  expect(paths).toStrictEqual(['app/tsconfig.app.json', 'lib/tsconfig.json']);
+  expect(paths).toStrictEqual([
+    'app/tsconfig.app.json',
+    'lib/tsconfig.json',
+    'app/nested/tsconfig.json',
+    'app/tsconfig.node.json',
+  ]);
+
   expect(none).toStrictEqual([]);
 });
