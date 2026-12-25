@@ -193,14 +193,7 @@ describe('requiredRunOf', () => {
       projects: [],
     };
 
-    let rounds = 0;
-
     const run = requiredRunOf(NONE, ours, [manifestChange(OURS)], (taken) => {
-      rounds += 1;
-
-      // No case here needs more, so a run that never settles fails at once.
-      expect(rounds).toBeLessThan(10);
-
       const moved = Object.entries(OURS)
         .filter(([name]) => {
           return taken.includes(name);

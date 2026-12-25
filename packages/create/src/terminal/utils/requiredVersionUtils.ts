@@ -230,10 +230,11 @@ export const requiredMovesOf = (
   // The way on for a run that stops.
   upgrading: string,
 ): RequiredMoves => {
-  const takenAfter = (moves: readonly TakenMove[]): readonly TakenMove[] => {
+  const requiredAfter = (moves: readonly TakenMove[]): TakenMove[] => {
     const taken = namesOf(moves);
     const packages = packagesTaking(taken);
-    const required = movesBetween(packages, moved)
+
+    return movesBetween(packages, moved)
       .filter((move) => {
         const { name } = move;
         const isBrought = peerNeedsOf(move, packages, ours)
@@ -258,12 +259,18 @@ export const requiredMovesOf = (
 
         return found;
       });
-
-    return required.length === 0 ? moves : takenAfter([...moves, ...required]);
   };
 
-  const all = takenAfter([]);
-  const [stops, others] = partition([...all], ({ name }) => {
+  // A round takes a package or has settled, so one for each package is enough, and no answer can keep it going.
+  const none: TakenMove[] = [];
+  const all = Object.keys(moved)
+    .reduce((moves) => {
+      const required = requiredAfter(moves);
+      const taken = [...moves, ...required];
+
+      return taken;
+    }, none);
+  const [stops, others] = partition(all, ({ name }) => {
     return FRAMEWORKS.includes(name);
   });
   const isStopped = stops.length > 0;

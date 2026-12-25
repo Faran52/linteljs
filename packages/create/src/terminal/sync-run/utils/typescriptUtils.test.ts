@@ -296,6 +296,23 @@ describe('typescriptMoveOf', () => {
     expect(paths).toStrictEqual(['apps/web/tsconfig.json']);
   });
 
+  it('leaves a project a pin at the root holds on 6, whatever it lists', async () => {
+    const move = await movedFrom({
+      'package.json': '{ "overrides": { "typescript": "~6.0.3" } }',
+      'apps/web/package.json': manifestOf({
+        'typescript': '~5.9.3',
+        '@types/node': '^26.0.0',
+      }),
+      'apps/web/tsconfig.json': CONFIG,
+    }, {
+      'package.json': '{}',
+      'apps/web/package.json': OURS,
+    }, ['apps/web']);
+    const paths = pathsOf(move);
+
+    expect(paths).toStrictEqual([]);
+  });
+
   it('stops where TypeScript 6 needs a newer framework, naming the project', async () => {
     const { stops } = await movedFrom({
       'package.json': '{}',
