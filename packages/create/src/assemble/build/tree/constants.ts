@@ -196,7 +196,7 @@ export const VERSIONS: Record<string, string> = {
   'stylelint-order': '^9.0.0',
   'svelte': '^5.63.0',
   // Its own template installs the kit and the adapter rather than inheriting them from `sv create`.
-  '@sveltejs/kit': '^3.5.3',
+  '@sveltejs/kit': '^3.7.0',
   '@sveltejs/adapter-auto': '^10.0.0',
   'svelte-check': '^4.8.2',
   'svelte-eslint-parser': '^1.13.0',

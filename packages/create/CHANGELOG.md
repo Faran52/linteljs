@@ -308,7 +308,8 @@ when a version's change lives in a sibling it is described there instead:
   `refreshAll` in place of `invalidateAll`, and the hooks import `Handle` and `ResolveOptions` from
   `@sveltejs/kit/hooks`. `vite.config.ts` turns runes on for every component outside `node_modules`.
 - Svelte starts at `^5.63.0`, and SvelteKit's language select declares with `{const ...}`: from 5.62 the compiler
-  warns on `{@const ...}`, and a warning fails the typecheck.
+  warns on `{@const ...}`, and a warning fails the typecheck. SvelteKit starts at `^3.7.0`, whose `enhance` the contact
+  form attaches with `{@attach ...}`, since Svelte deprecates `use:`.
 - **React Native runs its suites on Jest, through `jest-expo`, not Vitest.** The project gets `jest.config.js`
   (the `jest-expo` preset, a module mapper from `tsconfig.json`'s paths, 100% thresholds on all four metrics),
   `jest`, `@types/jest`, `eslint-plugin-jest`, `jest-expo` and `@react-native/jest-preset`, the `jest` lint layer and

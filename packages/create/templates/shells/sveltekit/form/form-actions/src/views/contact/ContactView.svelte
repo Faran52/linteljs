@@ -29,7 +29,7 @@
   {#if form.sent}
     <p {...styles.sent} role="status">{m.contactSent()}</p>
   {:else}
-    <form method="post" novalidate use:enhance={form.onSend}>
+    <form method="post" novalidate {@attach enhance(form.onSend)}>
       <TextInput {...form.fields.email} />
       <TextInput {...form.fields.message} />
       <Button type="submit" disabled={form.submitting}>{m.contactSend()}</Button>
