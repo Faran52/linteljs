@@ -5,7 +5,7 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
 catalog:
-  '@anthropic-ai/claude-code': 2.1.354
+  '@anthropic-ai/claude-code': 2.1.357
   '@stryker-mutator/core': ^10.2.0
   '@stryker-mutator/vitest-runner': ^10.2.0
   '@types/node': ^26.6.12
@@ -17,10 +17,10 @@ catalog:
   eslint: ^10.17.0
   eslint-plugin-playwright: ^2.12.3
   eslint-plugin-sonarjs: ^4.2.3
-  eslint-plugin-storybook: ^11.0.7
+  eslint-plugin-storybook: ^11.1.0
   jiti: ^2.7.0
   svelte: ^5.63.0
-  ts-morph: ^28.0.0
+  ts-morph: ^29.1.0
   svelte-eslint-parser: ^1.13.0
   tsdown: ^0.23.11
   tsx: ^4.23.16
