@@ -2,6 +2,7 @@ import { serializedPackageJson } from '@assemble/utils/packageJsonUtils';
 import {
   isShare,
   type Share,
+  shareOf,
   type ShareValue,
 } from '@assemble/utils/shareUtils';
 
@@ -44,6 +45,20 @@ const keptOf = (own: Share, listed: ShareValue | undefined, isDropped: (name: st
   return Object.fromEntries(entries);
 };
 
+// A second copy of TypeScript, in the other field, would be the one a manager installs.
+const levelled = (own: Share, ours: Share): Share => {
+  const runtime = shareOf(ours, 'dependencies');
+  const development = shareOf(ours, 'devDependencies');
+  const { typescript = development['typescript'] } = runtime;
+  const isHeld = own['typescript'] !== undefined && typescript !== undefined;
+  const level: Share = {
+    ...own,
+    ...(isHeld ? { typescript } : {}),
+  };
+
+  return level;
+};
+
 const ownOf = (theirs: Share, ours: Share): Manifest => {
   const own: Manifest = new Map(Object.entries(theirs));
   const dependencies = own.get('dependencies');
@@ -52,11 +67,15 @@ const ownOf = (theirs: Share, ours: Share): Manifest => {
   own.delete('linteljs');
 
   if (isShare(dependencies)) {
-    own.set('dependencies', keptOf(dependencies, ours['dependencies'], isLintOnly));
+    const kept = keptOf(dependencies, ours['dependencies'], isLintOnly);
+
+    own.set('dependencies', levelled(kept, ours));
   }
 
   if (isShare(devDependencies)) {
-    own.set('devDependencies', keptOf(devDependencies, ours['devDependencies'], isSuperseded));
+    const kept = keptOf(devDependencies, ours['devDependencies'], isSuperseded);
+
+    own.set('devDependencies', levelled(kept, ours));
   }
 
   return own;

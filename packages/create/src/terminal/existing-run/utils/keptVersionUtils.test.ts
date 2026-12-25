@@ -10,7 +10,6 @@ import { parsedAs } from '@utils/objectUtils';
 import { rankOf } from '@utils/versionUtils';
 
 import { isShare, stringRecordOf } from '@assemble/utils/shareUtils';
-import { Refused } from '@choices/errors/refused/refusedError';
 import { readIfPresent } from '@disk';
 import { type Change, type World } from '@reconcile/types';
 
@@ -22,6 +21,7 @@ import {
   keptNoticesOf,
   type KeptRun,
   moveQuestionOf,
+  requiredNoticesOf,
   requiredRunOf,
 } from './keptVersionUtils';
 
@@ -118,7 +118,10 @@ it('asks about every package at once, and says which move goes down and what our
     moveOf('husky', '^8.0.3', '^9.1.7'),
     moveOf('tsdown', '^0.22.0', '^0.23.11'),
   ];
-  const question = moveQuestionOf(moves, runOf([]));
+  const question = moveQuestionOf(moves, runOf([]), {
+    lines: [],
+    stop: null,
+  });
 
   expect(question).toBe(`Move these packages to the major version linteljs sets up? No keeps yours.
     eslint: ^9.39.0 -> ^10.17.0 (the lint config needs 10.0 or later, and check fails without it)
@@ -126,6 +129,35 @@ it('asks about every package at once, and says which move goes down and what our
     husky: ^8.0.3 -> ^9.1.7 (the husky command needs 9.0 or later, and installs no commit hook below it)
     tsdown: ^0.22.0 -> ^0.23.11
 `);
+});
+
+it.each<[string, readonly string[], string | null, string]>([
+  [
+    'what moves on a no as well',
+    ['\n    typescript: ~5.9.3 -> ~6.0.3'],
+    null,
+    `No keeps yours.
+    eslint: ^9.39.0 -> ^10.17.0 (the lint config needs 10.0 or later, and check fails without it)
+  linteljs requires TypeScript 6, so these move whichever you answer:
+    typescript: ~5.9.3 -> ~6.0.3
+`,
+  ],
+  [
+    'that a no stops the run',
+    ['\n    @angular/build: ^21.1.0 -> ~22.3.2'],
+    'stopped',
+    `linteljs requires TypeScript 6, which needs a newer major version of your framework here, so No stops the run and \
+writes nothing.
+    eslint: ^9.39.0 -> ^10.17.0 (the lint config needs 10.0 or later, and check fails without it)
+`,
+  ],
+])('says %s', (_, lines, stop, expected) => {
+  const question = moveQuestionOf([ESLINT], runOf([]), {
+    lines,
+    stop,
+  });
+
+  expect(question).toBe(`Move these packages to the major version linteljs sets up? ${expected}`);
 });
 
 it('says what was left, what of ours reads it, and how to take it', () => {
@@ -190,7 +222,7 @@ describe('requiredRunOf', () => {
     'vitest': '^5.1.2',
   };
 
-  const takenFrom = (held: Record<string, string>) => {
+  const takenFrom = (held: Record<string, string>, isYes = true) => {
     const kept = {
       '@vitest/eslint-plugin': '^1.6.28',
       ...held,
@@ -205,7 +237,7 @@ describe('requiredRunOf', () => {
       }],
     };
 
-    return requiredRunOf(NONE, ours, [manifestChange(OURS)], (taken) => {
+    const run = requiredRunOf(NONE, ours, [manifestChange(OURS)], (taken) => {
       const moved = Object.entries(OURS)
         .filter(([name]) => {
           return taken.includes(name);
@@ -218,7 +250,14 @@ describe('requiredRunOf', () => {
       const changes = [change];
 
       return changes;
-    });
+    }, isYes);
+    const notices = requiredNoticesOf(run.lines);
+    const required = {
+      ...run,
+      notices,
+    };
+
+    return required;
   };
 
   it('moves the tools a package of ours needs, and what that brings', () => {
@@ -243,7 +282,8 @@ describe('requiredRunOf', () => {
 
     expect(notices).toStrictEqual([`package.json takes the version linteljs sets up for these packages, which it \
 cannot do without:
-    typescript: ~5.9.2 -> ~6.0.3 (@vitest/eslint-plugin 1 needs 6.0 or later, and npm refuses to install them together)
+    typescript: ~5.9.2 -> ~6.0.3 (linteljs needs 6.0 or later; @vitest/eslint-plugin 1 needs 6.0 or later, and npm \
+refuses to install them together)
     vite: ^5.4.0 -> ^8.4.5 (vitest 5 needs 6.4 or later, and npm refuses to install them together)
     @vitejs/plugin-react: ^4.3.0 -> ^6.3.1 (vite 8 needs 5.2 or later, and npm refuses to install them together)`]);
   });
@@ -276,33 +316,58 @@ cannot do without:
   });
 
   it('stops where a package of ours needs a newer framework, naming it and the ways on', () => {
-    expect(() => {
-      takenFrom({
-        'react': '^18.3.1',
-        'react-router': '^8.5.5',
-        'typescript': '~5.9.2',
-      });
-    }).toThrow(new Refused(`linteljs needs a newer major version of the framework your app is written in, and your \
+    const { stop } = takenFrom({
+      'react': '^18.3.1',
+      'react-router': '^8.5.5',
+      'typescript': '~5.9.2',
+    });
+
+    expect(stop).toBe(`linteljs needs a newer major version of the framework your app is written in, and your \
 code may have to change for it. Nothing was written.
     react: ^18.3.1 -> ^19.3.1 (react-router 8 needs 19.2 or later, and npm refuses to install them together)
   Upgrade it first with its own upgrade guide and run this again, or run create --existing without --yes in a terminal \
-and answer Yes, which changes the version numbers and not your code.`));
+and answer Yes, which changes the version numbers and not your code.`);
   });
 
-  it('stops where the need for one comes from a tool it moves, and names no tool on the way', () => {
-    const stopped = (): void => {
-      takenFrom({
-        '@angular/build': '^21.1.0',
-        '@angular/compiler-cli': '^21.1.0',
-        '@angular/core': '^21.1.0',
-        'typescript': '~5.9.2',
-      });
-    };
+  it.each([true, false])('stops where the need for one comes from a tool it moves, under yes=%s', (isYes) => {
+    const { stop } = takenFrom({
+      '@angular/build': '^21.1.0',
+      '@angular/compiler-cli': '^21.1.0',
+      '@angular/core': '^21.1.0',
+      'typescript': '~5.9.2',
+    }, isYes);
 
-    expect(stopped).toThrow('@angular/core: ^21.1.0 -> ^22.3.4 (@angular/build 22 needs 22.0 or later and '
+    expect(stop).toContain('@angular/core: ^21.1.0 -> ^22.3.4 (@angular/build 22 needs 22.0 or later and '
       + '@angular/compiler-cli 22 needs 22.0 or later, and npm refuses to install them together)');
 
-    expect(stopped).not.toThrow('typescript: ');
+    expect(stop).not.toContain('typescript: ');
+  });
+
+  it.each([true, false])('takes TypeScript 6 where nothing else asks for it, under yes=%s', (isYes) => {
+    const { taken, notices } = takenFrom({
+      '@vitest/eslint-plugin': '^0.5.0',
+      'typescript': '~5.9.2',
+    }, isYes);
+
+    const notice = notices.join('');
+
+    expect(taken).toStrictEqual(['typescript']);
+    expect(notice).toContain('typescript: ~5.9.2 -> ~6.0.3 (linteljs needs 6.0 or later)');
+  });
+
+  it('leaves the rest of what the setup needs to a no', () => {
+    const { taken, stop } = takenFrom({
+      'eslint': '^9.39.0',
+      'husky': '^8.0.3',
+      'react': '^18.3.1',
+      'react-router': '^8.5.5',
+      'typescript': '~7.1.2',
+      'vite': '^5.4.0',
+      'vitest': '^5.1.2',
+    }, false);
+
+    expect(taken).toStrictEqual(['typescript']);
+    expect(stop).toBeNull();
   });
 
   it('takes a version away where the lint config cannot read it', () => {

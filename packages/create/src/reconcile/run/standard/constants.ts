@@ -35,6 +35,9 @@ export const STARTER_FIELDS: readonly string[] = [
 // The first whose bare `husky` installs the hooks, and whose `husky install` is deprecated.
 export const HUSKY_FLOOR = '9.0';
 
+// No project leaves create on an older TypeScript, whatever its user answers.
+export const TYPESCRIPT_FLOOR = '6.0';
+
 // Alone or behind a guard, as in `is-ci || husky install`.
 export const HUSKY_INSTALL = /^[^;&]*\bhusky install\b[^;&]*$/u;
 

@@ -305,6 +305,19 @@ describe('packageJsonMerge', () => {
     expect(merged).toBe(expected);
   });
 
+  it.each(['dependencies', 'devDependencies'])('has every copy of TypeScript take the one in %s', (field) => {
+    const merged = mergeOf(textOf({
+      dependencies: { typescript: '~5.9.3' },
+      devDependencies: { typescript: '~5.9.3' },
+    }), textOf({ [field]: { typescript: '~6.0.3' } }));
+    const expected = textOf({
+      dependencies: { typescript: '~6.0.3' },
+      devDependencies: { typescript: '~6.0.3' },
+    });
+
+    expect(merged).toBe(expected);
+  });
+
   it('takes the Tree value where the project value has another shape', () => {
     const ours = textOf({
       scripts: { lint: 'eslint .' },

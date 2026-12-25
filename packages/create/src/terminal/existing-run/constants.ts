@@ -52,3 +52,12 @@ export const STOPPED = 'linteljs needs a newer major version of the framework yo
 
 export const UPGRADING = 'Upgrade it first with its own upgrade guide and run this again, or run create --existing '
   + 'without --yes in a terminal and answer Yes, which changes the version numbers and not your code.';
+
+export const TYPESCRIPT = 'typescript';
+
+export const KEEPING = 'No keeps yours.';
+
+export const STOPPING = 'linteljs requires TypeScript 6, which needs a newer major version of your framework here, so '
+  + 'No stops the run and writes nothing.';
+
+export const EITHER_WAY = 'linteljs requires TypeScript 6, so these move whichever you answer:';

@@ -262,6 +262,10 @@ when a version's change lives in a sibling it is described there instead:
 - `--existing` keeps a project it moves from TypeScript 5 to 6 building: each `tsconfig*.json` gets the defaults 6
   changed, such as `types` and `rootDir`, where the project relied on them. Options 6 deprecates, such as `baseUrl`, keep
   working through `"ignoreDeprecations": "6.0"`, and are named with what to write instead before TypeScript 7.
+- `--existing` always leaves a project on TypeScript 6, whichever way its question is answered, and a no stops the run
+  before any write where that needs a newer major of the app's framework. A range such as `5.x`, a `catalog:` one in a
+  single repo and a second copy in the other dependency field move too, the last also under `create <name>` over a
+  directory with files.
 - `--existing` points `lint:types`, `lint:css` and the coverage at the folders that hold your source, where they only read
   `src/`, and says so where one would check nothing.
 - `--project <name>`, up to 20 times, writes a monorepo in one run: the answer flags after a `--project` apply to

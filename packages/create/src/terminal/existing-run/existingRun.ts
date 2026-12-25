@@ -43,6 +43,7 @@ import {
   EXISTING_NEEDS_TARGET,
   EXISTING_WORKSPACE,
 } from './constants';
+import { uncataloguedOf } from './utils/heldCatalogUtils';
 import { huskyNoticesOf } from './utils/huskyNoticeUtils';
 import { importedLintPackages } from './utils/importedUtils';
 import {
@@ -51,6 +52,7 @@ import {
   keptNoticesOf,
   type KeptRun,
   moveQuestionOf,
+  requiredNoticesOf,
   requiredRunOf,
 } from './utils/keptVersionUtils';
 import { leftPluginNoticesOf } from './utils/leftPluginUtils';
@@ -73,6 +75,8 @@ interface Asked {
   named: Answered;
 }
 
+const PNPM_SETTINGS = 'pnpm-workspace.yaml';
+
 // The directory's where package.json has none that npm takes.
 const nameOf = async (root: string): Promise<string> => {
   const text = await readIfPresent(join(root, 'package.json'));
@@ -86,7 +90,7 @@ const nameOf = async (root: string): Promise<string> => {
 const isWorkspace = async (root: string): Promise<boolean> => {
   const text = await readIfPresent(join(root, 'package.json'));
   const manifest = parsedAs(text, isShare);
-  const settings = await readIfPresent(join(root, 'pnpm-workspace.yaml'));
+  const settings = await readIfPresent(join(root, PNPM_SETTINGS));
 
   return manifest?.['workspaces'] !== undefined || (settings !== null && /^packages:/mu.test(settings));
 };
@@ -202,7 +206,10 @@ export const existingRun = async (
     questions,
     catalogOf,
     isYes: existing.yes,
-    outlineOf: async (tree, world) => {
+    outlineOf: async (tree, read) => {
+      const settings = await readIfPresent(join(cwd, PNPM_SETTINGS));
+      const world = uncataloguedOf(read, settings);
+
       runnerCheck(tree, world, 'create --existing');
 
       const lintConfigs = await lintConfigsReader(cwd);
@@ -238,17 +245,9 @@ export const existingRun = async (
       const moved = changesWith(() => {
         return true;
       });
-      const {
-        changes: kept,
-        taken,
-        notices: required,
-      } = existing.yes
-        ? requiredRunOf(world, tree, moved, changesTaking)
-        : {
-            changes: changesTaking([]),
-            taken: [],
-            notices: [],
-          };
+      const required = requiredRunOf(world, tree, moved, changesTaking, existing.yes);
+      const { taken, stop } = required;
+      const kept = stop === null ? required.changes : changesTaking([]);
       const moves = askedMovesOf(world, kept, moved);
       const keptRun: KeptRun = {
         world,
@@ -256,7 +255,12 @@ export const existingRun = async (
         tree,
       };
       const isAsked = moves.length > 0 && !existing.yes;
-      const isMoved = isAsked && await confirm(deps.prompter, moveQuestionOf(moves, keptRun));
+      const isMoved = isAsked && await confirm(deps.prompter, moveQuestionOf(moves, keptRun, required));
+
+      if (!isMoved && stop !== null) {
+        throw new Refused(stop);
+      }
+
       const changes = isMoved ? moved : kept;
       const {
         tree: adapted,
@@ -270,7 +274,7 @@ export const existingRun = async (
       const outline: Outline = {
         changes,
         notices: [
-          ...required,
+          ...(isMoved ? [] : requiredNoticesOf(required.lines)),
           ...(isMoved ? [] : keptNoticesOf(moves, keptRun)),
           ...leftPluginNoticesOf(world, tree, changes),
           ...setupNoticesOf(tree, found, changes),
@@ -281,7 +285,7 @@ export const existingRun = async (
           ...uncovered,
           ...refused,
           ...calling,
-          ...manifestNoticesOf(world, changes, taken),
+          ...manifestNoticesOf(world, changes, isMoved ? [] : taken),
           ...emptyGatesOf(adapted, tracked, sources),
         ],
         replaced,

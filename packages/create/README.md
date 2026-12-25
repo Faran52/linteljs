@@ -248,17 +248,21 @@ version stays unless it is behind ours. Where ours is another major version (und
 since the lint layers do not run on TypeScript past 6.0, the run lists every such package with both versions and asks
 once. On a no, yours stay, and the run prints what it left, which files and scripts of the standard use it, what needs
 the other version, and how to take it: set those versions, or run `create --existing` without `--yes` in a terminal and
-answer Yes. The lint config needs ESLint 10, so `check` fails on a kept ESLint 9, and `prepare` runs the bare `husky`,
-which installs no commit hook on a kept Husky 8. `--yes` asks nothing and takes ours only where the setup cannot install
-or run without it, such as ESLint 10, Husky 9, TypeScript 6, `@linteljs/eslint-config` 2 in a 1.x project and what those
-need in turn, a lint plugin that refuses ESLint 10 among them, prints each with both versions and why, and keeps the
-rest. Where one of those is the framework the app is written in, such as Angular 21 or React 18 under React Router, it
-stops before it writes anything and names it, since your code may have to change: upgrade it first with its own guide,
-or run `create --existing` in a terminal and answer Yes. A package released with one you keep, such as `jest-expo` with
-your Expo SDK or Vitest's coverage, goes in at that one's version. Your scripts and fields stay, but for `lint`,
-`lint:*`, `typecheck`, `test:coverage` and `check`, which are the standard's; your `prepare` runs after ours, less a
-`husky install` where Husky 9 goes in. A hook of yours that still loads Husky 8's `husky.sh` stays, and the run names
-it. The run prints each script and package of yours it changed or removed.
+answer Yes. TypeScript 6 is required, so the run takes it whichever way you answer, with what it needs in turn, and the
+question says so. Where it needs a newer version of the framework your app is written in, such as Angular 22, a no stops
+the run before it writes anything. A TypeScript above 6.0 comes down to it the same way. A `catalog:` range that stands
+for one of those becomes a range of its own in `package.json`. The lint config needs ESLint 10, so `check` fails on a
+kept ESLint 9, and `prepare` runs the bare `husky`, which installs no commit hook on a kept Husky 8. `--yes` asks
+nothing and takes ours only where the setup cannot install or run without it, such as ESLint 10, Husky 9, TypeScript 6,
+`@linteljs/eslint-config` 2 in a 1.x project and what those need in turn, a lint plugin that refuses ESLint 10 among
+them, prints each with both versions and why, and keeps the rest. Where one of those is the framework the app is written
+in, such as Angular 21 or React 18 under React Router, it stops before it writes anything and names it, since your code
+may have to change: upgrade it first with its own guide, or run `create --existing` in a terminal and answer Yes. A
+package released with one you keep, such as `jest-expo` with your Expo SDK or Vitest's coverage, goes in at that one's
+version. Your scripts and fields stay, but for `lint`, `lint:*`, `typecheck`, `test:coverage` and `check`, which are the
+standard's; your `prepare` runs after ours, less a `husky install` where Husky 9 goes in. A hook of yours that still
+loads Husky 8's `husky.sh` stays, and the run names it. The run prints each script and package of yours it changed or
+removed.
 
 The packages `@linteljs/eslint-config` replaces go: Prettier and its ESLint packages, `globals`, and what it brings
 itself, `typescript-eslint`, every `@typescript-eslint/*` and `@angular-eslint/*` package, `eslint-plugin-import-x`,

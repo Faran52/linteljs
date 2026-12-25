@@ -1,4 +1,4 @@
-import { HUSKY_FLOOR } from '@reconcile/run/standard/constants';
+import { HUSKY_FLOOR, TYPESCRIPT_FLOOR } from '@reconcile/run/standard/constants';
 
 export interface PackageNeed {
   // What needs it, as the user reads it.
@@ -33,6 +33,15 @@ export const GATE_NEEDS: readonly PackageNeed[] = [
     by: 'tsconfig.json',
     name: 'typescript',
     version: '5.8',
+  },
+];
+
+// What a no takes as well.
+export const FLOOR_NEEDS: readonly PackageNeed[] = [
+  {
+    by: 'linteljs',
+    name: 'typescript',
+    version: TYPESCRIPT_FLOOR,
   },
 ];
 

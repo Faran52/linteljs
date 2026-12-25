@@ -580,37 +580,97 @@ describe('a project on TypeScript 5', () => {
     expect(repeated).not.toContainEqual(expect.stringContaining('TypeScript 5 took'));
   });
 
-  it('takes them on a yes to the move alone', async () => {
-    const answered = { [REPLACED]: ['yes'] };
-    const first = scriptedPrompter(answered);
-    const asking: Existing = {
+  it('takes TypeScript 6 and them with no question where nothing else crosses a major', async () => {
+    const { prompter, messages } = scriptedPrompter({ [REPLACED]: ['yes'] });
+    const deps = depsOf({ prompter });
+
+    await existingRun({
       ...YES,
       yes: false,
-    };
-    const deps = depsOf({ prompter: first.prompter });
+    }, questions, deps);
 
-    await existingRun(asking, questions, deps);
-
-    const stayed = await textOf('tsconfig.json');
-    const question = first.messages
-      .find((message) => {
-        return message.startsWith('Move these packages');
-      });
-    const second = scriptedPrompter({
-      ...answered,
-      [question ?? '']: ['yes'],
-    });
-
-    await rm(join(root, 'tsconfig.json.bak'));
-    await existingRun(asking, questions, depsOf({ prompter: second.prompter }));
-
-    const moved = await textOf('tsconfig.json');
+    const manifest = await textOf('package.json');
+    const config = await textOf('tsconfig.json');
     const notices = noticesOf(deps);
 
-    expect(stayed).toContain('"strict": true');
-    expect(stayed).not.toContain('rootDir');
-    expect(notices).not.toContainEqual(expect.stringContaining('baseUrl'));
-    expect(moved).toContain('"rootDir": "./src"');
+    expect(messages).not.toContainEqual(expect.stringContaining('Move these packages'));
+    expect(manifest).toContain('"typescript": "~6.0.');
+    expect(config).toContain('"rootDir": "./src"');
+    expect(notices).toContainEqual(expect.stringContaining('typescript: ~5.9.3 -> ~6.0.'));
+  });
+
+  it('takes TypeScript 6 on a no, and keeps the rest', async () => {
+    await writeFile(join(root, 'package.json'), `${JSON.stringify({
+      devDependencies: {
+        eslint: '^9.39.0',
+        typescript: '~5.9.3',
+      },
+    })}\n`);
+
+    const { prompter, messages } = scriptedPrompter();
+    const deps = depsOf({ prompter });
+
+    await existingRun({
+      ...YES,
+      yes: false,
+    }, questions, deps);
+
+    const manifest = await textOf('package.json');
+    const kept = noticesOf(deps)
+      .find((notice) => {
+        return notice.startsWith('package.json keeps your version');
+      });
+
+    const asked = /No keeps yours\.\n {4}eslint: [^]*whichever you answer:\n {4}typescript: ~5\.9\.3 -> ~6\./u;
+
+    expect(messages).toContainEqual(expect.stringMatching(asked));
+
+    expect(manifest).toContain('"typescript": "~6.0.');
+    expect(manifest).toContain('"eslint": "^9.39.0"');
+    expect(kept).toContain('eslint: ^9.39.0');
+    expect(kept).not.toContain('typescript');
+  });
+
+  it('writes nothing on a no where TypeScript 6 needs a newer framework', async () => {
+    await writeFile(join(root, 'package.json'), `${JSON.stringify({
+      dependencies: { '@angular/core': '^21.1.0' },
+      devDependencies: {
+        '@angular/build': '^21.1.0',
+        '@angular/compiler-cli': '^21.1.0',
+        'typescript': '~5.9.3',
+      },
+    })}\n`);
+
+    const before = await textsUnder();
+    const { prompter, messages } = scriptedPrompter();
+    const run = existingRun({
+      ...YES,
+      answers: { target: 'angular-cli' },
+      yes: false,
+    }, questions, depsOf({ prompter }));
+
+    await expect(run).rejects.toThrow('@angular/core: ^21.1.0 -> ^22.');
+
+    const after = await textsUnder();
+
+    expect(messages).toContainEqual(expect.stringContaining('so No stops the run and writes nothing.'));
+    expect(after).toStrictEqual(before);
+  });
+
+  it('takes TypeScript 6 where a catalog holds 5', async () => {
+    await writeFile(join(root, 'package.json'), `${JSON.stringify({
+      packageManager: 'pnpm@12.0.0',
+      devDependencies: { typescript: 'catalog:' },
+    })}\n`);
+
+    await writeFile(join(root, 'pnpm-workspace.yaml'), 'catalog:\n  typescript: ~5.9.3\n');
+    await existingRun(YES, questions, depsOf());
+
+    const manifest = await textOf('package.json');
+    const config = await textOf('tsconfig.json');
+
+    expect(manifest).toContain('"typescript": "~6.0.');
+    expect(config).toContain('"ignoreDeprecations": "6.0"');
   });
 });
 

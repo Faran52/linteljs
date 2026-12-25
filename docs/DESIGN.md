@@ -952,12 +952,14 @@ on disk, and `apply/` writes the difference.
   again for each need that move brings, until none is left (`requiredRunOf`): Vite 8 brings a newer
   `@vitejs/plugin-react`. The rest of the user's stay. A move that ends at one of `FRAMEWORKS`, as TypeScript 6 does at
   Angular 22, stops the run before any write: create changes the version and runs no migration, so nobody there would
-  see the app break. All three (`terminal/constants.ts`) list what a run can break by keeping one: Husky 8
-  takes the bare `husky` of our `prepare`, prints its usage and exits 0, so a kept one keeps its own `husky install`
-  beside ours. A lint plugin has one row, for ESLint 10 or for the peer range of `@linteljs/eslint-config`, whichever
-  asks for more. A package released in step with one the project keeps goes in at that one's release (`RELEASED_WITH`):
-  `@vitest/coverage-v8` by Vitest, `jest-expo` by the Expo SDK, Angular's compiler and build by `@angular/core`,
-  `@react-router/*` by `react-router`.
+  see the app break. TypeScript is not the user's to keep: no project leaves `create` below `TYPESCRIPT_FLOOR`, so a no
+  in the terminal takes it as well, with only what it brings, and stops where that ends at a framework. The other tools
+  of `GATE_NEEDS` stay on a no. All three (`terminal/constants.ts`) list what a run can break by keeping
+  one: Husky 8 takes the bare `husky` of our `prepare`, prints its usage and exits 0, so a kept one keeps its own `husky
+  install` beside ours. A lint plugin has one row, for ESLint 10 or for the peer range of `@linteljs/eslint-config`,
+  whichever asks for more. A package released in step with one the project keeps goes in at that one's release
+  (`RELEASED_WITH`): `@vitest/coverage-v8` by Vitest, `jest-expo` by the Expo SDK, Angular's compiler and build by
+  `@angular/core`, `@react-router/*` by `react-router`.
 - A lint config or plugin in `LINT_ONLY` (`reconcile/merge/package-json/constants.ts`) goes by name and not by version,
   from `dependencies` as well, where some projects list it. Each config has a release whose peer range stops before
   ESLint 10, and no plugin there has a current one that takes it. `eslint-config-next` 16 takes any ESLint from 9, but

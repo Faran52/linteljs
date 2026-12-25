@@ -17,7 +17,9 @@ export type Ranges = ReadonlyMap<string, string>;
 export type RangeStep = 'none' | 'up' | 'major' | 'down';
 
 export const versionOf = (range: string): string => {
-  return range.replace(/^[\s<=>^v~]+/u, '');
+  return range
+    .replace(/^[\s<=>^v~]+/u, '')
+    .replaceAll(/\.[*x]/giu, '.0');
 };
 
 // NaN for a range that is not a version, which is then never behind: a `workspace:`, `catalog:`, `link:` or `file:`

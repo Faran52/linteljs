@@ -66,6 +66,16 @@ describe('isCapped', () => {
 describe('stepOf', () => {
   it.each([
     [
+      '5.x',
+      '~6.0.3',
+      'major',
+    ],
+    [
+      '7.*',
+      '~6.0.3',
+      'down',
+    ],
+    [
       '^8.4.4',
       '^8.4.5',
       'up',
