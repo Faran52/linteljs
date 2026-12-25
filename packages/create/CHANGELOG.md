@@ -225,7 +225,7 @@ when a version's change lives in a sibling it is described there instead:
 - The React Compiler runs natively through `@vitejs/plugin-react`'s `compiler` and `oxc-transform-react`, with no
   Babel pass; Expo's `app.config.ts` sets `experiments.reactCompiler`. `eslint-plugin-react-compiler` is gone, since
   `eslint-plugin-react-hooks` 7 carries its rules. `oxc-transform-react` stays on 0.156, the newest
-  `@vitejs/plugin-react` 6.3 and `@astrojs/react` 7 both peer.
+  `@astrojs/react` 7 peers.
 - The questionnaire is one line per question over `@inquirer/prompts`, shows every option, and skips the AI plugins
   question when no agent is chosen. A run on a terminal is one line per stage, spinning while it works; behind a
   pipe it prints a line per file and per stage as before.
@@ -360,10 +360,10 @@ when a version's change lives in a sibling it is described there instead:
   declares `@react-native/metro-config` and tests on Jest 30. A web extension takes `@crxjs/vite-plugin` 3, which ships ESM only; the
   `crx({ manifest })` call is unchanged. Angular's `pnpm-workspace.yaml` loses its `peerDependencyRules` block,
   since `@angular/build` 22.2 admits vitest 5, and no target discards a peer warning any more. Every release at
-  least two days old as of 2026-12-23 is taken, majors included: Angular 22.3.4, `@analogjs/vite-plugin-angular`
-  3.2.0, Next 16.5.3, Vite 8.4.5, Vitest 5.1.2, ESLint 10.17.0, Stylelint 18.2.0, MSW 3.0.13, i18next 27.2.16,
-  Paraglide 3.5.1, happy-dom 21.0.4, `@hookform/resolvers` 7.0.24, `@sveltejs/adapter-auto` 10.0.0, TanStack Query
-  5.108.9, `@eslint-react/eslint-plugin` 5.30.9, `vue-tsc` 3.4.4 and `next-intl` 4.17.4. TypeScript stays on 6.0,
+  least two days old as of 2026-12-25 is taken, majors included: Angular 22.3.4, `@analogjs/vite-plugin-angular`
+  3.2.1, Next 16.5.3, Vite 8.4.5, Vitest 5.1.2, ESLint 10.17.0, Stylelint 18.3.0, MSW 3.0.13, i18next 27.2.16,
+  Paraglide 3.5.1, happy-dom 21.0.4, `@hookform/resolvers` 7.0.26, `@sveltejs/adapter-auto` 10.0.0, TanStack Query
+  5.108.9, `@eslint-react/eslint-plugin` 5.30.10, `vue-tsc` 3.4.4 and `next-intl` 4.17.5. TypeScript stays on 6.0,
   the newest that `typescript-eslint`, `@angular/build` and `@astrojs/check` admit.
 - An Angular project installs clean under every manager. `@angular/build`, `@angular/cli` and
   `@angular/compiler-cli` sit on 22.3 together, so one `@angular-devkit/core` and one chokidar peer remain. Scoped
