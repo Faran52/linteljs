@@ -194,19 +194,19 @@ exists, else on your flags or the questions. Answer flags beside a recorded conf
 them. It never guesses a framework, so a run that asks nothing needs `--target`. It takes no name: the project keeps
 the one `package.json` records, else the directory's.
 
-It writes the tooling and never a starter file; `src/config/linteljs.ts`, which only the starter's page reads, is brought
-up to date where you have it and never added. `linteljs.config.json`, `plugins/linteljs/` and the `linteljs-*` rule
-files are linteljs's and are rewritten. `package.json`, `.gitignore` and the package manager's file are merged;
+It writes the tooling and never a starter file; `src/config/linteljs.ts`, which only the starter's page reads, is
+brought up to date where you have it and never added. `linteljs.config.json`, `plugins/linteljs/` and the `linteljs-*`
+rule files are linteljs's and are rewritten. `package.json`, `.gitignore` and the package manager's file are merged;
 `.vscode/extensions.json` gains the recommendations it lacks, never one it lists as unwanted, and stays as it is where
-it holds a comment; a
-build or framework config, in any spelling, a test setup, `README.md` or CI workflow you have stays as it is; any other file that
-differs, such as `.husky/pre-commit`, is replaced after a y/N, or under `--yes`, with yours kept as
-a `.bak`, and an ESLint config in another spelling moves aside the same way. The question names each `.bak`; under `--yes`
-the run prints a line for each file it moved. `scripts/checkBannedPatterns.ts` is replaced
-unasked with your `PROJECT_BANNED` and `PROJECT_SKIPPED` lists carried over; where a list reads a name only your copy
-declares, or a list is missing, it is asked about like the rest. Test setup in `__mocks__/` is yours to write: where the run adds a Vitest or Jest
-config that names a setup file you do not have, it says so. A project on another test runner than the target's is refused
-before anything is written, as `sync` refuses it, and so is a repo whose own files list workspace packages.
+it holds a comment; a build or framework config, in any spelling, a test setup, `README.md` or CI workflow you have
+stays as it is; any other file that differs, such as `.husky/pre-commit`, is replaced after a y/N, or under `--yes`,
+with yours kept as a `.bak`, and an ESLint config in another spelling moves aside the same way. The question names each
+`.bak`; under `--yes` the run prints a line for each file it moved. `scripts/checkBannedPatterns.ts` is replaced unasked
+with your `PROJECT_BANNED` and `PROJECT_SKIPPED` lists carried over; where a list reads a name only your copy declares,
+or a list is missing, it is asked about like the rest. Test setup in `__mocks__/` is yours to write: where the run adds
+a Vitest or Jest config that names a setup file you do not have, it says so. A project on another test runner than the
+target's is refused before anything is written, as `sync` refuses it, and so is a repo whose own files list workspace
+packages.
 
 Your `tsconfig.json` keeps what decides your build: the output, module, `jsx`, `lib`, `types` and `paths` options, and
 `include`, `exclude`, `references` and `extends`. The run asks, then adds the standard's checks (`strict`,
@@ -353,16 +353,17 @@ In a monorepo, `sync` syncs every project, then the root, each with its own ques
 `--target typescript`, any other target's app to `apps/<name>/`. It writes the project's own files, appends the project
 to the `projects` of `linteljs.config.json`, adds what the project needs to the root files every project shares (the
 root `package.json`, `.gitignore`, `.vscode/extensions.json` and the package manager's own file), rewrites the agent
-files for every project, then runs `<pm> install` so the lockfile takes it (`--no-install` skips that) and `eslint --fix` over the new project alone.
-No other project's source or config is touched. The root `package.json` and the catalog of a pnpm or Bun workspace only
-gain what they lack: every script, dependency, field and catalog version keeps its value, but for a pin on `typescript`
-that would install another than the setup takes, which moves as under `--existing`. Where the new project needs an exact
-or tilde version and your catalog holds another, as with Expo's, its own `package.json` says that version instead of
-`catalog:`. A workspace with an Expo project runs on the one React that Expo pins: a new React project takes it, and
-adding Expo prints which of your projects must move to which version and leaves them as they are. A `.yarnrc.yml` or
-`bunfig.toml` is merged the same way, without asking: it takes the keys and list entries it lacks. `<name>` is
-kebab-case, and the run refuses a directory with no `linteljs.config.json`, a single repo, a name the config already
-records or `apps/` or `packages/` already holds, the root package's name, and a 21st project.
+files for every project, then runs `<pm> install` so the lockfile takes it (`--no-install` skips that) and
+`eslint --fix` over the new project alone. No other project's source or config is touched. The root `package.json` and
+the catalog of a pnpm or Bun workspace only gain what they lack: every script, dependency, field and catalog version
+keeps its value, but for a pin on `typescript` that would install another than the setup takes, which moves as under
+`--existing`. Where the new project needs an exact or tilde version and your catalog holds another, as with Expo's, its
+own `package.json` says that version instead of `catalog:`. A workspace with an Expo project runs on the one React that
+Expo pins: a new React project takes it, and adding Expo prints which of your projects must move to which version and
+leaves them as they are. A `.yarnrc.yml` or `bunfig.toml` is merged the same way, without asking: it takes the keys and
+list entries it lacks. `<name>` is kebab-case, and the run refuses a directory with no `linteljs.config.json`, a single
+repo, a name the config already records or `apps/` or `packages/` already holds, the root package's name, and a 21st
+project.
 
 ## Agents
 

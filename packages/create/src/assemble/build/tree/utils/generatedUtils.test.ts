@@ -22,11 +22,13 @@ import { pnpmWorkspaceWriter } from '../../../write/pnpm-workspace/pnpmWorkspace
 import { providersWriter } from '../../../write/providers/providersWriter';
 import { setupTestsWriter } from '../../../write/setup-tests/setupTestsWriter';
 import { tsconfigWriter } from '../../../write/tsconfig/tsconfigWriter';
+import { vscodeExtensionsWriter } from '../../../write/vscode-extensions/vscodeExtensionsWriter';
 import { yarnrcWriter } from '../../../write/yarnrc/yarnrcWriter';
 import { VERSIONS } from '../constants';
 
 import {
   expoConfiguredOf,
+  extensionsOf,
   generatedOf,
   keyedOf,
   managerFilesOf,
@@ -75,6 +77,23 @@ describe('packageJsonOf', () => {
     const write = packageJsonOf(share, hostOf('pnpm'), true);
     const text = packageJsonWriter(share, VERSIONS, 'pnpm', true);
     const expected = writeOf('package.json', text, 'assemble/write/package-json');
+
+    expect(write).toEqual(expected);
+  });
+});
+
+describe('extensionsOf', () => {
+  it('recommends the extensions every project needs in one file', () => {
+    const shares = [{ devDependencies: ['eslint'] }, { devDependencies: ['stylelint'] }];
+    const projects = shares
+      .map((held) => {
+        const project = { share: held };
+
+        return project;
+      });
+    const write = extensionsOf(projects);
+    const text = vscodeExtensionsWriter(shares);
+    const expected = writeOf('.vscode/extensions.json', text, 'assemble/write/vscode-extensions');
 
     expect(write).toEqual(expected);
   });
@@ -302,6 +321,14 @@ describe('playwrightConfiguredOf', () => {
 
     expect(writes).toEqual([configured, page]);
   });
+
+  it('leaves a config that is no text', () => {
+    const bytes = new Uint8Array([1]);
+    const config = writeOf('playwright.config.ts', bytes, 'shared/e2e/playwright');
+    const writes = playwrightConfiguredOf([config], { playwright: { port: 3000 } });
+
+    expect(writes).toEqual([config]);
+  });
 });
 
 describe('generatedOf inlang settings', () => {
@@ -417,6 +444,18 @@ describe('generatedOf linteljs record', () => {
     });
 
     expect(record?.content).toBe(text);
+  });
+
+  it('names the framework that renders within a meta-framework', () => {
+    const writes = generatedOf({
+      ...recordShare,
+      framework: 'svelte',
+      eslint: { framework: 'sveltekit' },
+    }, {}, [], PROJECT);
+    const text = recordOf({ framework: 'svelte' });
+    const expected = writeOf('src/config/linteljs.ts', text, 'assemble/write/linteljs-record');
+
+    expect(writes).toContainEqual(expected);
   });
 
   it('records the version a share pins for its own project', () => {
