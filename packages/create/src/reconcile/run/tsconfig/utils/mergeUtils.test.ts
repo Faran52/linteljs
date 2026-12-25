@@ -94,6 +94,25 @@ describe('strictOf', () => {
     ]);
   });
 
+  it('leaves out an output folder named from the config\'s own', () => {
+    const strict = strictAt('app/tsconfig.json', {
+      compilerOptions: {
+        outDir: '${configDir}/../dist',
+        declarationDir: '${configDir}/types',
+      },
+      include: ['..'],
+    });
+
+    expect(strict['exclude']).toStrictEqual([
+      '../node_modules',
+      '../dist',
+      'types',
+      '../eslint.config.ts',
+      '../scripts/check.ts',
+      '../plugins/linteljs',
+    ]);
+  });
+
   it('changes nothing in a config with no check to gain and no file of ours', () => {
     const plain: Share = { include: ['test'] };
     const strict = strictAt('tsconfig.json', plain, {});
@@ -123,6 +142,17 @@ describe('strictOf', () => {
         compilerOptions: {
           noEmit: true,
           baseUrl: './',
+        },
+      },
+      ALIASES,
+    ],
+    [
+      'to one that names its own folder',
+      'tsconfig.json',
+      {
+        compilerOptions: {
+          noEmit: true,
+          baseUrl: '${configDir}',
         },
       },
       ALIASES,

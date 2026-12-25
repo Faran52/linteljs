@@ -13,7 +13,7 @@ import { type Share, type ShareValue } from '@assemble/utils/shareUtils';
 
 import { filledWith, objectAt } from '../../../utils/jsonUtils';
 import { isOneOf } from '../../../utils/patternUtils';
-import { basesOf } from '../../../utils/tsconfigUtils';
+import { basesOf, locatedAt } from '../../../utils/tsconfigUtils';
 import {
   DOM_LIBS,
   EMITTING_OPTIONS,
@@ -50,11 +50,10 @@ const excludedBy = (configs: Configs, path: string, config: Share): string[] => 
   }
 
   const { outDir, declarationDir } = optionsOf(config, path);
-  const folder = posix.dirname(path);
   const outputs = [outDir, declarationDir]
     .filter(isString)
     .map((output) => {
-      return posix.join(folder, output);
+      return locatedAt(path, path, output);
     });
 
   const excluded = ['node_modules', ...outputs];
@@ -66,7 +65,8 @@ const withAliases = (options: Share, config: Share, path: string, aliases: Share
   const own = objectAt(options, 'paths', path);
   const { baseUrl = '.' } = options;
   const isInherited = config['extends'] !== undefined && options['paths'] === undefined;
-  const isRooted = posix.dirname(path) === '.' && isString(baseUrl) && posix.normalize(`${baseUrl}/`) === './';
+  const isAtRoot = isString(baseUrl) && posix.normalize(`${locatedAt(path, path, baseUrl)}/`) === './';
+  const isRooted = posix.dirname(path) === '.' && isAtRoot;
   const isAliased = options['noEmit'] === true && !isInherited && isRooted && !isEqual(aliases, {});
   const aliased: Share = {
     ...options,
