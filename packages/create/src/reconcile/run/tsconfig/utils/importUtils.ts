@@ -42,7 +42,7 @@ const importedBy = (path: string, name: string, files: ReadonlySet<string>): str
       const ends = [
         `${bare}${end}`,
         `${target}${end}`,
-        `${target}/index${end}`,
+        posix.join(target, `index${end}`),
       ];
 
       return ends;

@@ -153,6 +153,12 @@ describe('sourceRootOf', () => {
     expect(root).toBe('app');
   });
 
+  it.each(['..', '../'])('follows an import of the root, written %s', (name) => {
+    const root = rootOf({ 'src/a.ts': `export * from '${name}';`, 'index.ts': '' });
+
+    expect(root).toBe('.');
+  });
+
   it.each([[true, '.'], [false, 'src']])('counts an imported JSON file where it is read: %s', (isRead, expected) => {
     const files = { 'src/a.ts': "import manifest from '../package.json';\nimport './gone';" };
     const root = rootOf(files, { resolveJsonModule: isRead }, ['package.json']);
@@ -184,6 +190,12 @@ describe('isUndeclared', () => {
     [
       'a module',
       { 'src/a.ts': "import './b';", 'src/b.ts': '' },
+      {},
+      false,
+    ],
+    [
+      'the folder of a file at the root',
+      { 'main.ts': "import '.';", 'index.ts': '' },
       {},
       false,
     ],
