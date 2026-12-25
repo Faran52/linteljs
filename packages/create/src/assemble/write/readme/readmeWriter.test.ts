@@ -31,7 +31,11 @@ const WEB: ReadmeProject = {
     target: 'next',
     agents: ['claude-code'],
   },
-  scripts: SCRIPTS,
+  scripts: {
+    ...SCRIPTS,
+    dev: 'next dev',
+    start: 'next start',
+  },
 };
 
 const NATIVE: ReadmeProject = {
@@ -101,6 +105,7 @@ describe('readmeWriter on a single project', () => {
       '',
       '| what | command |',
       '| --- | --- |',
+      '| dev server | `pnpm dev` |',
       '| lint | `pnpm lint:fix`, then `pnpm lint` |',
       '| lint styles | `pnpm lint:css` |',
       '| typecheck | `pnpm typecheck` |',
@@ -124,6 +129,33 @@ describe('readmeWriter on a single project', () => {
     expect(readme).toMatch(/[^\n]\n$/u);
     expect(readme).not.toContain('{');
     expect(readme).not.toContain('## Native builds');
+  });
+
+  it.each([
+    [
+      'the start of a target with no dev script',
+      {
+        ...NATIVE,
+        dir: '.',
+        scripts: {
+          ...SCRIPTS,
+          start: 'expo start',
+        },
+      },
+      '| --- | --- |\n| dev server | `pnpm start` |\n| lint |',
+    ],
+    [
+      'no dev server for a library',
+      {
+        ...PACKAGE,
+        dir: '.',
+      },
+      '| --- | --- |\n| lint |',
+    ],
+  ])('names %s', (_, project, rows) => {
+    const readme = singleOf(project);
+
+    expect(readme).toContain(rows);
   });
 
   it('tells how to run the Playwright specs, and only with them', () => {

@@ -10,6 +10,7 @@ import { picksOf, type RuleProject } from '../utils/ruleGroupUtils';
 import {
   AGENT_HOOKS,
   AGENT_SECTIONS,
+  DEV_SCRIPTS,
   E2E,
   EXEC_PREFIX,
   FILTERED,
@@ -54,8 +55,20 @@ const projectRowsOf = (scripts: Scripts, commandOf: CommandOf): string[] => {
     .map(([what, script]) => {
       return rowOf(what, `\`${commandOf(script)}\``);
     });
+  const dev = DEV_SCRIPTS
+    .filter((script) => {
+      return Object.hasOwn(scripts, script);
+    })
+    .slice(0, 1)
+    .map((script) => {
+      return rowOf('dev server', `\`${commandOf(script)}\``);
+    });
   const lint = `\`${commandOf('lint:fix')}\`, then \`${commandOf('lint')}\``;
-  const all = [rowOf('lint', lint), ...rows];
+  const all = [
+    ...dev,
+    rowOf('lint', lint),
+    ...rows,
+  ];
 
   return all;
 };

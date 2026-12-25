@@ -19,7 +19,11 @@ export const FILTERED: Record<PackageManager, string> = {
 
 export const TABLE_HEAD = '| what | command |\n| --- | --- |';
 
-// Each row past lint and the gate, and its script.
+// The script that serves a project while it is written, the first it has: `start` is Expo's, and Next's production
+// server.
+export const DEV_SCRIPTS: readonly string[] = ['dev', 'start'];
+
+// Each row past the dev server, lint and the gate, and its script.
 export const SCRIPT_ROWS: readonly (readonly [string, string])[] = [
   ['lint styles', 'lint:css'],
   ['typecheck', 'typecheck'],
