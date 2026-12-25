@@ -21,6 +21,7 @@ import { isDefaultCatalog, type Ranges } from '@reconcile/run/utils/moveUtils';
 import { type Change, type World } from '@reconcile/types';
 import { jsonObjectOf } from '@reconcile/utils/jsonUtils';
 import { catalogRangesIn, pnpmCatalogIn } from '@reconcile/utils/workspaceCatalogUtils';
+import { contentAfter } from '@reconcile/utils/worldUtils';
 
 import { PNPM_SETTINGS } from '../constants';
 
@@ -82,7 +83,7 @@ const packagesOf = (manifest: Share): Share => {
 
 // Everything but the scripts and packages. The merge only adds to the lists of a united field, so of those the catalog
 // alone counts; a package in both dependency fields shows its second version here.
-const fieldsOf = (manifest: Share, said: readonly string[]): Share => {
+const fieldsOf = (manifest: Share, said: ReadonlySet<string>): Share => {
   const {
     dependencies,
     devDependencies,
@@ -98,7 +99,7 @@ const fieldsOf = (manifest: Share, said: readonly string[]): Share => {
       'dependencies',
       ...UNITED,
     ]),
-    devDependencies: omit(twice, said),
+    devDependencies: omit(twice, [...said]),
     workspaces: pick(joined, ['catalog']),
   };
 
@@ -119,11 +120,8 @@ const settingsOf = (text: string): Share => {
 
 const worldAfter = (world: World, changes: readonly Change[]): World => {
   const written = changes
-    .filter((change) => {
-      return change.kind !== 'remove';
-    })
-    .map(({ path, content }) => {
-      const entry: [string, typeof content] = [path, content];
+    .map(({ path }) => {
+      const entry: [string, string] = [path, contentAfter(world, changes, path)];
 
       return entry;
     });
@@ -136,7 +134,7 @@ const worldAfter = (world: World, changes: readonly Change[]): World => {
 export const manifestNoticesOf = (
   world: World,
   changes: readonly Change[],
-  said: readonly string[] = [],
+  said: ReadonlySet<string> = new Set(),
   removedAdvice = '',
 ): string[] => {
   const finished = worldAfter(world, changes);
@@ -148,9 +146,13 @@ export const manifestNoticesOf = (
 
   return changes
     .flatMap((change) => {
-      const { kind, path } = change;
+      if (change.kind !== 'update') {
+        return [];
+      }
 
-      if (kind === 'update' && path === PNPM_SETTINGS) {
+      const { path } = change;
+
+      if (path === PNPM_SETTINGS) {
         const text = textOf(world.get(path));
         const merged = textOf(change.content);
         const own = settingsOf(text);
@@ -159,7 +161,7 @@ export const manifestNoticesOf = (
         return noticeOf(`${path} fields changed`, own, settings, catalogOf);
       }
 
-      if (kind !== 'update' || posix.basename(path) !== MANIFEST) {
+      if (posix.basename(path) !== MANIFEST) {
         return [];
       }
 
@@ -168,7 +170,7 @@ export const manifestNoticesOf = (
       const after = jsonObjectOf(textOf(change.content), path);
       const scripts = recordOf(before['scripts']);
       const scriptsAfter = recordOf(after['scripts']);
-      const unsaid = omit(packagesOf(before), said);
+      const unsaid = omit(packagesOf(before), [...said]);
       const packages = packagesOf(after);
       const isRemoving = Object.keys(unsaid)
         .some((name) => {

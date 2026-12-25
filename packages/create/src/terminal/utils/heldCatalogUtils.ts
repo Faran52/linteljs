@@ -8,7 +8,7 @@ import { type World } from '@reconcile/types';
 
 import { TYPESCRIPT } from '../constants';
 
-import { manifestAfter } from './manifestUtils';
+import { manifestIn } from './manifestUtils';
 import { isRefusedTypescript } from './requiredVersionUtils';
 
 const FIELDS: readonly string[] = ['dependencies', 'devDependencies'];
@@ -20,7 +20,7 @@ export const uncataloguedOf = (world: World, range: string | undefined): World =
     return world;
   }
 
-  const manifest = manifestAfter(world, []);
+  const manifest = manifestIn(world);
   const read = mapValues(manifest, (value, key) => {
     if (!isShare(value) || !FIELDS.includes(key)) {
       return value;

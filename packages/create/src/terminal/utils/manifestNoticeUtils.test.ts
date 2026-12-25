@@ -52,7 +52,7 @@ it('names each script and package of the project that changed, as it was', () =>
 
 it('leaves out a package the run names elsewhere', () => {
   const world = new Map([['package.json', BEFORE]]);
-  const notices = manifestNoticesOf(world, [updateTo('package.json', AFTER)], ['typescript']);
+  const notices = manifestNoticesOf(world, [updateTo('package.json', AFTER)], new Set(['typescript']));
   const packages = notices.at(-1);
 
   expect(packages).toBe('package.json packages changed:\n    oxlint: ^1.0.0 -> removed');
@@ -127,7 +127,7 @@ it('names the second version of a package both dependency fields list, but for o
     },
   });
   const world = new Map([['package.json', before]]);
-  const notices = manifestNoticesOf(world, [updateTo('package.json', after)], ['typescript']);
+  const notices = manifestNoticesOf(world, [updateTo('package.json', after)], new Set(['typescript']));
 
   expect(notices).toStrictEqual(['package.json fields changed:\n    devDependencies.vite: ^5.0.0 -> ^8.0.0']);
 });
@@ -141,7 +141,7 @@ it('reads each package.json, with the advice only where a package was removed', 
   const notices = manifestNoticesOf(world, [
     updateTo('package.json', '{ "devDependencies": {} }'),
     updateTo(web, '{ "scripts": {}, "dependencies": { "react": "^19.0.0" } }'),
-  ], [], '. Put it back');
+  ], new Set(), '. Put it back');
 
   expect(notices).toStrictEqual([
     'package.json packages changed. Put it back:\n    globals: ^16.5.0 -> removed',
@@ -173,12 +173,14 @@ it('shows the version a `catalog:` stands for once the run is done, where the ca
   ]);
 });
 
+const IGNORED = 'ignoredBuiltDependencies:\n  - sharp\n';
+
 it('names what the merge drops of the pnpm settings, and nothing where they only grew', () => {
   const path = 'pnpm-workspace.yaml';
-  const dropping = new Map([[path, 'ignoredBuiltDependencies:\n  - sharp\n']]);
+  const dropping = new Map([[path, IGNORED]]);
   const growing = new Map([[path, 'catalog:\n  zod: ^3.0.0\n']]);
   const dropped = manifestNoticesOf(dropping, [updateTo(path, 'allowBuilds:\n  sharp: true\n')]);
-  const grown = manifestNoticesOf(growing, [updateTo(path, 'catalog:\n  vite: ^8.0.0\n  zod: ^3.0.0\n')]);
+  const grown = manifestNoticesOf(growing, [updateTo(path, `catalog:\n  vite: ^8.0.0\n  zod: ^3.0.0\n${IGNORED}`)]);
 
   expect(dropped).toStrictEqual([
     'pnpm-workspace.yaml fields changed:\n    ignoredBuiltDependencies: ["sharp"] -> removed',

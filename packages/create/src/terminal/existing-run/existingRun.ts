@@ -2,6 +2,7 @@ import { basename, join } from 'node:path';
 
 import { isString } from 'es-toolkit';
 
+import { textOf } from '@utils/contentUtils';
 import { projectNameOf } from '@utils/nameUtils';
 import { parsedAs } from '@utils/objectUtils';
 
@@ -98,9 +99,10 @@ const nameOf = async (root: string): Promise<string> => {
 const isWorkspace = async (root: string): Promise<boolean> => {
   const text = await readIfPresent(join(root, 'package.json'));
   const manifest = parsedAs(text, isShare);
-  const settings = await readIfPresent(join(root, PNPM_SETTINGS));
+  const written = await readIfPresent(join(root, PNPM_SETTINGS));
+  const settings = textOf(written);
 
-  return manifest?.['workspaces'] !== undefined || (settings !== null && /^packages:/mu.test(settings));
+  return manifest?.['workspaces'] !== undefined || /^packages:/mu.test(settings);
 };
 
 // What pnpm and Yarn read, whichever manager runs create.
@@ -264,8 +266,11 @@ export const existingRun = async (
         return true;
       });
       const required = requiredRunOf(world, tree, moved, changesTaking, existing.yes, UPGRADING);
-      const { taken, stop } = required;
-      const kept = stop === null ? required.changes : changesTaking([]);
+      const {
+        changes: kept,
+        taken,
+        stop,
+      } = required;
       const moves = askedMovesOf(world, kept, moved);
       const keptRun: KeptRun = {
         world,
@@ -280,6 +285,8 @@ export const existingRun = async (
       }
 
       const merged = isMoved ? moved : kept;
+      const said = isMoved ? new Set<string>() : new Set(taken);
+      const left = isMoved ? [] : [...requiredNoticesOf(required.lines), ...keptNoticesOf(moves, keptRun)];
       const { changes, notices: pinned } = typescriptPinsRun(world, merged, isRefusedTypescript);
       const sourcing = await huskyNoticesOf(cwd, world, changes, tracked);
       const legacy = await legacyConfigNoticesOf(cwd);
@@ -287,8 +294,7 @@ export const existingRun = async (
       const outline: Outline = {
         changes,
         notices: [
-          ...(isMoved ? [] : requiredNoticesOf(required.lines)),
-          ...(isMoved ? [] : keptNoticesOf(moves, keptRun)),
+          ...left,
           ...pinned,
           ...leftPluginNoticesOf(world, tree, changes),
           ...setupNoticesOf(tree, found, changes),
@@ -299,7 +305,7 @@ export const existingRun = async (
           ...uncovered,
           ...refused,
           ...calling,
-          ...manifestNoticesOf(world, merged, isMoved ? [] : taken),
+          ...manifestNoticesOf(world, merged, said),
           ...emptyGatesOf(adapted, tracked, sources),
           ...releaseAge,
         ],

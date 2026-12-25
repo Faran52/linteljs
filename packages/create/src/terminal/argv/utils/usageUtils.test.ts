@@ -115,6 +115,24 @@ it.each([
   expect(line).toBe(`  --store <value>   zustand${note}`);
 });
 
+it('names each of the few that refuse it', () => {
+  const wide: Question = {
+    ...target,
+    values: {
+      ...target.values,
+      nuxt: LABEL,
+    },
+  };
+  const catalogOf = catalogsWith({
+    'next': ['zustand'],
+    'astro': ['zustand'],
+    'vite-solid': ['zustand'],
+  });
+  const text = answerUsage([wide, askedWith({})], catalogOf);
+
+  expect(text).toMatch(/zustand \(not on typescript or nuxt\)$/u);
+});
+
 it('counts out a target that offers only none, or only values its rules shut', () => {
   const question = askedWith({
     none: LABEL,

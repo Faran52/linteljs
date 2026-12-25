@@ -1,8 +1,7 @@
-import { isString } from 'es-toolkit';
-
 import { textOf } from '@utils/contentUtils';
 
 import { stringRecordOf } from '@assemble/utils/shareUtils';
+import { textsIn } from '@reconcile/run/needs/needsRun';
 import { type Change, type World } from '@reconcile/types';
 
 import { manifestAfter } from '../../utils/manifestUtils';
@@ -15,10 +14,6 @@ import {
   SERVED_PORT,
   SERVER_SCRIPT,
 } from '../constants';
-
-const portIn = (text: string, pattern: RegExp): string | undefined => {
-  return pattern.exec(text)?.groups?.['port'];
-};
 
 // The spec is the project's to write, since ours opens the pages of our starter, and so is a server of its own.
 export const playwrightNoticesOf = (world: World, changes: readonly Change[], tracked: readonly string[]): string[] => {
@@ -36,12 +31,8 @@ export const playwrightNoticesOf = (world: World, changes: readonly Change[], tr
       }
 
       const text = textOf(change.content);
-      const served = portIn(text, SERVED_PORT);
-      const run = [...text.matchAll(SERVER_SCRIPT)]
-        .map(({ groups }) => {
-          return groups?.['script'];
-        })
-        .filter(isString);
+      const [served] = textsIn(text, SERVED_PORT);
+      const run = textsIn(text, SERVER_SCRIPT);
       const missing = run
         .filter((script) => {
           return scripts[script] === undefined;
@@ -52,8 +43,8 @@ export const playwrightNoticesOf = (world: World, changes: readonly Change[], tr
         });
       const elsewhere = run
         .flatMap((script) => {
-          const { [script]: command = '' } = scripts;
-          const port = portIn(command, SCRIPT_PORT);
+          const command = textOf(scripts[script]);
+          const [port] = textsIn(command, SCRIPT_PORT);
 
           if (port === undefined || port === served) {
             return [];

@@ -15,6 +15,9 @@ import {
   STRING,
 } from './constants';
 
+// A file of a run, by what it is written with.
+type WrittenFile = Pick<TreeWrite, 'path' | 'content'>;
+
 export const textsIn = (content: string, pattern: RegExp): string[] => {
   const matches = [...content.matchAll(pattern)];
 
@@ -44,7 +47,7 @@ export const packagesOf = (texts: readonly string[]): string[] => {
 };
 
 // `types` names a type root by the name its package takes under `@types/`.
-const configNamesOf = ({ path, content }: TreeWrite): string[] => {
+const configNamesOf = ({ path, content }: WrittenFile): string[] => {
   const strings = textsIn(textOf(content), STRING);
   const names = packagesOf(strings);
   const typed = names
@@ -57,7 +60,7 @@ const configNamesOf = ({ path, content }: TreeWrite): string[] => {
   return path.startsWith('tsconfig.') ? typed : names;
 };
 
-const namesIn = (write: TreeWrite): string[] => {
+const namesIn = (write: WrittenFile): string[] => {
   const { path, content } = write;
   const text = textOf(content);
   const configured = isOneOf(path, CONFIGS) ? configNamesOf(write) : [];
@@ -77,19 +80,8 @@ const namesIn = (write: TreeWrite): string[] => {
   return names;
 };
 
-// The packages the files and the scripts a run writes, and those the user chose, cannot do without, by name.
-export const needsRun = (
-  writes: readonly TreeWrite[],
-  scripts: readonly string[],
-  chosen: readonly string[] = [],
-): ReadonlySet<string> => {
-  const named = writes.flatMap(namesIn);
-  const run = scripts.flatMap(wordsIn);
-  const needed = new Set([
-    ...named,
-    ...run,
-    ...chosen,
-  ]);
+const withBeside = (names: readonly string[]): ReadonlySet<string> => {
+  const needed = new Set(names);
 
   // A Set visits what is added to it on the way.
   for (const name of needed) {
@@ -99,4 +91,34 @@ export const needsRun = (
   }
 
   return needed;
+};
+
+// The packages one file cannot do without, by name.
+export const fileNeedsOf = (file: WrittenFile): ReadonlySet<string> => {
+  const names = namesIn(file);
+
+  return withBeside(names);
+};
+
+// The packages one script cannot do without, by name.
+export const scriptNeedsOf = (command: string): ReadonlySet<string> => {
+  const names = wordsIn(command);
+
+  return withBeside(names);
+};
+
+// The packages the files and the scripts a run writes, and those the user chose, cannot do without, by name.
+export const needsRun = (
+  writes: readonly WrittenFile[],
+  scripts: readonly string[],
+  chosen: readonly string[] = [],
+): ReadonlySet<string> => {
+  const named = writes.flatMap(namesIn);
+  const run = scripts.flatMap(wordsIn);
+
+  return withBeside([
+    ...named,
+    ...run,
+    ...chosen,
+  ]);
 };

@@ -67,6 +67,11 @@ it.each([
     holding('overrides:\n  a: 1\n'),
     writing(`overrides:\n  a: 1\n\n${RULE}`),
   ],
+  [
+    'a file that has it in a comment',
+    holding('# minimumReleaseAge: 60\n'),
+    writing(`# minimumReleaseAge: 60\n${RULE}`),
+  ],
 ])('says what to do about a refused lockfile where the rule goes in %s', async (_where, world, change) => {
   const notices = await releaseAgeNoticesOf(root, world, [change]);
 

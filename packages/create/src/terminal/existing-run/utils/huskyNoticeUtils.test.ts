@@ -22,9 +22,11 @@ const SOURCED = '#!/usr/bin/env sh\n. "$(dirname -- "$0")/_/husky.sh"\n\nnpm tes
 
 const HOOKS = {
   '.husky/commit-msg': SOURCED,
-  '.husky/post-merge': '# once loaded by _/husky.sh\nnpm ci\n',
+  '.husky/lib/setup': SOURCED,
+  '.husky/post-merge': '# was . "$(dirname -- "$0")/_/husky.sh"\nnpm ci\n',
   '.husky/pre-commit': SOURCED,
   '.husky/pre-push': SOURCED,
+  'docs/.husky/pre-push': SOURCED,
   'docs/pre-push': SOURCED,
 };
 
@@ -49,8 +51,8 @@ beforeEach(async () => {
   const prefix = join(tmpdir(), 'linteljs-husky-');
 
   root = await mkdtemp(prefix);
-  await mkdir(join(root, '.husky'));
-  await mkdir(join(root, 'docs'));
+  await mkdir(join(root, '.husky/lib'), { recursive: true });
+  await mkdir(join(root, 'docs/.husky'), { recursive: true });
 
   for (const [path, text] of Object.entries(HOOKS)) {
     await writeFile(join(root, path), text);

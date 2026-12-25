@@ -7,12 +7,8 @@ import {
   stringRecordOf,
 } from '@assemble/utils/shareUtils';
 import { MANIFEST } from '@reconcile/run/standard/constants';
-import {
-  type Change,
-  type World,
-  type WrittenChange,
-} from '@reconcile/types';
-import { jsonObjectOf } from '@reconcile/utils/jsonUtils';
+import { type Change, type World } from '@reconcile/types';
+import { contentAfter } from '@reconcile/utils/worldUtils';
 
 import { type Tree } from '../../verify/constants';
 
@@ -27,23 +23,32 @@ export const packagesIn = (manifest: Share): Strings => {
   return packages;
 };
 
-export const manifestAfter = (world: World, changes: readonly Change[]): Share => {
-  const written = changes
-    .find((change): change is WrittenChange => {
-      return change.kind !== 'remove' && change.path === MANIFEST;
-    });
-  const text = textOf(written?.content ?? world.get(MANIFEST));
+export const manifestIn = (world: World, path = MANIFEST): Share => {
+  const text = textOf(world.get(path));
 
   return parsedAs(text, isShare) ?? {};
 };
 
-export const offeredBy = ({ writes }: Tree): Strings => {
-  const manifest = writes
-    .find(({ path }) => {
-      return path === MANIFEST;
-    });
-  const text = textOf(manifest?.content);
-  const parsed = jsonObjectOf(text, MANIFEST);
+export const manifestAfter = (world: World, changes: readonly Change[]): Share => {
+  const text = contentAfter(world, changes, MANIFEST);
 
-  return packagesIn(parsed);
+  return parsedAs(text, isShare) ?? {};
+};
+
+// The files the setup plans, as a project that holds them.
+export const plannedWorldOf = ({ writes }: Tree): World => {
+  const entries = writes
+    .map(({ path, content }) => {
+      const entry: [string, typeof content] = [path, content];
+
+      return entry;
+    });
+
+  return new Map(entries);
+};
+
+export const offeredBy = (tree: Tree): Strings => {
+  const manifest = manifestIn(plannedWorldOf(tree));
+
+  return packagesIn(manifest);
 };

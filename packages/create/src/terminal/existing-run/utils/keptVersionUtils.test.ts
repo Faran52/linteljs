@@ -97,12 +97,13 @@ it('asks about every package at once, and says which move goes down and what our
 it.each<[string, readonly string[], string | null, string]>([
   [
     'what moves on a no as well',
-    ['\n    typescript: ~5.9.3 -> ~6.0.3'],
+    ['\n    typescript: ~5.9.3 -> ~6.0.3', '\n    husky: ^8.0.3 -> ^9.1.7'],
     null,
     `No keeps yours.
     eslint: ^9.39.0 -> ^10.17.0 (the lint config needs 10.0 or later, and check fails without it)
   linteljs requires TypeScript 6, so these move whichever you answer:
     typescript: ~5.9.3 -> ~6.0.3
+    husky: ^8.0.3 -> ^9.1.7
 `,
   ],
   [
@@ -137,6 +138,27 @@ the lint config needs 10.0 or later, and check fails without it)
     zod: ^3.0.0, where linteljs sets up ^4.6.7
   To take them, set those versions in package.json and install, or run create --existing without \
 --yes in a terminal and answer Yes.`]);
+});
+
+it('names each script that runs a package, and no file it removes', () => {
+  const manifest = JSON.stringify({
+    scripts: {
+      'lint': 'eslint .',
+      'lint:fix': 'eslint . --fix',
+    },
+    devDependencies: { eslint: '^9.39.0' },
+  });
+  const removed: Change = {
+    ...REMOVED,
+    path: 'eslint.config.ts',
+  };
+  const run: KeptRun = {
+    ...runOf([removed]),
+    world: new Map([['package.json', manifest]]),
+  };
+  const [notice] = keptNoticesOf([ESLINT], run);
+
+  expect(notice).toContain('(used by the scripts lint, lint:fix; the lint config needs');
 });
 
 it('says why a package goes in at an older major', () => {

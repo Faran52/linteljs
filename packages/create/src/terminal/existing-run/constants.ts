@@ -20,11 +20,11 @@ export const PLAYWRIGHT_CONFIG = 'playwright.config.ts';
 
 export const PLAYWRIGHT_SPEC = /^e2e\/.*\.e2e\.ts$/u;
 
-export const SERVER_SCRIPT = /node --run (?<script>[\w:-]+)/gu;
+export const SERVER_SCRIPT = /node --run (?<text>[\w:-]+)/gu;
 
-export const SERVED_PORT = /localhost:(?<port>\d+)/u;
+export const SERVED_PORT = /localhost:(?<text>\d+)/gu;
 
-export const SCRIPT_PORT = /(?:--port|-p|\bPORT)[= ](?<port>\d+)/u;
+export const SCRIPT_PORT = /(?:--port|-p|\bPORT)[= ](?<text>\d+)/gu;
 
 export const PLAYWRIGHT_NO_SPEC = `${PLAYWRIGHT_CONFIG} runs the specs in e2e/ whose name ends in .e2e.ts, and there `
   + 'is none: add one, such as e2e/home.e2e.ts. The e2e script fails until then.';

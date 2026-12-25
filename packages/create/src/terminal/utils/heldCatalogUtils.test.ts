@@ -47,6 +47,21 @@ it.each([
   });
 });
 
+it('reads both dependency fields, and no other that names it', () => {
+  const manifest = {
+    dependencies: { typescript: 'catalog:' },
+    overrides: { typescript: 'catalog:' },
+  };
+  const world: World = new Map([['package.json', JSON.stringify(manifest)]]);
+  const read = uncataloguedOf(world, '~5.9.3');
+  const kept = manifestOf(read);
+
+  expect(kept).toStrictEqual({
+    dependencies: { typescript: '~5.9.3' },
+    overrides: { typescript: 'catalog:' },
+  });
+});
+
 it('leaves a range of the project own as it is', () => {
   const world = worldOf('^6.0.2');
   const read = uncataloguedOf(world, '~5.9.3');

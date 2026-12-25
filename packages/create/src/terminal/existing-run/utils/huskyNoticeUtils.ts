@@ -1,5 +1,7 @@
 import { join } from 'node:path';
 
+import { textOf } from '@utils/contentUtils';
+
 import { readIfPresent } from '@disk';
 import { HUSKY_FLOOR } from '@reconcile/run/standard/constants';
 import { isBehind } from '@reconcile/run/utils/moveUtils';
@@ -32,9 +34,10 @@ export const huskyNoticesOf = async (
   const sourcing: string[] = [];
 
   for (const path of hooks) {
-    const text = await readIfPresent(join(root, path));
+    const found = await readIfPresent(join(root, path));
+    const text = textOf(found);
 
-    if (text !== null && HUSKY_SOURCING.test(text)) {
+    if (HUSKY_SOURCING.test(text)) {
       sourcing.push(path);
     }
   }

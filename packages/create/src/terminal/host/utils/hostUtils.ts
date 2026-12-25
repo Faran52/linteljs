@@ -65,7 +65,7 @@ export const managerRefusal = (pm: PackageManager, version: string): string | un
 
 // One `^` or `>=` of `CREATE_NODE_RANGE`.
 const isWithin = (version: string, comparator: string): boolean => {
-  const floor = comparator.replace(/^\D+/u, '');
+  const floor = comparator.replace(/\D+/u, '');
   const isAbove = rankOf(version) >= rankOf(floor);
   const isSameMajor = Number.parseInt(version, 10) === Number.parseInt(floor, 10);
 

@@ -1,6 +1,5 @@
 import { isString, mapValues } from 'es-toolkit';
 
-import { textOf } from '@utils/contentUtils';
 import { parsedAs } from '@utils/objectUtils';
 
 import { VERSIONS } from '@assemble/build/tree/constants';
@@ -15,6 +14,7 @@ import { entryLinesOf, movedLineOf } from '../../utils/catalogUtils';
 import { indentedAs } from '../../utils/jsonUtils';
 import { unquoted } from '../../utils/listUtils';
 import { catalogRangesIn } from '../../utils/workspaceCatalogUtils';
+import { contentAfter } from '../../utils/worldUtils';
 import { MANIFEST, TYPESCRIPT_FLOOR } from '../standard/constants';
 import { isBelow, isDefaultCatalog } from '../utils/moveUtils';
 
@@ -106,16 +106,6 @@ const movedSettings = (text: string, move: PinMove): string => {
 // `$typescript` is the range the project lists, and `-` leaves the package out.
 const isReference = (range: string): boolean => {
   return /^[$-]/u.test(range);
-};
-
-const contentAfter = (world: World, changes: readonly Change[], path: string): string => {
-  const written = changes
-    .find((change) => {
-      return change.kind !== 'remove' && change.path === path;
-    });
-  const content = written !== undefined && written.kind !== 'remove' ? written.content : world.get(path);
-
-  return textOf(content);
 };
 
 // The TypeScript a project's pin installs whatever it lists, undefined where nothing pins one.

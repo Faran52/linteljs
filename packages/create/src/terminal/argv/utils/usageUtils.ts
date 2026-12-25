@@ -5,7 +5,7 @@ import { shellOffersOf, targetsOf } from '@choices/utils/shellUtils';
 
 import { USAGE_WIDTH } from '../constants';
 
-const CONJUNCTION = new Intl.ListFormat('en-GB', { type: 'conjunction' });
+const CONJUNCTION = new Intl.ListFormat('en-GB');
 const DISJUNCTION = new Intl.ListFormat('en-GB', { type: 'disjunction' });
 
 const labelOf = ({ flag, kind }: Question): string => {

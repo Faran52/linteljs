@@ -106,7 +106,7 @@ const REMOVED_ADVICE = '. Put back a removed one your code uses';
 
 const wholeOutline = async (tree: Tree, world: World, root: string): Promise<Outline> => {
   const changes = changesRun(tree, world);
-  const manifest = manifestNoticesOf(world, changes, [], REMOVED_ADVICE);
+  const manifest = manifestNoticesOf(world, changes, new Set(), REMOVED_ADVICE);
   const releaseAge = await releaseAgeNoticesOf(root, world, changes);
   const outline: Outline = {
     changes,

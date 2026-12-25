@@ -2,7 +2,11 @@ import { expect, it } from 'vitest';
 
 import { type TreeWrite } from '../../../verify/constants';
 
-import { needsRun } from './needsRun';
+import {
+  fileNeedsOf,
+  needsRun,
+  scriptNeedsOf,
+} from './needsRun';
 
 const writeOf = (path: string, content: string): TreeWrite => {
   const write: TreeWrite = {
@@ -125,6 +129,21 @@ it('adds what a package needs beside it, and what that needs', () => {
   expect(needed).toContain('jiti');
   expect(needed).toContain('@angular/build');
   expect(needed).toContain('@angular/compiler-cli');
+});
+
+it('reads one file or one script alone, with what that needs beside it', () => {
+  const config = writeOf('eslint.config.ts', "import vue from '@vitejs/plugin-vue';");
+  const ofFile = fileNeedsOf(config);
+  const ofScript = scriptNeedsOf('eslint --fix');
+
+  expect(ofFile).toContain('@vitejs/plugin-vue');
+  expect(ofFile).toContain('eslint-plugin-react-hooks');
+
+  expect([...ofScript]).toStrictEqual([
+    'eslint',
+    '--fix',
+    'jiti',
+  ]);
 });
 
 it('takes what the user chose, with what that needs beside it', () => {

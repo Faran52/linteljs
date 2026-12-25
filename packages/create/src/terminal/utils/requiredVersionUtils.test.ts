@@ -22,6 +22,7 @@ import {
   isFloorMissed,
   isRefusedTypescript,
   lineOf,
+  needsOf,
   requiredNoticesOf,
   requiredRunOf,
 } from './requiredVersionUtils';
@@ -78,6 +79,20 @@ it('reads the package.json a run leaves as it is', () => {
   const moves = askedMovesOf(world, [], [manifestChange({ eslint: '^10.17.0' })]);
 
   expect(moves).toStrictEqual([ESLINT]);
+});
+
+it('gives no need of a package the setup does not list', () => {
+  const move: AskedMove = {
+    name: 'react',
+    from: '^18.3.1',
+    to: '^19.3.1',
+  };
+  const packages = { 'react-router': '^8.5.5' };
+  const listed = needsOf(move, packages, packages);
+  const unlisted = needsOf(move, packages, {});
+
+  expect(listed).toStrictEqual(['react-router 8 needs 19.2 or later, and npm refuses to install them together']);
+  expect(unlisted).toStrictEqual([]);
 });
 
 it('notes why a package moves, where there is a why', () => {
@@ -274,9 +289,13 @@ refuses to install them together)
   });
 
   it('moves a Husky that takes our command and installs no hook', () => {
-    const { taken } = takenFrom({ husky: '^8.0.3' });
+    const { taken, lines } = takenFrom({ husky: '^8.0.3' });
 
     expect(taken).toStrictEqual(['husky']);
+
+    expect(lines).toStrictEqual([
+      '\n    husky: ^8.0.3 -> ^9.1.7 (the husky command needs 9.0 or later, and installs no commit hook below it)',
+    ]);
   });
 
   it('stops where a package of ours needs a newer framework, naming it and the ways on', () => {
@@ -289,6 +308,35 @@ refuses to install them together)
     expect(stop).toBe(`linteljs needs a newer major version of the framework your app is written in, and your \
 code may have to change for it. Nothing was written.
     react: ^18.3.1 -> ^19.3.1 (react-router 8 needs 19.2 or later, and npm refuses to install them together)
+  Upgrade it first.`);
+  });
+
+  it('names each framework it stops for, and moves nothing', () => {
+    const held = {
+      '@testing-library/react-native': '^14.1.1',
+      'react': '^18.3.1',
+      'react-native': '0.77.3',
+      'vite': '^5.4.0',
+      'vitest': '^5.1.2',
+    };
+    const {
+      changes,
+      taken,
+      stop,
+    } = takenFrom(held);
+
+    expect(taken).toStrictEqual([]);
+
+    expect(changes).toStrictEqual([manifestChange({
+      '@vitest/eslint-plugin': '^1.6.28',
+      ...held,
+    })]);
+
+    expect(stop).toContain(`Nothing was written.
+    react: ^18.3.1 -> ^19.3.1 (@testing-library/react-native 14 needs 19.0 or later, and npm refuses to install them \
+together)
+    react-native: 0.77.3 -> 0.88.2 (@testing-library/react-native 14 needs 0.78 or later, and npm refuses to install \
+them together)
   Upgrade it first.`);
   });
 

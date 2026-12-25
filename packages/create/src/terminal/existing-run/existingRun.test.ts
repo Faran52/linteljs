@@ -512,6 +512,11 @@ describe('a package a major behind', () => {
 
     await expect(run).rejects.toThrow('react: ^18.3.1 -> ^19.');
 
+    await expect(run).rejects.toThrow(
+      '\n  Upgrade it first with its own upgrade guide and run this again, or run create --existing without --yes in a '
+      + 'terminal and answer Yes, which changes the version numbers and not your code.',
+    );
+
     const texts = await textsUnder();
 
     expect(texts).toStrictEqual({ 'package.json': manifest });
@@ -536,7 +541,7 @@ describe('a package a major behind', () => {
     }, questions, deps);
 
     const moved = await versionsOf();
-    const notices = noticesOf(deps).join('');
+    const notices = noticesOf(deps);
 
     expect(refused).toStrictEqual([
       '^9.39.0',
@@ -558,7 +563,13 @@ describe('a package a major behind', () => {
 
     expect(versions).toMatch(/^\^10\.\S+ (?<vitest>\^5\.\S+) \k<vitest>$/u);
     expect(asked).toBe('');
-    expect(notices).not.toContain('keeps your version');
+
+    expect(notices).toStrictEqual([
+      expect.stringContaining('--target not used'),
+      expect.stringContaining('package.json packages changed:'),
+      expect.stringContaining('lint:types, lint:css and the coverage look in src/'),
+      expect.stringContaining('git unavailable'),
+    ]);
   });
 });
 
@@ -645,6 +656,39 @@ describe('a project on TypeScript 5', () => {
     expect(manifest).toContain('"eslint": "^9.39.0"');
     expect(kept).toContain('eslint: ^9.39.0');
     expect(kept).not.toContain('typescript');
+  });
+
+  it('names it with the rest of what a yes moves', async () => {
+    const manifest = `${JSON.stringify({
+      devDependencies: {
+        eslint: '^9.39.0',
+        typescript: '~5.9.3',
+      },
+    })}\n`;
+    const asking: Existing = {
+      ...YES,
+      yes: false,
+    };
+    const first = scriptedPrompter();
+
+    await writeFile(join(root, 'package.json'), manifest);
+    await existingRun(asking, questions, depsOf({ prompter: first.prompter }));
+    await writeFile(join(root, 'package.json'), manifest);
+
+    const question = first.messages
+      .find((message) => {
+        return message.startsWith('Move these packages');
+      }) ?? '';
+    const second = scriptedPrompter({ [question]: ['yes'] });
+    const deps = depsOf({ prompter: second.prompter });
+
+    await existingRun(asking, questions, deps);
+
+    const notices = noticesOf(deps);
+
+    expect(notices).toContainEqual(
+      expect.stringMatching(/packages changed:\n {4}eslint: \^9\.\S+ -> \^10\.\S+\n {4}typescript: ~5\.\S+ -> ~6\./u),
+    );
   });
 
   it('writes nothing on a no where TypeScript 6 needs a newer framework', async () => {
@@ -889,13 +933,16 @@ it.each([
 
 it.each([
   ['package.json', '{ "workspaces": ["packages/*"] }\n'],
-  ['pnpm-workspace.yaml', 'packages:\n  - packages/*\n'],
+  ['pnpm-workspace.yaml', 'minimumReleaseAge: 2880\npackages:\n  - packages/*\n'],
 ])('refuses a monorepo of its own by its %s, writing nothing', async (path, text) => {
   await writeFile(join(root, path), text);
 
   const running = existingRun(YES, questions, depsOf());
 
-  await expect(running).rejects.toThrow('lists workspace packages');
+  await expect(running).rejects.toThrow(
+    '--existing runs in a single repo, and the package.json or pnpm-workspace.yaml here lists workspace packages: '
+    + 'run it in one that stands alone.',
+  );
 
   const texts = await textsUnder();
 
@@ -903,7 +950,7 @@ it.each([
 });
 
 it('takes a pnpm-workspace.yaml that holds settings alone', async () => {
-  await writeFile(join(root, 'pnpm-workspace.yaml'), 'minimumReleaseAge: 2880\n');
+  await writeFile(join(root, 'pnpm-workspace.yaml'), '# No packages: one repo.\nminimumReleaseAge: 2880\n');
   await existingRun(YES, questions, depsOf());
 
   const texts = await textsUnder();

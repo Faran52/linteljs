@@ -25,7 +25,11 @@ it('names each eslintrc config, in a file or in package.json', () => {
 });
 
 it('says nothing where there is none', () => {
-  const notices = noticesOf({ name: 'app' }, ['.eslintignore', 'eslint.config.js']);
+  const notices = noticesOf({ name: 'app' }, [
+    '.eslintignore',
+    '.eslintrc.json.bak',
+    'eslint.config.js',
+  ]);
 
   expect(notices).toStrictEqual([]);
 });

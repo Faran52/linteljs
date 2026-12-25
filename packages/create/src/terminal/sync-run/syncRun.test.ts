@@ -411,24 +411,37 @@ it('takes TypeScript 6 for a range that does not say which it installs', async (
   expect(deps.printer.notice).toHaveBeenCalledWith(expect.stringContaining('typescript  latest -> ~6.0.3'));
 });
 
-it('stops before any write where TypeScript 6 needs a newer framework', async () => {
+it('stops before any write where TypeScript 6 needs a newer framework, naming each project', async () => {
   await main([
     'ng',
     '--no-install',
+    '--project',
+    'admin',
+    '--target',
+    'angular-cli',
+    '--project',
+    'store',
     '--target',
     'angular-cli',
   ], depsOf({ cwd: parent }));
 
   root = join(parent, 'ng');
 
-  await replaceIn('package.json', TYPESCRIPT, '$1~5.9.3"');
-  await replaceIn('package.json', /("@angular\/[\w-]+": ")[^"]+"/gu, '$1^21.1.0"');
+  const manifests = ['apps/admin/package.json', 'apps/store/package.json'];
+
+  for (const path of manifests) {
+    await replaceIn(path, TYPESCRIPT, '$1~5.9.3"');
+    await replaceIn(path, /("@angular\/[\w-]+": ")[^"]+"/gu, '$1^21.1.0"');
+  }
+
   await writeFile(join(root, 'plugins/linteljs/hooks/hooks.json'), 'edited\n');
 
   const before = await textsUnder();
   const syncing = syncRun(true, questions, depsOf());
 
-  await expect(syncing).rejects.toThrow('Upgrade it first with its own upgrade guide and run sync again.');
+  await expect(syncing).rejects.toThrow(
+    /^apps\/admin: linteljs needs [^]+ and run sync again\.\napps\/store: linteljs needs [^]+ and run sync again\.$/u,
+  );
 
   const after = await textsUnder();
 

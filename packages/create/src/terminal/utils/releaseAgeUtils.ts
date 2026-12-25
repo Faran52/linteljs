@@ -4,6 +4,7 @@ import { textOf } from '@utils/contentUtils';
 
 import { entryExists } from '@disk';
 import { type Change, type World } from '@reconcile/types';
+import { contentAfter } from '@reconcile/utils/worldUtils';
 
 import { PNPM_SETTINGS, RELEASE_AGE_ADDED } from '../constants';
 
@@ -18,16 +19,8 @@ export const releaseAgeNoticesOf = async (
   changes: readonly Change[],
 ): Promise<string[]> => {
   const before = textOf(world.get(PNPM_SETTINGS));
-  const isAdded = !hasReleaseAge(before) && changes
-    .some((change) => {
-      if (change.kind === 'remove' || change.path !== PNPM_SETTINGS) {
-        return false;
-      }
-
-      const after = textOf(change.content);
-
-      return hasReleaseAge(after);
-    });
+  const after = contentAfter(world, changes, PNPM_SETTINGS);
+  const isAdded = !hasReleaseAge(before) && hasReleaseAge(after);
   const isLocked = isAdded && await entryExists(join(root, 'pnpm-lock.yaml'));
   const notices = isLocked ? [RELEASE_AGE_ADDED] : [];
 

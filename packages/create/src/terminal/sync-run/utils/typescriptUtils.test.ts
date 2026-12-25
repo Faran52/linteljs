@@ -168,6 +168,24 @@ describe('typescriptMoveOf', () => {
     expect(paths).toStrictEqual(['apps/web/tsconfig.json']);
   });
 
+  it('helps the config at the root, naming no directory', async () => {
+    const world = {
+      'package.json': manifestOf({
+        'typescript': '^5.9.0',
+        '@types/node': '^26.0.0',
+      }),
+      'tsconfig.json': CONFIG,
+    };
+    const single = await movedFrom(world, { 'package.json': OURS }, ['.']);
+    const shared = await movedFrom(world, { 'package.json': OURS }, []);
+    const paths = pathsOf(single);
+    const [notice] = single.notices;
+
+    expect(paths).toStrictEqual(['tsconfig.json']);
+    expect(notice).toMatch(/^tsconfig\.json keeps your build settings/u);
+    expect(shared).toStrictEqual(single);
+  });
+
   it('changes no config that says all TypeScript 6 asks, and none of a single repo on 6', async () => {
     const whole = await movedFrom({
       'package.json': manifestOf({ typescript: '^5.9.0' }),
@@ -189,6 +207,20 @@ describe('typescriptMoveOf', () => {
     expect(whole).toStrictEqual(nothing);
     expect(current).toStrictEqual(nothing);
     expect(none).toStrictEqual(nothing);
+  });
+
+  it('leaves a config outside the project that moves', async () => {
+    const move = await movedFrom({
+      'apps/web/package.json': manifestOf({
+        'typescript': '~5.9.3',
+        '@types/node': '^26.0.0',
+      }),
+      'apps/web/tsconfig.json': CONFIG,
+      'tools/tsconfig.json': CONFIG,
+    }, { 'apps/web/package.json': OURS }, ['apps/web']);
+    const paths = pathsOf(move);
+
+    expect(paths).toStrictEqual(['apps/web/tsconfig.json']);
   });
 
   it('helps a project a pin at the root holds on 5, whatever it lists', async () => {
@@ -229,6 +261,24 @@ describe('typescriptMoveOf', () => {
 in, and your code may have to change for it. Nothing was written.
     @angular/core: ^21.1.0 -> ^22.3.4 (@angular/build 22 needs 22.0 or later, and npm refuses to install them together)
   Upgrade it first with its own upgrade guide and run sync again.`]);
+  });
+
+  it('leaves a framework that TypeScript 6 does not ask to move', async () => {
+    const { stops } = await movedFrom({
+      'package.json': manifestOf({
+        'react': '^18.3.1',
+        'react-router': '^8.5.5',
+        'typescript': '~5.9.2',
+      }),
+    }, {
+      'package.json': manifestOf({
+        'react': '^19.3.1',
+        'react-router': '^8.5.5',
+        'typescript': '~6.0.3',
+      }),
+    }, ['.']);
+
+    expect(stops).toStrictEqual([]);
   });
 });
 

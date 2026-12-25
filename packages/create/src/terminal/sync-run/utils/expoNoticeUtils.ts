@@ -2,6 +2,8 @@ import { posix } from 'node:path';
 
 import { isString } from 'es-toolkit';
 
+import { textOf } from '@utils/contentUtils';
+
 import { EXPO_CONFIG_PATH } from '@assemble/build/tree/constants';
 import { chosenLanguagesOf } from '@assemble/write/utils/languageUtils';
 import { type ExpoGap, expoLanguagesRun } from '@reconcile/run/expo-languages/expoLanguagesRun';
@@ -13,8 +15,8 @@ const indentOf = (line: string): number => {
 };
 
 const gapTextOf = ({ place, lines }: ExpoGap): string => {
-  const [first = ''] = lines;
-  const depth = indentOf(first);
+  const [first] = lines;
+  const depth = indentOf(textOf(first));
   const shown = lines
     .map((line) => {
       return `    ${line.slice(depth)}`;

@@ -227,6 +227,11 @@ it.each([
 it.each([
   ['the project lacks', {}],
   ['is on 6 already', { from: '~6.0.2' }],
+  ['needs less than another package', {
+    name: 'eslint-plugin-svelte',
+    from: '^3.10.0',
+    to: '^3.24.1',
+  }],
 ])('asks for a TypeScript %s', async (_, held) => {
   const { prompter, messages } = scriptedPrompter();
   const decision = await decisionOf({

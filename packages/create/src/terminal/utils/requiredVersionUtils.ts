@@ -35,8 +35,8 @@ export interface AskedMove {
 // The changes with these packages moved and no other.
 export type ChangesTaking = (taken: readonly string[]) => Change[];
 
-export interface RequiredRun {
-  readonly changes: readonly Change[];
+export interface RequiredMoves {
+  // None where the run stops.
   readonly taken: readonly string[];
   // Each move the run takes, with why.
   readonly lines: readonly string[];
@@ -44,18 +44,22 @@ export interface RequiredRun {
   readonly stop: string | null;
 }
 
+export interface RequiredRun extends RequiredMoves {
+  readonly changes: readonly Change[];
+}
+
 interface PeerNeed {
   readonly by: string;
   readonly said: string;
 }
 
-// Where a run that keeps the user's versions and one that moves them part.
-export const askedMovesOf = (world: World, kept: readonly Change[], moved: readonly Change[]): AskedMove[] => {
-  const keptManifest = manifestAfter(world, kept);
-  const movedManifest = manifestAfter(world, moved);
-  const before = packagesIn(keptManifest);
-  const after = packagesIn(movedManifest);
+const packagesAfter = (world: World, changes: readonly Change[]): Strings => {
+  const manifest = manifestAfter(world, changes);
 
+  return packagesIn(manifest);
+};
+
+const movesBetween = (before: Strings, after: Strings): AskedMove[] => {
   return Object.entries(before)
     .flatMap(([name, from]) => {
       const { [name]: to } = after;
@@ -69,6 +73,14 @@ export const askedMovesOf = (world: World, kept: readonly Change[], moved: reado
 
       return move;
     });
+};
+
+// Where a run that keeps the user's versions and one that moves them part.
+export const askedMovesOf = (world: World, kept: readonly Change[], moved: readonly Change[]): AskedMove[] => {
+  const before = packagesAfter(world, kept);
+  const after = packagesAfter(world, moved);
+
+  return movesBetween(before, after);
 };
 
 const UNJUDGED = 'linteljs needs 6.0, and this range does not say which version it installs';
@@ -129,16 +141,22 @@ const peerNeedsOf = (move: AskedMove, packages: Strings, ours: Strings): PeerNee
 export const needsOf = (move: AskedMove, packages: Strings, ours: Strings): string[] => {
   const isOpen = isUnjudgedTypescript(move.name, move.from);
   const floor = isOpen ? [UNJUDGED] : missedOf(FLOOR_NEEDS, move);
-  const gate = isOpen ? [] : missedOf(GATE_NEEDS, move);
-  const hooks = missedOf(HOOK_NEEDS, move);
+  const gate = (isOpen ? [] : missedOf(GATE_NEEDS, move))
+    .map((need) => {
+      return `${need}, and check fails without it`;
+    });
+  const hooks = missedOf(HOOK_NEEDS, move)
+    .map((need) => {
+      return `${need}, and installs no commit hook below it`;
+    });
   const peers = peerNeedsOf(move, packages, ours)
     .map(({ said }) => {
       return said;
     });
   const needs = [
     ...floor,
-    ...(gate.length === 0 ? [] : [`${gate.join(' and ')}, and check fails without it`]),
-    ...(hooks.length === 0 ? [] : [`${hooks.join(' and ')}, and installs no commit hook below it`]),
+    ...gate,
+    ...hooks,
     ...(peers.length === 0 ? [] : [`${peers.join(' and ')}, and npm refuses to install them together`]),
   ];
 
@@ -168,25 +186,22 @@ export const isRefusedTypescript = (range: string): boolean => {
 
 // Moves what ours cannot install or run without, and on a no only TypeScript and what that one asks for in turn. One
 // move may bring the need for another, and one that ends at the app's framework stops the run.
-export const requiredRunOf = (
-  world: World,
-  tree: Tree,
-  moved: readonly Change[],
-  changesTaking: ChangesTaking,
+export const requiredMovesOf = (
+  moved: Strings,
+  ours: Strings,
+  packagesTaking: (taken: readonly string[]) => Strings,
   isYes: boolean,
   // The way on for a run that stops.
   upgrading: string,
-): RequiredRun => {
-  const ours = offeredBy(tree);
+): RequiredMoves => {
   const taken: string[] = [];
   const lines: string[] = [];
   const stops: string[] = [];
-  let changes = changesTaking(taken);
   let isSettled = false;
 
   while (!isSettled) {
-    const packages = packagesIn(manifestAfter(world, changes));
-    const required = askedMovesOf(world, changes, moved)
+    const packages = packagesTaking(taken);
+    const required = movesBetween(packages, moved)
       .filter((move) => {
         const { name } = move;
         const isBrought = peerNeedsOf(move, packages, ours)
@@ -213,14 +228,36 @@ export const requiredRunOf = (
     }
 
     isSettled = required.length === 0;
-    changes = changesTaking(taken);
   }
 
-  const run: RequiredRun = {
-    changes,
-    taken,
+  const isStopped = stops.length > 0;
+  const moves: RequiredMoves = {
+    taken: isStopped ? [] : taken,
     lines,
-    stop: stops.length === 0 ? null : `${STOPPED}${stops.join('')}\n  ${upgrading}`,
+    stop: isStopped ? `${STOPPED}${stops.join('')}\n  ${upgrading}` : null,
+  };
+
+  return moves;
+};
+
+export const requiredRunOf = (
+  world: World,
+  tree: Tree,
+  moved: readonly Change[],
+  changesTaking: ChangesTaking,
+  isYes: boolean,
+  upgrading: string,
+): RequiredRun => {
+  const after = packagesAfter(world, moved);
+  const ours = offeredBy(tree);
+  const required = requiredMovesOf(after, ours, (taken) => {
+    const changes = changesTaking(taken);
+
+    return packagesAfter(world, changes);
+  }, isYes, upgrading);
+  const run: RequiredRun = {
+    ...required,
+    changes: changesTaking(required.taken),
   };
 
   return run;

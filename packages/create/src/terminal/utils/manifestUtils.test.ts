@@ -4,6 +4,7 @@ import { type Change, type World } from '@reconcile/types';
 
 import {
   manifestAfter,
+  manifestIn,
   offeredBy,
   packagesIn,
 } from './manifestUtils';
@@ -44,6 +45,14 @@ it('reads the package.json a run writes, and else the one it finds', () => {
   const none = manifestAfter(new Map(), []);
 
   expect(written).toStrictEqual({ name: 'ours' });
+  expect(found).toStrictEqual({ name: 'mine' });
+  expect(none).toStrictEqual({});
+});
+
+it('reads the package.json of the project alone, and none as empty', () => {
+  const found = manifestIn(WORLD);
+  const none = manifestIn(WORLD, 'apps/web/package.json');
+
   expect(found).toStrictEqual({ name: 'mine' });
   expect(none).toStrictEqual({});
 });

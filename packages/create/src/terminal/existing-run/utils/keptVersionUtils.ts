@@ -1,5 +1,5 @@
 import { type Share, stringRecordOf } from '@assemble/utils/shareUtils';
-import { needsRun } from '@reconcile/run/needs/needsRun';
+import { fileNeedsOf, scriptNeedsOf } from '@reconcile/run/needs/needsRun';
 import { RELEASED_WITH } from '@reconcile/run/standard/constants';
 import { stepOf } from '@reconcile/run/utils/moveUtils';
 import {
@@ -8,9 +8,10 @@ import {
   type WrittenChange,
 } from '@reconcile/types';
 
-import { type Tree, type TreeWrite } from '../../../verify/constants';
+import { type Tree } from '../../../verify/constants';
 import {
   manifestAfter,
+  manifestIn,
   offeredBy,
   packagesIn,
 } from '../../utils/manifestUtils';
@@ -70,13 +71,8 @@ const readersOf = (name: string, manifest: Share, kept: readonly Change[]): stri
     .filter((change): change is WrittenChange => {
       return change.kind !== 'remove';
     })
-    .filter(({ path, content }) => {
-      const write: TreeWrite = {
-        path,
-        content,
-        source: 'project',
-      };
-      const needed = needsRun([write], []);
+    .filter((change) => {
+      const needed = fileNeedsOf(change);
 
       return needed.has(name);
     })
@@ -86,7 +82,7 @@ const readersOf = (name: string, manifest: Share, kept: readonly Change[]): stri
   const commands = stringRecordOf(manifest, 'scripts');
   const scripts = Object.entries(commands)
     .filter(([, command]) => {
-      const needed = needsRun([], [command]);
+      const needed = scriptNeedsOf(command);
 
       return needed.has(name);
     })
@@ -112,7 +108,7 @@ export const keptNoticesOf = (moves: readonly AskedMove[], {
 
   const manifest = manifestAfter(world, kept);
   const packages = packagesIn(manifest);
-  const before = packagesIn(manifestAfter(world, []));
+  const before = packagesIn(manifestIn(world));
   const ours = offeredBy(tree);
   const lines = moves
     .map((move) => {
