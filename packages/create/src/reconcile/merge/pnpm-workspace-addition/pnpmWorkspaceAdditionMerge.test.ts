@@ -18,7 +18,7 @@ it('keeps every catalog version the workspace has, and adds the ones it lacks', 
     "  - 'apps/*'",
     '',
     'catalog:',
-    "  'expo': '~58.1.4'",
+    "  'expo': '~58.1.5'",
     "  'react': '^19.3.1'",
     "  'zod': '^4.6.7'",
     '',
@@ -27,7 +27,7 @@ it('keeps every catalog version the workspace has, and adds the ones it lacks', 
 
   expect(merged).toContain('  react: ^18.3.0\n');
   expect(merged).toContain('  zod: ^3.0.0\n');
-  expect(merged).toContain("  'expo': '~58.1.4'\n");
+  expect(merged).toContain("  'expo': '~58.1.5'\n");
   expect(merged).not.toContain('19.3.1');
   expect(merged).not.toContain('4.6.7');
 });

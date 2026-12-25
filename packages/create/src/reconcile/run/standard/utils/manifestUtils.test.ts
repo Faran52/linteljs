@@ -384,7 +384,7 @@ it.each<[string, string, string, string | undefined]>([
   ],
 ])('adds %s where the project keeps %s %s: %s', (name, lead, held, expected) => {
   const leads: Share = {
-    'expo': '~58.1.4',
+    'expo': '~58.1.5',
     'react-native': '0.88.2',
     '@angular/core': '^22.3.4',
     'react-router': '^8.5.5',

@@ -331,7 +331,7 @@ when a version's change lives in a sibling it is described there instead:
 - The project it writes needs Node `>=22.18.0`, down from `>=26.8.1`: the first 22.x release that strips types by
   default, so its TypeScript scripts and hooks run with plain `node`.
 - Dependencies move to current releases, and a project carries only the peer overrides still refused upstream.
-  React Native follows Expo SDK 58's own pins (expo 58.1.4, expo-router 58.1.1, react-native 0.88.2, React 19.3.0),
+  React Native follows Expo SDK 58's own pins (expo 58.1.5, expo-router 58.1.2, react-native 0.88.2, React 19.3.0),
   declares `@react-native/metro-config` and tests on Jest 30. A web extension takes `@crxjs/vite-plugin` 3, which ships ESM only; the
   `crx({ manifest })` call is unchanged. Angular's `pnpm-workspace.yaml` loses its `peerDependencyRules` block,
   since `@angular/build` 22.2 admits vitest 5, and no target discards a peer warning any more. Every release at
