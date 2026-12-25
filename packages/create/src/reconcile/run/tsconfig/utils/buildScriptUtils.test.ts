@@ -44,6 +44,7 @@ it.each([
   ['tsc -b -w & vite', 'tsc -b app.json packages/node -w & vite'],
   ['pnpm exec tsc -b --noEmit false', 'pnpm exec tsc -b app.json packages/node --noEmit false'],
   ['npx --no-install tsc -b --builders 4', 'npx --no-install tsc -b app.json packages/node --builders 4'],
+  ['tsc -b --builders  16', 'tsc -b app.json packages/node --builders  16'],
   ['npm exec -- tsc -b', 'npm exec -- tsc -b app.json packages/node'],
   ['cross-env CI=1 tsc -b', 'cross-env CI=1 tsc -b app.json packages/node'],
   ['./node_modules/.bin/tsc -b', './node_modules/.bin/tsc -b app.json packages/node'],
@@ -67,6 +68,7 @@ it.each([
   'tsc -b app.json tsconfig.json',
   'tsc -b > out.log',
   'tsc -b $FLAGS',
+  'tsc -b -v>build.log',
   'tsc --noEmit -b',
   'tsc -b app.json && tsc -b .',
   'dotenv -- tsc -b',
@@ -86,6 +88,7 @@ it.each([
   ['build', 'vite build'],
   ['build', 'tsc -p app.json && rollup -b'],
   ['build', 'tsc -b app.json --force'],
+  ['build', 'tsc -b my-app'],
   ['clean', 'tsc -b --clean'],
   ['typecheck', 'tsc -b'],
   ['lint:types', 'tsc -b'],
@@ -166,6 +169,17 @@ it.each<[string, Record<string, string>, Record<string, string>]>([
     build: 'npm run typecheck && vite build',
   };
   const { rewritten, calls } = buildScriptsOf(scripts, null, ours);
+
+  expect(rewritten).toStrictEqual({});
+  expect(calls).toStrictEqual([]);
+});
+
+it.each(['rebuild', 'build:app'])('leaves a check in %s, which our check does not run', (name) => {
+  const scripts = {
+    [name]: 'npm run check',
+    check: 'biome ci',
+  };
+  const { rewritten, calls } = buildScriptsOf(scripts, ROOT, OURS);
 
   expect(rewritten).toStrictEqual({});
   expect(calls).toStrictEqual([]);

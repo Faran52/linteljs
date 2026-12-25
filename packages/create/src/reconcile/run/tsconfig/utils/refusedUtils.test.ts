@@ -48,6 +48,134 @@ it('names what TypeScript 7 drops once, with what to write', () => {
   ]);
 });
 
+it.each<[string, Share, string]>([
+  [
+    'allowSyntheticDefaultImports',
+    { allowSyntheticDefaultImports: false },
+    'remove it',
+  ],
+  [
+    'alwaysStrict',
+    { alwaysStrict: false },
+    'remove it',
+  ],
+  [
+    'downlevelIteration',
+    { downlevelIteration: true },
+    'remove it',
+  ],
+  [
+    'module',
+    { module: 'AMD' },
+    'write `esnext` and have a bundler write that format',
+  ],
+  [
+    'module',
+    { module: 'None' },
+    'write `esnext` and have a bundler write that format',
+  ],
+  [
+    'module',
+    { module: 'System' },
+    'write `esnext` and have a bundler write that format',
+  ],
+  [
+    'module',
+    { module: 'UMD' },
+    'write `esnext` and have a bundler write that format',
+  ],
+  [
+    'moduleResolution',
+    { moduleResolution: 'Classic' },
+    'write `bundler` where a bundler or Bun reads your imports, and for Node.js `nodenext` with `module: nodenext`',
+  ],
+  [
+    'moduleResolution',
+    { moduleResolution: 'node10' },
+    'write `bundler` where a bundler or Bun reads your imports, and for Node.js `nodenext` with `module: nodenext`',
+  ],
+  [
+    'outFile',
+    { outFile: 'a.js' },
+    'remove it and have a bundler write the one file',
+  ],
+  [
+    'target',
+    { target: 'ES5' },
+    'write `es2015` or later, and have a bundler write ES5 where you ship it',
+  ],
+])('says what to write before TypeScript 7 in the place of %s: %j', (name, set, instead) => {
+  const compiled = compiledOf({
+    esModuleInterop: true,
+    ...set,
+  });
+  const refused = refusedOf(compiled, compiled.configs);
+
+  expect(refused).toStrictEqual([
+    'tsconfig.json sets what TypeScript 7 drops, and 6 takes only with "ignoreDeprecations": "6.0". Change it before '
+    + `you move to 7:\n    ${name}: ${instead}`,
+  ]);
+});
+
+it.each<[string, Share, string]>([
+  [
+    'charset',
+    { charset: 'utf8' },
+    'remove it',
+  ],
+  [
+    'importsNotUsedAsValues',
+    { importsNotUsedAsValues: 'error' },
+    'remove it, or write `verbatimModuleSyntax: true` where you ship ES modules',
+  ],
+  [
+    'importsNotUsedAsValues',
+    { importsNotUsedAsValues: 'preserve' },
+    'remove it, or write `verbatimModuleSyntax: true` where you ship ES modules',
+  ],
+  [
+    'keyofStringsOnly',
+    { keyofStringsOnly: true },
+    'remove it, and write `Extract<keyof T, string>` where only a string will do',
+  ],
+  [
+    'noImplicitUseStrict',
+    { noImplicitUseStrict: true },
+    'remove it',
+  ],
+  [
+    'noStrictGenericChecks',
+    { noStrictGenericChecks: true },
+    'remove it',
+  ],
+  [
+    'preserveValueImports',
+    { preserveValueImports: true },
+    'remove it, or write `verbatimModuleSyntax: true` where you ship ES modules',
+  ],
+  [
+    'suppressExcessPropertyErrors',
+    { suppressExcessPropertyErrors: true },
+    'remove it',
+  ],
+  [
+    'suppressImplicitAnyIndexErrors',
+    { suppressImplicitAnyIndexErrors: true },
+    'remove it',
+  ],
+])('says what to write now in the place of %s: %j', (name, set, instead) => {
+  const compiled = compiledOf({
+    esModuleInterop: true,
+    ...set,
+  });
+  const refused = refusedOf(compiled, compiled.configs);
+
+  expect(refused).toStrictEqual([
+    'tsconfig.json sets what TypeScript 6 no longer takes, so its build and typecheck fail until you change it:\n'
+    + `    ${name}: ${instead}`,
+  ]);
+});
+
 it('says that what 6 has dropped already fails', () => {
   const compiled = compiledOf({
     target: 'ES3',

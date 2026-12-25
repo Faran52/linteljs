@@ -68,6 +68,21 @@ describe('a root config with files of its own', () => {
       [],
     ],
     [
+      'nothing for a snapshot of TypeScript',
+      ['tests/a.ts.snap'],
+      [],
+    ],
+    [
+      'a folder with a copy of a config',
+      ['web/tsconfig.json.bak', 'web/a.ts'],
+      ['web/**/*'],
+    ],
+    [
+      'a folder that lint ignores at the root alone',
+      ['tests/dist/a.ts'],
+      ['tests/**/*'],
+    ],
+    [
       'nothing for a folder with a config of its own',
       ['web/tsconfig.json', 'web/src/a.ts'],
       [],

@@ -37,6 +37,11 @@ it.each([
     true,
   ],
   [
+    'a && cd b && make',
+    'a && cd b && make',
+    true,
+  ],
+  [
     'make && cd a',
     'ran&& cd a',
     false,
@@ -54,6 +59,8 @@ it.each([
 
 it.each([
   ['echo "a" \'b\' && c', true],
+  ['echo "all of it" && c', true],
+  ["echo 'all of it' && c", true],
   ['echo "a && b"', false],
 ])('says whether %s keeps its quotes in one command', (script, expected) => {
   const isWhole = isQuotedWhole(script);

@@ -48,7 +48,7 @@ export interface Defaults {
 const LOCATIONS: readonly string[] = ['rootDir', 'tsBuildInfoFile'];
 
 const targetOf = (options: Share): string => {
-  const module = optionOf(options, 'module') ?? '';
+  const module = optionOf(options, 'module');
 
   return MODULE_TARGETS.get(module) ?? OLDEST_TARGET;
 };

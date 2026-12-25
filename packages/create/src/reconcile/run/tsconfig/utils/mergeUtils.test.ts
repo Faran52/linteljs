@@ -128,6 +128,15 @@ describe('strictOf', () => {
       ALIASES,
     ],
     [
+      'to one that names the folder of its source',
+      'tsconfig.json',
+      {
+        compilerOptions: { noEmit: true },
+        include: ['src'],
+      },
+      ALIASES,
+    ],
+    [
       'not to one that emits',
       'tsconfig.json',
       {},
@@ -245,6 +254,25 @@ describe('toolingOf', () => {
         'scripts/check.ts',
       ],
       exclude: ['vite.config.ts', 'vitest.config.mts'],
+    });
+  });
+
+  it('takes no option that only the source of a starter needs', () => {
+    const base: Share = {
+      compilerOptions: {
+        importHelpers: true,
+        jsx: 'preserve',
+        jsxImportSource: 'solid-js',
+        plugins: [{ name: 'next' }],
+        strict: true,
+      },
+    };
+    const { compilerOptions } = toolingOf(base, OURS, ['tsconfig.app.json'], new Map());
+
+    expect(compilerOptions).toStrictEqual({
+      strict: true,
+      noEmit: true,
+      types: ['node'],
     });
   });
 

@@ -121,7 +121,7 @@ const PLAIN_BUILD_SOURCE = [
   String.raw`(?:(?:\./)?node_modules/\.bin/)?(?:vue-)?tsc\s+(?:-b|--build))(?<rest>(?:\s.*)?)$`,
 ].join('');
 
-export const PLAIN_BUILD = new RegExp(PLAIN_BUILD_SOURCE, 'u');
+export const PLAIN_BUILD = new RegExp(PLAIN_BUILD_SOURCE);
 
 export const BUILD_FLAG = /^(?:--?[a-z]+|true|false)$/iu;
 
@@ -194,10 +194,16 @@ export const VITE_STYLES = /\.(?:css|less|pcss|sass|scss|sss|styl|stylus)$/u;
 export const ASSET = /\.(?!(?:[cm]?[jt]sx?|json)$)\w+$/u;
 
 // The modules TypeScript 5 turned `esModuleInterop` on under.
-export const INTEROP_MODULE = /^(?:node(?:16|18|20|next)|preserve)$/u;
+export const INTEROP_MODULES: ReadonlySet<string | undefined> = new Set([
+  'node16',
+  'node18',
+  'node20',
+  'nodenext',
+  'preserve',
+]);
 
 // What TypeScript 5 took as the target under each module that sets one.
-export const MODULE_TARGETS: ReadonlyMap<string, string> = new Map([
+export const MODULE_TARGETS: ReadonlyMap<string | undefined, string> = new Map([
   ['node16', 'es2022'],
   ['node18', 'es2022'],
   ['node20', 'es2023'],

@@ -129,6 +129,13 @@ describe('pathsAt', () => {
     expect(include).toStrictEqual(['src']);
   });
 
+  it('reads the config\'s own folder at the start of a path alone', () => {
+    const configs = configsOf({ include: ['${configDir}/src', 'lib/${configDir}/src'] });
+    const include = pathsAt(configs, 'tsconfig.json', 'include');
+
+    expect(include).toStrictEqual(['src', 'lib/${configDir}/src']);
+  });
+
   it('ends where a config extends itself', () => {
     const configs = configsOf({ extends: './tsconfig.json' });
     const include = pathsAt(configs, 'tsconfig.json', 'include');

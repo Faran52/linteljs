@@ -86,6 +86,16 @@ it.each<[string, Share, Share]>([
     { target: 'es2022' },
   ],
   [
+    'the target of Node.js 18',
+    { module: 'node18', strict: true },
+    { target: 'es2022' },
+  ],
+  [
+    'the target of Node.js 20',
+    { module: 'node20', strict: true },
+    { target: 'es2023' },
+  ],
+  [
     'the target of the newest Node.js',
     { module: 'nodenext', strict: true },
     { target: 'esnext' },

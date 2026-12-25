@@ -1,6 +1,6 @@
 import { type Share } from '@assemble/utils/shareUtils';
 
-import { INTEROP_MODULE } from '../constants';
+import { INTEROP_MODULES } from '../constants';
 
 // An option as TypeScript reads it: in any case, and `null` for one unset.
 export const optionOf = (options: Share, name: string): string | undefined => {
@@ -14,7 +14,7 @@ export const optionOf = (options: Share, name: string): string | undefined => {
 
 // Whether TypeScript 5 left `esModuleInterop` off by itself, which 6 turns on.
 export const isInteropOff = (options: Share): boolean => {
-  const module = optionOf(options, 'module') ?? '';
+  const module = optionOf(options, 'module');
 
-  return !INTEROP_MODULE.test(module) && optionOf(options, 'esModuleInterop') === undefined;
+  return !INTEROP_MODULES.has(module) && optionOf(options, 'esModuleInterop') === undefined;
 };

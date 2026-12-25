@@ -54,6 +54,21 @@ it.each<[string, Share, boolean]>([
     false,
   ],
   [
+    'on under Node.js 18',
+    { module: 'node18' },
+    false,
+  ],
+  [
+    'on under Node.js 20',
+    { module: 'node20' },
+    false,
+  ],
+  [
+    'on under the newest Node.js',
+    { module: 'NodeNext' },
+    false,
+  ],
+  [
     'on under a module that keeps each import',
     { module: 'Preserve' },
     false,

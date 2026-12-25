@@ -185,8 +185,17 @@ describe('a library that emits', () => {
       .map(({ path }) => {
         return path;
       });
+    const adapted = tree.writes
+      .filter(({ source }) => {
+        return source === 'reconcile/run/tsconfig';
+      })
+      .map(({ path }) => {
+        return path;
+      });
     const config = configIn(contents, 'tsconfig.json');
     const { include } = configIn(contents, 'tsconfig.linteljs.json');
+
+    expect(adapted).toStrictEqual(['tsconfig.json', 'tsconfig.linteljs.json']);
 
     expect(config).toStrictEqual({
       compilerOptions: {
@@ -662,12 +671,17 @@ describe('TypeScript no config of the project takes in', () => {
     expect(include).toContain(declaration);
   });
 
-  it('knows the globals its tests were written with', () => {
-    const world: World = new Map([['package.json', '{ "devDependencies": { "@types/jest": "^30.0.0" } }']]);
+  it.each([
+    'jasmine',
+    'jest',
+    'mocha',
+  ])('knows the globals its tests were written with: %s', (name) => {
+    const manifest = JSON.stringify({ devDependencies: { [`@types/${name}`]: '^30.0.0' } });
+    const world: World = new Map([['package.json', manifest]]);
     const { contents } = ranOn(LIBRARY_ALONE, world, [], TRACKED, LISTED);
     const { compilerOptions } = configIn(contents, 'tsconfig.linteljs.json');
 
-    expect(compilerOptions).toMatchObject({ types: ['node', 'jest'] });
+    expect(compilerOptions).toMatchObject({ types: ['node', name] });
   });
 });
 
