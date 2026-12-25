@@ -862,6 +862,32 @@ describe('a project moved past TypeScript 5', () => {
     expect(refused).toHaveLength(1);
   });
 
+  it('writes a config that nothing references, and that only gains a default', () => {
+    const texts = {
+      'tsconfig.json': `{ "compilerOptions": { ${SET}, "strict": true, "types": [] }, "include": ["src"] }`,
+    };
+    const all = {
+      ...texts,
+      'e2e/tsconfig.json': `{ "compilerOptions": { ${SET}, "strict": true }, "include": ["."] }`,
+    };
+    const { contents, notices } = ranOn(texts, new Map(), [], [], [], null, compiledOf(all, ''));
+    const written = configIn(contents, 'e2e/tsconfig.json');
+    const notice = notices.get('e2e/tsconfig.json');
+
+    expect(written).toStrictEqual({
+      compilerOptions: {
+        module: 'esnext',
+        target: 'es2022',
+        strict: true,
+        types: ['*'],
+      },
+      include: ['.'],
+    });
+
+    expect(notice).toBe('e2e/tsconfig.json keeps your build settings, and gains types. TypeScript 5 took these by '
+      + 'itself and 6 does not, so it now sets them: types ["*"].');
+  });
+
   it('has TypeScript 6 take the options it deprecates', () => {
     const app = `{ "compilerOptions": { ${SET}, "strict": true, "types": [], "baseUrl": "." }, "include": ["src"] }`;
     const texts = { 'tsconfig.json': '{ "files": [], "references": [] }' };
