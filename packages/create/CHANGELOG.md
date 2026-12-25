@@ -275,7 +275,8 @@ when a version's change lives in a sibling it is described there instead:
   `pnpm-workspace.yaml` and the `ignoredBuiltDependencies` it drops. A range that becomes `catalog:` shows the version
   the catalog holds.
 - `sync` moves a project below TypeScript 6 to 6 whatever its other questions are answered, in its `package.json` or the
-  catalog that holds it, and helps the `tsconfig*.json` files of each project the same way. Where 6 needs a newer major
+  catalog that holds it, and helps the `tsconfig*.json` files of each project the same way. A package listed in both
+  `dependencies` and `devDependencies` moves in each, and one in an unsorted list moves too. Where 6 needs a newer major
   of a framework, it stops before any write. Where a range such as `latest` names no version and none is installed,
   `sync` and `--existing` name the `tsconfig*.json` files they could not check.
 - `create`, with `--existing` or `--add` too, and `sync` move a pin on `typescript` in `overrides`, `resolutions` or

@@ -318,13 +318,13 @@ would strand are yours to port. Otherwise it takes four steps:
    `.yarnrc.yml`, or the root `package.json` on Bun. Only those versions change there. One in a named catalog
    (`catalogs`) changes where a `package.json` takes that package from it. An entry that is a YAML alias gets the
    version itself, and the anchor stays.
-3. TypeScript below 6 or past it moves to 6 without a question, in each `package.json` or in the catalog that holds it,
-   and the run says so. Each `tsconfig*.json` of a project it moves gets what TypeScript 5 took by itself and
-   `"ignoreDeprecations": "6.0"` where it needs them, as under `create --existing`, with yours kept as a `.bak`. Where 6
-   needs a newer version of the framework, such as Angular 22, `sync` stops before it writes anything. A range that does
-   not say which version it installs, such as `latest`, one that lets TypeScript 7 in, such as `>=6`, and a pin in
-   `overrides` or `resolutions` move the same way. Where nothing is installed to say which version `latest` was, the run
-   names the `tsconfig*.json` files it could not check.
+3. TypeScript below 6 or past it moves to 6 without a question, in each `package.json`, in both dependency fields where
+   both list it, or in the catalog that holds it, and the run says so. Each `tsconfig*.json` of a project it moves gets
+   what TypeScript 5 took by itself and `"ignoreDeprecations": "6.0"` where it needs them, as under `create --existing`,
+   with yours kept as a `.bak`. Where 6 needs a newer version of the framework, such as Angular 22, `sync` stops before
+   it writes anything. A range that does not say which version it installs, such as `latest`, one that lets TypeScript 7
+   in, such as `>=6`, and a pin in `overrides` or `resolutions` move the same way. Where nothing is installed to say
+   which version `latest` was, the run names the `tsconfig*.json` files it could not check.
 4. The other peers `@linteljs/eslint-config` needs that are missing or behind get their own y/N, the root's with those
    behind in its catalog; on yes a missing one is written to `package.json`, one behind is updated where it stands,
    and the `<pm> install` to run is printed.

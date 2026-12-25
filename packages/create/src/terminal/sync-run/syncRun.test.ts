@@ -430,6 +430,26 @@ it.each([
   expect(deps.printer.notice).toHaveBeenCalledWith(expect.stringContaining(`typescript  ${range} -> ~6.0.3`));
 });
 
+it('moves TypeScript in both fields that hold it, and says so for each range', async () => {
+  const path = 'apps/web/package.json';
+
+  await replaceIn(path, TYPESCRIPT, '$1~5.8.0"');
+  await replaceIn(path, '"dependencies": {', '"dependencies": {\n    "typescript": "~5.9.0",');
+
+  const deps = depsOf();
+
+  await syncRun(false, questions, deps);
+
+  const manifest = await textAt(path);
+  const ranges = manifest.match(/"typescript": "[^"]+"/gu);
+
+  expect(ranges).toStrictEqual(['"typescript": "~6.0.3"', '"typescript": "~6.0.3"']);
+
+  expect(deps.printer.notice).toHaveBeenCalledWith(
+    expect.stringContaining('typescript  ~5.9.0 -> ~6.0.3\n  typescript  ~5.8.0 -> ~6.0.3'),
+  );
+});
+
 it('stops before any write where TypeScript 6 needs a newer framework, naming each project', async () => {
   await main([
     'ng',

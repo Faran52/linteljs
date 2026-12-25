@@ -1093,12 +1093,12 @@ The runner-switch refusal runs first. Then:
   package says where each value stands (`yamlUtils.ts`), and only that text is replaced. A name the catalog lacks is not
   added, and a named catalog's moves only where a manifest takes the package from it. An alias is replaced and its
   anchor left, since other packages may use it. A file that is not YAML stops the run, as the package manager would.
-- **TypeScript below `TYPESCRIPT_FLOOR` or past 6 moves unasked**, as under `--existing`, in the manifest or the catalog
-  that holds it, with nobody to answer as well. Each project it moves is read as `--existing` reads one, with its
-  `catalog:` ranges resolved and the root's TypeScript where it lists none, and gets the same options and notices, but
-  none of our strictness (`movedConfigsOf`). The types installed at the root count for every project. Where the move
-  ends at a framework, the run stops before any write (`requiredRunOf`). A single repo's own catalog moves in place too,
-  though its Tree has none.
+- **TypeScript below `TYPESCRIPT_FLOOR` or past 6 moves unasked**, as under `--existing`, in the manifest, both its
+  dependency fields included, or the catalog that holds it, with nobody to answer as well. Each project it moves is read
+  as `--existing` reads one, with its `catalog:` ranges resolved and the root's TypeScript where it lists none, and gets
+  the same options and notices, but none of our strictness (`movedConfigsOf`). The types installed at the root count for
+  every project. Where the move ends at a framework, the run stops before any write (`requiredRunOf`). A single repo's
+  own catalog moves in place too, though its Tree has none.
 - **The other lint dependencies missing or behind** get their own y/N. Every other dependency stays the project's.
 - **The ESLint config** is written unasked when none exists; one that differs gets a y/N and is moved to the first
   free `.bak`, so nothing is lost. Every other spelling ESLint loads moves with it, since `eslint.config.js` is read

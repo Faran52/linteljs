@@ -7,9 +7,10 @@ import {
   objectAt,
 } from '../../utils/jsonUtils';
 
-// Before the first name that sorts after it, so a sorted list stays sorted and an unsorted one keeps its order. A name
-// already there keeps its place, since `fromEntries` overwrites a repeated key where it first stood.
-const withRange = (field: Share, name: string, range: string): Share => {
+const FIELDS = ['dependencies', 'devDependencies'];
+
+// Before the first name that sorts after it, so a sorted list stays sorted and an unsorted one keeps its order.
+const withAdded = (field: Share, name: string, range: string): Share => {
   const entries = Object.entries(field);
   const after = entries
     .findIndex(([key]) => {
@@ -21,15 +22,31 @@ const withRange = (field: Share, name: string, range: string): Share => {
   return Object.fromEntries(added);
 };
 
-// Only the named ranges move, each in the field the project keeps it in, and the file keeps its indent.
+// Only the named ranges move, each in every field that holds it, and the file keeps its indent.
 export const rangesMerge = (text: string, moves: readonly RangeMove[], path: string): string => {
   const merged = jsonObjectOf(text, path);
 
-  for (const { name, to } of moves) {
-    const dependencies = objectAt(merged, 'dependencies', path);
-    const field = Object.hasOwn(dependencies, name) ? 'dependencies' : 'devDependencies';
+  for (const {
+    name,
+    from,
+    to,
+  } of moves) {
+    if (from === undefined) {
+      const development = objectAt(merged, 'devDependencies', path);
 
-    merged[field] = withRange(objectAt(merged, field, path), name, to);
+      merged['devDependencies'] = withAdded(development, name, to);
+    }
+
+    for (const field of FIELDS) {
+      const held = objectAt(merged, field, path);
+
+      if (from !== undefined && held[name] === from) {
+        merged[field] = {
+          ...held,
+          [name]: to,
+        };
+      }
+    }
   }
 
   return indentedAs(text, merged);

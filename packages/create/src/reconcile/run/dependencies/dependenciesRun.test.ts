@@ -103,6 +103,48 @@ describe('dependenciesRun', () => {
     });
   });
 
+  it('moves a package in both fields from each range it is behind at, once where they are one', () => {
+    const moves = movesOf({
+      dependencies: {
+        '@linteljs/eslint-config': '^1.5.0',
+        'eslint': '^10.4.0',
+        'jiti': '^2.6.0',
+      },
+      devDependencies: {
+        '@linteljs/eslint-config': '^1.4.0',
+        'eslint': '^9.0.0',
+        'jiti': '^2.6.0',
+      },
+    });
+
+    expect(moves).toStrictEqual({
+      upgrades: [
+        {
+          name: '@linteljs/eslint-config',
+          from: '^1.5.0',
+          to: '^2.0.0',
+        },
+        {
+          name: '@linteljs/eslint-config',
+          from: '^1.4.0',
+          to: '^2.0.0',
+        },
+      ],
+      peers: [
+        {
+          name: 'eslint',
+          from: '^9.0.0',
+          to: '^10.4.0',
+        },
+        {
+          name: 'jiti',
+          from: '^2.6.0',
+          to: '^2.7.0',
+        },
+      ],
+    });
+  });
+
   it.each([
     'workspace:*',
     'catalog:',

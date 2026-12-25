@@ -55,16 +55,63 @@ it('moves a range in the field that holds it and adds an absent one to devDepend
 });
 
 it('adds devDependencies to a manifest with none, after its last name', () => {
-  const merged = mergedOf({ name: 'app' });
+  const added: RangeMove = {
+    name: 'eslint',
+    to: '^10.0.0',
+  };
+  const merged = rangesMerge('{ "name": "app" }', [added, ...MOVES.slice(1)], 'package.json');
 
   expect(merged).toBe(`{
   "name": "app",
   "devDependencies": {
-    "@linteljs/eslint-config": "^2.0.0",
+    "eslint": "^10.0.0",
     "jiti": "^2.7.0"
   }
 }
 `);
+});
+
+it('moves a range where it stands in a list that is not sorted', () => {
+  const merged = mergedOf({
+    devDependencies: {
+      'vite': '^8.0.0',
+      'jiti': '^2.6.0',
+      '@linteljs/eslint-config': '^1.0.0',
+    },
+  });
+
+  expect(merged).toContain('    "vite": "^8.0.0",\n');
+  expect(merged).toContain('    "@linteljs/eslint-config": "^2.0.0"\n');
+});
+
+it('moves a range in both fields, and leaves another one of the same package', () => {
+  const both = mergedOf({
+    dependencies: { '@linteljs/eslint-config': '^1.0.0' },
+    devDependencies: { '@linteljs/eslint-config': '^1.0.0' },
+  });
+  const one = mergedOf({
+    dependencies: { '@linteljs/eslint-config': 'workspace:*' },
+    devDependencies: { '@linteljs/eslint-config': '^1.0.0' },
+  });
+
+  const bothRead: unknown = JSON.parse(both);
+  const oneRead: unknown = JSON.parse(one);
+
+  expect(bothRead).toStrictEqual({
+    dependencies: { '@linteljs/eslint-config': '^2.0.0' },
+    devDependencies: {
+      '@linteljs/eslint-config': '^2.0.0',
+      'jiti': '^2.7.0',
+    },
+  });
+
+  expect(oneRead).toStrictEqual({
+    dependencies: { '@linteljs/eslint-config': 'workspace:*' },
+    devDependencies: {
+      '@linteljs/eslint-config': '^2.0.0',
+      'jiti': '^2.7.0',
+    },
+  });
 });
 
 it.each([['four spaces', 4], ['a tab', '\t']])('keeps an indent of %s', (_, indent) => {
