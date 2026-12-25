@@ -463,13 +463,12 @@ export const LEFT_NEEDS: ReadonlyMap<string, string> = new Map([
   ['eslint-plugin-testing-library', '7.16'],
 ]);
 
-// What an app is written in. A new major of one may ask for changes to the app's own code.
+// What an app is written in, of the packages a need above names. A new major of one may ask for changes to the app's
+// own code.
 export const FRAMEWORKS: readonly string[] = [
   '@angular/core',
   '@sveltejs/kit',
   'astro',
-  'expo',
-  'next',
   'nuxt',
   'react',
   'react-native',
