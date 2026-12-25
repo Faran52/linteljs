@@ -21,7 +21,7 @@ import {
   isOneOf,
   matches,
 } from '../../utils/patternUtils';
-import { changesRun, isBirthOnly } from '../changes/changesRun';
+import { changesRun, isStarter } from '../changes/changesRun';
 import { lintConfigRun } from '../lint-config/lintConfigRun';
 import { SOURCE } from '../tsconfig/constants';
 
@@ -75,10 +75,10 @@ const filesOf = (
   imported: readonly string[],
 ): StandardFiles => {
   const written = standard
-    .filter(({ path, content }) => {
-      const current = world.get(path);
+    .filter((write) => {
+      const current = world.get(write.path);
 
-      return isNil(current) || current === content || !isBirthOnly(path);
+      return isNil(current) || current === write.content || !isStarter(write);
     });
   const own = standard
     .flatMap((write) => {

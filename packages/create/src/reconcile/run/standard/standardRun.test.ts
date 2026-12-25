@@ -284,21 +284,25 @@ it.each([
   }]);
 });
 
-it('writes each config of the project that its TypeScript run changes', () => {
+it.each([
+  'config/tsconfig.json',
+  'e2e/tsconfig.json',
+  'src/worker/tsconfig.json',
+])('writes the %s of the project that its TypeScript run changes', (path) => {
   const tree: Tree = {
     writes: [{
-      path: 'config/tsconfig.json',
+      path,
       content: 'new\n',
       source: 'reconcile/run/tsconfig',
     }],
     projects: [],
   };
-  const world: World = new Map([['config/tsconfig.json', 'old\n']]);
+  const world: World = new Map([[path, 'old\n']]);
   const changes = standardRun(tree, world, [], {}, moveAll, {}, []);
 
   expect(changes).toStrictEqual([{
     kind: 'conflict',
-    path: 'config/tsconfig.json',
+    path,
     content: 'new\n',
     needsApproval: true,
   }]);

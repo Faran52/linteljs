@@ -23,6 +23,7 @@ import {
   type World,
 } from '../../types';
 import { isRemovable, matches } from '../../utils/patternUtils';
+import { SOURCE } from '../tsconfig/constants';
 
 const policyOf = (local: string, policy: readonly PolicyEntry[]): PolicyEntry | undefined => {
   return policy
@@ -35,6 +36,11 @@ export const isBirthOnly = (path: string): boolean => {
   const local = path.replace(PROJECT_DIR, '');
 
   return policyOf(local, POLICY)?.kind === 'birth-only';
+};
+
+// A starter file the project may have made its own. A tsconfig adapted to the project is no starter's.
+export const isStarter = ({ path, source }: TreeWrite): boolean => {
+  return source !== SOURCE && isBirthOnly(path);
 };
 
 const changeOf = (write: TreeWrite, world: World, policy: readonly PolicyEntry[]): Change | null => {
@@ -52,16 +58,12 @@ const changeOf = (write: TreeWrite, world: World, policy: readonly PolicyEntry[]
     return created;
   }
 
-  if (isEqual(current, content)) {
+  if (isEqual(current, content) || isStarter(write)) {
     return null;
   }
 
   const local = path.replace(PROJECT_DIR, '');
   const entry = policyOf(local, policy);
-
-  if (entry?.kind === 'birth-only') {
-    return null;
-  }
 
   // A merge would write back what decoding lost of a file that is not UTF-8.
   const merged = entry?.kind === 'merged' && isString(current)

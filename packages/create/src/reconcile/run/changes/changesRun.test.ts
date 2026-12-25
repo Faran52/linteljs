@@ -195,6 +195,7 @@ describe('changesRun', () => {
     'packages/ui/jest.config.ts',
     'playwright.config.ts',
     'e2e/home.spec.ts',
+    'e2e/tsconfig.json',
     'vite.config.ts',
     'apps/web/vite.config.mjs',
     'vitest.config.ts',
@@ -217,6 +218,29 @@ describe('changesRun', () => {
     const changes = changesOf(path, 'new\n', 'old\n');
 
     expect(changes).toStrictEqual([]);
+  });
+
+  it('asks before replacing a tsconfig adapted to the project, in a starter folder too', () => {
+    const path = 'e2e/tsconfig.json';
+    const write: TreeWrite = {
+      path,
+      content: 'new\n',
+      source: 'reconcile/run/tsconfig',
+    };
+    const tree: Tree = {
+      ...EMPTY,
+      writes: [write],
+    };
+    const changes = changesRun(tree, new Map([[path, 'old\n']]));
+
+    expect(changes).toStrictEqual([
+      {
+        kind: 'conflict',
+        path,
+        content: 'new\n',
+        needsApproval: true,
+      },
+    ]);
   });
 
   it.each([
