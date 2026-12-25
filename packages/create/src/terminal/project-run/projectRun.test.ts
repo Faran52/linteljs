@@ -219,8 +219,22 @@ describe('a conflict', () => {
   });
 });
 
-it('lists the packages it takes out of a package.json the directory had, once', async () => {
-  await writeFile(join(root, 'package.json'), '{ "devDependencies": { "globals": "^16.5.0", "nanoid": "^5.1.0" } }\n');
+it('lists what it replaces in a package.json the directory had, once', async () => {
+  const path = join(root, 'package.json');
+  const manifest = JSON.stringify({
+    type: 'commonjs',
+    engines: { node: '>=18' },
+    scripts: {
+      dev: 'node server.js',
+      mine: 'node mine.js',
+    },
+    devDependencies: {
+      globals: '^16.5.0',
+      nanoid: '^5.1.0',
+    },
+  });
+
+  await writeFile(path, manifest);
 
   const first = depsOf();
   const second = depsOf();
@@ -229,16 +243,24 @@ it('lists the packages it takes out of a package.json the directory had, once', 
   await projectRun(run, first);
   await projectRun(run, second);
 
-  const manifest = await readFile(join(root, 'package.json'), 'utf8');
-  const removed = 'package.json packages removed, which the linteljs setup replaces. Put back any your code uses:\n'
-    + '    globals: ^16.5.0';
   const said = noticesOf(first);
   const again = noticesOf(second);
+  const changedAgain = again
+    .filter((message) => {
+      return message.startsWith('package.json');
+    });
 
-  expect(manifest).not.toContain('"globals"');
-  expect(manifest).toContain('"nanoid": "^5.1.0"');
-  expect(said).toContain(removed);
-  expect(again).not.toContain(removed);
+  expect(said).toContain('package.json scripts changed:\n    dev: node server.js -> vite');
+
+  expect(said).toContain(
+    'package.json packages changed. Put back a removed one your code uses:\n    globals: ^16.5.0 -> removed',
+  );
+
+  expect(said).toContain(
+    'package.json fields changed:\n    type: commonjs -> module\n    engines.node: >=18 -> >=22.18.0',
+  );
+
+  expect(changedAgain).toStrictEqual([]);
 });
 
 describe('a run with an outline of its own', () => {

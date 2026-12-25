@@ -36,6 +36,7 @@ import { type Planning } from '../project-plan/projectPlan';
 import { type Outline, projectRun } from '../project-run/projectRun';
 import { type MainDeps } from '../types';
 import { uncataloguedOf } from '../utils/heldCatalogUtils';
+import { manifestNoticesOf } from '../utils/manifestNoticeUtils';
 import { recordedRawOf, recordedRead } from '../utils/recordedUtils';
 import {
   askedMovesOf,
@@ -62,7 +63,6 @@ import {
 } from './utils/keptVersionUtils';
 import { leftPluginNoticesOf } from './utils/leftPluginUtils';
 import { legacyConfigNoticesOf } from './utils/legacyConfigUtils';
-import { manifestNoticesOf } from './utils/manifestNoticeUtils';
 import { oldLintConfigNoticesOf } from './utils/oldLintConfigUtils';
 import { playwrightNoticesOf } from './utils/playwrightNoticeUtils';
 import { releaseAgeNoticesOf } from './utils/releaseAgeUtils';

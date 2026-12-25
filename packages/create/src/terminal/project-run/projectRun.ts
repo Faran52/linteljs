@@ -17,9 +17,9 @@ import { type Tree } from '../../verify/constants';
 import { confirm } from '../confirm/confirm';
 import { type Planning, projectPlan } from '../project-plan/projectPlan';
 import { type MainDeps, type Prompter } from '../types';
+import { manifestNoticesOf } from '../utils/manifestNoticeUtils';
 import { staged } from '../utils/stageUtils';
 
-import { droppedPackageNoticesOf } from './utils/droppedPackageUtils';
 import { pinNoticesOf } from './utils/pinNoticeUtils';
 
 // What a run writes, and what it says once that is written.
@@ -100,11 +100,14 @@ const approvalOf = async (
   };
 };
 
+// This run does not look for imports of a package it removes.
+const REMOVED_ADVICE = '. Put back a removed one your code uses';
+
 const wholeOutline = (tree: Tree, world: World): Outline => {
   const changes = changesRun(tree, world);
   const outline: Outline = {
     changes,
-    notices: droppedPackageNoticesOf(world, changes),
+    notices: manifestNoticesOf(world, changes, [], REMOVED_ADVICE),
   };
 
   return outline;

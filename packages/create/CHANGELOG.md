@@ -268,7 +268,8 @@ when a version's change lives in a sibling it is described there instead:
   before any write where that needs a newer major of the app's framework. A range such as `5.x`, a `catalog:` one in a
   single repo and a second copy in the other dependency field move too, the last also under `create <name>` over a
   directory with files.
-- `create <name>` over a directory with files lists each package it takes out of a `package.json` there, with its version.
+- `create <name>` over a directory with files lists each script, package and field of yours it changes or
+  removes in a `package.json` there, with its old and new value.
 - `sync` moves a project below TypeScript 6 to 6 whatever its other questions are answered, in its `package.json` or the
   one catalog range a monorepo shares, and helps the `tsconfig*.json` files of each project the same way. Where 6 needs
   a newer major of a framework, it stops before any write.
