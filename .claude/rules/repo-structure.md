@@ -72,6 +72,8 @@ in the working directory.
 a generated project has, and it runs the shipped checker less this workspace's `SKIPPED` list.
 `scripts/e2e/` is what `e2e.yml` runs: `caseUtils.ts` lists the cases, `registryUtils.ts` serves the packed packages and
 `runUtils.ts` takes one case through its steps. Here it only lists: `pnpm e2e --list --manager pnpm --shard 1/8`.
+`scripts/expo-rtl/` creates the Arabic Expo project that `expo-rtl.yml` builds and runs on an iOS simulator and an
+Android emulator, and `rtl.flow.yaml` is the Maestro flow that checks it there. Cloud CI only.
 `packages/create/scripts/write-schemas/` writes the config schema's two copies and `create`'s `vocabulary.ts` from
 `templates/common/questions.json`; the gate's `schema` step fails when that changed a committed file.
 `scripts/tailwind-styles/` writes each shell's, `app/` and `kit/` tree's `styling/tailwind/**/X.styles.ts` from the tables in

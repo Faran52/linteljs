@@ -17,7 +17,8 @@ Each template file is written once, under the one role that owns it:
 
 A shell's `share.json` lists the layers it takes (`layers`) and where each root lands (`place`): its paths, casing and
 test suffix. Placement renames files and rewrites their imports, so a file never needs a copy to land at another
-path or in another case.
+path or in another case. A layer's `root/` folder needs no `place` entry: it lands at the project's own root, as
+`shared/e2e/playwright/root/playwright.config.ts` does.
 
 Never add a byte copy of a file another role already holds. When some shells need a file and others do not, put it
 in a fact folder (`platform/`, `pageKind/`, `framework/`) or an answer folder inside the layer, not a copy in each

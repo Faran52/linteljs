@@ -36,9 +36,12 @@ assemble/   reads layers, builds the Tree and places layer files; its writers wr
             @choices and @disk.
 verify/     pure checks over a composed Tree (`constants.ts`: every write with its source, every share read),
             each `check/<subject>/<subject>Check.ts` answering every Finding: path-collision, name-token,
-            missing-file, unresolved-import, share-clash; `run/checks/checksRun.ts` runs them all. Reads @assemble.
+            missing-file, unresolved-import, share-clash, missing-export; `run/checks/checksRun.ts` runs all but
+            missing-export, which `verify:shells` alone runs, since it reads with `typescript`. Reads @assemble.
 reconcile/  the Tree against the disk: `constants.ts` holds `POLICY`, `STANDARD` and `REMOVABLE`, `merge/` and
-            `strip/` what a shared file gains and loses, `run/` what each command compares.
+            `strip/` what a shared file gains and loses, `run/` what each command compares. `run/expo-languages/`
+            finds the recorded languages an Expo project's own app.config.ts lacks, which `sync` prints and never
+            writes; `expoConfigWriter` spells them for a new one, both through assemble's `localizationUtils.ts`.
 apply/      writes the changes, then the steps: install, fix and git init.
 ```
 
