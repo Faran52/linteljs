@@ -17,7 +17,6 @@ import {
   CHANGED_DEFAULTS,
   COMPILED_CONFIG,
   COMPILED_SOURCE,
-  CONFIG_DIR,
   TOOLING_TSCONFIG,
   UNLINTED,
 } from '../../run/tsconfig/constants';
@@ -38,7 +37,7 @@ import {
   heldRangeOf,
 } from '../../utils/catalogUtils';
 import { objectAt } from '../../utils/jsonUtils';
-import { tsconfigOf } from '../../utils/tsconfigUtils';
+import { locatedAt, tsconfigOf } from '../../utils/tsconfigUtils';
 
 export interface CompiledRead {
   // Null where the project is on no TypeScript whose defaults changed since.
@@ -76,7 +75,6 @@ const candidatesOf = (from: string, base: string): string[] => {
     });
 };
 
-// `${configDir}` in one that others extend is the folder of the config read, `reader`.
 const optionsAt = (path: string, config: Share, reader: string): Share => {
   const options = objectAt(config, 'compilerOptions', path);
   const { outDir } = options;
@@ -85,12 +83,9 @@ const optionsAt = (path: string, config: Share, reader: string): Share => {
     return options;
   }
 
-  const from = CONFIG_DIR.test(outDir) ? reader : path;
-  const folder = posix.dirname(from);
-  const local = outDir.replace(CONFIG_DIR, '');
   const located: Share = {
     ...options,
-    outDir: posix.join(folder, local),
+    outDir: locatedAt(reader, path, outDir),
   };
 
   return located;

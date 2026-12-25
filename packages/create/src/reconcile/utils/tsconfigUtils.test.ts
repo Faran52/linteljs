@@ -5,6 +5,7 @@ import { type Share } from '@assemble/utils/shareUtils';
 import {
   basesOf,
   isCommented,
+  locatedAt,
   referencedOf,
   serializedTsconfig,
   tsconfigOf,
@@ -105,4 +106,31 @@ it('follows references to a file or a folder, from the config that lists them', 
   ]);
 
   expect(none).toStrictEqual([]);
+});
+
+it.each([
+  [
+    'a path of its own',
+    '../src',
+    'src',
+  ],
+  [
+    'the config\'s own folder',
+    '${configDir}/src',
+    'app/src',
+  ],
+  [
+    'that folder alone',
+    '${configDir}',
+    'app',
+  ],
+  [
+    'that folder past the start',
+    'lib/${configDir}/src',
+    'config/lib/${configDir}/src',
+  ],
+])('locates what a base says: %s', (_, path, expected) => {
+  const located = locatedAt('app/tsconfig.json', 'config/base.json', path);
+
+  expect(located).toBe(expected);
 });

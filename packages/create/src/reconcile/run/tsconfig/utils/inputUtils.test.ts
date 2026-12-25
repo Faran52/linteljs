@@ -151,6 +151,13 @@ describe('pathsAt', () => {
     expect(include).toStrictEqual(['src', 'lib/${configDir}/src']);
   });
 
+  it('reads that folder in a base as the one of the config that extends', () => {
+    const configs = configsOf({ extends: './config/base.json' }, { include: ['${configDir}/src'] });
+    const include = pathsAt(configs, 'tsconfig.json', 'include');
+
+    expect(include).toStrictEqual(['src']);
+  });
+
   it('takes the list of an earlier base where the last has none', () => {
     const configs = new Map<string, Share>([
       ['tsconfig.json', { extends: ['./first', './config/base'] }],

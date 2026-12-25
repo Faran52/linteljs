@@ -13,10 +13,13 @@ import { type Share } from '@assemble/utils/shareUtils';
 import { type Tree } from '../../../../verify/constants';
 import { type Tsconfigs, type World } from '../../../types';
 import { objectAt } from '../../../utils/jsonUtils';
-import { referencedOf, tsconfigOf } from '../../../utils/tsconfigUtils';
+import {
+  locatedAt,
+  referencedOf,
+  tsconfigOf,
+} from '../../../utils/tsconfigUtils';
 import {
   BUILD_TSCONFIG,
-  CONFIG_DIR,
   TOOLING_TSCONFIG,
   TSCONFIG,
 } from '../constants';
@@ -60,14 +63,7 @@ const locationOf = (configs: Configs, name: string): string | undefined => {
   return nearestOf(configs, TSCONFIG, (config, from) => {
     const { [name]: value } = objectAt(config, 'compilerOptions', from);
 
-    if (!isString(value)) {
-      return undefined;
-    }
-
-    const folder = posix.dirname(from);
-    const local = value.replace(CONFIG_DIR, '');
-
-    return posix.join(folder, local);
+    return isString(value) ? locatedAt(TSCONFIG, from, value) : undefined;
   });
 };
 

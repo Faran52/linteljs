@@ -95,13 +95,24 @@ it.each<[string, Share, string | undefined]>([
   });
 });
 
-it('reads the output folder of a config the root extends', () => {
+it.each([
+  [
+    'its own',
+    'out',
+    './config/out/tsconfig.tsbuildinfo',
+  ],
+  [
+    'the root\'s',
+    '${configDir}/out',
+    './out/tsconfig.tsbuildinfo',
+  ],
+])('reads the output folder of a config the root extends from %s', (_, outDir, tsBuildInfoFile) => {
   const { split } = splitWith('tsc -b', {
     root: { extends: './config/base.json' },
-    bases: { 'config/base.json': { compilerOptions: { outDir: 'out' } } },
+    bases: { 'config/base.json': { compilerOptions: { outDir } } },
   });
 
-  expect(split).toMatchObject({ compilerOptions: { tsBuildInfoFile: './config/out/tsconfig.tsbuildinfo' } });
+  expect(split).toMatchObject({ compilerOptions: { tsBuildInfoFile } });
 });
 
 it.each<[string, Share['references'], Share]>([

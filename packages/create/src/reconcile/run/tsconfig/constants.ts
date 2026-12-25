@@ -59,7 +59,7 @@ export const SOURCE_FILE = 'src/index.ts';
 
 export const ROOT_CONFIGS: readonly string[] = ['*.config.ts', '*.config.mts'];
 
-export const CONFIG_DIR = /^\$\{configDir\}\//u;
+export const CONFIG_DIR = /^\$\{configDir\}(?:\/|$)/u;
 
 export const GLOB = /\*\*\/|\*|\?|[\\^$+.()|[\]{}]/gu;
 

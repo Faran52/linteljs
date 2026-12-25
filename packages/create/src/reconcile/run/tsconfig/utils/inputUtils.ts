@@ -1,16 +1,14 @@
-import { posix } from 'node:path';
-
 import { isString } from 'es-toolkit';
 
 import { type Share } from '@assemble/utils/shareUtils';
 
 import { type Tsconfigs } from '../../../types';
-import { basesOf, tsconfigOf } from '../../../utils/tsconfigUtils';
 import {
-  CONFIG_DIR,
-  GLOB,
-  SEGMENTS,
-} from '../constants';
+  basesOf,
+  locatedAt,
+  tsconfigOf,
+} from '../../../utils/tsconfigUtils';
+import { GLOB, SEGMENTS } from '../constants';
 
 export type Configs = ReadonlyMap<string, Share>;
 
@@ -119,10 +117,7 @@ export const pathsAt = (configs: Configs, path: string, key: string): string[] |
     return own
       .filter(isString)
       .map((pattern) => {
-        const folder = posix.dirname(from);
-        const relative = pattern.replace(CONFIG_DIR, '');
-
-        return posix.join(folder, relative);
+        return locatedAt(path, from, pattern);
       });
   });
 };

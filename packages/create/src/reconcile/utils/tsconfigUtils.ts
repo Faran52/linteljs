@@ -6,6 +6,8 @@ import { parsedAs } from '@utils/objectUtils';
 
 import { isShare, type Share } from '@assemble/utils/shareUtils';
 
+import { CONFIG_DIR } from '../run/tsconfig/constants';
+
 const COMMENT = /(?<text>"(?:\\.|[^"\\\n])*")|\/\/[^\n]*|\/\*[^]*?\*\//gu;
 
 const TRAILING_COMMA = /(?<text>"(?:\\.|[^"\\\n])*")|,(?=\s*[\]}])/gu;
@@ -41,6 +43,16 @@ const localOf = (from: string, path: string): string[] => {
   const found = isLocal ? [local] : [];
 
   return found;
+};
+
+// What `from` says, relative to the project root. `${configDir}` is the folder of the config read, `reader`, however
+// many that it extends lie between.
+export const locatedAt = (reader: string, from: string, path: string): string => {
+  const base = CONFIG_DIR.test(path) ? reader : from;
+  const folder = posix.dirname(base);
+  const local = path.replace(CONFIG_DIR, '');
+
+  return posix.join(folder, local);
 };
 
 export const basesOf = (from: string, { extends: bases }: Share): string[] => {
