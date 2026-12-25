@@ -1,3 +1,5 @@
+import { PNPM_SETTINGS } from '../constants';
+
 export const EXISTING_MONOREPO = '--existing runs in a single repo, and linteljs.config.json here records a monorepo: '
   + 'sync updates it, and --add writes one more project.';
 
@@ -5,8 +7,6 @@ export const EXISTING_NEEDS_TARGET = '--existing never guesses a framework: name
 
 export const EXISTING_WORKSPACE = '--existing runs in a single repo, and the package.json or pnpm-workspace.yaml here '
   + 'lists workspace packages: run it in one that stands alone.';
-
-export const PNPM_SETTINGS = 'pnpm-workspace.yaml';
 
 export const RELEASE_AGE_ADDED = `${PNPM_SETTINGS} now has pnpm install only releases that are two days old. If pnpm `
   + 'refuses pnpm-lock.yaml over a newer one, run `pnpm clean --lockfile`, which deletes the lockfile and '

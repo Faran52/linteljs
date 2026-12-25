@@ -42,6 +42,15 @@ describe('catalogRangesIn', () => {
     expect([...bun]).toStrictEqual([['react', '^18.0.0']]);
   });
 
+  it('takes pnpm\'s version over one a package.json still holds for Bun', () => {
+    const catalog = catalogRangesIn(new Map([
+      ['pnpm-workspace.yaml', 'catalog:\n  react: ^19.0.0\n'],
+      ['package.json', '{ "workspaces": { "catalog": { "react": "^18.0.0" } } }'],
+    ]));
+
+    expect([...catalog]).toStrictEqual([['react', '^19.0.0']]);
+  });
+
   it('reads none where there is no root file', () => {
     const catalog = catalogRangesIn(new Map([['package.json', null]]));
 

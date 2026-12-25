@@ -29,7 +29,8 @@ export const bunCatalogIn = (text: string, path: string): Ranges => {
   return rangesOf(catalog);
 };
 
-// The versions the workspace's own catalog holds, whichever manager reads it.
+// The versions the workspace's own catalog holds, whichever manager reads it. A package.json may still hold one for Bun
+// that pnpm and Yarn never read.
 export const catalogRangesIn = (world: World): Ranges => {
   const settings = world.get('pnpm-workspace.yaml');
   const yarnrc = world.get('.yarnrc.yml');
@@ -39,8 +40,8 @@ export const catalogRangesIn = (world: World): Ranges => {
   const bun = isString(manifest) ? bunCatalogIn(manifest, 'package.json') : [];
 
   return new Map([
+    ...bun,
     ...pnpm,
     ...yarn,
-    ...bun,
   ]);
 };

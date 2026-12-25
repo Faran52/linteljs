@@ -270,7 +270,9 @@ when a version's change lives in a sibling it is described there instead:
   single repo and a second copy in the other dependency field move too, the last also under `create <name>` over a
   directory with files.
 - `create <name>` over a directory with files lists each script, package and field of yours it changes or
-  removes in a `package.json` there, with its old and new value.
+  removes in a `package.json` there, with its old and new value, and each `catalog` version it changes in
+  `pnpm-workspace.yaml` and the `ignoredBuiltDependencies` it drops. A range that becomes `catalog:` shows the version
+  the catalog holds.
 - `sync` moves a project below TypeScript 6 to 6 whatever its other questions are answered, in its `package.json` or the
   one catalog range a monorepo shares, and helps the `tsconfig*.json` files of each project the same way. Where 6 needs
   a newer major of a framework, it stops before any write.

@@ -980,8 +980,9 @@ on disk, and `apply/` writes the difference.
   config imports or requires it (`importedUtils.ts`), and so does one `angular.json` names, a `ng lint` builder. A name
   built at run time cannot be read. The plugins and configs go wherever they are imported, since only a part of the old
   lint config does so. `create <name>` over a directory with files does not look and drops them all.
-  It lists every value of the user's the merge replaces in a `package.json`, old and new, by `manifestNoticeUtils.ts`,
-  which `--existing` shares.
+  It lists every value of the user's the merge replaces in a `package.json` or `pnpm-workspace.yaml`, old and new, by
+  `manifestNoticeUtils.ts`, which `--existing` shares. The merges of `.yarnrc.yml` and `bunfig.toml` replace none.
+  `--existing` compares before `typescriptPinsRun`, which names each pin it moves with the reason.
 - A lint plugin the setup does not list has no version of ours to move to, and may be one the user still wants, so it
   stays, and the run names it where `PEER_NEEDS` or `LEFT_NEEDS` says npm refuses it.
 - The gates look where a project under `--existing` keeps its source (`reconcile/run/source/`): the root folders and files

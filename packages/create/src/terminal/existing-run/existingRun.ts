@@ -32,7 +32,7 @@ import { type RawAnswers } from '@resolve/types';
 
 import { isValidProjectName } from '../argv/utils/projectNameUtils';
 import { confirm } from '../confirm/confirm';
-import { TYPESCRIPT } from '../constants';
+import { PNPM_SETTINGS, TYPESCRIPT } from '../constants';
 import { defaultsPrompter } from '../defaults-prompter/defaultsPrompter';
 import { hostOf } from '../host/host';
 import { type Planning } from '../project-plan/projectPlan';
@@ -55,7 +55,6 @@ import {
   EXISTING_MONOREPO,
   EXISTING_NEEDS_TARGET,
   EXISTING_WORKSPACE,
-  PNPM_SETTINGS,
   UPGRADING,
 } from './constants';
 import { huskyNoticesOf } from './utils/huskyNoticeUtils';
@@ -280,10 +279,8 @@ export const existingRun = async (
         throw new Refused(stop);
       }
 
-      const {
-        changes,
-        notices: pinned,
-      } = typescriptPinsRun(world, isMoved ? moved : kept, isRefusedTypescript);
+      const merged = isMoved ? moved : kept;
+      const { changes, notices: pinned } = typescriptPinsRun(world, merged, isRefusedTypescript);
       const sourcing = await huskyNoticesOf(cwd, world, changes, tracked);
       const legacy = await legacyConfigNoticesOf(cwd);
       const releaseAge = await releaseAgeNoticesOf(cwd, world, changes);
@@ -302,7 +299,7 @@ export const existingRun = async (
           ...uncovered,
           ...refused,
           ...calling,
-          ...manifestNoticesOf(world, changes, isMoved ? [] : taken),
+          ...manifestNoticesOf(world, merged, isMoved ? [] : taken),
           ...emptyGatesOf(adapted, tracked, sources),
           ...releaseAge,
         ],

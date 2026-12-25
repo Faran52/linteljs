@@ -1,12 +1,31 @@
 import { takeWhile } from 'es-toolkit';
 
-import { unquoted } from '../../utils/listUtils';
+import { listItemsOf, unquoted } from '../../utils/listUtils';
 import { yarnrcMerge } from '../yarnrc/yarnrcMerge';
 
 type Union = (own: readonly string[], theirs: readonly string[]) => string[];
 
 // create-next-app opts out of exactly the builds linteljs opts into; left in, pnpm refuses the install.
 const SUPERSEDED = /^ignoredBuiltDependencies:.*(?:\n(?![^\s\]\-]).*)*\n?/mu;
+
+// What the merge drops, undefined where the file has none.
+export const supersededIn = (text: string, path: string): string[] | undefined => {
+  const block = SUPERSEDED.exec(text)?.[0];
+
+  if (block === undefined) {
+    return undefined;
+  }
+
+  const value = block
+    .slice(block.indexOf(':') + 1)
+    .trim();
+  const list = value.startsWith('[') ? value : `[${value}\n]`;
+
+  return listItemsOf(list, 0, path)
+    .filter((item) => {
+      return item !== '-';
+    });
+};
 
 const startOf = (lines: readonly string[], key: string): number => {
   return lines

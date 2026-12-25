@@ -4,7 +4,7 @@ import {
   it,
 } from 'vitest';
 
-import { pnpmWorkspaceMerge } from './pnpmWorkspaceMerge';
+import { pnpmWorkspaceMerge, supersededIn } from './pnpmWorkspaceMerge';
 
 const PATH = 'pnpm-workspace.yaml';
 
@@ -367,5 +367,24 @@ describe('pnpmWorkspaceMerge', () => {
     expect(merging).toThrow(new TypeError(
       `pnpm-workspace.yaml keeps ${key} in braces: write it one key to a line, and run this again`,
     ));
+  });
+});
+
+describe('supersededIn', () => {
+  it.each([
+    ['one line', 'ignoredBuiltDependencies: [sharp, "@swc/core"] # slow'],
+    ['brackets over several lines', 'ignoredBuiltDependencies: [\n  sharp,\n  "@swc/core",\n]'],
+    ['a list', 'ignoredBuiltDependencies: # slow\n  - sharp # too\n\n  - "@swc/core"\nnodeLinker: hoisted'],
+    ['an unindented list', "ignoredBuiltDependencies:\n- sharp\n- '@swc/core'\n"],
+  ])('reads the builds the merge drops from %s', (_, ignored) => {
+    const dropped = supersededIn(`linkWorkspacePackages: true\n${ignored}`, PATH);
+
+    expect(dropped).toStrictEqual(['sharp', '@swc/core']);
+  });
+
+  it('reads nothing where the file ignores no build', () => {
+    const dropped = supersededIn(TREE, PATH);
+
+    expect(dropped).toBeUndefined();
   });
 });

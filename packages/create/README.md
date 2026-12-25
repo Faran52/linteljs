@@ -290,8 +290,10 @@ names it with the version it needs.
 `create <name>` over a directory that already holds files rewrites, merges, keeps and asks by the same rules, and also
 writes each starter file it lacks. In each `package.json` it replaces your scripts, package versions and fields that
 share a name with its own, such as `dev`, `react`, `type`, `engines` and `packageManager`, and prints each it changed or
-removed with its old and new value. It does not look for imports of the lint packages it removes, so put back any your
-code uses.
+removed with its old and new value, the version behind a new `catalog:` included. In `pnpm-workspace.yaml` it does the
+same for the `catalog` versions it shares with yours and for `ignoredBuiltDependencies`, which it drops. Your other
+settings there, and all in `.yarnrc.yml` and `bunfig.toml`, stay. It does not look for imports of the lint packages it
+removes, so put back any your code uses.
 
 `sync` refuses first where `package.json` installs one test runner and the target now runs another, as a React
 Native project from before 2.0 does: it writes nothing and exits 1, since the suites, setup and test scripts it

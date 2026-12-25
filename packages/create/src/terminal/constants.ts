@@ -9,6 +9,8 @@ export interface PackageNeed {
   readonly isCeiling?: boolean;
 }
 
+export const PNPM_SETTINGS = 'pnpm-workspace.yaml';
+
 // The gate fails on another version of these, whatever the answers.
 export const GATE_NEEDS: readonly PackageNeed[] = [
   // It imports `linteljs`, which 1.x does not export.

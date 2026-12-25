@@ -726,6 +726,7 @@ describe('a project on TypeScript 5', () => {
     expect(manifest).not.toContain('5.9.3');
     expect(config).toContain('"ignoreDeprecations": "6.0"');
     expect(notices).toContainEqual(expect.stringContaining('package.json overrides: 5.9.3 -> ~6.0.3'));
+    expect(notices).not.toContainEqual(expect.stringContaining('fields changed'));
   });
 
   it('moves a pin in the pnpm settings, whichever manager runs create', async () => {

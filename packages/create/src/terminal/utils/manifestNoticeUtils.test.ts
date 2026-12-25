@@ -149,6 +149,53 @@ it('reads each package.json, with the advice only where a package was removed', 
   ]);
 });
 
+it('shows the version a `catalog:` stands for once the run is done, where the catalog has one', () => {
+  const web = 'apps/web/package.json';
+  const world = new Map([
+    ['pnpm-workspace.yaml', 'catalog:\n  vite: ^6.0.0\n'],
+    [web, '{ "devDependencies": { "react": "catalog:", "vite": "^6.0.0", "zod": "^3.0.0" } }'],
+    ['old.ts', ''],
+  ]);
+  const removal: Change = {
+    kind: 'remove',
+    path: 'old.ts',
+    needsApproval: false,
+  };
+  const notices = manifestNoticesOf(world, [
+    updateTo(web, '{ "devDependencies": { "react": "catalog:", "vite": "catalog:", "zod": "catalog:" } }'),
+    updateTo('pnpm-workspace.yaml', 'catalog:\n  react: ^19.0.0\n  vite: ^8.0.0\n'),
+    removal,
+  ]);
+
+  expect(notices).toStrictEqual([
+    'apps/web/package.json packages changed:\n    vite: ^6.0.0 -> catalog: (^8.0.0)\n    zod: ^3.0.0 -> catalog:',
+    'pnpm-workspace.yaml fields changed:\n    catalog.vite: ^6.0.0 -> ^8.0.0',
+  ]);
+});
+
+it('names what the merge drops of the pnpm settings, and nothing where they only grew', () => {
+  const path = 'pnpm-workspace.yaml';
+  const dropping = new Map([[path, 'ignoredBuiltDependencies:\n  - sharp\n']]);
+  const growing = new Map([[path, 'catalog:\n  zod: ^3.0.0\n']]);
+  const dropped = manifestNoticesOf(dropping, [updateTo(path, 'allowBuilds:\n  sharp: true\n')]);
+  const grown = manifestNoticesOf(growing, [updateTo(path, 'catalog:\n  vite: ^8.0.0\n  zod: ^3.0.0\n')]);
+
+  expect(dropped).toStrictEqual([
+    'pnpm-workspace.yaml fields changed:\n    ignoredBuiltDependencies: ["sharp"] -> removed',
+  ]);
+
+  expect(grown).toStrictEqual([]);
+});
+
+it('reads no catalog where nothing takes `catalog:`', () => {
+  const world = new Map([['package.json', '{ "type": "commonjs", "workspaces": { "catalog": "odd" } }']]);
+  const notices = manifestNoticesOf(world, [
+    updateTo('package.json', '{ "type": "module", "workspaces": { "catalog": "odd" } }'),
+  ]);
+
+  expect(notices).toStrictEqual(['package.json fields changed:\n    type: commonjs -> module']);
+});
+
 it('says nothing where the project keeps all it had', () => {
   const world = new Map([['package.json', '{}']]);
   const notices = manifestNoticesOf(world, [updateTo('package.json', AFTER)]);
