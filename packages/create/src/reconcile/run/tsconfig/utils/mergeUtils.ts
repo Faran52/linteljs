@@ -197,10 +197,12 @@ export const coveringOf = (
   const ownTypes = optionList(configs, owner, 'types') ?? globals;
   const ourLib = Array.isArray(lib) ? lib : [];
   const listed = Array.isArray(include) ? include : [];
+  // The files it covers import the project's source, which has to read a package as the build does.
+  const read = omit(options, ['esModuleInterop']);
   const covering: Share = {
     extends: `./${owner}`,
     compilerOptions: {
-      ...options,
+      ...read,
       ...TOOLING_OUTPUT,
       noEmit,
       composite,

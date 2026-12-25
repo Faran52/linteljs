@@ -226,6 +226,8 @@ prints each value it wrote. A config that sets an option TypeScript 6 deprecates
 `moduleResolution: node`, keeps it and gets `"ignoreDeprecations": "6.0"`, so your build and `typecheck` still pass.
 TypeScript 7 drops both, so the run names each such option with what to write instead. An option 6 no longer takes at
 all, such as `target: es3`, still fails your build: the run names it and leaves it.
+A file that calls a package it imports with `import * as` keeps building too: your config gets `"esModuleInterop": false`,
+and the run names each such file with what to write before TypeScript 7.
 A config that extends a package you have not installed is named and left too, so install your packages first.
 
 Where your `tsconfig.json` only references others, a script with a bare `tsc -b` is changed to name those, such as `tsc

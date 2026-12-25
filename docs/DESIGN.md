@@ -1007,9 +1007,12 @@ on disk, and `apply/` writes the difference.
   that one brings the types of assets and `import.meta.env` along, which may clash with the project's own, and it serves
   no other bundler. A `rootDir` moves the `.tsbuildinfo` out of `outDir`, where a build after a cleaned `outDir` would
   find it and write nothing, so a build that keeps one names its place.
-- `moduleResolution: node10` and `esModuleInterop: false` were defaults as well, and 6 refuses both. A resolution left
+- `moduleResolution: node10` and `esModuleInterop: false` were defaults as well, and 6 deprecates both. A resolution left
   out becomes `bundler`, which reads a package's `exports`. A call of a whole package (`import * as x`) is what breaks
-  without the second, so the run names the files that hold one. Options the project sets and 6 deprecates stay, with
+  without the second: 6.0.3 refuses it (TS2349), and its CommonJS output throws. With the option off again it compiles
+  and emits the bytes 5.9.3 did, under `commonjs` and `esnext`, so a project that holds one gets it, and the run names
+  the files. 5 had it on under Node.js's modules and `preserve`, so a config with one of those is left. The config lint
+  reads tests by inherits the option (`coveringOf`), since a test imports those files. Options the project sets and 6 deprecates stay, with
   `ignoreDeprecations: "6.0"` in the config that sets them, or in one that inherits them from a config this run does not
   write (`deprecatedUtils.ts`). What replaces a resolution depends on what runs the code, so that is the user's to change
   before TypeScript 7, and the run names each (`refusedUtils.ts`). Measured on 6.0.3, the setting silences every option

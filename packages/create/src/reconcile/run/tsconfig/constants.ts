@@ -193,7 +193,8 @@ export const VITE_STYLES = /\.(?:css|less|pcss|sass|scss|sss|styl|stylus)$/u;
 // No module of code.
 export const ASSET = /\.(?!(?:[cm]?[jt]sx?|json)$)\w+$/u;
 
-export const NODE_MODULE = /^node(?:16|18|20|next)$/u;
+// The modules TypeScript 5 turned `esModuleInterop` on under.
+export const INTEROP_MODULE = /^(?:node(?:16|18|20|next)|preserve)$/u;
 
 // What TypeScript 5 took as the target under each module that sets one.
 export const MODULE_TARGETS: ReadonlyMap<string, string> = new Map([

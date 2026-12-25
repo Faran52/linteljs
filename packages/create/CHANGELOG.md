@@ -263,7 +263,8 @@ when a version's change lives in a sibling it is described there instead:
   `typecheck` or `check` script takes that script's own command, since the name now runs linteljs's.
 - `--existing` keeps a project it moves from TypeScript 5 to 6 building: each `tsconfig*.json` gets the defaults 6
   changed, such as `types` and `rootDir`, where the project relied on them. Options 6 deprecates, such as `baseUrl`, keep
-  working through `"ignoreDeprecations": "6.0"`, and are named with what to write instead before TypeScript 7.
+  working through `"ignoreDeprecations": "6.0"`, and are named with what to write instead before TypeScript 7. A project
+  that calls a package it imports with `import * as` gets `"esModuleInterop": false`, which TypeScript 5 took by itself.
 - `--existing` always leaves a project on TypeScript 6, whichever way its question is answered, and a no stops the run
   before any write where that needs a newer major of the app's framework. A range such as `5.x`, a `catalog:` one in a
   single repo and a second copy in the other dependency field move too, the last also under `create <name>` over a

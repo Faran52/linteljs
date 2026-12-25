@@ -17,6 +17,7 @@ import { type Tree, type TreeWrite } from '../../../verify/constants';
 import { STANDARD } from '../../constants';
 import {
   type Compiled,
+  type CompiledConfig,
   type Tsconfigs,
   type World,
   type WrittenChange,
@@ -85,11 +86,12 @@ export interface TsconfigOutline {
   readonly refused: readonly string[];
 }
 
-interface Kept extends Defaults {
+interface Kept extends Omit<Defaults, 'taken'> {
   // The configs TypeScript 6 asks more of, by path.
   readonly changed: readonly string[];
   // The project's text of each config this run may write.
   readonly texts: Tsconfigs['texts'];
+  readonly refused: readonly string[];
 }
 
 export interface MovedConfigs {
@@ -340,6 +342,7 @@ const keptOf = (
       kept: new Map(),
       changed: [],
       texts,
+      refused: [],
     };
 
     return none;
@@ -359,7 +362,21 @@ const keptOf = (
     tracked,
     strict,
   });
-  const ignoring = ignoringOf(compiled.configs);
+  const settled = found
+    .map(([path, config]) => {
+      const options: Share = {
+        ...config.options,
+        ...defaults.taken.get(path),
+      };
+      const entry: [string, CompiledConfig] = [path, {
+        ...config,
+        options,
+      }];
+
+      return entry;
+    });
+  const after = new Map(settled);
+  const ignoring = ignoringOf(after);
   const changed = union([...defaults.kept.keys()], ignoring);
   const written = found
     .filter(([path]) => {
@@ -375,10 +392,11 @@ const keptOf = (
       return own.has(path) || changed.includes(path);
     });
   const kept: Kept = {
-    ...defaults,
+    kept: defaults.kept,
     changed,
     configs: new Map(configs),
     texts: new Map([...texts, ...written]),
+    refused: refusedOf(compiled, after),
   };
 
   return kept;
@@ -401,6 +419,7 @@ const mergedOf = (
     kept,
     changed,
     texts,
+    refused,
   } = keptOf(tsconfigs.texts, compiled, before, world, tracked, strictPaths);
   const excluded = owners
     .flatMap((path) => {
@@ -489,7 +508,7 @@ const mergedOf = (
     notices,
     builds: rewritten,
     calling: split === null ? calling : [...calling, SPLIT_NOTICE],
-    refused: compiled === null ? [] : refusedOf(compiled),
+    refused,
   };
 
   return outline;
@@ -534,7 +553,11 @@ export const tsconfigRun = (
 
 // The project's configs for TypeScript 6 and nothing of the standard, for a run that writes no config of ours.
 export const movedConfigsOf = (compiled: Compiled, world: World, tracked: readonly string[]): MovedConfigs => {
-  const { configs, kept } = keptOf(new Map(), compiled, new Map(), world, tracked, []);
+  const {
+    configs,
+    kept,
+    refused,
+  } = keptOf(new Map(), compiled, new Map(), world, tracked, []);
   const changes: WrittenChange[] = [];
   const notices: string[] = [];
 
@@ -559,7 +582,7 @@ export const movedConfigsOf = (compiled: Compiled, world: World, tracked: readon
 
   const moved: MovedConfigs = {
     changes,
-    notices: [...notices, ...refusedOf(compiled)],
+    notices: [...notices, ...refused],
   };
 
   return moved;

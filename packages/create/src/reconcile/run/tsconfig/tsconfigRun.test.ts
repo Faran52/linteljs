@@ -808,6 +808,58 @@ describe('a project moved past TypeScript 5', () => {
     expect(dropped).toContain('tsconfig.json sets what TypeScript 7 drops');
   });
 
+  it('keeps a call of a whole package building, in the config others extend', () => {
+    const texts = {
+      'tsconfig.json': `{ "compilerOptions": { ${SET}, "strict": true, "types": [] }, "include": ["src"] }`,
+      'tsconfig.build.json': '{ "extends": "./tsconfig.json" }',
+      'tsconfig.old.json': '{ "extends": "./tsconfig.json", "compilerOptions": { "ignoreDeprecations": "5.0" } }',
+    };
+    const inherited: Share = {
+      module: 'esnext',
+      target: 'es2022',
+      strict: true,
+      types: [],
+    };
+    const compiled = compiledOf(texts, "import * as express from 'express';\nexpress();");
+    const configs = [...compiled.configs]
+      .map(([path, config]) => {
+        const entry: [string, CompiledConfig] = [path, {
+          ...config,
+          options: {
+            ...inherited,
+            ...config.options,
+          },
+        }];
+
+        return entry;
+      });
+    const whole: Compiled = {
+      ...compiled,
+      configs: new Map(configs),
+    };
+    const { changes, notices } = movedConfigsOf(whole, new Map(), ['src/index.ts']);
+    const paths = changes
+      .map(({ path }) => {
+        return path;
+      });
+    const [change] = changes;
+    const written = textOf(change?.content);
+    const [
+      gained,
+      raised,
+      dropped,
+      calling,
+    ] = notices;
+
+    expect(paths).toStrictEqual(['tsconfig.json', 'tsconfig.old.json']);
+    expect(written).toContain('"esModuleInterop": false,\n    "ignoreDeprecations": "6.0"');
+    expect(notices).toHaveLength(4);
+    expect(gained).toContain('gains esModuleInterop, ignoreDeprecations.');
+    expect(raised).toContain('tsconfig.old.json keeps your build settings, and gains ignoreDeprecations.');
+    expect(dropped).toContain('\n    esModuleInterop: remove it, and import');
+    expect(calling).toContain('src/index.ts: calls a package imported with `import * as`, which TypeScript 7 refuses.');
+  });
+
   it('says that it could not keep ES5', () => {
     const texts = { 'tsconfig.json': '{ "include": ["src"] }' };
     const { contents, notices } = ranOn(texts, new Map(), [], [], [], null, compiledOf(texts, ''));

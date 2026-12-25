@@ -130,6 +130,43 @@ it('keeps what the packages and the source show', () => {
   });
 });
 
+it.each<[string, Share, string, Share]>([
+  [
+    'keeps the interop off for a call of a whole package',
+    SET,
+    "import * as express from 'express';\nexpress();",
+    { [ROOT]: { esModuleInterop: false } },
+  ],
+  [
+    'leaves it on where the module turned it on',
+    {
+      ...SET,
+      module: 'nodenext',
+    },
+    "import * as express from 'express';\nexpress();",
+    {},
+  ],
+  [
+    'leaves it to 6 where nothing calls one',
+    SET,
+    "import * as path from 'path';\npath.join('a');",
+    {},
+  ],
+  [
+    'leaves it as the project set it',
+    { ...SET, esModuleInterop: true },
+    "import * as express from 'express';\nexpress();",
+    {},
+  ],
+])('%s', (_, compilerOptions, source, expected) => {
+  const kept = keptIn({
+    configs: { [ROOT]: { compilerOptions } },
+    sources: { 'src/a.ts': source },
+  });
+
+  expect(kept).toStrictEqual(expected);
+});
+
 it('writes the config whole, with what it had', () => {
   const config: Share = {
     compilerOptions: SET,

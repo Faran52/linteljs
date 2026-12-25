@@ -18,10 +18,14 @@ import {
   TSCONFIG,
 } from '../constants';
 
-import { isUndeclared, sourceRootOf } from './importUtils';
+import {
+  callersOf,
+  isUndeclared,
+  sourceRootOf,
+} from './importUtils';
 import { type Configs, isSolution } from './inputUtils';
 import { packageJsonOf } from './namingUtils';
-import { optionOf } from './optionUtils';
+import { isInteropOff, optionOf } from './optionUtils';
 
 export interface DefaultsInput {
   readonly compiled: Compiled;
@@ -37,6 +41,8 @@ export interface Defaults {
   readonly configs: Configs;
   // What each config now says that TypeScript 5 took by itself.
   readonly kept: ReadonlyMap<string, Share>;
+  // The same with what it takes from the configs it extends.
+  readonly taken: ReadonlyMap<string, Share>;
 }
 
 const LOCATIONS: readonly string[] = ['rootDir', 'tsBuildInfoFile'];
@@ -69,6 +75,7 @@ const plainOf = (path: string, options: Share, isStrict: boolean, input: Default
   } = input;
   const isTyped = hasTypes || options['typeRoots'] !== undefined;
   const isTargeted = optionOf(options, 'target') !== undefined;
+  const isCalling = isInteropOff(options) && callersOf(sources).length > 0;
   const defaults: Share = {
     target: targetOf(options),
     ...(isTargeted ? {} : { module: 'commonjs' }),
@@ -76,6 +83,7 @@ const plainOf = (path: string, options: Share, isStrict: boolean, input: Default
     ...(isTyped ? { types: ['*'] } : {}),
     ...(isUndeclared(configs, path, options, sources) ? { noUncheckedSideEffectImports: false } : {}),
     ...(isReplacing(world) ? { libReplacement: true } : {}),
+    ...(isCalling ? { esModuleInterop: false } : {}),
   };
   const missing = Object.entries(defaults)
     .filter(([name]) => {
@@ -262,6 +270,7 @@ export const defaultsOf = (input: DefaultsInput): Defaults => {
   const defaults: Defaults = {
     configs: new Map(entries),
     kept,
+    taken: settled,
   };
 
   return defaults;

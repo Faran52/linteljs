@@ -3,13 +3,12 @@ import { basesOf } from '../../../utils/tsconfigUtils';
 import {
   DEPRECATED_OPTIONS,
   type DroppedOption,
-  NODE_MODULE,
   REMOVED_OPTIONS,
 } from '../constants';
 
 import { droppedIn } from './deprecatedUtils';
 import { callersOf } from './importUtils';
-import { optionOf } from './optionUtils';
+import { isInteropOff, optionOf } from './optionUtils';
 
 // Said of the config that sets one, not of each that extends it.
 const linesOf = (
@@ -61,32 +60,42 @@ const unreadOf = (path: string, { isWhole }: CompiledConfig): string[] => {
   return notices;
 };
 
-const callingOf = ({ sources, configs }: Compiled): string[] => {
-  const isChanged = [...configs.values()]
-    .some(({ options }) => {
-      const module = optionOf(options, 'module') ?? '';
-
-      return !NODE_MODULE.test(module) && optionOf(options, 'esModuleInterop') === undefined;
+const callingOf = ({ sources, configs }: Compiled, after: Compiled['configs']): string[] => {
+  const off = [...configs]
+    .filter(([, { options }]) => {
+      return isInteropOff(options);
     });
-  const callers = isChanged ? callersOf(sources) : [];
-  const notice = `${callers.join(', ')}: calls a package imported with \`import * as\`, which TypeScript 6 refuses, `
-    + 'since `esModuleInterop` is always on there. Write `import x from \'x\'`.';
+  const isKept = off
+    .some(([path]) => {
+      return after.get(path)?.options['esModuleInterop'] === false;
+    });
+  const isUnread = off
+    .some(([, { isWhole }]) => {
+      return !isWhole;
+    });
+  const callers = callersOf(sources);
+  const said = `${callers.join(', ')}: calls a package imported with \`import * as\`, which TypeScript`;
+  const later = `${said} 7 refuses. Before you move to 7, write \`import x from 'x'\` and remove \`esModuleInterop: `
+    + 'false`, both in one change.';
+  const failing = `${said} 6 refuses where no config sets \`esModuleInterop: false\`. Write \`import x from 'x'\`.`;
+  const notices = [
+    ...(isKept ? [later] : []),
+    ...(isUnread ? [failing] : []),
+  ];
 
-  const notices = callers.length === 0 ? [] : [notice];
-
-  return notices;
+  return callers.length === 0 ? [] : notices;
 };
 
-// What of the project's TypeScript 6 or 7 refuses, and this run does not change.
-export const refusedOf = (compiled: Compiled): string[] => {
-  const { configs } = compiled;
-  const own = [...configs]
+// What of the project's TypeScript 6 or 7 refuses, and this run does not change. `after` is the configs as it leaves
+// them.
+export const refusedOf = (compiled: Compiled, after: Compiled['configs']): string[] => {
+  const own = [...after]
     .flatMap(([path, config]) => {
-      const notices = [...droppedOf(path, config, configs), ...unreadOf(path, config)];
+      const notices = [...droppedOf(path, config, after), ...unreadOf(path, config)];
 
       return notices;
     });
-  const refused = [...own, ...callingOf(compiled)];
+  const refused = [...own, ...callingOf(compiled, after)];
 
   return refused;
 };

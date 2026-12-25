@@ -269,6 +269,7 @@ describe('coveringOf', () => {
     compilerOptions: {
       composite: true,
       emitDeclarationOnly: true,
+      esModuleInterop: true,
       lib: ['esnext'],
       types: ['node'],
     },
