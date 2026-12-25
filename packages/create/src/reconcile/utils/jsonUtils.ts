@@ -9,7 +9,7 @@ import {
 import { type RangeEntry } from '../types';
 
 // A string, with the colon after it where it is a key, or a bracket.
-const TOKEN = /(?<quoted>"(?:\\.|[^"\\])*")(?<colon>\s*:)?|[[\]{}]/gu;
+const TOKEN = /("(?:\\.|[^"\\])*")(\s*:)?|[[\]{}]/gu;
 
 // Refuses rather than reads as empty, since the merged text would replace what the project wrote.
 export const jsonObjectOf = (text: string, path: string): Share => {
@@ -72,11 +72,10 @@ export const jsonEntriesOf = (text: string): RangeEntry[] => {
 
   for (const {
     0: token,
+    1: quoted,
+    2: colon,
     index,
-    groups,
   } of text.matchAll(TOKEN)) {
-    const { quoted, colon } = groups ?? {};
-
     if (token === '{' || token === '[') {
       parents.push(key);
     }

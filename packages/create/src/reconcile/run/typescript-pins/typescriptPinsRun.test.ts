@@ -91,6 +91,11 @@ describe('typescriptPinIn', () => {
       '~5.8.0',
     ],
     [
+      'none where the default catalog it names lacks one',
+      worldOf({}, 'overrides:\n  typescript: "catalog:"\ncatalog:\n  vite: ^8.0.0\n'),
+      undefined,
+    ],
+    [
       'a selector that takes 6',
       worldOf({ overrides: { 'typescript@>=5': '5.9.3' } }),
       '5.9.3',
