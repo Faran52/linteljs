@@ -24,7 +24,8 @@ when a version's change lives in a sibling it is described there instead:
 - **The recorded answers are `linteljs.config.json`, schema version 2.** The workspace answers sit at the top
   once: `layout`, the package manager and its version, the Node version, `typeSafety`, `agents` and `plugins`.
   Every other answer belongs to a project under `projects`, one in a single repo. A 1.x
-  `lintel.config.json` is not migrated: run `create --existing`, answer again, then delete the old file yourself.
+  `lintel.config.json` is not migrated: run `create --existing`, answer again, then delete the old file yourself, which the
+  run reminds you of.
   The form library, `tailwind` and `tanstack-query` are answers of their own now, `form`, `styling` and `data`, and
   `store` names a store. `aliases`, `ignores` and `resolveConditions` are not recorded: an alias goes in
   `tsconfig.json`, the other two in the `linteljs()` options in `eslint.config.ts`.

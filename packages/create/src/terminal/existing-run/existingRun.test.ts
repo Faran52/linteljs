@@ -146,6 +146,20 @@ describe('a project with no config of ours', () => {
     expect(texts['README.md']).toContain('# shop\n');
   });
 
+  it('names a 1.x lintel.config.json and leaves it', async () => {
+    await writeFile(join(root, 'lintel.config.json'), '{ "target": "react" }\n');
+
+    const deps = depsOf();
+
+    await existingRun(YES, questions, deps);
+
+    const notices = noticesOf(deps);
+    const legacy = await textOf('lintel.config.json');
+
+    expect(notices).toContainEqual(expect.stringContaining('lintel.config.json is from 1.x and no longer read'));
+    expect(legacy).toBe('{ "target": "react" }\n');
+  });
+
   it('takes Husky 9 under --yes, in place of a husky install, and names the hook that loads husky.sh', async () => {
     await mkdir(join(root, '.husky'));
     await writeFile(join(root, '.husky', 'pre-push'), '. "$(dirname -- "$0")/_/husky.sh"\nnpm test\n');

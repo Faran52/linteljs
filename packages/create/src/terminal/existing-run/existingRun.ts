@@ -54,6 +54,7 @@ import {
   requiredRunOf,
 } from './utils/keptVersionUtils';
 import { leftPluginNoticesOf } from './utils/leftPluginUtils';
+import { legacyConfigNoticesOf } from './utils/legacyConfigUtils';
 import { manifestNoticesOf } from './utils/manifestNoticeUtils';
 import { oldLintConfigNoticesOf } from './utils/oldLintConfigUtils';
 import { playwrightNoticesOf } from './utils/playwrightNoticeUtils';
@@ -265,6 +266,7 @@ export const existingRun = async (
         refused,
       } = isMoved || taken.includes('typescript') ? crossed : stayed;
       const sourcing = await huskyNoticesOf(cwd, world, changes, tracked);
+      const legacy = await legacyConfigNoticesOf(cwd);
       const outline: Outline = {
         changes,
         notices: [
@@ -275,6 +277,7 @@ export const existingRun = async (
           ...playwrightNoticesOf(world, changes, tracked),
           ...sourcing,
           ...oldLintConfigNoticesOf(world, tracked),
+          ...legacy,
           ...uncovered,
           ...refused,
           ...calling,

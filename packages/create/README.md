@@ -310,7 +310,8 @@ exits 1. Declining a step exits 0. Nothing else is touched: your other dependenc
 scripts, `tsconfig.json`, `.github/workflows/ci.yml`, the build and test configs, a `CLAUDE.md` with text of your own (a
 missing one is written), the text of an `AGENTS.md` outside its linteljs block, `linteljs.config.json`, your README and the
 starter source are yours after `create`. A project from 1.x has no `linteljs.config.json`, so `sync` refuses it: run
-`create --existing` once and answer again, then delete `lintel.config.json` yourself. No run reads, changes or deletes it.
+`create --existing` once and answer again, then delete `lintel.config.json` yourself, as the run says.
+No run reads, changes or deletes it.
 
 In a monorepo, `sync` syncs every project, then the root, each with its own questions.
 

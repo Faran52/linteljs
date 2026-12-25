@@ -526,7 +526,8 @@ Anything that changes what is emitted, or of which at most one can be installed,
 consumer re-impose the exclusion.
 
 **A 1.x `lintel.config.json` is not migrated**, and no run reads, changes or deletes it: its project answers again with
-`create --existing`. `lintel.config.v1.schema.json` stays published because old files name it in `$schema`.
+`create --existing`, which names the old file as one to delete. `lintel.config.v1.schema.json` stays
+published because old files name it in `$schema`.
 
 ### Form, bindings, and the React test
 
