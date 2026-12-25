@@ -53,7 +53,8 @@ export const tsconfigsReader = async (root: string, tree: Tree): Promise<Tsconfi
     }
   }
 
-  const main = tsconfigOf(texts.get(TSCONFIG) ?? '');
+  const mainText = textOf(texts.get(TSCONFIG));
+  const main = tsconfigOf(mainText);
   const isListing = main !== null && !isSolution(main);
   const files = isListing ? await listedIn(root) : [];
   const present = new Set<string>();

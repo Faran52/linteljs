@@ -58,6 +58,26 @@ it('lists what the installed TypeScript reads in the project', async () => {
   expect(files).toStrictEqual(['src/index.ts']);
 });
 
+it('lists a project whose path has backslashes, which TypeScript prints as slashes', async () => {
+  const project = join(root, 'code\\app');
+  const compiler = join(project, TSC);
+
+  await mkdir(dirname(compiler), { recursive: true });
+  await writeFile(compiler, LISTING.replace('config.replace(', "config.replaceAll('\\\\', '/').replace("));
+
+  const files = await listedIn(project);
+
+  expect(files).toStrictEqual(['src/index.ts']);
+});
+
+it('lists a file named as the last line of a crash is', async () => {
+  await compilerAt(TSC, LISTING.replace('src/index.ts', 'src/Node.js v26.ts'));
+
+  const files = await listedIn(root);
+
+  expect(files).toStrictEqual(['src/Node.js v26.ts']);
+});
+
 it('asks vue-tsc first, which follows a component', async () => {
   await compilerAt(TSC, '');
   await compilerAt(VUE_TSC, LISTING);

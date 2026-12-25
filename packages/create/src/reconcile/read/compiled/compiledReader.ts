@@ -49,6 +49,12 @@ export interface CompiledRead {
 
 type Inherited = Pick<CompiledConfig, 'isWhole' | 'options'>;
 
+// A config as it reads, by its path from the project root.
+interface Base {
+  readonly path: string;
+  readonly config: Share;
+}
+
 const NOTHING: Inherited = {
   options: {},
   isWhole: false,
@@ -88,22 +94,34 @@ const optionsAt = (path: string, config: Share): Share => {
   return located;
 };
 
-const baseTextOf = async (root: string, from: string, base: string): Promise<[string, string] | undefined> => {
-  for (const path of candidatesOf(from, base)) {
+const baseOf = async (root: string, from: string, named: string): Promise<Base | null> => {
+  for (const path of candidatesOf(from, named)) {
     const text = await readIfPresent(join(root, path));
 
-    if (text !== null) {
-      const found: [string, string] = [path, text];
-
-      return found;
+    if (text === null) {
+      continue;
     }
+
+    const config = tsconfigOf(text);
+
+    if (config === null) {
+      return null;
+    }
+
+    const base: Base = {
+      path,
+      config,
+    };
+
+    return base;
   }
 
-  return undefined;
+  return null;
 };
 
-const inheritedBy = async (root: string, path: string, config: Share, seen: readonly string[]): Promise<Inherited> => {
-  const { extends: named = [] } = config;
+// `seen` holds the configs that led here, since configs may extend each other.
+const inheritedBy = async (root: string, { path, config }: Base, ...seen: string[]): Promise<Inherited> => {
+  const { extends: named } = config;
   const bases = [named]
     .flat()
     .filter(isString);
@@ -111,11 +129,9 @@ const inheritedBy = async (root: string, path: string, config: Share, seen: read
   let isWhole = true;
 
   for (const base of bases) {
-    const found = await baseTextOf(root, path, base);
-    const [from, text] = found ?? [];
-    const parent = text === undefined ? null : tsconfigOf(text);
-    const isRead = from !== undefined && parent !== null && !seen.includes(from);
-    const inherited = isRead ? await inheritedBy(root, from, parent, [...seen, from]) : NOTHING;
+    const found = await baseOf(root, path, base);
+    const isRead = found !== null && !seen.includes(found.path);
+    const inherited = isRead ? await inheritedBy(root, found, path, ...seen) : NOTHING;
 
     isWhole &&= inherited.isWhole;
 
@@ -172,7 +188,7 @@ const saidBy = async (range: string, folders: readonly string[]): Promise<string
     }
   }
 
-  return range.replace(/^npm:.+@/u, '');
+  return range.slice(range.lastIndexOf('@') + 1);
 };
 
 // `workspace` is where a manager may install what the packages of a monorepo share.
@@ -229,21 +245,29 @@ export const compiledReader = async (
 
   for (const path of paths) {
     const text = await readIfPresent(join(root, path));
-    const isConfig = COMPILED_CONFIG.test(path);
-    const config = isConfig && text !== null ? tsconfigOf(text) : null;
 
-    if (text !== null && config !== null) {
-      const inherited = await inheritedBy(root, path, config, [path]);
+    if (text === null) {
+      continue;
+    }
+
+    if (!COMPILED_CONFIG.test(path)) {
+      sources.set(path, text);
+      continue;
+    }
+
+    const config = tsconfigOf(text);
+
+    if (config !== null) {
+      const inherited = await inheritedBy(root, {
+        path,
+        config,
+      });
 
       configs.set(path, {
         ...inherited,
         text,
         config,
       });
-    }
-
-    if (text !== null && !isConfig) {
-      sources.set(path, text);
     }
   }
 

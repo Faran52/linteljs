@@ -57,6 +57,34 @@ it('leaves a config the World holds', async () => {
   expect([...world]).toStrictEqual([['vite.config.ts', 'mine\n']]);
 });
 
+it.each([
+  ['next.config.mjs', 'next.config.ts'],
+  ['astro.config.mjs', 'astro.config.cjs'],
+  ['vitest.config.ts', 'vitest.config.mts'],
+  ['jest.config.js', 'jest.config.cts'],
+])('reads for %s the %s of the project', async (path, own) => {
+  await writeFile(join(root, own), 'mine\n');
+
+  const world = await buildConfigsReader(root, new Map([[path, null]]));
+
+  expect([...world]).toStrictEqual([[path, 'mine\n']]);
+});
+
+it('takes no file at the root for a starter file or a config in a folder', async () => {
+  await writeFile(join(root, 'index.js'), 'mine\n');
+  await writeFile(join(root, 'app.config.js'), 'mine\n');
+
+  const world = await buildConfigsReader(root, new Map([
+    ['index.html', null],
+    ['src/app/app.config.ts', null],
+  ]));
+
+  expect([...world]).toStrictEqual([
+    ['index.html', null],
+    ['src/app/app.config.ts', null],
+  ]);
+});
+
 it('takes the spelling a tool looks for first', async () => {
   await writeFile(join(root, 'jest.config.mjs'), 'second\n');
   await writeFile(join(root, 'jest.config.js'), 'first\n');

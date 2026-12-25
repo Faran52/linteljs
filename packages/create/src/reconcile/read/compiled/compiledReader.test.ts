@@ -93,11 +93,16 @@ it('reads each config and source of the project, and none of a package in it', a
   const tracked = await filesWritten({
     'broken/tsconfig.json': 'broken',
     'e2e/tsconfig.json': '{}',
+    'e2e/tsconfig.json.bak': '{}',
     'packages/a/package.json': '{}',
     'packages/a/src/a.ts': 'theirs',
     'plugins/linteljs/hooks/a.ts': 'ours',
     'README.md': 'text',
     'src/a.ts': 'source',
+    'src/App.vue': 'component',
+    'src/App.vue.bak': 'old',
+    'tools/build.mjs': 'script',
+    'tsconfig.app.json': '{}',
     'tsconfig.json': '{}',
     'tsconfig.linteljs.json': '{}',
   });
@@ -109,8 +114,17 @@ it('reads each config and source of the project, and none of a package in it', a
   const configs = [...compiled?.configs.keys() ?? []];
   const sources = Object.fromEntries(compiled?.sources ?? []);
 
-  expect(configs).toStrictEqual(['e2e/tsconfig.json', 'tsconfig.json']);
-  expect(sources).toStrictEqual({ 'src/a.ts': 'source' });
+  expect(configs).toStrictEqual([
+    'e2e/tsconfig.json',
+    'tsconfig.app.json',
+    'tsconfig.json',
+  ]);
+
+  expect(sources).toStrictEqual({
+    'src/a.ts': 'source',
+    'src/App.vue': 'component',
+    'tools/build.mjs': 'script',
+  });
 });
 
 it('reads the options a config inherits, from a file and from a package', async () => {
@@ -150,6 +164,34 @@ it.each([
   expect(found?.isWhole).toBe(false);
 });
 
+it('stops at configs that extend each other, with the options of each', async () => {
+  const tracked = await filesWritten({
+    'base.json': '{ "extends": "./other.json", "compilerOptions": { "target": "es2022" } }',
+    'other.json': '{ "extends": "./tsconfig.json", "compilerOptions": { "strict": true } }',
+    'tsconfig.json': '{ "extends": "./base.json", "compilerOptions": { "noEmit": true } }',
+  });
+  const { compiled } = await compiledReader(root, ON_FIVE, tracked);
+  const found = compiled?.configs.get('tsconfig.json');
+
+  expect(found?.isWhole).toBe(false);
+
+  expect(found?.options).toStrictEqual({
+    strict: true,
+    target: 'es2022',
+    noEmit: true,
+  });
+}, 2000);
+
+it('reads an output folder named from that of the config', async () => {
+  const tracked = await filesWritten({
+    'e2e/tsconfig.json': '{ "compilerOptions": { "outDir": "${configDir}/dist" } }',
+  });
+  const { compiled } = await compiledReader(root, ON_FIVE, tracked);
+  const found = compiled?.configs.get('e2e/tsconfig.json');
+
+  expect(found?.options).toStrictEqual({ outDir: 'e2e/dist' });
+});
+
 const INSTALLED = 'node_modules/typescript/package.json';
 
 it.each<[string, string, Record<string, string>, boolean]>([
@@ -157,6 +199,12 @@ it.each<[string, string, Record<string, string>, boolean]>([
     'a tag, by the version installed',
     'latest',
     { [INSTALLED]: '{ "version": "5.9.3" }' },
+    true,
+  ],
+  [
+    'a range that says 5, whatever is installed',
+    '~5.9.3',
+    { [INSTALLED]: '{ "version": "6.0.3" }' },
     true,
   ],
   [
