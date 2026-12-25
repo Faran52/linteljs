@@ -7,6 +7,7 @@ import {
 import { type RangeMove } from '../../types';
 
 import {
+  breakingOf,
   dependencyMovesOf,
   isAskedStep,
   isBehind,
@@ -228,6 +229,15 @@ describe('isCapped', () => {
 
     expect(answer).toBe(expected);
   });
+});
+
+it.each([
+  ['^1.20.3', '1'],
+  ['^0.20.3', '0.20'],
+])('reads the part of %s that names a breaking release', (range, breaking) => {
+  const read = breakingOf(range);
+
+  expect(read).toBe(breaking);
 });
 
 describe('stepOf', () => {

@@ -131,3 +131,9 @@ it.each(['{}', '{ }'])('indents by two spaces a manifest on one line: %s', (text
 
   expect(merged).toBe('{\n  "devDependencies": {\n    "jiti": "^2.7.0"\n  }\n}\n');
 });
+
+it('gives an added name that is already there its new range', () => {
+  const merged = mergedOf({ devDependencies: { jiti: '^2.6.0' } });
+
+  expect(merged).toContain('"jiti": "^2.7.0"');
+});
