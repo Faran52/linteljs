@@ -22,6 +22,7 @@ import {
 import { manifestReader } from '@choices/read/manifest/manifestReader';
 import { filesUnder } from '@disk';
 
+import { RELEASE_AGE_ADDED } from '../constants';
 import { main } from '../main/main';
 import { type MainDeps } from '../types';
 
@@ -293,4 +294,39 @@ it('names the projects a new Expo project needs on its React, and leaves them al
   const kept = after.get(manifest);
 
   expect(kept).toBe(own);
+});
+
+it('says what to do where pnpm refuses the lockfile, when the workspace had no release-age rule', async () => {
+  vi.stubEnv('npm_config_user_agent', 'pnpm/12.0.0 npm/? node/v26.0.0 darwin arm64');
+
+  await main([
+    'store',
+    '--no-install',
+    '--project',
+    'core',
+    '--target',
+    'typescript',
+    '--project',
+    'web',
+    '--target',
+    'next',
+  ], depsOf({ cwd: parent }));
+
+  const store = join(parent, 'store');
+  const settings = join(store, 'pnpm-workspace.yaml');
+  const text = await readFile(settings, 'utf8');
+  const ruleless = text.replace(/^minimumReleaseAge:.*\n/mu, '');
+
+  await writeFile(settings, ruleless);
+  await writeFile(join(store, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\n");
+
+  const printer = silentPrinter();
+
+  await addRun(MOBILE, questions, depsOf({
+    cwd: store,
+    printer,
+  }));
+
+  expect(ruleless).not.toBe(text);
+  expect(printer.notice).toHaveBeenCalledWith(RELEASE_AGE_ADDED);
 });

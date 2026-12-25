@@ -116,10 +116,12 @@ const wholeOutline = async (tree: Tree, world: World, root: string): Promise<Out
   return outline;
 };
 
-const additionOutline = (tree: Tree, world: World, dir: string): Outline => {
+const additionOutline = async (tree: Tree, world: World, dir: string, root: string): Promise<Outline> => {
+  const changes = additionRun(tree, world, dir);
+  const releaseAge = await releaseAgeNoticesOf(root, world, changes);
   const outline: Outline = {
-    changes: additionRun(tree, world, dir),
-    notices: pinNoticesOf(tree, world, dir),
+    changes,
+    notices: [...pinNoticesOf(tree, world, dir), ...releaseAge],
   };
 
   return outline;
@@ -152,7 +154,7 @@ export const projectRun = async (
   const world = await worldReader(tree, directory);
   const whole = addition === undefined
     ? await wholeOutline(tree, world, directory)
-    : additionOutline(tree, world, addition.dir);
+    : await additionOutline(tree, world, addition.dir, directory);
   const {
     changes,
     notices,

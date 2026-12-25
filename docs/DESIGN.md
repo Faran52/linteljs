@@ -849,8 +849,9 @@ half-published dependency once failed every bun and yarn case that pnpm's gate h
 none of them.
 
 pnpm also holds an existing lockfile to the rule, and refuses the install over one release under two days old
-(measured on 11.5.0 and 12.30.1; 10.34.10 and 11.0.0 take it). `create --existing`, and `create <name>` over a
-directory with files, add the rule all the same, and where there is a `pnpm-lock.yaml` they say how to get past that:
+(measured on 11.5.0 and 12.30.1; 10.34.10 and 11.0.0 take it). `create --existing`, `create --add`, and
+`create <name>` over a directory with files, add the rule all the same, and where there is a `pnpm-lock.yaml` they say
+how to get past that:
 `pnpm purge --lockfile`, or a wait. `pnpm clean` is the same command, but a project's own `clean` script runs in its
 place. Yarn and Bun install what their lockfile holds, so the run says nothing there: measured on Yarn 4.19.0 and
 Bun 1.4.5.
