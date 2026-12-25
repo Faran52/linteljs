@@ -1231,7 +1231,6 @@ it.each([
   const nuxtConfig = contentOf(tree, 'nuxt.config.ts');
   const stylexHead = nuxtConfig?.includes('virtual:stylex:runtime');
   const vitestConfig = contentOf(tree, 'vitest.config.ts');
-  const teardown = vitestConfig?.includes('teardownTimeout: 2000');
   const setupTests = contentOf(tree, '__mocks__/setupTests.ts');
   const linted = paths.includes('stylelint.config.js');
   const eslintConfig = contentOf(tree, 'eslint.config.ts');
@@ -1251,7 +1250,6 @@ it.each([
   expect(nuxtConfig).toContain('title: \'demo-app\'');
   expect(stylexHead).toBe(stylex);
   expect(vitestConfig).toContain('environment: \'nuxt\'');
-  expect(teardown).toBe(stylex);
   expect(setupTests).toBe(setup.join('\n'));
   expect(linted).toBe(sheets);
   expect(eslintConfig).toContain('framework: \'nuxt\'');
@@ -1315,7 +1313,6 @@ it.each([
   const viteConfig = contentOf(tree, 'vite.config.ts');
   const stylexPlugin = viteConfig?.includes('stylex({');
   const vitestConfig = contentOf(tree, 'vitest.config.ts');
-  const teardown = vitestConfig?.includes('teardownTimeout: 2000');
   const setupTests = contentOf(tree, '__mocks__/setupTests.ts');
   const linted = paths.includes('stylelint.config.js');
   const eslintConfig = contentOf(tree, 'eslint.config.ts');
@@ -1339,7 +1336,6 @@ it.each([
   expect(viteConfig).toContain('paraglideVitePlugin({');
   expect(stylexPlugin).toBe(stylex);
   expect(vitestConfig).toContain('resolve: { conditions: [\'browser\'] }');
-  expect(teardown).toBe(stylex);
   expect(setupTests).toBe(setup.join('\n'));
   expect(linted).toBe(sheets);
   expect(eslintConfig).toContain('framework: \'sveltekit\'');
@@ -1427,7 +1423,7 @@ it.each([
     styling: 'stylex',
     mocking: 'local',
     integration: 'integrations: [solid()],\n  // StyleX ships no Astro integration.\n  vite: { plugins: [stylex({',
-    vitestShape: 'teardownTimeout: 2000,',
+    vitestShape: 'server: { deps: { inline: [/solid-js/] } },',
     setup: 'export {};\n',
     sheets: false,
     islands: 'islands: [\'solid\'],',

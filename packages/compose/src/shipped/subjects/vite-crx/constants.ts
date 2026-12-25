@@ -86,7 +86,6 @@ export const VITE_CRX_SUBJECTS: readonly Subject[] = [
           vue: 'hostedFramework.vue.ts',
         },
       },
-      './styling': { question: 'styling', default: 'classes' },
       './surfaces': { question: 'surfaces', default: 'popup' },
     },
     groups: PLAIN_GROUPS,

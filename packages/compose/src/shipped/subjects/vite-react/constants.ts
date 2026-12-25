@@ -144,7 +144,6 @@ export const VITE_REACT_SUBJECTS: readonly Subject[] = [
     base: 'vite-react/vitest-config/vitest.config.ts',
     parameters: {
       './router': { question: 'router', default: 'single-page' },
-      './styling': { question: 'styling', default: 'classes' },
     },
     groups: ROUTER_GROUPS,
     plainData: [],

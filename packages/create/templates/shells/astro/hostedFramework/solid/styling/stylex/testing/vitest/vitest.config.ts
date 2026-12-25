@@ -9,7 +9,6 @@ const factoryConfig = getViteConfig({
     globals: true,
     environment: 'happy-dom',
     server: { deps: { inline: [/solid-js/] } },
-    teardownTimeout: 2000,
     setupFiles: ['./__mocks__/setupTests.ts'],
     execArgv: ['--no-experimental-webstorage'],
     coverage: {

@@ -1,7 +1,6 @@
 import { defineConfig, mergeConfig } from 'vitest/config';
 
 import { coverageExclude } from './router';
-import { teardown } from './styling';
 import viteConfig from './vite.config.js';
 
 export default mergeConfig(
@@ -10,7 +9,6 @@ export default mergeConfig(
     test: {
       globals: true,
       environment: 'happy-dom',
-      ...teardown,
       setupFiles: ['./__mocks__/setupTests.ts'],
       execArgv: ['--no-experimental-webstorage'],
       coverage: {

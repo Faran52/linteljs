@@ -6,7 +6,6 @@ import {
   include,
   inline,
 } from './hostedFramework';
-import { teardown } from './styling';
 
 const factoryConfig = getViteConfig({
   ...conditions(),
@@ -14,7 +13,6 @@ const factoryConfig = getViteConfig({
     globals: true,
     environment: 'happy-dom',
     ...inline(),
-    ...teardown,
     setupFiles: ['./__mocks__/setupTests.ts'],
     execArgv: ['--no-experimental-webstorage'],
     coverage: {

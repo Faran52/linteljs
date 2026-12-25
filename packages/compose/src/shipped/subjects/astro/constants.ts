@@ -119,10 +119,7 @@ export const ASTRO_SUBJECTS: readonly Subject[] = [
     shell: 'astro',
     path: 'vitest.config.ts',
     base: 'astro/vitest-config/vitest.config.ts',
-    parameters: {
-      ...HOSTED_PARAMETERS,
-      './styling': { question: 'styling', default: 'classes' },
-    },
+    parameters: HOSTED_PARAMETERS,
     groups: HOSTED_GROUPS,
     plainData: [],
     pureCalls: [],
