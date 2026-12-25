@@ -1,7 +1,8 @@
-import { TYPESCRIPT_FLOOR } from '@reconcile/run/standard/constants';
+import { TYPESCRIPT_REFUSED } from '@reconcile/run/standard/constants';
 import {
   breakingOf,
   isBehind,
+  isOpenTypescript,
   isUnjudgedTypescript,
   stepOf,
 } from '@reconcile/run/utils/moveUtils';
@@ -85,6 +86,20 @@ export const askedMovesOf = (world: World, kept: readonly Change[], moved: reado
 
 const UNJUDGED = 'linteljs needs 6.0, and this range does not say which version it installs';
 
+const TOO_OPEN = 'linteljs needs 6.0, and this range lets in a later major, which typescript-eslint refuses';
+
+// A range that starts past 6 misses the ceiling of the lint config, which says so itself.
+const openNeedsOf = ({ name, from }: AskedMove): string[] => {
+  const isUnjudged = isUnjudgedTypescript(name, from);
+  const isWide = !isUnjudged && isOpenTypescript(name, from) && isBehind(from, TYPESCRIPT_REFUSED);
+  const needs = [
+    ...(isUnjudged ? [UNJUDGED] : []),
+    ...(isWide ? [TOO_OPEN] : []),
+  ];
+
+  return needs;
+};
+
 const isMissed = ({
   name,
   version,
@@ -139,9 +154,14 @@ const peerNeedsOf = (move: AskedMove, packages: Strings, ours: Strings): PeerNee
 };
 
 export const needsOf = (move: AskedMove, packages: Strings, ours: Strings): string[] => {
-  const isOpen = isUnjudgedTypescript(move.name, move.from);
-  const floor = isOpen ? [UNJUDGED] : missedOf(FLOOR_NEEDS, move);
-  const gate = (isOpen ? [] : missedOf(GATE_NEEDS, move))
+  const open = openNeedsOf(move);
+
+  if (open.length > 0) {
+    return open;
+  }
+
+  const floor = missedOf(FLOOR_NEEDS, move);
+  const gate = missedOf(GATE_NEEDS, move)
     .map((need) => {
       return `${need}, and check fails without it`;
     });
@@ -169,11 +189,6 @@ export const lineOf = (title: string, notes: readonly string[]): string => {
   return `\n    ${title}${noted}`;
 };
 
-// Whether a project on this range has to move up to TypeScript 6, or cannot say that it is there.
-export const isFloorMissed = (range: string): boolean => {
-  return isBehind(range, TYPESCRIPT_FLOOR) || isUnjudgedTypescript(TYPESCRIPT, range);
-};
-
 export const isRefusedTypescript = (range: string): boolean => {
   const held: AskedMove = {
     name: TYPESCRIPT,
@@ -181,7 +196,7 @@ export const isRefusedTypescript = (range: string): boolean => {
     to: range,
   };
 
-  return isUnjudgedTypescript(TYPESCRIPT, range) || missedOf([...FLOOR_NEEDS, ...GATE_NEEDS], held).length > 0;
+  return isOpenTypescript(TYPESCRIPT, range) || missedOf([...FLOOR_NEEDS, ...GATE_NEEDS], held).length > 0;
 };
 
 // Moves what ours cannot install or run without, and on a no only TypeScript and what that one asks for in turn. One

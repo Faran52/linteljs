@@ -13,6 +13,7 @@ import {
   isBelow,
   isCapped,
   isDefaultCatalog,
+  isOpenTypescript,
   isUnjudgedTypescript,
   rangesOf,
   stepOf,
@@ -121,6 +122,48 @@ it.each([
   const isOpen = isUnjudgedTypescript(name, range);
 
   expect(isOpen).toBe(expected);
+});
+
+it.each([
+  ['>=6', true],
+  ['>=  6', true],
+  ['>=5.8', true],
+  ['> 6', true],
+  ['*', true],
+  ['x', true],
+  ['', true],
+  ['6 || 7', true],
+  ['7 || 6', true],
+  ['^6 || ^7', true],
+  ['^7', true],
+  ['7.x', true],
+  ['6 - 7', true],
+  ['>=6 <=7', true],
+  ['>=6 <8', true],
+  ['latest', true],
+  ['<6', true],
+  ['^6.0.0', false],
+  ['~6.0.3', false],
+  ['6.x', false],
+  ['6.0.3', false],
+  ['=6.0.3', false],
+  ['>=6 <7', false],
+  ['>= 6  < 7', false],
+  ['>=6.0 <6.1', false],
+  ['>=6 <=6.9', false],
+  ['5.8 - 6.0', false],
+  ['^5.9 || ^6.0', false],
+  ['catalog:', false],
+])('says whether nothing holds TypeScript %s to 6', (range, expected) => {
+  const isOpen = isOpenTypescript('typescript', range);
+
+  expect(isOpen).toBe(expected);
+});
+
+it('reads no other package so', () => {
+  const isOpen = isOpenTypescript('eslint', '>=10');
+
+  expect(isOpen).toBe(false);
 });
 
 describe('isCapped', () => {
@@ -292,6 +335,17 @@ describe('dependencyMovesOf', () => {
       },
       typescript,
     ]);
+
+    expect(peers).toStrictEqual([typescript]);
+  });
+
+  it('moves a TypeScript that may be past 6', () => {
+    const typescript: RangeMove = {
+      name: 'typescript',
+      from: '^7',
+      to: '~6.0.3',
+    };
+    const { peers } = dependencyMovesOf([typescript]);
 
     expect(peers).toStrictEqual([typescript]);
   });

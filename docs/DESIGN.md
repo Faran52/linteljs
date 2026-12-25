@@ -963,16 +963,18 @@ on disk, and `apply/` writes the difference.
   Angular 22, stops the run before any write: create changes the version and runs no migration, so nobody there would
   see the app break. TypeScript is not the user's to keep: no project leaves `create` below `TYPESCRIPT_FLOOR`, so a no
   in the terminal takes it as well, with only what it brings, and stops where that ends at a framework. A range that
-  names no version (`isUnjudgedTypescript`) takes ours, since nothing says it is on 6; which defaults the project built
-  with is then read from `node_modules`. A pin decides what installs whatever the manifest lists, so one the setup
-  refuses takes ours as well (`typescriptPinsRun`, under every `create` and `sync`): npm refuses an override that
-  differs from a direct dependency, so it is our range to the letter. One scoped to another package, one on versions
-  below 6 alone and `$typescript` stay. The other tools of `GATE_NEEDS` stay on a no. All three
-  (`terminal/constants.ts`) list what a run can break by keeping one: Husky 8 takes the bare `husky` of our `prepare`,
-  prints its usage and exits 0, so a kept one keeps its own `husky install` beside ours. A lint plugin has one row, for
-  ESLint 10 or for the peer range of `@linteljs/eslint-config`, whichever asks for more. A package released in step with
-  one the project keeps goes in at that one's release (`RELEASED_WITH`): `@vitest/coverage-v8` by Vitest, `jest-expo` by
-  the Expo SDK, Angular's compiler and build by `@angular/core`, `@react-router/*` by `react-router`.
+  names no version (`isUnjudgedTypescript`) takes ours, since nothing says it is on 6, and so does one that lets 7 in
+  (`isOpenTypescript`), as `>=6` does: npm would install the newest, which typescript-eslint refuses. It refuses 6.1
+  too, but none is published, so `^6.0.0` is accepted. Which defaults a project on such a range built with is read from
+  `node_modules`. A pin decides what installs whatever the manifest lists, so one the setup refuses takes ours as well
+  (`typescriptPinsRun`, under every `create` and `sync`): npm refuses an override that differs from a direct dependency,
+  so it is our range to the letter. One scoped to another package, one on versions below 6 alone and `$typescript` stay.
+  The other tools of `GATE_NEEDS` stay on a no. All three (`terminal/constants.ts`) list what a run can break by keeping
+  one: Husky 8 takes the bare `husky` of our `prepare`, prints its usage and exits 0, so a kept one keeps its own `husky
+  install` beside ours. A lint plugin has one row, for ESLint 10 or for the peer range of `@linteljs/eslint-config`,
+  whichever asks for more. A package released in step with one the project keeps goes in at that one's release
+  (`RELEASED_WITH`): `@vitest/coverage-v8` by Vitest, `jest-expo` by the Expo SDK, Angular's compiler and build by
+  `@angular/core`, `@react-router/*` by `react-router`.
 - A lint config or plugin in `LINT_ONLY` (`reconcile/merge/package-json/constants.ts`) goes by name and not by version,
   from `dependencies` as well, where some projects list it. Each config has a release whose peer range stops before
   ESLint 10, and no plugin there has a current one that takes it. `eslint-config-next` 16 takes any ESLint from 9, but
@@ -1090,12 +1092,12 @@ The runner-switch refusal runs first. Then:
   package says where each value stands (`yamlUtils.ts`), and only that text is replaced. A name the catalog lacks is not
   added, and a named catalog's moves only where a manifest takes the package from it. An alias is replaced and its
   anchor left, since other packages may use it. A file that is not YAML stops the run, as the package manager would.
-- **TypeScript below `TYPESCRIPT_FLOOR` moves unasked**, as under `--existing`, in the manifest or the catalog
+- **TypeScript below `TYPESCRIPT_FLOOR` or past 6 moves unasked**, as under `--existing`, in the manifest or the catalog
   that holds it, with nobody to answer as well. Each project it moves is read as `--existing` reads one, with its
   `catalog:` ranges resolved and the root's TypeScript where it lists none, and gets the same options and notices, but
-  none of our strictness (`movedConfigsOf`). The types installed at the root count for every project. Where the move ends
-  at a framework, the run stops before any write (`requiredRunOf`). A single repo's own catalog moves in place too, though
-  its Tree has none.
+  none of our strictness (`movedConfigsOf`). The types installed at the root count for every project. Where the move
+  ends at a framework, the run stops before any write (`requiredRunOf`). A single repo's own catalog moves in place too,
+  though its Tree has none.
 - **The other lint dependencies missing or behind** get their own y/N. Every other dependency stays the project's.
 - **The ESLint config** is written unasked when none exists; one that differs gets a y/N and is moved to the first
   free `.bak`, so nothing is lost. Every other spelling ESLint loads moves with it, since `eslint.config.js` is read

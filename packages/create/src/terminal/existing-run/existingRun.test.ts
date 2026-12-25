@@ -724,6 +724,8 @@ describe('a project on TypeScript 5', () => {
     '<6',
     'npm:typescript@5.9.3',
     'catalog:legacy',
+    '>=6.0.5',
+    '^6 || ^7',
   ])('takes TypeScript 6 for %s, and leaves an alias under another name', async (range) => {
     await mkdir(join(root, 'node_modules/typescript'), { recursive: true });
     await writeFile(join(root, 'node_modules/typescript/package.json'), '{ "version": "5.9.3" }');

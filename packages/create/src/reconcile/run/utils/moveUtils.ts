@@ -10,6 +10,7 @@ import {
   ESLINT_CONFIG_PEERS,
   LINTELJS_SCOPE,
 } from '../dependencies/constants';
+import { TYPESCRIPT_REFUSED } from '../standard/constants';
 
 export type Ranges = ReadonlyMap<string, string>;
 
@@ -46,6 +47,24 @@ export const isBelow = (range: string, than: string): boolean => {
   return isBehind(range, than) || (isCeiling && rankOfRange(range) === rankOfRange(than));
 };
 
+// Whether any alternative of a range takes a version from `than` on.
+const isReaching = (range: string, than: string): boolean => {
+  return range
+    .split('||')
+    .some((alternative) => {
+      // `<=` and a hyphen range take the version they stop at.
+      const comparators = alternative
+        .slice(alternative.lastIndexOf(' - ') + 1)
+        .replaceAll(/<=|(?<=[<>=]) +/gu, '')
+        .split(' ');
+
+      return !comparators
+        .some((comparator) => {
+          return !comparator.startsWith('>') && isBelow(comparator, than);
+        });
+    });
+};
+
 export const isDefaultCatalog = (range: ShareValue): boolean => {
   return range === 'catalog:' || range === 'catalog:default';
 };
@@ -55,6 +74,13 @@ export const isDefaultCatalog = (range: ShareValue): boolean => {
 export const isUnjudgedTypescript = (name: string, range: string): boolean => {
   const rank = rankOfRange(range);
   const isOpen = range.startsWith('<') || Number.isNaN(rank);
+
+  return name === 'typescript' && isOpen && !isDefaultCatalog(range);
+};
+
+// Whether nothing holds a range to a TypeScript the setup takes, a range that may stand for any included.
+export const isOpenTypescript = (name: string, range: string): boolean => {
+  const isOpen = isUnjudgedTypescript(name, range) || isReaching(range, TYPESCRIPT_REFUSED);
 
   return name === 'typescript' && isOpen && !isDefaultCatalog(range);
 };
@@ -130,7 +156,7 @@ export const dependencyMovesOf = (moves: readonly RangeMove[]): DependencyMoves 
       from,
       to,
     }) => {
-      return from === undefined || isBehind(from, to) || isUnjudgedTypescript(name, from);
+      return from === undefined || isBehind(from, to) || isOpenTypescript(name, from);
     });
   const found: DependencyMoves = {
     upgrades: due

@@ -11,7 +11,7 @@ import {
 
 import { TYPESCRIPT } from '../../constants';
 import { type MainDeps } from '../../types';
-import { isFloorMissed } from '../../utils/requiredVersionUtils';
+import { isRefusedTypescript } from '../../utils/requiredVersionUtils';
 
 import { type Draft, type RangeDraft } from './draftUtils';
 import {
@@ -37,7 +37,7 @@ interface SplitDraft extends RangeDraft {
 }
 
 const isRequired = ({ name, from }: RangeMove): boolean => {
-  return name === TYPESCRIPT && from !== undefined && isFloorMissed(from);
+  return name === TYPESCRIPT && from !== undefined && isRefusedTypescript(from);
 };
 
 const splitOf = (draft: RangeDraft): SplitDraft => {

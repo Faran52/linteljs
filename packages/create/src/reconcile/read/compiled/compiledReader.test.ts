@@ -156,6 +156,18 @@ it.each<[string, string, Record<string, string>, boolean]>([
     false,
   ],
   [
+    'a floor alone, by the version installed',
+    '>=5.8',
+    { [INSTALLED]: '{ "version": "7.1.2" }' },
+    false,
+  ],
+  [
+    'a floor alone with nothing installed',
+    '>=5.8',
+    {},
+    true,
+  ],
+  [
     'an alias, by the version it names',
     'npm:typescript@^5.9.0',
     {},

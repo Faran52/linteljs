@@ -10,7 +10,7 @@ import { typescriptPinsRun } from '@reconcile/run/typescript-pins/typescriptPins
 import { projectPlan } from '../project-plan/projectPlan';
 import { type MainDeps } from '../types';
 import { recordedRawOf, recordedRead } from '../utils/recordedUtils';
-import { isFloorMissed } from '../utils/requiredVersionUtils';
+import { isRefusedTypescript } from '../utils/requiredVersionUtils';
 import { runnerCheck } from '../utils/runnerUtils';
 import { staged } from '../utils/stageUtils';
 
@@ -38,7 +38,7 @@ export const syncRun = async (isYes: boolean, questions: readonly Question[], de
   const agentFiles = agentFilesRun(tree, world);
   const drafts = await draftsOf(tree, world, cwd);
   const typescript = await typescriptMoveOf(tree, world, cwd);
-  const unpinned = typescriptPinsRun(world, [], isFloorMissed);
+  const unpinned = typescriptPinsRun(world, [], isRefusedTypescript);
   const isPinned = unpinned.changes.length > 0;
   const expoNotices = expoNoticesOf(plan, world);
 
@@ -70,7 +70,7 @@ export const syncRun = async (isYes: boolean, questions: readonly Question[], de
     .flatMap(({ changes }) => {
       return changes;
     });
-  const { changes, notices: pinned } = typescriptPinsRun(world, [...agentFiles, ...decided], isFloorMissed);
+  const { changes, notices: pinned } = typescriptPinsRun(world, [...agentFiles, ...decided], isRefusedTypescript);
 
   if (changes.length > 0) {
     await staged(sink, 'Write', async () => {

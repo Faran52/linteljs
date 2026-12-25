@@ -377,8 +377,8 @@ it('takes TypeScript 6 on a no, with what the config of each project needs, and 
   ]);
 });
 
-it('moves a pin that would keep TypeScript 5, and says all is up to date after it', async () => {
-  await replaceIn('package.json', /^\{/u, '{\n  "overrides": { "typescript": "5.9.3" },');
+it.each(['5.9.3', '^7'])('moves a pin on TypeScript %s, and says all is up to date after it', async (pin) => {
+  await replaceIn('package.json', /^\{/u, `{\n  "overrides": { "typescript": "${pin}" },`);
 
   const deps = depsOf();
 
@@ -394,7 +394,7 @@ it('moves a pin that would keep TypeScript 5, and says all is up to date after i
 
   expect(manifest).toMatch(/"overrides": \{\s+"typescript": "~6\.0\.3"/u);
   expect(notices).toContain('Install the lint dependencies:\n  npm install');
-  expect(notices).toContainEqual(expect.stringContaining('package.json overrides: 5.9.3 -> ~6.0.3'));
+  expect(notices).toContainEqual(expect.stringContaining(`package.json overrides: ${pin} -> ~6.0.3`));
   expect(settled).toStrictEqual([UP_TO_DATE]);
 });
 
@@ -413,8 +413,12 @@ it('moves a pin the pnpm settings hold on one line, and leaves the rest of it', 
   expect(notices).toContainEqual(expect.stringContaining('pnpm-workspace.yaml overrides: ^5.9.3 -> ~6.0.3'));
 });
 
-it('takes TypeScript 6 for a range that does not say which it installs', async () => {
-  await replaceIn('packages/core/package.json', TYPESCRIPT, '$1latest"');
+it.each([
+  'latest',
+  '>=6',
+  '^7',
+])('takes TypeScript 6 for %s, which may install another', async (range) => {
+  await replaceIn('packages/core/package.json', TYPESCRIPT, `$1${range}"`);
 
   const deps = depsOf();
 
@@ -423,7 +427,7 @@ it('takes TypeScript 6 for a range that does not say which it installs', async (
   const manifest = await textAt('packages/core/package.json');
 
   expect(manifest).toContain('"typescript": "~6.0.3"');
-  expect(deps.printer.notice).toHaveBeenCalledWith(expect.stringContaining('typescript  latest -> ~6.0.3'));
+  expect(deps.printer.notice).toHaveBeenCalledWith(expect.stringContaining(`typescript  ${range} -> ~6.0.3`));
 });
 
 it('stops before any write where TypeScript 6 needs a newer framework, naming each project', async () => {

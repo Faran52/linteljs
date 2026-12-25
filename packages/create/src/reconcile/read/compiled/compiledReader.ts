@@ -22,7 +22,7 @@ import {
   UNLINTED,
 } from '../../run/tsconfig/constants';
 import { typescriptPinIn } from '../../run/typescript-pins/typescriptPinsRun';
-import { isBelow, isUnjudgedTypescript } from '../../run/utils/moveUtils';
+import { isBelow, isOpenTypescript } from '../../run/utils/moveUtils';
 import {
   type Compiled,
   type CompiledConfig,
@@ -145,9 +145,9 @@ const ownOf = (tracked: readonly string[]): string[] => {
     });
 };
 
-// An open range says no version, so what is installed does, and else what an alias names.
+// An open range says no version, so what is installed does, and else its lower bound or what an alias names.
 const isOnOlder = async (root: string, range: string): Promise<boolean> => {
-  if (!isUnjudgedTypescript('typescript', range)) {
+  if (!isOpenTypescript('typescript', range)) {
     return isBelow(range, CHANGED_DEFAULTS);
   }
 

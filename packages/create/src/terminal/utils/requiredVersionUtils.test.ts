@@ -19,7 +19,6 @@ import { PEER_NEEDS } from '../constants';
 import {
   type AskedMove,
   askedMovesOf,
-  isFloorMissed,
   isRefusedTypescript,
   lineOf,
   needsOf,
@@ -104,42 +103,20 @@ it('notes why a package moves, where there is a why', () => {
 });
 
 it.each([
-  [
-    '~5.9.3',
-    true,
-    true,
-  ],
-  [
-    '~6.0.2',
-    false,
-    false,
-  ],
-  [
-    '~7.1.2',
-    true,
-    false,
-  ],
-  [
-    'latest',
-    true,
-    true,
-  ],
-  [
-    '<6',
-    true,
-    true,
-  ],
-  [
-    'catalog:legacy',
-    true,
-    true,
-  ],
-])('says whether the setup refuses TypeScript %s, and whether it may be below 6', (range, refused, missed) => {
+  ['~5.9.3', true],
+  ['~6.0.2', false],
+  ['^6.0.0', false],
+  ['>=6 <7', false],
+  ['~6.1.0', true],
+  ['~7.1.2', true],
+  ['>=6', true],
+  ['latest', true],
+  ['<6', true],
+  ['catalog:legacy', true],
+])('says whether the setup refuses TypeScript %s', (range, expected) => {
   const isRefused = isRefusedTypescript(range);
-  const isMissed = isFloorMissed(range);
 
-  expect(isRefused).toBe(refused);
-  expect(isMissed).toBe(missed);
+  expect(isRefused).toBe(expected);
 });
 
 describe('requiredRunOf', () => {
@@ -366,15 +343,29 @@ them together)
     expect(notice).toContain('typescript: ~5.9.2 -> ~6.0.3 (linteljs needs 6.0 or later)');
   });
 
-  it('takes TypeScript 6 for a range that does not say which it installs', () => {
-    const { taken, notices } = takenFrom({ typescript: 'latest' }, false);
+  it.each(['latest', '<6'])('takes TypeScript 6 for %s, which does not say which it installs', (range) => {
+    const { taken, notices } = takenFrom({ typescript: range }, false);
     const notice = notices.join('');
 
     expect(taken).toStrictEqual(['typescript']);
 
     expect(notice).toContain(
-      'typescript: latest -> ~6.0.3 (linteljs needs 6.0, and this range does not say which version it installs)',
+      `typescript: ${range} -> ~6.0.3 (linteljs needs 6.0, and this range does not say which version it installs)`,
     );
+  });
+
+  it.each(['>=5.8', '6 || 7'])('takes TypeScript 6 for %s, and gives the one reason that is true of it', (range) => {
+    const { taken, lines } = takenFrom({
+      ...OURS,
+      typescript: range,
+    }, false);
+
+    expect(taken).toStrictEqual(['typescript']);
+
+    expect(lines).toStrictEqual([
+      `\n    typescript: ${range} -> ~6.0.3 (linteljs needs 6.0, and this range lets in a later major, which `
+      + 'typescript-eslint refuses)',
+    ]);
   });
 
   it('leaves the rest of what the setup needs to a no', () => {

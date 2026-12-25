@@ -23,7 +23,7 @@ import { needsRun } from '../../needs/needsRun';
 import {
   isAskedStep,
   isBehind,
-  isUnjudgedTypescript,
+  isOpenTypescript,
   stepOf,
   versionOf,
 } from '../../utils/moveUtils';
@@ -113,7 +113,7 @@ const settledRanges = (held: Share, listed: Share, isMoved: StandardFiles['isMov
     const { [name]: own } = held;
     const isTaken = isMoved(name);
 
-    if (isTaken && isString(own) && isUnjudgedTypescript(name, own)) {
+    if (isTaken && isString(own) && isOpenTypescript(name, own)) {
       return range;
     }
 
