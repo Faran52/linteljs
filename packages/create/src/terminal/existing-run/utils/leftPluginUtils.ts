@@ -11,7 +11,7 @@ import {
   LEFT_NEEDS,
   type PackageNeed,
   PEER_NEEDS,
-} from '../constants';
+} from '../../constants';
 
 import { manifestAfter, offeredBy } from './keptVersionUtils';
 import { packagesIn } from './manifestNoticeUtils';

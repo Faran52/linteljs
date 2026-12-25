@@ -14,7 +14,7 @@ import { Refused } from '@choices/errors/refused/refusedError';
 import { readIfPresent } from '@disk';
 import { type Change, type World } from '@reconcile/types';
 
-import { PEER_NEEDS } from '../constants';
+import { PEER_NEEDS } from '../../constants';
 
 import {
   type AskedMove,

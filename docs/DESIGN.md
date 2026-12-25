@@ -951,7 +951,7 @@ on disk, and `apply/` writes the difference.
   again for each need that move brings, until none is left (`requiredRunOf`): Vite 8 brings a newer
   `@vitejs/plugin-react`. The rest of the user's stay. A move that ends at one of `FRAMEWORKS`, as TypeScript 6 does at
   Angular 22, stops the run before any write: create changes the version and runs no migration, so nobody there would
-  see the app break. All three (`terminal/existing-run/constants.ts`) list what a run can break by keeping one: Husky 8
+  see the app break. All three (`terminal/constants.ts`) list what a run can break by keeping one: Husky 8
   takes the bare `husky` of our `prepare`, prints its usage and exits 0, so a kept one keeps its own `husky install`
   beside ours. A lint plugin has one row, for ESLint 10 or for the peer range of `@linteljs/eslint-config`, whichever
   asks for more. A package released in step with one the project keeps goes in at that one's release (`RELEASED_WITH`):

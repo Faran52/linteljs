@@ -23,11 +23,13 @@ import { jsonObjectOf } from '@reconcile/utils/jsonUtils';
 
 import { type Tree, type TreeWrite } from '../../../verify/constants';
 import {
-  FRAMEWORKS,
   GATE_NEEDS,
   HOOK_NEEDS,
   type PackageNeed,
   PEER_NEEDS,
+} from '../../constants';
+import {
+  FRAMEWORKS,
   STOPPED,
   UPGRADING,
 } from '../constants';

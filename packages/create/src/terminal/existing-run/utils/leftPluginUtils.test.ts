@@ -38,7 +38,40 @@ it('names what ESLint 10 and our lint config refuse, and what to do', () => {
   Set a newer version in package.json, or take the package out if only your old lint config used it.`]);
 });
 
+it('names each other plugin with a release for ESLint 10, by the last version before it', () => {
+  const notices = noticesOf({
+    '@eslint-community/eslint-plugin-eslint-comments': '4.6.0',
+    '@ngrx/eslint-plugin': '~21.0.1',
+    'eslint': '^10.17.0',
+    'eslint-plugin-compat': '6.1.0',
+    'eslint-plugin-cypress': '~3.1.1',
+    'eslint-plugin-jest-dom': '5.5.0',
+    'eslint-plugin-jsdoc': '~62.6.1',
+    'eslint-plugin-testing-library': '~7.15.4',
+  });
+
+  expect(notices).toStrictEqual([`npm refuses to install these packages, which linteljs does not set up:
+    @eslint-community/eslint-plugin-eslint-comments: 4.6.0 (eslint 10 needs 4.7 or later)
+    @ngrx/eslint-plugin: ~21.0.1 (eslint 10 needs 21.1 or later)
+    eslint-plugin-compat: 6.1.0 (eslint 10 needs 6.2 or later)
+    eslint-plugin-cypress: ~3.1.1 (eslint 10 needs 3.2 or later)
+    eslint-plugin-jest-dom: 5.5.0 (eslint 10 needs 5.6 or later)
+    eslint-plugin-jsdoc: ~62.6.1 (eslint 10 needs 62.7 or later)
+    eslint-plugin-testing-library: ~7.15.4 (eslint 10 needs 7.16 or later)
+  Set a newer version in package.json, or take the package out if only your old lint config used it.`]);
+});
+
 it.each([
+  ['the first version of each other plugin that takes it', {
+    '@eslint-community/eslint-plugin-eslint-comments': '4.7.0',
+    '@ngrx/eslint-plugin': '21.1.0',
+    'eslint': '^10.17.0',
+    'eslint-plugin-compat': '6.2.0',
+    'eslint-plugin-cypress': '3.2.0',
+    'eslint-plugin-jest-dom': '5.6.0',
+    'eslint-plugin-jsdoc': '62.7.0',
+    'eslint-plugin-testing-library': '7.16.0',
+  }],
   ['a range that reaches a version it takes', {
     'eslint': '^10.17.0',
     'eslint-plugin-promise': '^7.1.0',
