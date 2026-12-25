@@ -61,6 +61,68 @@ it('names each other plugin with a release for ESLint 10, by the last version be
   Set a newer version in package.json, or take the package out if only your old lint config used it.`]);
 });
 
+it('names each part of a lint setup that has a release for ESLint 10, and what our lint config refuses', () => {
+  const notices = noticesOf({
+    '@angular-eslint/builder': '~21.2.0',
+    '@angular-eslint/eslint-plugin': '~21.2.0',
+    '@angular-eslint/eslint-plugin-template': '~21.2.0',
+    '@angular-eslint/template-parser': '~21.2.0',
+    '@angular-eslint/test-utils': '~21.2.0',
+    '@angular-eslint/utils': '~21.2.0',
+    '@babel/eslint-parser': '^7.28.0',
+    '@eslint-react/eslint-plugin': '^4.2.0',
+    '@html-eslint/eslint-plugin': '^0.53.0',
+    '@html-eslint/parser': '^0.34.0',
+    '@linteljs/eslint-config': '^2.0.0',
+    '@stylexjs/eslint-plugin': '^0.18.0',
+    '@tanstack/eslint-plugin-query': '~5.96.0',
+    '@typescript-eslint/eslint-plugin': '~8.55.0',
+    '@typescript-eslint/parser': '~8.55.0',
+    '@typescript-eslint/rule-tester': '~8.55.0',
+    '@typescript-eslint/type-utils': '~8.55.0',
+    'angular-eslint': '^20.7.0',
+    'eslint': '^10.17.0',
+    'eslint-plugin-astro': '^0.34.0',
+    'eslint-plugin-better-tailwindcss': '~4.1.0',
+    'eslint-plugin-jest': '~29.12.0',
+    'eslint-plugin-jsx-a11y-x': '^0.1.0',
+    'eslint-plugin-playwright': '^1.8.0',
+    'eslint-plugin-solid': '^0.14.0',
+    'eslint-plugin-svelte': '~3.14.0',
+    'eslint-plugin-vuejs-accessibility': '~2.3.0',
+    'vue-eslint-parser': '~10.2.0',
+  });
+
+  expect(notices).toStrictEqual([`npm refuses to install these packages, which linteljs does not set up:
+    @eslint-react/eslint-plugin: ^4.2.0 (@linteljs/eslint-config 2 needs 5.0 or later)
+    @html-eslint/parser: ^0.34.0 (@linteljs/eslint-config 2 needs 0.35 or later)
+    @stylexjs/eslint-plugin: ^0.18.0 (@linteljs/eslint-config 2 needs 0.19 or later)
+    eslint-plugin-astro: ^0.34.0 (@linteljs/eslint-config 2 needs 1.0 or later)
+    eslint-plugin-playwright: ^1.8.0 (@linteljs/eslint-config 2 needs 2.0 or later)
+    @html-eslint/eslint-plugin: ^0.53.0 (eslint 10 needs 0.54 or later)
+    @tanstack/eslint-plugin-query: ~5.96.0 (eslint 10 needs 5.97 or later)
+    angular-eslint: ^20.7.0 (eslint 10 needs 21.0 or later)
+    eslint-plugin-better-tailwindcss: ~4.1.0 (eslint 10 needs 4.2 or later)
+    eslint-plugin-jest: ~29.12.0 (eslint 10 needs 29.13 or later)
+    eslint-plugin-jsx-a11y-x: ^0.1.0 (eslint 10 needs 0.2 or later)
+    eslint-plugin-solid: ^0.14.0 (eslint 10 needs 0.15 or later)
+    eslint-plugin-svelte: ~3.14.0 (eslint 10 needs 3.15 or later)
+    eslint-plugin-vuejs-accessibility: ~2.3.0 (eslint 10 needs 2.4 or later)
+    vue-eslint-parser: ~10.2.0 (eslint 10 needs 10.3 or later)
+    @angular-eslint/builder: ~21.2.0 (eslint 10 needs 21.3 or later)
+    @angular-eslint/eslint-plugin: ~21.2.0 (eslint 10 needs 21.3 or later)
+    @angular-eslint/eslint-plugin-template: ~21.2.0 (eslint 10 needs 21.3 or later)
+    @angular-eslint/template-parser: ~21.2.0 (eslint 10 needs 21.3 or later)
+    @angular-eslint/test-utils: ~21.2.0 (eslint 10 needs 21.3 or later)
+    @angular-eslint/utils: ~21.2.0 (eslint 10 needs 21.3 or later)
+    @babel/eslint-parser: ^7.28.0 (eslint 10 needs 8.0 or later)
+    @typescript-eslint/eslint-plugin: ~8.55.0 (eslint 10 needs 8.56 or later)
+    @typescript-eslint/parser: ~8.55.0 (eslint 10 needs 8.56 or later)
+    @typescript-eslint/rule-tester: ~8.55.0 (eslint 10 needs 8.56 or later)
+    @typescript-eslint/type-utils: ~8.55.0 (eslint 10 needs 8.56 or later)
+  Set a newer version in package.json, or take the package out if only your old lint config used it.`]);
+});
+
 it.each([
   ['the first version of each other plugin that takes it', {
     '@eslint-community/eslint-plugin-eslint-comments': '4.7.0',
