@@ -9,6 +9,7 @@ import {
   ADDED_TARGET,
   EXPO_DOCTOR,
   INSTALL,
+  LOCKFILE_CLEAN,
   WORKSPACE_NAME,
 } from '../constants.ts';
 
@@ -274,6 +275,21 @@ const expectHooks = async ({ run, root }: CaseRun): Promise<void> => {
   }
 };
 
+// Every time, so the case never turns on what was released in the last two days.
+const relocked = async ({ run, root }: CaseRun, said: string): Promise<void> => {
+  const command = LOCKFILE_CLEAN.join(' ');
+
+  if (!said.includes(`run \`${command}\``)) {
+    throw new Error(`create --existing never says to run ${command}`);
+  }
+
+  await run({
+    step: command,
+    argv: LOCKFILE_CLEAN,
+    cwd: root,
+  });
+};
+
 // Its own commit first, so what `--existing` moves and what the fix rewrites is in the history, as its owner has it.
 const adopted = async (
   caseRun: CaseRun,
@@ -300,7 +316,7 @@ const adopted = async (
     await installed(caseRun);
   }
 
-  await cliRun(caseRun, 'create --existing', root, [
+  const said = await cliRun(caseRun, 'create --existing', root, [
     '--existing',
     ...flags,
     '--yes',
@@ -308,6 +324,11 @@ const adopted = async (
   ]);
 
   expectScripts(root, scripts);
+
+  if (isInstalled) {
+    await relocked(caseRun, said);
+  }
+
   await installed(caseRun);
   await expectHooks(caseRun);
   await scriptRun(caseRun, 'lint:fix', root);

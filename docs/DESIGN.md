@@ -848,6 +848,11 @@ Every manager with a release-age gate gets two days, linteljs exempt: pnpm `mini
 half-published dependency once failed every bun and yarn case that pnpm's gate held back. The e2e harness zeroes
 none of them.
 
+pnpm also holds an existing lockfile to the rule, and refuses the install over one release under two days old
+(measured on 11.5.0 and 12.30.1; 10.34.10 and 11.0.0 take it). `create --existing` adds the rule all the same, and where the project has a `pnpm-lock.yaml` it says how to get
+past that: `pnpm clean --lockfile`, or a wait. Yarn and Bun install what their lockfile holds, so the run says nothing
+there: measured on Yarn 4.19.0 and Bun 1.4.5.
+
 npm emits no `.npmrc`: a peer conflict must fail the install rather than be chosen silently by
 `legacy-peer-deps`. Peers npm resolves correctly unaided are not named for it; `test-renderer` is, since npm
 otherwise picks one that clashes with Expo's React. Yarn needs `nodeLinker: node-modules`, since PnP breaks the
@@ -1370,7 +1375,7 @@ then installs, lints, checks and builds them. It never runs on a pull request or
   runs in each under `--yes`, which takes ESLint 10 and TypeScript 6 and keeps its Vitest 4. Its own `check` must then
   pass on its own source, suite and test config. `existing` has a root tsconfig that only references, and no package
   installed before the run. `existing-built` has a root with files that `tsc -b` builds, and Husky 8, with its packages
-  installed, since the run asks its TypeScript what the root reads. A `target` of `vite-react` reaches both.
+  installed, since the run asks its TypeScript what the root reads. Its lockfile is then cleaned as the run says to. A `target` of `vite-react` reaches both.
 - Nothing in a project is edited to reach the local packages. The registry comes from the environment, and what create
   writes already exempts `@linteljs/*` from the release-age gate.
 - A second create and `create --existing` are held to no write at all, by each file's time and size: `git status`

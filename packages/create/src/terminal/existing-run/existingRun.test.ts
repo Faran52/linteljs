@@ -146,6 +146,22 @@ describe('a project with no config of ours', () => {
     expect(texts['README.md']).toContain('# shop\n');
   });
 
+  it('says what to do where pnpm refuses the lockfile, and only when it adds the rule', async () => {
+    await writeFile(join(root, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\n");
+
+    const first = depsOf();
+    const second = depsOf();
+
+    await existingRun(YES, questions, first);
+    await existingRun(YES, questions, second);
+
+    const said = noticesOf(first);
+    const again = noticesOf(second);
+
+    expect(said).toContainEqual(expect.stringContaining('run `pnpm clean --lockfile`'));
+    expect(again).not.toContainEqual(expect.stringContaining('run `pnpm clean --lockfile`'));
+  });
+
   it('names a 1.x lintel.config.json and leaves it', async () => {
     await writeFile(join(root, 'lintel.config.json'), '{ "target": "react" }\n');
 

@@ -215,6 +215,9 @@ when a version's change lives in a sibling it is described there instead:
   | Bun | `install.minimumReleaseAge = 172800` in `bunfig.toml`, honoured from Bun 1.3.0 |
   | Yarn | `npmMinimalAgeGate: 2880` in `.yarnrc.yml`, written only from Yarn 4.10.1, since an older Yarn 4 refuses it |
 
+  pnpm refuses a lockfile that already holds a newer release, so where `create --existing` adds the rule to a project
+  with a `pnpm-lock.yaml`, it says to run `pnpm clean --lockfile` and install again, or to wait.
+
 - Generated projects get `scripts/utils/loggerUtils.ts`, and `lint:types` is
   `node scripts/checkBannedPatterns.ts src`, which runs on every platform. The tsconfig sets
   `allowImportingTsExtensions` (Angular: `rewriteRelativeImportExtensions`).

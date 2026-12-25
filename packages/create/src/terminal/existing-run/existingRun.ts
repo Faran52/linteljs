@@ -42,6 +42,7 @@ import {
   EXISTING_MONOREPO,
   EXISTING_NEEDS_TARGET,
   EXISTING_WORKSPACE,
+  PNPM_SETTINGS,
 } from './constants';
 import { uncataloguedOf } from './utils/heldCatalogUtils';
 import { huskyNoticesOf } from './utils/huskyNoticeUtils';
@@ -60,6 +61,7 @@ import { legacyConfigNoticesOf } from './utils/legacyConfigUtils';
 import { manifestNoticesOf } from './utils/manifestNoticeUtils';
 import { oldLintConfigNoticesOf } from './utils/oldLintConfigUtils';
 import { playwrightNoticesOf } from './utils/playwrightNoticeUtils';
+import { releaseAgeNoticesOf } from './utils/releaseAgeUtils';
 import { setupNoticesOf } from './utils/setupUtils';
 import { trackedPaths } from './utils/trackedUtils';
 
@@ -74,8 +76,6 @@ interface Asked {
   // What the user gave or picked; a default a run took unasked is not among it.
   named: Answered;
 }
-
-const PNPM_SETTINGS = 'pnpm-workspace.yaml';
 
 // The directory's where package.json has none that npm takes.
 const nameOf = async (root: string): Promise<string> => {
@@ -271,6 +271,7 @@ export const existingRun = async (
       } = isMoved || taken.includes('typescript') ? crossed : stayed;
       const sourcing = await huskyNoticesOf(cwd, world, changes, tracked);
       const legacy = await legacyConfigNoticesOf(cwd);
+      const releaseAge = await releaseAgeNoticesOf(cwd, world, changes);
       const outline: Outline = {
         changes,
         notices: [
@@ -287,6 +288,7 @@ export const existingRun = async (
           ...calling,
           ...manifestNoticesOf(world, changes, isMoved ? [] : taken),
           ...emptyGatesOf(adapted, tracked, sources),
+          ...releaseAge,
         ],
         replaced,
       };

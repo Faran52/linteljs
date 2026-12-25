@@ -69,6 +69,13 @@ export const INSTALL: Record<PackageManager, string[]> = {
   bun: ['bun', 'install'],
 };
 
+// What `create --existing` says to run where pnpm refuses a lockfile over a release under two days old.
+export const LOCKFILE_CLEAN: readonly string[] = [
+  'pnpm',
+  'clean',
+  '--lockfile',
+];
+
 export const EXPO_DOCTOR: Record<PackageManager, string[]> = {
   pnpm: [
     'pnpm',
