@@ -1,3 +1,5 @@
+import { partition } from 'es-toolkit';
+
 import { TYPESCRIPT_REFUSED } from '@reconcile/run/standard/constants';
 import {
   breakingOf,
@@ -47,6 +49,11 @@ export interface RequiredMoves {
 
 export interface RequiredRun extends RequiredMoves {
   readonly changes: readonly Change[];
+}
+
+interface TakenMove {
+  readonly name: string;
+  readonly line: string;
 }
 
 interface PeerNeed {
@@ -199,6 +206,20 @@ export const isRefusedTypescript = (range: string): boolean => {
   return isOpenTypescript(TYPESCRIPT, range) || missedOf([...FLOOR_NEEDS, ...GATE_NEEDS], held).length > 0;
 };
 
+const namesOf = (moves: readonly TakenMove[]): string[] => {
+  return moves
+    .map(({ name }) => {
+      return name;
+    });
+};
+
+const linesOf = (moves: readonly TakenMove[]): string[] => {
+  return moves
+    .map(({ line }) => {
+      return line;
+    });
+};
+
 // Moves what ours cannot install or run without, and on a no only TypeScript and what that one asks for in turn. One
 // move may bring the need for another, and one that ends at the app's framework stops the run.
 export const requiredMovesOf = (
@@ -209,12 +230,8 @@ export const requiredMovesOf = (
   // The way on for a run that stops.
   upgrading: string,
 ): RequiredMoves => {
-  const taken: string[] = [];
-  const lines: string[] = [];
-  const stops: string[] = [];
-  let isSettled = false;
-
-  while (!isSettled) {
+  const takenAfter = (moves: readonly TakenMove[]): readonly TakenMove[] => {
+    const taken = namesOf(moves);
     const packages = packagesTaking(taken);
     const required = movesBetween(packages, moved)
       .filter((move) => {
@@ -226,33 +243,37 @@ export const requiredMovesOf = (
         const isAsked = isYes || name === TYPESCRIPT || isBrought;
 
         return isAsked && !taken.includes(name) && needsOf(move, packages, ours).length > 0;
+      })
+      .map((move) => {
+        const {
+          name,
+          from,
+          to,
+        } = move;
+        const needs = needsOf(move, packages, ours);
+        const found: TakenMove = {
+          name,
+          line: lineOf(`${name}: ${from} -> ${to}`, needs),
+        };
+
+        return found;
       });
 
-    for (const move of required) {
-      const {
-        name,
-        from,
-        to,
-      } = move;
-      const needs = needsOf(move, packages, ours);
-      const line = lineOf(`${name}: ${from} -> ${to}`, needs);
-      const found = FRAMEWORKS.includes(name) ? stops : lines;
-
-      found.push(line);
-      taken.push(name);
-    }
-
-    isSettled = required.length === 0;
-  }
-
-  const isStopped = stops.length > 0;
-  const moves: RequiredMoves = {
-    taken: isStopped ? [] : taken,
-    lines,
-    stop: isStopped ? `${STOPPED}${stops.join('')}\n  ${upgrading}` : null,
+    return required.length === 0 ? moves : takenAfter([...moves, ...required]);
   };
 
-  return moves;
+  const all = takenAfter([]);
+  const [stops, others] = partition([...all], ({ name }) => {
+    return FRAMEWORKS.includes(name);
+  });
+  const isStopped = stops.length > 0;
+  const required: RequiredMoves = {
+    taken: isStopped ? [] : namesOf(all),
+    lines: linesOf(others),
+    stop: isStopped ? `${STOPPED}${linesOf(stops).join('')}\n  ${upgrading}` : null,
+  };
+
+  return required;
 };
 
 export const requiredRunOf = (

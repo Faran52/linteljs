@@ -193,7 +193,14 @@ describe('requiredRunOf', () => {
       projects: [],
     };
 
+    let rounds = 0;
+
     const run = requiredRunOf(NONE, ours, [manifestChange(OURS)], (taken) => {
+      rounds += 1;
+
+      // No case here needs more, so a run that never settles fails at once.
+      expect(rounds).toBeLessThan(10);
+
       const moved = Object.entries(OURS)
         .filter(([name]) => {
           return taken.includes(name);
@@ -242,6 +249,19 @@ cannot do without:
 refuses to install them together)
     vite: ^5.4.0 -> ^8.4.5 (vitest 5 needs 6.4 or later, and npm refuses to install them together)
     @vitejs/plugin-react: ^4.3.0 -> ^6.3.1 (vite 8 needs 5.2 or later, and npm refuses to install them together)`]);
+  });
+
+  it('takes a package once that stays where it is all the same', () => {
+    const ours: Tree = {
+      writes: [],
+      projects: [],
+    };
+    const kept = [manifestChange({ typescript: '~5.9.2' })];
+    const { taken } = requiredRunOf(NONE, ours, [manifestChange(OURS)], () => {
+      return kept;
+    }, false, 'Upgrade it first.');
+
+    expect(taken).toStrictEqual(['typescript']);
   });
 
   it('moves a lint plugin that refuses the ESLint it takes', () => {

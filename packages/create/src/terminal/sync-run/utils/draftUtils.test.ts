@@ -121,6 +121,19 @@ describe('draftsOf', () => {
     ]);
   });
 
+  it('drafts nothing for a package.json that is not in the Tree', async () => {
+    const tree: Tree = {
+      writes: [writeOf('eslint.config.ts', 'planned\n')],
+      projects: [],
+    };
+
+    await writeFile(join(root, 'eslint.config.ts'), 'planned\n');
+
+    const drafts = await draftsOf(tree, new Map([['package.json', BEHIND]]), root);
+
+    expect(drafts).toStrictEqual([SETTLED]);
+  });
+
   it('drafts a single repo once', async () => {
     const tree: Tree = {
       writes: [writeOf('eslint.config.ts', 'planned\n')],
