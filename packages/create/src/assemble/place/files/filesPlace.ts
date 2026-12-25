@@ -76,7 +76,7 @@ const placementOf = (share: Share): Placement => {
   const placement: Placement = {
     roots: {
       ...roots,
-      [PROJECT_ROOT]: '.',
+      [PROJECT_ROOT]: '',
     },
     dirs: stringRecordOf(share, 'pages'),
     kebab: naming === 'kebab',
