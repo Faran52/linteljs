@@ -18,15 +18,13 @@ import {
 // A file of a run, by what it is written with.
 type WrittenFile = Pick<TreeWrite, 'path' | 'content'>;
 
+// What the last group of the pattern takes, of each match.
 export const textsIn = (content: string, pattern: RegExp): string[] => {
   const matches = [...content.matchAll(pattern)];
 
   return matches
-    .map(({ groups }) => {
-      return groups?.['text'];
-    })
-    .filter((text) => {
-      return text !== undefined;
+    .flatMap((match) => {
+      return match.slice(-1);
     });
 };
 
