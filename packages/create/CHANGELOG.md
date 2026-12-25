@@ -272,8 +272,8 @@ when a version's change lives in a sibling it is described there instead:
   directory with files.
 - `create <name>` over a directory with files lists each script, package and field of yours it changes or
   removes in a `package.json` there, with its old and new value, and each `catalog` version it changes in
-  `pnpm-workspace.yaml` and the `ignoredBuiltDependencies` it drops. A range that becomes `catalog:` shows the version
-  the catalog holds.
+  `pnpm-workspace.yaml` and the `ignoredBuiltDependencies` it drops. A `catalog:` on either side shows the
+  version the catalog holds.
 - `sync` moves a project below TypeScript 6 to 6 whatever its other questions are answered, in its `package.json` or the
   catalog that holds it, and helps the `tsconfig*.json` files of each project the same way. A package listed in both
   `dependencies` and `devDependencies` moves in each, and one in an unsorted list moves too. Where 6 needs a newer major

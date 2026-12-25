@@ -149,11 +149,13 @@ it('reads each package.json, with the advice only where a package was removed', 
   ]);
 });
 
-it('shows the version a `catalog:` stands for once the run is done, where the catalog has one', () => {
+it('shows the version a `catalog:` stands for, before the run and after it, where the catalog has one', () => {
   const web = 'apps/web/package.json';
   const world = new Map([
-    ['pnpm-workspace.yaml', 'catalog:\n  vite: ^6.0.0\n'],
-    [web, '{ "devDependencies": { "react": "catalog:", "vite": "^6.0.0", "zod": "^3.0.0" } }'],
+    ['pnpm-workspace.yaml', 'catalog:\n  vite: ^6.0.0\n  vue: ^2.7.0\n'],
+    [web, `{ "devDependencies": {
+      "react": "catalog:", "vite": "^6.0.0", "vue": "catalog:", "zod": "^3.0.0"
+    } }`],
     ['old.ts', ''],
   ]);
   const removal: Change = {
@@ -162,14 +164,17 @@ it('shows the version a `catalog:` stands for once the run is done, where the ca
     needsApproval: false,
   };
   const notices = manifestNoticesOf(world, [
-    updateTo(web, '{ "devDependencies": { "react": "catalog:", "vite": "catalog:", "zod": "catalog:" } }'),
-    updateTo('pnpm-workspace.yaml', 'catalog:\n  react: ^19.0.0\n  vite: ^8.0.0\n'),
+    updateTo(web, `{ "devDependencies": {
+      "react": "catalog:", "vite": "catalog:", "vue": "^3.5.0", "zod": "catalog:"
+    } }`),
+    updateTo('pnpm-workspace.yaml', 'catalog:\n  react: ^19.0.0\n  vite: ^8.0.0\n  vue: ^3.4.0\n'),
     removal,
   ]);
 
   expect(notices).toStrictEqual([
-    'apps/web/package.json packages changed:\n    vite: ^6.0.0 -> catalog: (^8.0.0)\n    zod: ^3.0.0 -> catalog:',
-    'pnpm-workspace.yaml fields changed:\n    catalog.vite: ^6.0.0 -> ^8.0.0',
+    'apps/web/package.json packages changed:\n    vite: ^6.0.0 -> catalog: (^8.0.0)\n'
+    + '    vue: catalog: (^2.7.0) -> ^3.5.0\n    zod: ^3.0.0 -> catalog:',
+    'pnpm-workspace.yaml fields changed:\n    catalog.vite: ^6.0.0 -> ^8.0.0\n    catalog.vue: ^2.7.0 -> ^3.4.0',
   ]);
 });
 

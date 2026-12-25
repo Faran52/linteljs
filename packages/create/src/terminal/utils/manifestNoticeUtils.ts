@@ -30,27 +30,24 @@ import { worldAfter } from '@reconcile/utils/worldUtils';
 
 import { PNPM_SETTINGS } from '../constants';
 
+interface Catalogs {
+  readonly before: readonly CatalogEntry[];
+  readonly after: readonly CatalogEntry[];
+}
+
 const recordOf = (value: ShareValue | undefined): Share => {
   return isShare(value) ? value : {};
 };
 
-const shownOf = (value: ShareValue): string => {
-  return isString(value) ? value : JSON.stringify(value);
-};
-
 // `catalog:` with the version it stands for.
-const nowOf = (name: string, now: ShareValue | undefined, catalogs: readonly CatalogEntry[]): string => {
-  if (now === undefined) {
-    return 'removed';
-  }
-
-  const held = heldRangeOf(catalogs, name, now);
-  const shown = shownOf(now);
+const shownOf = (name: string, value: ShareValue, catalogs: readonly CatalogEntry[]): string => {
+  const held = heldRangeOf(catalogs, name, value);
+  const shown = isString(value) ? value : JSON.stringify(value);
 
   return held === undefined ? shown : `${shown} (${held})`;
 };
 
-const linesOf = (before: Share, after: Share, catalogs: readonly CatalogEntry[], at = ''): string[] => {
+const linesOf = (before: Share, after: Share, catalogs: Catalogs, at = ''): string[] => {
   return Object.entries(before)
     .flatMap(([key, value]) => {
       const path = `${at}${key}`;
@@ -62,14 +59,15 @@ const linesOf = (before: Share, after: Share, catalogs: readonly CatalogEntry[],
         return linesOf(value, inner, catalogs, `${path}.`);
       }
 
-      const shown = nowOf(key, now, catalogs);
-      const lines = isEqual(value, now) ? [] : [`${path}: ${shownOf(value)} -> ${shown}`];
+      const was = shownOf(key, value, catalogs.before);
+      const shown = now === undefined ? 'removed' : shownOf(key, now, catalogs.after);
+      const lines = isEqual(value, now) ? [] : [`${path}: ${was} -> ${shown}`];
 
       return lines;
     });
 };
 
-const noticeOf = (title: string, before: Share, after: Share, catalogs: readonly CatalogEntry[]): string[] => {
+const noticeOf = (title: string, before: Share, after: Share, catalogs: Catalogs): string[] => {
   const lines = linesOf(before, after, catalogs);
   const notice = [`${title}:`, ...lines].join('\n    ');
   const notices = lines.length === 0 ? [] : [notice];
@@ -132,7 +130,10 @@ export const manifestNoticesOf = (
   removedAdvice = '',
 ): string[] => {
   const finished = worldAfter(world, changes);
-  const catalogs = catalogsIn(finished);
+  const catalogs: Catalogs = {
+    before: catalogsIn(world),
+    after: catalogsIn(finished),
+  };
 
   return changes
     .flatMap((change) => {
