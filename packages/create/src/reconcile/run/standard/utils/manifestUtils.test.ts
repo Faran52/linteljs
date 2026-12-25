@@ -15,9 +15,14 @@ import { type StandardFiles, standardManifestOf } from './manifestUtils';
 
 const OURS: Share = {
   name: 'app',
+  version: '0.0.0',
   private: true,
   type: 'module',
   main: 'expo-router/entry',
+  types: './dist/index.d.ts',
+  exports: { '.': './dist/index.js' },
+  imports: { '#lib/*': './src/lib/*' },
+  files: ['dist'],
   packageManager: 'npm@12.0.0',
   engines: { node: '>=22.18.0' },
   devEngines: { packageManager: { name: 'npm' } },
@@ -393,6 +398,60 @@ it.each<[string, string, string, string | undefined]>([
     '18.2.0',
     '18.2.0',
   ],
+  [
+    '@angular/cli',
+    '@angular/core',
+    '~21.1.0',
+    '^21.0.0',
+  ],
+  [
+    '@angular/common',
+    '@angular/core',
+    '~21.1.0',
+    '~21.1.0',
+  ],
+  [
+    '@angular/compiler-cli',
+    '@angular/core',
+    '~21.1.0',
+    '~21.1.0',
+  ],
+  [
+    '@angular/platform-browser',
+    '@angular/core',
+    '~21.1.0',
+    '~21.1.0',
+  ],
+  [
+    '@angular/router',
+    '@angular/core',
+    '~21.1.0',
+    '~21.1.0',
+  ],
+  [
+    '@react-router/node',
+    'react-router',
+    '^7.9.0',
+    '^7.9.0',
+  ],
+  [
+    '@react-router/serve',
+    'react-router',
+    '^7.9.0',
+    '^7.9.0',
+  ],
+  [
+    '@types/react',
+    'react',
+    '18.2.0',
+    '^18.0.0',
+  ],
+  [
+    '@types/react-dom',
+    'react',
+    '18.2.0',
+    '^18.0.0',
+  ],
 ])('adds %s where the project keeps %s %s: %s', (name, lead, held, expected) => {
   const leads: Share = {
     'expo': '~58.1.5',
@@ -507,7 +566,8 @@ it('keeps what the project\'s own config and scripts name', () => {
 it('keeps the project\'s own fields, and adds to the ones both hold', () => {
   const manifest = manifestOf({
     packageManager: 'npm@11.0.0',
-    engines: { node: '>=20' },
+    engines: { npm: '>=11' },
+    devEngines: { runtime: { name: 'node' } },
     allowScripts: {
       esbuild: true,
       sharp: false,
@@ -516,11 +576,16 @@ it('keeps the project\'s own fields, and adds to the ones both hold', () => {
 
   expect(manifest).toMatchObject({
     packageManager: 'npm@11.0.0',
-    engines: { node: '>=20' },
+    devEngines: {
+      runtime: { name: 'node' },
+      packageManager: { name: 'npm' },
+    },
     allowScripts: {
       esbuild: true,
       sharp: false,
     },
     trustedDependencies: ['sharp'],
   });
+
+  expect(manifest).toHaveProperty('engines', { npm: '>=11' });
 });

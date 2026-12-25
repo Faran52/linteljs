@@ -88,7 +88,7 @@ const ledRange = (
 
   const {
     lead,
-    since = '0.0.0',
+    since,
     isMajorAlone = false,
     isNeededBefore = true,
   } = release;
@@ -99,7 +99,7 @@ const ledRange = (
     return undefined;
   }
 
-  if (isBehind(led, since)) {
+  if (since !== undefined && isBehind(led, since)) {
     return isNeededBefore ? undefined : null;
   }
 
@@ -171,12 +171,12 @@ export const standardManifestOf = (write: TreeWrite, current: string | null, fil
   const asked = needsRun(files.written, commandsOf(scripts), files.named);
   const ownNeeded = needsRun(files.own, commandsOf(untouched));
   // One the project has moves with what it is released with.
-  const followers = Object.keys(held)
-    .filter((name) => {
-      const lead = RELEASED_WITH.get(name)
-        ?.lead;
-
-      return lead !== undefined && asked.has(lead);
+  const followers = [...RELEASED_WITH]
+    .filter(([name, { lead }]) => {
+      return Object.hasOwn(held, name) && asked.has(lead);
+    })
+    .map(([name]) => {
+      return name;
     });
   const needed = new Set([...asked, ...followers]);
 

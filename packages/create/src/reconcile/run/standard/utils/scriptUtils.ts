@@ -14,7 +14,7 @@ import {
 
 const JOIN = ' && ';
 
-const RUN = /^node --run (?<script>\S+)$/u;
+const RUN = 'node --run ';
 
 const commandsIn = (script: string): string[] => {
   return script.split(JOIN);
@@ -53,8 +53,8 @@ export const runnableOf = (scripts: Share, missing: readonly string[]): Share =>
   };
 
   const isRunnable = (command: string): boolean => {
-    const script = RUN.exec(command)?.groups?.['script'];
-    const isDefined = script === undefined || Object.hasOwn(scripts, script);
+    const script = command.slice(RUN.length);
+    const isDefined = !command.startsWith(RUN) || Object.hasOwn(scripts, script);
 
     return isDefined && !isStranded(command);
   };

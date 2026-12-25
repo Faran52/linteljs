@@ -186,9 +186,10 @@ it('leaves a package in the field the project lists it in', () => {
 
 it('adds what the written test config and the setup it names import, not what a kept one would', () => {
   const setup = '__mocks__/setupTests.ts';
+  const config = `environment: 'happy-dom', setupFiles: ['./${setup}']`;
   const writes = [
     ['package.json', '{ "devDependencies": { "happy-dom": "^21.0.0", "msw": "^3.0.0", "qs": "^6.0.0" } }'],
-    ['vitest.config.ts', `environment: 'happy-dom', setupFiles: ['./${setup}']`],
+    ['vitest.config.ts', config],
     [setup, "import { setupServer } from 'msw/node';"],
     ['src/main.ts', "import qs from 'qs';"],
   ] satisfies [string, string][];
@@ -218,10 +219,89 @@ it('adds what the written test config and the setup it names import, not what a 
   const written = manifestIn(new Map());
   const kept = manifestIn(new Map([['vitest.config.ts', 'mine\n']]));
 
+  const unchanged = manifestIn(new Map([['vitest.config.ts', config]]));
+
+  expect(unchanged).toBe(written);
   expect(written).toContain('"happy-dom"');
   expect(written).toContain('"msw"');
   expect(written).not.toContain('"qs"');
   expect(kept).toBe('{}\n');
+});
+
+it('keeps the packages a config of the project that stays names, and not those of one it replaces', () => {
+  const tree: Tree = {
+    writes: [
+      {
+        path: 'package.json',
+        content: '{ "devDependencies": { "@linteljs/eslint-config": "^2.0.0" } }',
+        source: 'assemble/write/package-json',
+      },
+      ...treeOf('eslint.config.ts', 'vitest.config.ts').writes,
+    ],
+    projects: [],
+  };
+  const manifest = '{ "devDependencies": { "globals": "^16.0.0", "jsdom": "^26.0.0" } }';
+  const world: World = new Map([
+    ['package.json', manifest],
+    ['eslint.config.ts', "import globals from 'globals';"],
+    ['vitest.config.ts', "environment: 'jsdom'"],
+  ]);
+  const changes = standardRun(tree, world, [], {}, moveAll, {}, []);
+
+  expect(changes).toContainEqual({
+    kind: 'update',
+    path: 'package.json',
+    content: '{\n  "devDependencies": {\n    "jsdom": "^26.0.0"\n  }\n}\n',
+    needsApproval: false,
+  });
+});
+
+it.each([
+  [{}, 'svelte-kit sync'],
+  [{ 'project.inlang/settings.json': '{}' }, 'paraglide-js compile --project ./project.inlang && svelte-kit sync'],
+])('offers a script only the starter files the project has: %j', (own, prepare) => {
+  const tree: Tree = {
+    writes: [
+      {
+        path: 'package.json',
+        content: JSON.stringify({
+          scripts: { prepare: 'paraglide-js compile --project ./project.inlang && svelte-kit sync' },
+        }),
+        source: 'assemble/write/package-json',
+      },
+      ...treeOf('project.inlang/settings.json').writes,
+    ],
+    projects: [],
+  };
+  const world: World = new Map(Object.entries(own));
+  const changes = standardRun(tree, world, [], {}, moveAll, {}, []);
+
+  expect(changes).toStrictEqual([{
+    kind: 'create',
+    path: 'package.json',
+    content: `{\n  "scripts": {\n    "prepare": "${prepare}"\n  }\n}\n`,
+    needsApproval: false,
+  }]);
+});
+
+it('writes each config of the project that its TypeScript run changes', () => {
+  const tree: Tree = {
+    writes: [{
+      path: 'config/tsconfig.json',
+      content: 'new\n',
+      source: 'reconcile/run/tsconfig',
+    }],
+    projects: [],
+  };
+  const world: World = new Map([['config/tsconfig.json', 'old\n']]);
+  const changes = standardRun(tree, world, [], {}, moveAll, {}, []);
+
+  expect(changes).toStrictEqual([{
+    kind: 'conflict',
+    path: 'config/tsconfig.json',
+    content: 'new\n',
+    needsApproval: true,
+  }]);
 });
 
 // A new tooling file is in STANDARD or here, so none is left out of --existing unseen.

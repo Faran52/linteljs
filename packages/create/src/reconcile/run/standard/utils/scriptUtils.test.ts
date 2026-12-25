@@ -75,6 +75,15 @@ it('takes a husky install out of the install scripts, with its guard, and a scri
   });
 });
 
+it.each([
+  'node build.js; husky install',
+  'husky install; node build.js',
+])('leaves a husky install joined to another command: %s', (prepare) => {
+  const stripped = withoutHuskyInstall({ prepare });
+
+  expect(stripped).toStrictEqual({ prepare });
+});
+
 it('leaves the install scripts that run no husky install, an empty one and a value that is no string', () => {
   const own = {
     postinstall: '',
@@ -91,13 +100,17 @@ describe('scriptsOver', () => {
       'dev': 'next dev -p 4000',
       'lint': 'eslint',
       'lint:css': 'stylelint src',
+      'prelint': 'node before.js',
       'test': 'vitest',
+      'test:coverage-report': 'node report.js',
       'typecheck': 'tsc',
     }, {
       'dev': 'next dev',
       'lint': 'eslint . --concurrency auto',
       'lint:css': 'stylelint "src/**/*.css"',
+      'prelint': 'node ours.js',
       'test': 'vitest run',
+      'test:coverage-report': 'vitest run --coverage',
       'typecheck': 'tsc --noEmit',
       'start': 'next start',
     });
@@ -106,7 +119,9 @@ describe('scriptsOver', () => {
       'dev': 'next dev -p 4000',
       'lint': 'eslint . --concurrency auto',
       'lint:css': 'stylelint "src/**/*.css"',
+      'prelint': 'node before.js',
       'test': 'vitest',
+      'test:coverage-report': 'node report.js',
       'typecheck': 'tsc --noEmit',
       'start': 'next start',
     });
