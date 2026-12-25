@@ -24,7 +24,7 @@ export type RangeStep = 'none' | 'up' | 'major' | 'down';
 export const versionOf = (range: string): string => {
   return range
     .replace(/^[\s<=>^v~]+/u, '')
-    .replaceAll(/\.[*x]/giu, '.0');
+    .replaceAll(/\.[*x]/giu, '');
 };
 
 // NaN for a range that is not a version, which is then never behind: a `workspace:`, `catalog:`, `link:` or `file:`
@@ -78,7 +78,7 @@ const isReaching = (range: string, than: string): boolean => {
     });
 };
 
-export const isDefaultCatalog = (range: ShareValue): boolean => {
+export const isDefaultCatalog = (range: ShareValue | undefined): boolean => {
   return range === 'catalog:' || range === 'catalog:default';
 };
 
@@ -100,17 +100,22 @@ export const isOpenTypescript = (name: string, range: string): boolean => {
 
 // Under 1.0 each minor may break what the one before it ran.
 export const breakingOf = (range: string): string => {
-  const [major = '', minor = ''] = versionOf(range)
-    .split('.');
+  const version = versionOf(range);
+  const size = version.startsWith('0.') ? 2 : 1;
 
-  return major === '0' ? `0.${minor}` : major;
+  return version
+    .split('.')
+    .slice(0, size)
+    .join('.');
 };
 
 const minorOf = (range: string): number => {
-  const [major = '', minor = '0'] = versionOf(range)
-    .split('.');
+  const minor = versionOf(range)
+    .split('.')
+    .slice(0, 2)
+    .join('.');
 
-  return rankOf(`${major}.${minor}`);
+  return rankOf(minor);
 };
 
 // By their text, since two prereleases of one version rank alike.

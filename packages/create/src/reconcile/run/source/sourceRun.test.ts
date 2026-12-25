@@ -76,7 +76,12 @@ it.each([
 });
 
 it('points every gate at the folders and files that hold the source', () => {
-  const { writes } = sourceRun(treeOf(), sourcesIn(['app', 'my lib'], ['globals.css', 'proxy.ts']));
+  const { writes } = sourceRun(treeOf(), sourcesIn(['app', 'my lib'], [
+    'App.vue.css',
+    'env.ts',
+    'globals.css',
+    'proxy.ts',
+  ]));
   const [
     manifest,
     config,
@@ -85,15 +90,15 @@ it('points every gate at the folders and files that hold the source', () => {
   ] = writes;
   const scripts = JSON.stringify({
     scripts: {
-      'lint:types': 'node scripts/checkBannedPatterns.ts app "my lib" proxy.ts',
-      'lint:css': 'stylelint "{app,my lib}/**/*.{css,vue}" "globals.css" --allow-empty-input',
+      'lint:types': 'node scripts/checkBannedPatterns.ts app "my lib" env.ts proxy.ts',
+      'lint:css': 'stylelint "{app,my lib}/**/*.{css,vue}" "App.vue.css" "globals.css" --allow-empty-input',
     },
   });
 
   expect(manifest?.content).toBe(scripts);
 
   expect(config?.content).toBe(`coverage: {
-  include: ['{app,my lib}/**/*.{ts,vue}', 'proxy.ts'],
+  include: ['{app,my lib}/**/*.{ts,vue}', 'env.ts', 'proxy.ts'],
   exclude: ['**/*.test.*', 'app/layout.tsx', '!typings/**'],
 }
 `);
@@ -129,6 +134,20 @@ it.each([
   expect(config?.content).toContain("'src/app/layout.tsx', '!src/typings/**'");
 });
 
+it('points the coverage of Jest there too', () => {
+  const tree: Tree = {
+    writes: [{
+      path: 'jest.config.js',
+      content: "collectCoverageFrom: ['src/**/*.{ts,tsx}'],",
+      source: 'shells/expo/base',
+    }],
+    projects: [],
+  };
+  const { writes: [config] } = sourceRun(tree, sourcesIn(['app']));
+
+  expect(config?.content).toBe("collectCoverageFrom: ['app/**/*.{ts,tsx}'],");
+});
+
 describe('emptyGatesOf', () => {
   it('says that no gate finds a file in a project with no source', () => {
     const notices = emptyGatesOf(treeOf(), [], sourcesIn([]));
@@ -142,6 +161,7 @@ describe('emptyGatesOf', () => {
   it('says where no stylesheet is', () => {
     const paths = [
       'app/page.tsx',
+      'app/page.css.ts',
       'app-old/page.css',
       'public/reset.css',
     ];
@@ -156,7 +176,7 @@ describe('emptyGatesOf', () => {
     [
       'a stylesheet in a folder',
       treeOf(),
-      ['app/page.css'],
+      ['app/page.tsx', 'app/page.css'],
     ],
     [
       'a component that may hold one',
@@ -184,6 +204,11 @@ describe('emptyGatesOf', () => {
       'folders alone',
       sourcesIn(['app']),
       'app/page.css',
+    ],
+    [
+      'one of two folders',
+      sourcesIn(['app', 'lib']),
+      'lib/page.css',
     ],
     [
       'root files alone',

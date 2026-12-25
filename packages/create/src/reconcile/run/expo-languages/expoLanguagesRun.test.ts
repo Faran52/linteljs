@@ -105,6 +105,22 @@ describe('expoLanguagesRun', () => {
   });
 
   it.each([
+    'supportsRTL: false,',
+    '"supportsRTL":false,',
+    "'supportsRTL' :  false,",
+  ])('asks for right to left in place of %s', (direction) => {
+    const config = `['expo-localization', { ${direction} supportedLocales: ['en', 'ar'] }]`;
+    const gaps = expoLanguagesRun(config, ['en', 'ar']);
+
+    expect(gaps).toEqual([
+      {
+        place: 'in place of supportsRTL: false',
+        lines: [RIGHT_TO_LEFT],
+      },
+    ]);
+  });
+
+  it.each([
     [
       'nowhere',
       '',

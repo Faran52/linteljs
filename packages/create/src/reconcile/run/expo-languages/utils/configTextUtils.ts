@@ -19,7 +19,7 @@ export const isSharedIn = (text: string): boolean => {
 // A list that is no plain literal cannot be read, so a locale quoted anywhere in the file counts as declared.
 export const localesIn = (text: string, platform: LocalePlatform): string[] => {
   const list = SHARED_LIST.exec(text) ?? PLATFORM_LISTS[platform].exec(text);
-  const items = list?.groups?.['items'];
+  const items = list?.[0];
   const unread = items?.replaceAll(QUOTED, '') ?? text;
   const isPlain = /^[\s,]*$/u.test(unread);
   const source = isPlain ? String(items) : text;

@@ -35,6 +35,7 @@ describe('isSharedIn', () => {
   it.each([
     ["supportedLocales: ['en']", true],
     ["'supportedLocales' : [\n'en']", true],
+    ['"supportedLocales":["en"]', true],
     ["supportedLocales: { ios: ['en'] }", false],
     ['', false],
   ])('answers for %j with %s', (text, expected) => {
@@ -60,6 +61,18 @@ describe('localesIn', () => {
     const locales = localesIn(text, platform);
 
     expect(locales).toEqual(expected);
+  });
+
+  it.each([
+    ['with no space', '{"supportedLocales":{"ios":["en"],"android":["zh-CN"]},"name":"ar"}'],
+    ['with a space on each side', "{ 'supportedLocales' : { 'ios' : ['en'], 'android' : ['zh-CN'] }, 'name' : 'ar' }"],
+    ['with more than one space', "{ supportedLocales:  { ios:  ['en'],  android:  ['zh-CN'] },  name:  'ar' }"],
+  ])('reads each list of a config written %s', (_, text) => {
+    const ios = localesIn(text, 'ios');
+    const android = localesIn(text, 'android');
+
+    expect(ios).toEqual(['en']);
+    expect(android).toEqual(['zh-CN']);
   });
 
   it('reads one list for both systems', () => {

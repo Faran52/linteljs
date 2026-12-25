@@ -1,5 +1,6 @@
 import { isString, mapValues } from 'es-toolkit';
 
+import { textOf } from '@utils/contentUtils';
 import { parsedAs } from '@utils/objectUtils';
 
 import { VERSIONS } from '@assemble/build/tree/constants';
@@ -32,15 +33,14 @@ type PinMove = (range: string, field: string) => string;
 
 const SETTINGS = 'pnpm-workspace.yaml';
 
-// A pin on every TypeScript, or on those a selector takes; under another package it is that one's own.
-const PIN = /^(?:\*\*\/)?typescript(?:@(?:npm:)?(?<selector>.+))?$/u;
+// What leads a pin on every TypeScript, or on those the rest of it takes; under another package it is that one's own.
+const PIN = /^(?:\*\*\/)?typescript(?:@(?:npm:)?|$)/u;
 
 const isPinned = (key: string): boolean => {
-  const found = PIN.exec(key);
-  const selector = found?.groups?.['selector'];
-  const isPast = selector === undefined || !isBelow(selector, TYPESCRIPT_FLOOR) || selector.startsWith('>');
+  const selector = key.replace(PIN, '');
+  const isPast = !isBelow(selector, TYPESCRIPT_FLOOR) || selector.startsWith('>');
 
-  return found !== null && isPast;
+  return PIN.test(key) && isPast;
 };
 
 const movedPins = (pins: ShareValue | undefined, field: string, move: PinMove): Share => {
@@ -97,10 +97,10 @@ const movedSettings = (text: string, move: PinMove): string => {
   const moves = yamlEntriesOf(text, SETTINGS)
     .flatMap((entry) => {
       const {
-        keys: [field, name = ''],
+        keys: [field, name],
         range,
       } = entry;
-      const isMoved = field === 'overrides' && isPinned(name);
+      const isMoved = field === 'overrides' && name !== undefined && isPinned(name);
       const moved: EntryMove[] = isMoved
         ? [{
             entry,
@@ -121,8 +121,8 @@ const isReference = (range: string): boolean => {
 
 // The TypeScript a project's pin installs whatever it lists, undefined where nothing pins one.
 export const typescriptPinIn = (world: World): string | undefined => {
-  const settings = contentAfter(world, [], SETTINGS);
-  const text = contentAfter(world, [], MANIFEST);
+  const settings = textOf(world.get(SETTINGS));
+  const text = textOf(world.get(MANIFEST));
   const manifest = parsedAs(text, isShare) ?? {};
   const found: string[] = [];
 
@@ -142,7 +142,7 @@ export const typescriptPinIn = (world: World): string | undefined => {
 
   const held = heldRangeOf(catalogsIn(world), 'typescript', pin);
 
-  return held ?? (isDefaultCatalog(pin ?? '') ? undefined : pin);
+  return held ?? (isDefaultCatalog(pin) ? undefined : pin);
 };
 
 const withContent = (changes: readonly Change[], path: string, content: string): Change[] => {
@@ -177,7 +177,6 @@ export const typescriptPinsRun = (
   changes: readonly Change[],
   isRefused: (range: string) => boolean,
 ): TypescriptPins => {
-  const { typescript: ours = '' } = VERSIONS;
   const manifest = contentAfter(world, changes, MANIFEST);
   const settings = contentAfter(world, changes, SETTINGS);
   const catalogs = catalogsIn(worldAfter(world, changes));
@@ -185,8 +184,8 @@ export const typescriptPinsRun = (
 
   const moveIn = (path: string): PinMove => {
     return (range, field) => {
-      // The default catalog may lack it.
-      const held = heldRangeOf(catalogs, 'typescript', range) ?? range.replace(/^catalog:(?:default)?$/u, '');
+      const held = heldRangeOf(catalogs, 'typescript', range) ?? range;
+      const { typescript: ours = range } = VERSIONS;
 
       if (isReference(range) || !isRefused(held)) {
         return range;

@@ -122,6 +122,16 @@ describe('typescriptPinIn', () => {
       undefined,
     ],
     [
+      'a prerelease',
+      worldOf({ overrides: { typescript: '5.9.0-beta' } }),
+      '5.9.0-beta',
+    ],
+    [
+      'none in an override that names no package',
+      worldOf({}, 'overrides: 5.9.3\n'),
+      undefined,
+    ],
+    [
       'none in a project with no package.json',
       new Map(),
       undefined,
@@ -230,6 +240,25 @@ describe('typescriptPinsRun', () => {
     const { changes } = typescriptPinsRun(new Map(), [], isRefused);
 
     expect(changes).toStrictEqual([]);
+  });
+
+  it.each(['catalog:', 'catalog:default'])('leaves a pin on %s where that catalog lists no TypeScript', (range) => {
+    const world = worldOf({ overrides: { typescript: range } });
+    const { changes } = typescriptPinsRun(world, [], isRefused);
+
+    expect(changes).toStrictEqual([]);
+  });
+
+  it('leaves a file the run removes to its removal', () => {
+    const world = worldOf({}, 'overrides:\n  typescript: 5.9.3\n');
+    const removal: Change = {
+      kind: 'remove',
+      path: SETTINGS,
+      needsApproval: false,
+    };
+    const { changes } = typescriptPinsRun(world, [removal], isRefused);
+
+    expect(changes).toStrictEqual([removal]);
   });
 
   it('leaves a pin on a catalog of Yarn that is on 6', () => {

@@ -68,6 +68,14 @@ describe('listedTypescriptIn', () => {
   });
 });
 
+describe('a step within a major', () => {
+  it.each(['^8.1.0', '8.x'])('goes up from %s', (held) => {
+    const step = stepOf(held, '^8.4.5');
+
+    expect(step).toBe('up');
+  });
+});
+
 describe('isBehind', () => {
   it.each([
     [

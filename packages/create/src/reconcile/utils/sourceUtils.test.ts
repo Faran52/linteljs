@@ -21,6 +21,20 @@ it('finds the folders and the root files that hold source, and no tool, test, as
     'scripts/seed.ts',
     'tests/page.test.ts',
     'typings/global.d.ts',
+    'typings/module.d.mts',
+    'table.d.tsx',
+    'shop.config.d/page.ts',
+    'workers/index.mjs',
+    '__tests__/page.ts',
+    'build/index.js',
+    'coverage/report.js',
+    'cypress/page.ts',
+    'dist/index.js',
+    'e2e/page.ts',
+    'node_modules/zod/index.js',
+    'out/index.js',
+    'static/theme.css',
+    'test/page.ts',
   ]);
 
   expect(sources).toStrictEqual({
@@ -28,7 +42,13 @@ it('finds the folders and the root files that hold source, and no tool, test, as
       'app',
       'components',
       'plugins/maps',
+      'shop.config.d',
+      'workers',
     ],
-    files: ['plugins/analytics.ts', 'proxy.ts'],
+    files: [
+      'plugins/analytics.ts',
+      'proxy.ts',
+      'table.d.tsx',
+    ],
   });
 });

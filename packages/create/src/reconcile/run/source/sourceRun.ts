@@ -1,3 +1,5 @@
+import { isEqual } from 'es-toolkit';
+
 import { textOf } from '@utils/contentUtils';
 
 import { type Tree } from '../../../verify/constants';
@@ -75,7 +77,7 @@ const configOver = (content: string, { folders, files }: Sources): string => {
 
 const isWhole = ({ folders, files }: Sources): boolean => {
   const isEmpty = folders.length === 0 && files.length === 0;
-  const isCreated = folders.join('') === SOURCE_FOLDER && files.length === 0;
+  const isCreated = isEqual(folders, [SOURCE_FOLDER]) && files.length === 0;
 
   return isEmpty || isCreated;
 };
