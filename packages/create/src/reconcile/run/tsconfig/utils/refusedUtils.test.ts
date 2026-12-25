@@ -29,7 +29,7 @@ const compiledOf = (options: Share, source = '', isWhole = true): Compiled => {
   return compiled;
 };
 
-it('names what TypeScript 6 refuses once, with what to write', () => {
+it('names what TypeScript 7 drops once, with what to write', () => {
   const compiled = compiledOf({
     baseUrl: '.',
     module: 'CommonJS',
@@ -39,11 +39,28 @@ it('names what TypeScript 6 refuses once, with what to write', () => {
   const refused = refusedOf(compiled);
 
   expect(refused).toStrictEqual([
-    'tsconfig.json sets what TypeScript 6 reports as an error, so its build and typecheck fail until you change it:\n'
+    'tsconfig.json sets what TypeScript 7 drops, and 6 takes only with "ignoreDeprecations": "6.0". Change it before '
+    + 'you move to 7:\n'
     + '    baseUrl: remove it, start each path in `paths` from the folder it named, such as `./src/*`, and give an '
     + 'import that started at it an entry there\n'
     + '    moduleResolution: write `bundler` where a bundler or Bun reads your imports, and for Node.js `nodenext` '
     + 'with `module: nodenext`',
+  ]);
+});
+
+it('says that what 6 has dropped already fails', () => {
+  const compiled = compiledOf({
+    target: 'ES3',
+    esModuleInterop: true,
+    out: 'a.js',
+    keyofStringsOnly: false,
+  });
+  const refused = refusedOf(compiled);
+
+  expect(refused).toStrictEqual([
+    'tsconfig.json sets what TypeScript 6 no longer takes, so its build and typecheck fail until you change it:\n'
+    + '    out: remove it and have a bundler write the one file\n'
+    + '    target: write `es2015` or later, and have a bundler write ES5 where you ship it',
   ]);
 });
 
@@ -65,6 +82,11 @@ it.each<[string, Share, number]>([
     'refused already',
     { esModuleInterop: true },
     0,
+  ],
+  [
+    'takes with the interop off, and names that option alone',
+    { esModuleInterop: false },
+    1,
   ],
   [
     'refused already for Node.js',

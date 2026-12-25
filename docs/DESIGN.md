@@ -995,9 +995,12 @@ on disk, and `apply/` writes the difference.
   find it and write nothing, so a build that keeps one names its place.
 - `moduleResolution: node10` and `esModuleInterop: false` were defaults as well, and 6 refuses both. A resolution left
   out becomes `bundler`, which reads a package's `exports`. A call of a whole package (`import * as x`) is what breaks
-  without the second, so the run names the files that hold one. Options 6 reports as an error are named and left
-  (`refusedUtils.ts`): `ignoreDeprecations` would hide them until TypeScript 7 drops them, and what replaces a
-  resolution depends on what runs the code.
+  without the second, so the run names the files that hold one. Options the project sets and 6 deprecates stay, with
+  `ignoreDeprecations: "6.0"` in the config that sets them, or in one that inherits them from a config this run does not
+  write (`deprecatedUtils.ts`). What replaces a resolution depends on what runs the code, so that is the user's to change
+  before TypeScript 7, and the run names each (`refusedUtils.ts`). Measured on 6.0.3, the setting silences every option
+  in `DEPRECATED_OPTIONS`, and `esModuleInterop: false` still means what it did. It silences nothing in
+  `REMOVED_OPTIONS`, which 5.5 dropped, and "5.0" silences none of the first list, so an older one is raised.
 - TypeScript the project's configs leave out, such as `tests/`, goes into `tsconfig.linteljs.json` as well
   (`outsideUtils.ts`), since the linter fails on a file in no config. That config then extends the project's main one,
   for its `jsx`, `paths`, `lib` and `types`, and takes in the declarations beside the source, such as a

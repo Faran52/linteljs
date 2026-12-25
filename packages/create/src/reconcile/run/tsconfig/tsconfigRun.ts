@@ -43,6 +43,7 @@ import {
 import { aliasesFor } from './utils/aliasUtils';
 import { type BuildScripts } from './utils/buildScriptUtils';
 import { type Defaults, defaultsOf } from './utils/defaultUtils';
+import { ignoringOf, withIgnoring } from './utils/deprecatedUtils';
 import {
   type Configs,
   isInput,
@@ -80,11 +81,13 @@ export interface TsconfigOutline {
   readonly builds: BuildScripts['rewritten'];
   // The project's builds that still run a script of the gate, and what that means.
   readonly calling: readonly string[];
-  // What of the project's TypeScript 6 refuses, or this run could not read.
+  // What of the project's TypeScript 6 or 7 refuses, or this run could not read.
   readonly refused: readonly string[];
 }
 
 interface Kept extends Defaults {
+  // The configs TypeScript 6 asks more of, by path.
+  readonly changed: readonly string[];
   // The project's text of each config this run may write.
   readonly texts: Tsconfigs['texts'];
 }
@@ -175,10 +178,13 @@ const noticeOf = (
     ...linked,
   ];
   const unnamed = path === TSCONFIG ? leftNoticeOf(scripts, covered) : '';
+  const ignoring = options.includes('ignoreDeprecations')
+    ? ' `ignoreDeprecations` has TypeScript 6 take the options it deprecates, and 7 will not.'
+    : '';
   const lost = isCommented(text) ? ' Its comments are in the .bak alone.' : '';
   const held = keptNoticeOf(kept);
 
-  return `${path} keeps your build settings, and ${parts.join('; ')}.${held}${unnamed}${lost}`;
+  return `${path} keeps your build settings, and ${parts.join('; ')}.${held}${ignoring}${unnamed}${lost}`;
 };
 
 const withWrites = (tree: Tree, writes: readonly TreeWrite[], isBuilt: boolean): Tree => {
@@ -383,6 +389,7 @@ const keptOf = (
     const none: Kept = {
       configs: own,
       kept: new Map(),
+      changed: [],
       texts,
     };
 
@@ -403,21 +410,24 @@ const keptOf = (
     tracked,
     strict,
   });
+  const ignoring = ignoringOf(compiled.configs);
+  const changed = union([...defaults.kept.keys()], ignoring);
   const written = found
     .filter(([path]) => {
-      return defaults.kept.has(path);
+      return changed.includes(path);
     })
     .map(([path, { text }]) => {
       const entry: [string, string] = [path, text];
 
       return entry;
     });
-  const configs = [...defaults.configs]
+  const configs = [...withIgnoring(defaults.configs, ignoring)]
     .filter(([path]) => {
-      return own.has(path) || defaults.kept.has(path);
+      return own.has(path) || changed.includes(path);
     });
   const kept: Kept = {
     ...defaults,
+    changed,
     configs: new Map(configs),
     texts: new Map([...texts, ...written]),
   };
@@ -440,6 +450,7 @@ const mergedOf = (
   const {
     configs,
     kept,
+    changed,
     texts,
   } = keptOf(tsconfigs, compiled, before, world, tracked, strictPaths);
   const excluded = owners
@@ -482,7 +493,7 @@ const mergedOf = (
 
   const notices = new Map<string, string>();
   const writes: TreeWrite[] = [];
-  const paths = union([TSCONFIG, ...owners], [...kept.keys()]);
+  const paths = union([TSCONFIG, ...owners], changed);
 
   for (const [path, text] of texts) {
     const config = configs.get(path);

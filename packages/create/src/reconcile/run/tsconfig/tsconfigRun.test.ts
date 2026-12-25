@@ -739,10 +739,33 @@ describe('a project moved past TypeScript 5', () => {
     expect(rootNotice).toContain(`${kept}types ["*"].`);
 
     expect(serverNotice).toBe(
-      `tsconfig.server.json keeps your build settings, and gains strict, types.${kept}strict false, types ["*"].`,
+      `tsconfig.server.json keeps your build settings, and gains strict, types, ignoreDeprecations.${kept}strict `
+      + 'false, types ["*"]. `ignoreDeprecations` has TypeScript 6 take the options it deprecates, and 7 will not.',
     );
 
     expect(refused).toHaveLength(1);
+  });
+
+  it('has TypeScript 6 take the options it deprecates', () => {
+    const app = `{ "compilerOptions": { ${SET}, "strict": true, "types": [], "baseUrl": "." }, "include": ["src"] }`;
+    const texts = { 'tsconfig.json': '{ "files": [], "references": [] }' };
+    const all = {
+      ...texts,
+      'tsconfig.app.json': app,
+    };
+    const { contents, notices } = ranOn(texts, new Map(), [], [], [], null, compiledOf(all, ''));
+    const written = configIn(contents, 'tsconfig.app.json');
+    const notice = notices.get('tsconfig.app.json');
+
+    expect(written).toMatchObject({
+      compilerOptions: {
+        baseUrl: '.',
+        ignoreDeprecations: '6.0',
+      },
+    });
+
+    expect(notice).toBe('tsconfig.app.json keeps your build settings, and gains ignoreDeprecations. '
+      + '`ignoreDeprecations` has TypeScript 6 take the options it deprecates, and 7 will not.');
   });
 
   it('says that it could not keep ES5', () => {

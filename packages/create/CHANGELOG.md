@@ -260,8 +260,8 @@ when a version's change lives in a sibling it is described there instead:
   own it now builds a new `tsconfig.build.json`, so lint covers the tests there too. A build that runs your
   `typecheck` or `check` script takes that script's own command, since the name now runs linteljs's.
 - `--existing` keeps a project it moves from TypeScript 5 to 6 building: each `tsconfig*.json` gets the defaults 6
-  changed, such as `types` and `rootDir`, where the project relied on them. Options 6 reports as an error, such as
-  `baseUrl`, are named with what to write instead.
+  changed, such as `types` and `rootDir`, where the project relied on them. Options 6 deprecates, such as `baseUrl`, keep
+  working through `"ignoreDeprecations": "6.0"`, and are named with what to write instead before TypeScript 7.
 - `--existing` points `lint:types`, `lint:css` and the coverage at the folders that hold your source, where they only read
   `src/`, and says so where one would check nothing.
 - `--project <name>`, up to 20 times, writes a monorepo in one run: the answer flags after a `--project` apply to

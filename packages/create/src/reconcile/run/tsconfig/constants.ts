@@ -1,6 +1,6 @@
 import { type Share } from '@assemble/utils/shareUtils';
 
-interface DeprecatedOption {
+export interface DroppedOption {
   readonly name: string;
   // Any value where absent.
   readonly values?: readonly string[];
@@ -206,7 +206,16 @@ export const MODULE_TARGETS: ReadonlyMap<string, string> = new Map([
 // TypeScript 5 took ES5, which 6 refuses. Class fields and modules read the same under this one.
 export const OLDEST_TARGET = 'es2015';
 
-export const DEPRECATED_OPTIONS: readonly DeprecatedOption[] = [
+// Has TypeScript 6 take each of DEPRECATED_OPTIONS as 5 did.
+export const IGNORING: Share = { ignoreDeprecations: '6.0' };
+
+const ONE_FILE = 'remove it and have a bundler write the one file';
+
+const LATER_TARGET = 'write `es2015` or later, and have a bundler write ES5 where you ship it';
+
+const TYPE_IMPORTS = 'remove it, or write `verbatimModuleSyntax: true` where you ship ES modules';
+
+export const DEPRECATED_OPTIONS: readonly DroppedOption[] = [
   {
     name: 'allowSyntheticDefaultImports',
     values: ['false'],
@@ -253,11 +262,63 @@ export const DEPRECATED_OPTIONS: readonly DeprecatedOption[] = [
   },
   {
     name: 'outFile',
-    instead: 'remove it and have a bundler write the one file',
+    instead: ONE_FILE,
   },
   {
     name: 'target',
-    values: ['es3', 'es5'],
-    instead: 'write `es2015` or later, and have a bundler write ES5 where you ship it',
+    values: ['es5'],
+    instead: LATER_TARGET,
+  },
+];
+
+// TypeScript 5.5 dropped these, and no setting brings them back.
+export const REMOVED_OPTIONS: readonly DroppedOption[] = [
+  {
+    name: 'charset',
+    instead: 'remove it',
+  },
+  {
+    name: 'importsNotUsedAsValues',
+    values: ['error', 'preserve'],
+    instead: TYPE_IMPORTS,
+  },
+  {
+    name: 'keyofStringsOnly',
+    values: ['true'],
+    instead: 'remove it, and write `Extract<keyof T, string>` where only a string will do',
+  },
+  {
+    name: 'noImplicitUseStrict',
+    values: ['true'],
+    instead: 'remove it',
+  },
+  {
+    name: 'noStrictGenericChecks',
+    values: ['true'],
+    instead: 'remove it',
+  },
+  {
+    name: 'out',
+    instead: ONE_FILE,
+  },
+  {
+    name: 'preserveValueImports',
+    values: ['true'],
+    instead: TYPE_IMPORTS,
+  },
+  {
+    name: 'suppressExcessPropertyErrors',
+    values: ['true'],
+    instead: 'remove it',
+  },
+  {
+    name: 'suppressImplicitAnyIndexErrors',
+    values: ['true'],
+    instead: 'remove it',
+  },
+  {
+    name: 'target',
+    values: ['es3'],
+    instead: LATER_TARGET,
   },
 ];

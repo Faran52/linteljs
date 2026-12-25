@@ -1,33 +1,52 @@
 import { type Compiled, type CompiledConfig } from '../../../types';
 import { basesOf } from '../../../utils/tsconfigUtils';
-import { DEPRECATED_OPTIONS, NODE_MODULE } from '../constants';
+import {
+  DEPRECATED_OPTIONS,
+  type DroppedOption,
+  NODE_MODULE,
+  REMOVED_OPTIONS,
+} from '../constants';
 
+import { droppedIn } from './deprecatedUtils';
 import { callersOf } from './importUtils';
 import { optionOf } from './optionUtils';
 
 // Said of the config that sets one, not of each that extends it.
-const deprecatedOf = (path: string, { config, options }: CompiledConfig, configs: Compiled['configs']): string[] => {
+const linesOf = (
+  path: string,
+  { config, options }: CompiledConfig,
+  configs: Compiled['configs'],
+  dropped: readonly DroppedOption[],
+): string => {
   const bases = basesOf(path, config)
     .flatMap((base) => {
       return configs.get(base) ?? [];
     });
-  const lines = DEPRECATED_OPTIONS
-    .filter(({ name, values }) => {
-      const value = optionOf(options, name);
-      const isInherited = bases
-        .some((base) => {
-          return optionOf(base.options, name) === value;
-        });
 
-      return value !== undefined && !isInherited && (values === undefined || values.includes(value));
+  return droppedIn(options, dropped)
+    .filter(({ name }) => {
+      return !bases
+        .some((base) => {
+          return optionOf(base.options, name) === optionOf(options, name);
+        });
     })
     .map(({ name, instead }) => {
       return `\n    ${name}: ${instead}`;
-    });
-  const notice = `${path} sets what TypeScript 6 reports as an error, so its build and typecheck fail until you change `
-    + `it:${lines.join('')}`;
+    })
+    .join('');
+};
 
-  const notices = lines.length === 0 ? [] : [notice];
+const droppedOf = (path: string, compiled: CompiledConfig, configs: Compiled['configs']): string[] => {
+  const removed = linesOf(path, compiled, configs, REMOVED_OPTIONS);
+  const deprecated = linesOf(path, compiled, configs, DEPRECATED_OPTIONS);
+  const failing = `${path} sets what TypeScript 6 no longer takes, so its build and typecheck fail until you change `
+    + 'it:';
+  const passing = `${path} sets what TypeScript 7 drops, and 6 takes only with "ignoreDeprecations": "6.0". Change it `
+    + 'before you move to 7:';
+  const notices = [
+    ...(removed === '' ? [] : [`${failing}${removed}`]),
+    ...(deprecated === '' ? [] : [`${passing}${deprecated}`]),
+  ];
 
   return notices;
 };
@@ -47,7 +66,7 @@ const callingOf = ({ sources, configs }: Compiled): string[] => {
     .some(({ options }) => {
       const module = optionOf(options, 'module') ?? '';
 
-      return !NODE_MODULE.test(module) && optionOf(options, 'esModuleInterop') !== 'true';
+      return !NODE_MODULE.test(module) && optionOf(options, 'esModuleInterop') === undefined;
     });
   const callers = isChanged ? callersOf(sources) : [];
   const notice = `${callers.join(', ')}: calls a package imported with \`import * as\`, which TypeScript 6 refuses, `
@@ -58,12 +77,12 @@ const callingOf = ({ sources, configs }: Compiled): string[] => {
   return notices;
 };
 
-// What of the project's TypeScript 6 refuses, and this run does not change.
+// What of the project's TypeScript 6 or 7 refuses, and this run does not change.
 export const refusedOf = (compiled: Compiled): string[] => {
   const { configs } = compiled;
   const own = [...configs]
     .flatMap(([path, config]) => {
-      const notices = [...deprecatedOf(path, config, configs), ...unreadOf(path, config)];
+      const notices = [...droppedOf(path, config, configs), ...unreadOf(path, config)];
 
       return notices;
     });

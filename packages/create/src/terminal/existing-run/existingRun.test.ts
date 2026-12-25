@@ -573,6 +573,7 @@ describe('a project on TypeScript 5', () => {
     const repeated = noticesOf(again);
 
     expect(before['tsconfig.json']).toContain('"rootDir": "./src"');
+    expect(before['tsconfig.json']).toContain('"ignoreDeprecations": "6.0"');
     expect(notices).toContainEqual(expect.stringContaining('TypeScript 5 took these by itself and 6 does not'));
     expect(notices).toContainEqual(expect.stringContaining('baseUrl: remove it'));
     expect(after).toStrictEqual(before);
