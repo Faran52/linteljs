@@ -19,6 +19,7 @@ import { type Planning, projectPlan } from '../project-plan/projectPlan';
 import { type MainDeps, type Prompter } from '../types';
 import { staged } from '../utils/stageUtils';
 
+import { droppedPackageNoticesOf } from './utils/droppedPackageUtils';
 import { pinNoticesOf } from './utils/pinNoticeUtils';
 
 // What a run writes, and what it says once that is written.
@@ -99,6 +100,25 @@ const approvalOf = async (
   };
 };
 
+const wholeOutline = (tree: Tree, world: World): Outline => {
+  const changes = changesRun(tree, world);
+  const outline: Outline = {
+    changes,
+    notices: droppedPackageNoticesOf(world, changes),
+  };
+
+  return outline;
+};
+
+const additionOutline = (tree: Tree, world: World, dir: string): Outline => {
+  const outline: Outline = {
+    changes: additionRun(tree, world, dir),
+    notices: pinNoticesOf(tree, world, dir),
+  };
+
+  return outline;
+};
+
 // Plans the whole workspace, checks it, then writes and installs what the run is for.
 export const projectRun = async (
   {
@@ -124,15 +144,7 @@ export const projectRun = async (
       return name === added;
     });
   const world = await worldReader(tree, directory);
-  const whole: Outline = addition === undefined
-    ? {
-        changes: changesRun(tree, world),
-        notices: [],
-      }
-    : {
-        changes: additionRun(tree, world, addition.dir),
-        notices: pinNoticesOf(tree, world, addition.dir),
-      };
+  const whole = addition === undefined ? wholeOutline(tree, world) : additionOutline(tree, world, addition.dir);
   const {
     changes,
     notices,

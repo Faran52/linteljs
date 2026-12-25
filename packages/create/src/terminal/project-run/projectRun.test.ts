@@ -219,6 +219,28 @@ describe('a conflict', () => {
   });
 });
 
+it('lists the packages it takes out of a package.json the directory had, once', async () => {
+  await writeFile(join(root, 'package.json'), '{ "devDependencies": { "globals": "^16.5.0", "nanoid": "^5.1.0" } }\n');
+
+  const first = depsOf();
+  const second = depsOf();
+  const run = singleOf();
+
+  await projectRun(run, first);
+  await projectRun(run, second);
+
+  const manifest = await readFile(join(root, 'package.json'), 'utf8');
+  const removed = 'package.json packages removed, which the linteljs setup replaces. Put back any your code uses:\n'
+    + '    globals: ^16.5.0';
+  const said = noticesOf(first);
+  const again = noticesOf(second);
+
+  expect(manifest).not.toContain('"globals"');
+  expect(manifest).toContain('"nanoid": "^5.1.0"');
+  expect(said).toContain(removed);
+  expect(again).not.toContain(removed);
+});
+
 describe('a run with an outline of its own', () => {
   const replacing = (path: string, replaces: string): Change => {
     const change: Change = {

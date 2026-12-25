@@ -269,6 +269,7 @@ when a version's change lives in a sibling it is described there instead:
   before any write where that needs a newer major of the app's framework. A range such as `5.x`, a `catalog:` one in a
   single repo and a second copy in the other dependency field move too, the last also under `create <name>` over a
   directory with files.
+- `create <name>` over a directory with files lists each package it takes out of a `package.json` there, with its version.
 - `--existing` points `lint:types`, `lint:css` and the coverage at the folders that hold your source, where they only read
   `src/`, and says so where one would check nothing.
 - `--project <name>`, up to 20 times, writes a monorepo in one run: the answer flags after a `--project` apply to
