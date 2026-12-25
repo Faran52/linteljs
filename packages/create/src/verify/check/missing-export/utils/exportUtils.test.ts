@@ -144,6 +144,9 @@ describe('moduleNamesOf', () => {
       'both scripts of a Vue component',
       'src/App.vue',
       [
+        '<template>',
+        'export const early = 1',
+        '</template>',
         '<script lang="ts">',
         'export interface Props {}',
         '</script>',
@@ -158,12 +161,29 @@ describe('moduleNamesOf', () => {
     [
       'both scripts of a Svelte component',
       'src/App.svelte',
-      '<script module lang="ts">export type Props = 1;</script>\n<script lang="ts">import { a } from \'./a\';</script>',
+      [
+        '<script module lang="ts">export type Props = 1 // one</script>',
+        '<script lang="ts">import { a } from \'./a\';</script>',
+      ].join('\n'),
     ],
     [
       'the frontmatter and the scripts of an Astro component',
       'src/App.astro',
-      '---\nexport interface Props {}\n---\n<p>text</p>\n<script>\nimport { a } from \'./a\';\n</script>',
+      [
+        '---',
+        'export interface Props {}',
+        '---',
+        'export const no = 1',
+        '---',
+        '<script>',
+        'import { a } from \'./a\';',
+        '</script>',
+      ].join('\n'),
+    ],
+    [
+      'a module named after a component',
+      'src/App.vue.ts',
+      'export type Props = 1;\nimport { a } from \'./a\';',
     ],
   ])('reads %s', (_name, path, text) => {
     const { exported, taken } = moduleNamesOf({

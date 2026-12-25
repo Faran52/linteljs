@@ -59,6 +59,21 @@ describe('patternMatch', () => {
       '@api/button',
       undefined,
     ],
+    [
+      '@ui/*',
+      '@ui/',
+      '',
+    ],
+    [
+      '@pages/*/page',
+      '@pages/page',
+      undefined,
+    ],
+    [
+      'ui',
+      'utils/ui',
+      undefined,
+    ],
   ])('matches %s against %s', (pattern, specifier, middle) => {
     const matched = patternMatch(pattern, specifier);
 

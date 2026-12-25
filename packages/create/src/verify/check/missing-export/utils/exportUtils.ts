@@ -1,4 +1,3 @@
-import { isString } from 'es-toolkit';
 import ts from 'typescript';
 
 import {
@@ -24,22 +23,20 @@ export interface ModuleNames {
   readonly taken: readonly Taken[];
 }
 
-type TypeStatement =
-  | ts.InterfaceDeclaration
-  | ts.TypeAliasDeclaration
-  | ts.EnumDeclaration
-  | ts.ModuleDeclaration;
-
 const sourceOf = ({ path, text }: Module): ts.SourceFile => {
-  if (!COMPONENT_FILE.test(path)) {
-    return ts.createSourceFile(path, text, ts.ScriptTarget.Latest);
-  }
+  const code = COMPONENT_FILE.test(path) ? [...text.matchAll(COMPONENT_CODE)].join('\n') : text;
 
-  const code = [...text.matchAll(COMPONENT_CODE)].join('\n');
+  return ts.createSourceFile(path, code, ts.ScriptTarget.Latest, true);
+};
 
-  const scriptPath = `${path}.ts`;
+const childrenOf = (node: ts.Node): ts.Node[] => {
+  const children: ts.Node[] = [];
 
-  return ts.createSourceFile(scriptPath, code, ts.ScriptTarget.Latest);
+  ts.forEachChild(node, (child) => {
+    children.push(child);
+  });
+
+  return children;
 };
 
 const boundNamesOf = (name: ts.BindingName): string[] => {
@@ -71,13 +68,6 @@ const isExported = (statement: ts.Statement): boolean => {
   return kinds.includes(ts.SyntaxKind.ExportKeyword) && !kinds.includes(ts.SyntaxKind.DefaultKeyword);
 };
 
-const isTypeStatement = (statement: ts.Statement): statement is TypeStatement => {
-  return ts.isInterfaceDeclaration(statement)
-    || ts.isTypeAliasDeclaration(statement)
-    || ts.isEnumDeclaration(statement)
-    || ts.isModuleDeclaration(statement);
-};
-
 const declaredNamesOf = (statement: ts.Statement): string[] => {
   if (ts.isVariableStatement(statement)) {
     return statement.declarationList.declarations
@@ -86,17 +76,17 @@ const declaredNamesOf = (statement: ts.Statement): string[] => {
       });
   }
 
-  const isNamed = ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement) || isTypeStatement(statement);
-  const names = isNamed ? [statement.name?.text] : [];
-
-  return names.filter(isString);
+  // Of a declaration's own children, its name alone is an identifier.
+  return childrenOf(statement)
+    .filter(ts.isIdentifier)
+    .map(({ text }) => {
+      return text;
+    });
 };
 
 const exportedNamesOf = (statement: ts.Statement): string[] => {
   if (!ts.isExportDeclaration(statement)) {
-    const names = declaredNamesOf(statement);
-
-    return isExported(statement) ? names : [];
+    return isExported(statement) ? declaredNamesOf(statement) : [];
   }
 
   const { exportClause } = statement;
@@ -176,19 +166,14 @@ const pickedNamesOf = (pattern: ts.ObjectBindingPattern): string[] => {
 };
 
 const listTakenAt = (node: ts.Node): Taken[] => {
-  if (!ts.isImportDeclaration(node) && !ts.isExportDeclaration(node)) {
+  if (!ts.isNamedImports(node) && !ts.isNamedExports(node)) {
     return [];
   }
 
-  const list = ts.isImportDeclaration(node) ? node.importClause?.namedBindings : node.exportClause;
+  const names = listedNamesOf(node);
+  const { moduleSpecifier } = ts.isNamedImports(node) ? node.parent.parent : node.parent;
 
-  if (list === undefined || ts.isNamespaceImport(list) || ts.isNamespaceExport(list)) {
-    return [];
-  }
-
-  const names = listedNamesOf(list);
-
-  return takenOf(node.moduleSpecifier, names);
+  return takenOf(moduleSpecifier, names);
 };
 
 const pickTaken = (name: ts.BindingName | undefined, loaded: ts.Expression | undefined): Taken[] => {
@@ -226,13 +211,8 @@ const takenAt = (node: ts.Node): Taken[] => {
 };
 
 const nodesOf = (node: ts.Node): ts.Node[] => {
-  const nodes = [node];
-
-  ts.forEachChild(node, (child) => {
-    const inner = nodesOf(child);
-
-    nodes.push(...inner);
-  });
+  const inner = childrenOf(node).flatMap(nodesOf);
+  const nodes = [node, ...inner];
 
   return nodes;
 };

@@ -23,9 +23,15 @@ import {
   moduleNamesOf,
 } from './utils/exportUtils';
 
+interface CodeFile extends ModuleNames {
+  readonly path: string;
+}
+
 interface Placed {
   files: Files;
   configs: Configs;
+  // By path, less the files a generator writes later.
+  code: ReadonlyMap<string | undefined, CodeFile>;
 }
 
 // `verify:shells` builds thousands of trees from the same few files.
@@ -54,40 +60,52 @@ const placedAt = ({ files, configs }: Placed, path: string, specifier: string): 
 };
 
 // A package, a file a generator writes later and a file that is no code count as exporting every name.
-const exportsName = (placed: Placed, path: string | undefined, name: string, seen: readonly string[]): boolean => {
-  const text = path === undefined ? undefined : placed.files.get(path);
+const exportsName = (placed: Placed, target: string | undefined, name: string): boolean => {
+  const paths = new Set([target]);
 
-  if (path === undefined || text === undefined || text === '' || !CODE_FILE.test(path)) {
-    return true;
+  // A Set visits what is added to it on the way, and nothing twice.
+  for (const found of paths) {
+    const file = placed.code.get(found);
+
+    if (file === undefined || file.exported.has(name)) {
+      return true;
+    }
+
+    for (const specifier of file.starSpecifiers) {
+      const next = placedAt(placed, file.path, specifier);
+
+      paths.add(next);
+    }
   }
 
-  const { exported, starSpecifiers } = namesOf({ path, text });
-  const walked = [...seen, path];
-
-  return exported.has(name) || starSpecifiers
-    .some((specifier) => {
-      const target = placedAt(placed, path, specifier);
-
-      return !seen.includes(path) && exportsName(placed, target, name, walked);
-    });
+  return false;
 };
 
 // Every name a code file takes from another placed file that the file does not export. Not in `checksRun`: create runs
 // that on every project, and this reads with `typescript`, which the published package does not install.
 export const missingExportCheck = (tree: Tree): Finding[] => {
   const files = filesOf(tree);
+  const read = [...files]
+    .filter(([path, text]) => {
+      return CODE_FILE.test(path) && text !== '';
+    })
+    .map(([path, text]) => {
+      const entry: [string, CodeFile] = [path, {
+        path,
+        ...namesOf({ path, text }),
+      }];
+
+      return entry;
+    });
   const placed: Placed = {
     files,
     configs: configsOf(files),
+    code: new Map(read),
   };
-  const entries = [...files];
+  const code = [...placed.code.values()];
 
-  return entries
-    .filter(([path]) => {
-      return CODE_FILE.test(path);
-    })
-    .flatMap(([path, text]) => {
-      const { taken } = namesOf({ path, text });
+  return code
+    .flatMap(({ path, taken }) => {
       const targetOf = memoize((specifier: string) => {
         return placedAt(placed, path, specifier);
       });
@@ -96,7 +114,7 @@ export const missingExportCheck = (tree: Tree): Finding[] => {
         .filter(({ specifier, name }) => {
           const target = targetOf(specifier);
 
-          return !exportsName(placed, target, name, []);
+          return !exportsName(placed, target, name);
         })
         .map(({ specifier, name }) => {
           const finding: Finding = {

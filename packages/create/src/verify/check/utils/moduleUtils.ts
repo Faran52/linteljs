@@ -138,7 +138,7 @@ export const importsTargetsOf = ({ manifests }: Configs, path: string, specifier
   const directory = posix.dirname(path);
   const manifest = nearestJson(manifests, directory);
 
-  if (manifest === undefined || !specifier.startsWith('#')) {
+  if (manifest === undefined) {
     return [];
   }
 
