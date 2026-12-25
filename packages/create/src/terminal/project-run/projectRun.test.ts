@@ -58,6 +58,9 @@ const REPLACE = 'Replace eslint.config.ts? The current file is kept as eslint.co
 
 const MOVED = 'Moved eslint.config.ts to eslint.config.ts.bak';
 
+const PINNED = 'linteljs requires TypeScript 6, and these pins would install another whatever package.json lists, so '
+  + 'they move too:';
+
 const questions = await manifestReader();
 const catalogOf = await catalogsReader(questions, TEMPLATES_ROOT, ['vite-react', 'typescript']);
 
@@ -264,6 +267,43 @@ it('lists what it replaces in a package.json the directory had, once', async () 
   expect(changedAgain).toStrictEqual([]);
 });
 
+it('moves the TypeScript pins the directory had, and names them once', async () => {
+  const path = join(root, 'package.json');
+  const settingsPath = join(root, 'pnpm-workspace.yaml');
+
+  await writeFile(path, JSON.stringify({ pnpm: { overrides: { typescript: '^5.9.3' } } }));
+  await writeFile(settingsPath, "overrides:\n  nanoid: 5.1.0\n  typescript: '5.8.3'\n");
+
+  const first = depsOf();
+  const second = depsOf();
+  const run = singleOf();
+
+  await projectRun(run, first);
+  await projectRun(run, second);
+
+  const text = await readFile(path, 'utf8');
+  const manifest: unknown = JSON.parse(text);
+  const settings = await readFile(settingsPath, 'utf8');
+  const said = noticesOf(first)
+    .filter((message) => {
+      return message.includes('5.9.3') || message.includes('5.8.3');
+    });
+  const again = noticesOf(second)
+    .filter((message) => {
+      return message.includes('pins');
+    });
+
+  expect(manifest).toHaveProperty('pnpm.overrides', { typescript: '~6.0.3' });
+  expect(settings).toContain("  nanoid: 5.1.0\n  typescript: '~6.0.3'\n");
+
+  expect(said).toStrictEqual([
+    `${PINNED}\n    package.json pnpm.overrides: ^5.9.3 -> ~6.0.3`
+    + '\n    pnpm-workspace.yaml overrides: 5.8.3 -> ~6.0.3',
+  ]);
+
+  expect(again).toStrictEqual([]);
+});
+
 it('says what to do where pnpm refuses the lockfile the directory had, and only when it adds the rule', async () => {
   await writeFile(join(root, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\n");
 
@@ -414,21 +454,45 @@ it('names each stage of a fresh project, lints it, and says nothing but what its
   ]);
 });
 
+const web = {
+  name: 'web',
+  answered: {
+    target: 'vite-react',
+    layout: 'monorepo',
+  },
+};
+
+const core = {
+  name: 'core',
+  answered: {
+    target: 'typescript',
+    layout: 'monorepo',
+  },
+};
+
+it('moves the TypeScript pins of the workspace a project is added to, and names them', async () => {
+  await projectRun(runOf([web]), depsOf());
+
+  const path = join(root, 'pnpm-workspace.yaml');
+  const settings = await readFile(path, 'utf8');
+
+  await writeFile(path, `${settings}\noverrides:\n  typescript: ^5.9.3\n`);
+
+  const deps = depsOf();
+
+  await projectRun(runOf([web, core], { added: 'core' }), deps);
+
+  const after = await readFile(path, 'utf8');
+  const said = noticesOf(deps);
+
+  expect(after).toContain('\noverrides:\n  typescript: ~6.0.3\n');
+
+  expect(said).toContain(
+    `${PINNED}\n    pnpm-workspace.yaml overrides: ^5.9.3 -> ~6.0.3`,
+  );
+});
+
 it('writes and lints the added project alone', async () => {
-  const web = {
-    name: 'web',
-    answered: {
-      target: 'vite-react',
-      layout: 'monorepo',
-    },
-  };
-  const core = {
-    name: 'core',
-    answered: {
-      target: 'typescript',
-      layout: 'monorepo',
-    },
-  };
   const edited = join(root, 'apps', 'web', 'eslint.config.ts');
 
   await projectRun(runOf([web]), depsOf());

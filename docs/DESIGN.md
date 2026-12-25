@@ -927,9 +927,10 @@ moved under its directory, so nothing that writes a file knows the layout. A sin
   entries (`UNIONS` in `reconcile/constants.ts`) and the agent files. The root `package.json` only gains what it lacks
   (`ADDITION_POLICY`): `create`'s merge would reset an edited script and drop a `prettier` added on purpose. The catalog
   too, since the other projects run on it, so an exact or tilde version it contradicts is in the new project's own
-  `package.json` (`reconcile/run/addition/utils/`). The fix step runs on the new project alone. It
-  reads the recorded answers as written, since the parsed config drops each `none`, and takes the workspace's name
-  from the root `package.json`, since a clone can sit in any directory.
+  `package.json` (`reconcile/run/addition/utils/`). A pin on TypeScript moves all the same, since the new project would
+  run on it. The fix step runs on the new project alone. It reads the recorded answers as written, since the parsed
+  config drops each `none`, and takes the workspace's name from the root `package.json`, since a clone can sit in any
+  directory.
 - **Single only for `--existing`**, which never moves files and cannot infer N frameworks without guessing;
   `--layout monorepo` is refused there.
 
@@ -964,15 +965,14 @@ on disk, and `apply/` writes the difference.
   in the terminal takes it as well, with only what it brings, and stops where that ends at a framework. A range that
   names no version (`isUnjudgedTypescript`) takes ours, since nothing says it is on 6; which defaults the project built
   with is then read from `node_modules`. A pin decides what installs whatever the manifest lists, so one the setup
-  refuses takes ours as well (`typescriptPinsRun`, under `sync` too): npm refuses an override that differs from a direct
-  dependency, so it is our range to the letter. One scoped to another package, one on versions below 6 alone and
-  `$typescript` stay. The other tools
-  of `GATE_NEEDS` stay on a no. All three (`terminal/constants.ts`) list what a run can break by keeping
-  one: Husky 8 takes the bare `husky` of our `prepare`, prints its usage and exits 0, so a kept one keeps its own `husky
-  install` beside ours. A lint plugin has one row, for ESLint 10 or for the peer range of `@linteljs/eslint-config`,
-  whichever asks for more. A package released in step with one the project keeps goes in at that one's release
-  (`RELEASED_WITH`): `@vitest/coverage-v8` by Vitest, `jest-expo` by the Expo SDK, Angular's compiler and build by
-  `@angular/core`, `@react-router/*` by `react-router`.
+  refuses takes ours as well (`typescriptPinsRun`, under every `create` and `sync`): npm refuses an override that
+  differs from a direct dependency, so it is our range to the letter. One scoped to another package, one on versions
+  below 6 alone and `$typescript` stay. The other tools of `GATE_NEEDS` stay on a no. All three
+  (`terminal/constants.ts`) list what a run can break by keeping one: Husky 8 takes the bare `husky` of our `prepare`,
+  prints its usage and exits 0, so a kept one keeps its own `husky install` beside ours. A lint plugin has one row, for
+  ESLint 10 or for the peer range of `@linteljs/eslint-config`, whichever asks for more. A package released in step with
+  one the project keeps goes in at that one's release (`RELEASED_WITH`): `@vitest/coverage-v8` by Vitest, `jest-expo` by
+  the Expo SDK, Angular's compiler and build by `@angular/core`, `@react-router/*` by `react-router`.
 - A lint config or plugin in `LINT_ONLY` (`reconcile/merge/package-json/constants.ts`) goes by name and not by version,
   from `dependencies` as well, where some projects list it. Each config has a release whose peer range stops before
   ESLint 10, and no plugin there has a current one that takes it. `eslint-config-next` 16 takes any ESLint from 9, but
@@ -982,10 +982,10 @@ on disk, and `apply/` writes the difference.
 - The packages of `LINT_SCOPES` are libraries as well as plugins, so one stays where a tracked file other than a lint
   config imports or requires it (`importedUtils.ts`), and so does one `angular.json` names, a `ng lint` builder. A name
   built at run time cannot be read. The plugins and configs go wherever they are imported, since only a part of the old
-  lint config does so. `create <name>` over a directory with files does not look and drops them all.
-  It lists every value of the user's the merge replaces in a `package.json` or `pnpm-workspace.yaml`, old and new, by
-  `manifestNoticeUtils.ts`, which `--existing` shares. The merges of `.yarnrc.yml` and `bunfig.toml` replace none.
-  `--existing` compares before `typescriptPinsRun`, which names each pin it moves with the reason.
+  lint config does so. `create <name>` over a directory with files does not look and drops them all. It lists every
+  value of the user's the merge replaces in a `package.json` or `pnpm-workspace.yaml`, old and new, by
+  `manifestNoticeUtils.ts`, which `--existing` shares. The merges of `.yarnrc.yml` and `bunfig.toml` replace none. Both
+  compare before `typescriptPinsRun`, which names each pin it moves with the reason.
 - A lint plugin the setup does not list has no version of ours to move to, and may be one the user still wants, so it
   stays, and the run names it where `PEER_NEEDS` or `LEFT_NEEDS` says npm refuses it.
 - The gates look where a project under `--existing` keeps its source (`reconcile/run/source/`): the root folders and files

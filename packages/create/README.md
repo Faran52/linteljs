@@ -253,21 +253,21 @@ the other version, and how to take it: set those versions, or run `create --exis
 answer Yes. TypeScript 6 is required, so the run takes it whichever way you answer, with what it needs in turn, and the
 question says so. Where it needs a newer version of the framework your app is written in, such as Angular 22, a no stops
 the run before it writes anything. A TypeScript above 6.0 comes down to it the same way. A `catalog:` range that stands
-for one of those becomes a range of its own in `package.json`. So does a TypeScript range that does not say which version
-it installs, such as `latest` or `<6`. A pin on `typescript` in `overrides`, `resolutions` or
-`pnpm.overrides`, or under `overrides` in `pnpm-workspace.yaml`, on one line or several, moves to our range where it would install another, and
-the run names each one. A pin for one package alone, such as `knip>typescript`, stays. The lint config needs ESLint 10, so `check` fails on a
-kept ESLint 9, and `prepare` runs the bare `husky`, which installs no commit hook on a kept Husky 8. `--yes` asks
-nothing and takes ours only where the setup cannot install or run without it, such as ESLint 10, Husky 9, TypeScript 6,
-`@linteljs/eslint-config` 2 in a 1.x project and what those need in turn, a lint plugin that refuses ESLint 10 among
-them, prints each with both versions and why, and keeps the rest. Where one of those is the framework the app is written
-in, such as Angular 21 or React 18 under React Router, it stops before it writes anything and names it, since your code
-may have to change: upgrade it first with its own guide, or run `create --existing` in a terminal and answer Yes. A
-package released with one you keep, such as `jest-expo` with your Expo SDK or Vitest's coverage, goes in at that one's
-version. Your scripts and fields stay, but for `lint`, `lint:*`, `typecheck`, `test:coverage` and `check`, which are the
-standard's; your `prepare` runs after ours, less a `husky install` where Husky 9 goes in. A hook of yours that still
-loads Husky 8's `husky.sh` stays, and the run names it. The run prints each script and package of yours it changed or
-removed.
+for one of those becomes a range of its own in `package.json`. So does a TypeScript range that does not say which
+version it installs, such as `latest` or `<6`. A pin on `typescript` in `overrides`, `resolutions` or `pnpm.overrides`,
+or under `overrides` in `pnpm-workspace.yaml`, on one line or several, moves to our range where it would install
+another, and the run names each one. A pin for one package alone, such as `knip>typescript`, stays. The lint config
+needs ESLint 10, so `check` fails on a kept ESLint 9, and `prepare` runs the bare `husky`, which installs no commit hook
+on a kept Husky 8. `--yes` asks nothing and takes ours only where the setup cannot install or run without it, such as
+ESLint 10, Husky 9, TypeScript 6, `@linteljs/eslint-config` 2 in a 1.x project and what those need in turn, a lint
+plugin that refuses ESLint 10 among them, prints each with both versions and why, and keeps the rest. Where one of those
+is the framework the app is written in, such as Angular 21 or React 18 under React Router, it stops before it writes
+anything and names it, since your code may have to change: upgrade it first with its own guide, or run `create
+--existing` in a terminal and answer Yes. A package released with one you keep, such as `jest-expo` with your Expo SDK
+or Vitest's coverage, goes in at that one's version. Your scripts and fields stay, but for `lint`, `lint:*`,
+`typecheck`, `test:coverage` and `check`, which are the standard's; your `prepare` runs after ours, less a `husky
+install` where Husky 9 goes in. A hook of yours that still loads Husky 8's `husky.sh` stays, and the run names it. The
+run prints each script and package of yours it changed or removed.
 
 The package manager's file gets a rule that a release waits two days before it installs, unless you have such a rule.
 pnpm holds `pnpm-lock.yaml` to it as well, so where yours has a newer release the next `pnpm install` is refused. Run
@@ -293,8 +293,8 @@ writes each starter file it lacks. In each `package.json` it replaces your scrip
 share a name with its own, such as `dev`, `react`, `type`, `engines` and `packageManager`, and prints each it changed or
 removed with its old and new value, the version behind a new `catalog:` included. In `pnpm-workspace.yaml` it does the
 same for the `catalog` versions it shares with yours and for `ignoredBuiltDependencies`, which it drops. Your other
-settings there, and all in `.yarnrc.yml` and `bunfig.toml`, stay. It does not look for imports of the lint packages it
-removes, so put back any your code uses.
+settings there, and all in `.yarnrc.yml` and `bunfig.toml`, stay, but for a pin on `typescript`, which moves as above.
+It does not look for imports of the lint packages it removes, so put back any your code uses.
 
 `sync` refuses first where `package.json` installs one test runner and the target now runs another, as a React
 Native project from before 2.0 does: it writes nothing and exits 1, since the suites, setup and test scripts it
@@ -349,9 +349,10 @@ to the `projects` of `linteljs.config.json`, adds what the project needs to the 
 root `package.json`, `.gitignore` and the package manager's own file), rewrites the agent files for every project, then
 runs `<pm> install` so the lockfile takes it (`--no-install` skips that) and `eslint --fix` over the new project alone.
 No other project's source or config is touched. The root `package.json` and the catalog of a pnpm or Bun workspace only
-gain what they lack: every script, dependency, field and catalog version keeps its value. Where the new project needs an
-exact or tilde version and your catalog holds another, as with Expo's, its own `package.json` says that version instead
-of `catalog:`. A workspace with an Expo project runs on the one React that Expo pins: a new React project takes it, and
+gain what they lack: every script, dependency, field and catalog version keeps its value, but for a pin on `typescript`
+that would install another than the setup takes, which moves as under `--existing`. Where the new project needs an exact
+or tilde version and your catalog holds another, as with Expo's, its own `package.json` says that version instead of
+`catalog:`. A workspace with an Expo project runs on the one React that Expo pins: a new React project takes it, and
 adding Expo prints which of your projects must move to which version and leaves them as they are. A `.yarnrc.yml` or
 `bunfig.toml` is merged the same way, without asking: it takes the keys and list entries it lacks. `<name>` is
 kebab-case, and the run refuses a directory with no `linteljs.config.json`, a single repo, a name the config already

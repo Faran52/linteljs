@@ -277,9 +277,9 @@ when a version's change lives in a sibling it is described there instead:
 - `sync` moves a project below TypeScript 6 to 6 whatever its other questions are answered, in its `package.json` or the
   catalog that holds it, and helps the `tsconfig*.json` files of each project the same way. Where 6 needs
   a newer major of a framework, it stops before any write.
-- `--existing` and `sync` move a pin on `typescript` in `overrides`, `resolutions` or pnpm's `overrides` that would
-  install a TypeScript the setup cannot take, and name each one, `overrides` on one line included. A TypeScript range that does not say which version it
-  installs (`latest`, `<6`, an alias) takes ours too.
+- `create`, with `--existing` or `--add` too, and `sync` move a pin on `typescript` in `overrides`, `resolutions` or
+  pnpm's `overrides` that would install a TypeScript the setup cannot take, and name each one, `overrides` on one line
+  included. A TypeScript range that does not say which version it installs (`latest`, `<6`, an alias) takes ours too.
 - Every catalog of pnpm, Yarn and Bun is read, the default and the named ones, in every way YAML can write one, and
   `sync` moves a version in the catalog that holds it, with your quotes, spacing and comments kept. A
   `pnpm-workspace.yaml` or `.yarnrc.yml` that is not valid YAML stops the run before any write.

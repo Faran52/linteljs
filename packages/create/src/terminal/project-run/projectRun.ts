@@ -6,6 +6,7 @@ import { freeBackup } from '@disk';
 import { worldReader } from '@reconcile/read/world/worldReader';
 import { additionRun } from '@reconcile/run/addition/additionRun';
 import { changesRun } from '@reconcile/run/changes/changesRun';
+import { typescriptPinsRun } from '@reconcile/run/typescript-pins/typescriptPinsRun';
 import {
   type Change,
   type World,
@@ -19,6 +20,7 @@ import { type Planning, projectPlan } from '../project-plan/projectPlan';
 import { type MainDeps, type Prompter } from '../types';
 import { manifestNoticesOf } from '../utils/manifestNoticeUtils';
 import { releaseAgeNoticesOf } from '../utils/releaseAgeUtils';
+import { isRefusedTypescript } from '../utils/requiredVersionUtils';
 import { staged } from '../utils/stageUtils';
 
 import { pinNoticesOf } from './utils/pinNoticeUtils';
@@ -105,23 +107,33 @@ const approvalOf = async (
 const REMOVED_ADVICE = '. Put back a removed one your code uses';
 
 const wholeOutline = async (tree: Tree, world: World, root: string): Promise<Outline> => {
-  const changes = changesRun(tree, world);
-  const manifest = manifestNoticesOf(world, changes, new Set(), REMOVED_ADVICE);
+  const merged = changesRun(tree, world);
+  const manifest = manifestNoticesOf(world, merged, new Set(), REMOVED_ADVICE);
+  const { changes, notices: pinned } = typescriptPinsRun(world, merged, isRefusedTypescript);
   const releaseAge = await releaseAgeNoticesOf(root, world, changes);
   const outline: Outline = {
     changes,
-    notices: [...manifest, ...releaseAge],
+    notices: [
+      ...pinned,
+      ...manifest,
+      ...releaseAge,
+    ],
   };
 
   return outline;
 };
 
 const additionOutline = async (tree: Tree, world: World, dir: string, root: string): Promise<Outline> => {
-  const changes = additionRun(tree, world, dir);
+  const merged = additionRun(tree, world, dir);
+  const { changes, notices: pinned } = typescriptPinsRun(world, merged, isRefusedTypescript);
   const releaseAge = await releaseAgeNoticesOf(root, world, changes);
   const outline: Outline = {
     changes,
-    notices: [...pinNoticesOf(tree, world, dir), ...releaseAge],
+    notices: [
+      ...pinned,
+      ...pinNoticesOf(tree, world, dir),
+      ...releaseAge,
+    ],
   };
 
   return outline;
