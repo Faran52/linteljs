@@ -555,7 +555,8 @@
   "union-newline": {
     "messages": {
       "complexUnionNewline": "Union containing object or function types must have each member on a new line.",
-      "genericUnionNewline": "Union in generic type argument must split when more than {{maxGenericMembers}} members."
+      "genericUnionNewline": "Union in generic type argument must split when more than {{maxGenericMembers}} members.",
+      "leadingOperator": "Drop the leading `{{operator}}` right after a bracket."
     },
     "schema": [
       {
@@ -571,9 +572,9 @@
       }
     ],
     "type": "layout",
-    "fixable": "whitespace",
+    "fixable": "code",
     "docs": {
-      "fixShape": "whitespace",
+      "fixShape": null,
       "language": "typescript",
       "recommended": true,
       "requiresTypeChecking": false,

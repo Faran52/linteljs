@@ -3,7 +3,7 @@
 Split union types when object or function members make them hard to read.
 
 - Applies to: TypeScript only
-- Fixable: yes (whitespace)
+- Fixable: yes (code)
 - In `recommended`: yes
 
 A union splits for one of two reasons. Either it contains a member that is hard to read inline,
@@ -12,6 +12,10 @@ has more members than `maxGenericMembers`, at which point the argument list stop
 
 A union of plain members stays on one line however long it gets. Twelve string literals in a row
 read fine; one inline object type does not.
+
+A leading `|` or `&` right after an opening bracket on the same line is reported too, in a union or an
+intersection, and the fix drops it. `@stylistic/space-infix-ops` wants a space before that operator, and the rules
+for the space inside brackets want none, so `--fix` would never settle.
 
 ## Examples of incorrect code for this rule
 
@@ -32,6 +36,10 @@ type Delta = Record<'a' | 'b' | 'c' | 'd', string>;
 interface Holder {
   field: { first: string } | null;
 }
+
+// incorrect: a leading operator right after a bracket
+type Epsilon = (| Second | Third)[];
+type Zeta = Array<& Second & Third>;
 ```
 
 ```ts
@@ -69,6 +77,16 @@ interface Holder {
   field: { first: string }
     | null;
 }
+
+// correct: no operator between the bracket and the first member
+type Zeta = (Second | Third)[];
+
+// correct: a leading operator that opens its line, or follows no bracket
+type Eta = (
+  | Second
+  | Third
+)[];
+type Theta = | Second | Third;
 ```
 
 ## Options
@@ -97,7 +115,7 @@ it is.
 
 ## Notes
 
-This rule only visits TypeScript union nodes, so every shipped config scopes it behind a TypeScript
+This rule only visits TypeScript union and intersection nodes, so every shipped config scopes it behind a TypeScript
 glob and it never runs on a `.js` file.
 
 Continuation lines sit one indentation step in from the line the union starts on, with the step

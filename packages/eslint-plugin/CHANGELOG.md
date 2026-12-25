@@ -123,6 +123,10 @@ when a version's change lives in a sibling it is described there instead:
 - `union-newline` reports a union with a comment before any of its pipes without a fix, where it split the gaps
   ahead of the comment and left the rest on one line. A union opening with a `|` on its own line gets its
   continuation pipes under that one, not a step deeper.
+- `union-newline` reports a leading `|` or `&` right after an opening bracket, as in `(| Second | Third)[]`, and its
+  fix drops it (`leadingOperator`). `@stylistic/space-infix-ops` and the rules for the space inside brackets each
+  undid the other there, so `--fix` never settled. The fix can now remove a token, so `meta.fixable` is `code` and
+  `meta.docs.fixShape` is absent.
 
 ## 1.5.3
 

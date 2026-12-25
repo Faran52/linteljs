@@ -438,6 +438,17 @@ export const FIXER_SAMPLES: FixerSample[] = [
     code: 'type Alpha = {\n  first: string;\n} | (| Second | Third) | /* keep */ string;\n',
     typescript: true,
   },
+  {
+    name: 'a leading operator right after a bracket',
+    code: 'type Alpha = (| Second | Third)[];\ntype Beta = [& Second & Third, Array<| Second | Third>];\n'
+      + 'type Gamma = `a${| Second | Third}`;\n',
+    typescript: true,
+  },
+  {
+    name: 'a leading operator after a bracket with a comment behind it',
+    code: 'type Alpha = (| /* keep */ Second | Third)[];\ntype Beta = (& // keep\n  Second & Third)[];\n',
+    typescript: true,
+  },
   // The one gap a member split rewrites wholesale.
   {
     name: 'interface with a comment before the brace',

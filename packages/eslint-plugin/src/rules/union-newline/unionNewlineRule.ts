@@ -35,21 +35,26 @@ const COMPLEX_UNION_MEMBER_TYPES = new Set([
 
 const DEFAULT_MAX_GENERIC_MEMBERS = 3;
 
+const LEADING_OPERATORS = new Set(['|', '&']);
+
+// A template literal type opens its hole at the end of a longer token.
+const OPENS_BRACKET = /(?:[(<[]|\$\{)$/u;
+
 export const unionNewline = createRule('union-newline', {
   meta: {
     type: 'layout',
     docs: {
       language: 'typescript',
       recommended: true,
-      fixShape: 'whitespace',
       description: 'Split union types when object or function members make them hard to read.',
     },
-    fixable: 'whitespace',
+    fixable: 'code',
     messages: {
       complexUnionNewline:
         'Union containing object or function types must have each member on a new line.',
       genericUnionNewline:
         'Union in generic type argument must split when more than {{maxGenericMembers}} members.',
+      leadingOperator: 'Drop the leading `{{operator}}` right after a bracket.',
     },
     schema: [
       {
@@ -150,8 +155,43 @@ export const unionNewline = createRule('union-newline', {
       };
     };
 
+    // `@stylistic/space-infix-ops` wants a space after the bracket, and the rules that own the brackets want none.
+    const reportLeadingOperator = (node: RuleNode): void => {
+      const leading = mustFind(sourceCode.getFirstToken(node));
+      const opener = mustFind(sourceCode.getTokenBefore(leading));
+
+      if (
+        !LEADING_OPERATORS.has(leading.value)
+        || !OPENS_BRACKET.test(opener.value)
+        || !sameLine(opener, leading)
+        || !gapIsBlank(sourceCode, opener.range[1], leading.range[0])
+      ) {
+        return;
+      }
+
+      const [, end] = leading.range;
+      const gap = sourceCode.text
+        .slice(end)
+        .search(/\S/u);
+      const kept = sourceCode.getText(opener);
+
+      context.report({
+        node,
+        loc: leading.loc,
+        messageId: 'leadingOperator',
+        data: { operator: leading.value },
+        // From the bracket on, or those rules' fixes sort ahead of this one and drop it on every pass.
+        fix: (fixer) => {
+          return fixer.replaceTextRange([opener.range[0], end + gap], kept);
+        },
+      });
+    };
+
     const visitors: Rule.RuleListener = {
+      TSIntersectionType: reportLeadingOperator,
       TSUnionType: (node: UnionTypeNode) => {
+        reportLeadingOperator(node);
+
         const types = mustFind(node.types);
         const messageId = messageIdFor(node, types);
 

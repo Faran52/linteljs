@@ -42,7 +42,6 @@ interface Evaluation {
 const ORDERED_RULES = [
   'member-newline',
   'specifier-newline',
-  'union-newline',
 ];
 
 const MOVE_RULES = [

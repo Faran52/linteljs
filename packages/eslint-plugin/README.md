@@ -148,7 +148,7 @@ Each rule link has examples, options, and cases it declines to fix. Fixable is t
 | [`@linteljs/react-no-global-namespace`](https://github.com/Faran52/linteljs/tree/main/packages/eslint-plugin/src/rules/react-no-global-namespace) | Import the React names a file uses instead of reaching them through the global namespace. | | code | | |
 | [`@linteljs/sort-hook-dependencies`](https://github.com/Faran52/linteljs/tree/main/packages/eslint-plugin/src/rules/sort-hook-dependencies) | Keep hook dependency arrays in a consistent order. | | code | | `order`, `hooks` |
 | [`@linteljs/specifier-newline`](https://github.com/Faran52/linteljs/tree/main/packages/eslint-plugin/src/rules/specifier-newline) | Put each specifier of an import or export list with three or more on its own line. | yes | whitespace | | `maxItems` |
-| [`@linteljs/union-newline`](https://github.com/Faran52/linteljs/tree/main/packages/eslint-plugin/src/rules/union-newline) | Split union types when object or function members make them hard to read. | yes | whitespace | yes | `maxGenericMembers` |
+| [`@linteljs/union-newline`](https://github.com/Faran52/linteljs/tree/main/packages/eslint-plugin/src/rules/union-newline) | Split union types when object or function members make them hard to read. | yes | code | yes | `maxGenericMembers` |
 
 ## Compatibility
 

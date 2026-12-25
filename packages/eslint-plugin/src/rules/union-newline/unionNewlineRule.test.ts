@@ -27,6 +27,13 @@ tsRuleTester.run('union-newline', unionNewline, {
     'type Alpha = string | (number | boolean | symbol | bigint);',
     'type Alpha = Array<string[] | number[] | boolean[]>;',
     "type Alpha = Record<\n  | 'a'\n  | 'b'\n  | 'c'\n  | 'd',\n  string\n>;",
+    'type Alpha = | Second | Third;',
+    'type Alpha = & Second & Third;',
+    'type Alpha = [first: | Second | Third];',
+    'type Alpha = (\n  | Second\n  | Third\n)[];',
+    'type Alpha = (\n  & Second\n  & Third\n)[];',
+    'type Alpha = (/* ( */ | Second | Third)[];',
+    'type Alpha = (Second | Third)[];',
   ],
   invalid: [
     {
@@ -146,8 +153,8 @@ tsRuleTester.run('union-newline', unionNewline, {
     },
     {
       code: 'type Alpha = { first: string } | (| Second | Third);',
-      output: 'type Alpha = { first: string }\n  | (| Second | Third);',
-      errors: [{ messageId: 'complexUnionNewline' }],
+      output: 'type Alpha = { first: string }\n  | (Second | Third);',
+      errors: [{ messageId: 'complexUnionNewline' }, { messageId: 'leadingOperator' }],
     },
     {
       code: 'type Alpha = { first: 1 | { second: string } };',
@@ -198,6 +205,78 @@ tsRuleTester.run('union-newline', unionNewline, {
       code: 'interface Holder {\n\tvalue: { first: string } | string;\n}',
       output: 'interface Holder {\n\tvalue: { first: string }\n\t\t| string;\n}',
       errors: [{ messageId: 'complexUnionNewline' }],
+    },
+    {
+      code: 'type Alpha = (| Second | Third)[];',
+      output: 'type Alpha = (Second | Third)[];',
+      errors: [{
+        messageId: 'leadingOperator',
+        data: { operator: '|' },
+      }],
+    },
+    {
+      code: 'type Alpha = ( | Second | Third)[];',
+      output: 'type Alpha = (Second | Third)[];',
+      errors: [{
+        messageId: 'leadingOperator',
+        data: { operator: '|' },
+      }],
+    },
+    {
+      code: 'type Alpha = (|Second)[];',
+      output: 'type Alpha = (Second)[];',
+      errors: [{
+        messageId: 'leadingOperator',
+        data: { operator: '|' },
+      }],
+    },
+    {
+      code: 'type Alpha = [| Second | Third];',
+      output: 'type Alpha = [Second | Third];',
+      errors: [{
+        messageId: 'leadingOperator',
+        data: { operator: '|' },
+      }],
+    },
+    {
+      code: 'type Alpha = Array<| Second | Third>;',
+      output: 'type Alpha = Array<Second | Third>;',
+      errors: [{
+        messageId: 'leadingOperator',
+        data: { operator: '|' },
+      }],
+    },
+    {
+      code: 'type Alpha = `a${| Second | Third}`;',
+      output: 'type Alpha = `a${Second | Third}`;',
+      errors: [{
+        messageId: 'leadingOperator',
+        data: { operator: '|' },
+      }],
+    },
+    {
+      code: 'type Alpha = (|\n  Second | Third)[];',
+      output: 'type Alpha = (Second | Third)[];',
+      errors: [{
+        messageId: 'leadingOperator',
+        data: { operator: '|' },
+      }],
+    },
+    {
+      code: 'type Alpha = (| /* keep */ Second | Third)[];',
+      output: 'type Alpha = (/* keep */ Second | Third)[];',
+      errors: [{
+        messageId: 'leadingOperator',
+        data: { operator: '|' },
+      }],
+    },
+    {
+      code: 'type Alpha = (& Second & Third)[];',
+      output: 'type Alpha = (Second & Third)[];',
+      errors: [{
+        messageId: 'leadingOperator',
+        data: { operator: '&' },
+      }],
     },
   ],
 });

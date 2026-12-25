@@ -1,10 +1,12 @@
 import {
+  mkdir,
   mkdtemp,
+  realpath,
   rm,
   writeFile,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import {
   enabledRuleIdsFor,
@@ -15,8 +17,11 @@ import {
   ruleIdsFor,
   ruleIdsForFile,
 } from '@mocks/lintText';
-import { Linter } from 'eslint';
+import { pluginSamples } from '@mocks/pluginSamples';
+import { ESLint, Linter } from 'eslint';
 import {
+  afterAll,
+  beforeAll,
   describe,
   expect,
   expectTypeOf,
@@ -894,5 +899,74 @@ describe('composition', () => {
       ];
       composes(config);
     }).not.toThrow();
+  });
+});
+
+describe('the plugin fixer samples under the shipped layers', () => {
+  const samples = pluginSamples();
+  const fixers = new Map<Framework | undefined, ESLint>();
+  let root = '';
+
+  beforeAll(async () => {
+    const prefix = join(tmpdir(), 'linteljs-samples-');
+    const directory = await mkdtemp(prefix);
+    root = await realpath(directory);
+    const tsconfig = {
+      compilerOptions: { strict: true, jsx: 'preserve' },
+      include: ['**/*'],
+    };
+    await writeFile(join(root, 'tsconfig.json'), JSON.stringify(tsconfig));
+
+    for (const {
+      code,
+      file,
+      framework,
+    } of samples) {
+      const path = join(root, file);
+      await mkdir(dirname(path));
+      await writeFile(path, code);
+
+      if (!fixers.has(framework)) {
+        const overrideConfig = await linteljs({
+          root,
+          typescript: true,
+          ...(framework === undefined ? {} : { framework }),
+        });
+        const fixer = new ESLint({
+          cwd: root,
+          overrideConfigFile: true,
+          overrideConfig,
+          fix: true,
+        });
+        fixers.set(framework, fixer);
+      }
+    }
+  });
+
+  afterAll(async () => {
+    await rm(root, { recursive: true, force: true });
+  });
+
+  it.each(samples)('settles on $name', async ({
+    code,
+    file,
+    framework,
+  }) => {
+    const results = await fixers
+      .get(framework)
+      ?.lintText(code, { filePath: join(root, file) });
+
+    const unsettled = results
+      ?.flatMap(({ messages }) => {
+        return messages
+          .filter((message) => {
+            return message.fatal === true || message.fix !== undefined;
+          })
+          .map((message) => {
+            return message.ruleId ?? message.message;
+          });
+      });
+
+    expect(unsettled).toEqual([]);
   });
 });
