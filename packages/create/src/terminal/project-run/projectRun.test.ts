@@ -382,6 +382,35 @@ describe('a run with an outline of its own', () => {
     ]);
   });
 
+  it.each([
+    ['yes', ['Gives up its rules']],
+    ['no', []],
+  ])('says what a file gives up where the user answers %s', async (answer, expected) => {
+    const { prompter } = scriptedPrompter({ [REPLACE]: [answer] });
+    const deps = depsOf({ prompter });
+    const run = singleOf({}, {
+      isYes: false,
+      outlineOf: async () => {
+        const outline = {
+          changes: [replacing('eslint.config.ts', 'eslint.config.ts')],
+          notices: [],
+          replaced: new Map([['eslint.config.ts', 'Gives up its rules']]),
+        };
+
+        return await Promise.resolve(outline);
+      },
+    });
+
+    await projectRun(run, deps);
+
+    const said = noticesOf(deps)
+      .filter((message) => {
+        return message.startsWith('Gives up');
+      });
+
+    expect(said).toStrictEqual(expected);
+  });
+
   it('asks once for a file that several move aside for', async () => {
     const { prompter, messages } = scriptedPrompter();
 
