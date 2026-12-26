@@ -93,8 +93,9 @@ every rule, so one nasty input covers all of them.
 Prove a new test can fail. Break the code, watch it go red, revert. A test added beside a fix that
 still passes with the fix reverted has pinned nothing.
 
-What a generated project installs, lints and builds is proven by the `e2e` workflow, on a push to `main` or a `v*` branch, daily and by
-hand (`gh workflow run e2e.yml -f target=next`). `pnpm e2e --list` prints its cases; it runs them in the cloud only.
+What a generated project installs, lints and builds is proven by the `e2e` workflow, once a month and by
+hand (`gh workflow run e2e.yml -f target=next`): run it before a release, which waits for `ci` alone. The mutation
+`audit` runs by hand only (`gh workflow run audit.yml`). `pnpm e2e --list` prints its cases; it runs them in the cloud only.
 
 ## Commits
 

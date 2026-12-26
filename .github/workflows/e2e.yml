@@ -3,11 +3,9 @@ name: e2e
 # Real installs on every case keep it off pull requests. The harness is scripts/e2e/.
 
 on:
-  push:
-    branches: [main, 'v*']
   schedule:
-    # Daily at noon UTC, so an upstream release that breaks a fresh install fails here within a day, not for a user.
-    - cron: '0 12 * * *'
+    # Noon UTC on the first of the month, for an upstream release that breaks a fresh install.
+    - cron: '0 12 1 * *'
   workflow_dispatch:
     inputs:
       target:

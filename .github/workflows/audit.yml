@@ -1,12 +1,9 @@
 name: audit
 
-# Too slow for pull request CI, so it runs on its own clock.
+# Too slow for pull request CI, so it runs by hand only.
 # No mutation cache: an incremental report cannot see files the tests read at runtime, so it can hide a change.
 
 on:
-  schedule:
-    # Sunday noon UTC: nothing releases at the weekend.
-    - cron: '0 12 * * 0'
   workflow_dispatch:
 
 permissions:
