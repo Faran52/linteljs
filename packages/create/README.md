@@ -103,7 +103,6 @@ the target offers it. Passing any answer flag makes the run non-interactive, wit
 | Package for | `--browsers` | `chrome`, `firefox` (vite-crx); each one past the main browser gets its own manifest | the main browser |
 | Surfaces | `--surfaces` | `popup`, `background`, `devtools-panel` (vite-crx) | `popup,background` |
 | UI framework | `--hosted` | `react`, `vue`, `svelte`, `solid` (vite-crx, astro) | none |
-| Repository layout | `--layout` | `single`, `monorepo` (1 to 20 projects under `apps/` and `packages/`) | `monorepo` |
 | Testing | `--testing` | `vitest`, or `jest` on expo, through `jest-expo`; each target takes its own runner alone | `vitest`, `jest` on expo |
 | E2E testing | `--e2e` | `playwright` (not on expo, vite-crx or typescript): `playwright.config.ts`, a first spec in `e2e/` and an `e2e` script, outside `check`; `maestro` (expo only): recorded, the flows arrive in a later release | none |
 | Component stories | `--stories` | `storybook` (not on vite-solid, expo, vite-crx, typescript or a plain or Solid astro); recorded, the stories arrive in a later release | none |
@@ -131,10 +130,10 @@ npx @linteljs/create my-app --target sveltekit --libraries zod,es-toolkit
 
   --no-install      skip the install
   --yes, -y         accept the defaults, ask nothing; sync: accept every step
-  --add <name>      in a monorepo's root: write one more project, record it in linteljs.config.json
+  --add <name>      in the workspace's root: write one more project, record it in linteljs.config.json
                     and install it; it takes the project answers;
                     sync --add is the same run
-  --project <name>  open a monorepo project (repeatable); the project answers after it apply
+  --project <name>  open a project (repeatable); the project answers after it apply
                     to it alone
   --version, -v
   --help, -h
@@ -143,22 +142,22 @@ npx @linteljs/create my-app --target sveltekit --libraries zod,es-toolkit
 Without a terminal, a run needs `--yes` or an answer flag; a name alone writes nothing and exits 1. With no name
 a terminal run asks for one, and `--yes` or a run that asks nothing takes the directory's. A first argument of `sync` is the command, never a project's name. Ctrl+C writes nothing.
 
-## Monorepos
+## Projects
 
-A monorepo holds 1 to 20 projects, each an app in `apps/<name>/` or a TypeScript package in `packages/<name>/`.
-The run's name is the workspace's, and names the root package `<name>-workspace`. Without `--project`, a monorepo
-starts with one project under that same name. A project name is kebab-case, unique, and not the root package's.
+`create` writes a monorepo of 1 to 20 projects, each an app in `apps/<name>/` or a TypeScript package in
+`packages/<name>/`. The run's name is the workspace's, and names the root package `<name>-workspace`. Without
+`--project` it holds one project under that same name. A project name is kebab-case, unique, and not the root package's.
 
-In a terminal, a monorepo asks how many projects it holds, then each one's name, framework and questions in turn,
+In a terminal, `create` asks how many projects there are, then each one's name, framework and questions in turn,
 and the type safety, agents and plugins questions once. A count of 1 is that one project under the run's name.
 
 ```bash
-npx @linteljs/create shop --layout monorepo --project web --target next --styling tailwind \
+npx @linteljs/create shop --project web --target next --styling tailwind \
   --project mobile --target expo --project core --target typescript
 ```
 
-Each `--project <name>` opens a project, and the answer flags after it apply to it alone; `--layout`,
-`--type-safety`, `--agents` and `--plugins` apply to the workspace wherever they sit. A run with `--project`
+Each `--project <name>` opens a project, and the answer flags after it apply to it alone; `--type-safety`,
+`--agents` and `--plugins` apply to the workspace wherever they sit. A run with `--project`
 takes every answer from its flags and the defaults and asks nothing, with or without `--yes`. `--target typescript`
 opens a package, and a `--project` with no `--target` is a `vite-react` app.
 
@@ -169,11 +168,16 @@ npx @linteljs/create --add admin --target next --styling tailwind
 ```
 
 It takes the answer flags, or `--yes` for a `vite-react` app, or asks the framework and its questions in a terminal.
-The workspace's answers and its package manager are the ones `linteljs.config.json` records, so `--layout`,
-`--type-safety`, `--agents` and `--plugins` are refused beside it.
+The workspace's answers and its package manager are the ones `linteljs.config.json` records, so `--type-safety`,
+`--agents` and `--plugins` are refused beside it.
 
 The root holds one version catalog (pnpm and Bun), one set of install settings, one `linteljs.config.json` and
-one set of agent files, each for every project.
+one set of agent files, each for every project. Its `package.json` runs the projects' scripts:
+
+- `build`, `test` and `check` run in each project that has the script. `check` covers the root's own files first.
+- `lint:fix` covers the root's own files, then every project's. `lint` and `typecheck` cover the root's alone.
+- `dev` starts every project's `dev` at once under pnpm, Yarn and Bun. npm runs one project after another, so there the
+  root has no `dev`: start each with `npm run dev -w <name>`. Expo's server is its own `start`, which no root script runs.
 
 ## Updates
 
@@ -182,8 +186,8 @@ pnpm dlx @linteljs/create sync
 pnpm dlx @linteljs/create sync --yes
 ```
 
-linteljs sets up new projects only: `create` writes one, `create --add` gives a monorepo one more, and `sync` brings a
-project `create` wrote up to date. A project from 1.x is not read.
+linteljs sets up new projects only: `create` writes a workspace, `create --add` gives it one more project, and
+`sync` brings it up to date. A project from 1.x is not read.
 
 Run `sync` through the project's own manager, `pnpm dlx`, `npx`, `yarn dlx` or `bunx`: npm refuses `npx` in a
 project whose `devEngines` names another manager, as a generated one does. The generated README names the one to use.
@@ -193,15 +197,15 @@ pnpm holds `pnpm-lock.yaml` to it as well, so where yours has a newer release th
 `pnpm purge --lockfile`, which deletes the lockfile and `node_modules`, and install again, or wait until that release is
 two days old. `create <name>` and `create --add` say so when they add the rule beside a `pnpm-lock.yaml`.
 
-`create <name>` over a directory that already holds files writes each file it lacks. `linteljs.config.json`,
-`plugins/linteljs/` and the `linteljs-*` rule files are linteljs's and are rewritten. `package.json`, `.gitignore` and
+`create` over a workspace linteljs wrote, one with a `linteljs.config.json`, writes nothing and exits 1, whatever its
+answers: `create --add <name>` writes a new project there, and `sync` updates it.
+
+`create <name>` over any other directory that holds files writes each file it lacks. `package.json`, `.gitignore` and
 the package manager's file are merged; `.vscode/extensions.json` gains the recommendations it lacks, never one it lists
 as unwanted, and stays as it is where it holds a comment; your source, a build or framework config, a test setup,
 `README.md` or a CI workflow stays as it is; any other file that differs, such as `tsconfig.json` or
 `.husky/pre-commit`, is replaced after a y/N, or under `--yes`, with yours kept as a `.bak`. The question names each
-`.bak`; under `--yes` the run prints a line for each file it moved. `scripts/checkBannedPatterns.ts` is replaced unasked
-with your `PROJECT_BANNED` and `PROJECT_SKIPPED` lists carried over; where a list reads a name only your copy declares,
-or a list is missing, it is asked about like the rest. In each `package.json` it replaces your scripts, package versions and fields that
+`.bak`; under `--yes` the run prints a line for each file it moved. In each `package.json` it replaces your scripts, package versions and fields that
 share a name with its own, such as `dev`, `react`, `type`, `engines` and `packageManager`, and prints each it changed or
 removed with its old and new value, the version behind a `catalog:` included. In `pnpm-workspace.yaml` it does the
 same for the `catalog` versions it shares with yours and for `ignoredBuiltDependencies`, which it drops. Your other
@@ -250,7 +254,7 @@ scripts, every `tsconfig.json`, `.github/workflows/ci.yml`, the build and test c
 missing one is written), the text of an `AGENTS.md` outside its linteljs block, `linteljs.config.json`, your README and the
 starter source are yours after `create`.
 
-In a monorepo, `sync` syncs every project, then the root, each with its own questions.
+`sync` covers every project, then the root, each with its own questions.
 
 `create --add <name>` or `sync --add <name>` writes a new project: a TypeScript package to `packages/<name>/` for
 `--target typescript`, any other target's app to `apps/<name>/`. It writes the project's own files, appends the project
@@ -264,8 +268,7 @@ under `create <name>`. Where the new project needs an exact or tilde version and
 own `package.json` says that version instead of `catalog:`. A workspace with an Expo project runs on the one React that
 Expo pins: a new React project takes it, and adding Expo prints which of your projects must move to which version and
 leaves them as they are. A `.yarnrc.yml` or `bunfig.toml` is merged the same way, without asking: it takes the keys and
-list entries it lacks. `<name>` is kebab-case, and the run refuses a directory with no `linteljs.config.json`, a single
-repo, a name the config already records or `apps/` or `packages/` already holds, the root package's name, and a 21st
+list entries it lacks. `<name>` is kebab-case, and the run refuses a directory with no `linteljs.config.json`, a name the config already records or `apps/` or `packages/` already holds, the root package's name, and a 21st
 project.
 
 ## Agents
@@ -302,10 +305,9 @@ shows the gate's state for the work tree (passed, failed, running, stale or not 
 | `.agents/rules/linteljs-*` | Antigravity | linteljs |
 
 The rules are written once, in `plugins/linteljs/skills/linteljs/references/`. Cursor's rule files each name the
-reference to read; Copilot's and Antigravity's hold the rule whole, so neither has to follow a link. In a monorepo
+reference to read; Copilot's and Antigravity's hold the rule whole, so neither has to follow a link.
 `repo-structure` and `testing` get one copy per framework, named `<rule>.<framework>` or `<rule>.package`, and
-each project gets its own `AGENTS.md` with its facts, and a `CLAUDE.md` that imports it for Claude Code; a single
-repo keeps `repo-structure.md`.
+each project gets its own `AGENTS.md` with its facts, and a `CLAUDE.md` that imports it for Claude Code.
 
 Nothing is installed on your behalf: your agent asks you to trust the directory and approve the plugin and hooks,
 and the project passes its gate if you decline. Codex runs plugin hooks only once trusted through `/hooks`, and

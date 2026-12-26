@@ -23,7 +23,7 @@ For a rule, layer or target designer:
 - [Versions](#versions)
 - [React Native](#react-native)
 - [Package managers](#package-managers)
-- [Monorepo layout](#monorepo-layout)
+- [The workspace and its projects](#the-workspace-and-its-projects)
 - [What a project owns](#what-a-project-owns)
 - [The agent hooks](#the-agent-hooks)
 - [Comments](#comments)
@@ -103,7 +103,7 @@ Decisions, not omissions. Re-adding any of them needs an argument.
 ### What git ignores, ESLint ignores
 
 Flat config reads no `.gitignore`, so `base()` reads the one in `root` through `includeIgnoreFile` rather than a
-hand-written conversion of gitignore semantics. Never `process.cwd()`: in a monorepo that is whichever directory
+hand-written conversion of gitignore semantics. Never `process.cwd()`: in a workspace that is whichever directory
 ESLint started from, so one config ignored different files per run. The import-sort alias groups come from the
 `paths` of the tsconfig in `root` for the same reason: a second alias list beside the tsconfig drifts. The hardcoded entries stay: a project may not gitignore `dist/`, and
 `plugins/linteljs/` is committed on purpose.
@@ -671,7 +671,7 @@ fallback, through the same library and `LanguageSelect`, so a language added lat
   `<html lang="en">`. With the cookie off it reads no stored choice either.
 - **SvelteKit takes Paraglide JS, not svelte-i18n**, which pinned an esbuild with an advisory; Paraglide audits
   clean and runs no build scripts. Its inlang plugin loads from `node_modules`, not the CDN, so a compile needs no
-  network. Inlang reads it by path, not Node resolution, so a monorepo declares it at the root, the one
+  network. Inlang reads it by path, not Node resolution, so the workspace declares it at the root, the one
   `node_modules` every manager installs a root dependency into, and points two levels up.
 - **Paraglide is a compile step**, run before `svelte-kit sync` in `prepare` and `typecheck`. Detection stays ours:
   `getLocale` reads a store and the strategy is `baseLocale`.
@@ -800,8 +800,8 @@ run behind it.
 
 react-native, react, Reanimated, worklets and the Expo modules sit at exactly what the SDK's default template pins,
 which `expo-doctor` checks; no Expo SDK is tested against a newer react-native. react, react-dom and their types are
-pinned under `versions` in the expo shell's `share.json`, not `VERSIONS`, since other targets are newer. In a monorepo
-every React project takes them, or npm installs two Reacts and the root's `check` fails, and each writes them out in
+pinned under `versions` in the expo shell's `share.json`, not `VERSIONS`, since other targets are newer. Every
+React project of the workspace takes them, or npm installs two Reacts and the root's `check` fails, and each writes them out in
 place of `catalog:`, so one project moving them moves no other. `create --add` of a React project takes what the Expo
 project has on disk, which a later SDK may have moved; `create --add` of an Expo project names the projects on another
 React and edits none, since a dependency there is the user's. A template release is taken only once every floor it names
@@ -837,7 +837,7 @@ name). Yarn needs none: `.yarnrc.yml` sets `enableScripts`.
 
 A share's `overrides` pin a dependency under one parent, never everywhere: npm and bun nest `overrides` by parent,
 yarn's `resolutions` take `parent/name`, pnpm's `overrides` take `parent>name`. Each manager reads them at the
-install root only, so a monorepo's root carries its project's. Bun reads the nested form from 1.4.0, which is
+install root only, so the workspace root carries every project's. Bun reads the nested form from 1.4.0, which is
 its floor: an older bun warns and installs unpinned, measured on 1.2.0 to 1.3.14.
 
 Every manager with a release-age gate gets two days, linteljs exempt: pnpm `minimumReleaseAge`, bun
@@ -858,7 +858,7 @@ npm emits no `.npmrc`: a peer conflict must fail the install rather than be chos
 otherwise picks one that clashes with Expo's React. Yarn needs `nodeLinker: node-modules`, since PnP breaks the
 ESLint TypeScript resolver.
 
-`.yarnrc.yml` is emitted, so its `packageExtensions` follow what a project installs (in a monorepo, what every project installs: the root file is the only one yarn reads), and it answers a peer with
+`.yarnrc.yml` is emitted, so its `packageExtensions` follow what every project installs, since the root file is the only one yarn reads, and it answers a peer with
 `packageExtensions`, never `logFilters`. A peer supplied by a tree the project does not own is marked optional on
 the asker. `postcss-html` on `postcss` is answered by supplying it: stylelint 17 dropped its own, and marking it
 optional leaves YN0002 printing. A blanket `YN0002`/`YN0060` discard would also blind the suite's no-warnings
@@ -894,31 +894,43 @@ the project's Node first, and `cache: yarn` asks the yarn it brings for the cach
 `yarn` means Berry, floor 4.0.0. Yarn 1 reads no `.yarnrc.yml`, has no `packageExtensions`, no `dlx` and no
 install-script gate, so supporting it meant a row in every manager table. The floor refuses it by name.
 
-## Monorepo layout
+## The workspace and its projects
 
-`--layout monorepo` writes N projects, 1 to 20, each an App (a framework target) or a Package (the `typescript`
-target), root tooling aside. A project's kind and directory derive from its `target`, never recorded, so no state
+`create` writes a monorepo of N projects, 1 to 20, each an App (a framework target) or a Package (the `typescript`
+target), root tooling aside. There is no other layout: a project alone is a workspace of one, so it grows by `--add`. A project's kind and directory derive from its `target`, never recorded, so no state
 can disagree: an App lives in `apps/<name>/`, a Package in `packages/<name>/`. A project is built at bare paths, then
-moved under its directory, so nothing that writes a file knows the layout. A single layout is the same shape,
-`projects` of one.
+moved under its directory, so nothing that writes a file knows where it lands.
 
-- **Workspace keys and project keys.** `layout`, the manager and its version, the Node version, `typeSafety`,
+- **Workspace keys and project keys.** the manager and its version, the Node version, `typeSafety`,
   `agents` and `plugins` are asked once and sit at the top of `linteljs.config.json`; every other answer belongs
   to a project under `projects`. `plugins` is offered with any agent.
 - **Names.** The workspace name follows the npm-name rule and names the root `<name>-workspace`. A project name is
   kebab-case, unique, and not the root's, since it is both the directory and the package name.
-- **A terminal asks one project after another**: the layout, how many projects, then each one's name, framework and
+- **A terminal asks one project after another**: how many projects, then each one's name, framework and
   questions, then the workspace questions. A count of 1 asks no name and takes the workspace's.
 - **`--project <name>` groups the answer flags after it**, repeatable, so N projects are one non-interactive run.
   A run with `--project` asks nothing, `--yes` or not.
-  Without `--project`, the flags mean what they mean in a single repo.
+  Without `--project`, the flags describe one project under the workspace's name.
 - **Plain workspaces.** The manager's own workspaces and recursive run. Turborepo, Nx and Bazel are deferred: a
   task graph and cache a few packages do not need, and one more config across four managers.
 - **ESLint per package.** Each package lints, typechecks and tests itself; one root config would have to know every
   package's layers. The root keeps one lint-staged config, so lint-staged runs each package's from its directory.
-- **The root lints like a single repo**, over its own `scripts/`.
+- **The root lints its own files**, `scripts/` and its configs, and each project the rest.
+- **The root's `check`, `build`, `test` and `lint:fix` run in every project that has the script**, by the manager's own
+  recursive run, so they hold whatever `--add` brings. One no project has is a pass. The root's `lint` stays its own:
+  `check` runs it and then every project's `check`, so a wider one would lint twice. The hooks run ESLint on the staged
+  files, never `lint:fix`. pnpm and Bun build a project after those it depends on, Yarn does with `-t`, and npm builds
+  in the order of the workspace globs.
+- **The root's `dev` starts every server at once.** pnpm's `-r` alone and Bun's `--filter` start a project only once those
+  it depends on have ended, which a server never does, so both run with `--parallel`. By default either stops every
+  server when one fails, hence `--no-bail` and `--no-exit-on-error`. npm runs its workspaces one after another and has
+  no option for more, so under npm the root has no `dev`.
+- **The root has no `start`.** It is Expo's dev server, and the production server of Next and of React Router's
+  framework mode, which needs a build first.
+- **A `create` over a workspace is refused**, told by its `linteljs.config.json`: the answers of that run would replace
+  the record, and `create --project web` dropped every other project from it. The same answers are refused too.
 - **An app copies msw's worker itself**, from its own install script ([The api edge](#the-api-edge)).
-- **`sync` syncs every project**, each in its own directory, and the agent files for all of them at once.
+- **`sync` covers every project**, each in its own directory, and the agent files for all of them at once.
 - **`--add <name>` plans every recorded project and the new one**, so no rule file of another project is taken for
   stale, then compares only what the new project brings: its own directory, the root files that hold every project's
   entries (`UNIONS` in `reconcile/constants.ts`) and the agent files. The root `package.json` only gains what it lacks
@@ -931,8 +943,8 @@ moved under its directory, so nothing that writes a file knows the layout. A sin
 
 ## What a project owns
 
-2.0 sets up new projects only: `create` writes one, `create --add` gives a monorepo one more, and `sync` brings one it
-wrote up to date. A project from 1.x, or one linteljs did not write, has no way in: that would mean rewriting its
+2.0 sets up new projects only: `create` writes a workspace, `create --add` gives it one more, and `sync`
+brings it up to date. A project from 1.x, or one linteljs did not write, has no way in: that would mean rewriting its
 versions, compiler options and scripts, which only its owner can judge.
 `lintel.config.v1.schema.json` stays published because old files name it in `$schema`.
 
@@ -960,7 +972,7 @@ on disk, and `apply/` writes the difference.
   and compares the plugin and the agent files (`reconcile/run/agent-files/`), then the `@linteljs/*` ranges and the
   lint peers, in each manifest and the root catalog, and the ESLint configs. No script, other dependency,
   workflow or build config is compared, since each is the project's after its birth.
-- `sync --add <name>` is a birth: `create --add <name>` under another name ([Monorepo layout](#monorepo-layout)).
+- `sync --add <name>` is a birth: `create --add <name>` under another name ([The workspace and its projects](#the-workspace-and-its-projects)).
 
 `sync` reads `linteljs.config.json` and, but for `--add`, never writes it, so a reformatted config keeps its bytes.
 ### What `sync` writes, and what it asks first
@@ -987,7 +999,7 @@ does, which typescript-eslint refuses. It refuses 6.1 too, but none is published
 - **`CLAUDE.md` is written once**, as `@AGENTS.md`, and is the user's from then on. It is deleted only while it says
   nothing else, by the run that deletes the `AGENTS.md` beside it.
 - **The `@linteljs/*` versions missing or behind** are shown, then a y/N. A non-version range like `workspace:*` or
-  `catalog:` never moves; a lint peer a monorepo's project lacks is written as its version, since the catalog may
+  `catalog:` never moves; a lint peer a project lacks is written as its version, since the catalog may
   lack it too.
 - **The root's catalogs**, pnpm's, Yarn's or Bun's, are offered in the root's own steps, by the same comparison: they hold
   the version behind every `catalog:`, so a sync that read the manifests alone would call an old one current. Only a
@@ -1019,10 +1031,6 @@ with the test setup beside them. Every real project outgrows them inside its fir
 
 **`.github/workflows/ci.yml` is birth-only too.** A project's CI grows its own jobs, and the workflow and the
 scripts it calls stay the project's together.
-
-**`scripts/checkBannedPatterns.ts` is merged for its two lists**, `PROJECT_BANNED` and `PROJECT_SKIPPED`; the rest is
-ours. A merge that cannot keep the project's part answers null, and the file is asked about: here, where a list is
-missing, is not one literal, or reads a name the new file neither imports nor can.
 
 **`package.json`, `.gitignore`, `pnpm-workspace.yaml`, `.yarnrc.yml` and `bunfig.toml` are merged artifacts**: missing
 entries added, the rest kept. The last three are merged line by line, since a parse and a rewrite would drop comments and
@@ -1169,12 +1177,12 @@ tools read. Measured with a canary rule, 3 runs each:
 - **Cursor, Codex, Gemini CLI, Antigravity**: docs only, not installed. Cursor's `@file` and Codex's references
   are hints; Gemini CLI documents `@file` expansion.
 
-A copy is deduplicated per framework: in a monorepo `repo-structure.md` and `testing.md` become
+A copy is deduplicated per framework: `repo-structure` and `testing` are
 `<rule>.<framework|package>.md`, and every other rule is one file globbed, root-relative, over the project
 directories it serves. A copy keeps a line any of its projects writes, and when only some do, it names their
 directories on the line (`apps/site` only: ...), so a shared copy is true for each project.
-A monorepo of one keeps these names, so
-`sync --add` orphans no copy; a single layout keeps `repo-structure.md`. Claude Code keeps the skill references,
+A workspace of one has these names too, so
+`sync --add` orphans no copy. The skill points at `<rule>.<framework>.md`, and a project's `AGENTS.md` names its own. Claude Code keeps the skill references,
 scoped by each project's nested `CLAUDE.md`, with no nested `.claude/rules/`. Antigravity's root-relative
 `globs:` are unverified.
 
@@ -1200,8 +1208,8 @@ the export (`baseLayer.ts` exports `base`): renaming an export would be a breaki
 `meta.test.ts` holds the tsdown entries to `exports` one to one, since a subpath with no entry builds, typechecks
 and publishes.
 
-**`templates/` is laid out as the destination.** `project/` is what every project receives, `workspace/` what a monorepo
-adds, `shells/` each target's files, `fragments/` the rule bodies, `schemas/` the published mirror.
+**`templates/` is laid out as the destination.** `project/` is the tooling the root gets once for every project,
+`workspace/root/` the root's own files, `workspace/project/` what each project gets beside its target's, `shells/` each target's files, `fragments/` the rule bodies, `schemas/` the published mirror.
 
 ### One code file, one test file
 
@@ -1290,12 +1298,12 @@ then installs, lints, checks and builds them. It never runs on a pull request or
 
 - pnpm takes `verify:shells`' covering set in eight shards. Combos hold languages, agents and plugins at their
   defaults, so every other case takes all their values. npm, yarn and bun take each target's defaults.
-- One Playwright case a target, and one a router, runs its suite, and so does every manager's monorepo. They take turns,
+- One Playwright case a target, and one a router, runs its suite, and so does every manager's workspace of several projects. They take turns,
   as two apps would serve on one port.
-- Every manager takes one monorepo, which then grows by `create --add` and must leave `sync` nothing to write.
+- Every manager takes one workspace of several projects, which then grows by `create --add` and must leave `sync` nothing to write.
 - Nothing in a project is edited to reach the local packages. The registry comes from the environment, and what create
   writes already exempts `@linteljs/*` from the release-age gate.
-- A second create is held to no write at all, by each file's time and size: `git status`
+- A second create must be refused and write nothing, by each file's time and size: `git status`
   misses a rewrite with the same content.
 - `expo-doctor` only warns, since an Expo SDK patch days old turns it red.
 - An Expo case with languages ends in `expo prebuild`, and the languages and direction keys of both native projects

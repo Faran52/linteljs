@@ -7,14 +7,12 @@ description: This project's LintelJS rules for file placement, types, framework 
 
 Read the reference for a change before making it:
 
-- Adding, moving, renaming or importing a file: `references/repo-structure.md`.
+- Adding, moving, renaming or importing a file: `references/repo-structure.<framework>.md`.
 - Editing typed source: `references/type-standards.md`, and `references/type-standards-zod.md` when it exists
   and the change touches schemas or API code.
 - Changing state: each framework state reference in `references/`.
-- Editing tests, mocks or test setup: `references/testing.md`, when it exists.
+- Editing tests, mocks or test setup: `references/testing.<framework>.md`.
 
-In a monorepo the structure and testing rules are per framework, `package` for a library:
-`references/repo-structure.<framework>.md` and `references/testing.<framework>.md`. The project's `AGENTS.md` names
-the ones it follows.
+`<framework>` is the project's own, `package` for a library: the `AGENTS.md` in the project's directory names its files.
 
 The gate, the git bans and the commit rules are in the root `AGENTS.md`.

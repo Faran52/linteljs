@@ -33,6 +33,20 @@ const FRAGMENTS = new Map([
   ['testing.standard.md', '## Standard\n'],
 ]);
 
+const TARGETS = [
+  'vite-react',
+  'next',
+  'vite-vue',
+  'nuxt',
+  'sveltekit',
+  'vite-solid',
+  'astro',
+  'angular-cli',
+  'vite-crx',
+  'expo',
+  'typescript',
+];
+
 describe('ruleReferencesWriter', () => {
   it('joins each rule\'s fragments under the references of the skill, with no path list', () => {
     const references = ruleReferencesWriter([
@@ -85,19 +99,7 @@ describe('the shipped rule fragments', () => {
     }
   });
 
-  it.each([
-    'vite-react',
-    'next',
-    'vite-vue',
-    'nuxt',
-    'sveltekit',
-    'vite-solid',
-    'astro',
-    'angular-cli',
-    'vite-crx',
-    'expo',
-    'typescript',
-  ])('write %s rules with no marker left', (target) => {
+  it.each(TARGETS)('write %s rules with no marker left', (target) => {
     const project: RuleProject = {
       name: 'demo',
       dir: 'apps/demo',
@@ -115,6 +117,34 @@ describe('the shipped rule fragments', () => {
 
     expect(references.length).toBeGreaterThan(3);
     expect(marked).toStrictEqual([]);
+  });
+
+  it.each(TARGETS)('are the files the skill points %s at', async (target) => {
+    const skill = await readFile(join(TEMPLATES_ROOT, 'project', REFERENCES, '../SKILL.md'), 'utf8');
+    const pointers = [...skill.matchAll(/`references\/(?<name>[^`]+)`/gu)];
+    const references = ruleReferencesWriter([
+      {
+        name: 'demo',
+        dir: 'apps/demo',
+        answers: {
+          target,
+          libraries: ['zod'],
+        },
+      },
+    ], shipped);
+    const files = references
+      .map(({ path }) => {
+        return path
+          .slice(REFERENCES.length + 1)
+          .replace(/\.[a-z-]+\.md$/u, '.<framework>.md');
+      });
+    const named = pointers
+      .map(({ groups }) => {
+        return groups?.['name'];
+      });
+
+    expect(named).toHaveLength(4);
+    expect(files).toEqual(expect.arrayContaining(named));
   });
 
   it('write two frameworks one rule each, and scope what they share', () => {

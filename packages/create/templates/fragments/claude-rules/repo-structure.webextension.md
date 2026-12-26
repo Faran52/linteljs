@@ -35,7 +35,7 @@ Permissions are the project's own security surface: add one when a feature needs
 one.
 
 ```
-manifest.json     at the repo root, declares every surface below
+manifest.json     at the project root, declares every surface below
 index.html        the popup, referenced as action.default_popup <!-- when popup -->
 devtools.html     the devtools page, referenced as devtools_page <!-- when devtools-panel -->
 panel.html        the panel it opens, a vite input: the manifest cannot name it <!-- when devtools-panel -->
@@ -61,7 +61,7 @@ src/
   i18n/           the languages and their messages
 ```
 
-Entry HTML stays flat at the repo root: the browser resolves `devtools_page` and panel pages
+Entry HTML stays flat at the project root: the browser resolves `devtools_page` and panel pages
 against the extension root, so a `src/` path in the manifest means shipping a build step whose only
 job is undoing it.
 

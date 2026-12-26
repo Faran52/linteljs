@@ -16,12 +16,20 @@ when a version's change lives in a sibling it is described there instead:
   the target's official scaffolder.
 - **linteljs sets up new projects only.** `--skip-scaffold` and `--fresh` are gone, and nothing brings a 1.x project,
   or one linteljs did not write, under the standard.
+- **`create` writes a monorepo of 1 to 20 projects**, each an app in `apps/<name>/` or a TypeScript package in
+  `packages/<name>/`, and keeps the git, agent and CI tooling at the root. A root `package.json` named
+  `<name>-workspace` declares `apps/*` and `packages/*` as workspaces (`pnpm-workspace.yaml` for pnpm), and lints and
+  typechecks its own `scripts/`. Each project lints, typechecks and tests itself. A project name is kebab-case, so
+  `my_app` lands in `apps/my-app`. A terminal asks how many projects, then each one's name, framework and questions in
+  turn, and the type safety, agents and plugins questions once.
+- **`create` over a workspace it wrote is refused.** Where a `linteljs.config.json` stands it writes nothing, exits 1 and
+  names `create --add <name>` for a new project and `sync` to update.
 - **The package manager is no longer asked.** The manager that runs `create` is the project's, read from
   `npm_config_user_agent`, else a lockfile in the directory, else npm, and recorded with its exact version. One
   below its floor is refused, never upgraded: pnpm 10.26, npm 9.6.5, Yarn 4, Bun 1.4. Yarn 1 is refused too.
 - **The recorded answers are `linteljs.config.json`, schema version 2.** The workspace answers sit at the top
-  once: `layout`, the package manager and its version, the Node version, `typeSafety`, `agents` and `plugins`.
-  Every other answer belongs to a project under `projects`, one in a single repo. A 1.x
+  once: the package manager and its version, the Node version, `typeSafety`, `agents` and `plugins`.
+  Every other answer belongs to a project under `projects`. A 1.x
   `lintel.config.json` is not read.
   The form library, `tailwind` and `tanstack-query` are answers of their own now, `form`, `styling` and `data`, and
   `store` names a store. `aliases`, `ignores` and `resolveConditions` are not recorded: an alias goes in
@@ -158,7 +166,7 @@ when a version's change lives in a sibling it is described there instead:
   name, `@ui`. With `react-router-framework`, `eslint.config.ts` sets `aliasExempt: ['src/routes.ts']` and
   `enforceRelativeImports: true` for `@linteljs/prefer-alias`, since the route typegen reads that file without the
   aliases.
-- `AGENTS.md` is written for every agent choice, at the root and in each monorepo project, as a block between
+- `AGENTS.md` is written for every agent choice, at the root and in each project, as a block between
   `<!-- linteljs:begin -->` and `<!-- linteljs:end -->`. Text outside the two markers is yours and survives a sync; a
   file with only one of them is refused. Claude Code gets a `CLAUDE.md` beside each that says `@AGENTS.md`, written
   once.
@@ -223,14 +231,9 @@ when a version's change lives in a sibling it is described there instead:
 - The questionnaire is one line per question over `@inquirer/prompts`, shows every option, and skips the AI plugins
   question when no agent is chosen. A run on a terminal is one line per stage, spinning while it works; behind a
   pipe it prints a line per file and per stage as before.
-- A repository layout answer, `--layout single|monorepo`, asked of every target. A monorepo holds 1 to 20
-  projects (`How many projects?`), each an app in `apps/<name>/` or a TypeScript package in `packages/<name>/`,
-  and keeps the git, agent and CI tooling at the root: a root `package.json` named `<name>-workspace` declares
-  `apps/*` and `packages/*` as workspaces (`pnpm-workspace.yaml` for pnpm), lints and typechecks its own
-  `scripts/`, and its `check` runs every package's `check`. Each package lints, typechecks and tests itself. The
-  workspace name follows the npm-name rule; a project name is kebab-case, so `my_app` lands in `apps/my-app`. Each
-  project is asked its name, framework and questions in turn, and the type safety, agents and plugins questions
-  come once.
+- The root `package.json` runs the projects' scripts: `check`, `build` and `test` in each project that has the script,
+  `lint:fix` over the root's own files and then every project's, and `dev` in all of them at once. npm has no way to run
+  workspaces at once, so under npm the root has no `dev`.
 - `create <name>` over a directory with files lists each script, package and field of yours it changes or
   removes in a `package.json` there, with its old and new value, and each `catalog` version it changes in
   `pnpm-workspace.yaml` and the `ignoredBuiltDependencies` it drops. A `catalog:` on either side shows the
@@ -242,26 +245,26 @@ when a version's change lives in a sibling it is described there instead:
 - Every catalog of pnpm, Yarn and Bun is read, the default and the named ones, in every way YAML can write one, and
   `sync` moves a version in the catalog that holds it, with your quotes, spacing and comments kept. A
   `pnpm-workspace.yaml` or `.yarnrc.yml` that is not valid YAML stops the run before any write.
-- `--project <name>`, up to 20 times, writes a monorepo in one run: the answer flags after a `--project` apply to
+- `--project <name>`, up to 20 times, writes several projects in one run: the answer flags after a `--project` apply to
   that project, and the run asks nothing, with or without `--yes`. `--target typescript` opens a package, any other
   target an app.
-- A monorepo's agent rules: `repo-structure` and `testing` get one copy per framework, `<rule>.<framework>` or
+- The agent rules follow the projects: `repo-structure` and `testing` get one copy per framework, `<rule>.<framework>` or
   `<rule>.package`, the other rules one copy each, globbed over the project directories they serve. Each project
   gets its own `AGENTS.md` with its facts, and each root adapter a projects block that `sync`
-  keeps current. A single repo keeps `repo-structure.md`.
-- A monorepo with an Expo project holds one React: every React project installs the exact `react`, `react-dom` and types
+  keeps current.
+- A workspace with an Expo project holds one React: every React project installs the exact `react`, `react-dom` and types
   that Expo pins. `create --add` of an Expo project names the projects to move and leaves them alone.
-- `sync` syncs every project of a monorepo, and `create --add <name>` or `sync --add <name>` writes a new one: a
+- `sync` covers every project, and `create --add <name>` or `sync --add <name>` writes a new one: a
   TypeScript package to `packages/<name>/` for `--target typescript`, any other target's app to `apps/<name>/`, from
   the answer flags, `--yes` or the questions in a terminal. It writes the project's own files on the recorded
   workspace answers and package manager, appends it to the config's `projects`, adds what it needs to the root files
   every project shares (the root `package.json`, the pnpm or Bun catalog, `.yarnrc.yml` and `bunfig.toml` keep every value they have), rewrites every project's agent files, then installs, so the
-  lockfile takes it and a frozen CI install passes (`--no-install` leaves it to you). It refuses a single repo, an
+  lockfile takes it and a frozen CI install passes (`--no-install` leaves it to you). It refuses an
   invalid name, the root package's name, a name the config records or `apps/` or `packages/` already holds, a 21st
-  project, and the workspace's flags (`--layout`, `--type-safety`, `--agents`, `--plugins`).
+  project, and the workspace's flags (`--type-safety`, `--agents`, `--plugins`).
 - **`.vscode/extensions.json`** recommends the ESLint extension, Stylelint's where the project has it, and the official
-  one of Vue, Nuxt, Svelte, SvelteKit, Angular, Astro or Expo, an island's framework included. A monorepo has one file
-  at its root. `--add` adds what yours lacks, never one it lists as unwanted, and leaves a file with
+  one of Vue, Nuxt, Svelte, SvelteKit, Angular, Astro or Expo, an island's framework included. There is one file,
+  at the root. `--add` adds what yours lacks, never one it lists as unwanted, and leaves a file with
   comments as it is; `sync` does not touch it.
 - Angular with `--store ngrx-signals` gets an NgRx Signals `CounterStore` in `src/lib/store/counter/` and a home
   page that counts up through it.
@@ -272,7 +275,7 @@ when a version's change lives in a sibling it is described there instead:
 ### Changed
 
 - **The generated `README.md` follows the answers.** It names only the commands the project has, gives each picked
-  agent its own section and none to the others, and in a monorepo lists every project with its commands from the root.
+  agent its own section and none to the others, and lists every project with its commands from the root.
 - **With MSW, the contact form posts.** Under `mocking: msw` the starter's submit is a real `POST /api/contact`
   through the fetch adapter, and RTK Query's contact endpoint a `query` POST, which the MSW handler answers with
   `{ status: 200 }` or a 422 carrying the field errors. Without MSW the submit validates and resolves locally.
@@ -306,7 +309,7 @@ when a version's change lives in a sibling it is described there instead:
   through the most specific alias and within one relatively, the shape `@linteljs/prefer-alias` asks for. Its file
   names pass the target's own `naming` map.
 - The fix stage reports per tool: `eslint --fix: 3 files changed` or `eslint --fix: nothing to fix`, and the same for
-  `stylelint --fix`, which said nothing unless it could not run. In a monorepo of several projects each line names its
+  `stylelint --fix`, which said nothing unless it could not run. Each line names its
   project (`web: eslint --fix: nothing to fix`), since the stage runs once per project.
 - The CLI runs on Node `^22.22.2 || ^24.15.0 || >=26`, where 1.5.3 needed `>=26.8.1`: the range `@inquirer/prompts`
   sets. It refuses any other, 23 and 25 among them, naming the range.
