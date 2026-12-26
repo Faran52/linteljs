@@ -15,13 +15,15 @@ const STRING = String.raw`(?:'[^']*'|"[^"]*")`;
 // It covers the long attribute `base` exempts.
 const CLASS_STRING_LINE = String.raw`^(?:${STRING}*[^'"]){0,${String(MAX_LEN.code)}}${STRING}*$`;
 
-// Without `entryPoint` every theme rule warns once per class string.
-export const tailwind = (entryPoint?: string): Layer => {
+// Without `entryPoint` every theme rule warns once per class string. `templates` are the globs of an HTML-like file
+// another layer parses, Angular's `**/*.html`.
+export const tailwind = (entryPoint?: string, templates: string[] = []): Layer => {
+  const files = [...TAILWIND_FILES, ...templates];
   const layer: Layer = [
-    ...presetOf(betterTailwindcss.configs.recommended, 'better-tailwindcss/recommended', TAILWIND_FILES),
+    ...presetOf(betterTailwindcss.configs.recommended, 'better-tailwindcss/recommended', files),
     {
       name: 'linteljs/tailwind/rules',
-      files: TAILWIND_FILES,
+      files,
       ...(entryPoint === undefined ? {} : { settings: { 'better-tailwindcss': { entryPoint } } }),
       rules: {
         // create-vite's own template classes trip it.

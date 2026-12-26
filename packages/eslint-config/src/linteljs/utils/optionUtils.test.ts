@@ -189,6 +189,33 @@ describe('checkOptions', () => {
     expectTypeOf<AstroAngular>().toExtend<LinteljsOptions>();
   });
 
+  it.each<LinteljsOptions>([
+    { framework: 'angular', html: true },
+    { framework: 'analog', html: true },
+    {
+      framework: 'astro',
+      islands: ['angular'],
+      html: true,
+    },
+  ])('refuses html beside Angular: %j', (options) => {
+    expect(() => {
+      checkOptions(options);
+    }).toThrow('@linteljs/eslint-config: html cannot be true with Angular, which lints .html itself.');
+  });
+
+  it.each<LinteljsOptions>([
+    { framework: 'angular', html: false },
+    {
+      framework: 'astro',
+      islands: ['react'],
+      html: true,
+    },
+  ])('takes html where Angular does not read it: %j', (options) => {
+    expect(() => {
+      checkOptions(options);
+    }).not.toThrow();
+  });
+
   it('refuses tailwind options without tailwind styling', () => {
     expect(() => {
       checkOptions({ styling: 'stylex', tailwind: { entryPoint: './src/app.css' } });

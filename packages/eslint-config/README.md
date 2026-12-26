@@ -88,7 +88,7 @@ inside a workspace gets the workspace's. Where no folder names one it is the one
 | `testing` | `vitest` or `jest`: rules for `*.test.*` and `*.spec.*` files from the runner's plugin (React Native on `jest-expo`). |
 | `e2e` | `playwright`: Playwright rules for `*.e2e.*` files and anything under `e2e/`. |
 | `stories` | `storybook`: Storybook rules for `*.stories.*` script files and `.storybook/main.*`. |
-| `html` | `true` enables the HTML layer. |
+| `html` | `true` enables the HTML layer. Angular, as the framework or an island, throws: its layer lints every `.html`. |
 | `router`, `data` | `tanstack-router`, `tanstack-query`: that library's layer. |
 | `styling` | `tailwind` or `stylex`: that library's layer. |
 | `tailwind` | `{ entryPoint }`, beside `styling: 'tailwind'`: the path to the CSS file that contains `@import "tailwindcss"`. |
@@ -154,7 +154,7 @@ layer, so importing it loads no optional peer.
 | `angular()` | `/angular` | Angular TypeScript rules, plus template rules and template accessibility. | `angular-eslint` |
 | `tanstackQuery()` | `/tanstack-query` | TanStack Query recommended rules. | `@tanstack/eslint-plugin-query` |
 | `tanstackRouter()` | `/tanstack-router` | TanStack Router recommended rules. | `@tanstack/eslint-plugin-router` |
-| `tailwind(entryPoint?)` | `/tailwind` | better-tailwindcss's `recommended`: class order, line wrapping, and duplicate, conflicting, deprecated and non-canonical classes. Scripts, SFCs and `.astro` files. In `*.styles.ts`, a class string may run past `base`'s 120-column limit; the code around it may not. | `eslint-plugin-better-tailwindcss` |
+| `tailwind(entryPoint?, templates?)` | `/tailwind` | better-tailwindcss's `recommended`: class order, line wrapping, and duplicate, conflicting, deprecated and non-canonical classes. Scripts, SFCs and `.astro` files, and the globs in `templates`: `['**/*.html']` beside `angular()`, as the composer does. In `*.styles.ts`, a class string may run past `base`'s 120-column limit; the code around it may not. | `eslint-plugin-better-tailwindcss` |
 | `stylex()` | `/stylex` | StyleX style validation, including a ban on the shorthands StyleX compiles to no CSS, plus multi-value shorthands, unused styles, legacy pseudo-class keys, `className` or `style` beside `stylex.props`, and tokens outside a `.stylex.ts` file. | `@stylexjs/eslint-plugin` |
 
 A framework layer ignores the build output its framework's own config ignores: `next()` `.next/**`, `out/**`,

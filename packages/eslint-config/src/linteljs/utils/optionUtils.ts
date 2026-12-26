@@ -94,6 +94,15 @@ const checkNames = (options: LinteljsOptions): void => {
   }
 };
 
+export const hasAngular = ({ framework, islands = [] }: LinteljsOptions): boolean => {
+  const isIsland = islands
+    .some((island) => {
+      return island === 'angular';
+    });
+
+  return framework === 'angular' || framework === 'analog' || isIsland;
+};
+
 // Throws on what TypeScript would refuse, for a config written in JavaScript or typed loosely.
 export const checkOptions = (options: LinteljsOptions): void => {
   checkNames(options);
@@ -124,6 +133,10 @@ export const checkOptions = (options: LinteljsOptions): void => {
     for (const island of islands) {
       checkValue('vite-crx islands', island, VITE_CRX_ISLANDS);
     }
+  }
+
+  if (options.html === true && hasAngular(options)) {
+    throw new Error(`${ERROR_PREFIX} html cannot be true with Angular, which lints .html itself.`);
   }
 
   if (tailwind !== undefined && styling !== 'tailwind') {

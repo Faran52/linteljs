@@ -16,6 +16,8 @@ import {
   VITE_CRX_LAYER,
 } from '../constants';
 
+import { hasAngular } from './optionUtils';
+
 import type {
   Layer,
   LayerKey,
@@ -144,7 +146,9 @@ export const LAYERS: Record<LayerKey, (options: LinteljsOptions) => Promise<Laye
   'tailwind': async (options) => {
     const { tailwind } = await import('../../libraries/tailwind/tailwindLibrary');
 
-    return tailwind(options.tailwind?.entryPoint);
+    const templates = hasAngular(options) ? ['**/*.html'] : [];
+
+    return tailwind(options.tailwind?.entryPoint, templates);
   },
   'stylex': async () => {
     const { stylex } = await import('../../libraries/stylex/stylexLibrary');

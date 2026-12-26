@@ -819,7 +819,7 @@ const DUPLICATE_CASES: [string, LinteljsOptions, string][] = [
   ],
   [
     'angular',
-    { framework: 'angular' },
+    { framework: 'angular', html: false },
     'src/app/app.component.ts',
   ],
   [
@@ -841,6 +841,7 @@ const DUPLICATE_CASES: [string, LinteljsOptions, string][] = [
         'svelte',
         'angular',
       ],
+      html: false,
     },
     'src/components/ui/Widget.tsx',
   ],

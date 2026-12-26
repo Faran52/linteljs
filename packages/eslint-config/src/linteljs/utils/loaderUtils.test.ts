@@ -43,6 +43,7 @@ import {
 import type {
   Layer,
   LayerKey,
+  LinteljsOptions,
   UiFramework,
 } from '../../types';
 
@@ -183,6 +184,16 @@ describe('LAYERS', () => {
 
     const withoutEntryPoint = await LAYERS.tailwind({ styling: 'tailwind' });
     expect(withoutEntryPoint).toEqual(tailwind());
+  });
+
+  it.each<LinteljsOptions>([
+    { framework: 'angular' },
+    { framework: 'analog' },
+    { framework: 'astro', islands: ['angular'] },
+  ])('hands tailwind the templates of Angular: %j', async (options) => {
+    const layer = await LAYERS.tailwind(options);
+
+    expect(layer).toEqual(tailwind(undefined, ['**/*.html']));
   });
 });
 

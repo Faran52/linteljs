@@ -12,6 +12,7 @@ import {
   it,
 } from 'vitest';
 
+import angular from '../../frameworks/angular/angularFramework';
 import astro from '../../frameworks/astro/astroFramework';
 import react from '../../frameworks/react/reactFramework';
 import base from '../../layers/base/baseLayer';
@@ -83,6 +84,29 @@ describe('tailwind', () => {
     const ruleIds = await ruleIdsFor(config, page, 'src/pages/index.astro');
 
     expect(ruleIds).toContain('better-tailwindcss/no-duplicate-classes');
+  });
+
+  it('reports a duplicate utility in an Angular template, inline or not, when handed its glob', async () => {
+    const markup = '<p class="p-2 p-2">x</p>';
+    const inline = [
+      "import { Component } from '@angular/core';",
+      '',
+      `@Component({ selector: 'app-card', template: \`${markup}\` })`,
+      'export class Card {}',
+      '',
+    ];
+    const component = inline.join('\n');
+    const config = [
+      ...base(),
+      ...angular(),
+      ...tailwind(undefined, ['**/*.html']),
+      ...CWD_SETTINGS,
+    ];
+    const inFile = await ruleIdsFor(config, `${markup}\n`, 'src/app/card.html');
+    const inComponent = await ruleIdsFor(config, component, 'src/app/card.ts');
+
+    expect(inFile).toContain('better-tailwindcss/no-duplicate-classes');
+    expect(inComponent).toContain('better-tailwindcss/no-duplicate-classes');
   });
 
   it('reports classes out of the enforced order', async () => {
