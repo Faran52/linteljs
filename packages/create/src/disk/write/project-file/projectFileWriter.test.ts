@@ -1,3 +1,4 @@
+import { constants } from 'node:fs';
 import {
   mkdir,
   mkdtemp,
@@ -24,6 +25,16 @@ import {
 import { readIfPresent } from '../../utils/fsUtils';
 
 import { projectFileWriter } from './projectFileWriter';
+
+vi.mock('node:fs', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('node:fs')>();
+
+  const fs = {
+    ...actual,
+    constants: { ...actual.constants },
+  };
+  return fs;
+});
 
 vi.mock('node:fs/promises', async (importOriginal) => {
   const actual = await importOriginal<typeof import('node:fs/promises')>();
@@ -112,6 +123,40 @@ describe('projectFileWriter', () => {
     expect(actual).toBe(external);
     const file = await readIfPresent(external);
     expect(file).toBe(original);
+  });
+
+  describe('on Windows, where open knows no O_NOFOLLOW', () => {
+    const { O_NOFOLLOW } = constants;
+
+    beforeEach(() => {
+      Reflect.deleteProperty(constants, 'O_NOFOLLOW');
+    });
+
+    afterEach(() => {
+      Object.assign(constants, { O_NOFOLLOW });
+    });
+
+    it('refuses a symbolic link without touching its destination', async () => {
+      const external = join(cwd, 'external.txt');
+      await writeFile(external, 'external\n', 'utf8');
+      await symlink(external, join(cwd, 'generated.txt'));
+
+      const writing = projectFileWriter(cwd, 'generated.txt', 'generated\n');
+
+      await expect(writing)
+        .rejects.toThrow('Refusing to write generated.txt: target is a symbolic link');
+
+      const file = await readIfPresent(external);
+      expect(file).toBe('external\n');
+    });
+
+    it('creates and overwrites a regular file', async () => {
+      await projectFileWriter(cwd, 'file.txt', 'one\n');
+      await projectFileWriter(cwd, 'file.txt', 'two\n');
+
+      const file = await readIfPresent(join(cwd, 'file.txt'));
+      expect(file).toBe('two\n');
+    });
   });
 
   it('refuses a symbolic-link parent without touching its destination', async () => {
