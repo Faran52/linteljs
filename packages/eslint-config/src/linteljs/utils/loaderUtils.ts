@@ -1,5 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import {
+  dirname,
+  join,
+  resolve,
+} from 'node:path';
 import process from 'node:process';
 
 import { ERROR_PREFIX } from '../../config/constants';
@@ -213,25 +217,32 @@ const lockedManager = (root: string): string | undefined => {
   return lockfile?.[1];
 };
 
-// `packageManager` in root, then a lockfile in root, then whatever ran ESLint, then npm. Never the working directory.
-const installCommand = (root: string | undefined): string => {
-  const agent = process.env['npm_config_user_agent']?.split('/')[0];
-  const managers = root === undefined
-    ? [agent]
-    : [
-        declaredManager(root),
-        lockedManager(root),
-        agent,
-      ];
-  const [known] = managers
-    .flatMap((manager) => {
-      return INSTALL_COMMANDS
-        .filter(([name]) => {
-          return name === manager;
-        });
+const commandOf = (manager: string | undefined): string | undefined => {
+  const known = INSTALL_COMMANDS
+    .find(([name]) => {
+      return name === manager;
     });
 
-  return known?.[1] ?? NPM_INSTALL;
+  return known?.[1];
+};
+
+// A workspace declares its manager at its root, above the project a config sits in.
+const nearestCommand = (folder: string): string | undefined => {
+  const declared = declaredManager(folder);
+  const locked = lockedManager(folder);
+  const command = commandOf(declared) ?? commandOf(locked);
+  const parent = dirname(folder);
+
+  return command ?? (parent === folder ? undefined : nearestCommand(parent));
+};
+
+// The nearest `packageManager` or lockfile from root up, then whatever ran ESLint, then npm.
+const installCommand = (root: string | undefined): string => {
+  const folder = root === undefined ? undefined : resolve(root);
+  const declared = folder === undefined ? undefined : nearestCommand(folder);
+  const agent = process.env['npm_config_user_agent']?.split('/')[0];
+
+  return declared ?? commandOf(agent) ?? NPM_INSTALL;
 };
 
 // Names the option and the command that installs its peer, where Node would only name the package it could not find.

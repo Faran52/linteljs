@@ -1,4 +1,5 @@
 import {
+  mkdir,
   mkdtemp,
   rm,
   writeFile,
@@ -301,6 +302,31 @@ describe('withPeer', () => {
     const missing = withPeer('playwright', notFound, root);
 
     await expect(missing).rejects.toThrow(`Install it with: ${command} eslint-plugin-playwright`);
+  });
+
+  it.each([
+    ['packageManager', { 'package.json': JSON.stringify({ packageManager: 'pnpm@12.9.0' }) }],
+    ['lockfile', { 'pnpm-lock.yaml': '' }],
+  ])('takes the %s of the workspace above a project that names no manager', async (_, files) => {
+    const root = await rootWith(files, NPM_AGENT);
+    const project = join(root, 'packages', 'web');
+    await mkdir(project, { recursive: true });
+    await writeFile(join(project, 'package.json'), '{}');
+
+    const missing = withPeer('playwright', notFound, project);
+
+    await expect(missing).rejects.toThrow('Install it with: pnpm add -D eslint-plugin-playwright');
+  });
+
+  it('takes the lockfile of the project over what the workspace above declares', async () => {
+    const root = await rootWith({ 'package.json': JSON.stringify({ packageManager: 'pnpm@12.9.0' }) }, NPM_AGENT);
+    const project = join(root, 'web');
+    await mkdir(project);
+    await writeFile(join(project, 'yarn.lock'), '');
+
+    const missing = withPeer('playwright', notFound, project);
+
+    await expect(missing).rejects.toThrow('Install it with: yarn add -D eslint-plugin-playwright');
   });
 
   it.each([
