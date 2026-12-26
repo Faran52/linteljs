@@ -61,6 +61,15 @@ the focus stop, or drop it from the container and let each child keep its own.
   <Text>Save</Text>
 </Pressable>
 
+// correct: the actions offer what the inner button does
+<View
+  accessible
+  accessibilityActions={[{ name: 'delete', label: 'Delete' }]}
+  onAccessibilityAction={onAction}
+>
+  <Pressable onPress={remove}><Text>Delete</Text></Pressable>
+</View>
+
 // correct: no grouping, so each control keeps its own stop
 <View>
   <Pressable accessibilityLabel="Save" />
@@ -86,6 +95,10 @@ whose buttons are not named after a React Native primitive.
 - `accessible={false}`, which is the default for a `View` anyway.
 - A value computed at runtime. `accessible={isGrouped}` may well be false, and reporting needs the
   certainty that it is not.
+- A container with both `accessibilityActions` and `onAccessibilityAction`, which is how React Native
+  offers the inner controls of a card to a screen reader.
+- A control hidden with `aria-hidden`, `accessibilityElementsHidden` or
+  `importantForAccessibility="no-hide-descendants"`, or inside an element that is.
 - A container whose children are text and images. Grouping those is the intended use.
 - A control that *is* the accessible element. `<Pressable accessible>` is correct: the focus stop
   and the control are the same node.

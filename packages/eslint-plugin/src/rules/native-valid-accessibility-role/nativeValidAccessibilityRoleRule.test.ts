@@ -129,11 +129,35 @@ tsxRuleTester.run('native-valid-accessibility-role', nativeValidAccessibilityRol
     'const view = <View role={role} />;',
     'const view = <View />;',
     "const view = <View accessibilityRole={'button'} />;",
-    'const view = <View accessibilityRole={`buton`} />;',
     'const view = <View {...props} role="button" />;',
     'const view = <Animated.View /* tappable */ accessibilityRole="button" />;',
+    'const view = <View accessibilityRole={`button`} />;',
+    'const view = <View accessibilityRole={`${kind}button`} />;',
+    'const view = <View accessibilityRole={on ? "button" : null} />;',
+    'const view = <View accessibilityRole={on ? "button" : undefined} />;',
+    'const view = <View accessibilityRole={"buton" as Role} />;',
   ],
   invalid: [
+    ...[
+      '`buton`',
+      '"buton" as const',
+      'on ? "buton" : "button"',
+      'on ? role : `buton`',
+    ]
+      .map((written) => {
+        const testCase = {
+          code: `const view = <View accessibilityRole={${written}} />;`,
+          errors: [{
+            messageId: 'invalidRole' as const,
+            data: {
+              prop: 'accessibilityRole',
+              value: 'buton',
+            },
+          }],
+        };
+
+        return testCase;
+      }),
     {
       code: 'const view = <View accessibilityRole="buton" />;',
       errors: [{

@@ -3,6 +3,8 @@
 import { NO_CHILDREN } from '../constants.ts';
 
 import {
+  isIdentifierNamed,
+  type MaybeNamedNode,
   mustFind,
   type NodeLocation,
   type TypedNode,
@@ -12,15 +14,33 @@ export interface JsxName {
   type: string;
   name?: string | JsxName | undefined;
   namespace?: JsxName | undefined;
+  object?: JsxName | undefined;
   property?: JsxName | undefined;
 }
 
 export type LiteralValue = string | number | boolean | null | undefined;
 
+interface TextValue {
+  cooked?: string | null | undefined;
+}
+
+interface TemplateText {
+  value: TextValue;
+}
+
+interface TypeAnnotation {
+  typeName?: (TypedNode & MaybeNamedNode) | undefined;
+}
+
 export interface JsxExpression {
   type: string;
   value?: LiteralValue;
   name?: string | undefined;
+  operator?: string | undefined;
+  // The operand and type of `x as const`, and the text of a template literal.
+  expression?: JsxExpression | undefined;
+  typeAnnotation?: TypeAnnotation | undefined;
+  quasis?: TemplateText[] | undefined;
   properties?: JsxProperty[] | undefined;
   elements?: (JsxExpression | null)[] | undefined;
   // The branches of `a && <X />` and `a ? <X /> : <Y />`, and the parts of an element or fragment written there.
@@ -82,6 +102,8 @@ interface Attributed {
   attributes: JsxAttributeLike[];
 }
 
+type ElementTest = (element: JsxElement) => boolean;
+
 // React Native maps the ARIA alias onto the legacy name, so a rule must know both.
 export const LABEL_PROPS = ['accessibilityLabel', 'aria-label'] as const;
 
@@ -97,7 +119,7 @@ const TOUCH_HANDLER_PROPS = [
   'onAccessibilityTap',
 ] as const;
 
-export const TOUCHABLE_COMPONENTS = [
+export const TOUCHABLE_COMPONENTS: readonly string[] = [
   'Button',
   'Pressable',
   'Switch',
@@ -108,7 +130,7 @@ export const TOUCHABLE_COMPONENTS = [
   'TouchableNativeFeedback',
   'TouchableOpacity',
   'TouchableWithoutFeedback',
-] as const;
+];
 
 // Not `accessible={false}`: it drops the focus stop and leaves children reachable, which is not hidden.
 const HIDDEN_PROPS = ['aria-hidden', 'accessibilityElementsHidden'] as const;
@@ -170,16 +192,63 @@ const BARE_ATTRIBUTE: JsxAttributeValue = {
   value: true,
 };
 
-// `undefined` where the source does not state it: a runtime value is unreadable rather than absent.
-export const literalValueOf = (attribute: JsxAttribute): LiteralValue => {
-  const value = attribute.value ?? BARE_ATTRIBUTE;
-  const literal = value.type === 'Literal' ? value : value.expression;
+const isConstAssertion = ({ type, typeAnnotation }: JsxExpression): boolean => {
+  const typeName = typeAnnotation?.typeName;
 
-  return literal?.type === 'Literal' ? literal.value : undefined;
+  return type === 'TSAsExpression' && typeName !== undefined && isIdentifierNamed(typeName, 'const');
 };
 
-export const expressionOf = (attribute: JsxAttribute): JsxExpression | undefined => {
-  return attribute.value?.type === 'JSXExpressionContainer' ? attribute.value.expression : undefined;
+const isNull = (expression: JsxExpression): boolean => {
+  return expression.type === 'Literal' && expression.value === null;
+};
+
+// What an expression comes to, as written. A `null` arm of a ternary sets nothing, so it is left out.
+export const outcomesOf = (expression: JsxExpression): JsxExpression[] => {
+  if (isConstAssertion(expression)) {
+    const asserted = mustFind(expression.expression);
+
+    return outcomesOf(asserted);
+  }
+
+  if (expression.type === 'ConditionalExpression') {
+    const arms = [mustFind(expression.consequent), mustFind(expression.alternate)];
+
+    return arms
+      .flatMap(outcomesOf)
+      .filter((outcome) => {
+        return !isNull(outcome);
+      });
+  }
+
+  if (expression.type === 'TemplateLiteral' && expression.quasis?.length === 1) {
+    const [text] = expression.quasis;
+
+    const literal = {
+      type: 'Literal',
+      value: text?.value.cooked,
+    };
+    const outcomes = [literal];
+
+    return outcomes;
+  }
+
+  const outcomes = [expression];
+
+  return outcomes;
+};
+
+export const attributeOutcomesOf = (attribute: JsxAttribute): JsxExpression[] => {
+  const value = attribute.value ?? BARE_ATTRIBUTE;
+  const written = value.type === 'JSXExpressionContainer' ? mustFind(value.expression) : value;
+
+  return outcomesOf(written);
+};
+
+// `undefined` where the source does not state one value: a runtime value is unreadable rather than absent.
+export const literalValueOf = (attribute: JsxAttribute): LiteralValue => {
+  const [outcome, ...others] = attributeOutcomesOf(attribute);
+
+  return outcome?.type === 'Literal' && others.length === 0 ? outcome.value : undefined;
 };
 
 export const keyNameOf = (property: JsxProperty): string | undefined => {
@@ -249,8 +318,12 @@ export const isInteractive = (
   return hasProp(attributes, TOUCH_HANDLER_PROPS);
 };
 
+const includesAll: ElementTest = () => {
+  return true;
+};
+
 // The elements a `{}` can render through `&&`, `||`, `??` and `?:`. A call or a variable is not followed.
-const renderedBy = (expression: JsxExpression | undefined): JsxChild[] => {
+const renderedBy = (expression: JsxExpression | undefined, includes: ElementTest): JsxChild[] => {
   if (expression?.type === 'JSXElement') {
     const element: JsxChild = {
       type: expression.type,
@@ -258,26 +331,26 @@ const renderedBy = (expression: JsxExpression | undefined): JsxChild[] => {
       children: expression.children,
     };
 
-    const subtree = [element, ...descendantElements(element)];
+    const subtree = [element, ...descendantElements(element, includes)];
 
-    return subtree;
+    return includes(element) ? subtree : [];
   }
 
   if (expression?.type === 'JSXFragment') {
     return descendantElements({
       type: expression.type,
       children: expression.children,
-    });
+    }, includes);
   }
 
   if (expression?.type === 'LogicalExpression') {
-    const rendered = [...renderedBy(expression.left), ...renderedBy(expression.right)];
+    const rendered = [...renderedBy(expression.left, includes), ...renderedBy(expression.right, includes)];
 
     return rendered;
   }
 
   if (expression?.type === 'ConditionalExpression') {
-    const rendered = [...renderedBy(expression.consequent), ...renderedBy(expression.alternate)];
+    const rendered = [...renderedBy(expression.consequent, includes), ...renderedBy(expression.alternate, includes)];
 
     return rendered;
   }
@@ -285,32 +358,21 @@ const renderedBy = (expression: JsxExpression | undefined): JsxChild[] => {
   return [];
 };
 
-export const descendantElements = (node: JsxChild | JsxElement): JsxChild[] => {
+// An element `includes` turns down is left out with everything below it.
+export const descendantElements = (
+  node: JsxChild | JsxElement,
+  includes: ElementTest = includesAll,
+): JsxChild[] => {
   return (node.children ?? NO_CHILDREN)
     .flatMap((child) => {
       if (child.type === 'JSXElement') {
-        const subtree = [child, ...descendantElements(child)];
+        const subtree = [child, ...descendantElements(child, includes)];
 
-        return subtree;
+        return includes(child) ? subtree : [];
       }
 
-      return child.type === 'JSXExpressionContainer' ? renderedBy(child.expression) : descendantElements(child);
-    });
-};
-
-// Generous on purpose: assuming an expression renders text costs a missed report, not a false one.
-export const hasTextContent = (node: JsxChild | JsxElement): boolean => {
-  return (node.children ?? NO_CHILDREN)
-    .some((child) => {
-      if (child.type === 'JSXText') {
-        return (child.value ?? '').trim() !== '';
-      }
-
-      // A container always holds an expression, `{}` included as JSXEmptyExpression.
-      if (child.type === 'JSXExpressionContainer') {
-        return mustFind(child.expression).type !== 'JSXEmptyExpression';
-      }
-
-      return hasTextContent(child);
+      return child.type === 'JSXExpressionContainer'
+        ? renderedBy(child.expression, includes)
+        : descendantElements(child, includes);
     });
 };

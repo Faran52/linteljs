@@ -4,7 +4,10 @@ import {
   elementAttributesOf,
   elementNameOf,
   findProp,
+  hasProp,
+  isHidden,
   isInteractive,
+  type JsxElement,
   literalValueOf,
   openingOf,
   TOUCHABLE_COMPONENTS,
@@ -20,6 +23,12 @@ import type { Rule } from 'eslint';
 interface Options {
   components: string[];
 }
+
+const isAnnounced = (element: JsxElement): boolean => {
+  const attributes = elementAttributesOf(element);
+
+  return !isHidden(attributes);
+};
 
 export const nativeNoNestedTouchables = createRule('native-no-nested-touchables', {
   meta: {
@@ -53,14 +62,20 @@ export const nativeNoNestedTouchables = createRule('native-no-nested-touchables'
     const visitors: Rule.RuleListener = {
       JSXElement: (node: RuleNode) => {
         const element = asElement(node);
-        const accessible = findProp(elementAttributesOf(element), ['accessible']);
+        const attributes = elementAttributesOf(element);
+        const accessible = findProp(attributes, ['accessible']);
 
         // A value computed at runtime may be false, and reporting needs certainty.
         if (!accessible || literalValueOf(accessible) !== true) {
           return;
         }
 
-        const nested = descendantElements(element)
+        // The actions put the inner controls back within a screen reader's reach.
+        if (hasProp(attributes, ['accessibilityActions']) && hasProp(attributes, ['onAccessibilityAction'])) {
+          return;
+        }
+
+        const nested = descendantElements(element, isAnnounced)
           .find((descendant) => {
             return isInteractive(descendant, touchables);
           });

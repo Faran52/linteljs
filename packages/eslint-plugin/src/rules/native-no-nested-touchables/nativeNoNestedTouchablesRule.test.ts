@@ -29,8 +29,31 @@ tsxRuleTester.run('native-no-nested-touchables', nativeNoNestedTouchables, {
       code: 'const view = <View accessible><CustomButton /></View>;',
       options: [{ components: [] }],
     },
+    'const view = <View accessible accessibilityActions={actions} onAccessibilityAction={act}><Pressable /></View>;',
+    'const view = <View accessible><Pressable aria-hidden /></View>;',
+    'const view = <View accessible><View aria-hidden={hidden}><Pressable /></View></View>;',
+    'const view = <View accessible>{show && <View aria-hidden><Pressable /></View>}</View>;',
+    'const view = <View accessible>{show && <><Pressable aria-hidden /></>}</View>;',
+    'const view = <View accessible={on ? true : false}><Pressable /></View>;',
   ],
   invalid: [
+    ...[
+      '<View accessible accessibilityActions={actions}><Pressable /></View>',
+      '<View accessible onAccessibilityAction={act}><Pressable /></View>',
+      '<View accessible><Text aria-hidden>Jane</Text><Pressable /></View>',
+      '<View accessible={true as const}><Pressable /></View>',
+    ]
+      .map((jsx) => {
+        const testCase = {
+          code: `const view = ${jsx};`,
+          errors: [{
+            messageId: 'nestedTouchable' as const,
+            data: { name: 'Pressable' },
+          }],
+        };
+
+        return testCase;
+      }),
     ...[
       '{show && <Pressable accessibilityLabel="Save" />}',
       '{show ? <Text>a</Text> : <Pressable accessibilityLabel="Save" />}',

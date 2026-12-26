@@ -23,16 +23,35 @@ tsxRuleTester.run('native-valid-accessibility-actions', nativeValidAccessibility
     "const view = <View accessibilityActions={[{ [key]: 'mute' }]} onAccessibilityAction={handle} />;",
     "const view = <View accessibilityActions={[{ 'name': 'activate' }]} onAccessibilityAction={handle} />;",
     "const view = <View accessibilityActions={[{ name: 'mute', 'label': 'Mute' }]} onAccessibilityAction={handle} />;",
-    'const view = <View accessibilityActions={[{ name: `mute` }]} onAccessibilityAction={handle} />;',
     'const view = <View accessibilityActions={[{ name }]} onAccessibilityAction={handle} />;',
     "const view = <View accessibilityActions={[{ name: 'mute' } as Action]} onAccessibilityAction={handle} />;",
-    "const view = <View accessibilityActions={[{ name: 'mute' as const }]} onAccessibilityAction={handle} />;",
     'const view = <View accessibilityActions={[] as Action[]} onAccessibilityAction={handle} />;',
     "const view = <View accessibilityActions={[/* first */ { name: 'activate' }]} onAccessibilityAction={handle} />;",
     "const view = <Animated.View accessibilityActions={[{ name: 'activate' }]} onAccessibilityAction={handle} />;",
     "const view = <View onAccessibilityAction={handle} accessibilityActions={[{ name: 'activate' }]} />;",
+    'const view = <View accessibilityActions={on ? [{ name: `activate` }] : null} onAccessibilityAction={handle} />;',
   ],
   invalid: [
+    ...[
+      '[{ name: `mute` }]',
+      '[{ name: "mute" as const }]',
+      '[{ name: on ? "mute" : "activate" }]',
+      '[{ name: "mute" }] as const',
+      '[{ name: "mute" } as const]',
+      'on ? [{ name: "mute" }] : actions',
+      '[on ? { name: "mute" } : { name: "activate" }]',
+    ]
+      .map((written) => {
+        const testCase = {
+          code: `const view = <View accessibilityActions={${written}} onAccessibilityAction={handle} />;`,
+          errors: [{
+            messageId: 'customActionNeedsLabel' as const,
+            data: { name: 'mute' },
+          }],
+        };
+
+        return testCase;
+      }),
     {
       code: "const view = <View accessibilityActions={[{ name: 'activate' }]} />;",
       errors: [{ messageId: 'actionsNeedHandler' }],

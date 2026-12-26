@@ -62,7 +62,7 @@ None.
 ## What it leaves alone
 
 - A state computed at runtime. `accessibilityState={state}` and `{{ disabled: isDisabled }}` are
-  the caller's to get right; only a value written down is judged.
+  the caller's to get right; only a value written down is judged, in each arm of a ternary too.
 - A key behind a spread or a computed name. `{{ ...base }}` and `{{ [key]: true }}` name nothing
   this rule can check.
 - Whether the state is *true*. Saying `disabled` when the control is enabled is a bug this rule

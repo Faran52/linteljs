@@ -11,7 +11,11 @@ export interface ParsedSnippet {
   lastNode: (type: string) => RuleNode;
 }
 
-export const sourceCodeFrom = (code: string, parser?: Parser): ParsedSnippet => {
+export const sourceCodeFrom = (
+  code: string,
+  parser?: Parser,
+  parserOptions: Linter.ParserOptions = {},
+): ParsedSnippet => {
   const linter = new Linter();
   const nodes: RuleNode[] = [];
   let captured: SourceCode | undefined;
@@ -38,6 +42,7 @@ export const sourceCodeFrom = (code: string, parser?: Parser): ParsedSnippet => 
         ecmaVersion: 'latest',
         sourceType: 'module',
         ...parser === undefined ? {} : { parser },
+        parserOptions,
       },
       rules: { 'probe/capture': 'error' },
     },

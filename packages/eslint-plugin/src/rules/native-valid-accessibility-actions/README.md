@@ -71,7 +71,7 @@ None.
 - An element with a spread. `{...props}` may carry either half, so an unpaired one is not yet a
   missing one.
 - An array or a name computed at runtime. `accessibilityActions={actions}` and
-  `{ name: chosen }` cannot be read here.
+  `{ name: chosen }` cannot be read here. Each arm of a ternary is read where it is written out.
 - The entries a spread inside the array carries. `[...base]` is not empty, and the entries written
   beside the spread are still checked.
 - A missing name or label in an entry with a spread or a computed key. `{ ...base }` and

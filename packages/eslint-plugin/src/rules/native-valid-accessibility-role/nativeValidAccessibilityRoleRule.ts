@@ -1,7 +1,7 @@
 import {
+  attributeOutcomesOf,
   attributesOf,
   findProp,
-  literalValueOf,
 } from '../../utils/jsxUtils.ts';
 import { createRule, type RuleNode } from '../../utils/ruleUtils.ts';
 
@@ -150,26 +150,24 @@ export const nativeValidAccessibilityRole = createRule('native-valid-accessibili
             continue;
           }
 
-          const value = literalValueOf(attribute);
+          for (const { type, value } of attributeOutcomesOf(attribute)) {
+            // A value computed at runtime is unreadable rather than wrong. Compared rather than looked up, so a
+            // non-string literal matches nothing.
+            const isValid = type !== 'Literal' || valid
+              .some((role) => {
+                return role === value;
+              });
 
-          // A value computed at runtime is unreadable rather than wrong.
-          if (value === undefined) {
-            continue;
-          }
-
-          // Compared rather than looked up, so a non-string literal matches nothing.
-          if (!valid
-            .some((role) => {
-              return role === value;
-            })) {
-            context.report({
-              node,
-              messageId: 'invalidRole',
-              data: {
-                prop,
-                value: String(value),
-              },
-            });
+            if (!isValid) {
+              context.report({
+                node,
+                messageId: 'invalidRole',
+                data: {
+                  prop,
+                  value: String(value),
+                },
+              });
+            }
           }
         }
       },

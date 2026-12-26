@@ -37,6 +37,10 @@ export interface NamedNode {
   name: string;
 }
 
+export interface MaybeNamedNode {
+  name?: string | undefined;
+}
+
 interface MemberExpressionMatch {
   type: 'MemberExpression';
 }
@@ -64,7 +68,7 @@ export const isDirective = (node: object): boolean => {
   return 'directive' in node && typeof node.directive === 'string';
 };
 
-export const isIdentifierNamed = (node: TypedNode & Partial<NamedNode>, name: string): boolean => {
+export const isIdentifierNamed = (node: TypedNode & MaybeNamedNode, name: string): boolean => {
   return node.type === 'Identifier' && node.name === name;
 };
 

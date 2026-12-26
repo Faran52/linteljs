@@ -6,21 +6,21 @@ import {
 
 import {
   asElement,
+  attributeOutcomesOf,
   attributesOf,
   descendantElements,
   elementAttributesOf,
   elementNameOf,
   elementsOf,
-  expressionOf,
   findProp,
   hasProp,
   hasSpread,
-  hasTextContent,
   isHidden,
   isInteractive,
   keyNameOf,
   literalValueOf,
   openingOf,
+  outcomesOf,
   propertiesOf,
 } from './jsxUtils.ts';
 
@@ -208,39 +208,101 @@ describe('literalValueOf', () => {
   });
 });
 
-describe('expressionOf', () => {
-  it('answers the expression inside the braces', () => {
-    const expression = { type: 'ObjectExpression' };
+describe('outcomesOf', () => {
+  const no = {
+    type: 'Literal',
+    value: 'no',
+  };
+  const yes = {
+    type: 'Literal',
+    value: 'yes',
+  };
+  const nothing = {
+    type: 'Literal',
+    value: null,
+  };
 
-    const found = expressionOf({
+  it('reads both arms of a ternary, nested ones included, less a null arm', () => {
+    const nested = {
+      type: 'ConditionalExpression',
+      consequent: nothing,
+      alternate: yes,
+    };
+    const outcomes = outcomesOf({
+      type: 'ConditionalExpression',
+      consequent: no,
+      alternate: nested,
+    });
+
+    const expected = [no, yes];
+    expect(outcomes).toEqual(expected);
+  });
+
+  it('reads through `as const` and through no other type', () => {
+    const constant = {
+      type: 'TSAsExpression',
+      expression: yes,
+      typeAnnotation: {
+        typeName: {
+          type: 'Identifier',
+          name: 'const',
+        },
+      },
+    };
+    const cast = {
+      type: 'TSAsExpression',
+      expression: yes,
+      typeAnnotation: {},
+    };
+
+    const constantOutcomes = outcomesOf(constant);
+    const castOutcomes = outcomesOf(cast);
+    expect(constantOutcomes).toEqual([yes]);
+    expect(castOutcomes).toEqual([cast]);
+  });
+
+  it('reads a template literal with nothing computed in it as its text', () => {
+    const text = { value: { cooked: 'yes' } };
+    const computed = {
+      type: 'TemplateLiteral',
+      quasis: [text, text],
+    };
+
+    const fixedOutcomes = outcomesOf({
+      type: 'TemplateLiteral',
+      quasis: [text],
+    });
+    const computedOutcomes = outcomesOf(computed);
+    expect(fixedOutcomes).toEqual([yes]);
+    expect(computedOutcomes).toEqual([computed]);
+  });
+
+  it('keeps a null that is the whole value', () => {
+    const outcomes = outcomesOf(nothing);
+    expect(outcomes).toEqual([nothing]);
+  });
+
+  it('reads an attribute of two values as no one literal', () => {
+    const attribute = {
       type: 'JSXAttribute',
       name: {
         type: 'JSXIdentifier',
-        name: 'accessibilityState',
+        name: 'accessible',
       },
       value: {
         type: 'JSXExpressionContainer',
-        expression,
+        expression: {
+          type: 'ConditionalExpression',
+          consequent: yes,
+          alternate: no,
+        },
       },
-    });
+    } as const;
 
-    expect(found).toBe(expression);
-  });
-
-  it('answers undefined when the value is not in braces', () => {
-    const expression = expressionOf({
-      type: 'JSXAttribute',
-      name: {
-        type: 'JSXIdentifier',
-        name: 'accessibilityState',
-      },
-      value: {
-        type: 'Literal',
-        value: 'disabled',
-      },
-    });
-
-    expect(expression).toBeUndefined();
+    const outcomes = attributeOutcomesOf(attribute);
+    const literal = literalValueOf(attribute);
+    expect(outcomes).toEqual([yes, no]);
+    expect(literal).toBeUndefined();
   });
 });
 
@@ -400,6 +462,32 @@ describe('descendantElements', () => {
 });
 
 describe('descendantElements through an expression', () => {
+  it('leaves out an element the test turns down, with everything below it', () => {
+    const kept = { type: 'JSXElement' };
+    const dropped = {
+      type: 'JSXElement',
+      openingElement: {},
+      children: [kept],
+    };
+    const container = {
+      type: 'JSXExpressionContainer',
+      expression: dropped,
+    };
+    const parent = {
+      type: 'JSXElement',
+      children: [
+        dropped,
+        container,
+        kept,
+      ],
+    };
+
+    const descendants = descendantElements(parent, ({ openingElement }) => {
+      return openingElement === undefined;
+    });
+    expect(descendants).toEqual([kept]);
+  });
+
   it('follows the branches of a logical or conditional expression, and nothing else', () => {
     const left = { type: 'JSXElement' };
     const right = { type: 'JSXElement' };
@@ -487,66 +575,5 @@ describe('isInteractive', () => {
 
     const actual = isInteractive(element, ['Pressable']);
     expect(actual).toBe(true);
-  });
-});
-
-describe('hasTextContent', () => {
-  it('reads an element with no children as silent', () => {
-    const actual = hasTextContent({ type: 'JSXElement' });
-    expect(actual).toBe(false);
-  });
-
-  it('reads a text child carrying no text as silent', () => {
-    const hasText = hasTextContent({
-      type: 'JSXElement',
-      children: [{ type: 'JSXText' }],
-    });
-
-    expect(hasText).toBe(false);
-  });
-
-  it.each([
-    [
-      'visible words',
-      [{
-        type: 'JSXText',
-        value: 'Save',
-      }],
-      true,
-    ],
-    [
-      'an expression',
-      [{
-        type: 'JSXExpressionContainer',
-        expression: { type: 'Identifier' },
-      }],
-      true,
-    ],
-    [
-      'an empty expression',
-      [{
-        type: 'JSXExpressionContainer',
-        expression: { type: 'JSXEmptyExpression' },
-      }],
-      false,
-    ],
-    [
-      'words inside a nested element',
-      [{
-        type: 'JSXElement',
-        children: [{
-          type: 'JSXText',
-          value: 'Save',
-        }],
-      }],
-      true,
-    ],
-  ])('reads %s', (_label, children, text) => {
-    const hasText = hasTextContent({
-      type: 'JSXElement',
-      children,
-    });
-
-    expect(hasText).toBe(text);
   });
 });

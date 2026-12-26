@@ -5,12 +5,9 @@ import {
   findProp,
   hasProp,
   hasSpread,
-  hasTextContent,
   HINT_PROPS,
   isHidden,
-  isInteractive,
   LABEL_PROPS,
-  LABELLED_BY_PROPS,
   literalValueOf,
   openingOf,
   TOUCHABLE_COMPONENTS,
@@ -21,18 +18,18 @@ import {
   type RuleNode,
 } from '../../utils/ruleUtils.ts';
 
+import {
+  hasName,
+  hasNameInside,
+  isEmptyLabel,
+  nativeNameOf,
+} from './utils/nameUtils.ts';
+
 import type { Rule } from 'eslint';
 
 interface Options {
   components: string[];
 }
-
-// React Native's `Button` builds its label from `title`, so a titled button is named even with no label prop.
-const NAME_PROPS = [
-  ...LABEL_PROPS,
-  ...LABELLED_BY_PROPS,
-  'title',
-] as const;
 
 export const nativeAccessibleName = createRule('native-accessible-name', {
   meta: {
@@ -63,23 +60,34 @@ export const nativeAccessibleName = createRule('native-accessible-name', {
     }],
   },
   create: (context) => {
-    const { components } = optionsOf<Options>(context);
-    const touchables = components === undefined ? TOUCHABLE_COMPONENTS : [...TOUCHABLE_COMPONENTS, ...components];
+    const { components = [] } = optionsOf<Options>(context);
 
     const visitors: Rule.RuleListener = {
       JSXElement: (node: RuleNode) => {
         const element = asElement(node);
-        const opening = openingOf(element);
+        const { name } = openingOf(element);
+        const scope = context.sourceCode.getScope(node);
+        const nativeName = nativeNameOf(scope, name);
+        const writtenName = elementNameOf(name);
+        const isListed = components.includes(writtenName);
+
+        // Any other component may set its name inside, where this rule cannot see.
+        if (nativeName === undefined && !isListed) {
+          return;
+        }
+
         const attributes = elementAttributesOf(element);
+        const accessible = findProp(attributes, ['accessible']);
+        const isUnannounced = isHidden(attributes) || (accessible && literalValueOf(accessible) === false);
 
         // The name may arrive through the spread, so nothing here can be called missing.
-        if (hasSpread(attributes) || isHidden(attributes)) {
+        if (hasSpread(attributes) || isUnannounced) {
           return;
         }
 
         const label = findProp(attributes, LABEL_PROPS);
 
-        if (label && literalValueOf(label) === '') {
+        if (label && isEmptyLabel(label)) {
           context.report({
             node,
             messageId: 'emptyName',
@@ -88,7 +96,8 @@ export const nativeAccessibleName = createRule('native-accessible-name', {
           return;
         }
 
-        if (hasProp(attributes, NAME_PROPS)) {
+        // React Native builds a missing label from the text and labels underneath.
+        if (hasName(attributes) || hasNameInside(element)) {
           return;
         }
 
@@ -101,16 +110,13 @@ export const nativeAccessibleName = createRule('native-accessible-name', {
           return;
         }
 
-        // React Native builds a missing label from the Text nodes underneath.
-        if (!isInteractive(element, touchables) || hasTextContent(element)) {
-          return;
+        if (isListed || (nativeName !== undefined && TOUCHABLE_COMPONENTS.includes(nativeName))) {
+          context.report({
+            node,
+            messageId: 'interactiveNeedsName',
+            data: { name: writtenName },
+          });
         }
-
-        context.report({
-          node,
-          messageId: 'interactiveNeedsName',
-          data: { name: elementNameOf(opening.name) },
-        });
       },
     };
 

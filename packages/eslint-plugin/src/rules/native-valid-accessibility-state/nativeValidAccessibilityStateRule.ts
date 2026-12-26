@@ -1,9 +1,10 @@
 import {
+  attributeOutcomesOf,
   attributesOf,
-  expressionOf,
   findProp,
   type JsxProperty,
   keyNameOf,
+  outcomesOf,
   propertiesOf,
 } from '../../utils/jsxUtils.ts';
 import {
@@ -23,7 +24,11 @@ const STATE_KEYS = [
   'selected',
 ];
 
-const NOT_OBJECT_TYPES = ['Literal', 'ArrayExpression'];
+const NOT_OBJECT_TYPES = [
+  'ArrayExpression',
+  'JSXElement',
+  'Literal',
+];
 
 export const nativeValidAccessibilityState = createRule('native-valid-accessibility-state', {
   meta: {
@@ -61,29 +66,24 @@ export const nativeValidAccessibilityState = createRule('native-valid-accessibil
 
       const written = mustFind(property.value);
 
-      if (written.type !== 'Literal') {
-        return;
-      }
+      for (const { type, value } of outcomesOf(written)) {
+        if (type !== 'Literal' || typeof value === 'boolean') {
+          continue;
+        }
 
-      const { value } = written;
-
-      if (key === 'checked') {
-        if (typeof value !== 'boolean' && value !== 'mixed') {
+        if (key !== 'checked') {
+          context.report({
+            node,
+            messageId: 'badStateValue',
+            data: { key },
+          });
+        }
+        else if (value !== 'mixed') {
           context.report({
             node,
             messageId: 'badCheckedValue',
           });
         }
-
-        return;
-      }
-
-      if (typeof value !== 'boolean') {
-        context.report({
-          node,
-          messageId: 'badStateValue',
-          data: { key },
-        });
       }
     };
 
@@ -95,19 +95,17 @@ export const nativeValidAccessibilityState = createRule('native-valid-accessibil
           return;
         }
 
-        const expression = expressionOf(attribute);
+        for (const state of attributeOutcomesOf(attribute)) {
+          if (NOT_OBJECT_TYPES.includes(state.type)) {
+            context.report({
+              node,
+              messageId: 'notAnObject',
+            });
+          }
 
-        if (!expression || NOT_OBJECT_TYPES.includes(expression.type)) {
-          context.report({
-            node,
-            messageId: 'notAnObject',
-          });
-
-          return;
-        }
-
-        for (const property of propertiesOf(expression)) {
-          reportProperty(node, property);
+          for (const property of propertiesOf(state)) {
+            reportProperty(node, property);
+          }
         }
       },
     };

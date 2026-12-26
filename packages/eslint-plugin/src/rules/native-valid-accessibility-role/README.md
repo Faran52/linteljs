@@ -69,7 +69,7 @@ None.
 ## What it leaves alone
 
 - A value computed at runtime. `accessibilityRole={role}` is unreadable here rather than wrong,
-  and reporting it would be a guess.
+  and reporting it would be a guess. Each value of a ternary is read, and a `null` there sets no role.
 - Whether a role is *right* for the element. `accessibilityRole="header"` on a button is valid
   and wrong, and no linter can tell.
 - A missing role. An unnamed control is

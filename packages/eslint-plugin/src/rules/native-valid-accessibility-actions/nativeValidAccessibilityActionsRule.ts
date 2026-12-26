@@ -1,11 +1,12 @@
 import {
+  attributeOutcomesOf,
   attributesOf,
   elementsOf,
-  expressionOf,
   findProp,
   hasSpread,
   type JsxExpression,
   keyNameOf,
+  outcomesOf,
   propertiesOf,
 } from '../../utils/jsxUtils.ts';
 import {
@@ -28,7 +29,11 @@ const STANDARD_ACTIONS = [
 
 const ACTION_KEYS = ['name', 'label'];
 
-const NOT_ARRAY_TYPES = ['Literal', 'ObjectExpression'];
+const NOT_ARRAY_TYPES = [
+  'JSXElement',
+  'Literal',
+  'ObjectExpression',
+];
 
 export const nativeValidAccessibilityActions = createRule('native-valid-accessibility-actions', {
   meta: {
@@ -83,18 +88,54 @@ export const nativeValidAccessibilityActions = createRule('native-valid-accessib
         return;
       }
 
-      const { value } = mustFind(named.value);
-
-      if (typeof value !== 'string') {
+      if (keys.includes('label')) {
         return;
       }
 
-      if (!STANDARD_ACTIONS.includes(value) && !keys.includes('label')) {
+      const written = mustFind(named.value);
+
+      for (const { value } of outcomesOf(written)) {
+        if (typeof value === 'string' && !STANDARD_ACTIONS.includes(value)) {
+          context.report({
+            node,
+            messageId: 'customActionNeedsLabel',
+            data: { name: value },
+          });
+        }
+      }
+    };
+
+    const reportActions = (node: RuleNode, actions: JsxExpression): void => {
+      if (NOT_ARRAY_TYPES.includes(actions.type)) {
         context.report({
           node,
-          messageId: 'customActionNeedsLabel',
-          data: { name: value },
+          messageId: 'notAnArray',
         });
+
+        return;
+      }
+
+      if (actions.type !== 'ArrayExpression') {
+        return;
+      }
+
+      const elements = elementsOf(actions);
+
+      if (elements.length === 0) {
+        context.report({
+          node,
+          messageId: 'emptyActions',
+        });
+      }
+
+      for (const element of elements) {
+        const entries = element ? outcomesOf(element) : [];
+
+        for (const entry of entries) {
+          if (entry.type === 'ObjectExpression') {
+            reportAction(node, entry);
+          }
+        }
       }
     };
 
@@ -118,36 +159,8 @@ export const nativeValidAccessibilityActions = createRule('native-valid-accessib
           return;
         }
 
-        const expression = expressionOf(actions);
-
-        if (!expression || NOT_ARRAY_TYPES.includes(expression.type)) {
-          context.report({
-            node,
-            messageId: 'notAnArray',
-          });
-
-          return;
-        }
-
-        if (expression.type !== 'ArrayExpression') {
-          return;
-        }
-
-        const elements = elementsOf(expression);
-
-        if (elements.length === 0) {
-          context.report({
-            node,
-            messageId: 'emptyActions',
-          });
-
-          return;
-        }
-
-        for (const element of elements) {
-          if (element?.type === 'ObjectExpression') {
-            reportAction(node, element);
-          }
+        for (const outcome of attributeOutcomesOf(actions)) {
+          reportActions(node, outcome);
         }
       },
     };
