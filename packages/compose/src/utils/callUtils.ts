@@ -528,8 +528,8 @@ const tableOf = (
   return table;
 };
 
-// What a table evaluates as it is made, less the value of the member read.
-const partsBeside = (table: ts.ObjectLiteralExpression, value: ts.Expression): ts.Expression[] => {
+// What a table evaluates as it is made.
+const partsOf = (table: ts.ObjectLiteralExpression): ts.Expression[] => {
   return table.properties
     .flatMap((property) => {
       const key = property.name !== undefined && ts.isComputedPropertyName(property.name)
@@ -539,9 +539,6 @@ const partsBeside = (table: ts.ObjectLiteralExpression, value: ts.Expression): t
       const own = ts.isPropertyAssignment(property) ? [property.initializer] : [];
 
       return key.concat(spread, own);
-    })
-    .filter((part) => {
-      return !isWithin(value, part);
     });
 };
 
@@ -589,10 +586,9 @@ const freshCheck = (sources: Sources, value: ts.Expression, site: ts.Node): void
 const besideCheck = (
   proof: Proof,
   table: ts.ObjectLiteralExpression,
-  value: ts.Expression,
   access: ts.PropertyAccessExpression,
 ): void => {
-  for (const part of partsBeside(table, value)) {
+  for (const part of partsOf(table)) {
     pureCheck(proof, part, refusal(access, 'A member beside the one read must have no effect'));
   }
 };
@@ -637,7 +633,7 @@ export const inlineMember = (
     }
 
     syncCheck(value);
-    besideCheck(proof, table, value, access);
+    besideCheck(proof, table, access);
 
     const answer = calledWith(checker, sources, value, call);
 
@@ -645,7 +641,7 @@ export const inlineMember = (
   }
 
   pureCheck(proof, value, refusal(access, 'A member read as a value must have no effect'));
-  besideCheck(proof, table, value, access);
+  besideCheck(proof, table, access);
   landedCheck(checker, sources, value, value, access);
   freshCheck(sources, value, access);
   loadedCheck(proof, value, access);

@@ -877,6 +877,21 @@ describe('kindOf, for an imported name', () => {
     const kind = assignment && kindOf(proof, assignment.right);
     expect(kind).toBe(expected);
   });
+
+  it('reads a parameter that shadows the import as stable', () => {
+    const base = "import { live } from 'lib';\n\nconst fill = (live: number) => {\n  y = live;\n};\n";
+    const sources = sourcesOf(base, {}, {}, NO_TRUST);
+    const file = parse(sources.body);
+    const proof: Proof = {
+      checker: scopeOf(file, sources.modules, sources.held),
+      sources,
+      given: new Map(),
+    };
+    const [assignment] = collect(file, ts.isBinaryExpression);
+    const kind = assignment && kindOf(proof, assignment.right);
+
+    expect(kind).toBe('stable');
+  });
 });
 
 describe('inlineValue and inlineMember, for a value read twice', () => {
@@ -993,6 +1008,12 @@ describe('inlineValue and inlineMember, for a value that reads an import', () =>
   it.each([
     [
       'y = x; hit();',
+      'export const x = live;\n',
+      [],
+      ['live'],
+    ],
+    [
+      'y = flag ? x : 0;',
       'export const x = live;\n',
       [],
       ['live'],
