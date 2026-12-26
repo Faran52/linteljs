@@ -284,8 +284,8 @@ project.
 banned git operations, warn when ESLint runs without `--fix`, check each file an agent writes for banned
 patterns, and deny an edit to a file whose first line marks it generated. The hooks inspect commands, never run them.
 In Claude Code a commit is held until the project's `check`
-has passed on the work tree it would commit: run on its own, after a leading `cd <dir> &&`, or redirected to a
-file outside the work tree (`check > /tmp/check.log 2>&1`), never piped or chained; a change only to `.md` files
+has passed on the work tree it would commit: run at the repository root, on its own, after a leading `cd <dir> &&`, or redirected to a
+file outside the work tree (`check > /tmp/check.log 2>&1`), never piped or chained; one project's `check` never counts; a change only to `.md` files
 needs none. Until then the commit asks you, and you can allow that one commit; a session with nobody to answer
 (`claude -p`) is refused. A run moved to the background never counts as a pass. With `LINTELJS_GATE_WORKTREES=off` in the settings
 `env`, a commit in a linked git worktree is not held, and the check runs once before the merge. The plugin's mod tells you once

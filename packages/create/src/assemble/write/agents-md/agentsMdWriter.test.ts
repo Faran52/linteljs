@@ -60,7 +60,7 @@ describe('agentsMdWriter', () => {
 - Before a change, follow \`plugins/linteljs/skills/linteljs/SKILL.md\`: it names the rule file for that
   kind of change.
 - Read \`package.json\` for exact scripts and dependency versions.
-- Run \`npm run check\` before declaring implementation work complete.
+- Run \`npm run check\` at the repository root before declaring implementation work complete.
 - Run it alone or redirected out of the work tree (\`npm run check > /tmp/check.log 2>&1\`), never piped or chained.
   Leading \`NAME=value\` assignments are fine.
 - Never edit a file whose first line marks it generated.
@@ -143,7 +143,7 @@ Each has its own \`AGENTS.md\` naming its rule files.
 # web
 
 - Kind: app on vite-react, in \`apps/web\`.
-- \`pnpm check\` run here checks this project alone; run at the repository root, every project.
+- \`pnpm check\` run here checks this project alone; before a commit, run it at the repository root.
 - Its rule files, in \`plugins/linteljs/skills/linteljs/references/\` at the repository root:
   - \`type-standards.md\`
   - \`repo-structure.react.md\`

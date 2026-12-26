@@ -318,6 +318,43 @@ const commandOf = (words: string[]): string => {
   return run.join(' ');
 };
 
+// A manager runs the script of the nearest package.json, so below another one than the root's it runs that project's.
+const runsAtRoot = async (system: HookSystem, project: Project, cwd: string): Promise<boolean> => {
+  const paths = await attempt(() => {
+    return system.git(cwd, [
+      'rev-parse',
+      '--show-toplevel',
+      '--show-prefix',
+    ]);
+  });
+
+  // At the root git's trimmed output has no prefix line.
+  if (paths === project.root) {
+    return true;
+  }
+
+  if (paths?.startsWith(`${project.root}\n`) !== true) {
+    return false;
+  }
+
+  const folders = paths
+    .slice(project.root.length + 1)
+    .replace(/\/$/u, '')
+    .split('/');
+  let directory = project.root;
+
+  for (const folder of folders) {
+    directory = system.join(directory, folder);
+    const isProject = await system.exists(system.join(directory, 'package.json'));
+
+    if (isProject) {
+      return false;
+    }
+  }
+
+  return true;
+};
+
 // The check alone counts, its output redirected or not, after leading environment assignments and a leading
 // `cd <dir> &&`, or none: a pipe hides its exit status, and any other chain adds to it.
 const checkProjectOf = async (system: HookSystem, payload: object): Promise<Project | undefined> => {
@@ -325,11 +362,12 @@ const checkProjectOf = async (system: HookSystem, payload: object): Promise<Proj
   const project = located === undefined ? undefined : await projectOf(system, located.cwd);
   const command = located?.words === undefined ? undefined : commandOf(located.words);
 
-  if (project === undefined) {
+  if (located === undefined || project === undefined) {
     return undefined;
   }
 
-  const ran = command === checkOf(project) || command === `${project.manager} run check`;
+  const isCheck = command === checkOf(project) || command === `${project.manager} run check`;
+  const ran = isCheck && await runsAtRoot(system, project, located.cwd);
 
   return ran ? project : undefined;
 };
@@ -468,7 +506,7 @@ const unheld = async (system: HookSystem, project: Project): Promise<boolean> =>
   return project.linked && worktrees === 'off';
 };
 
-const heldReason = async (system: HookSystem, project: Project): Promise<string | undefined> => {
+const heldReason = async (system: HookSystem, project: Project, cwd: string): Promise<string | undefined> => {
   const isUnheld = await unheld(system, project);
 
   if (isUnheld) {
@@ -484,12 +522,15 @@ const heldReason = async (system: HookSystem, project: Project): Promise<string 
 
   const check = checkOf(project);
   const result = last?.result ?? 'none';
+  const atRoot = await runsAtRoot(system, project, cwd);
+  const run = atRoot ? check : `cd "${project.root}" && ${check}`;
+  const alone = atRoot ? '' : ' A run in one project of a workspace checks that project alone, so it is not counted.';
 
   return `Commit held: \`${check}\` has not passed on these files (${WHY[result]}). Allowing this commit skips `
-    + `the check. To pass it instead, run \`${check}\` on its own, or with its output redirected to a file outside `
-    + `the work tree (\`${check} > /tmp/check.log 2>&1\`), and commit once it passes, from the work tree or after `
+    + `the check. To pass it instead, run \`${run}\` on its own, or with its output redirected to a file outside `
+    + `the work tree (\`${run} > /tmp/check.log 2>&1\`), and commit once it passes, from the work tree or after `
     + '`cd <dir> &&`, with leading `NAME=value` assignments or none. A run piped into another command or chained '
-    + 'with one is not counted: its exit status is not the check\'s.';
+    + `with one is not counted: its exit status is not the check's.${alone}`;
 };
 
 export const commitGateReason = async (system: HookSystem, payload: object): Promise<string | undefined> => {
@@ -499,9 +540,11 @@ export const commitGateReason = async (system: HookSystem, payload: object): Pro
     return undefined;
   }
 
+  const cwd = cwdOf(system, payload);
+
   for (const options of located.commands.map(commitOptionsOf)) {
     const project = options === undefined ? undefined : await projectOf(system, gitCwdOf(system, options, located.cwd));
-    const reason = project === undefined ? undefined : await heldReason(system, project);
+    const reason = project === undefined ? undefined : await heldReason(system, project, cwd);
 
     if (reason !== undefined) {
       return reason;

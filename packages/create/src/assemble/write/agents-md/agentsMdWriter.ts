@@ -71,7 +71,7 @@ const projectLineOf = ({ dir, answers }: RuleProject): string => {
 const projectFactsOf = (facts: AgentsMdFacts, { dir, answers }: RuleProject): string => {
   const check = `${RUN_PREFIX[facts.manager]} check`;
   const checks = hasScript(facts, dir, 'check')
-    ? [`- \`${check}\` run here checks this project alone; run at the repository root, every project.`]
+    ? [`- \`${check}\` run here checks this project alone; before a commit, run it at the repository root.`]
     : [];
   const rules = ruleGroupsOf(facts.projects)
     .filter(({ projects }) => {

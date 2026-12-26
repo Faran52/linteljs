@@ -1123,7 +1123,10 @@ that documents no ask (Gemini CLI) gets a denial from `hostUtils.ts`. The tree j
 untracked included, snapshot as a tree object from a scratch index when the check starts, so a change mid-run
 leaves the pass stale. Only the check itself counts, alone or redirected to a file outside the tree: a pipe hides
 its status and a chain adds to it. A leading `cd <dir> &&` and leading literal `NAME=value` assignments count; a
-wrapper does not. The project judged is the one the command runs in (`cd`, `git -C`), not the session's. The record
+wrapper does not. In a workspace only the root's `check` counts: a manager runs the script of the nearest
+`package.json`, so a run below another one checked one project, not the ones that use it, nor the root's own steps, and
+says nothing; so does a run through a manager's own flag (`--filter`, `-C`, `-w`, `workspace`). The project judged
+is the one the command runs in (`cd`, `git -C`), not the session's. The record
 lives at `git rev-parse --git-path linteljs`, so it is never in the tree it describes and each worktree keeps its
 own. A tree that differs from HEAD, or from the last pass, only in `.md` files goes through unchecked: prose runs no
 code, and gating it costs a full run per wording fix. Only a run that finished counts: `PostToolUse` also reaches a

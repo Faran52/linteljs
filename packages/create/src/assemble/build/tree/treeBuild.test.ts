@@ -2104,7 +2104,7 @@ describe('the files an agent reads', () => {
       'apps/demo-app/CLAUDE.md',
     ]);
 
-    expect(root).toContain('- Run `pnpm check` before');
+    expect(root).toContain('- Run `pnpm check` at the repository root before');
     expect(root).toContain('- Run `pnpm lint:fix`,');
     expect(root).toContain('- `apps/demo-app` - app, nuxt');
     expect(own).toContain('- `pnpm check` run here checks this project alone');

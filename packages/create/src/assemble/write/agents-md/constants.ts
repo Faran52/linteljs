@@ -22,7 +22,7 @@ export const INSTRUCTIONS: readonly Instruction[] = [
     text: '- Read `package.json` for exact scripts and dependency versions.',
   },
   {
-    text: `- Run \`{run} check\` before declaring implementation work complete.
+    text: `- Run \`{run} check\` at the repository root before declaring implementation work complete.
 - Run it alone or redirected out of the work tree (\`{run} check > /tmp/check.log 2>&1\`), never piped or chained.
   Leading \`NAME=value\` assignments are fine.`,
     script: 'check',

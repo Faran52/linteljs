@@ -91,6 +91,15 @@ const linkedWorktree = (): string => {
   return worktree;
 };
 
+// A second package.json below the root's, and a folder of that project to run from.
+const workspaceProject = (): string => {
+  const source = join(root, 'apps/web/src');
+  mkdirSync(source, { recursive: true });
+  writeFileSync(join(root, 'apps/web/package.json'), '{"scripts":{"check":"true"}}');
+
+  return source;
+};
+
 const statePath = (): string => {
   const directory = git('rev-parse', '--path-format=absolute', '--git-path', 'linteljs');
   return join(directory, 'check.json');
@@ -402,6 +411,66 @@ describe('startCheck and finishCheck', () => {
     expect(state).toBe('passed');
   });
 
+  it.each([
+    ['pnpm', 'pnpm check'],
+    ['pnpm', 'pnpm run check'],
+    ['npm', 'npm run check'],
+    ['yarn', 'yarn check'],
+    ['bun', 'bun run check'],
+  ])('counts %s\'s `%s` in one project of a workspace as nothing, by `cd` or in place', async (name, check) => {
+    writeManifest({
+      devEngines: { packageManager: { name } },
+      scripts: { check: 'true' },
+    });
+
+    const source = workspaceProject();
+    await runCheck(`cd apps/web && ${check}`);
+    await runCheck(`cd apps/web/src && ${check}`);
+
+    await startCheck(nodeSystem, {
+      ...shell(check),
+      cwd: source,
+    });
+
+    const project = await checkState(nodeSystem, root);
+    await runCheck(`cd ${source} && cd ../../.. && ${check}`);
+    const chained = await checkState(nodeSystem, root);
+    await runCheck(`cd apps && ${check}`);
+    const between = await checkState(nodeSystem, root);
+
+    expect(project).toBe('none');
+    expect(chained).toBe('none');
+    expect(between).toBe('passed');
+  });
+
+  it.each([
+    'pnpm --filter web check',
+    'pnpm --filter=web run check',
+    'pnpm -C apps/web check',
+    'pnpm --dir apps/web check',
+    'pnpm -r check',
+    'pnpm -w check',
+    'npm run check -w web',
+    'npm --prefix apps/web run check',
+    'yarn workspace web check',
+    'yarn --cwd apps/web check',
+    'bun --filter web check',
+    'bun run --cwd apps/web check',
+  ])('counts `%s` as nothing', async (command) => {
+    const [name] = command.split(' ');
+
+    writeManifest({
+      devEngines: { packageManager: { name } },
+      scripts: { check: 'true' },
+    });
+
+    workspaceProject();
+    await runCheck(command);
+    const state = await checkState(nodeSystem, root);
+
+    expect(state).toBe('none');
+  });
+
   it('counts `npm run check` for an npm project, whose bare `npm check` is no script', async () => {
     writeManifest({ scripts: { check: 'true' } });
     await runCheck('npm check');
@@ -586,6 +655,29 @@ describe('commitGateReason', () => {
       + 'chained with one is not counted: its exit status is not the check\'s.');
   });
 
+  it('names a run at the root to a shell in one project of a workspace, and that run counts', async () => {
+    const source = workspaceProject();
+    const commit = {
+      ...shell('git commit'),
+      cwd: source,
+    };
+    const reason = await commitGateReason(nodeSystem, commit);
+    const run = `cd "${root}" && pnpm check`;
+
+    await startCheck(nodeSystem, {
+      ...shell(run),
+      cwd: source,
+    });
+
+    await finishCheck(nodeSystem, shellResult(source, run, 'PostToolUse'));
+    const passed = await commitGateReason(nodeSystem, commit);
+
+    expect(reason).toContain(`run \`${run}\` on its own`);
+    expect(reason).toContain(`(\`${run} > /tmp/check.log 2>&1\`)`);
+    expect(reason).toContain('A run in one project of a workspace checks that project alone, so it is not counted.');
+    expect(passed).toBeUndefined();
+  });
+
   it('holds a call whose second commit is in a project not yet checked', async () => {
     await runCheck('pnpm check');
     const other = scratchDirectory('other');
@@ -601,6 +693,7 @@ describe('commitGateReason', () => {
     rmSync(other, { recursive: true });
 
     expect(reason).toMatch(/^Commit held: `npm run check`/u);
+    expect(reason).toContain(`run \`cd "${other}" && npm run check\` on its own`);
   });
 
   it('names a failed run', async () => {
