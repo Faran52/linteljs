@@ -221,6 +221,13 @@ describe('startProjects', () => {
     }
   };
 
+  // The system may list a killed process a moment longer.
+  const goneOf = async (pid: number): Promise<boolean> => {
+    return await vi.waitUntil(() => {
+      return !isRunning(pid);
+    }, WAIT);
+  };
+
   it('ends at once and well where nothing has a dev script', async () => {
     const { ended } = startProjects(root);
     const code = await ended;
@@ -281,10 +288,12 @@ describe('startProjects', () => {
     stop('SIGTERM');
 
     const code = await ended;
-    const running = [admin, web].filter(isRunning);
+    const isAdminGone = await goneOf(admin);
+    const isWebGone = await goneOf(web);
 
     expect(code).toBe(130);
-    expect(running).toEqual([]);
+    expect(isAdminGone).toBe(true);
+    expect(isWebGone).toBe(true);
   });
 
   it('kills a project that is still up after its grace', async () => {
@@ -303,14 +312,15 @@ describe('startProjects', () => {
     const isUp = isRunning(pid);
 
     vi.advanceTimersByTime(5000);
+    vi.useRealTimers();
 
     const code = await ended;
 
     expect(isUp).toBe(true);
-    const isLeft = isRunning(pid);
+    const isGone = await goneOf(pid);
 
     expect(code).toBe(143);
-    expect(isLeft).toBe(false);
+    expect(isGone).toBe(true);
   });
 
   it('has nothing to signal where npm ended and left a process behind', async () => {
@@ -360,10 +370,10 @@ describe('startProjects', () => {
 
     const code = await ended;
     const words = await readFile(log, 'utf8');
-    const isLeft = isRunning(pid);
+    const isGone = await goneOf(pid);
 
     expect(code).toBe(130);
     expect(words).toMatch(/^\/pid \d+ \/t \/f\n$/u);
-    expect(isLeft).toBe(false);
+    expect(isGone).toBe(true);
   });
 });
