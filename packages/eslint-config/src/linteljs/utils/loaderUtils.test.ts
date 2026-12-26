@@ -155,7 +155,7 @@ describe('FRAMEWORKS', () => {
   });
 
   it.each(FRAMEWORK_PARTS)('loads %s', async (framework, layers, group) => {
-    const actual = await FRAMEWORKS[framework]();
+    const actual = await FRAMEWORKS[framework]({});
     const layer = layers
       .flatMap((build) => {
         return build();

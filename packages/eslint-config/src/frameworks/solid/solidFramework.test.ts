@@ -9,6 +9,7 @@ import {
   startsWith,
 } from '@mocks/lintText';
 import { layerWithoutConfig } from '@mocks/presets';
+import { rootWithSolid } from '@mocks/solidRoot';
 import {
   describe,
   expect,
@@ -135,11 +136,24 @@ describe('solid', () => {
   });
 
   it.each([
-    ['flat/typescript', 'solid/flat/typescript'],
-  ])('names %s when eslint-plugin-solid stops publishing it', async (key, label) => {
+    [
+      'v2',
+      'solid/v2',
+      '2.0.6',
+    ],
+    [
+      'flat/typescript',
+      'solid/flat/typescript',
+      '1.9.21',
+    ],
+  ])('names %s when eslint-plugin-solid stops publishing it', async (key, label, version) => {
+    const root = await rootWithSolid(version);
     const layer = await layerWithoutConfig('eslint-plugin-solid', key, async () => {
       const solidFramework = await import('./solidFramework');
-      return solidFramework.solid;
+
+      return () => {
+        return solidFramework.solid({ root });
+      };
     });
 
     expect(layer).toThrow(`${label} is not published`);
@@ -168,5 +182,47 @@ describe('solid: ignores', () => {
   it('lints the source', async () => {
     const ignored = await isIgnored([...base(), ...solid()], 'src/app.ts');
     expect(ignored).toBe(false);
+  });
+});
+
+const SOLID_2_ONLY: [string, string][] = [
+  ['solid/removed-api', "import { onMount } from 'solid-js';\n\nonMount(() => {\n  document.title = 'a';\n});\n"],
+  [
+    'solid/no-single-arg-create-effect',
+    "import { createEffect } from 'solid-js';\n\ncreateEffect(() => {\n  document.title = 'a';\n});\n",
+  ],
+  [
+    'solid/no-write-in-pure-computation',
+    "import { createMemo, createSignal } from 'solid-js';\n\nexport const useDouble = () => {\n"
+    + '  const [count, setCount] = createSignal(0);\n\n  return createMemo(() => {\n    setCount(1);\n\n'
+    + '    return count() * 2;\n  });\n};\n',
+  ],
+];
+
+describe('solid: the installed major', () => {
+  it.each(SOLID_2_ONLY)('reports %s on Solid 2, and not on Solid 1', async (rule, code) => {
+    const current = await rootWithSolid('2.0.6');
+    const first = await rootWithSolid('1.9.21');
+
+    const reportedOn = async (root: string | undefined): Promise<boolean> => {
+      const ruleIds = await ruleIdsFor(solid({ root }), code, 'src/pages/note.js');
+
+      return ruleIds.includes(rule);
+    };
+
+    const onCurrent = await reportedOn(current);
+    const onFirst = await reportedOn(first);
+    const withoutRoot = await reportedOn(undefined);
+
+    expect(onCurrent).toBe(true);
+    expect(onFirst).toBe(false);
+    expect(withoutRoot).toBe(true);
+  });
+
+  it.each(['2.0.6', '1.9.21'])('leaves an undefined component to TypeScript on Solid %s', async (version) => {
+    const root = await rootWithSolid(version);
+    const entry = await ruleEntryFor(solid({ root }), 'src/Count.tsx', 'solid/jsx-no-undef');
+
+    expect(entry).toHaveProperty('1.typescriptEnabled', true);
   });
 });

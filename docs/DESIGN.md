@@ -756,7 +756,8 @@ the plugin ships no eslintrc presets. CI's `oldest-runtime` holds those floors w
 The Solid target and a Solid island in Astro or the extension install `solid-js` and `@solidjs/web` 2, with
 `@solidjs/vite-plugin` and `@astrojs/solid-js` 8. Two prereleases are taken because no stable release peers Solid 2:
 `@tanstack/solid-query` 6.0.0-rc.7 and `@solidjs/testing-library` 1.0.0-rc.2, each pinned exactly. An alpha is
-not taken. `eslint-plugin-solid` ships `configs/v2`, so the layer will switch on the version rather than fork.
+not taken. `solid({ root })` takes `eslint-plugin-solid`'s `v2`
+preset, and its Solid 1 preset where `root` has `solid-js` 1 installed. With no `root`, or no install, it is Solid 2.
 
 Three answers are not offered where Solid is the UI, on the Solid target or in Astro hosting Solid, because their
 Solid package has no stable Solid 2 release. Each carries an `excludes` in `templates/common/questions.json`, and its

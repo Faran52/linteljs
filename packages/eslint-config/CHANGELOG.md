@@ -20,6 +20,8 @@ when a version's change lives in a sibling it is described there instead:
   `tailwindEntryPoint` is `tailwind: { entryPoint }`. An unknown option, or a value an option does not take, throws.
 - **`typescript` `>=5 <6.1.0` is a required peer.** The ceiling is the bundled `typescript-eslint`'s, so a fresh
   install no longer resolves a TypeScript 7 that every typed layer would refuse.
+- **`solid()` reports what Solid 2 removed or changed**, through the `v2` preset of `eslint-plugin-solid` `>=0.16`. A
+  project on Solid 1 keeps the Solid 1 preset where the layer has its `root`: `solid({ root: import.meta.dirname })`.
 - **`react()` takes its accessibility rules from `eslint-plugin-jsx-a11y-x`**, a maintained fork, in place of
   `eslint-plugin-jsx-a11y`. Install the new peer and rename `jsx-a11y/*` overrides to `jsx-a11y-x/*`.
 - **`base` carries no framework rule.** `@stylistic`'s fourteen JSX layout rules move to `react()`,

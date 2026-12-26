@@ -11,16 +11,22 @@ import {
 } from '../../config/constants';
 import { presetOf, sonarjsRules } from '../../utils/presetUtils';
 
-import type { Layer } from '../../types';
+import { isSolidOne } from './utils/solidVersionUtils';
+
+import type { Layer, SolidOptions } from '../../types';
 
 export const solidGroup: string[] = SOLID_GROUP;
 
 // Scoped, since the preset carries no `files` glob.
 const BUILD_OUTPUT = ['dist/**'];
 
-export const solid = (): Layer => {
+export const solid = ({ root }: SolidOptions = {}): Layer => {
+  const preset = isSolidOne(root)
+    ? presetOf(solidPlugin.configs['flat/typescript'], 'solid/flat/typescript', SCRIPT_FILES)
+    : presetOf(solidPlugin.configs.v2, 'solid/v2', SCRIPT_FILES);
+
   const layer: Layer = [
-    ...presetOf(solidPlugin.configs['flat/typescript'], 'solid/flat/typescript', SCRIPT_FILES),
+    ...preset,
     ...presetOf(jsxA11y.configs.recommended, 'jsx-a11y-x/recommended', SCRIPT_FILES),
     ...sonarjsRules('linteljs/solid/sonarjs', { 'sonarjs/jsx-no-leaked-render': 'error' }, SCRIPT_FILES),
 
@@ -32,7 +38,10 @@ export const solid = (): Layer => {
         '@stylistic': stylistic,
       },
       // Not the other two React rules: hooks do not exist here and destructured props break reactivity.
-      rules: JSX_STYLE_RULES,
+      rules: {
+        ...JSX_STYLE_RULES,
+        'solid/jsx-no-undef': ['error', { typescriptEnabled: true }],
+      },
     },
     // tsc reports a duplicate JSX prop in `.tsx` as TS17001.
     {

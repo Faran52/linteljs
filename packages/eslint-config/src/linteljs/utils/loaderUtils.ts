@@ -51,7 +51,7 @@ const angularParts = async (): Promise<FrameworkParts> => {
 };
 
 // Loaded on demand: each plugin is an optional peer.
-export const FRAMEWORKS: Record<UiFramework, () => Promise<FrameworkParts>> = {
+export const FRAMEWORKS: Record<UiFramework, (options: LinteljsOptions) => Promise<FrameworkParts>> = {
   react: async () => {
     const { react, reactGroup } = await import('../../frameworks/react/reactFramework');
 
@@ -114,11 +114,11 @@ export const FRAMEWORKS: Record<UiFramework, () => Promise<FrameworkParts>> = {
 
   sveltekit: svelteParts,
 
-  solid: async () => {
+  solid: async ({ root }) => {
     const { solid, solidGroup } = await import('../../frameworks/solid/solidFramework');
 
     const parts: FrameworkParts = {
-      layer: solid(),
+      layer: solid({ root }),
       group: solidGroup,
     };
 

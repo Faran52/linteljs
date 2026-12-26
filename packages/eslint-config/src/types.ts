@@ -36,6 +36,11 @@ export interface BaseOptions {
   astro?: boolean;
 }
 
+export interface SolidOptions {
+  // Where `solid-js` is installed; its major picks the rules.
+  root?: string;
+}
+
 export interface TypescriptOptions {
   // Globs from the tsconfig declaring `paths`: files where `@linteljs/prefer-alias` reports no alias to prefer.
   aliasExempt?: string[];

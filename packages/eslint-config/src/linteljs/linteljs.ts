@@ -51,7 +51,9 @@ export const linteljs = async (options: LinteljsOptions = {}, ...configs: Linter
 
   const frameworks = await Promise.all(uiFrameworksOf(options)
     .map(([label, key]) => {
-      return withPeer(label, FRAMEWORKS[key], root);
+      return withPeer(label, () => {
+        return FRAMEWORKS[key](options);
+      }, root);
     }));
   const layers = await Promise.all(LAYER_OPTIONS
     .filter(([

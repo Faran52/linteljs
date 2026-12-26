@@ -150,7 +150,7 @@ layer, so importing it loads no optional peer.
 | `vue()` | `/vue` | Vue recommended rules and template accessibility, with TypeScript nested in the SFC parser. | `eslint-plugin-vue`, `vue-eslint-parser`, `eslint-plugin-vuejs-accessibility` |
 | `nuxt()` | `/nuxt` | Turns `vue/multi-word-component-names` off for pages, layouts, `app.vue` and `error.vue`, whose names Nuxt reads. Composed after `vue()`. | Those of `vue()`. |
 | `svelte()` | `/svelte` | Svelte recommended rules with the same parser arrangement. Accessibility is the compiler's, reported by `svelte-check --fail-on-warnings`, not this layer's. | `eslint-plugin-svelte` |
-| `solid()` | `/solid` | Solid TypeScript rules, JSX accessibility, and `sonarjs/jsx-no-leaked-render`, which needs `typescript()` beside it. | `eslint-plugin-solid`, `eslint-plugin-jsx-a11y-x` |
+| `solid({ root })` | `/solid` | The plugin's Solid 2 rules, or its Solid 1 rules where `root` has `solid-js` 1 installed, JSX accessibility, and `sonarjs/jsx-no-leaked-render`, which needs `typescript()` beside it. | `eslint-plugin-solid`, `eslint-plugin-jsx-a11y-x` |
 | `angular()` | `/angular` | Angular TypeScript rules, plus template rules and template accessibility. | `angular-eslint` |
 | `tanstackQuery()` | `/tanstack-query` | TanStack Query recommended rules. | `@tanstack/eslint-plugin-query` |
 | `tanstackRouter()` | `/tanstack-router` | TanStack Router recommended rules. | `@tanstack/eslint-plugin-router` |

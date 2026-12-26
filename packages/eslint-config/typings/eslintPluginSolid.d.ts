@@ -11,6 +11,7 @@ declare module 'eslint-plugin-solid' {
   interface SolidConfigs {
     'recommended': Linter.Config;
     'typescript': Linter.Config;
+    'v2': Linter.Config;
     'flat/recommended': Linter.Config;
     'flat/typescript': Linter.Config;
   }

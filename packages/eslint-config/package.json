@@ -226,7 +226,7 @@
     "eslint-plugin-jsx-a11y-x": ">=0.2",
     "eslint-plugin-playwright": ">=2",
     "eslint-plugin-react-hooks": ">=7",
-    "eslint-plugin-solid": ">=0.14",
+    "eslint-plugin-solid": ">=0.16",
     "eslint-plugin-storybook": ">=10",
     "eslint-plugin-svelte": ">=3",
     "eslint-plugin-vue": ">=10",
