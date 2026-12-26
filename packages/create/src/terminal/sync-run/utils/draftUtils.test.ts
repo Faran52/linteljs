@@ -82,17 +82,23 @@ afterEach(async () => {
 });
 
 describe('draftsOf', () => {
-  it('drafts each project in order, then the root, each from its own files', async () => {
+  it('drafts each project but a missing one in order, then the root, each from its own files', async () => {
     const tree: Tree = {
       writes: [
         writeOf('package.json', LINT),
         writeOf('eslint.config.ts', 'planned\n'),
         writeOf('apps/web/package.json', LINT),
         writeOf('packages/core/package.json', LINT),
+        writeOf('packages/gone/package.json', LINT),
+        writeOf('packages/gone/eslint.config.ts', 'planned\n'),
       ],
       projects: [
         {
           dir: 'apps/web',
+          shares: [],
+        },
+        {
+          dir: 'packages/gone',
           shares: [],
         },
         {
@@ -101,7 +107,12 @@ describe('draftsOf', () => {
         },
       ],
     };
-    const world: World = new Map([['package.json', LINT], ['apps/web/package.json', BEHIND]]);
+    const world: World = new Map([
+      ['package.json', LINT],
+      ['apps/web/package.json', BEHIND],
+      ['packages/core/package.json', LINT],
+      ['packages/gone/package.json', null],
+    ]);
 
     await writeFile(join(root, 'eslint.config.ts'), 'planned\n');
 

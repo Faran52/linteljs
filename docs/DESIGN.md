@@ -951,7 +951,9 @@ moved under its directory, so nothing that writes a file knows where it lands.
 - **A `create` over a workspace is refused**, told by its `linteljs.config.json`: the answers of that run would replace
   the record, and `create --project web` dropped every other project from it. The same answers are refused too.
 - **An app copies msw's worker itself**, from its own install script ([The api edge](#the-api-edge)).
-- **`sync` covers every project**, each in its own directory, and the agent files for all of them at once.
+- **`sync` covers every project**, each in its own directory, and the agent files for all of them at once. A recorded
+  project with no `package.json` on disk was deleted or moved, so neither `sync` nor `--add` writes in its folder; each
+  names it (`reconcile/utils/missingUtils.ts`). The record is the user's, so no run takes the project out of it.
 - **`--add <name>` plans every recorded project and the new one**, so no rule file of another project is taken for
   stale, then compares only what the new project brings: its own directory, the root files that hold every project's
   entries (`UNIONS` in `reconcile/constants.ts`) and the agent files. The root `package.json` only gains what it lacks

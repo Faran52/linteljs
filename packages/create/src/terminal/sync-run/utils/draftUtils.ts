@@ -18,6 +18,7 @@ import {
   type WrittenChange,
 } from '@reconcile/types';
 import { catalogEntriesIn, catalogNamed } from '@reconcile/utils/catalogUtils';
+import { missingDirsOf } from '@reconcile/utils/missingUtils';
 
 import { type Tree, type TreeWrite } from '../../../verify/constants';
 
@@ -159,9 +160,13 @@ const draftOf = async (tree: Tree, world: World, root: string, dir: string): Pro
   return draft;
 };
 
-// Every project's in config order, then the root's.
+// Every project's in config order, less a missing one's, then the root's.
 export const draftsOf = async (tree: Tree, world: World, root: string): Promise<Draft[]> => {
+  const missing = missingDirsOf(tree, world);
   const drafts = dirsOf(tree)
+    .filter((dir) => {
+      return !missing.includes(dir);
+    })
     .map(async (dir) => {
       return await draftOf(tree, world, root, dir);
     });

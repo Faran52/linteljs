@@ -6,6 +6,7 @@ import { type Tree, type TreeWrite } from '../../../verify/constants';
 import { ADDITION_POLICY, UNIONS } from '../../constants';
 import { type Change, type World } from '../../types';
 import { catalogsIn, defaultRangesOf } from '../../utils/catalogUtils';
+import { changesOutside, missingDirsOf } from '../../utils/missingUtils';
 import { isAgentFile } from '../../utils/patternUtils';
 import { heldPinsOf, pinsOf } from '../../utils/pinUtils';
 import { changesRun } from '../changes/changesRun';
@@ -39,8 +40,11 @@ export const additionRun = (tree: Tree, world: World, dir: string): Change[] => 
       return pinned;
     });
 
-  return changesRun({
+  const changes = changesRun({
     ...tree,
     writes,
   }, world, ADDITION_POLICY);
+  const missing = missingDirsOf(tree, world, dir);
+
+  return changesOutside(changes, missing);
 };

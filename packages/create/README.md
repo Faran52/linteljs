@@ -261,7 +261,9 @@ scripts, every `tsconfig.json`, `.github/workflows/ci.yml`, the build and test c
 missing one is written), the text of an `AGENTS.md` outside its linteljs block, `linteljs.config.json`, your README and the
 starter source are yours after `create`.
 
-`sync` covers every project, then the root, each with its own questions.
+`sync` covers every project, then the root, each with its own questions. A project the config records whose folder is
+gone, or holds no `package.json`, gets nothing written: the run names it, and you take it out of `projects` in
+`linteljs.config.json` or restore its folder. `--add` does the same.
 
 `create --add <name>` or `sync --add <name>` writes a new project: a TypeScript package to `packages/<name>/` for
 `--target typescript`, any other target's app to `apps/<name>/`. It writes the project's own files, appends the project

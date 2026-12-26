@@ -1,5 +1,6 @@
 import { type Tree } from '../../../verify/constants';
 import { type Change, type World } from '../../types';
+import { changesOutside, missingDirsOf } from '../../utils/missingUtils';
 import { isAgentFile } from '../../utils/patternUtils';
 import { changesRun } from '../changes/changesRun';
 
@@ -10,8 +11,11 @@ export const agentFilesRun = (tree: Tree, world: World): Change[] => {
       return isAgentFile(path);
     });
 
-  return changesRun({
+  const changes = changesRun({
     ...tree,
     writes,
   }, world);
+  const missing = missingDirsOf(tree, world);
+
+  return changesOutside(changes, missing);
 };

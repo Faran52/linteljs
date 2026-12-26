@@ -52,3 +52,31 @@ it('keeps the changes to the agent files, removals included, and no other', () =
 
   expect(paths).toStrictEqual([...KEPT, REFERENCE]);
 });
+
+it('changes nothing in the folder of a recorded project that has no package.json', () => {
+  const tree: Tree = {
+    writes: [
+      'apps/web/AGENTS.md',
+      'packages/ui/AGENTS.md',
+      'packages/ui/CLAUDE.md',
+    ].map(writeOf),
+    projects: [
+      {
+        dir: 'apps/web',
+        shares: [],
+      },
+      {
+        dir: 'packages/ui',
+        shares: [],
+      },
+    ],
+  };
+  const world: World = new Map([['apps/web/package.json', '{}'], ['packages/ui/AGENTS.md', 'edited\n']]);
+  const changes = agentFilesRun(tree, world);
+  const paths = changes
+    .map(({ path }) => {
+      return path;
+    });
+
+  expect(paths).toStrictEqual(['apps/web/AGENTS.md']);
+});

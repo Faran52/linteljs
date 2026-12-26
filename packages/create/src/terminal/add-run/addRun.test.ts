@@ -351,3 +351,27 @@ it('keeps a scoped name in the project\'s package.json through sync and another 
   expect(recorded).toContain('"name": "ui"');
   expect(kept).toBe(written);
 });
+
+it('writes nothing for a recorded project whose folder is gone, and names it', async () => {
+  await rm(join(root, 'packages/core'), { recursive: true });
+
+  const deps = depsOf();
+
+  await addRun(MOBILE, questions, deps);
+
+  const after = await textsUnder();
+  const inCore = [...after.keys()]
+    .filter((path) => {
+      return path.startsWith('packages/core/');
+    });
+  const isWritten = after.has('apps/mobile/package.json');
+
+  expect(inCore).toStrictEqual([]);
+  expect(isWritten).toBe(true);
+
+  expect(deps.printer.notice)
+    .toHaveBeenCalledWith(expect.stringContaining('packages/core has no package.json'));
+
+  expect(deps.printer.notice)
+    .not.toHaveBeenCalledWith(expect.stringContaining('apps/mobile has no package.json'));
+});

@@ -161,3 +161,31 @@ it('takes the version a pinning project has on disk, unless the new one pins its
   expect(beside).toMatchObject([{ content: '{\n  "dependencies": {\n    "react": "19.2.0"\n  }\n}\n' }]);
   expect(pinning).toMatchObject([{ content: '{\n  "dependencies": {\n    "react": "19.3.0"\n  }\n}\n' }]);
 });
+
+it('changes nothing in the folder of a recorded project that has no package.json', () => {
+  const tree: Tree = {
+    writes: [
+      'apps/mobile/src/main.ts',
+      'packages/ui/AGENTS.md',
+      'packages/ui/CLAUDE.md',
+    ].map(writeOf),
+    projects: [
+      {
+        dir: 'apps/mobile',
+        shares: [],
+      },
+      {
+        dir: 'packages/ui',
+        shares: [],
+      },
+    ],
+  };
+  const world: World = new Map([['packages/ui/AGENTS.md', 'edited\n']]);
+  const changes = additionRun(tree, world, 'apps/mobile');
+  const paths = changes
+    .map(({ path }) => {
+      return path;
+    });
+
+  expect(paths).toStrictEqual(['apps/mobile/src/main.ts']);
+});

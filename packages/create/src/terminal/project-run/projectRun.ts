@@ -12,6 +12,7 @@ import { type Tree } from '../../verify/constants';
 import { confirm } from '../confirm/confirm';
 import { type Planning, projectPlan } from '../project-plan/projectPlan';
 import { type MainDeps, type Prompter } from '../types';
+import { missingNoticesOf } from '../utils/missingNoticeUtils';
 import { staged } from '../utils/stageUtils';
 
 import { manifestNoticesOf } from './utils/manifestNoticeUtils';
@@ -89,6 +90,7 @@ const additionOutline = async (tree: Tree, world: World, dir: string, root: stri
     changes,
     notices: [
       ...pinned,
+      ...missingNoticesOf(tree, world, dir),
       ...pinNoticesOf(tree, world, dir),
       ...releaseAge,
     ],

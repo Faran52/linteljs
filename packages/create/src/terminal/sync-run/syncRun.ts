@@ -8,6 +8,7 @@ import { agentFilesRun } from '@reconcile/run/agent-files/agentFilesRun';
 
 import { projectPlan } from '../project-plan/projectPlan';
 import { type MainDeps } from '../types';
+import { missingNoticesOf } from '../utils/missingNoticeUtils';
 import { recordedRawOf, recordedRead } from '../utils/recordedUtils';
 import { staged } from '../utils/stageUtils';
 
@@ -34,10 +35,10 @@ export const syncRun = async (isYes: boolean, questions: readonly Question[], de
 
   const agentFiles = agentFilesRun(tree, world);
   const drafts = await draftsOf(tree, world, cwd);
-  const expoNotices = expoNoticesOf(plan, world);
+  const leftNotices = [...missingNoticesOf(tree, world), ...expoNoticesOf(plan, world)];
 
   if (agentFiles.length === 0 && drafts.every(isSettled)) {
-    const notices = expoNotices.length === 0 ? [UP_TO_DATE] : expoNotices;
+    const notices = leftNotices.length === 0 ? [UP_TO_DATE] : leftNotices;
 
     for (const notice of notices) {
       sink.notice(notice);
@@ -89,7 +90,7 @@ export const syncRun = async (isYes: boolean, questions: readonly Question[], de
     sink.notice(`Install the lint dependencies:\n  ${plan.workspace.packageManager} install`);
   }
 
-  for (const notice of expoNotices) {
+  for (const notice of leftNotices) {
     sink.notice(notice);
   }
 

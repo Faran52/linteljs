@@ -1,4 +1,5 @@
 import {
+  mkdir,
   mkdtemp,
   readFile,
   rm,
@@ -463,4 +464,37 @@ it('names the lines an Expo project lacks for a language recorded later, and lea
   const written = noticesOf(writing);
 
   expect(written).toStrictEqual(['Wrote plugins/linteljs/hooks/hooks.json', ...notices]);
+});
+
+it('writes nothing for a project whose folder is gone or holds no package.json, and says what to do', async () => {
+  const missing = 'packages/core has no package.json, and linteljs.config.json records it, so nothing was written '
+    + 'there. If you removed the project, take "core" out of "projects" in linteljs.config.json. If not, restore its '
+    + 'folder. Then run sync again.';
+
+  await rm(join(root, 'packages/core'), { recursive: true });
+
+  const before = await textsUnder();
+  const deps = depsOf();
+
+  await syncRun(true, questions, deps);
+
+  const after = await textsUnder();
+  const notices = noticesOf(deps);
+
+  expect(after).toStrictEqual(before);
+  expect(notices).toStrictEqual([missing]);
+
+  await mkdir(join(root, 'packages/core'));
+  await writeFile(join(root, 'packages/core/AGENTS.md'), 'edited\n');
+  await writeFile(join(root, 'apps/web/AGENTS.md'), 'edited\n');
+
+  const writing = depsOf();
+
+  await syncRun(true, questions, writing);
+
+  const left = await textAt('packages/core/AGENTS.md');
+  const written = noticesOf(writing);
+
+  expect(left).toBe('edited\n');
+  expect(written).toStrictEqual(['Wrote apps/web/AGENTS.md', missing]);
 });
