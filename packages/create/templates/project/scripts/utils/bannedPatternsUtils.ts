@@ -228,6 +228,7 @@ const ASTRO_PART = [
   String.raw`=(["'])[\s\S]*?\2`,
   String.raw`\{`,
 ].join('|');
+const ASTRO_PART_START = /[<={]/g;
 
 // A quote closes on its own line, or it is an apostrophe in nested markup.
 const EXPRESSION_PART = [
@@ -258,12 +259,11 @@ const expressionEnd = (markup: string, start: number): number => {
   return markup.length;
 };
 
-// From where the last part ended, as an expression may hold the start of another part in a string.
-const astroPartAfter = (markup: string, end: number): RegExpExecArray | null => {
-  const pattern = new RegExp(ASTRO_PART, 'gi');
-  pattern.lastIndex = end;
+const astroPartAt = (markup: string, start: number): string | null => {
+  const pattern = new RegExp(ASTRO_PART, 'iy');
+  pattern.lastIndex = start;
 
-  return pattern.exec(markup);
+  return pattern.exec(markup)?.[0] ?? null;
 };
 
 const astroPartCode = (span: string): string => {
@@ -280,20 +280,20 @@ const astroCodeOnly = (content: string): string => {
   const markup = content.slice(frontmatter.length);
   let code = frontmatter;
   let end = 0;
-  let match = astroPartAfter(markup, end);
 
-  while (match !== null) {
-    const { 0: part, index } = match;
-    const before = markup.slice(end, index);
-    end = part === '{' ? expressionEnd(markup, index) : index + part.length;
-    const span = markup.slice(index, end);
-    code += `${blankSpan(before)}${astroPartCode(span)}`;
-    match = astroPartAfter(markup, end);
+  for (const { index } of markup.matchAll(ASTRO_PART_START)) {
+    // An expression may hold the start of another part in a string.
+    const part = index < end ? null : astroPartAt(markup, index);
+
+    if (part !== null) {
+      const before = markup.slice(end, index);
+      end = part === '{' ? expressionEnd(markup, index) : index + part.length;
+      const span = markup.slice(index, end);
+      code += `${blankSpan(before)}${astroPartCode(span)}`;
+    }
   }
 
-  const rest = markup.slice(end);
-
-  return `${code}${blankSpan(rest)}`;
+  return code;
 };
 
 const codeOf = (file: string, content: string): string => {

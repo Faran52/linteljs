@@ -96,6 +96,8 @@ describe('the carve-out the rule file grants', () => {
     ['a caught value in a promise chain', 'run().catch((err: unknown) => {\n  report(err);\n});\n'],
     ['a caught value in an async promise chain', 'run().catch(async (e: unknown) => {\n  await report(e);\n});\n'],
     ['an asserting guard', 'function assertTarget(value: unknown): asserts value is Target {\n}\n'],
+    ['an asserting guard spaced any way', 'function assertTarget(value: unknown): asserts  value is Target {\n}\n'],
+    ['a guard with its type on the next line', 'const isTarget = (value: unknown): value is\nTarget => {\n'],
     ['a guard with one parameter per line', 'const isTarget = (\n  value: unknown,\n): value is Target => {\n'],
     [
       'a wrapped guard with parameters after the value',
@@ -125,6 +127,7 @@ describe('the carve-out the rule file grants', () => {
     ['an assertion that names no type', 'function assert(value: unknown): asserts value {\n}\n'],
     ['a wrapped parameter of no guard', 'const f = (\n  value: unknown,\n): boolean => {\n'],
     ['a binding above a guard', 'let value: unknown;\nconst isA = (value: string): value is A => {\n'],
+    ['a binding above a guard of its own', 'let value: unknown;\nconst isA = (value: unknown): value is A => {\n'],
     ['a member above a guard', 'type A = { a: unknown }\nconst isA = (value: string): value is A => {\n'],
     ['a parameter above a guard', 'type F = (a: unknown) => void\nconst isA = (value: A | B): value is A => {\n'],
     ['a parameter named for anything else', 'const f = (value: unknown): string => {\n  return String(value);\n};\n'],
@@ -161,6 +164,7 @@ describe('each pattern, reported under its own name', () => {
     ['as never', "const value = (await import('./value.ts')) as never;"],
     ['as never', 'const value = input as never; export { value };'],
     ['as never', 'const value = input as never// a flush comment'],
+    ['as never', 'const value = input/* any */as never;'],
     ['as never', 'const a = `\\\\\\ `; const value = input as never; const b = `x`;'],
   ])('reports [%s] on %s', async (name, line) => {
     const actual = await check(`${line}\n`);
@@ -192,6 +196,8 @@ describe('mentions rather than directives', () => {
       'a banned pattern inside a block comment',
       '/**\n * Never write `value: unknown` outside a guard.\n */\nconst value = 1;\n',
     ],
+    ['a banned pattern inside a second block comment', '/* one */\n/* input as never */\nconst value = 1;\n'],
+    ['an expression quoted in a block comment', '/* `${input as never}` */\nconst value = 1;\n'],
     [
       'a directive inside a string literal',
       "const fixture = '// eslint-disable-next-line no-console';\n",
@@ -249,6 +255,13 @@ describe('single-file components', () => {
     const report = await checkFile('Page.svelte', source);
 
     expect(report).toContain('2: let value = input as never;');
+  });
+
+  it('reads a script block on one line', async () => {
+    const source = '<script lang="ts">let value = input as never</script>\n';
+    const report = await checkFile('Page.svelte', source);
+
+    expect(report).toContain('[as never]');
   });
 
   it('never reads the template or the styles as if they were TypeScript', async () => {
@@ -334,6 +347,11 @@ describe('an Astro component', () => {
       '2: <p>{b as never}</p>',
     ],
     [
+      'an expression right after another',
+      '<p>{a}{b as never}</p>\n',
+      '1: <p>{a}{b as never}</p>',
+    ],
+    [
       'an expression after one that names a comment',
       "<p>{'<!--'}</p>\n<p>{b as never}</p>\n<!-- -->\n",
       '2: <p>',
@@ -347,6 +365,16 @@ describe('an Astro component', () => {
       'a client script',
       '<script>\nconst a = b as never;\n</script>\n',
       '2: const a = b as never;',
+    ],
+    [
+      'a client script in capitals',
+      '<SCRIPT>\nconst a = b as never;\n</SCRIPT>\n',
+      '2: const a = b as never;',
+    ],
+    [
+      'an expression after a comment',
+      '<!-- a -->\n<p>{a as never}</p>\n',
+      '2: <p>{a as never}</p>',
     ],
     [
       'a directive in an expression',
@@ -489,6 +517,11 @@ describe('block comments', () => {
       1,
     ],
     [
+      'a template inside the deepest block',
+      'const a = `${f({ b: { c: { d: `x` } } }) as unknown as A}`;\n',
+      1,
+    ],
+    [
       'a second expression',
       'const a = `$ ${b} $${z as unknown as A}`;\n',
       1,
@@ -518,6 +551,43 @@ describe('block comments', () => {
   it('reports a coverage ignore on the first line of a block comment', async () => {
     const actual = await check('/* v8 ignore next 3 -- unreachable\n * by type\n */\nconst value = 1;\n');
     expect(actual).toContain('1: /* v8 ignore next 3 -- unreachable  [coverage ignore]');
+  });
+});
+
+describe('the patterns a project adds', () => {
+  it('does not read the `$` of a template expression as code', async () => {
+    const scan: BannedScan = {
+      ...STRICT,
+      patterns: [
+        {
+          name: 'jQuery',
+          re: /\$/,
+        },
+      ],
+    };
+    const template = await checkFile('template.ts', 'const a = `${b}`;\n', scan);
+    const call = await checkFile('call.ts', "const a = $('b');\n", scan);
+
+    expect(template).toBe('');
+    expect(call).toContain('[jQuery]');
+  });
+
+  it('allows a shape that starts on the line of the hit, not past its end', async () => {
+    const scan: BannedScan = {
+      ...STRICT,
+      patterns: [
+        {
+          name: 'fetch with no catch',
+          re: /\bfetch\(/,
+          allowed: [/\s?\.catch\(/],
+        },
+      ],
+    };
+    const sameLine = await checkFile('same.ts', 'fetch(url).catch(report);\n', scan);
+    const nextLine = await checkFile('next.ts', 'fetch(url)\n.catch(report);\n', scan);
+
+    expect(sameLine).toBe('');
+    expect(nextLine).toContain('1: fetch(url)  [fetch with no catch]');
   });
 });
 
