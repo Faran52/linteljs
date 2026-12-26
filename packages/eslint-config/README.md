@@ -143,7 +143,7 @@ layer, so importing it loads no optional peer.
 | `playwright()` | `/playwright` | Playwright recommended rules for `*.e2e.*` files and `e2e/`. | `eslint-plugin-playwright` |
 | `storybook()` | `/storybook` | Storybook recommended rules for story files and `.storybook/main.*`. | `eslint-plugin-storybook` |
 | `html()` | `/html` | HTML rules with its own parser. | `@html-eslint/eslint-plugin`, `@html-eslint/parser` |
-| `astro()` | `/astro` | `.astro` template rules and accessibility, with its own parser. A file type, so it stacks with a framework layer rather than replacing one. | `eslint-plugin-astro` |
+| `astro()` | `/astro` | `.astro` template rules and accessibility, with its own parser. A file type, so it stacks with a framework layer rather than replacing one. | `eslint-plugin-astro`, `eslint-plugin-jsx-a11y-x` |
 | `react()` | `/react` | `@eslint-react` with its stricter rules, React Hooks, JSX accessibility, the four `@eslint-react` DOM rules (`<button>` type, `<iframe>` sandbox, unsafe `target="_blank"`, `javascript:` URLs), sonarjs's React rules, and Lintel React rules. | `@eslint-react/eslint-plugin`, `eslint-plugin-react-hooks`, `eslint-plugin-jsx-a11y-x` |
 | `next()` | `/next` | Next's `core-web-vitals` rules, composed after `react()`, which brings the DOM rules. | `@next/eslint-plugin-next`, plus the peers of `react()`. |
 | `reactNative()` | `/react-native` | React and React Hooks as `react()` has them, with this plugin's five React Native accessibility rules in place of JSX accessibility and the four DOM rules. | `@eslint-react/eslint-plugin`, `eslint-plugin-react-hooks` |
