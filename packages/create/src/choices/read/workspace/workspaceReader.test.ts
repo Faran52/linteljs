@@ -167,12 +167,12 @@ it('refuses a config the strict parser refuses', async () => {
   await expect(reading).rejects.toThrow('layout must be one of');
 });
 
-it('names create --existing for a 1.x config', async () => {
+it('refuses a 1.x config', async () => {
   await writeFile(join(root, 'lintel.config.json'), '{}\n');
 
   const reading = workspaceReader(root, questions, catalogOf);
 
-  await expect(reading).rejects.toThrow('run create --existing and answer again, then delete it');
+  await expect(reading).rejects.toThrow('is from 1.x and is not read: linteljs sets up new projects only');
 });
 
 it('reads linteljs.config.json while a 1.x config is still beside it', async () => {

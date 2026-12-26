@@ -28,7 +28,7 @@ import {
 import { jsonObjectOf } from '@reconcile/utils/jsonUtils';
 import { worldAfter } from '@reconcile/utils/worldUtils';
 
-import { PNPM_SETTINGS } from '../constants';
+import { PNPM_SETTINGS } from '../../constants';
 
 interface Catalogs {
   readonly before: readonly CatalogEntry[];
@@ -86,7 +86,7 @@ const packagesOf = (manifest: Share): Share => {
 
 // Everything but the scripts and packages. The merge only adds to the lists of a united field, so of those the catalog
 // alone counts; a package in both dependency fields shows its second version here.
-const fieldsOf = (manifest: Share, said: ReadonlySet<string>): Share => {
+const fieldsOf = (manifest: Share): Share => {
   const {
     dependencies,
     devDependencies,
@@ -102,7 +102,7 @@ const fieldsOf = (manifest: Share, said: ReadonlySet<string>): Share => {
       'dependencies',
       ...UNITED,
     ]),
-    devDependencies: omit(twice, [...said]),
+    devDependencies: twice,
     workspaces: pick(joined, ['catalog']),
   };
 
@@ -121,14 +121,12 @@ const settingsOf = (text: string): Share => {
   return settings;
 };
 
+// This run does not look for imports of a package it removes.
+const REMOVED_ADVICE = '. Put back a removed one your code uses';
+
 // What the merge changed of the project's own in each package.json and in pnpm's settings, since a merged file keeps no
-// `.bak`. A package the run names elsewhere, with its reason, is `said`.
-export const manifestNoticesOf = (
-  world: World,
-  changes: readonly Change[],
-  said: ReadonlySet<string> = new Set(),
-  removedAdvice = '',
-): string[] => {
+// `.bak`.
+export const manifestNoticesOf = (world: World, changes: readonly Change[]): string[] => {
   const finished = worldAfter(world, changes);
   const catalogs: Catalogs = {
     before: catalogsIn(world),
@@ -161,17 +159,17 @@ export const manifestNoticesOf = (
       const after = jsonObjectOf(textOf(change.content), path);
       const scripts = recordOf(before['scripts']);
       const scriptsAfter = recordOf(after['scripts']);
-      const unsaid = omit(packagesOf(before), [...said]);
+      const listed = packagesOf(before);
       const packages = packagesOf(after);
-      const isRemoving = Object.keys(unsaid)
+      const isRemoving = Object.keys(listed)
         .some((name) => {
           return !Object.hasOwn(packages, name);
         });
-      const fields = fieldsOf(before, said);
-      const advice = isRemoving ? removedAdvice : '';
+      const fields = fieldsOf(before);
+      const advice = isRemoving ? REMOVED_ADVICE : '';
       const notices = [
         ...noticeOf(`${path} scripts changed`, scripts, scriptsAfter, catalogs),
-        ...noticeOf(`${path} packages changed${advice}`, unsaid, packages, catalogs),
+        ...noticeOf(`${path} packages changed${advice}`, listed, packages, catalogs),
         ...noticeOf(`${path} fields changed`, fields, after, catalogs),
       ];
 

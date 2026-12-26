@@ -28,7 +28,6 @@ import {
   usage,
 } from '../argv/argv';
 import { defaultsPrompter } from '../defaults-prompter/defaultsPrompter';
-import { existingRun } from '../existing-run/existingRun';
 import { hostOf } from '../host/host';
 import { inquirerPrompter } from '../inquirer-prompter/inquirerPrompter';
 import { printer } from '../printer/printer';
@@ -137,12 +136,6 @@ export const main = async (argv: readonly string[], given: Partial<MainDeps> = {
       ...options,
       name: options.add,
     }, questions, deps);
-
-    return;
-  }
-
-  if (options.existing) {
-    await existingRun(options, questions, deps);
 
     return;
   }

@@ -6,7 +6,8 @@ import { type RangeMove } from '@reconcile/types';
 
 import { confirm } from '../../confirm/confirm';
 import { type MainDeps } from '../../types';
-import { prefixOf } from '../../utils/prefixUtils';
+
+import { prefixOf } from './prefixUtils';
 
 export interface Required {
   readonly path: string;

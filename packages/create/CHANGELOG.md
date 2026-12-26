@@ -14,18 +14,15 @@ when a version's change lives in a sibling it is described there instead:
   gone. `--skip` is gone with it: `--no-install` leaves out the install and the fix. `.gitignore` carries the list the
   scaffolder wrote: dependencies, env files, `.DS_Store`, Yarn's state on Yarn, and the build and cache output of
   the target's official scaffolder.
-- **`--skip-scaffold` is now `--existing`, and `--fresh` is gone.** `--existing` runs in the directory that already
-  exists rather than making `<name>/`. It writes the tooling and never a starter file, takes no name, and refuses
-  a run that asks nothing and names no `--target`. Where `linteljs.config.json` is there its answers are used, and the
-  run names each answer flag it was given and did not use.
+- **linteljs sets up new projects only.** `--skip-scaffold` and `--fresh` are gone, and nothing brings a 1.x project,
+  or one linteljs did not write, under the standard.
 - **The package manager is no longer asked.** The manager that runs `create` is the project's, read from
   `npm_config_user_agent`, else a lockfile in the directory, else npm, and recorded with its exact version. One
   below its floor is refused, never upgraded: pnpm 10.26, npm 9.6.5, Yarn 4, Bun 1.4. Yarn 1 is refused too.
 - **The recorded answers are `linteljs.config.json`, schema version 2.** The workspace answers sit at the top
   once: `layout`, the package manager and its version, the Node version, `typeSafety`, `agents` and `plugins`.
   Every other answer belongs to a project under `projects`, one in a single repo. A 1.x
-  `lintel.config.json` is not migrated: run `create --existing`, answer again, then delete the old file yourself, which the
-  run reminds you of.
+  `lintel.config.json` is not read.
   The form library, `tailwind` and `tanstack-query` are answers of their own now, `form`, `styling` and `data`, and
   `store` names a store. `aliases`, `ignores` and `resolveConditions` are not recorded: an alias goes in
   `tsconfig.json`, the other two in the `linteljs()` options in `eslint.config.ts`.
@@ -38,9 +35,8 @@ when a version's change lives in a sibling it is described there instead:
   `tailwind: { entryPoint }` where the target has a stylesheet. Next and Nuxt no longer list their build
   output in `ignores`: their layers ignore it.
 - **The agent hooks are TypeScript run by `node`.** `plugins/linteljs/hooks/` holds `hooks.json` and the `*Hook.ts`
-  scripts; the `.sh` hooks, `commandParser.js` and `.claude-plugin/marketplace.json` are gone, and `sync` and
-  `create --existing` remove them. Reinstall the plugin in Codex
-  after a `sync` that changes `plugins/linteljs/`, since Codex runs a cached copy.
+  scripts; the `.sh` hooks, `commandParser.js` and `.claude-plugin/marketplace.json` are gone. Reinstall
+  the plugin in Codex after a `sync` that changes `plugins/linteljs/`, since Codex runs a cached copy.
 - **`sync` writes only `plugins/linteljs/` and the agent files without asking, and asks before each other step**, but for TypeScript 6
   where a project is below it. `--force` is gone, and `sync` no longer prints a diff per file.
   - A test-runner switch is refused first: it writes nothing and exits 1.
@@ -59,11 +55,7 @@ when a version's change lives in a sibling it is described there instead:
     `.bak.1` and so on, then writes `eslint.config.ts`.
   - `--yes` accepts every step. Without a terminal and without `--yes`, a step writes nothing, says so on stderr,
     and the run exits 1. Declining exits 0.
-  - Every other file, `.github/workflows/ci.yml`, `scripts/` and the manager files included, is the project's after `create`;
-    `create --existing` reapplies them, asking before it replaces one that differs and keeping yours as a `.bak`, but for
-    the build and framework configs, the test setup and `ci.yml`, which are written once.
-    `scripts/checkBannedPatterns.ts` is replaced unasked with your `PROJECT_BANNED` and `PROJECT_SKIPPED` lists carried
-    over, and asked about only where a list reads a name the new file lacks or is missing.
+  - Every other file, `.github/workflows/ci.yml`, `scripts/` and the manager files included, is the project's after `create`.
 - **The web extension asks no form, data or mocking question.** It renders no contact page, so those answers
   wrote dependencies nothing used. A `linteljs.config.json` for `vite-crx` that carries `form`, `data` or
   `mocking` is now refused; remove the key. The hosted framework still brings its plugin, `tsconfig` and lint layer.
@@ -90,7 +82,7 @@ when a version's change lives in a sibling it is described there instead:
   packable from the start, with a `version`, `exports`, `types` and `files`. It asks no styling, form library,
   data fetching or API mocking question. `frontend-design` is not a default where every project is one.
 - A scoped project name is accepted: `create @acme/app` writes `app/`, records `@acme/app` in `package.json`, and
-  titles the page `app`. `--existing` titles it after the name `package.json` records, else after the directory.
+  titles the page `app`.
 - Every answer is a flag, and one makes the run non-interactive: `--target`, `--browser`, `--surfaces`, `--hosted`,
   `--store`, `--router`, `--testing`, `--type-safety`, `--libraries`, `--styling`, `--data`, `--form`, `--mocking`,
   `--languages`, `--agents`, `--plugins`. An empty list, such as `--libraries ''`, answers none. `--version`
@@ -181,7 +173,7 @@ when a version's change lives in a sibling it is described there instead:
   on any git subcommand.
 - Claude Code projects watch their context: the plugin's mod tells the user once when the session passes the
   ceiling, and `.claude/settings.json` sets a `statusLine` and a `subagentStatusLine` that show `[CTX nK]`, green,
-  amber past 130K, red past 150K. A project's own status lines are kept on `create --existing`.
+  amber past 130K, red past 150K.
 - The mod holds a Claude Code subagent under the ceiling, read from each model request's own usage: past the
   warning line it is told once to finish the step, commit work that passes the check, update its resume note and
   report; past the ceiling it gets `context_wrap_up_calls` (10) more tool calls, each told how many are left, to
@@ -214,7 +206,7 @@ when a version's change lives in a sibling it is described there instead:
   | Bun | `install.minimumReleaseAge = 172800` in `bunfig.toml`, honoured from Bun 1.3.0 |
   | Yarn | `npmMinimalAgeGate: 2880` in `.yarnrc.yml`, written only from Yarn 4.10.1, since an older Yarn 4 refuses it |
 
-  pnpm refuses a lockfile that already holds a newer release, so where `create --existing`, `create --add`, or
+  pnpm refuses a lockfile that already holds a newer release, so where `create --add`, or
   `create <name>` over a directory with files, adds the rule beside a `pnpm-lock.yaml`, it says to run `pnpm purge --lockfile` and
   install again, or to wait.
 
@@ -237,39 +229,6 @@ when a version's change lives in a sibling it is described there instead:
   workspace name follows the npm-name rule; a project name is kebab-case, so `my_app` lands in `apps/my-app`. Each
   project is asked its name, framework and questions in turn, and the type safety, agents and plugins questions
   come once.
-  `--existing` stays a single repo: it asks no layout, and refuses `--layout monorepo`.
-- `--existing` brings `src/config/linteljs.ts` up to date where the project has one, and never adds it.
-- `--existing` adds a package only where a config, a script, a lint layer, a git hook or the test setup of the run needs
-  it, or where an answer you give names it, so `i18next`, `qs` and the rest of the starter's stay out. It keeps your
-  version unless it is behind, asks once before a move across a major version or down to an older one (`--yes` takes
-  only those the setup cannot install or run without, a lint plugin that refuses ESLint 10 and `@linteljs/eslint-config`
-  1.x among them, and says which and why, and stops before any write where one of them is the app's framework), adds
-  what is released with a version you keep, such as `jest-expo` with your Expo SDK, at that version, and keeps your
-  scripts and fields but for `lint`, `lint:*`, `typecheck`, `test:coverage` and `check`; `prepare` runs both, less a
-  `husky install` where Husky 9 goes in, and a hook that still loads Husky 8's `husky.sh` is named.
-- `--existing` removes a lint config that npm refuses beside ESLint 10, such as `eslint-config-next`, or a plugin with
-  no release for it, such as `eslint-plugin-react`, and names each, with the `.eslintrc*` file or `eslintConfig` field
-  that ESLint no longer reads.
-- `--existing` removes the lint packages `@linteljs/eslint-config` brings itself, `@typescript-eslint/*`,
-  `@angular-eslint/*`, `eslint-plugin-import-x`, `eslint-plugin-sonarjs` and `eslint-plugin-unused-imports`, but for one
-  of the two scopes your own code imports. It names a lint plugin it leaves that npm refuses beside ESLint 10, with the
-  version to set.
-- `--existing --e2e playwright` installs Playwright and writes its config, and says to add a spec under `e2e/` and which
-  line to change where your scripts cannot serve the app.
-- `--existing` keeps the build settings of your `tsconfig.json` and adds only the standard's checks, so a library whose
-  build extends it still emits. `tsconfig.linteljs.json` holds linteljs's own files for the linter, and the TypeScript
-  your config leaves out, such as `tests/`. A script that runs a bare `tsc -b` on a `tsconfig.json` that only references
-  others now names those, so a type error in a test fails `typecheck` and not the build. On one with files of its
-  own it now builds a new `tsconfig.build.json`, so lint covers the tests there too. A build that runs your
-  `typecheck` or `check` script takes that script's own command, since the name now runs linteljs's.
-- `--existing` keeps a project it moves from TypeScript 5 to 6 building: each `tsconfig*.json` gets the defaults 6
-  changed, such as `types` and `rootDir`, where the project relied on them. Options 6 deprecates, such as `baseUrl`, keep
-  working through `"ignoreDeprecations": "6.0"`, and are named with what to write instead before TypeScript 7. A project
-  that calls a package it imports with `import * as` gets `"esModuleInterop": false`, which TypeScript 5 took by itself.
-- `--existing` always leaves a project on TypeScript 6, whichever way its question is answered, and a no stops the run
-  before any write where that needs a newer major of the app's framework. A range such as `5.x`, a `catalog:` one in a
-  single repo and a second copy in the other dependency field move too, the last also under `create <name>` over a
-  directory with files.
 - `create <name>` over a directory with files lists each script, package and field of yours it changes or
   removes in a `package.json` there, with its old and new value, and each `catalog` version it changes in
   `pnpm-workspace.yaml` and the `ignoredBuiltDependencies` it drops. A `catalog:` on either side shows the
@@ -278,16 +237,14 @@ when a version's change lives in a sibling it is described there instead:
   catalog that holds it, and helps the `tsconfig*.json` files of each project the same way. A package listed in both
   `dependencies` and `devDependencies` moves in each, and one in an unsorted list moves too. Where 6 needs a newer major
   of a framework, it stops before any write. Where a range such as `latest` names no version and none is installed,
-  `sync` and `--existing` name the `tsconfig*.json` files they could not check.
-- `create`, with `--existing` or `--add` too, and `sync` move a pin on `typescript` in `overrides`, `resolutions` or
+  `sync` names the `tsconfig*.json` files they could not check.
+- `create`, with `--add` too, and `sync` move a pin on `typescript` in `overrides`, `resolutions` or
   pnpm's `overrides` that would install a TypeScript the setup cannot take, and name each one, `overrides` on one line
   included. A TypeScript range that does not say which version it installs (`latest`, `<6`, an alias), or that lets
   TypeScript 7 in (`>=6`, `^6 || ^7`), takes ours too. `^6.0.0` and `>=6 <7` do not.
 - Every catalog of pnpm, Yarn and Bun is read, the default and the named ones, in every way YAML can write one, and
   `sync` moves a version in the catalog that holds it, with your quotes, spacing and comments kept. A
   `pnpm-workspace.yaml` or `.yarnrc.yml` that is not valid YAML stops the run before any write.
-- `--existing` points `lint:types`, `lint:css` and the coverage at the folders that hold your source, where they only read
-  `src/`, and says so where one would check nothing.
 - `--project <name>`, up to 20 times, writes a monorepo in one run: the answer flags after a `--project` apply to
   that project, and the run asks nothing, with or without `--yes`. `--target typescript` opens a package, any other
   target an app.
@@ -307,7 +264,7 @@ when a version's change lives in a sibling it is described there instead:
   project, and the workspace's flags (`--layout`, `--type-safety`, `--agents`, `--plugins`).
 - **`.vscode/extensions.json`** recommends the ESLint extension, Stylelint's where the project has it, and the official
   one of Vue, Nuxt, Svelte, SvelteKit, Angular, Astro or Expo, an island's framework included. A monorepo has one file
-  at its root. `--existing` and `--add` add what yours lacks, never one it lists as unwanted, and leave a file with
+  at its root. `--add` adds what yours lacks, never one it lists as unwanted, and leaves a file with
   comments as it is; `sync` does not touch it.
 - Angular with `--store ngrx-signals` gets an NgRx Signals `CounterStore` in `src/lib/store/counter/` and a home
   page that counts up through it.
@@ -351,7 +308,7 @@ when a version's change lives in a sibling it is described there instead:
   one item per line in a list of three or more, imports grouped by framework and by the project's own aliases, one
   import per module with an inline `type`, and values named before use. The starter imports across directories
   through the most specific alias and within one relatively, the shape `@linteljs/prefer-alias` asks for. Its file
-  names pass the target's own `naming` map. The fix stage stays, to bring an existing project into line.
+  names pass the target's own `naming` map.
 - The fix stage reports per tool: `eslint --fix: 3 files changed` or `eslint --fix: nothing to fix`, and the same for
   `stylelint --fix`, which said nothing unless it could not run. In a monorepo of several projects each line names its
   project (`web: eslint --fix: nothing to fix`), since the stage runs once per project.

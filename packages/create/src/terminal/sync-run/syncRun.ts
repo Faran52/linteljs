@@ -11,13 +11,13 @@ import { projectPlan } from '../project-plan/projectPlan';
 import { type MainDeps } from '../types';
 import { recordedRawOf, recordedRead } from '../utils/recordedUtils';
 import { isRefusedTypescript } from '../utils/requiredVersionUtils';
-import { runnerCheck } from '../utils/runnerUtils';
 import { staged } from '../utils/stageUtils';
 
 import { SYNC_NEEDS_YES, UP_TO_DATE } from './constants';
 import { type Decision, decisionOf } from './utils/decisionUtils';
 import { draftsOf, isSettled } from './utils/draftUtils';
 import { expoNoticesOf } from './utils/expoNoticeUtils';
+import { runnerCheck } from './utils/runnerUtils';
 import { typescriptMoveOf } from './utils/typescriptUtils';
 
 // Brings the workspace at `deps.cwd` up to date with the answers its config records. Every step is asked before the
@@ -33,7 +33,7 @@ export const syncRun = async (isYes: boolean, questions: readonly Question[], de
   }, sink);
   const world = await worldReader(tree, cwd);
 
-  runnerCheck(tree, world, 'sync');
+  runnerCheck(tree, world);
 
   const agentFiles = agentFilesRun(tree, world);
   const drafts = await draftsOf(tree, world, cwd);

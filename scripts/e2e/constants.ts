@@ -69,13 +69,6 @@ export const INSTALL: Record<PackageManager, string[]> = {
   bun: ['bun', 'install'],
 };
 
-// What `create --existing` says to run where pnpm refuses a lockfile over a release under two days old.
-export const LOCKFILE_CLEAN: readonly string[] = [
-  'pnpm',
-  'purge',
-  '--lockfile',
-];
-
 export const EXPO_DOCTOR: Record<PackageManager, string[]> = {
   pnpm: [
     'pnpm',
@@ -149,6 +142,3 @@ export const MONOREPO = [
 export const ADDED_NAME = 'docs';
 
 export const ADDED_TARGET = 'vite-vue';
-
-// What each of `existing-project/` is.
-export const EXISTING_TARGET = 'vite-react';

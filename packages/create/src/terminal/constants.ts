@@ -439,30 +439,6 @@ export const PEER_NEEDS: readonly PackageNeed[] = [
   },
 ];
 
-// The first version that takes ESLint 10 of what a run never sets up, and leaves or keeps for the source importing it.
-export const LEFT_NEEDS: ReadonlyMap<string, string> = new Map([
-  ['@angular-eslint/builder', '21.3'],
-  ['@angular-eslint/eslint-plugin', '21.3'],
-  ['@angular-eslint/eslint-plugin-template', '21.3'],
-  ['@angular-eslint/template-parser', '21.3'],
-  ['@angular-eslint/test-utils', '21.3'],
-  ['@angular-eslint/utils', '21.3'],
-  ['@babel/eslint-parser', '8.0'],
-  ['@eslint-community/eslint-plugin-eslint-comments', '4.7'],
-  ['@ngrx/eslint-plugin', '21.1'],
-  ['@typescript-eslint/eslint-plugin', '8.56'],
-  ['@typescript-eslint/parser', '8.56'],
-  ['@typescript-eslint/rule-tester', '8.56'],
-  ['@typescript-eslint/type-utils', '8.56'],
-  ['@typescript-eslint/utils', '8.56'],
-  ['eslint-plugin-compat', '6.2'],
-  ['eslint-plugin-cypress', '3.2'],
-  ['eslint-plugin-jest-dom', '5.6'],
-  ['eslint-plugin-jsdoc', '62.7'],
-  ['eslint-plugin-promise', '7.3'],
-  ['eslint-plugin-testing-library', '7.16'],
-]);
-
 // What an app is written in, of the packages a need above names. A new major of one may ask for changes to the app's
 // own code.
 export const FRAMEWORKS: readonly string[] = [

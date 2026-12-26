@@ -6,9 +6,6 @@ export const USAGE_WIDTH = 100;
 export const USAGE_HEAD = `@linteljs/create [name] [options]
 @linteljs/create sync [options]
 
-  --existing        run in this directory, which already exists, rather than making <name>/; it writes
-                    the tooling and never the starter, in a single repo, so it asks no layout;
-                    a 1.x lintel.config.json is not read: answer again, then delete it
   --no-install      skip the install
   --yes, -y         accept the defaults, ask nothing; sync: accept every step
   --add <name>      in a monorepo's root: write one more project, record it in linteljs.config.json
@@ -38,13 +35,6 @@ pnpm dlx, npx, yarn dlx or bunx @linteljs/create sync.
 
 export const ADD_BESIDE_PROJECT = '--add writes one project into an existing monorepo, so it takes no --project.';
 
-export const EXISTING_BESIDE_SYNC = '--existing belongs to create: sync runs in an existing workspace already.';
-
-export const EXISTING_BESIDE_ADD
-  = '--add writes one more project into a monorepo, and --existing runs in a single repo.';
-
-export const EXISTING_LAYOUT = '--existing runs in a single repo; create a monorepo in a new directory.';
-
 export const PROJECT_NEEDS_MONOREPO = '--project opens a monorepo project, so it takes no --layout single.';
 
 export const PROJECT_NAME_RULE
@@ -70,10 +60,6 @@ export const RESERVED_PROJECT_NAMES = new Set(['favicon.ico', 'node_modules']);
 // `parseArgs` has no `--no-` negation, so the flag is declared under its literal name.
 export const CLI_OPTIONS = {
   'add': { type: 'string' },
-  'existing': {
-    type: 'boolean',
-    default: false,
-  },
   'project': { type: 'string' },
   'no-install': {
     type: 'boolean',

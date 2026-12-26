@@ -23,7 +23,6 @@ import {
 import { catalogsReader } from '@choices/read/catalogs/catalogsReader';
 import { type Answered, manifestReader } from '@choices/read/manifest/manifestReader';
 import { TEMPLATES_ROOT } from '@disk';
-import { type Change } from '@reconcile/types';
 import { type RawAnswers } from '@resolve/types';
 import { runSpawn } from '@spawns';
 
@@ -202,6 +201,22 @@ describe('a conflict', () => {
     expect(notices).not.toContain(MOVED);
   });
 
+  it('is asked for each file before the first is written', async () => {
+    const { prompter, messages } = scriptedPrompter({ [REPLACE]: ['yes'] });
+
+    await projectRun(singleOf(), depsOf());
+    await writeFile(join(root, 'eslint.config.ts'), CHANGED);
+    await writeFile(join(root, 'commitlint.config.js'), CHANGED);
+    await projectRun(singleOf({}, { isYes: false }), depsOf({ prompter }));
+
+    const sorted = messages.toSorted(byName);
+
+    expect(sorted).toStrictEqual([
+      'Replace commitlint.config.js? The current file is kept as commitlint.config.js.bak.',
+      REPLACE,
+    ]);
+  });
+
   it('stays as it is when the terminal declines', async () => {
     const { prompter } = scriptedPrompter({ [REPLACE]: ['no'] });
 
@@ -319,130 +334,6 @@ it('says what to do where pnpm refuses the lockfile the directory had, and only 
 
   expect(said).toContain(RELEASE_AGE_ADDED);
   expect(again).not.toContain(RELEASE_AGE_ADDED);
-});
-
-describe('a run with an outline of its own', () => {
-  const replacing = (path: string, replaces: string): Change => {
-    const change: Change = {
-      kind: 'conflict',
-      path,
-      content: 'ours\n',
-      needsApproval: true,
-      replaces,
-    };
-
-    return change;
-  };
-
-  const LINT_CHANGES = ['eslint.config.ts', 'eslint.config.mts']
-    .map((replaces) => {
-      return replacing('eslint.config.ts', replaces);
-    });
-
-  const outlined = (isYes: boolean, changes: readonly Change[] = LINT_CHANGES): ProjectRun => {
-    return singleOf({}, {
-      isYes,
-      outlineOf: async () => {
-        const outline = {
-          changes,
-          notices: ['Said after'],
-        };
-
-        return await Promise.resolve(outline);
-      },
-    });
-  };
-
-  beforeEach(async () => {
-    await writeFile(join(root, 'eslint.config.mts'), 'mts\n');
-    await writeFile(join(root, 'eslint.config.ts'), 'ts\n');
-  });
-
-  it('writes that alone, then says its notices', async () => {
-    const deps = depsOf();
-
-    await projectRun(outlined(true), deps);
-
-    const files = await readdir(root);
-    const sorted = files.toSorted(byName);
-    const notices = noticesOf(deps);
-
-    expect(sorted).toStrictEqual([
-      'eslint.config.mts.bak',
-      'eslint.config.ts',
-      'eslint.config.ts.bak',
-    ]);
-
-    const first = notices.slice(0, 3);
-
-    expect(first).toStrictEqual([
-      'Moved eslint.config.ts to eslint.config.ts.bak',
-      'Moved eslint.config.mts to eslint.config.mts.bak',
-      'Said after',
-    ]);
-  });
-
-  it.each([
-    ['yes', ['Gives up its rules']],
-    ['no', []],
-  ])('says what a file gives up where the user answers %s', async (answer, expected) => {
-    const { prompter } = scriptedPrompter({ [REPLACE]: [answer] });
-    const deps = depsOf({ prompter });
-    const run = singleOf({}, {
-      isYes: false,
-      outlineOf: async () => {
-        const outline = {
-          changes: [replacing('eslint.config.ts', 'eslint.config.ts')],
-          notices: [],
-          replaced: new Map([['eslint.config.ts', 'Gives up its rules']]),
-        };
-
-        return await Promise.resolve(outline);
-      },
-    });
-
-    await projectRun(run, deps);
-
-    const said = noticesOf(deps)
-      .filter((message) => {
-        return message.startsWith('Gives up');
-      });
-
-    expect(said).toStrictEqual(expected);
-  });
-
-  it('asks once for a file that several move aside for', async () => {
-    const { prompter, messages } = scriptedPrompter();
-
-    await projectRun(outlined(false), depsOf({ prompter }));
-
-    expect(messages).toStrictEqual([
-      'Replace eslint.config.ts, eslint.config.mts with eslint.config.ts? The current files are kept as '
-      + 'eslint.config.ts.bak, eslint.config.mts.bak.',
-    ]);
-  });
-
-  it('asks for each path in conflict by the file that moves aside for it', async () => {
-    const { prompter, messages } = scriptedPrompter();
-    const created: Change = {
-      kind: 'create',
-      path: 'tsconfig.app.json',
-      content: 'ours\n',
-      needsApproval: false,
-    };
-    const run = outlined(false, [
-      created,
-      replacing('eslint.config.ts', 'eslint.config.mts'),
-      replacing('tsconfig.json', 'tsconfig.json'),
-    ]);
-
-    await projectRun(run, depsOf({ prompter }));
-
-    expect(messages).toStrictEqual([
-      'Replace eslint.config.mts with eslint.config.ts? The current file is kept as eslint.config.mts.bak.',
-      'Replace tsconfig.json? The current file is kept as tsconfig.json.bak.',
-    ]);
-  });
 });
 
 it('names each stage of a fresh project, lints it, and says nothing but what its steps say', async () => {

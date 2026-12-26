@@ -16,20 +16,10 @@ import { TEMPLATES_ROOT } from '@disk';
 import { coveringSubset } from '../../verify-shells/utils/pairwiseUtils.ts';
 import { targetsOf } from '../../verify-shells/utils/selectionUtils.ts';
 import {
-  EXISTING_TARGET,
   MONOREPO,
   PROJECT_NAME,
   WIDENED,
 } from '../constants.ts';
-import { BUILT_PROJECT, EXISTING_PROJECT } from '../existing-project/constants.ts';
-
-export interface Adopted {
-  files: Readonly<Record<string, string>>;
-  // Whether its packages are there before the run, which then asks its own TypeScript.
-  isInstalled: boolean;
-  // What a script of it runs after, by name.
-  scripts: Readonly<Record<string, string>>;
-}
 
 export interface E2eCase {
   label: string;
@@ -38,8 +28,6 @@ export interface E2eCase {
   flags: string[];
   // Whether `create --add` and `sync` follow.
   grows: boolean;
-  // The project create never made that `--existing` brings under the standard, in place of a create.
-  adopts: Adopted | null;
   // Whether its Playwright suite runs, which takes a browser and one more build.
   browses: boolean;
 }
@@ -116,7 +104,6 @@ const coveringCases = async (questions: readonly Question[], target: string): Pr
         manager: 'pnpm',
         flags: flagsOf(questions, answers),
         grows: false,
-        adopts: null,
         browses: browsing.includes(answered),
       };
 
@@ -132,7 +119,6 @@ const defaultCases = (targets: readonly string[], manager: PackageManager): E2eC
         manager,
         flags: ['--target', target],
         grows: false,
-        adopts: null,
         browses: false,
       };
 
@@ -140,8 +126,7 @@ const defaultCases = (targets: readonly string[], manager: PackageManager): E2eC
     });
 };
 
-// The monorepo first, so the longest case never starts last. One target alone runs no monorepo. One manager takes
-// the existing project, last, so no other case changes shard.
+// The monorepo first, so the longest case never starts last. One target alone runs no monorepo.
 export const casesOf = async (manager: PackageManager, target: string | undefined): Promise<E2eCase[]> => {
   const questions = await manifestReader();
   const targets = targetsOf(questions)
@@ -158,7 +143,6 @@ export const casesOf = async (manager: PackageManager, target: string | undefine
     manager,
     flags: MONOREPO,
     grows: true,
-    adopts: null,
     browses: true,
   };
   const monorepos = target === undefined ? [monorepo] : [];
@@ -167,32 +151,9 @@ export const casesOf = async (manager: PackageManager, target: string | undefine
       return await coveringCases(questions, name);
     });
   const own = manager === 'pnpm' ? await Promise.all(covering) : [defaultCases(targets, manager)];
-  const existing: E2eCase = {
-    label: 'existing',
-    manager,
-    flags: ['--target', EXISTING_TARGET],
-    grows: false,
-    adopts: {
-      files: EXISTING_PROJECT,
-      isInstalled: false,
-      scripts: { build: 'tsc -b tsconfig.app.json && vite build' },
-    },
-    browses: false,
-  };
-  const built: E2eCase = {
-    ...existing,
-    label: 'existing-built',
-    adopts: {
-      files: BUILT_PROJECT,
-      isInstalled: true,
-      scripts: { build: 'tsc -b tsconfig.build.json && vite build' },
-    },
-  };
-  const adopted = manager === 'pnpm' && targets.includes(EXISTING_TARGET) ? [existing, built] : [];
   const cases = [
     ...monorepos,
     ...own.flat(),
-    ...adopted,
   ];
 
   return cases;

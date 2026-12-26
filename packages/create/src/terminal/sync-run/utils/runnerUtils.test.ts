@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 
 import { type World } from '@reconcile/types';
 
-import { type Tree } from '../../verify/constants';
+import { type Tree } from '../../../verify/constants';
 
 import { runnerCheck } from './runnerUtils';
 
@@ -27,7 +27,7 @@ const checking = (runner: string) => {
   const world: World = new Map([['package.json', manifest]]);
 
   return (): void => {
-    runnerCheck(TREE, world, 'create --existing');
+    runnerCheck(TREE, world);
   };
 };
 
@@ -42,7 +42,7 @@ it('refuses a project on another, naming both and the command to run again', () 
 
   expect(check).toThrow(
     'nothing was written: this project runs its suites on vitest, and linteljs now runs them on jest. '
-    + 'create --existing changes no runner, since the suites, setup and test scripts are the project\'s. '
-    + 'Port them to jest, swap the dependencies, and run create --existing again.',
+    + 'sync changes no runner, since the suites, setup and test scripts are the project\'s. '
+    + 'Port them to jest, swap the dependencies, and run sync again.',
   );
 });

@@ -46,16 +46,9 @@ it('names each script and package of the project that changed, as it was', () =>
 
   expect(notices).toStrictEqual([
     'package.json scripts changed:\n    lint: oxlint -> eslint .',
-    'package.json packages changed:\n    oxlint: ^1.0.0 -> removed\n    typescript: ~7.1.2 -> ~6.0.3',
+    'package.json packages changed. Put back a removed one your code uses:\n    oxlint: ^1.0.0 -> removed\n'
+    + '    typescript: ~7.1.2 -> ~6.0.3',
   ]);
-});
-
-it('leaves out a package the run names elsewhere', () => {
-  const world = new Map([['package.json', BEFORE]]);
-  const notices = manifestNoticesOf(world, [updateTo('package.json', AFTER)], new Set(['typescript']));
-  const packages = notices.at(-1);
-
-  expect(packages).toBe('package.json packages changed:\n    oxlint: ^1.0.0 -> removed');
 });
 
 it('names each other field that changed by its path, and none that stayed or only grew', () => {
@@ -105,7 +98,7 @@ it('names each other field that changed by its path, and none that stayed or onl
   expect(notices).toStrictEqual([lines.join('\n    ')]);
 });
 
-it('names the second version of a package both dependency fields list, but for one said elsewhere', () => {
+it('names the second version of a package both dependency fields list', () => {
   const before = JSON.stringify({
     dependencies: {
       typescript: '~5.9.3',
@@ -127,9 +120,13 @@ it('names the second version of a package both dependency fields list, but for o
     },
   });
   const world = new Map([['package.json', before]]);
-  const notices = manifestNoticesOf(world, [updateTo('package.json', after)], new Set(['typescript']));
+  const notices = manifestNoticesOf(world, [updateTo('package.json', after)]);
 
-  expect(notices).toStrictEqual(['package.json fields changed:\n    devDependencies.vite: ^5.0.0 -> ^8.0.0']);
+  expect(notices).toStrictEqual([
+    'package.json packages changed:\n    typescript: ~5.9.3 -> ~6.0.3',
+    'package.json fields changed:\n    devDependencies.typescript: ~5.8.0 -> ~6.0.3\n'
+    + '    devDependencies.vite: ^5.0.0 -> ^8.0.0',
+  ]);
 });
 
 it('reads each package.json, with the advice only where a package was removed', () => {
@@ -141,10 +138,10 @@ it('reads each package.json, with the advice only where a package was removed', 
   const notices = manifestNoticesOf(world, [
     updateTo('package.json', '{ "devDependencies": {} }'),
     updateTo(web, '{ "scripts": {}, "dependencies": { "react": "^19.0.0" } }'),
-  ], new Set(), '. Put it back');
+  ]);
 
   expect(notices).toStrictEqual([
-    'package.json packages changed. Put it back:\n    globals: ^16.5.0 -> removed',
+    'package.json packages changed. Put back a removed one your code uses:\n    globals: ^16.5.0 -> removed',
     'apps/web/package.json packages changed:\n    react: ^18.0.0 -> ^19.0.0',
   ]);
 });

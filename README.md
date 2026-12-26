@@ -67,15 +67,14 @@ bun run check
 
 </details>
 
-For an existing project, `npx @linteljs/create --existing` applies the standard in place, and `sync`, run through
-the project's own manager, updates it. The
-[`@linteljs/create` README](packages/create/README.md#existing-projects-and-updates) has the details.
+linteljs sets up new projects only. `sync`, run through the project's own manager, brings one it wrote up to date. The
+[`@linteljs/create` README](packages/create/README.md#updates) has the details.
 
 ## Packages
 
 | Package | Version | Use it for |
 | --- | --- | --- |
-| [`@linteljs/create`](packages/create/README.md) | [![npm](https://img.shields.io/npm/v/@linteljs/create.svg?style=for-the-badge)](https://www.npmjs.com/package/@linteljs/create) | Start a project, or bring an existing one under the standard. |
+| [`@linteljs/create`](packages/create/README.md) | [![npm](https://img.shields.io/npm/v/@linteljs/create.svg?style=for-the-badge)](https://www.npmjs.com/package/@linteljs/create) | Start a project, and keep it up to date. |
 | [`@linteljs/eslint-config`](packages/eslint-config/README.md) | [![npm](https://img.shields.io/npm/v/@linteljs/eslint-config.svg?style=for-the-badge)](https://www.npmjs.com/package/@linteljs/eslint-config) | Compose ESLint flat-config layers, by hand or through `linteljs`. |
 | [`@linteljs/eslint-plugin`](packages/eslint-plugin/README.md) | [![npm](https://img.shields.io/npm/v/@linteljs/eslint-plugin.svg?style=for-the-badge)](https://www.npmjs.com/package/@linteljs/eslint-plugin) | Use the rules on their own. `recommended` holds the ones the config builds on. |
 

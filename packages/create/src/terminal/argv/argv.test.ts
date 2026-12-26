@@ -34,7 +34,6 @@ const PROJECT_RULE = [
   'at most 214 characters, and not a reserved npm name.',
 ].join(' ');
 const OPTION_FLAGS = Object.keys(CLI_OPTIONS);
-const EXISTING_LAYOUT = '--existing runs in a single repo; create a monorepo in a new directory.';
 
 let questions: Question[] = [];
 let catalogOf: CatalogOf;
@@ -64,7 +63,6 @@ describe('parseCliArgs', () => {
       answers: {},
       projects: [],
       strayFlags: [],
-      existing: false,
       workspaceFlags: [],
       unexpectedArguments: [],
       yes: false,
@@ -293,41 +291,6 @@ describe('argumentError', () => {
     const error = errorOf('--target', 'next', '--languages', 'en', '--project', 'web');
 
     expect(error).toBe("--target, --languages before the first --project: a project's flags follow its --project.");
-  });
-
-  it('takes --existing with the answers of a single repo', () => {
-    const { existing } = parsed('--existing', '--target', 'next');
-    const error = errorOf('--existing', '--target', 'next', '--layout', 'single');
-
-    expect(existing).toBe(true);
-    expect(error).toBeUndefined();
-  });
-
-  it.each([
-    [
-      ['sync', '--existing'],
-      '--existing belongs to create: sync runs in an existing workspace already.',
-    ],
-    [[
-      '--existing',
-      '--add',
-      'ui',
-    ], '--add writes one more project into a monorepo, and --existing runs in a single repo.'],
-    [[
-      '--existing',
-      '--layout',
-      'monorepo',
-    ], EXISTING_LAYOUT],
-    [[
-      '--existing',
-      '--project',
-      'web',
-    ], EXISTING_LAYOUT],
-    [['my-app', '--existing'], '--existing runs in this directory and takes no name: my-app'],
-  ])('refuses %j', (argv, message) => {
-    const error = errorOf(...argv);
-
-    expect(error).toBe(message);
   });
 
   it('refuses --project with --layout single', () => {

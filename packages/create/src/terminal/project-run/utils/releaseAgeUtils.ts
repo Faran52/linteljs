@@ -6,7 +6,7 @@ import { entryExists } from '@disk';
 import { type Change, type World } from '@reconcile/types';
 import { contentAfter } from '@reconcile/utils/worldUtils';
 
-import { PNPM_SETTINGS, RELEASE_AGE_ADDED } from '../constants';
+import { PNPM_SETTINGS, RELEASE_AGE_ADDED } from '../../constants';
 
 const hasReleaseAge = (text: string): boolean => {
   return /^minimumReleaseAge:/mu.test(text);

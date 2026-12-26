@@ -59,7 +59,7 @@ const refuseSchemaVersion = (value: JsonValue | undefined): void => {
 
   if (value === 1) {
     throw new Error(
-      'linteljs.config.json schema version 1 is not read: delete it, then run create --existing and answer again',
+      'linteljs.config.json schema version 1 is not read: linteljs sets up new projects only',
     );
   }
 

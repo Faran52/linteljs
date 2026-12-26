@@ -33,11 +33,12 @@ import {
   plannedWorldOf,
   type Strings,
 } from '../../utils/manifestUtils';
-import { prefixOf } from '../../utils/prefixUtils';
 import { requiredMovesOf } from '../../utils/requiredVersionUtils';
 import { trackedPaths } from '../../utils/trackedUtils';
 import { unjudgedNoticesOf } from '../../utils/unjudgedNoticeUtils';
 import { SYNC_UPGRADING } from '../constants';
+
+import { prefixOf } from './prefixUtils';
 
 export interface TypescriptMove {
   // Why TypeScript 6 cannot go in, by project.

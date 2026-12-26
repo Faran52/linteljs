@@ -9,17 +9,15 @@ import {
   ADDED_TARGET,
   EXPO_DOCTOR,
   INSTALL,
-  LOCKFILE_CLEAN,
   WORKSPACE_NAME,
 } from '../constants.ts';
 
 import { browsed } from './browserUtils.ts';
-import { type Adopted, type E2eCase } from './caseUtils.ts';
+import { type E2eCase } from './caseUtils.ts';
 import { type Runner } from './commandUtils.ts';
 import { nativeLanguagesDeclared } from './nativeUtils.ts';
 import {
   changedBetween,
-  existingProjectWritten,
   manifestRecordOf,
   projectDirsOf,
   snapshotOf,
@@ -38,8 +36,8 @@ interface CaseRun {
   root: string;
 }
 
-const cliRun = async ({ run, cli }: CaseRun, step: string, cwd: string, args: readonly string[]): Promise<string> => {
-  return await run({
+const cliRun = async ({ run, cli }: CaseRun, step: string, cwd: string, args: readonly string[]): Promise<void> => {
+  await run({
     step,
     argv: [
       'node',
@@ -248,102 +246,6 @@ const grown = async (caseRun: CaseRun): Promise<void> => {
   await expectNothingWritten(caseRun, 'sync', root, ['sync']);
 };
 
-const expectScripts = (root: string, expected: Adopted['scripts']): void => {
-  const scripts = manifestRecordOf(root, 'scripts');
-
-  for (const [name, command] of Object.entries(expected)) {
-    if (scripts[name] !== command) {
-      throw new Error(`the ${name} script is ${String(scripts[name])}, not ${command}`);
-    }
-  }
-};
-
-// Husky 8 takes the command of 9, sets nothing and exits 0.
-const expectHooks = async ({ run, root }: CaseRun): Promise<void> => {
-  const folder = await run({
-    step: 'git config core.hooksPath',
-    argv: [
-      'git',
-      'config',
-      'core.hooksPath',
-    ],
-    cwd: root,
-  });
-
-  if (folder.trim() !== '.husky/_') {
-    throw new Error(`git runs the hooks of ${folder.trim()}, not those of Husky 9`);
-  }
-};
-
-// Every time, so the case never turns on what was released in the last two days.
-const relocked = async ({ run, root }: CaseRun, said: string): Promise<void> => {
-  const command = LOCKFILE_CLEAN.join(' ');
-
-  if (!said.includes(`run \`${command}\``)) {
-    throw new Error(`create --existing never says to run ${command}`);
-  }
-
-  await run({
-    step: command,
-    argv: LOCKFILE_CLEAN,
-    cwd: root,
-  });
-};
-
-// Its own commit first, so what `--existing` moves and what the fix rewrites is in the history, as its owner has it.
-const adopted = async (
-  caseRun: CaseRun,
-  flags: readonly string[],
-  {
-    files,
-    isInstalled,
-    scripts,
-  }: Adopted,
-): Promise<void> => {
-  const { run, root } = caseRun;
-
-  existingProjectWritten(root, files);
-
-  await run({
-    step: 'git init',
-    argv: ['git', 'init'],
-    cwd: root,
-  });
-
-  await committed(caseRun, 'feat: start the project');
-
-  if (isInstalled) {
-    await installed(caseRun);
-  }
-
-  const said = await cliRun(caseRun, 'create --existing', root, [
-    '--existing',
-    ...flags,
-    '--yes',
-    '--no-install',
-  ]);
-
-  expectScripts(root, scripts);
-
-  if (isInstalled) {
-    await relocked(caseRun, said);
-  }
-
-  await installed(caseRun);
-  await expectHooks(caseRun);
-  await scriptRun(caseRun, 'lint:fix', root);
-  await scriptRun(caseRun, 'lint:css:fix', root);
-  // Through the hooks that install set up.
-  await committed(caseRun, 'chore: take the linteljs standard');
-  await gatePassed(caseRun, [root]);
-
-  await expectNothingWritten(caseRun, 'create --existing again', root, [
-    '--existing',
-    '--yes',
-    '--no-install',
-  ]);
-};
-
 // Throws at the first step that fails.
 export const caseRan = async (item: E2eCase, run: Runner, cli: Cli, dir: string): Promise<void> => {
   const root = join(dir, WORKSPACE_NAME);
@@ -353,12 +255,6 @@ export const caseRan = async (item: E2eCase, run: Runner, cli: Cli, dir: string)
     manager: item.manager,
     root,
   };
-
-  if (item.adopts !== null) {
-    await adopted(caseRun, item.flags, item.adopts);
-
-    return;
-  }
 
   const args = [
     WORKSPACE_NAME,
@@ -372,15 +268,6 @@ export const caseRan = async (item: E2eCase, run: Runner, cli: Cli, dir: string)
   await committed(caseRun, 'feat: start the project');
 
   const dirs = projectDirsOf(root);
-
-  // Asked while the project is fresh. It runs in a single repo only.
-  if (dirs.length === 1) {
-    await expectNothingWritten(caseRun, 'create --existing', root, [
-      '--existing',
-      '--yes',
-      '--no-install',
-    ]);
-  }
 
   await installed(caseRun);
   await expectUnchanged(caseRun, 'install');
