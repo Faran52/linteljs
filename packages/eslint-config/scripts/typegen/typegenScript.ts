@@ -23,9 +23,7 @@ const optionSets: LinteljsOptions[] = [
     islands: [
       'react',
       'vue',
-      'solid',
       'svelte',
-      'angular',
     ],
     testing: 'vitest',
     e2e: 'playwright',
@@ -34,6 +32,10 @@ const optionSets: LinteljsOptions[] = [
     data: 'tanstack-query',
     styling: 'tailwind',
     html: true,
+  },
+  {
+    framework: 'astro',
+    islands: ['solid', 'angular'],
   },
   {
     framework: 'next',

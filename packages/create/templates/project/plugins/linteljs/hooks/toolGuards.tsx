@@ -14,6 +14,10 @@ import { type EditInput, type HookSystem } from './utils/hostUtils.ts';
 import type { EngineInterface, On } from 'claude-code';
 import type { Dialect } from './utils/commandParserUtils.ts';
 
+interface CommandInput {
+  command: string;
+}
+
 // The engine resolves no paths: these join with `/`, which Windows takes too.
 const SEP = '/';
 
@@ -186,10 +190,8 @@ const dialectOf = (tool: string): Dialect => {
   return tool === 'PowerShell' ? 'powershell' : 'bash';
 };
 
-const commandOf = (input: unknown): string | undefined => {
-  const isCommand = typeof input === 'object' && input !== null && 'command' in input;
-
-  return isCommand && typeof input.command === 'string' ? input.command : undefined;
+const isCommandInput = (input: unknown): input is CommandInput => {
+  return typeof input === 'object' && input !== null && 'command' in input && typeof input.command === 'string';
 };
 
 const RUNS_CHECK = /\bcheck\b/u;
@@ -206,12 +208,11 @@ const withContext = <Ran extends object>(ran: Ran, context: readonly string[], r
 // A check that throws before the call runs refuses it; once the call has run, its answer stands.
 export const registerToolGuards = (on: On): void => {
   on('tool.call', { tool: SHELLS }, async ($, e, next) => {
-    const command = commandOf(e);
-
-    if (command === undefined) {
+    if (!isCommandInput(e)) {
       return await next(e);
     }
 
+    const { command } = e;
     const dialect = dialectOf(e.tool);
     const unsafe = gitSafetyReason(command, dialect);
 
@@ -252,16 +253,16 @@ export const registerToolGuards = (on: On): void => {
 
   on('tool.check', { tool: SHELLS }, async ($, e, next) => {
     const verdict = await next(e);
-    const command = commandOf(e.input);
+    const { input } = e;
 
     // Only a command naming `commit` can commit, so no other one reads the project.
-    if (verdict.decision === 'deny' || command === undefined || !COMMITS.test(command)) {
+    if (verdict.decision === 'deny' || !isCommandInput(input) || !COMMITS.test(input.command)) {
       return verdict;
     }
 
     try {
       const system = await systemOf($);
-      const payload = payloadOf(system.cwd, e.tool, command, { hook_event_name: 'PreToolUse' });
+      const payload = payloadOf(system.cwd, e.tool, input.command, { hook_event_name: 'PreToolUse' });
       const held = await commitGateReason(system, payload);
 
       if (held === undefined) {
