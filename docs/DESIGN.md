@@ -1260,6 +1260,17 @@ another file's test. A file with no suite is either a `constants.ts` that is dat
 itself proves nothing) or a pure re-export barrel, told by its source. Anything else without a suite fails. The
 package-wide suites are named in `.claude/rules/repo-structure.md`.
 
+### Suites share a worker
+
+Every package runs with `isolate: false`, so a worker serves many suites, and `vitest.setup.ts` resets the module
+registry before each one: without it a module an earlier suite loaded keeps its unmocked imports, and a `vi.mock`
+suite ran real binaries. Stryker needs it, and an everyday run holds the suites to it.
+
+`patches/@stryker-mutator__vitest-runner@10.2.0.patch` is stryker-js#6354 built for 10.2.0: with `reuseWorkers` a
+worker outlives its mutant and reloads the project's modules, not `node_modules`. It also has each file of the dry run
+report its own coverage alone (stryker-js#6352), which otherwise grows with every file before it. Drop the patch once a
+release carries both.
+
 ## Composed template files, written at build time
 
 A file that differs per answer in a few lines is authored once, as a base module and one option module per

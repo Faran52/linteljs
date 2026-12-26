@@ -163,4 +163,5 @@ tsconfig checks, and ignores them where the types are missing.
   config), `tsconfig.base.json` (the options each extends), `tsconfig.root.json` (root scripts and configs),
   `pnpm-workspace.yaml` (the `catalog:` versions), `lint-staged.config.js`, `commitlint.config.js`, `.husky/`,
   `.claude/settings.json` (the shipped hooks, run from `templates/project/plugins/linteljs/hooks/`),
-  `stryker.parts.mjs` (what every `stryker.config.mjs` shares: the runner, the reports, the `STRYKER_PART` split).
+  `stryker.parts.mjs` (what every `stryker.config.mjs` shares: the runner, the reports, the `STRYKER_PART` split),
+  `patches/` (what `patchedDependencies` in `pnpm-workspace.yaml` names).

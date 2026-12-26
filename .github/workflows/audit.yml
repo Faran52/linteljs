@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: audit
+  group: audit-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:

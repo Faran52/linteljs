@@ -8,6 +8,8 @@ export default defineConfig({
   },
   test: {
     globals: true,
+    // Stryker reuses a worker between mutants, so every run holds the suites to sharing one.
+    isolate: false,
     setupFiles: ['../../vitest.setup.ts'],
     // Real fs and spawned binaries per test; shared CI runners need more than the 5s default.
     testTimeout: 30000,
