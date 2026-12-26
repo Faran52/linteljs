@@ -15,11 +15,11 @@ const FILE_GROUP = '$<file>';
 
 const DIAGNOSTICS = [
   // tsc and vue-tsc, plain or pretty, `ngc` and `astro check`.
-  /^(?<file>.+?)(?:\(\d+,\d+\): |:\d+:\d+ - )error .+$/gm,
+  /(?<!.)(?<file>.+?)(?:\(\d+,\d+\): |:\d+:\d+ - )error .+/g,
   // svelte-check, with the message on the next line.
-  /^(?<file>.+):\d+:\d+\r?\n(?:Error|Warn): .+$/gm,
+  /(?<!.)(?<file>.+):\d+:\d+\r?\n(?:Error|Warn): .+/g,
   // svelte-check under Claude Code.
-  /^\d+ (?:ERROR|WARNING) "(?<file>.+?)" \d+:\d+ .+$/gm,
+  /^\d+ (?:ERROR|WARNING) "(?<file>.+?)" \d+:\d+ .+/gm,
 ];
 
 // By its real path: git and a checker may name one folder by two, through a link or a short Windows name.
@@ -36,11 +36,10 @@ const failedOutput = (command: string): string | null => {
     stderr,
   } = spawnSync(command, {
     shell: true,
-    encoding: 'utf8',
     maxBuffer: Infinity,
   });
 
-  return status === 0 ? null : `${stdout}\n${stderr}`.replace(ANSI_ESCAPES, '');
+  return status === 0 ? null : `${String(stdout)}\n${String(stderr)}`.replace(ANSI_ESCAPES, '');
 };
 
 const diagnosticsOf = (output: string): Diagnostic[] => {

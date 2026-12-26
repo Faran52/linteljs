@@ -107,33 +107,33 @@ describe('typecheckStaged', () => {
   });
 
   it.each([
-    ['tsc', 'src/a.ts(1,14): error TS2322: wrong'],
+    ['tsc', 'src/a.ts(12,14): error TS2322: wrong'],
     [
       'tsc --pretty',
-      '\u001b[96msrc/a.ts\u001b[0m:\u001b[93m1\u001b[0m:\u001b[93m14\u001b[0m'
+      '\u001b[96msrc/a.ts\u001b[0m:\u001b[93m12\u001b[0m:\u001b[93m14\u001b[0m'
       + ' - \u001b[91merror\u001b[0m\u001b[90m TS2322: \u001b[0mwrong',
     ],
     [
       'astro check',
-      '\u001b[96msrc/a.ts\u001b[0m:\u001b[93m1\u001b[0m:\u001b[93m14\u001b[0m'
+      '\u001b[96msrc/a.ts\u001b[0m:\u001b[93m12\u001b[0m:\u001b[93m14\u001b[0m'
       + ' - \u001b[91merror\u001b[0m\u001b[90m ts(2322): \u001b[0mwrong',
     ],
     [
       'ngc in a template',
-      '\u001b[96msrc/a.ts\u001b[0m:\u001b[93m1\u001b[0m:\u001b[93m14\u001b[0m'
+      '\u001b[96msrc/a.ts\u001b[0m:\u001b[93m12\u001b[0m:\u001b[93m14\u001b[0m'
       + ' - \u001b[91merror\u001b[0m\u001b[90m NG8002: \u001b[0mwrong\n\n'
       + '  \u001b[96msrc/b.ts\u001b[0m:\u001b[93m5\u001b[0m:\u001b[93m16\u001b[0m\n'
       + '    Error occurs in the template of component A.',
     ],
-    ['svelte-check', `${resolve('src/a.ts')}:1:14\nError: wrong (ts)\nexport const value`],
-    ['svelte-check on Windows', `${resolve('src/a.ts')}:1:14\r\nError: wrong (ts)\r\nexport const value\r\n`],
+    ['svelte-check', `${resolve('src/a.ts')}:12:14\nError: wrong (ts)\nexport const value`],
+    ['svelte-check on Windows', `${resolve('src/a.ts')}:12:14\r\nError: wrong (ts)\r\nexport const value\r\n`],
     [
       'svelte-check in colour',
-      `${resolve('.')}/\u001b[32msrc/a.ts\u001b[39m:1:14\n\u001b[31mError\u001b[39m: wrong (ts)`,
+      `${resolve('.')}/\u001b[32msrc/a.ts\u001b[39m:12:14\n\u001b[31mError\u001b[39m: wrong (ts)`,
     ],
-    ['svelte-check --fail-on-warnings', `${resolve('src/a.ts')}:1:14\nWarn: wrong (svelte)`],
-    ['svelte-check under Claude Code', '1798282312680 ERROR "src/a.ts" 1:14 "wrong"'],
-    ['the same with --fail-on-warnings', '1798282312680 WARNING "src/a.ts" 1:14 "wrong"'],
+    ['svelte-check --fail-on-warnings', `${resolve('src/a.ts')}:12:14\nWarn: wrong (svelte)`],
+    ['svelte-check under Claude Code', '1798282312680 ERROR "src/a.ts" 12:14 "wrong"'],
+    ['the same with --fail-on-warnings', '1798282312680 WARNING "src/a.ts" 12:14 "wrong"'],
   ])('knows the file an error of %s is in', async (_checker, output) => {
     const command = await failingWith(`${output}\n`);
 
@@ -177,6 +177,7 @@ describe('typecheckStaged', () => {
 
   it.each([
     ['cannot run', 'npm error code EBADDEVENGINES\n'],
+    ['starts each line with a name of its own', '[web] 1798282312680 ERROR "src/a.ts" 1:14 "wrong"\n'],
     ['stops at its config', "error TS5083: Cannot read file 'tsconfig.base.json'.\n"],
   ])('fails with the output of a command that %s', async (_reason, output) => {
     const command = await failingWith(output);
