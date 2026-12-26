@@ -951,6 +951,26 @@ const POWERSHELL_DENIED: CommandProbe[] = [
     command: 'cmd /c "git stash"',
   },
   {
+    label: 'Set-Item env:HUSKY 0; git commit',
+    command: 'Set-Item env:HUSKY 0; git commit',
+  },
+  {
+    label: "si Env:\\HUSKY '0'; git commit",
+    command: "si Env:\\HUSKY '0'; git commit",
+  },
+  {
+    label: 'New-Item -Path:env:HUSKY -Value:0; git commit',
+    command: 'New-Item -Path:env:HUSKY -Value:0; git commit',
+  },
+  {
+    label: 'Set-Content -Path env:husky -Value 0',
+    command: 'Set-Content -Path env:husky -Value 0',
+  },
+  {
+    label: 'git commit -m @"\nfix: x\n"@ --no-verify',
+    command: 'git commit -m @"\nfix: x\n"@ --no-verify',
+  },
+  {
     label: '$env:HUSKY=0; git commit',
     command: '$env:HUSKY=0; git commit',
   },
@@ -1095,6 +1115,18 @@ const POWERSHELL_CLEARED: CommandProbe[] = [
   {
     label: 'if (Test-Path x) { git status }',
     command: 'if (Test-Path x) { git status }',
+  },
+  {
+    label: 'Set-Item env:HUSKY 1; git commit',
+    command: 'Set-Item env:HUSKY 1; git commit',
+  },
+  {
+    label: 'Set-Item env:PORT 0; git commit',
+    command: 'Set-Item env:PORT 0; git commit',
+  },
+  {
+    label: 'git commit -m @"\nfix: x\n\ndrop --amend\n"@',
+    command: 'git commit -m @"\nfix: x\n\ndrop --amend\n"@',
   },
   {
     label: '$env:HUSKY = 1; git commit',

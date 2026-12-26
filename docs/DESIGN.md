@@ -1100,7 +1100,7 @@ Every hook sits in `plugins/linteljs/hooks/`, the only path both Claude Code (ru
 drops `args` and would run a bare `node`. Codex substitutes the placeholder before any shell, so one line runs
 under sh, PowerShell and cmd. Claude Code runs the same checks in process, from the module its `hooks.json` names.
 
-The command guards pick a dialect from `tool_name`. `commandParserUtils.ts` answers the commands a line would run,
+The command guards pick a dialect from `tool_name`: Claude Code runs commands through `PowerShell` on Windows. `commandParserUtils.ts` answers the commands a line would run,
 or nothing when it cannot read it, and nothing is a finding (the git guard denies, the eslint guard warns).
 Substitutions, nested shells and the commands a wrapper runs (`timeout`, `xargs`, `find -exec`, `git rebase --exec`)
 are read as the commands inside them. A computed word or PowerShell group is denied where it could be a banned
@@ -1118,7 +1118,8 @@ reason, and it read a transcript Claude Code writes behind the conversation, so 
 reads each loop's prompt size from its `turn.step` usage (input plus cache read and written), and on `tool.call` warns a
 subagent once past `context_warn_tokens`; past `context_ceiling_tokens` it runs `context_wrap_up_calls` more calls (10
 by default), each told how many are left and that they are for committing passing work and the resume note, since a
-refusal at once also refused that commit, then refuses every call before it runs (a guard with `.catch`: a failed guard
+refusal at once also refused that commit, then refuses every call but `SubagentHandback`, which carries the
+subagent's report, before it runs (a guard with `.catch`: a failed guard
 refuses a subagent's call too, and passes the main session's on, since refusing it would lock the user out of their own
 session). The user is told once when a subagent or the main session passes the ceiling; dropping back under clears each
 and resets the count, kept in `linteljs.context`. A task's `tokenCount` sums all its output, so it is not read. A plugin

@@ -312,10 +312,41 @@ const readEscaped = (source: string, index: number, state: TokenizerState): numb
 
 const POWERSHELL_GROUP = /^(?:<#|@["'({]|\$\(|[(){}])/u;
 
-// A here-string, a block comment and a closer that closes nothing open are not read.
+// `@'` or `@"` ends its line, and the closer starts one.
+const HERE_STRING = /^@(['"])[ \t]*\r?\n(?:([\s\S]*?)\r?\n)??\1@/u;
+
+const ESCAPED = /`([\s\S])/gu;
+
+// A here-string is one token, its line breaks included. A substitution in one is not read.
+const readHereString = (source: string, index: number, state: TokenizerState): number | undefined => {
+  const match = HERE_STRING.exec(source.slice(index));
+  const [
+    whole = '',
+    quote,
+    body = '',
+  ] = match ?? [];
+  const isExpanded = quote === '"';
+
+  if (whole === '' || (isExpanded && body
+    .replaceAll(ESCAPED, '')
+    .includes('$('))) {
+    return undefined;
+  }
+
+  state.token += isExpanded ? body.replaceAll(ESCAPED, '$1') : body;
+  state.active = true;
+  return index + whole.length - 1;
+};
+
+// A block comment and a closer that closes nothing open are not read.
 const readPowerShellGroup = (source: string, index: number, state: TokenizerState): number | undefined => {
   const character = source.charAt(index);
   const pair = source.slice(index, index + 2);
+
+  if (/^@['"]/u.test(pair)) {
+    return readHereString(source, index, state);
+  }
+
   const opener = /^(?:[$@]\(|@\{|[({])/u.exec(pair)?.[0];
 
   if (opener !== undefined) {

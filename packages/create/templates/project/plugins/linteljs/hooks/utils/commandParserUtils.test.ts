@@ -950,7 +950,41 @@ describe('parseCommand', () => {
   });
 
   it.each([
-    ['a here-string', "@'\ngit log\n'@"],
+    [
+      'as written between single quotes',
+      "git commit -m @'\nfix: x\n\n`$(it's) \"y\"\n'@ -q",
+      'fix: x\n\n`$(it\'s) "y"',
+    ],
+    [
+      'with its escapes resolved between double quotes',
+      'git commit -m @"  \r\nfix: `$(x) `"y`"\r\n"@ -q',
+      'fix: $(x) "y"',
+    ],
+    [
+      'empty',
+      'git commit -m @"\n"@ -q',
+      '',
+    ],
+  ])('reads a PowerShell here-string as one token, %s', (_label, source, message) => {
+    const commands = parseCommand(source, 'powershell');
+    const tokens = commands
+      ?.map((command) => {
+        return command.tokens;
+      });
+
+    expect(tokens).toEqual([[
+      'git',
+      'commit',
+      '-m',
+      message,
+      '-q',
+    ]]);
+  });
+
+  it.each([
+    ['a here-string left open', "@'\ngit log"],
+    ['a here-string opened inside a line', "@'git log\n'@"],
+    ['a substitution in a here-string', 'echo @"\n$(git log)\n"@'],
     ['a block comment', '<# git log #>'],
     ['an unclosed group', 'Invoke-Command { git log'],
     ['an unopened group', 'git log }'],

@@ -208,9 +208,39 @@ const EXPORTS = new Set([
 
 const POWERSHELL_VARIABLE = /^\$env:(\w+)=/iu;
 
+const ITEM_SETTERS = new Set([
+  'new-item',
+  'ni',
+  'set-content',
+  'set-item',
+  'si',
+]);
+
+const HUSKY_ITEM = /^(?:-\w+:)?env:[/\\]?husky$/iu;
+
+const ZERO = /^(?:-\w+:)?0$/u;
+
+// `Set-Item env:HUSKY 0`, PowerShell's other way to set a variable, its parameters named or not.
+const setsHuskyItem = (tokens: string[]): boolean => {
+  const setsHusky = tokens
+    .some((token) => {
+      return HUSKY_ITEM.test(token);
+    });
+
+  return setsHusky && tokens
+    .some((token) => {
+      return ZERO.test(token);
+    });
+};
+
 // `export HUSKY=0` and `$env:HUSKY = '0'` set it for every command after.
 const exportsHooksOff = ({ tokens }: ParsedCommand): boolean => {
   const name = commandName(tokens[0]);
+
+  if (ITEM_SETTERS.has(name)) {
+    return setsHuskyItem(tokens);
+  }
+
   const assignment = tokens
     .join('')
     .replace(POWERSHELL_VARIABLE, '$1=');

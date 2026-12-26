@@ -12,6 +12,7 @@ import { gitSafetyReason } from './utils/gitSafetyUtils.ts';
 import { type EditInput, type HookSystem } from './utils/hostUtils.ts';
 
 import type { EngineInterface, On } from 'claude-code';
+import type { Dialect } from './utils/commandParserUtils.ts';
 
 // The engine resolves no paths: these join with `/`, which Windows takes too.
 const SEP = '/';
@@ -144,10 +145,10 @@ const systemOf = async ($: EngineInterface): Promise<HookSystem> => {
 };
 
 // The payload a command hook would get, for the checks that read one.
-const payloadOf = (cwd: string, command: string, extra: object): object => {
+const payloadOf = (cwd: string, tool: string, command: string, extra: object): object => {
   const payload = {
     cwd,
-    tool_name: 'Bash',
+    tool_name: tool,
     tool_input: { command },
     ...extra,
   };
@@ -177,6 +178,20 @@ const quietly = async <Value,>(work: Promise<Value>): Promise<Value | undefined>
   }
 };
 
+// Claude Code runs commands through `PowerShell` on Windows. A pattern, since the engine types only the tools of the
+// machine it runs on.
+const SHELLS = /^(?:Bash|PowerShell)$/u;
+
+const dialectOf = (tool: string): Dialect => {
+  return tool === 'PowerShell' ? 'powershell' : 'bash';
+};
+
+const commandOf = (input: unknown): string | undefined => {
+  const isCommand = typeof input === 'object' && input !== null && 'command' in input;
+
+  return isCommand && typeof input.command === 'string' ? input.command : undefined;
+};
+
 const RUNS_CHECK = /\bcheck\b/u;
 
 const COMMITS = /\bcommit\b/u;
@@ -190,8 +205,15 @@ const withContext = <Ran extends object>(ran: Ran, context: readonly string[], r
 
 // A check that throws before the call runs refuses it; once the call has run, its answer stands.
 export const registerToolGuards = (on: On): void => {
-  on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
-    const unsafe = gitSafetyReason(e.command, 'bash');
+  on('tool.call', { tool: SHELLS }, async ($, e, next) => {
+    const command = commandOf(e);
+
+    if (command === undefined) {
+      return await next(e);
+    }
+
+    const dialect = dialectOf(e.tool);
+    const unsafe = gitSafetyReason(command, dialect);
 
     if (unsafe !== undefined) {
       const denied = { deny: unsafe };
@@ -200,11 +222,11 @@ export const registerToolGuards = (on: On): void => {
     }
 
     // Only a command naming `check` can start or finish the check, so no other one reads the project.
-    const runsCheck = RUNS_CHECK.test(e.command);
+    const runsCheck = RUNS_CHECK.test(command);
     const system = runsCheck ? await quietly(systemOf($)) : undefined;
 
     if (system !== undefined) {
-      const started = payloadOf(system.cwd, e.command, { hook_event_name: 'PreToolUse' });
+      const started = payloadOf(system.cwd, e.tool, command, { hook_event_name: 'PreToolUse' });
       await quietly(startCheck(system, started));
     }
 
@@ -216,31 +238,30 @@ export const registerToolGuards = (on: On): void => {
 
     if (system !== undefined) {
       const event = ran.isError === true ? 'PostToolUseFailure' : 'PostToolUse';
-      const finished = payloadOf(system.cwd, e.command, {
+      const finished = payloadOf(system.cwd, e.tool, command, {
         hook_event_name: event,
         tool_response: ran.result ?? {},
       });
       await quietly(finishCheck(system, finished));
     }
 
-    const warning = eslintFixReason(e.command, 'bash');
+    const warning = eslintFixReason(command, dialect);
 
     return warning === undefined ? ran : withContext(ran, ran.context ?? [], warning);
   });
 
-  on('tool.check', { tool: 'Bash' }, async ($, e, next) => {
+  on('tool.check', { tool: SHELLS }, async ($, e, next) => {
     const verdict = await next(e);
-    const { input } = e;
-    const command = typeof input === 'object' && input !== null && 'command' in input ? input.command : undefined;
+    const command = commandOf(e.input);
 
     // Only a command naming `commit` can commit, so no other one reads the project.
-    if (verdict.decision === 'deny' || typeof command !== 'string' || !COMMITS.test(command)) {
+    if (verdict.decision === 'deny' || command === undefined || !COMMITS.test(command)) {
       return verdict;
     }
 
     try {
       const system = await systemOf($);
-      const payload = payloadOf(system.cwd, command, { hook_event_name: 'PreToolUse' });
+      const payload = payloadOf(system.cwd, e.tool, command, { hook_event_name: 'PreToolUse' });
       const held = await commitGateReason(system, payload);
 
       if (held === undefined) {
