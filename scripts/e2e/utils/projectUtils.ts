@@ -63,7 +63,7 @@ export const projectDirsOf = (root: string): string[] => {
   return all;
 };
 
-export const manifestRecordOf = (dir: string, key: 'scripts' | 'dependencies'): Record<string, string> => {
+export const manifestRecordOf = (dir: string, key: 'bin' | 'dependencies' | 'scripts'): Record<string, string> => {
   const path = join(dir, 'package.json');
   const manifest = parsedAs(readFileSync(path, 'utf8'), isShare);
 

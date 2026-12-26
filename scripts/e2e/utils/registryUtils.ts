@@ -8,6 +8,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
+import { execPath } from 'node:process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { stripVTControlCharacters } from 'node:util';
 
@@ -26,6 +27,7 @@ import {
 } from '../constants.ts';
 
 import { type Runner } from './commandUtils.ts';
+import { manifestRecordOf } from './projectUtils.ts';
 
 // Its status, or why there was none: not listening yet, or not answering. A package, since verdaccio logs no `-/ping`.
 const pinged = async (): Promise<string> => {
@@ -86,7 +88,8 @@ export const registryStarted = async (): Promise<ChildProcess> => {
   const output = openSync(REGISTRY_LOG, 'a');
 
   while (failures.length < REGISTRY_ATTEMPTS) {
-    const verdaccio = spawn(VERDACCIO, [
+    const verdaccio = spawn(execPath, [
+      VERDACCIO,
       '--config',
       config,
       '--listen',
@@ -130,7 +133,8 @@ export const packagesPublished = async (run: Runner, root: string): Promise<void
   });
 };
 
-// Installed the way `npm create @linteljs` does, on its published dependency tree. Answers the binary's path.
+// Installed the way `npm create @linteljs` does, on its published dependency tree. Answers the path of what its
+// `create` command runs, since the link in `.bin` is a shell's on Windows.
 export const cliInstalled = async (run: Runner): Promise<string> => {
   const dir = join(RUN_DIR, 'cli');
 
@@ -149,5 +153,12 @@ export const cliInstalled = async (run: Runner): Promise<string> => {
     cwd: dir,
   });
 
-  return join(dir, 'node_modules/.bin/create-linteljs');
+  const root = join(dir, 'node_modules/@linteljs/create');
+  const { create } = manifestRecordOf(root, 'bin');
+
+  if (create === undefined) {
+    throw new Error('@linteljs/create names no `create` binary');
+  }
+
+  return join(root, create);
 };

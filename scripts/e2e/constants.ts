@@ -18,7 +18,8 @@ export const PORT = 14873;
 
 export const REGISTRY_URL = `http://127.0.0.1:${String(PORT)}/`;
 
-export const VERDACCIO = join(ROOT, 'node_modules/.bin/verdaccio');
+// Run by node: the link in `.bin` is a shell's on Windows.
+export const VERDACCIO = join(ROOT, 'node_modules/verdaccio/bin/verdaccio');
 
 // Verdaccio's defaults are 2 fails and 5m: two transient failures refuse every later request for five minutes.
 export const REGISTRY_CONFIG = `storage: ${join(RUN_DIR, 'registry')}

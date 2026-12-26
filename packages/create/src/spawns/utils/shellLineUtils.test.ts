@@ -24,7 +24,8 @@ describe('shellLineOf', () => {
     '"a"',
     'a;b',
     'C:\\app',
-    '../app',
+    'a=b',
+    '^a',
     '',
   ])('refuses %j, which a shell may read as more than a word', (word) => {
     const joined = (): string => {

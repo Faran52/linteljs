@@ -264,6 +264,28 @@ const grown = async (caseRun: CaseRun): Promise<void> => {
   });
 };
 
+// As a Windows clone is made by default: git writes CRLF wherever the project does not say otherwise.
+const cloneSynced = async (caseRun: CaseRun, dir: string): Promise<void> => {
+  const clone = join(dir, 'clone');
+
+  await caseRun.run({
+    step: 'git clone',
+    argv: [
+      'git',
+      'clone',
+      '--config',
+      'core.autocrlf=true',
+      caseRun.root,
+      clone,
+    ],
+    cwd: dir,
+  });
+
+  await expectNothingWritten(clone, 'sync', async () => {
+    await cliRun(caseRun, 'sync in a clone', clone, ['sync']);
+  });
+};
+
 // Throws at the first step that fails.
 export const caseRan = async (item: E2eCase, run: Runner, cli: Cli, dir: string): Promise<void> => {
   const root = join(dir, WORKSPACE_NAME);
@@ -277,7 +299,7 @@ export const caseRan = async (item: E2eCase, run: Runner, cli: Cli, dir: string)
   const args = [
     WORKSPACE_NAME,
     ...item.flags,
-    '--no-install',
+    ...(item.quick ? [] : ['--no-install']),
   ];
 
   mkdirSync(dir, { recursive: true });
@@ -287,11 +309,18 @@ export const caseRan = async (item: E2eCase, run: Runner, cli: Cli, dir: string)
 
   const dirs = projectDirsOf(root);
 
-  await installed(caseRun);
-  await expectUnchanged(caseRun, 'install');
-  // Through the hooks that install set up.
-  await committed(caseRun, 'chore: add what the install wrote');
+  if (!item.quick) {
+    await installed(caseRun);
+    await expectUnchanged(caseRun, 'install');
+    // Through the hooks that install set up.
+    await committed(caseRun, 'chore: add what the install wrote');
+  }
+
   await gatePassed(caseRun, dirs);
+
+  if (item.quick) {
+    await cloneSynced(caseRun, dir);
+  }
 
   if (item.browses) {
     await suitesPassed(caseRun, dirs);

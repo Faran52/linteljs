@@ -1302,6 +1302,8 @@ then installs, lints, checks and builds them. It never runs on a pull request or
 
 - pnpm takes `verify:shells`' covering set in eight shards. Combos hold languages, agents and plugins at their
   defaults, so every other case takes all their values. npm, yarn and bun take each target's defaults.
+- `windows-latest` takes two small cases by name, `vite-react-quick` on pnpm and `typescript-quick` on npm: create runs
+  the install itself, and `sync` must write nothing in a clone made with `core.autocrlf=true`.
 - One Playwright case a target, and one a router, runs its suite, and so does every manager's workspace of several projects. They take turns,
   as two apps would serve on one port.
 - Every manager takes one workspace of several projects, which then grows by `create --add` and must leave `sync` nothing to write.

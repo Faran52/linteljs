@@ -30,6 +30,8 @@ export interface E2eCase {
   grows: boolean;
   // Whether its Playwright suite runs, which takes a browser and one more build.
   browses: boolean;
+  // Whether create installs it, and `sync` runs in a fresh CRLF clone after.
+  quick: boolean;
 }
 
 const flagsFor = (questions: readonly Question[], answered: Answered, scope: Question['scope']): string[] => {
@@ -105,6 +107,7 @@ const coveringCases = async (questions: readonly Question[], target: string): Pr
         flags: flagsOf(questions, answers),
         grows: false,
         browses: browsing.includes(answered),
+        quick: false,
       };
 
       return e2eCase;
@@ -120,6 +123,7 @@ const defaultCases = (targets: readonly string[], manager: PackageManager): E2eC
         flags: ['--target', target],
         grows: false,
         browses: false,
+        quick: false,
       };
 
       return e2eCase;
@@ -144,6 +148,7 @@ export const casesOf = async (manager: PackageManager, target: string | undefine
     flags: SEVERAL,
     grows: true,
     browses: true,
+    quick: false,
   };
   const together = target === undefined ? [several] : [];
   const covering = targets
@@ -157,4 +162,31 @@ export const casesOf = async (manager: PackageManager, target: string | undefine
   ];
 
   return cases;
+};
+
+// One case by its label: a job's own, or a target's defaults as `<target>-quick`.
+export const casesNamed = async (manager: PackageManager, label: string): Promise<E2eCase[]> => {
+  const questions = await manifestReader();
+  const targets = targetsOf(questions);
+  const quick = defaultCases(targets, manager)
+    .map((item) => {
+      const e2eCase: E2eCase = {
+        ...item,
+        label: item.label.replace(/defaults$/, 'quick'),
+        quick: true,
+      };
+
+      return e2eCase;
+    });
+  const own = await casesOf(manager, undefined);
+  const named = [...quick, ...own]
+    .filter((item) => {
+      return item.label === label;
+    });
+
+  if (named.length === 0) {
+    throw new Error(`no case named ${label} on ${manager}`);
+  }
+
+  return named;
 };

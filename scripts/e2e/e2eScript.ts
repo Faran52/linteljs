@@ -1,9 +1,10 @@
 // Creates projects with the packed CLI, then installs, lints, checks and builds them. Runs in cloud CI only
 // (`.github/workflows/e2e.yml`); `--list` prints a job's cases and runs none.
-import { execFileSync } from 'node:child_process';
+import { execSync } from 'node:child_process';
 import {
   mkdirSync,
   mkdtempSync,
+  realpathSync,
   rmSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -25,7 +26,11 @@ import {
   MS_PER_SECOND,
   RUN_DIR,
 } from './constants.ts';
-import { casesOf, type E2eCase } from './utils/caseUtils.ts';
+import {
+  casesNamed,
+  casesOf,
+  type E2eCase,
+} from './utils/caseUtils.ts';
 import { runnerFor } from './utils/commandUtils.ts';
 import {
   cliInstalled,
@@ -45,10 +50,15 @@ const { values } = parseArgs({
       default: '1/1',
     },
     target: { type: 'string' },
+    case: { type: 'string' },
     list: { type: 'boolean' },
   },
 });
-const { manager, target } = values;
+const {
+  manager,
+  target,
+  case: label,
+} = values;
 
 if (!isValueOf(manager, MANAGER_FLOORS)) {
   throw new Error(`--manager is one of ${Object.keys(MANAGER_FLOORS).join(', ')}, not ${manager}`);
@@ -62,7 +72,7 @@ if (shard === undefined || part > parts) {
   throw new Error(`--shard is <part>/<parts>, not ${values.shard}`);
 }
 
-const every = await casesOf(manager, target);
+const every = label === undefined ? await casesOf(manager, target) : await casesNamed(manager, label);
 const cases = every
   .filter((_item, index) => {
     return index % parts === part - 1;
@@ -104,9 +114,11 @@ const passed = async (item: E2eCase, cli: Cli, workspace: string): Promise<boole
     return false;
   }
   finally {
+    // Windows refuses to delete a file a stopped process still holds, for a moment.
     rmSync(dir, {
       recursive: true,
       force: true,
+      maxRetries: 10,
     });
   }
 };
@@ -127,10 +139,12 @@ const casesRan = async (): Promise<string[]> => {
     await packagesPublished(setup, process.cwd());
 
     const bin = await cliInstalled(setup);
-    // Outside the repo, so no parent package.json, lockfile or git repository is in reach.
-    const prefix = join(tmpdir(), 'linteljs-e2e-');
+    // Outside the repo, so no parent package.json, lockfile or git repository is in reach. By its long name, since a
+    // Windows runner's temp folder is given by its short one, which git does not answer with.
+    const temporary = realpathSync.native(tmpdir());
+    const prefix = join(temporary, 'linteljs-e2e-');
     const workspace = mkdtempSync(prefix);
-    const version = execFileSync(manager, ['--version'], {
+    const version = execSync(`${manager} --version`, {
       cwd: workspace,
       encoding: 'utf8',
     })

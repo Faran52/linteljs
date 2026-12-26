@@ -6,10 +6,20 @@ import {
   readFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
-import { env, kill } from 'node:process';
+import {
+  env,
+  kill,
+  platform,
+} from 'node:process';
 import { stripVTControlCharacters } from 'node:util';
 
 import { omitBy } from 'es-toolkit';
+
+import { MANAGER_FLOORS } from '@config/constants';
+
+import { isValueOf } from '@utils/objectUtils';
+
+import { shellLineOf } from '@spawns/utils/shellLineUtils';
 
 import {
   CASE_ENV,
@@ -30,21 +40,46 @@ export interface Command {
 // Runs a command into its own log, and answers what it printed. Throws on a non-zero exit.
 export type Runner = (command: Command) => Promise<string>;
 
+interface Launch {
+  file: string;
+  args: string[];
+  shell: boolean;
+}
+
+const IS_WINDOWS = platform === 'win32';
+
+// A manager is a `.cmd` file on Windows, which only a shell starts.
+const launchOf = ([bin = '', ...args]: readonly string[]): Launch => {
+  const isManager = isValueOf(bin, MANAGER_FLOORS);
+  const launch: Launch = {
+    file: isManager ? shellLineOf([bin, ...args]) : bin,
+    args: isManager ? [] : args,
+    shell: isManager,
+  };
+
+  return launch;
+};
+
 const spawned = async ({
   argv,
   cwd,
   env: extra,
 }: Command, log: number): Promise<number | null> => {
-  const [bin = '', ...args] = argv;
+  const {
+    file,
+    args,
+    shell,
+  } = launchOf(argv);
   const inherited = omitBy(env, (_value, key) => {
     return LAUNCHER_ENV.test(key);
   });
 
   return await new Promise((resolve, reject) => {
     // Its own process group, so a timeout stops what it spawned too.
-    const child = spawn(bin, args, {
+    const child = spawn(file, args, {
       cwd,
-      detached: true,
+      detached: !IS_WINDOWS,
+      shell,
       env: {
         ...inherited,
         ...CASE_ENV,
@@ -57,7 +92,13 @@ const spawned = async ({
       ],
     });
     const timer = setTimeout(() => {
-      kill(-Number(child.pid), 'SIGKILL');
+      // Windows has no process group to signal: what the command spawned is left to the job's end.
+      if (IS_WINDOWS) {
+        child.kill('SIGKILL');
+      }
+      else {
+        kill(-Number(child.pid), 'SIGKILL');
+      }
     }, STEP_TIMEOUT);
 
     child
