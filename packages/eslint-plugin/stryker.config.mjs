@@ -12,12 +12,14 @@ const PARTS = {
   'rules-b': ['src/rules/chain-call-newline/**/*.ts', 'src/utils/**/*.ts'],
   'rules-c': [
     'src/rules/{member-newline,comment-delimiter,specifier-newline}/**/*.ts',
-    'src/rules/{native-valid-accessibility-role,native-valid-accessibility-actions}/**/*.ts',
+    'src/rules/native-valid-accessibility-actions/**/*.ts',
   ],
   'rules-d': ['src/rules/{prefer-alias,name-before-use}/**/*.ts'],
   'rules-e': [
     'src/rules/{prefer-destructured-props,prefer-async-await,union-newline,no-eslint-disable}/**/*.ts',
   ],
+  // Its role table is static, so most of its mutants run the whole suite.
+  'rules-f': ['src/rules/native-valid-accessibility-role/**/*.ts'],
   'rest': MUTATED,
 };
 const {

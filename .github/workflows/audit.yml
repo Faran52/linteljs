@@ -102,7 +102,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [rules-a, rules-b, rules-c, rules-d, rules-e, rest]
+        part: [rules-a, rules-b, rules-c, rules-d, rules-e, rules-f, rest]
     env:
       STRYKER_PART: ${{ matrix.part }}
     steps:
