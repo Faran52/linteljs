@@ -871,6 +871,17 @@ export const FIXER_SAMPLES: FixerSample[] = [
     filename: 'steps.ts',
   },
   {
+    name: 'a type whose semicolon ends the statement above',
+    code: [
+      'const base = 1',
+      'type Step = number;',
+      '-base',
+      '',
+    ].join('\n'),
+    typescript: true,
+    filename: 'steps.ts',
+  },
+  {
     name: 'an interface whose line break alone ends the statement above',
     code: [
       'const base = 1',

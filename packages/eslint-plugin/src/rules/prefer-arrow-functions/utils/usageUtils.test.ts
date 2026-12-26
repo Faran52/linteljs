@@ -35,6 +35,7 @@ it.each([
   'vi.waitFor(function () {});',
   "vi['fn'](function () {});",
   'load.withImplementation(run, function () {});',
+  'class Fake { #mockImplementation; set() { this.#mockImplementation(function () {}); } }',
   "vi.mock('./api', function () {});",
   "vi.mock('./api', () => ({ load: run(function () {}) }));",
   "vi.mock('./api', () => { rows.map(function () {}); });",

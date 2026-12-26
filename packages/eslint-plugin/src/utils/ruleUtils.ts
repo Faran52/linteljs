@@ -96,7 +96,7 @@ export const optionsOf = <T>(context: RuleContext): Partial<T> => {
 };
 
 // A node's own scope finds nothing once the reference sits inside a function or block.
-export const resolveVariable = (scope: Scope.Scope, name: string): Scope.Variable | null => {
+export const resolveVariable = (scope: Scope.Scope, name: string | undefined): Scope.Variable | null => {
   for (let current: Scope.Scope | null = scope; current; current = current.upper) {
     const found = current.variables
       .find((variable) => {

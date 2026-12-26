@@ -1,24 +1,25 @@
 import {
   FUNCTION_TYPES,
   isIdentifierNamed,
-  type MemberExpressionNode,
+  type MaybeNamedNode,
   mustFind,
   type RuleNode,
+  type TypedNode,
 } from '../../../utils/ruleUtils.ts';
 
-const MOCK_OBJECTS = new Set([
+const MOCK_OBJECTS = [
   'jest',
   'vi',
   'vitest',
-]);
+];
 
-const IMPLEMENTATION_SETTERS = new Set([
+const IMPLEMENTATION_SETTERS = [
   'mockImplementation',
   'mockImplementationOnce',
   'withImplementation',
-]);
+];
 
-const FACTORY_SETTERS = new Set(['doMock', 'mock']);
+const FACTORY_SETTERS = ['doMock', 'mock'];
 
 const TYPE_WRAPPERS = new Set([
   'TSAsExpression',
@@ -34,8 +35,29 @@ const RESULT_WRAPPERS = new Set([
   'Property',
 ]);
 
-const isMockObject = (object: MemberExpressionNode['object']): boolean => {
-  return object.type === 'Identifier' && MOCK_OBJECTS.has(object.name);
+const isNamedIn = (node: TypedNode & MaybeNamedNode, names: string[]): boolean => {
+  return names
+    .some((name) => {
+      return isIdentifierNamed(node, name);
+    });
+};
+
+// The node with every wrapper around it.
+const outermostIn = (node: RuleNode, wrappers: Set<string>): RuleNode => {
+  const parent = mustFind(node.parent);
+
+  return wrappers.has(parent.type) ? outermostIn(parent, wrappers) : node;
+};
+
+// A script may return from its top level.
+const enclosingFunctionOf = (node: RuleNode): RuleNode => {
+  if (node.type === 'Program' || FUNCTION_TYPES.has(node.type)) {
+    return node;
+  }
+
+  const parent = mustFind(node.parent);
+
+  return enclosingFunctionOf(parent);
 };
 
 const isMockFactory = (fn: RuleNode): boolean => {
@@ -49,20 +71,15 @@ const isMockFactory = (fn: RuleNode): boolean => {
 
   const { object, property } = parent.callee;
 
-  if (factory !== fn || property.type !== 'Identifier') {
-    return false;
-  }
-
-  return FACTORY_SETTERS.has(property.name) && isMockObject(object);
+  return factory === fn
+    && isNamedIn(property, FACTORY_SETTERS)
+    && isNamedIn(object, MOCK_OBJECTS);
 };
 
 // What a `vi.mock` factory returns, or a property of it: the module's own code may call it with `new`.
 const isMockedExport = (node: RuleNode): boolean => {
-  let parent = mustFind(node.parent);
-
-  while (RESULT_WRAPPERS.has(parent.type)) {
-    parent = mustFind(parent.parent);
-  }
+  const result = outermostIn(node, RESULT_WRAPPERS);
+  const parent = mustFind(result.parent);
 
   if (parent.type === 'ArrowFunctionExpression') {
     return isMockFactory(parent);
@@ -72,12 +89,7 @@ const isMockedExport = (node: RuleNode): boolean => {
     return false;
   }
 
-  let enclosing: RuleNode = parent;
-
-  // A script may return from its top level.
-  while (enclosing.type !== 'Program' && !FUNCTION_TYPES.has(enclosing.type)) {
-    enclosing = mustFind(enclosing.parent);
-  }
+  const enclosing = enclosingFunctionOf(parent);
 
   return isMockFactory(enclosing);
 };
@@ -95,12 +107,12 @@ const isMockImplementation = (node: RuleNode): boolean => {
 
   const { object, property } = parent.callee;
 
-  if (implementation !== node || property.type !== 'Identifier') {
+  if (implementation !== node) {
     return false;
   }
 
-  return IMPLEMENTATION_SETTERS.has(property.name)
-    || (property.name === 'fn' && isMockObject(object));
+  return isNamedIn(property, IMPLEMENTATION_SETTERS)
+    || (isIdentifierNamed(property, 'fn') && isNamedIn(object, MOCK_OBJECTS));
 };
 
 export const isMockValue = (node: RuleNode): boolean => {
@@ -109,13 +121,8 @@ export const isMockValue = (node: RuleNode): boolean => {
 
 // An arrow has no `prototype` and cannot be constructed.
 export const isClassUse = (identifier: RuleNode): boolean => {
-  let node = identifier;
-  let parent = mustFind(node.parent);
-
-  while (TYPE_WRAPPERS.has(parent.type)) {
-    node = parent;
-    parent = mustFind(node.parent);
-  }
+  const node = outermostIn(identifier, TYPE_WRAPPERS);
+  const parent = mustFind(node.parent);
 
   const used: object = node;
 

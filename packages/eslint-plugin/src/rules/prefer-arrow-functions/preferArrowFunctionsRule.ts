@@ -1,12 +1,14 @@
 import {
   createRule,
   isIdentifierNamed,
+  type MaybeNamedNode,
   mustFind,
   optionsOf,
   rangeOf,
   resolveVariable,
   type RuleContext,
   type RuleNode,
+  type TypedNode,
 } from '../../utils/ruleUtils.ts';
 
 import {
@@ -237,13 +239,18 @@ export const preferArrowFunctions = createRule('prefer-arrow-functions', {
 
     // The variable a function expression is put in, which its uses go through.
     const heldBy = ({ parent }: FunctionLike): Scope.Variable | null | undefined => {
-      if (parent.type === 'AssignmentExpression' && parent.left.type === 'Identifier') {
+      if (parent.type === 'AssignmentExpression') {
         const scope = sourceCode.getScope(parent);
+        // Of what an assignment can write to, only an identifier has a `name`.
+        const target: TypedNode & MaybeNamedNode = parent.left;
 
-        return resolveVariable(scope, parent.left.name);
+        return resolveVariable(scope, target.name);
       }
 
-      return parent.type === 'VariableDeclarator' ? sourceCode.getDeclaredVariables(parent)[0] : undefined;
+      // Of the parents `sitsInUnsafePosition` lets through, only a declarator declares a variable.
+      const [declared] = sourceCode.getDeclaredVariables(parent);
+
+      return declared;
     };
 
     // A var-scoped `function` and a TypeScript overload may bind twice; a `const` may not.

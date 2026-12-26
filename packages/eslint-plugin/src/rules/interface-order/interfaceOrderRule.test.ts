@@ -308,6 +308,21 @@ const value = thing;`,
       output: null,
       errors: [{ messageId: 'moveAfterImports' }],
     },
+    {
+      code: 'const x = 1\ntype A = 1;\ninterface B { b: 1 }\n[1].map(f)',
+      output: null,
+      errors: [{ messageId: 'moveAfterImports' }],
+    },
+    {
+      code: 'const x = 1\ntype A = 1;\n[1].map(f);',
+      output: 'type A = 1\n\nconst x = 1;\n[1].map(f);',
+      errors: [{ messageId: 'moveAfterImports' }],
+    },
+    {
+      code: 'const x = 1\ntype A = 1;\n-x',
+      output: 'type A = 1\n\nconst x = 1;\n-x',
+      errors: [{ messageId: 'moveAfterImports' }],
+    },
   ],
 });
 

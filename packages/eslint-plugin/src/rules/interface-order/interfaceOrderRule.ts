@@ -168,34 +168,30 @@ const cutFor = (sourceCode: SourceCode, typeNode: ProgramEntry, neighbours: Neig
 
 // `typeof` is safe to move too: TypeScript resolves type positions lazily.
 const cutsFor = (sourceCode: SourceCode, body: ProgramEntry[], firstRuntimeIndex: number): TypeCut[] => {
-  const [firstRuntime, ...rest] = firstRuntimeIndex === -1 ? [] : body.slice(firstRuntimeIndex);
+  // With no runtime statement the index is -1, which leaves one entry and so no pair.
+  const fromRuntime = body.slice(firstRuntimeIndex);
+  const pairs = [...adjacentPairs(fromRuntime)];
 
-  if (!firstRuntime) {
-    return [];
-  }
+  return pairs
+    .flatMap(([previous, candidate], index) => {
+      if (!isTypeDeclaration(candidate)) {
+        return [];
+      }
 
-  const cuts: TypeCut[] = [];
-  let kept = firstRuntime;
-  let previous = firstRuntime;
+      const above = fromRuntime.slice(0, index + 1);
+      const kept = above
+        .findLast((entry) => {
+          return !isTypeDeclaration(entry);
+        });
 
-  for (const [index, candidate] of rest.entries()) {
-    if (isTypeDeclaration(candidate)) {
       const neighbours: Neighbours = {
         previous,
-        kept,
-        next: rest[index + 1],
+        kept: mustFind(kept),
+        next: fromRuntime[index + 2],
       };
 
-      cuts.push(cutFor(sourceCode, candidate, neighbours));
-    }
-    else {
-      kept = candidate;
-    }
-
-    previous = candidate;
-  }
-
-  return cuts;
+      return cutFor(sourceCode, candidate, neighbours);
+    });
 };
 
 // Between two statements, anything but comments and whitespace is markup.
