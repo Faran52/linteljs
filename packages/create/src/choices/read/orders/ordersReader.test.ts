@@ -24,7 +24,7 @@ const planOf = async (target: TargetId): Promise<Plan> => {
 
   return planResolve({
     directory: '/work/app',
-    projects: [{ answered: { target } }],
+    projects: [{ answered: { target, layout: 'single' } }],
     host: {
       packageManager: 'pnpm',
       packageManagerVersion: '12.9.0',

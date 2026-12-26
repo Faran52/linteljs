@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/share.schema.json",
   "defaults": {
-    "layout": "single",
+    "layout": "monorepo",
     "typeSafety": "strict",
     "agents": [
       "claude-code"

@@ -171,7 +171,7 @@ it('deletes and names a dropped agent\'s files, and keeps the project\'s own rul
       return message.startsWith('Removed');
     });
 
-  expect(written).toContain('linteljs-testing.mdc');
+  expect(written).toContain('linteljs-testing.react.mdc');
   expect(left).toStrictEqual(['mine.mdc']);
   expect(removed).toStrictEqual(expected);
 });
@@ -244,7 +244,7 @@ it('lists what it replaces in a package.json the directory had, once', async () 
     type: 'commonjs',
     engines: { node: '>=18' },
     scripts: {
-      dev: 'node server.js',
+      lint: 'tslint .',
       mine: 'node mine.js',
     },
     devDependencies: {
@@ -269,7 +269,7 @@ it('lists what it replaces in a package.json the directory had, once', async () 
       return message.startsWith('package.json');
     });
 
-  expect(said).toContain('package.json scripts changed:\n    dev: node server.js -> vite');
+  expect(said).toContain('package.json scripts changed:\n    lint: tslint . -> eslint . --concurrency auto');
 
   expect(said).toContain(
     'package.json packages changed. Put back a removed one your code uses:\n    globals: ^16.5.0 -> removed',
@@ -363,14 +363,14 @@ it('names each stage of a fresh project, lints it, and says nothing but what its
   expect(notices).toStrictEqual([
     'git unavailable, skipping repository setup: git is stubbed',
     'installing with pnpm',
-    'eslint --fix: nothing to fix',
-    'stylelint --fix: nothing to fix',
+    'shop: eslint --fix: nothing to fix',
+    'shop: stylelint --fix: nothing to fix',
   ]);
 
   expect(spawned).toStrictEqual([
     'install in ',
-    'run lint:fix in ',
-    'run lint:css:fix in ',
+    'run lint:fix in /apps/shop',
+    'run lint:css:fix in /apps/shop',
   ]);
 });
 

@@ -40,13 +40,13 @@ it('plans one project in the target directory with every default filled and all 
     workspace: {
       name: 'my-app',
       packageName: 'my-app',
-      layout: 'single',
+      layout: 'monorepo',
       ...HOST,
     },
     projects: [
       {
         name: 'my-app',
-        dir: '.',
+        dir: 'apps/my-app',
         shell: 'vite-react',
         answers: filled,
       },
@@ -68,7 +68,7 @@ it('plans one project in the target directory with every default filled and all 
   });
 
   expect(filled).toMatchObject({
-    layout: 'single',
+    layout: 'monorepo',
     typeSafety: 'strict',
     testing: 'vitest',
   });
@@ -123,35 +123,28 @@ it('takes the host keys from the host, not from the answers', () => {
   expect(plan.workspace).toEqual({
     name: 'my-app',
     packageName: 'my-app',
-    layout: 'single',
+    layout: 'monorepo',
     ...HOST,
   });
 });
 
-it('places a monorepo app under apps/ and names the workspace for the directory', () => {
+it('plans a single layout at the root', () => {
   const plan = planResolve({
     ...RAW,
     projects: [
       {
         answered: {
           target: 'vite-react',
-          layout: 'monorepo',
+          layout: 'single',
         },
       },
     ],
   }, questions, () => {
     return catalog;
   });
-  const [project] = plan.projects;
 
-  expect(plan.workspace).toEqual({
-    name: 'my-app',
-    packageName: 'my-app',
-    layout: 'monorepo',
-    ...HOST,
-  });
-
-  expect(project.dir).toBe('apps/my-app');
+  expect(plan.workspace.layout).toBe('single');
+  expect(plan.projects[0].dir).toBe('.');
 });
 
 it('names the workspace as it is given, not for the directory', () => {

@@ -163,10 +163,10 @@ describe('a create run', () => {
     const directory = basename(root);
     const expected = kebabCase(directory);
 
-    expect(manifest).toContain(`"name": "${expected}"`);
+    expect(manifest).toContain(`"name": "${expected}-workspace"`);
   });
 
-  it('writes a scoped name into <cwd>/<name>, and keeps the scope in package.json', async () => {
+  it('writes a scoped name into <cwd>/<name>, and keeps the scope in the root package.json alone', async () => {
     await main([
       '@acme/app',
       '--yes',
@@ -174,13 +174,15 @@ describe('a create run', () => {
     ], depsOf());
 
     const manifest = await readFile(join(root, 'app', 'package.json'), 'utf8');
-    const page = await readFile(join(root, 'app', 'index.html'), 'utf8');
+    const member = await readFile(join(root, 'app', 'apps', 'app', 'package.json'), 'utf8');
+    const page = await readFile(join(root, 'app', 'apps', 'app', 'index.html'), 'utf8');
 
-    expect(manifest).toContain('"name": "@acme/app"');
+    expect(manifest).toContain('"name": "@acme/app-workspace"');
+    expect(member).toContain('"name": "app"');
     expect(page).toContain('<title>app</title>');
   });
 
-  it('keeps the scope of a monorepo in its root package.json alone', async () => {
+  it('keeps the scope beside --project in the root package.json alone', async () => {
     await main([
       '@acme/shop',
       '--no-install',
@@ -205,7 +207,7 @@ describe('a create run', () => {
     const stages = vi.mocked(sink.stage).mock.calls.flat();
 
     expect(written).toContain('package.json');
-    expect(written).toContain('index.html');
+    expect(written).toContain('apps/app/index.html');
     expect(recorded).toContain('"vite-react"');
 
     expect(stages).toEqual([

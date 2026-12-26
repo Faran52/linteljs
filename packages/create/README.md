@@ -103,7 +103,7 @@ the target offers it. Passing any answer flag makes the run non-interactive, wit
 | Package for | `--browsers` | `chrome`, `firefox` (vite-crx); each one past the main browser gets its own manifest | the main browser |
 | Surfaces | `--surfaces` | `popup`, `background`, `devtools-panel` (vite-crx) | `popup,background` |
 | UI framework | `--hosted` | `react`, `vue`, `svelte`, `solid` (vite-crx, astro) | none |
-| Repository layout | `--layout` | `single`, `monorepo` (1 to 20 projects under `apps/` and `packages/`) | `single` |
+| Repository layout | `--layout` | `single`, `monorepo` (1 to 20 projects under `apps/` and `packages/`) | `monorepo` |
 | Testing | `--testing` | `vitest`, or `jest` on expo, through `jest-expo`; each target takes its own runner alone | `vitest`, `jest` on expo |
 | E2E testing | `--e2e` | `playwright` (not on expo, vite-crx or typescript): `playwright.config.ts`, a first spec in `e2e/` and an `e2e` script, outside `check`; `maestro` (expo only): recorded, the flows arrive in a later release | none |
 | Component stories | `--stories` | `storybook` (not on vite-solid, expo, vite-crx, typescript or a plain or Solid astro); recorded, the stories arrive in a later release | none |

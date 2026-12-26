@@ -452,7 +452,7 @@ it('names the lines an Expo project lacks for a language recorded later, and lea
 
   expect(after).toStrictEqual(before);
   expect(notices).toHaveLength(1);
-  expect(notices[0]).toMatch(/^app\.config\.ts is yours .+ supportsRTL: true,\n.+'ar',/su);
+  expect(notices[0]).toMatch(/^apps\/phone\/app\.config\.ts is yours .+ supportsRTL: true,\n.+'ar',/su);
 
   await writeFile(join(root, 'plugins/linteljs/hooks/hooks.json'), 'edited\n');
 

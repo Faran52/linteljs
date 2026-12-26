@@ -79,6 +79,29 @@ const contentOf = (tree: Tree, path: string): string | undefined => {
   return found === undefined ? undefined : textOf(found.content);
 };
 
+// The first project's writes, at their paths under its own directory.
+const ownTreeOf = (tree: Tree): Tree => {
+  const dir = `${String(tree.projects[0]?.dir)}/`;
+  const writes = tree.writes
+    .filter(({ path }) => {
+      return path.startsWith(dir);
+    })
+    .map((write) => {
+      const own: TreeWrite = {
+        ...write,
+        path: write.path.slice(dir.length),
+      };
+
+      return own;
+    });
+  const own: Tree = {
+    ...tree,
+    writes,
+  };
+
+  return own;
+};
+
 vi.mock('@disk', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@disk')>();
 
@@ -190,7 +213,7 @@ const HOST: RawAnswers['host'] = {
 
 const RECORD = '{\n  "recorded": true\n}\n';
 
-const craftedOf = (shell: string, answers: Answered, layout: Layout = 'single'): Plan => {
+const craftedOf = (shell: string, answers: Answered, layout: Layout = 'monorepo'): Plan => {
   const plan: Plan = {
     workspace: {
       name: 'demo-app',
@@ -230,6 +253,8 @@ const plannedOf = (
     return catalog;
   });
 };
+
+const PACKAGES = "packages:\n  - 'apps/*'\n  - 'packages/*'\n\n";
 
 const RELEASE_AGE = "minimumReleaseAge: 2880\nminimumReleaseAgeExclude:\n  - '@linteljs/*'\n";
 
@@ -299,14 +324,15 @@ describe('treeBuild on a crafted shell', () => {
       });
 
     expect(writes).toEqual([
-      ['src/lib/a.ts', 'shared/lib/a.ts'],
-      ['src/lib/web.ts', 'shared/platform/web/lib/web.ts'],
-      ['src/lib/dup.ts', 'kit/lib/dup.ts'],
-      ['src/components/ui/b.test.ts', 'kit/ui/b.test.ts'],
-      ['src/components/ui/b.ts', 'kit/ui/b.ts'],
-      ['src/lib/dup.ts', 'extra/lib/dup.ts'],
-      ['index.html', 'shells/demo/base/index.html'],
-      ['src/main.ts', 'shells/demo/base/src/main.ts'],
+      ['apps/demo-app/src/lib/a.ts', 'shared/lib/a.ts'],
+      ['apps/demo-app/src/lib/web.ts', 'shared/platform/web/lib/web.ts'],
+      ['apps/demo-app/src/lib/dup.ts', 'kit/lib/dup.ts'],
+      ['apps/demo-app/src/components/ui/b.test.ts', 'kit/ui/b.test.ts'],
+      ['apps/demo-app/src/components/ui/b.ts', 'kit/ui/b.ts'],
+      ['apps/demo-app/src/lib/dup.ts', 'extra/lib/dup.ts'],
+      ['apps/demo-app/index.html', 'shells/demo/base/index.html'],
+      ['apps/demo-app/src/main.ts', 'shells/demo/base/src/main.ts'],
+      ['apps/demo-app/package.json', 'assemble/write/package-json'],
       ['package.json', 'assemble/write/package-json'],
       ['pnpm-workspace.yaml', 'assemble/write/pnpm-workspace'],
       ['linteljs.config.json', 'choices/record/config'],
@@ -335,8 +361,9 @@ describe('treeBuild on a crafted shell', () => {
       TREE['extra/lib/dup.ts'],
       TREE['shells/demo/base/index.html'],
       TREE['shells/demo/base/src/main.ts'],
+      MEMBER_PACKAGE_JSON,
       PACKAGE_JSON,
-      RELEASE_AGE,
+      `${PACKAGES}${RELEASE_AGE}`,
       RECORD,
       EXTENSIONS,
       README,
@@ -421,7 +448,8 @@ describe('treeBuild on a crafted shell', () => {
       });
 
     expect(paths).toEqual([
-      'index.html',
+      'apps/demo-app/index.html',
+      'apps/demo-app/package.json',
       'package.json',
       'pnpm-workspace.yaml',
       'linteljs.config.json',
@@ -442,8 +470,9 @@ describe('treeBuild on a crafted shell', () => {
 
     expect(contents).toEqual([
       '<title>demo-app</title>\n',
+      MEMBER_PACKAGE_JSON,
       PACKAGE_JSON,
-      RELEASE_AGE,
+      `${PACKAGES}${RELEASE_AGE}`,
       RECORD,
       EXTENSIONS,
       README,
@@ -509,29 +538,34 @@ describe('treeBuild on a crafted shell', () => {
 
     expect(generated).toEqual([
       [
+        'apps/demo-app/package.json',
+        MEMBER_PACKAGE_JSON,
+        'assemble/write/package-json',
+      ],
+      [
+        'apps/demo-app/eslint.config.ts',
+        eslintConfig,
+        'assemble/write/eslint-config',
+      ],
+      [
+        'apps/demo-app/.gitignore',
+        'dist\n.env\ncoverage/\n',
+        'assemble/write/gitignore',
+      ],
+      [
+        'apps/demo-app/src/lib/providers/AppProviders.tsx',
+        expect.stringContaining('  return <DataProvider>{children}</DataProvider>;'),
+        'assemble/write/providers',
+      ],
+      [
         'package.json',
         PACKAGE_JSON,
         'assemble/write/package-json',
       ],
       [
         'pnpm-workspace.yaml',
-        `allowBuilds:\n  '@swc/core': true\n  'msw': true\n\n${RELEASE_AGE}`,
+        `${PACKAGES}allowBuilds:\n  '@swc/core': true\n  'msw': true\n\n${RELEASE_AGE}`,
         'assemble/write/pnpm-workspace',
-      ],
-      [
-        'eslint.config.ts',
-        eslintConfig,
-        'assemble/write/eslint-config',
-      ],
-      [
-        '.gitignore',
-        'dist\n.env\ncoverage/\n',
-        'assemble/write/gitignore',
-      ],
-      [
-        'src/lib/providers/AppProviders.tsx',
-        expect.stringContaining('  return <DataProvider>{children}</DataProvider>;'),
-        'assemble/write/providers',
       ],
       [
         'linteljs.config.json',
@@ -569,7 +603,7 @@ describe('treeBuild on a crafted shell', () => {
       styling,
       testing: 'vitest',
     }), RECORD);
-    const content = contentOf(tree, 'tsconfig.json');
+    const content = contentOf(tree, 'apps/demo-app/tsconfig.json');
     const tsconfig: unknown = JSON.parse(String(content));
 
     expect(tsconfig).toEqual({ compilerOptions: { paths } });
@@ -586,7 +620,7 @@ describe('treeBuild on a crafted shell', () => {
       });
 
     const pin = String(VERSIONS['lightningcss']);
-    const expected = `${RELEASE_AGE}\noverrides:\n  'react-native-css>lightningcss': '${pin}'\n`;
+    const expected = `${PACKAGES}${RELEASE_AGE}\noverrides:\n  'react-native-css>lightningcss': '${pin}'\n`;
 
     expect(workspace?.content).toBe(expected);
   });
@@ -625,7 +659,7 @@ describe('treeBuild on a crafted shell', () => {
       styling: 'extra',
       testing: 'vitest',
     };
-    const single = craftedOf('demo', answers);
+    const single = craftedOf('demo', answers, 'single');
     const monorepo = craftedOf('demo', answers, 'monorepo');
     const plain = await treeBuild(root, QUESTIONS, single, RECORD);
     const moved = await treeBuild(root, QUESTIONS, monorepo, RECORD);
@@ -674,7 +708,7 @@ describe('treeBuild on a crafted shell', () => {
       });
     const plainWorkspace = contentOf(plain, 'pnpm-workspace.yaml');
     const movedWorkspace = contentOf(moved, 'pnpm-workspace.yaml');
-    const expectedWorkspace = `packages:\n  - 'apps/*'\n  - 'packages/*'\n\n${RELEASE_AGE}`;
+    const expectedWorkspace = `${PACKAGES}${RELEASE_AGE}`;
     const rootPackageJson = contentOf(moved, 'package.json');
 
     expect(movedRest).toEqual(expected);
@@ -693,7 +727,7 @@ describe('treeBuild on a crafted shell', () => {
   });
 
   it('records the config at the root of a single tree and at the workspace root of a monorepo', async () => {
-    const single = craftedOf('bare', { target: 'bare' });
+    const single = craftedOf('bare', { target: 'bare' }, 'single');
     const monorepo = craftedOf('bare', { target: 'bare' }, 'monorepo');
     const plain = await treeBuild(root, QUESTIONS, single, RECORD);
     const moved = await treeBuild(root, QUESTIONS, monorepo, RECORD);
@@ -735,8 +769,9 @@ describe('treeBuild on a crafted shell', () => {
 
     expect(contents).toEqual([
       'read shells/bare/base/index.html',
+      MEMBER_PACKAGE_JSON,
       PACKAGE_JSON,
-      RELEASE_AGE,
+      `${PACKAGES}${RELEASE_AGE}`,
       RECORD,
       EXTENSIONS,
       README,
@@ -803,7 +838,8 @@ it('builds the vite-react tree from its defaults', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
   const plan = plannedOf(questions, catalog, { target: 'vite-react' }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const built = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const tree = ownTreeOf(built);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -816,7 +852,6 @@ it('builds the vite-react tree from its defaults', async () => {
     'package.json',
     'eslint.config.ts',
     '.gitignore',
-    'pnpm-workspace.yaml',
   ]));
 
   const tsconfig = contentOf(tree, 'tsconfig.json');
@@ -846,7 +881,8 @@ describe.each([
       mocking,
       languages: ['ar', 'zh-CN'],
     }, 'demo-app');
-    const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+    const built = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+    const tree = ownTreeOf(built);
 
     return tree.writes
       .filter(({ path }) => {
@@ -894,7 +930,8 @@ it('builds the typescript tree with its build and test configs', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'typescript');
   const plan = plannedOf(questions, catalog, { target: 'typescript' }, 'demo-lib');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const built = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const tree = ownTreeOf(built);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -957,7 +994,8 @@ it.each([
     styling,
     mocking,
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const built = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const tree = ownTreeOf(built);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -1021,7 +1059,8 @@ it.each([
     styling,
     mocking,
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const built = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const tree = ownTreeOf(built);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -1085,7 +1124,8 @@ it.each([
     styling,
     mocking,
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const built = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const tree = ownTreeOf(built);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -1153,7 +1193,8 @@ it.each([
     styling,
     mocking,
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const built = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const tree = ownTreeOf(built);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -1206,7 +1247,7 @@ it.each([
       'import \'./setupI18n\';',
       '',
     ],
-    prepare: '"prepare": "husky && nuxt prepare"',
+    prepare: '"prepare": "nuxt prepare"',
   },
   {
     styling: 'stylex',
@@ -1218,7 +1259,7 @@ it.each([
       'import \'./setupMsw\';',
       '',
     ],
-    prepare: '"prepare": "husky && nuxt prepare && msw init"',
+    prepare: '"prepare": "nuxt prepare && msw init"',
   },
 ])('builds the nuxt tree with its configs and setup under $styling and $mocking', async ({
   styling,
@@ -1235,7 +1276,8 @@ it.each([
     styling,
     mocking,
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const built = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const tree = ownTreeOf(built);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -1288,7 +1330,7 @@ it.each([
       'import \'./setupRouter\';',
       '',
     ],
-    prepare: '"prepare": "husky && node --run paraglide && svelte-kit sync"',
+    prepare: '"prepare": "node --run paraglide && svelte-kit sync"',
   },
   {
     styling: 'stylex',
@@ -1300,7 +1342,7 @@ it.each([
       'import \'./setupMsw\';',
       '',
     ],
-    prepare: '"prepare": "husky && node --run paraglide && svelte-kit sync && msw init"',
+    prepare: '"prepare": "node --run paraglide && svelte-kit sync && msw init"',
   },
 ])('builds the sveltekit tree with its configs and setup under $styling and $mocking', async ({
   styling,
@@ -1317,7 +1359,8 @@ it.each([
     styling,
     mocking,
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const built = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const tree = ownTreeOf(built);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -1404,7 +1447,8 @@ it.each([
     styling,
     mocking,
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const built = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const tree = ownTreeOf(built);
   const viteConfig = contentOf(tree, 'vite.config.ts');
 
   expect(viteConfig).toContain(server);
@@ -1420,7 +1464,7 @@ it.each([
     setup: 'export {};\n',
     sheets: true,
     islands: 'framework: \'astro\',',
-    prepare: '"prepare": "husky && astro sync"',
+    prepare: '"prepare": "astro sync"',
     lintCss: String.raw`stylelint \"src/**/*.css\" --allow-empty-input`,
   },
   {
@@ -1436,7 +1480,7 @@ it.each([
     setup: 'import \'./setupMsw\';\n',
     sheets: true,
     islands: 'islands: [\'react\'],',
-    prepare: '"prepare": "husky && astro sync && msw init"',
+    prepare: '"prepare": "astro sync && msw init"',
     lintCss: String.raw`stylelint \"src/**/*.css\" --allow-empty-input`,
   },
   {
@@ -1448,7 +1492,7 @@ it.each([
     setup: 'export {};\n',
     sheets: false,
     islands: 'islands: [\'solid\'],',
-    prepare: '"prepare": "husky && astro sync"',
+    prepare: '"prepare": "astro sync"',
     lintCss: undefined,
   },
   {
@@ -1460,7 +1504,7 @@ it.each([
     setup: 'export {};\n',
     sheets: true,
     islands: 'islands: [\'vue\'],',
-    prepare: '"prepare": "husky && astro sync"',
+    prepare: '"prepare": "astro sync"',
     lintCss: String.raw`stylelint \"src/**/*.{css,vue}\" --allow-empty-input`,
   },
 ])('builds the astro tree with its configs and setup under $hostedFramework, $styling and $mocking', async ({
@@ -1483,7 +1527,8 @@ it.each([
     styling,
     mocking,
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const built = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const tree = ownTreeOf(built);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -1544,7 +1589,8 @@ it.each([
     hostedFramework,
     form,
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const built = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const tree = ownTreeOf(built);
   const placed = tree.writes
     .some(({ path }) => {
       return path === 'src/components/ui/index.ts';
@@ -1621,7 +1667,8 @@ it.each([
     styling,
     surfaces,
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const built = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const tree = ownTreeOf(built);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -1779,7 +1826,8 @@ it.each([
     browsers,
     surfaces,
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const built = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const tree = ownTreeOf(built);
   const written = tree.writes
     .filter(({ path }) => {
       return path.startsWith('manifest.');
@@ -1863,7 +1911,6 @@ it('places the project folder in every tree, its suites and what the tarball lea
 
   expect(projectPaths).toEqual(expect.arrayContaining([
     'commitlint.config.js',
-    'lint-staged.config.js',
     'plugins/linteljs/hooks/hooks.json',
     'scripts/checkBannedPatterns.ts',
   ]));
@@ -2012,7 +2059,10 @@ describe('the files an agent reads', () => {
   const REFERENCES = 'plugins/linteljs/skills/linteljs/references';
 
   it('sit at the root of a single project', async () => {
-    const tree = await agentTreeOf('vite-react', { agents: ['codex'] });
+    const tree = await agentTreeOf('vite-react', {
+      layout: 'single',
+      agents: ['codex'],
+    });
     const paths = agentPathsOf(tree);
     const agentsMd = contentOf(tree, 'AGENTS.md');
 
@@ -2067,7 +2117,7 @@ describe('the files an agent reads', () => {
     [[], false],
   ])('are named on the About page with %s: %s', async (agents, isNamed) => {
     const tree = await agentTreeOf('vite-react', { agents });
-    const standard = contentOf(tree, 'src/config/standard.ts');
+    const standard = contentOf(tree, 'apps/demo-app/src/config/standard.ts');
 
     expect(standard).toContain("path: 'eslint.config.ts'");
     expect(standard?.includes('plugins/linteljs')).toBe(isNamed);
@@ -2390,7 +2440,8 @@ it.each([
     target,
     data: 'tanstack-query',
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const built = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const tree = ownTreeOf(built);
   const packageJson = shareParsed(writtenOf(tree, 'package.json'));
   const devDependencies = stringRecordOf(packageJson, 'devDependencies');
   const eslintConfig = writtenOf(tree, 'eslint.config.ts');
@@ -2408,7 +2459,8 @@ it.each(['fetch', 'tanstack-query'])('aliases in the nuxt config what tsconfig.j
     target: 'nuxt',
     data,
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const built = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const tree = ownTreeOf(built);
   const tsconfig = shareParsed(writtenOf(tree, 'tsconfig.json'));
   const compilerOptions = shareOf(tsconfig, 'compilerOptions');
   const paths = shareOf(compilerOptions, 'paths');
@@ -2445,13 +2497,14 @@ it.each(['vite-vue', 'nuxt'])('builds the %s tree with zod, playwright and story
     e2e: 'playwright',
     stories: 'storybook',
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const built = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const tree = ownTreeOf(built);
   const packageJson = shareParsed(writtenOf(tree, 'package.json'));
   const dependencies = stringRecordOf(packageJson, 'dependencies');
   const devDependencies = stringRecordOf(packageJson, 'devDependencies');
   const eslintConfig = writtenOf(tree, 'eslint.config.ts');
   const service = writtenOf(tree, 'src/lib/services/contact-form/contactFormService.ts');
-  const findings = checksRun(tree);
+  const findings = checksRun(built);
 
   expect(dependencies).toHaveProperty('zod');
   expect(dependencies).not.toHaveProperty('es-toolkit');
@@ -2542,14 +2595,15 @@ it.each([
     e2e: 'playwright',
     ...answers,
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const built = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const tree = ownTreeOf(built);
   const packageJson = shareParsed(writtenOf(tree, 'package.json'));
   const scripts = stringRecordOf(packageJson, 'scripts');
   const devDependencies = stringRecordOf(packageJson, 'devDependencies');
   const config = writtenOf(tree, 'playwright.config.ts');
   const spec = writtenOf(tree, 'e2e/home.e2e.ts');
   const gitignore = writtenOf(tree, '.gitignore');
-  const findings = checksRun(tree);
+  const findings = checksRun(built);
 
   expect(scripts).toMatchObject({ e2e: 'playwright test' });
   expect(scripts).toHaveProperty(script);
@@ -2934,7 +2988,10 @@ it('installs no inlang plugin at the root of a monorepo with no project that rea
 it('reads no workspace folder for a single project', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
-  const plan = plannedOf(questions, catalog, { target: 'vite-react' }, 'demo-app');
+  const plan = plannedOf(questions, catalog, {
+    target: 'vite-react',
+    layout: 'single',
+  }, 'demo-app');
   const selection = await selectionOf(TEMPLATES_ROOT, questions, plan, RECORD);
   const tree = await selectionBuild(selection);
   const workspaceRoot = join(TEMPLATES_ROOT, 'workspace');
@@ -2950,7 +3007,10 @@ it('reads no workspace folder for a single project', async () => {
 it('picks the same folders for answers that differ only in layout', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
-  const single = plannedOf(questions, catalog, { target: 'vite-react' }, 'demo-app');
+  const single = plannedOf(questions, catalog, {
+    target: 'vite-react',
+    layout: 'single',
+  }, 'demo-app');
   const monorepo = plannedOf(questions, catalog, {
     target: 'vite-react',
     layout: 'monorepo',
@@ -3168,7 +3228,8 @@ it.each([
     styling,
     data,
   }, 'demo-app');
-  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const built = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const tree = ownTreeOf(built);
   const paths = tree.writes
     .map(({ path }) => {
       return path;
@@ -3233,7 +3294,8 @@ describe('the app config of an expo tree', () => {
       target: 'expo',
       languages,
     }, 'demo-app');
-    const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+    const built = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+    const tree = ownTreeOf(built);
 
     return contentOf(tree, 'app.config.ts');
   };
