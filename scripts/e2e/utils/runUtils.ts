@@ -1,4 +1,8 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import {
+  appendFileSync,
+  mkdirSync,
+  writeFileSync,
+} from 'node:fs';
 import { basename, join } from 'node:path';
 
 import { type PackageManager } from '@config/types';
@@ -14,6 +18,7 @@ import {
   LIBRARY_NAME,
   LIBRARY_RANGE,
   LIBRARY_READER,
+  type MarkupError,
   PROJECT_NAME,
   TYPE_ERROR,
   WORKSPACE_NAME,
@@ -292,12 +297,7 @@ const expectRefused = async (caseRun: CaseRun, dir: string, args: readonly strin
 };
 
 // By the staged typecheck: the file passes the hook's steps before it.
-const expectTypeErrorRefused = async (caseRun: CaseRun, dir: string): Promise<void> => {
-  const path = join(dir, 'src/width.ts');
-  const step = `a type error in ${basename(dir)}`;
-
-  writeFileSync(path, TYPE_ERROR);
-
+const expectStagedRefused = async (caseRun: CaseRun, step: string, path: string): Promise<void> => {
   const refusal = await refusalOf(step, async () => {
     await stagedCommitted(caseRun, 'feat: add a width', [path]);
   });
@@ -305,6 +305,14 @@ const expectTypeErrorRefused = async (caseRun: CaseRun, dir: string): Promise<vo
   if (!refusal.includes('Type errors in staged files')) {
     throw new Error(`${step} was refused for another reason\n${refusal}`);
   }
+};
+
+const expectTypeErrorRefused = async (caseRun: CaseRun, dir: string): Promise<void> => {
+  const path = join(dir, 'src/width.ts');
+
+  writeFileSync(path, TYPE_ERROR);
+
+  await expectStagedRefused(caseRun, `a type error in ${basename(dir)}`, path);
 
   await caseRun.run({
     step: 'git rm',
@@ -312,6 +320,27 @@ const expectTypeErrorRefused = async (caseRun: CaseRun, dir: string): Promise<vo
       'git',
       'rm',
       '--force',
+      '--',
+      path,
+    ],
+    cwd: caseRun.root,
+  });
+};
+
+const expectMarkupErrorRefused = async (caseRun: CaseRun, dir: string, error: MarkupError): Promise<void> => {
+  const path = join(dir, error.path);
+
+  appendFileSync(path, error.line);
+
+  await expectStagedRefused(caseRun, `a type error in ${error.path}`, path);
+
+  await caseRun.run({
+    step: 'git restore',
+    argv: [
+      'git',
+      'restore',
+      '--staged',
+      '--worktree',
       '--',
       path,
     ],
@@ -404,6 +433,10 @@ export const caseRan = async (item: E2eCase, run: Runner, cli: Cli, dir: string)
 
   for (const project of dirs.slice(0, -1)) {
     await expectTypeErrorRefused(caseRun, project);
+
+    if (item.markupError !== undefined) {
+      await expectMarkupErrorRefused(caseRun, project, item.markupError);
+    }
   }
 
   if (item.quick) {

@@ -16,6 +16,8 @@ import { TEMPLATES_ROOT } from '@disk';
 import { coveringSubset } from '../../verify-shells/utils/pairwiseUtils.ts';
 import { targetsOf } from '../../verify-shells/utils/selectionUtils.ts';
 import {
+  MARKUP_ERRORS,
+  type MarkupError,
   PROJECT_NAME,
   SEVERAL,
   WIDENED,
@@ -34,6 +36,8 @@ export interface E2eCase {
   browses: boolean;
   // Whether create installs it, and `sync` runs in a fresh CRLF clone after.
   quick: boolean;
+  // Staged in its one project, in a target's first case alone.
+  markupError: MarkupError | undefined;
 }
 
 const flagsFor = (questions: readonly Question[], answered: Answered, scope: Question['scope']): string[] => {
@@ -111,6 +115,7 @@ const coveringCases = async (questions: readonly Question[], target: string): Pr
         grows: false,
         browses: browsing.includes(answered),
         quick: false,
+        markupError: index === 0 ? MARKUP_ERRORS[target] : undefined,
       };
 
       return e2eCase;
@@ -128,6 +133,7 @@ const defaultCases = (targets: readonly string[], manager: PackageManager): E2eC
         grows: false,
         browses: false,
         quick: false,
+        markupError: undefined,
       };
 
       return e2eCase;
@@ -154,6 +160,7 @@ export const casesOf = async (manager: PackageManager, target: string | undefine
     grows: true,
     browses: true,
     quick: false,
+    markupError: undefined,
   };
   const together = target === undefined ? [several] : [];
   const covering = targets

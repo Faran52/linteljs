@@ -4,6 +4,11 @@ import { type PackageManager } from '@config/types';
 
 import { type AnswerKey } from '@answers';
 
+export interface MarkupError {
+  path: string;
+  line: string;
+}
+
 const ROOT = join(import.meta.dirname, '../..');
 
 // Wiped at the start of every run; `logs/` is what the workflow uploads.
@@ -173,6 +178,18 @@ export const SEVERAL = [
 export const ADDED_NAME = 'docs';
 
 export const ADDED_TARGET = 'vite-vue';
+
+// By target: a starter page that only its own checker reads, and the line that breaks it.
+export const MARKUP_ERRORS: Partial<Record<string, MarkupError>> = {
+  'astro': {
+    path: 'src/pages/403.astro',
+    line: '<p>{missing}</p>\n',
+  },
+  'angular-cli': {
+    path: 'src/app/about/about.html',
+    line: '<p>{{ missing }}</p>\n',
+  },
+};
 
 export const TYPE_ERROR = `export const widthOf = (width: string): number => {
   return width;
