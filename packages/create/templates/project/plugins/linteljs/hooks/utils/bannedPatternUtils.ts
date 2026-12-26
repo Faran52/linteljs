@@ -1,6 +1,6 @@
 import type { EditInput, HookSystem } from './hostUtils.ts';
 
-const CHECKED = /\.(?:ts|tsx|mts|cts|vue|svelte)$/u;
+const CHECKED = /\.(?:ts|tsx|mts|cts|vue|svelte|astro)$/u;
 const CHECKER = ['scripts', 'checkBannedPatterns.ts'];
 
 // The payload's `cwd` need not be the project root, so the checker is searched for upwards.

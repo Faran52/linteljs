@@ -18,6 +18,7 @@ const SCANNED_EXTENSIONS: string[] = [
   '.tsx',
   '.vue',
   '.svelte',
+  '.astro',
 ];
 
 const PROJECT_BANNED: BannedPattern[] = [];

@@ -326,8 +326,9 @@ host needs only the narrow set that varies. Svelte's host entry is the bare `@sv
 host owns its entry.
 
 Neither `tsc` nor `astro check` reads a hosted `.vue` or `.svelte` file, so a host's `typecheck` runs `vue-tsc` or
-`svelte-check` for it. On Astro that comes before `astro check`: it covers every file the staged typecheck is given, so
-an error in some other `.astro` file cannot end the chain before it.
+`svelte-check` for it. On Astro that comes before `astro check`, so an error in some other `.astro` file cannot hide
+one in a staged component. The other way round it can: a component's error ends the chain before `astro check`, and a
+staged `.astro` file's own error then waits for `check`.
 
 ### The extension target has three axes, and none is a second target
 
@@ -924,6 +925,8 @@ moved under its directory, so nothing that writes a file knows where it lands.
   task graph and cache a few packages do not need, and one more config across four managers.
 - **ESLint per package.** Each package lints, typechecks and tests itself; one root config would have to know every
   package's layers. The root keeps one lint-staged config, so lint-staged runs each package's from its directory.
+  An Astro project's script glob takes `.astro` too. Its CSS glob does not: the project's stylelint has no syntax for
+  it, and `lint:css` does not read it either.
 - **The root lints its own files**, `scripts/` and its configs, and each project the rest.
 - **The root's `check`, `build`, `test` and `lint:fix` run in every project that has the script**, by the manager's own
   recursive run, so they hold whatever `--add` brings. One no project has is a pass. The root's `lint` stays its own:

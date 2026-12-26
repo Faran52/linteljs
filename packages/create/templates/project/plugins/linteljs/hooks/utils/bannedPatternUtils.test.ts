@@ -106,6 +106,16 @@ describe('bannedPatternReason', () => {
     expect(actual).toEqual(expected);
   });
 
+  it('checks an Astro component', async () => {
+    writeFileSync(join(cwd, 'src/page.astro'), 'as never\n');
+
+    await bannedPatternReason(nodeSystem, edit(['src/page.astro']), undefined);
+
+    const actual = checkedPaths();
+    const expected = [join(cwd, 'src/page.astro')];
+    expect(actual).toEqual(expected);
+  });
+
   describe.each([
     ['the host names the project root', true],
     ['the host names nothing, so it is found by walking up', false],

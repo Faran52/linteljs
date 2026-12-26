@@ -71,6 +71,6 @@ describe('the shipped checker', () => {
 
     expect(report).toContain(join('src', 'deep.tsx'));
     expect(report).toContain(join('src', 'App.vue'));
-    expect(report).not.toContain('page.astro');
+    expect(report).toContain(join('src', 'page.astro'));
   });
 });

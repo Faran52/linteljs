@@ -276,6 +276,104 @@ describe('single-file components', () => {
   });
 });
 
+describe('an Astro component', () => {
+  it.each([
+    [
+      'its frontmatter',
+      '---\nconst a = b as never;\n---\n<p>{a}</p>\n',
+      '2: const a = b as never;',
+    ],
+    [
+      'frontmatter below a blank line',
+      '\n---\nconst a = b as never;\n---\n',
+      '3: const a = b as never;',
+    ],
+    [
+      'an expression',
+      '---\nconst a = 1;\n---\n<p>{a as never}</p>\n',
+      '4: <p>{a as never}</p>',
+    ],
+    [
+      'an expression with no frontmatter',
+      '<p>{a as never}</p>\n',
+      '1: <p>{a as never}</p>',
+    ],
+    [
+      'an attribute',
+      '<Card\n  size={a as never}\n/>\n',
+      '2: size={a as never}',
+    ],
+    [
+      'an expression after an apostrophe',
+      "<p>Don't {a as never}</p>\n",
+      '1: <p>',
+    ],
+    [
+      'markup nested in an expression',
+      '<ul>\n{list.map((item) => {\n  return <li {...{ a: { b: { c: { d: item as never } } } }} />;\n})}\n</ul>\n',
+      '3: return',
+    ],
+    [
+      'what follows a brace in a string',
+      "<p>{'}' + (a as never)}</p>\n",
+      '1: <p>',
+    ],
+    [
+      'what follows a brace in a template',
+      '<p>{`}` + (a as never)}</p>\n',
+      '1: <p>',
+    ],
+    [
+      'what follows a brace in a comment',
+      '<p>{/* } */ a as never}</p>\n',
+      '1: <p>',
+    ],
+    [
+      'an expression after one that is closed',
+      '<p>{a}</p>\n<p>{b as never}</p>\n',
+      '2: <p>{b as never}</p>',
+    ],
+    [
+      'an expression after one that names a comment',
+      "<p>{'<!--'}</p>\n<p>{b as never}</p>\n<!-- -->\n",
+      '2: <p>',
+    ],
+    [
+      'an expression that never closes',
+      '<p>{a as never\n',
+      '1: <p>{a as never',
+    ],
+    [
+      'a client script',
+      '<script>\nconst a = b as never;\n</script>\n',
+      '2: const a = b as never;',
+    ],
+    [
+      'a directive in an expression',
+      '<p>{/* eslint-disable */ a}</p>\n',
+      '[eslint-disable]',
+    ],
+  ])('is read in %s', async (_part, source, hit) => {
+    const report = await checkFile('Page.astro', source);
+
+    expect(report).toContain(hit);
+  });
+
+  it.each([
+    ['prose', '---\nconst a = 1;\n---\n<p>Fresh as never before</p>\n'],
+    ['prose after an expression', '<p>{a} as never before</p>\n'],
+    ['a quoted attribute', '<p title="{ as never">x as never</p>\n'],
+    ['a comment', '<!-- { a as never } -->\n'],
+    ['a script in a comment', '<!-- <script>const a = b as never;</script> -->\n'],
+    ['a style', '<style>\n.a { content: x as never; }\n</style>\n'],
+    ['a dashed rule in the markup', '<p>a</p>\n---\nconst a = b as never;\n---\n'],
+  ])('is not read in %s', async (_part, source) => {
+    const report = await checkFile('Page.astro', source);
+
+    expect(report).toBe('');
+  });
+});
+
 describe('its arguments', () => {
   const run = (...paths: string[]): string => {
     const absolute = paths

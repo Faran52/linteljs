@@ -19,6 +19,9 @@ export const RULES_ROOT = 'fragments/claude-rules';
 // The project folder's checker, whose floor the `typeSafety` answer sets.
 export const CHECKER_PATH = 'scripts/checkBannedPatterns.ts';
 
+// Each project's own config, whose script glob the target may widen.
+export const LINT_STAGED_PATH = 'lint-staged.config.js';
+
 // The package manager folder's workflow, which runs on the major of the Node that made the project.
 export const CI_WORKFLOW_PATH = '.github/workflows/ci.yml';
 

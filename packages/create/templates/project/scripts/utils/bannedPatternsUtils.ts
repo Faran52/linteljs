@@ -203,7 +203,7 @@ const stripStringsAndComments = (line: string): string => {
   return stripStrings(line).replace(/\/\/.*/, '');
 };
 
-const SCRIPT_FILE = /\.[cm]?tsx?$/;
+const CHECKED_FILE = /\.(?:[cm]?tsx?|vue|svelte|astro)$/;
 const SFC_FILE = /\.(?:vue|svelte)$/;
 const SFC_SCRIPT_BLOCK = /(<script\b[^>]*>)([\s\S]*?)(<\/script>)/i;
 
@@ -219,6 +219,89 @@ const scriptBlocksOnly = (content: string): string => {
       return index % SFC_PARTS === SFC_BODY ? part : blankSpan(part);
     })
     .join('');
+};
+
+const FRONTMATTER = /^\s*---[\s\S]*?\n---/;
+const ASTRO_PART = [
+  '<!--[\\s\\S]*?-->',
+  String.raw`<(style|script)\b[\s\S]*?</\1>`,
+  String.raw`=(["'])[\s\S]*?\2`,
+  String.raw`\{`,
+].join('|');
+
+// A quote closes on its own line, or it is an apostrophe in nested markup.
+const EXPRESSION_PART = [
+  String.raw`(["'])(?:\\.|(?!\1)[^\\\n])*\1`,
+  MULTILINE_SPAN.source,
+  '[{}]',
+].join('|');
+
+const expressionEnd = (markup: string, start: number): number => {
+  const parts = new RegExp(EXPRESSION_PART, 'g');
+  let depth = 0;
+
+  for (const { 0: part, index } of markup
+    .slice(start)
+    .matchAll(parts)) {
+    if (part === '{') {
+      depth += 1;
+    }
+    else if (part === '}') {
+      depth -= 1;
+    }
+
+    if (depth === 0) {
+      return start + index + 1;
+    }
+  }
+
+  return markup.length;
+};
+
+// From where the last part ended, as an expression may hold the start of another part in a string.
+const astroPartAfter = (markup: string, end: number): RegExpExecArray | null => {
+  const pattern = new RegExp(ASTRO_PART, 'gi');
+  pattern.lastIndex = end;
+
+  return pattern.exec(markup);
+};
+
+const astroPartCode = (span: string): string => {
+  if (span.startsWith('{')) {
+    return span;
+  }
+
+  return /^<script/i.test(span) ? scriptBlocksOnly(span) : blankSpan(span);
+};
+
+// The frontmatter, the client scripts and the `{}` expressions. Line numbers preserved.
+const astroCodeOnly = (content: string): string => {
+  const frontmatter = FRONTMATTER.exec(content)?.[0] ?? '';
+  const markup = content.slice(frontmatter.length);
+  let code = frontmatter;
+  let end = 0;
+  let match = astroPartAfter(markup, end);
+
+  while (match !== null) {
+    const { 0: part, index } = match;
+    const before = markup.slice(end, index);
+    end = part === '{' ? expressionEnd(markup, index) : index + part.length;
+    const span = markup.slice(index, end);
+    code += `${blankSpan(before)}${astroPartCode(span)}`;
+    match = astroPartAfter(markup, end);
+  }
+
+  const rest = markup.slice(end);
+
+  return `${code}${blankSpan(rest)}`;
+};
+
+const codeOf = (file: string, content: string): string => {
+  if (file.endsWith('.astro')) {
+    return astroCodeOnly(content);
+  }
+
+  return SFC_FILE.test(file) ? scriptBlocksOnly(content) : content;
 };
 
 const filesUnder = (path: string, extensions: string[]): string[] => {
@@ -255,8 +338,8 @@ const isAllowed = ({ allowed }: BannedPattern, lines: string[], length: number):
     }) === true;
 };
 
-const hitsIn = (content: string, sfc: boolean, patterns: BannedPattern[]): string[] => {
-  const scripts = sfc ? scriptBlocksOnly(content) : content;
+const hitsIn = (file: string, content: string, patterns: BannedPattern[]): string[] => {
+  const scripts = codeOf(file, content);
   const code = blankMultilineSpans(scripts);
   const comments = keepBlockCommentHeads(scripts);
   const hits: string[] = [];
@@ -308,9 +391,8 @@ export const bannedReports = (paths: string[], scan: BannedScan): string[] => {
     .flatMap((path) => {
       return filesUnder(path, scan.extensions);
     })) {
-    const sfc = SFC_FILE.test(file);
-    const content = (sfc || SCRIPT_FILE.test(file)) && !isSkipped(file, scan.skipped) ? contentOf(file) : null;
-    const hits = content === null ? [] : hitsIn(content, sfc, scan.patterns);
+    const content = CHECKED_FILE.test(file) && !isSkipped(file, scan.skipped) ? contentOf(file) : null;
+    const hits = content === null ? [] : hitsIn(file, content, scan.patterns);
 
     if (hits.length > 0) {
       reports.push(`Banned pattern in ${file}:\n  ${hits.join('\n  ')}`);

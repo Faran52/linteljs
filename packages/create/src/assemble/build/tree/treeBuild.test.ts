@@ -2196,6 +2196,20 @@ it('writes the tooling and workspace files at the root, the src and lint-staged 
   expect(rootGitignore).toMatch(/^node_modules\/\n/u);
 });
 
+it.each([
+  ['astro', '*.{ts,tsx,mts,cts,vue,svelte,astro}'],
+  ['vite-react', '*.{ts,tsx,mts,cts,vue,svelte}'],
+])('has the %s project check %s on commit', async (target, glob) => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, target);
+  const plan = plannedOf(questions, catalog, { target }, 'demo-app');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const config = contentOf(tree, 'apps/demo-app/lint-staged.config.js');
+
+  expect(config).toContain(`'${glob}': (stagedFiles) => {`);
+  expect(config).toContain("'*.{css,scss,vue,svelte}': ['stylelint --fix'],");
+});
+
 it('writes the root\'s package.json and lint config from its share, the hooks off the project', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');

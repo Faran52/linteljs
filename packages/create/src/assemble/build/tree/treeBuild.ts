@@ -44,6 +44,7 @@ import {
 } from '../../utils/shareUtils';
 import { bannedPatternsWriter } from '../../write/banned-patterns/bannedPatternsWriter';
 import { ciWorkflowWriter } from '../../write/ci-workflow/ciWorkflowWriter';
+import { lintStagedWriter } from '../../write/lint-staged/lintStagedWriter';
 import { localeWriter } from '../../write/locale/localeWriter';
 import { standardPathsWriter } from '../../write/standard-paths/standardPathsWriter';
 import { picksOf } from '../../write/utils/ruleGroupUtils';
@@ -54,6 +55,7 @@ import {
   CI_WORKFLOW_PATH,
   COMMON_ROOT,
   FACTS,
+  LINT_STAGED_PATH,
   PROJECT_ROOT,
   RULES_ROOT,
   WORKSPACE_ROOT,
@@ -485,11 +487,16 @@ const memberWritesOf = (
     name,
     packageName,
     dir,
+    target,
     own,
   }: ProjectBuilt,
   projectFiles: readonly TreeWrite[],
 ): TreeWrite[] => {
-  const moved = overriddenBy(own, projectFiles)
+  const writes = overriddenBy(own, projectFiles);
+  const staged = rewrittenAt(writes, LINT_STAGED_PATH, (text) => {
+    return lintStagedWriter(text, target);
+  });
+  const moved = staged
     .map((write) => {
       const path = posix.join(dir, write.path);
 
