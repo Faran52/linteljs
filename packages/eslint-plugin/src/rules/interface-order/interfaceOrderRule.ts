@@ -4,9 +4,11 @@ import {
   linesInsideTokens,
   lineTerminatorOf,
   type Located,
+  sameLine,
 } from '../../utils/layoutUtils.ts';
 import {
   createRule,
+  type Fixer,
   isDirective,
   mustFind,
   optionsOf,
@@ -16,7 +18,7 @@ import {
   type SourceCode,
 } from '../../utils/ruleUtils.ts';
 
-import type { Rule } from 'eslint';
+import type { AST, Rule } from 'eslint';
 
 interface ProgramNode {
   type: 'Program';
@@ -34,7 +36,22 @@ interface TypeCut {
   startLine: number;
   text: string;
   removeRange: [number, number];
+  isMovable: boolean;
 }
+
+interface Neighbours {
+  previous: ProgramEntry;
+  // The nearest statement above that no fix moves.
+  kept: ProgramEntry;
+  next: ProgramEntry | undefined;
+}
+
+interface TopAnchor {
+  position: number;
+  isUnderHeader: boolean;
+}
+
+type CommentToken = ReturnType<SourceCode['getCommentsBefore']>[number];
 
 // `ClassDeclaration.decorators` is absent from ESLint's ESTree types.
 interface Decorated {
@@ -47,6 +64,16 @@ interface InterfaceOrderOptions {
 
 // An editor leaves this in a blank line, and a move would carry it along. The lookahead keeps a CRLF line ending.
 const WHITESPACE_LINE = /^[\t ]+(?=\r?$)/u;
+
+// Each of these acts from the top of the file, or on every line below it.
+const FILE_DIRECTIVE = /^\s*(?:@ts-(?:no)?check\b|eslint-(?:disable|enable)(?:\s|$))|^\/\s*<|@(?:jest-|jsx|vitest-)/u;
+
+const FILE_TAG = /@(?:copyright|file|fileoverview|licen[cs]e|module|packageDocumentation|preserve)\b/iu;
+
+const LICENCE = /copyright\s+(?:\(c\)|©|\d)|SPDX-License-Identifier/iu;
+
+// What a line break alone does not separate from the statement above.
+const CONTINUES_STATEMENT = /^(?:[(/[`]|[+\-<]$)/u;
 
 const startLineOf = (node: Located): number => {
   return mustFind(node.loc).start.line;
@@ -108,22 +135,43 @@ const findInsertionIndex = (headerEndIndex: number, firstRuntimeIndex: number): 
   return Math.max(headerEndIndex, firstRuntimeIndex - 1);
 };
 
-// Cutting at the declaration's own end would leave its trailing note for the next statement.
-const trailingNoteOf = (sourceCode: SourceCode, node: ProgramEntry): [number, number] | undefined => {
-  const [note] = sourceCode.getCommentsAfter(node);
+const lastTokenOf = (sourceCode: SourceCode, node: ProgramEntry): AST.Token => {
+  const last = sourceCode.getLastToken(node);
 
-  if (!note) {
-    return undefined;
+  return mustFind(last);
+};
+
+// The parser gives a `;` that opens a later line to the statement above it, where it guards the one below.
+const endTokenOf = (sourceCode: SourceCode, node: ProgramEntry): AST.Token => {
+  const last = lastTokenOf(sourceCode, node);
+  const lookup = sourceCode.getTokenBefore(last);
+  const before = mustFind(lookup);
+
+  return last.value === ';' && !sameLine(before, last) ? before : last;
+};
+
+// Cutting at the declaration's own end would leave its trailing note for the next statement.
+const trailingNoteOf = (sourceCode: SourceCode, endToken: AST.Token): CommentToken | undefined => {
+  const [note] = sourceCode.getCommentsAfter(endToken);
+
+  return sameLine(endToken, note) ? note : undefined;
+};
+
+// Whether the statements around a cut would run together without a `;` between them.
+const needsSemicolon = (sourceCode: SourceCode, node: ProgramEntry, { kept, next }: Neighbours): boolean => {
+  if (!next || lastTokenOf(sourceCode, kept).value === ';') {
+    return false;
   }
 
-  // A comment after a node always has that node's last token before it.
-  const before = mustFind(sourceCode.getTokenBefore(note));
+  const lookup = sourceCode.getFirstToken(next);
+  const nextToken = mustFind(lookup);
 
-  return before.loc.end.line === startLineOf(note) ? note.range : undefined;
+  return sameLine(node, nextToken) || CONTINUES_STATEMENT.test(nextToken.value);
 };
 
 // Cut from the end of the previous entry, so the blank line goes and a trailing note above stays.
-const cutFor = (sourceCode: SourceCode, typeNode: ProgramEntry, previous: ProgramEntry): TypeCut => {
+const cutFor = (sourceCode: SourceCode, typeNode: ProgramEntry, neighbours: Neighbours): TypeCut => {
+  const { previous } = neighbours;
   const previousEndLine = mustFind(previous.loc).end.line;
   const between = sourceCode.getCommentsBefore(typeNode);
 
@@ -138,14 +186,20 @@ const cutFor = (sourceCode: SourceCode, typeNode: ProgramEntry, previous: Progra
   const lastRetained = staysBehind.at(-1);
 
   const [startPos] = rangeOf(firstOwned ?? typeNode);
-  const noteRange = trailingNoteOf(sourceCode, typeNode);
-  const endPos = noteRange ? noteRange[1] : rangeOf(typeNode)[1];
+  const endToken = endTokenOf(sourceCode, typeNode);
+  const note = trailingNoteOf(sourceCode, endToken);
+  const leavesGuard = endToken !== lastTokenOf(sourceCode, typeNode);
+  const leavesOwnSemicolon = !leavesGuard && needsSemicolon(sourceCode, typeNode, neighbours);
+  const [, noteEnd] = rangeOf(note ?? endToken);
+  const endPos = leavesOwnSemicolon ? endToken.range[0] : noteEnd;
 
   const cut: TypeCut = {
     node: typeNode,
     startLine: sourceCode.getLocFromIndex(startPos).line,
     text: sourceCode.text.slice(startPos, endPos),
     removeRange: [rangeOf(lastRetained ?? previous)[1], endPos],
+    // With no `;` of its own to leave, or a note behind it, the move would change what the file means.
+    isMovable: !leavesOwnSemicolon || (endToken.value === ';' && !note),
   };
 
   return cut;
@@ -153,18 +207,86 @@ const cutFor = (sourceCode: SourceCode, typeNode: ProgramEntry, previous: Progra
 
 // `typeof` is safe to move too: TypeScript resolves type positions lazily.
 const cutsFor = (sourceCode: SourceCode, body: ProgramEntry[], firstRuntimeIndex: number): TypeCut[] => {
+  const [firstRuntime, ...rest] = firstRuntimeIndex === -1 ? [] : body.slice(firstRuntimeIndex);
+
+  if (!firstRuntime) {
+    return [];
+  }
+
   const cuts: TypeCut[] = [];
+  let kept = firstRuntime;
+  let previous = firstRuntime;
 
-  // With no runtime statement the index is -1 and the slice is the last entry alone, which pairs with nothing.
-  const runtimeOnward = body.slice(firstRuntimeIndex);
-
-  for (const [previous, candidate] of adjacentPairs(runtimeOnward)) {
+  for (const [index, candidate] of rest.entries()) {
     if (isTypeDeclaration(candidate)) {
-      cuts.push(cutFor(sourceCode, candidate, previous));
+      const neighbours: Neighbours = {
+        previous,
+        kept,
+        next: rest[index + 1],
+      };
+
+      cuts.push(cutFor(sourceCode, candidate, neighbours));
     }
+    else {
+      kept = candidate;
+    }
+
+    previous = candidate;
   }
 
   return cuts;
+};
+
+// A blank line, or the markup between two scripts.
+const isDetached = (sourceCode: SourceCode, comment: Ranged, next: Ranged): boolean => {
+  const gap = sourceCode.text.slice(rangeOf(comment)[1], rangeOf(next)[0]);
+
+  return /\n\s*\n|\S/u.test(gap);
+};
+
+// Below what heads the file, above the comments of the first statement.
+const topAnchorOf = (sourceCode: SourceCode, first: ProgramEntry): TopAnchor => {
+  const firstStart = statementStartOf(first);
+  const firstToken = mustFind(sourceCode.getTokenByRangeStart(firstStart));
+  const leading = sourceCode.getCommentsBefore(firstToken);
+  const stops = [...leading, firstToken];
+  const licenceIndex = leading
+    .findIndex(({ value }) => {
+      return value.startsWith('!') || FILE_TAG.test(value) || LICENCE.test(value);
+    });
+
+  // A licence in `//` lines runs to the last of them.
+  const isLicence = (index: number): boolean => {
+    if (licenceIndex === -1 || index <= licenceIndex) {
+      return index === licenceIndex;
+    }
+
+    return leading
+      .slice(licenceIndex, index + 1)
+      .every(({ type }) => {
+        return type === 'Line';
+      });
+  };
+
+  const headerIndex = leading
+    .findLastIndex((comment, index) => {
+      const type: string = comment.type;
+      const below = mustFind(stops[index + 1]);
+
+      return type === 'Shebang'
+        || FILE_DIRECTIVE.test(comment.value)
+        || isLicence(index)
+        || isDetached(sourceCode, comment, below);
+    });
+  const header = leading[headerIndex];
+  const firstOwned = mustFind(stops[headerIndex + 1]);
+
+  const anchor: TopAnchor = {
+    position: rangeOf(firstOwned)[0],
+    isUnderHeader: header !== undefined && !isDetached(sourceCode, header, firstOwned),
+  };
+
+  return anchor;
 };
 
 // Between two statements, anything but comments and whitespace is markup.
@@ -268,39 +390,42 @@ export const interfaceOrder = createRule('interface-order', {
 
       const insertAfterNode = body[findInsertionIndex(headerEndIndex, firstRuntimeIndex)];
 
+      const isFixable = cuts
+        .every(({ isMovable }) => {
+          return isMovable;
+        });
+
+      const moveCuts = function* (fixer: Fixer): IterableIterator<Rule.Fix> {
+        // A cut means a runtime statement exists, so the list has a first statement.
+        const first = mustFind(firstStatement);
+        const indent = getIndent(sourceCode, first);
+        const joinedTypes = cuts
+          .map(movedText)
+          .join(`${eol}${eol}${indent}`);
+
+        if (insertAfterNode) {
+          const endToken = endTokenOf(sourceCode, insertAfterNode);
+          const anchor = trailingNoteOf(sourceCode, endToken) ?? endToken;
+          const anchorRange = rangeOf(anchor);
+
+          yield fixer.insertTextAfterRange(anchorRange, `${eol}${eol}${indent}` + joinedTypes);
+        }
+        else {
+          const { position, isUnderHeader } = topAnchorOf(sourceCode, first);
+          const gap = isUnderHeader ? `${eol}${indent}` : '';
+
+          yield fixer.insertTextBeforeRange([position, position], gap + joinedTypes + `${eol}${eol}${indent}`);
+        }
+
+        for (const { removeRange } of cuts) {
+          yield fixer.removeRange(removeRange);
+        }
+      };
+
       context.report({
         node: firstCut.node,
         messageId: 'moveAfterImports',
-        * fix(fixer) {
-          // A cut means a runtime statement exists, so the list has a first statement.
-          const first = mustFind(firstStatement);
-          const indent = getIndent(sourceCode, first);
-          const joinedTypes = cuts
-            .map(movedText)
-            .join(`${eol}${eol}${indent}`);
-
-          if (insertAfterNode) {
-            const anchorNote = trailingNoteOf(sourceCode, insertAfterNode);
-            const block = `${eol}${eol}${indent}` + joinedTypes;
-
-            yield anchorNote
-              ? fixer.insertTextAfterRange(anchorNote, block)
-              : fixer.insertTextAfter(insertAfterNode, block);
-          }
-          else {
-            // Inserting at the node would detach a JSDoc or a decorator from it.
-            const firstStart = statementStartOf(first);
-            const firstToken = mustFind(sourceCode.getTokenByRangeStart(firstStart));
-            const [leading] = sourceCode.getCommentsBefore(firstToken);
-            const [anchorStart] = rangeOf(leading ?? firstToken);
-
-            yield fixer.insertTextBeforeRange([anchorStart, anchorStart], joinedTypes + `${eol}${eol}${indent}`);
-          }
-
-          for (const { removeRange } of cuts) {
-            yield fixer.removeRange(removeRange);
-          }
-        },
+        fix: isFixable ? moveCuts : null,
       });
     };
 

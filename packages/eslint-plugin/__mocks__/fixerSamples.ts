@@ -767,6 +767,59 @@ export const FIXER_SAMPLES: FixerSample[] = [
     typescript: true,
     filename: 'posts.service.ts',
   },
+  // interface-order once moved the types above each of these, and a shebang below line one does not parse.
+  {
+    name: 'a type below runtime code under a shebang and a reference',
+    code: [
+      '#!/usr/bin/env node',
+      '// @ts-nocheck',
+      '/// <reference types="node" />',
+      '// The retry limit.',
+      'const limit: number = 3;',
+      'interface Options { retries: number }',
+      'export const options: Options = { retries: limit };',
+      '',
+    ].join('\n'),
+    typescript: true,
+    filename: 'cli.ts',
+  },
+  {
+    name: 'a type below runtime code under a licence header',
+    code: [
+      '/* Copyright (c) 2026 Ada */',
+      'const limit: number = 3;',
+      '',
+      'type Limit = typeof limit;',
+      '',
+      'export const other: Limit = limit;',
+      '',
+    ].join('\n'),
+    typescript: true,
+    filename: 'limit.ts',
+  },
+  {
+    // The parser counts the guarding `;` as part of the type, and the move once took it along.
+    name: 'a type ahead of a guarded statement, without semicolons',
+    code: [
+      'const base = 1',
+      'type Step = number',
+      ';[base].forEach((value: Step) => { console.log(value) })',
+      '',
+    ].join('\n'),
+    typescript: true,
+    filename: 'steps.ts',
+  },
+  {
+    name: 'an interface whose line break alone ends the statement above',
+    code: [
+      'const base = 1',
+      'interface Step { size: number }',
+      '[base].forEach((value) => { console.log(value) })',
+      '',
+    ].join('\n'),
+    typescript: true,
+    filename: 'steps.ts',
+  },
   // interface-order's move stays inside the block it came from.
   {
     name: 'vue <script setup> with a type after runtime code',

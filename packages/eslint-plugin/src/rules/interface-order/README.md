@@ -122,3 +122,22 @@ const value = thing; // runtime note
 
 Left behind, such a comment ends up describing whatever statement slides underneath it, and several
 of them in one file pile onto a single line.
+
+Whatever heads the file stays above the moved block: a shebang, `// @ts-nocheck`, `/// <reference>`,
+`/* eslint-disable */`, a licence header, and any comment with a blank line under it. A comment that touches
+the first statement belongs to that statement, and the block goes above it:
+
+```ts
+#!/usr/bin/env node
+
+interface Options {
+  retries: number;
+}
+
+// The retry limit.
+const limit = 3;
+```
+
+In a file without semicolons, a `;` that opens the next line guards the statement it stands before, so it
+stays there. Where the type is all that keeps two statements apart and it has no `;` to leave behind, it is
+reported without a fix.

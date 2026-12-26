@@ -213,6 +213,164 @@ const value = thing;`,
       output: 'export type Alpha = string;\n\nexport interface Bravo {\n\tfirst: Alpha;\n}\n\nconst value = 1;\n',
       errors: [{ messageId: 'moveAfterImports' }],
     },
+    {
+      code: '#!/usr/bin/env node\nconst x: number = 1;\ninterface A { a: 1 }',
+      output: '#!/usr/bin/env node\n\ninterface A { a: 1 }\n\nconst x: number = 1;',
+      errors: [{ messageId: 'moveAfterImports' }],
+    },
+    {
+      code: '// @ts-nocheck\nconst x = 1;\ntype A = 1;',
+      output: '// @ts-nocheck\n\ntype A = 1;\n\nconst x = 1;',
+      errors: [{ messageId: 'moveAfterImports' }],
+    },
+    {
+      code: '/// <reference types="node" />\n// the limit\nconst x = 1;\ntype A = 1;',
+      output: '/// <reference types="node" />\n\ntype A = 1;\n\n// the limit\nconst x = 1;',
+      errors: [{ messageId: 'moveAfterImports' }],
+    },
+    {
+      code: '/* eslint-disable no-console */\nconst x = 1;\ntype A = 1;',
+      output: '/* eslint-disable no-console */\n\ntype A = 1;\n\nconst x = 1;',
+      errors: [{ messageId: 'moveAfterImports' }],
+    },
+    {
+      code: '// eslint-disable-next-line no-console\nconsole.log(1);\ntype A = 1;',
+      output: 'type A = 1;\n\n// eslint-disable-next-line no-console\nconsole.log(1);',
+      errors: [{ messageId: 'moveAfterImports' }],
+    },
+    {
+      code: '/* Copyright (c) 2024 Ada */\n/** the limit */\nconst x = 1;\ntype A = 1;',
+      output: '/* Copyright (c) 2024 Ada */\n\ntype A = 1;\n\n/** the limit */\nconst x = 1;',
+      errors: [{ messageId: 'moveAfterImports' }],
+    },
+    {
+      code: '// Copyright 2024 Ada\n// All rights reserved.\nconst x = 1;\ntype A = 1;',
+      output: '// Copyright 2024 Ada\n// All rights reserved.\n\ntype A = 1;\n\nconst x = 1;',
+      errors: [{ messageId: 'moveAfterImports' }],
+    },
+    {
+      code: '/** the limit */\n// Copyright 2024 Ada\n/** more */\nconst x = 1;\ntype A = 1;',
+      output: '/** the limit */\n// Copyright 2024 Ada\n\ntype A = 1;\n\n/** more */\nconst x = 1;',
+      errors: [{ messageId: 'moveAfterImports' }],
+    },
+    {
+      code: '/* what this file is for */\n\n// the limit\nconst x = 1;\ntype A = 1;',
+      output: '/* what this file is for */\n\ntype A = 1;\n\n// the limit\nconst x = 1;',
+      errors: [{ messageId: 'moveAfterImports' }],
+    },
+    {
+      code: 'const x = 1\ntype A = 1\n;[1].map(f)',
+      output: 'type A = 1\n\nconst x = 1\n;[1].map(f)',
+      errors: [{ messageId: 'moveAfterImports' }],
+    },
+    {
+      code: 'const x = 1\ntype A = 1 // note\n;[1].map(f)',
+      output: 'type A = 1 // note\n\nconst x = 1\n;[1].map(f)',
+      errors: [{ messageId: 'moveAfterImports' }],
+    },
+    {
+      code: 'const x = 1\ntype A = 1;\n[1].map(f)',
+      output: 'type A = 1\n\nconst x = 1;\n[1].map(f)',
+      errors: [{ messageId: 'moveAfterImports' }],
+    },
+    {
+      code: 'const x = 1\ntype A = 1;\ntype B = 2;\n(f)()',
+      output: 'type A = 1;\n\ntype B = 2\n\nconst x = 1;\n(f)()',
+      errors: [{ messageId: 'moveAfterImports' }],
+    },
+    {
+      code: 'const x = 1\ntype A = 1; f()',
+      output: 'type A = 1\n\nconst x = 1; f()',
+      errors: [{ messageId: 'moveAfterImports' }],
+    },
+    {
+      code: 'const x = 1\ntype A = 1\n++y',
+      output: 'type A = 1\n\nconst x = 1\n++y',
+      errors: [{ messageId: 'moveAfterImports' }],
+    },
+    {
+      code: 'f()\nconst x = 1;\ntype A = 1;\n[1].map(f)',
+      output: 'type A = 1;\n\nf()\nconst x = 1;\n[1].map(f)',
+      errors: [{ messageId: 'moveAfterImports' }],
+    },
+    {
+      code: "import f from 'f'\n;[1].map(f)\ntype A = 1",
+      output: "import f from 'f'\n\ntype A = 1\n;[1].map(f)",
+      errors: [{ messageId: 'moveAfterImports' }],
+    },
+    {
+      code: 'const x = 1\ninterface A { a: 1 }\n[1].map(f)',
+      output: null,
+      errors: [{ messageId: 'moveAfterImports' }],
+    },
+    {
+      code: 'const x = 1\ntype A = 1; // note\n[1].map(f)',
+      output: null,
+      errors: [{ messageId: 'moveAfterImports' }],
+    },
+  ],
+});
+
+const HEADERS = [
+  '// @ts-check',
+  '//@ts-nocheck',
+  '/// <reference path="./globals.d.ts" />',
+  '///<reference lib="dom" />',
+  '/*eslint-disable no-console*/',
+  '/* eslint-enable no-console */',
+  '/** @jest-config-loader ts-node */',
+  '/** @jsxImportSource preact */',
+  '// @vitest-environment',
+  '/*! widget 1.0.0 */',
+  '/** @license MIT */',
+  '/** @licence MIT */',
+  '/** @copyright Ada */',
+  '/** @file Reads the queue. */',
+  '/** @fileoverview Reads the queue. */',
+  '/** @module queue */',
+  '/** @packageDocumentation */',
+  '/** @preserve */',
+  '// SPDX-License-Identifier: MIT',
+  '// Copyright © Ada',
+  '// COPYRIGHT  (C) Ada',
+];
+
+const STATEMENT_COMMENTS = [
+  '// see @ts-nocheck',
+  '// @ts-checked elsewhere',
+  '// eslint-disable-next-line no-console',
+  '// not eslint-disable',
+  '// the / <div>',
+  '// @filename is read from here',
+  '// copyright line of the footer',
+  '// wait! this one is read twice',
+];
+
+const moveErrors = [{ messageId: 'moveAfterImports' }];
+
+tsRuleTester.run('interface-order: the comment above the first statement', interfaceOrder, {
+  valid: [],
+  invalid: [
+    ...HEADERS
+      .map((comment) => {
+        const sample = {
+          code: `${comment}\nconst value = 1;\ntype Alpha = string;`,
+          output: `${comment}\n\ntype Alpha = string;\n\nconst value = 1;`,
+          errors: moveErrors,
+        };
+
+        return sample;
+      }),
+    ...STATEMENT_COMMENTS
+      .map((comment) => {
+        const sample = {
+          code: `${comment}\nconst value = 1;\ntype Alpha = string;`,
+          output: `type Alpha = string;\n\n${comment}\nconst value = 1;`,
+          errors: moveErrors,
+        };
+
+        return sample;
+      }),
   ],
 });
 

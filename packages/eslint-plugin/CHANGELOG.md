@@ -108,6 +108,8 @@ when a version's change lives in a sibling it is described there instead:
   `export-specifier-newline` pushed it to column 0.
 - `interface-order` checks each Svelte `<script>`, where it reported nothing, and its fix keeps the indentation.
   In a Vue file its fix no longer moves a type from `<script setup>` into the `<script>` above it.
+- `interface-order` no longer moves a type above a shebang, `// @ts-nocheck`, `/// <reference>`,
+  `/* eslint-disable */` or a licence header, and its fix leaves a `;` that guards the next statement in place.
 - `prefer-arrow-functions` no longer converts a function reached through a hoisted caller or from a later
   `case` of its `switch`, both of which threw `ReferenceError`. It no longer asks for a block body in a StyleX
   dynamic style inside `stylex.create()`, which the compiler refuses, and a fix inside a converted function's
