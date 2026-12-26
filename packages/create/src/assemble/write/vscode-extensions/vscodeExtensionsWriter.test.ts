@@ -25,6 +25,11 @@ it.each<[string, Share[], string[]]>([
     ],
   ],
   [
+    'the template service of Angular',
+    [{ dependencies: ['@angular/core'] }],
+    ['Angular.ng-template'],
+  ],
+  [
     'a host and the framework of its islands',
     [{ dependencies: ['astro', 'svelte'] }],
     ['svelte.svelte-vscode', 'astro-build.astro-vscode'],

@@ -37,8 +37,16 @@ const DEFAULT_MAX_GENERIC_MEMBERS = 3;
 
 const LEADING_OPERATORS = new Set(['|', '&']);
 
+const BRACKETS = new Set([
+  '(',
+  '<',
+  '[',
+]);
+
 // A template literal type opens its hole at the end of a longer token.
-const OPENS_BRACKET = /(?:[(<[]|\$\{)$/u;
+const opensBracket = (text: string): boolean => {
+  return BRACKETS.has(text) || text.endsWith('${');
+};
 
 export const unionNewline = createRule('union-newline', {
   meta: {
@@ -162,7 +170,7 @@ export const unionNewline = createRule('union-newline', {
 
       if (
         !LEADING_OPERATORS.has(leading.value)
-        || !OPENS_BRACKET.test(opener.value)
+        || !opensBracket(opener.value)
         || !sameLine(opener, leading)
         || !gapIsBlank(sourceCode, opener.range[1], leading.range[0])
       ) {

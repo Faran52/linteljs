@@ -28,6 +28,21 @@ it('adds what the file lacks after its own, in its indent, and keeps the rest', 
   expect(merged).toBe(expected);
 });
 
+it('keeps an entry of the file that is no string', () => {
+  const world = textOf({ recommendations: [1, 'vue.volar'], unwantedRecommendations: [null] });
+  const merged = vscodeExtensionsMerge(world, TREE, PATH);
+  const expected = textOf({
+    recommendations: [
+      1,
+      'vue.volar',
+      'dbaeumer.vscode-eslint',
+    ],
+    unwantedRecommendations: [null],
+  });
+
+  expect(merged).toBe(expected);
+});
+
 it('gives a file with no list one', () => {
   const merged = vscodeExtensionsMerge('{}', TREE, PATH);
 
