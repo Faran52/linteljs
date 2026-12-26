@@ -221,17 +221,11 @@ it('offers no language where the shell places no i18n files', async () => {
   expect(catalog).not.toHaveProperty('languages');
 });
 
-it('refuses an unknown target', async () => {
+it('refuses an unknown target, and lists the ones there are', async () => {
   const questions = await manifestReader();
   const reading = catalogReader(questions, root, 'gone');
 
-  await expect(reading).rejects.toThrow('target gone has no folder under templates/shells/');
-});
-
-it('refuses a manifest with no target question', async () => {
-  const reading = catalogReader([], root, 'vite-react');
-
-  await expect(reading).rejects.toThrow('target vite-react has no folder under templates/shells/');
+  await expect(reading).rejects.toThrow('--target gone is not offered here; pick from: vite-react, next,');
 });
 
 it('reads the shell of every real target', async () => {

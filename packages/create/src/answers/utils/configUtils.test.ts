@@ -344,12 +344,12 @@ describe('parseLinteljsConfig', () => {
     [
       'testing turned off',
       config({ testing: 'none' }),
-      /testing must be one of: vitest, jest$/,
+      /testing must be one of: vitest, jest, not "none"$/,
     ],
     [
       'an unknown testing choice',
       config({ testing: 'mocha' }),
-      /testing must be one of: vitest, jest$/,
+      /testing must be one of: vitest, jest, not "mocha"$/,
     ],
     [
       'a form library nested in a list',

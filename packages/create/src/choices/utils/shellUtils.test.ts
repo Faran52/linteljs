@@ -5,6 +5,7 @@ import { parseLinteljsConfig, WORKSPACE_KEYS } from '@answers';
 import { TEMPLATES_ROOT } from '@disk';
 import { planResolve } from '@resolve/plan/planResolve';
 
+import { Refused } from '../errors/refused/refusedError';
 import { type Catalog, catalogReader } from '../read/catalog/catalogReader';
 import { manifestReader, type Question } from '../read/manifest/manifestReader';
 import { configRecord } from '../record/config/configRecord';
@@ -55,19 +56,23 @@ it('lists the values of the target question alone', () => {
   expect(targets).toStrictEqual(['next', 'astro']);
 });
 
-it('refuses a target that is no value, or no target question', () => {
-  const questions = [target({ 'vite-react': { label: 'React' } })];
+it('refuses a target that is no value, and lists the ones there are', () => {
+  const values = {
+    next: { label: 'Next' },
+    astro: { label: 'Astro' },
+  };
+  const questions = [target(values)];
 
   const unknown = () => {
     return shellOf(questions, 'gone');
   };
 
-  const none = () => {
-    return shellOf([], 'vite-react');
+  const inherited = () => {
+    return shellOf(questions, 'toString');
   };
 
-  expect(unknown).toThrow('target gone has no folder under templates/shells/');
-  expect(none).toThrow('target vite-react has no folder under templates/shells/');
+  expect(unknown).toThrow(new Refused('--target gone is not offered here; pick from: next, astro'));
+  expect(inherited).toThrow(new Refused('--target toString is not offered here; pick from: next, astro'));
 });
 
 it('reads the one target answered, and refuses a list', () => {

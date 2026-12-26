@@ -8,6 +8,7 @@ import {
   multiDefaultOf,
   shellDefaulted,
 } from '../../utils/defaultUtils';
+import { notOffered } from '../../utils/refusalUtils';
 import {
   ALWAYS_OFFERED,
   offersCheck,
@@ -28,7 +29,7 @@ const checkedValue = (
   }
 
   if (!offers.includes(value)) {
-    throw new Refused(`--${question.flag} ${value} is not offered here; pick from: ${offers.join(', ')}`);
+    throw notOffered(question.flag, value, offers);
   }
 };
 

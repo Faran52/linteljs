@@ -159,9 +159,13 @@ const choiceValue = <V extends string>(
   value: JsonValue | undefined,
   key: string,
   values: Record<V, unknown>,
+  none: readonly string[],
 ): V => {
   if (typeof value !== 'string' || !isValueOf(value, values)) {
-    throw new Error(`${key} must be one of: ${keysOf(values).join(', ')}`);
+    const taken = [...keysOf(values), ...none];
+    const given = value === undefined ? '' : `, not ${JSON.stringify(value)}`;
+
+    throw new Error(`${key} must be one of: ${taken.join(', ')}${given}`);
   }
 
   return value;
@@ -179,7 +183,7 @@ const arrayOfChoices = <V extends string>(
 
   const choices = value
     .map((item) => {
-      return choiceValue(item, key, values);
+      return choiceValue(item, key, values, []);
     });
 
   if (choices.length < minimum) {
@@ -218,11 +222,13 @@ export const readValue = (question: QuestionData, value: JsonValue | undefined):
     }
 
     case 'choice': {
-      if (value === 'none' && question.none !== undefined) {
+      const none = question.none === undefined ? [] : ['none'];
+
+      if (typeof value === 'string' && none.includes(value)) {
         return undefined;
       }
 
-      return choiceValue(value, question.key, question.values);
+      return choiceValue(value, question.key, question.values, none);
     }
   }
 };

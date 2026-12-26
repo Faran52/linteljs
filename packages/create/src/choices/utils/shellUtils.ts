@@ -11,6 +11,8 @@ import { Refused } from '../errors/refused/refusedError';
 import { type Catalog } from '../read/catalog/catalogReader';
 import { type Answered, type Question } from '../read/manifest/manifestReader';
 
+import { notOffered } from './refusalUtils';
+
 export const targetsOf = (questions: readonly Question[]): string[] => {
   return questions
     .filter((question) => {
@@ -23,14 +25,10 @@ export const targetsOf = (questions: readonly Question[]): string[] => {
 
 // A target is named for its folder under templates/shells/.
 export const shellOf = (questions: readonly Question[], target: string): string => {
-  const known = questions
-    .find((question) => {
-      return question.key === 'target';
-    })
-    ?.values[target];
+  const targets = targetsOf(questions);
 
-  if (known === undefined) {
-    throw new Error(`target ${target} has no folder under templates/shells/`);
+  if (!targets.includes(target)) {
+    throw notOffered('target', target, targets);
   }
 
   return target;

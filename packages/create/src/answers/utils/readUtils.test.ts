@@ -19,11 +19,15 @@ describe('readAnswer', () => {
 
     expect(() => {
       return readAnswer('testing', 'mocha');
-    }).toThrow('testing must be one of: vitest, jest');
+    }).toThrow(new Error('testing must be one of: vitest, jest, not "mocha"'));
 
     expect(() => {
       return readAnswer('testing', undefined);
-    }).toThrow('testing must be one of: vitest, jest');
+    }).toThrow(new Error('testing must be one of: vitest, jest'));
+
+    expect(() => {
+      return readAnswer('hostedFramework', 'foo');
+    }).toThrow(new Error('hostedFramework must be one of: react, vue, svelte, solid, none, not "foo"'));
   });
 
   it('reads an optional choice, absent as undefined', () => {
