@@ -25,6 +25,8 @@ const DEPRECATED_FILE = join(import.meta.dirname, '../../../__mocks__/fixtures/t
 
 const TYPED_FILE = join(import.meta.dirname, '../../../__mocks__/fixtures/typed/floating.ts');
 
+const OPERAND_FILE = join(import.meta.dirname, '../../../__mocks__/fixtures/typed/operand.ts');
+
 const UNUSED_FILE = join(import.meta.dirname, '../../../__mocks__/fixtures/typed/unused.ts');
 
 const REQUIRES_FILE = join(import.meta.dirname, '../../../__mocks__/fixtures/typed/requires.ts');
@@ -42,6 +44,13 @@ describe('typescript', () => {
     const config = [...base(), ...typescript()];
     const actual = await ruleIdsForFile(config, TYPED_FILE);
     expect(actual).toContain('@typescript-eslint/no-floating-promises');
+  });
+
+  it('reports arithmetic on an untyped value, which no preset carries', async () => {
+    const config = [...base(), ...typescript()];
+    const actual = await ruleIdsForFile(config, OPERAND_FILE);
+
+    expect(actual).toContain('@typescript-eslint/no-unsafe-operand');
   });
 
   it('leaves one owner for unused code once the typed layer is composed', async () => {
@@ -213,6 +222,7 @@ describe('typescript', () => {
   it('names every block it writes', () => {
     const actual = ownBlockNames(typescript());
     const expected = [
+      'linteljs/typescript/unsafe-operand',
       'linteljs/typescript/rules',
       'linteljs/typescript/untyped',
       'linteljs/typescript/prefer-destructuring',

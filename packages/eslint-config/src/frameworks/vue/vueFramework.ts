@@ -44,6 +44,7 @@ export const vue = (): Layer => {
       rules: {
         // `for` alone: demanding nesting too rules out any layout with an error message between label and control.
         'vuejs-accessibility/label-has-for': ['error', { required: { every: ['id'] } }],
+        'vue/no-dollar-el': 'error',
       },
     },
 

@@ -144,6 +144,8 @@ when a version's change lives in a sibling it is described there instead:
   off in `.astro`, where a line break in text renders as a space.
 - `resolver.noWarnOnMultipleProjects` passes through to the import resolver, for a workspace whose `project` is a
   glob.
+- `typescript()` turns on `@typescript-eslint/no-unsafe-operand`, and `vue()` turns on `vue/no-dollar-el`; neither is in
+  its plugin's preset.
 
 ### Changed
 

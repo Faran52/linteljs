@@ -9,6 +9,12 @@ export const typescript = ({ aliasExempt = [], enforceRelativeImports = false }:
     ...tseslint.configs.strictTypeChecked,
     ...tseslint.configs.stylisticTypeChecked,
 
+    // In no preset. No `files`, as the presets have none; `untyped` below turns it off where no program is.
+    {
+      name: 'linteljs/typescript/unsafe-operand',
+      rules: { '@typescript-eslint/no-unsafe-operand': 'error' },
+    },
+
     {
       name: 'linteljs/typescript/rules',
       files: ['**/*.{ts,tsx,mts,cts}'],

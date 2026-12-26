@@ -64,6 +64,17 @@ describe('vue', () => {
     expect(ruleIds).toContain('vuejs-accessibility/click-events-have-key-events');
   });
 
+  it('reports a component reaching for its own root element', async () => {
+    const layer = [
+      ...base(),
+      ...typescript(),
+      ...vue(),
+    ];
+    const ruleIds = await ruleIdsForFile(layer, join(SFC_FIXTURES, 'OwnElement.vue'));
+
+    expect(ruleIds).toContain('vue/no-dollar-el');
+  });
+
   it('accepts a label bound by for, and still reports one bound to nothing', async () => {
     const layer = [
       ...base(),
