@@ -117,6 +117,26 @@ export const EFFECT_KINDS = new Set([
   ts.SyntaxKind.ClassExpression,
 ]);
 
+// What makes a value of its own each time it runs; a call may answer one.
+export const FRESH_KINDS = new Set([
+  ts.SyntaxKind.ObjectLiteralExpression,
+  ts.SyntaxKind.ArrayLiteralExpression,
+  ts.SyntaxKind.ArrowFunction,
+  ts.SyntaxKind.FunctionExpression,
+  ts.SyntaxKind.ClassExpression,
+  ts.SyntaxKind.RegularExpressionLiteral,
+  ts.SyntaxKind.CallExpression,
+  ts.SyntaxKind.JsxElement,
+  ts.SyntaxKind.JsxSelfClosingElement,
+  ts.SyntaxKind.JsxFragment,
+]);
+
+export const SPREADS = new Set([
+  ts.SyntaxKind.SpreadElement,
+  ts.SyntaxKind.SpreadAssignment,
+  ts.SyntaxKind.JsxSpreadAttribute,
+]);
+
 export const PURE_KEYWORDS = new Set([
   ts.SyntaxKind.TrueKeyword,
   ts.SyntaxKind.FalseKeyword,

@@ -1,8 +1,18 @@
 import ts from 'typescript';
 
-import { EFFECT_KINDS, LOGICAL } from '../constants';
+import {
+  EFFECT_KINDS,
+  FRESH_KINDS,
+  LOGICAL,
+  SPREADS,
+} from '../constants';
 
-import { resolved, type Sources } from './bindingUtils';
+import {
+  exportOf,
+  localsOf,
+  resolved,
+  type Sources,
+} from './bindingUtils';
 import {
   copyOf,
   type Edit,
@@ -17,6 +27,7 @@ import {
 } from './editUtils';
 import {
   actsIn,
+  isDeclared,
   type Proof,
   pureCheck,
 } from './effectUtils';
@@ -43,7 +54,7 @@ import {
   unparen,
   valueOf,
 } from './sourceUtils';
-import { landedCheck } from './stepUtils';
+import { isImport, landedCheck } from './stepUtils';
 
 // A value's text, and the indentation its first line was written at.
 interface Inlined {
@@ -148,6 +159,11 @@ const isRead = (node: ts.Node): node is ts.Node => {
   return EFFECT_KINDS.has(node.kind);
 };
 
+// A node that makes a value of its own each time it runs.
+const isFresh = (node: ts.Node): node is ts.Node => {
+  return FRESH_KINDS.has(node.kind);
+};
+
 // The nodes under a node that pass a test, without looking into a function, which runs only when called.
 const heldIn = <TNode extends ts.Node>(node: ts.Node, test: (node: ts.Node) => node is TNode): TNode[] => {
   const held: TNode[] = test(node) ? [node] : [];
@@ -181,6 +197,29 @@ const isWritable = (checker: ts.TypeChecker, read: ts.Identifier): boolean => {
   return ts.isParameter(holder) && reads.some(isWritten);
 };
 
+// A name imported from a module neither held, where it is a `const`, nor declared: the module may assign to it later,
+// and every read takes what it holds by then.
+const isLive = ({ checker, sources }: Proof, read: ts.Identifier): boolean => {
+  const declaration = declarationOf(checker, read);
+  const isLocal = declaration !== undefined && !isImport(declaration);
+  const entry = isLocal
+    ? undefined
+    : sources.imports
+        .find((candidate) => {
+          return localsOf(candidate).includes(read.text);
+        });
+
+  if (entry === undefined || entry.namespaceName === read.text) {
+    return false;
+  }
+
+  const module = sources.held.get(entry.specifier);
+  const exported = module && exportOf(module, entry.names.get(read.text));
+  const isConstant = exported !== undefined && (ts.getCombinedNodeFlags(exported) & ts.NodeFlags.Const) !== 0;
+
+  return !isConstant && !isDeclared([...sources.plainData, ...sources.pureCalls], entry.specifier);
+};
+
 // How an argument can change by moving: by running its effect, or by reading what other code may write.
 export const kindOf = (proof: Proof, argument: ts.Expression): ArgumentKind => {
   const { checker } = proof;
@@ -192,7 +231,7 @@ export const kindOf = (proof: Proof, argument: ts.Expression): ArgumentKind => {
 
   const isMutable = heldIn(argument, isRead).length > 0 || heldIn(argument, ts.isIdentifier)
     .some((read) => {
-      return isWritable(checker, read);
+      return isWritable(checker, read) || (isReference(read) && isLive(proof, read));
     });
 
   return isMutable ? 'mutable' : 'stable';
@@ -457,13 +496,42 @@ export const inlineCall = (
   return landed(text, call, value);
 };
 
-const memberOf = (sources: Sources, owner: ts.Identifier, access: ts.PropertyAccessExpression): ts.Expression => {
+const tableOf = (
+  sources: Sources,
+  owner: ts.Identifier,
+  access: ts.PropertyAccessExpression,
+): ts.ObjectLiteralExpression => {
   const table = exportedValue(sources, owner.text);
 
   if (table === undefined || !ts.isObjectLiteralExpression(table)) {
     throw refusal(access, 'An option export read by member must be an object literal');
   }
 
+  return table;
+};
+
+// What a table evaluates as it is made, less the value of the member read.
+const partsBeside = (table: ts.ObjectLiteralExpression, value: ts.Expression): ts.Expression[] => {
+  return table.properties
+    .flatMap((property) => {
+      const key = property.name !== undefined && ts.isComputedPropertyName(property.name)
+        ? [property.name.expression]
+        : [];
+      const spread = ts.isSpreadAssignment(property) ? [property.expression] : [];
+      const own = ts.isPropertyAssignment(property) ? [property.initializer] : [];
+
+      return key.concat(spread, own);
+    })
+    .filter((part) => {
+      return !isWithin(value, part);
+    });
+};
+
+const memberOf = (
+  table: ts.ObjectLiteralExpression,
+  owner: ts.Identifier,
+  access: ts.PropertyAccessExpression,
+): ts.Expression => {
   const name = access.name.text;
   const member = memberIn(table, name);
 
@@ -480,6 +548,37 @@ const memberOf = (sources: Sources, owner: ts.Identifier, access: ts.PropertyAcc
   return ts.isPropertyAssignment(member) ? valueOf(member.initializer) : member.name;
 };
 
+// An option computes its value once, as it loads: a value made anew where it lands can land once, unless a spread only
+// copies its members out.
+const freshCheck = (sources: Sources, value: ts.Expression, site: ts.Node): void => {
+  if (SPREADS.has(site.parent.kind) || heldIn(value, isFresh).length === 0) {
+    return;
+  }
+
+  const isTwice = [...sources.landed]
+    .some((other) => {
+      return isWithin(other, value) || isWithin(value, other);
+    });
+
+  if (isTwice) {
+    throw refusal(site, 'An object, array or function an option exports is read twice, and would be two values');
+  }
+
+  sources.landed.add(value);
+};
+
+// Only the member read lands, so the others must do nothing when left out.
+const besideCheck = (
+  proof: Proof,
+  table: ts.ObjectLiteralExpression,
+  value: ts.Expression,
+  access: ts.PropertyAccessExpression,
+): void => {
+  for (const part of partsBeside(table, value)) {
+    pureCheck(proof, part, refusal(access, 'A member beside the one read must have no effect'));
+  }
+};
+
 export const inlineMember = (
   text: string,
   sources: Sources,
@@ -487,23 +586,12 @@ export const inlineMember = (
   access: ts.PropertyAccessExpression,
   checker: ts.TypeChecker,
 ): Edit[] => {
-  const value = memberOf(sources, local, access);
+  const table = tableOf(sources, local, access);
+  const value = memberOf(table, local, access);
   const call = access.parent;
 
   if (isWritten(access)) {
     throw refusal(access.parent, 'An option member can be read, never written');
-  }
-
-  if (ts.isCallExpression(call) && call.expression === access) {
-    if (!ts.isArrowFunction(value)) {
-      throw refusal(access, 'A member called here must be an arrow function');
-    }
-
-    syncCheck(value);
-
-    const answer = calledWith(checker, sources, value, call);
-
-    return landed(text, call, answer);
   }
 
   const proof: Proof = {
@@ -512,9 +600,23 @@ export const inlineMember = (
     given: new Map(),
   };
 
-  pureCheck(proof, value, refusal(access, 'A member read as a value must have no effect'));
+  if (ts.isCallExpression(call) && call.expression === access) {
+    if (!ts.isArrowFunction(value)) {
+      throw refusal(access, 'A member called here must be an arrow function');
+    }
 
+    syncCheck(value);
+    besideCheck(proof, table, value, access);
+
+    const answer = calledWith(checker, sources, value, call);
+
+    return landed(text, call, answer);
+  }
+
+  pureCheck(proof, value, refusal(access, 'A member read as a value must have no effect'));
+  besideCheck(proof, table, value, access);
   landedCheck(checker, sources, value, value, access);
+  freshCheck(sources, value, access);
 
   const read = written(access, value);
 
@@ -544,6 +646,7 @@ export const inlineValue = (
   pureCheck(proof, value, refused);
 
   landedCheck(checker, sources, value, value, local);
+  freshCheck(sources, value, local);
 
   const read = written(local, value);
 

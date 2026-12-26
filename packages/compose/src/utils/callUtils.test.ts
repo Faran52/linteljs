@@ -822,3 +822,116 @@ describe('captureCheck, effectCheck and substitutions', () => {
     ]);
   });
 });
+
+describe('kindOf, for an imported name', () => {
+  it.each([
+    ['live', 'mutable'],
+    ['whole', 'mutable'],
+    ['counted', 'mutable'],
+    ['fixed', 'stable'],
+    ['space', 'stable'],
+    ['declared', 'stable'],
+    ['own', 'stable'],
+    ['unknown', 'stable'],
+    ['() => live', 'stable'],
+  ])('reads %s as %s', (argument, expected) => {
+    const base = [
+      'import whole, { live } from \'lib\';',
+      'import * as space from \'space\';',
+      'import { declared } from \'tokens\';',
+      'import { counted, fixed } from \'./held\';',
+      '',
+      'const own = 1;',
+      `y = ${argument};`,
+      '',
+    ].join('\n');
+    const held = { './held': 'export let counted = 0;\nexport const fixed = 1;\n' };
+    const trust = {
+      plainData: ['tokens'],
+      pureCalls: [],
+    };
+    const sources = sourcesOf(base, {}, held, trust);
+    const file = parse(sources.body);
+    const checker = scopeOf(file, sources.modules, sources.held);
+    const [assignment] = collect(file, ts.isBinaryExpression);
+    const proof: Proof = {
+      checker,
+      sources,
+      given: new Map(),
+    };
+
+    const kind = assignment && kindOf(proof, assignment.right);
+    expect(kind).toBe(expected);
+  });
+});
+
+describe('inlineValue and inlineMember, for a value read twice', () => {
+  const readTwice = (body: string, option: string): string[] => {
+    const sources = sourcesOf(`import { x } from './p';\n\n${body}`, { './p': option }, {}, NO_TRUST);
+    const file = parse(sources.body);
+    const checker = scopeOf(file, sources.modules, sources.held);
+
+    return collect(file, ts.isIdentifier)
+      .filter((read) => {
+        return read.text === 'x';
+      })
+      .flatMap((read) => {
+        const { parent } = read;
+
+        return ts.isPropertyAccessExpression(parent)
+          ? inlineMember(file.text, sources, read, parent, checker)
+          : inlineValue(file.text, sources, read, checker);
+      })
+      .map((edit) => {
+        return edit.insert;
+      });
+  };
+
+  it.each([
+    ['y = x === x;', 'export const x = { a: 1 };\n'],
+    ['y = [x, x];', 'export const x = () => 1;\n'],
+    ['y = x.a === x.a;', 'export const x = { a: [1] };\n'],
+    ['y = [x, x.a];', 'export const x = { a: [1] };\n'],
+    ['y = [x.a, x];', 'export const x = { a: [1] };\n'],
+  ])('refuses %s, which would make it anew', (body, option) => {
+    const run = (): string[] => {
+      return readTwice(body, option);
+    };
+
+    expect(run).toThrow('is read twice, and would be two values');
+  });
+
+  it.each([
+    [
+      'y = [x, x];',
+      'export const x = 1;\n',
+      ['1', '1'],
+    ],
+    [
+      'y = [...x, ...x];',
+      'export const x = [1];\n',
+      ['[1]', '[1]'],
+    ],
+    [
+      'y = [x.a, x.b];',
+      'export const x = { a: [1], b: [2] };\n',
+      ['[1]', '[2]'],
+    ],
+  ])('fills %s', (body, option, expected) => {
+    const inserts = readTwice(body, option);
+    expect(inserts).toEqual(expected);
+  });
+
+  it.each([
+    ['y = x.a;', 'export const x = { a: 1, c: log() };\n'],
+    ['y = x.a();', 'export const x = { a: () => 1, c: log() };\n'],
+    ['y = x.a;', 'export const x = { ...log(), a: 1 };\n'],
+    ['y = x.a;', 'export const x = { [log()]: 2, a: 1 };\n'],
+  ])('refuses %s of %s, whose other members act', (body, option) => {
+    const run = (): string[] => {
+      return readTwice(body, option);
+    };
+
+    expect(run).toThrow('A member beside the one read must have no effect');
+  });
+});

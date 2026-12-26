@@ -46,6 +46,8 @@ export interface Sources {
   imports: ImportEntry[];
   // Each name a case spliced at the top level declares, to the option module of that case; written by the splice.
   spliced: Map<string, ts.SourceFile>;
+  // Each option value written where it was read that is made anew each time it runs; written as values land.
+  landed: Set<ts.Expression>;
 }
 
 // What the request declares the engine may take without seeing the source.
@@ -383,6 +385,7 @@ export const sourcesOf = (
     bindings,
     imports,
     spliced: new Map(),
+    landed: new Set(),
   };
 
   return sources;

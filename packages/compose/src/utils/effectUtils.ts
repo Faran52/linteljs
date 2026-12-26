@@ -118,7 +118,7 @@ interface Entered {
 }
 
 // A pattern matches a whole specifier, each `*` in it standing for any run of characters but `/`.
-const isDeclared = (patterns: readonly string[], specifier: string): boolean => {
+export const isDeclared = (patterns: readonly string[], specifier: string): boolean => {
   return patterns
     .some((pattern) => {
       return posix.matchesGlob(specifier, pattern);

@@ -141,7 +141,7 @@ export const batched = (text: string, candidates: readonly Candidate[]): readonl
   return undefined;
 };
 
-const isImport = (declaration: ts.Declaration): boolean => {
+export const isImport = (declaration: ts.Declaration): boolean => {
   return ts.isImportSpecifier(declaration) || ts.isImportClause(declaration) || ts.isNamespaceImport(declaration);
 };
 

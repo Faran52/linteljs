@@ -1294,7 +1294,9 @@ one test pins each subject's variant count as a literal.
 move keeps the meaning: a member read is plain only when the engine sees the member written, in the option or
 a source the step hands it in `modules`, or the module is named in `plainData`; a call may be moved past other code only when its module is named
 in `pureCalls`; the members a trusted call returns are plain only when its module is in both. The two lists are
-plain data per composition in the package's `SUBJECTS` table, kept in the repo, and the engine refuses anything else.
+plain data per composition in the package's `SUBJECTS` table, kept in the repo, and the engine refuses anything else. A
+module in either is also taken never to assign to an export again, so a read of one may move past a call. An object, array
+or function an option exports lands in one place: read twice, it would be two values, so the engine refuses.
 
 ## How `check` runs
 

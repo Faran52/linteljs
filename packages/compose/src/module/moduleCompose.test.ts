@@ -1425,15 +1425,16 @@ const MORE_CASES: Case[] = [
   {
     name: 'of two bindings of one name, the base\'s that filling leaves unread emptied, the option\'s kept',
     base: [
-      'import { Item, row } from \'./p\';',
+      'import { Item, last, row } from \'./p\';',
       '',
       'export const a = [row, ({ id }: P) => <Item id={id} />];',
-      'export const b = [({ id }: P) => <Item id={id} />, row];',
+      'export const b = [({ id }: P) => <Item id={id} />, last];',
       '',
     ].join('\n'),
     option: [
       'export const Item = () => <li />;',
       'export const row = ({ id }: P) => <li />;',
+      'export const last = ({ id }: P) => <li />;',
       '',
     ].join('\n'),
     expected: [
