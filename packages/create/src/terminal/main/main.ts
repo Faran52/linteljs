@@ -1,4 +1,8 @@
-import { basename, resolve } from 'node:path';
+import {
+  basename,
+  join,
+  resolve,
+} from 'node:path';
 import {
   cwd,
   stdin,
@@ -7,11 +11,12 @@ import {
 
 import { unscopedName } from '@utils/nameUtils';
 
+import { CONFIG_PATH } from '@answers/constants';
 import { Refused } from '@choices/errors/refused/refusedError';
 import { catalogsReader } from '@choices/read/catalogs/catalogsReader';
 import { manifestReader, type Question } from '@choices/read/manifest/manifestReader';
 import { targetOf, targetsOf } from '@choices/utils/shellUtils';
-import { TEMPLATES_ROOT } from '@disk';
+import { entryExists, TEMPLATES_ROOT } from '@disk';
 import { nameAsk } from '@prompt/ask/name/nameAsk';
 import { projectAsk } from '@prompt/ask/project/projectAsk';
 import { projectsAsk } from '@prompt/ask/projects/projectsAsk';
@@ -35,7 +40,7 @@ import { projectRun } from '../project-run/projectRun';
 import { syncRun } from '../sync-run/syncRun';
 import { type MainDeps } from '../types';
 
-import { NOTHING_ANSWERED } from './constants';
+import { ALREADY_A_WORKSPACE, NOTHING_ANSWERED } from './constants';
 
 const say = (message: string): void => {
   stdout.write(`${message}\n`);
@@ -149,6 +154,12 @@ export const main = async (argv: readonly string[], given: Partial<MainDeps> = {
   const isUnnamed = options.name === '' && !options.yes;
   const name = isUnnamed ? await nameAsk(deps.prompter, 'Project name', projectNameError) : options.name;
   const directory = resolve(deps.cwd, unscopedName(name));
+  const isWorkspace = await entryExists(join(directory, CONFIG_PATH));
+
+  if (isWorkspace) {
+    throw new Refused(`Nothing was written: ${directory} ${ALREADY_A_WORKSPACE}`);
+  }
+
   const directoryName = basename(directory);
   const projects = options.yes
     ? await flaggedProjects(options, questions)

@@ -1,6 +1,5 @@
 import {
   mkdtemp,
-  readdir,
   readFile,
   rm,
   writeFile,
@@ -114,11 +113,8 @@ const runOf = (projects: RawAnswers['projects'], overrides: Partial<ProjectRun> 
   return run;
 };
 
-const singleOf = (answers: Answered = {}, overrides: Partial<ProjectRun> = {}): ProjectRun => {
-  const answered: Answered = {
-    target: 'vite-react',
-    ...answers,
-  };
+const singleOf = (overrides: Partial<ProjectRun> = {}): ProjectRun => {
+  const answered: Answered = { target: 'vite-react' };
 
   return runOf([{ answered }], overrides);
 };
@@ -144,45 +140,12 @@ const spawnedIn = (): string[] => {
     });
 };
 
-it('deletes and names a dropped agent\'s files, and keeps the project\'s own rule beside them', async () => {
-  const rules = join(root, '.cursor', 'rules');
-
-  await projectRun(singleOf({ agents: ['cursor'] }), depsOf());
-
-  const written = await readdir(rules);
-
-  await writeFile(join(rules, 'mine.mdc'), CHANGED);
-
-  const deps = depsOf();
-
-  await projectRun(singleOf({ agents: ['codex'] }), deps);
-
-  const left = await readdir(rules);
-  const rulePaths = written
-    .map((name) => {
-      return `.cursor/rules/${name}`;
-    });
-  const expected = ['.cursor/hooks.json', ...rulePaths]
-    .map((path) => {
-      return `Removed ${path}: linteljs no longer writes it`;
-    });
-  const removed = noticesOf(deps)
-    .filter((message) => {
-      return message.startsWith('Removed');
-    });
-
-  expect(written).toContain('linteljs-testing.react.mdc');
-  expect(left).toStrictEqual(['mine.mdc']);
-  expect(removed).toStrictEqual(expected);
-});
-
 describe('a conflict', () => {
   const changedRun = async (isYes: boolean, deps: MainDeps): Promise<string> => {
     const path = join(root, 'eslint.config.ts');
 
-    await projectRun(singleOf(), depsOf());
     await writeFile(path, CHANGED);
-    await projectRun(singleOf({}, { isYes }), deps);
+    await projectRun(singleOf({ isYes }), deps);
 
     return await readFile(path, 'utf8');
   };
@@ -204,10 +167,9 @@ describe('a conflict', () => {
   it('is asked for each file before the first is written', async () => {
     const { prompter, messages } = scriptedPrompter({ [REPLACE]: ['yes'] });
 
-    await projectRun(singleOf(), depsOf());
     await writeFile(join(root, 'eslint.config.ts'), CHANGED);
     await writeFile(join(root, 'commitlint.config.js'), CHANGED);
-    await projectRun(singleOf({}, { isYes: false }), depsOf({ prompter }));
+    await projectRun(singleOf({ isYes: false }), depsOf({ prompter }));
 
     const sorted = messages.toSorted(byName);
 
@@ -238,7 +200,7 @@ describe('a conflict', () => {
   });
 });
 
-it('lists what it replaces in a package.json the directory had, once', async () => {
+it('lists what it replaces in a package.json the directory had', async () => {
   const path = join(root, 'package.json');
   const manifest = JSON.stringify({
     type: 'commonjs',
@@ -255,19 +217,11 @@ it('lists what it replaces in a package.json the directory had, once', async () 
 
   await writeFile(path, manifest);
 
-  const first = depsOf();
-  const second = depsOf();
-  const run = singleOf();
+  const deps = depsOf();
 
-  await projectRun(run, first);
-  await projectRun(run, second);
+  await projectRun(singleOf(), deps);
 
-  const said = noticesOf(first);
-  const again = noticesOf(second);
-  const changedAgain = again
-    .filter((message) => {
-      return message.startsWith('package.json');
-    });
+  const said = noticesOf(deps);
 
   expect(said).toContain('package.json scripts changed:\n    lint: tslint . -> eslint . --concurrency auto');
 
@@ -278,8 +232,6 @@ it('lists what it replaces in a package.json the directory had, once', async () 
   expect(said).toContain(
     'package.json fields changed:\n    type: commonjs -> module\n    engines.node: >=18 -> >=22.18.0',
   );
-
-  expect(changedAgain).toStrictEqual([]);
 });
 
 it('moves the TypeScript pins the directory had, and names them once', async () => {
@@ -289,23 +241,16 @@ it('moves the TypeScript pins the directory had, and names them once', async () 
   await writeFile(path, JSON.stringify({ pnpm: { overrides: { typescript: '^5.9.3' } } }));
   await writeFile(settingsPath, "overrides:\n  nanoid: 5.1.0\n  typescript: '5.8.3'\n");
 
-  const first = depsOf();
-  const second = depsOf();
-  const run = singleOf();
+  const deps = depsOf();
 
-  await projectRun(run, first);
-  await projectRun(run, second);
+  await projectRun(singleOf(), deps);
 
   const text = await readFile(path, 'utf8');
   const manifest: unknown = JSON.parse(text);
   const settings = await readFile(settingsPath, 'utf8');
-  const said = noticesOf(first)
+  const said = noticesOf(deps)
     .filter((message) => {
       return message.includes('5.9.3') || message.includes('5.8.3');
-    });
-  const again = noticesOf(second)
-    .filter((message) => {
-      return message.includes('pins');
     });
 
   expect(manifest).toHaveProperty('pnpm.overrides', { typescript: '~6.0.3' });
@@ -315,25 +260,18 @@ it('moves the TypeScript pins the directory had, and names them once', async () 
     `${PINNED}\n    package.json pnpm.overrides: ^5.9.3 -> ~6.0.3`
     + '\n    pnpm-workspace.yaml overrides: 5.8.3 -> ~6.0.3',
   ]);
-
-  expect(again).toStrictEqual([]);
 });
 
-it('says what to do where pnpm refuses the lockfile the directory had, and only when it adds the rule', async () => {
+it('says what to do where pnpm refuses the lockfile the directory had', async () => {
   await writeFile(join(root, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\n");
 
-  const first = depsOf();
-  const second = depsOf();
-  const run = singleOf();
+  const deps = depsOf();
 
-  await projectRun(run, first);
-  await projectRun(run, second);
+  await projectRun(singleOf(), deps);
 
-  const said = noticesOf(first);
-  const again = noticesOf(second);
+  const said = noticesOf(deps);
 
   expect(said).toContain(RELEASE_AGE_ADDED);
-  expect(again).not.toContain(RELEASE_AGE_ADDED);
 });
 
 it('names each stage of a fresh project, lints it, and says nothing but what its steps say', async () => {

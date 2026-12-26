@@ -216,20 +216,31 @@ const suitesPassed = async (caseRun: CaseRun, dirs: readonly string[]): Promise<
   }
 };
 
-const expectNothingWritten = async (
-  caseRun: CaseRun,
-  step: string,
-  cwd: string,
-  args: readonly string[],
-): Promise<void> => {
-  const before = snapshotOf(caseRun.root);
+const expectNothingWritten = async (root: string, step: string, ran: () => Promise<void>): Promise<void> => {
+  const before = snapshotOf(root);
 
-  await cliRun(caseRun, step, cwd, args);
+  await ran();
 
-  const changed = changedBetween(before, snapshotOf(caseRun.root));
+  const changed = changedBetween(before, snapshotOf(root));
 
   if (changed.length > 0) {
     throw new Error(`${step} wrote\n${changed.join('\n')}`);
+  }
+};
+
+const expectRefused = async (caseRun: CaseRun, dir: string, args: readonly string[]): Promise<void> => {
+  const step = 'create again';
+  let refusal = '';
+
+  try {
+    await cliRun(caseRun, step, dir, args);
+  }
+  catch (error) {
+    refusal = String(error);
+  }
+
+  if (!refusal.includes(`${step} exited 1 `) || !refusal.includes('create --add')) {
+    throw new Error(`${step} was not refused\n${refusal}`);
   }
 };
 
@@ -247,7 +258,10 @@ const grown = async (caseRun: CaseRun): Promise<void> => {
   await installed(caseRun);
   await committed(caseRun, `feat: add the ${ADDED_NAME} project`);
   await gatePassed(caseRun, [join(root, 'apps', ADDED_NAME)]);
-  await expectNothingWritten(caseRun, 'sync', root, ['sync']);
+
+  await expectNothingWritten(root, 'sync', async () => {
+    await cliRun(caseRun, 'sync', root, ['sync']);
+  });
 };
 
 // Throws at the first step that fails.
@@ -283,7 +297,9 @@ export const caseRan = async (item: E2eCase, run: Runner, cli: Cli, dir: string)
     await suitesPassed(caseRun, dirs);
   }
 
-  await expectNothingWritten(caseRun, 'create again', dir, args);
+  await expectNothingWritten(root, 'create again', async () => {
+    await expectRefused(caseRun, dir, args);
+  });
 
   if (item.grows) {
     await grown(caseRun);

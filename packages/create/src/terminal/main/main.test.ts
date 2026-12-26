@@ -21,6 +21,7 @@ import {
   vi,
 } from 'vitest';
 
+import { Refused } from '@choices/errors/refused/refusedError';
 import { manifestReader } from '@choices/read/manifest/manifestReader';
 import { packageManagerSpawn } from '@spawns';
 
@@ -123,6 +124,19 @@ const filesUnder = async (dir: string): Promise<string[]> => {
     });
 };
 
+const textsUnder = async (dir: string): Promise<Map<string, string>> => {
+  const paths = await filesUnder(dir);
+  const entries = await Promise.all(paths
+    .map(async (path) => {
+      const text = await readFile(join(dir, path), 'utf8');
+      const entry: [string, string] = [path, text];
+
+      return entry;
+    }));
+
+  return new Map(entries);
+};
+
 beforeEach(async () => {
   const prefix = join(tmpdir(), 'linteljs-main-');
   root = await mkdtemp(prefix);
@@ -219,12 +233,6 @@ describe('a create run', () => {
 });
 
 describe('a workspace of three projects', () => {
-  const RULES = 'plugins/linteljs/skills/linteljs/references/';
-
-  const isKeptRule = (path: string): boolean => {
-    return path.startsWith(RULES) || path.startsWith('.cursor/rules/');
-  };
-
   const argsOf = (agents: string): string[] => {
     const argv = [
       'shop',
@@ -294,46 +302,43 @@ describe('a workspace of three projects', () => {
     expect(namings).toHaveLength(2);
   });
 
-  it('writes nothing on a second identical run', async () => {
+  it.each([
+    ['the same answers', argsOf('cursor')],
+    ['one project of the three', [
+      'shop',
+      '--no-install',
+      '--project',
+      'web',
+    ]],
+  ])('writes nothing over a workspace, on %s', async (_answers, argv) => {
     await main(argsOf('cursor'), depsOf());
 
-    const first = await filesUnder(join(root, 'shop'));
-    const sink = silentPrinter();
+    const shop = join(root, 'shop');
+    const first = await textsUnder(shop);
+    const again = main(argv, depsOf());
 
-    await main(argsOf('cursor'), depsOf({ printer: sink }));
+    await expect(again).rejects.toThrow(new Refused(
+      `Nothing was written: ${shop} is a workspace linteljs wrote. `
+      + 'Run `create --add <name>` there for a new project, or `sync` to update it.',
+    ));
 
-    const second = await filesUnder(join(root, 'shop'));
-    const notices = vi.mocked(sink.notice)
-      .mock.calls
-      .flat()
-      .filter((message) => {
-        return message.includes('linteljs-') || message.includes('.bak');
-      });
+    const second = await textsUnder(shop);
 
     expect(second).toEqual(first);
-    expect(notices).toEqual([]);
   });
 
-  it('drops one agent\'s files and keeps every project\'s rules', async () => {
-    await main(argsOf('cursor,copilot'), depsOf());
-
-    const before = await filesUnder(join(root, 'shop'));
+  it('refuses the workspace a terminal names before it asks for a project', async () => {
+    const { prompter, messages } = scriptedPrompter({ 'Project name': ['shop'] });
 
     await main(argsOf('cursor'), depsOf());
 
-    const after = await filesUnder(join(root, 'shop'));
-    const keptBefore = before.filter(isKeptRule);
-    const keptAfter = after.filter(isKeptRule);
-    const copilotAfter = after
-      .filter((path) => {
-        return path.startsWith('.github/instructions/');
-      });
+    const again = main(['--no-install'], depsOf({
+      prompter,
+      isTerminal: true,
+    }));
 
-    expect(before).toContain('.github/instructions/linteljs-testing.react-native.instructions.md');
-    expect(copilotAfter).toEqual([]);
-    expect(keptAfter).toEqual(keptBefore);
-    expect(keptAfter).toContain('.cursor/rules/linteljs-testing.next.mdc');
-    expect(keptAfter).toContain(`${RULES}testing.package.md`);
+    await expect(again).rejects.toThrow('Nothing was written');
+    expect(messages).toEqual(['Project name']);
   });
 });
 

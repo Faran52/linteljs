@@ -1,9 +1,7 @@
-import { CHECKER_PATH } from '@assemble/build/tree/constants';
 import { HOOKS_DIR, PLUGIN_FILES } from '@assemble/write/constants';
 import { REFERENCES_DIR } from '@assemble/write/rule-references/constants';
 import { EXTENSIONS_PATH } from '@assemble/write/vscode-extensions/constants';
 
-import { bannedPatternsMerge } from './merge/banned-patterns/bannedPatternsMerge';
 import { bunfigMerge } from './merge/bunfig/bunfigMerge';
 import { claudeSettingsMerge } from './merge/claude-settings/claudeSettingsMerge';
 import { codexMarketplaceMerge } from './merge/codex-marketplace/codexMarketplaceMerge';
@@ -149,11 +147,6 @@ export const POLICY: readonly PolicyEntry[] = [
   {
     pattern: '.agents/rules/linteljs-*',
     kind: 'owned',
-  },
-  {
-    pattern: CHECKER_PATH,
-    kind: 'merged',
-    merge: bannedPatternsMerge,
   },
   {
     pattern: 'linteljs.config.json',

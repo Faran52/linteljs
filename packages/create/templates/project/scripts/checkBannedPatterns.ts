@@ -1,5 +1,4 @@
-// `create` replaces this file but keeps your `PROJECT_BANNED` and `PROJECT_SKIPPED` lists. Where a list reads a name
-// only your copy declares, it asks first and keeps your copy as a `.bak`. `sync` never writes this file.
+// Your own patterns go in `PROJECT_BANNED`, the paths to leave out in `PROJECT_SKIPPED`. `sync` never writes this file.
 import { argv, exit } from 'node:process';
 
 import {

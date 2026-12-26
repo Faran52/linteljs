@@ -222,7 +222,6 @@ describe('changesRun', () => {
     'packages/ui/scripts/build.ts',
     'src/config/linteljs.ts',
     'apps/web/src/config/linteljs.ts',
-    // Its merge answers null: neither text holds the project's lists.
     'scripts/checkBannedPatterns.ts',
   ])('asks before replacing %s', (path) => {
     const changes = changesOf(path, 'new\n', 'old\n');
