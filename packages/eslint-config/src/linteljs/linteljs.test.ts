@@ -30,6 +30,7 @@ import {
   vi,
 } from 'vitest';
 
+import { STORY_FILES } from '../config/constants';
 import angular from '../frameworks/angular/angularFramework';
 import next from '../frameworks/next/nextFramework';
 import react from '../frameworks/react/reactFramework';
@@ -490,6 +491,38 @@ describe('linteljs', () => {
     const plainConfig = await linteljs({ typescript: false });
     const plainRuleIds = await ruleIdsFor(plainConfig, code, path);
     expect(plainRuleIds).not.toContain('playwright/no-focused-test');
+  });
+
+  it('lints no data file named like a test, a flow or a story', async () => {
+    const config = await linteljs({ testing: 'vitest', e2e: 'playwright' });
+    const stories = {
+      files: STORY_FILES,
+      rules: {},
+    };
+
+    const ignores = async (path: string): Promise<boolean> => {
+      return isIgnored([...config, stories], path);
+    };
+
+    const dataFiles = [
+      'src/card/card.test.ts.snap',
+      'src/card/card.test.json',
+      'src/card/card.spec.snap',
+      'src/card/card.e2e.json',
+      'src/card/card.e2e.ts.png',
+      'src/card/card.stories.mdx',
+      'src/card/card.stories.json',
+    ];
+    const data = await Promise.all(dataFiles.map(ignores));
+    expect(data).not.toContain(false);
+
+    const scriptFiles = [
+      'src/card/card.test.tsx',
+      'src/card/card.e2e.mts',
+      'src/card/card.stories.svelte',
+    ];
+    const scripts = await Promise.all(scriptFiles.map(ignores));
+    expect(scripts).not.toContain(true);
   });
 
   it('composes the storybook layer on request and not otherwise', async () => {

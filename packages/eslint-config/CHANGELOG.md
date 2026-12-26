@@ -113,10 +113,10 @@ when a version's change lives in a sibling it is described there instead:
   `LinteljsOptions`, `Framework`, `Island` and `TailwindOptions` join the types.
 - **Typed `rules` in the configs handed to `linteljs()`**: every rule of ESLint and of every plugin a layer can load,
   with its options, generated from the rule schemas by `eslint-typegen`. Exported as `Rules`.
-- **One test-file table, exported**: `TEST_FILES` (`*.{test,spec}.*`, `__tests__/**`), `E2E_FILES` (`*.e2e.*`,
-  `e2e/**`), `STORY_FILES` (`*.stories.*`) and `MOCK_FILES` (`__mocks__/**`). `base`, `vitest()`, `jest()` and
-  `playwright()` all read it, so a suite under `__tests__/` gets the test runner's rules and the suite exemptions,
-  and an `*.e2e.*` file of any extension gets Playwright's. `base` turns `@linteljs/comment-delimiter` off in
+- **One test-file table, exported**: `TEST_FILES` (`*.test.*` and `*.spec.*` scripts, `__tests__/**`), `E2E_FILES`
+  (`*.e2e.*` scripts, `e2e/**`), `STORY_FILES` (`*.stories.*` scripts, `.vue` and `.svelte`) and `MOCK_FILES`
+  (`__mocks__/**`). `base`, `vitest()`, `jest()` and `playwright()` all read it, so a suite under `__tests__/` gets
+  the test runner's rules and the suite exemptions, and an `*.e2e.*` script of any extension gets Playwright's. `base` turns `@linteljs/comment-delimiter` off in
   `TEST_FILES`.
 
 - New layers, each on its own subpath and behind a `linteljs` option:

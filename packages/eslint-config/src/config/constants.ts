@@ -6,12 +6,13 @@ export const SCRIPT_EXTENSIONS = `js,jsx,mjs,cjs,${TYPESCRIPT_EXTENSIONS}`;
 
 export const SCRIPT_FILES = [`**/*.{${SCRIPT_EXTENSIONS}}`];
 
-// The one test-file table every layer reads; `*` and `/**` endings never pull a file into the lint on their own.
-export const TEST_FILES = ['**/*.{test,spec}.*', '**/__tests__/**'];
+// The one test-file table every layer reads. A `.*` ending would lint a snapshot or a `.json` beside a test, which a
+// `/**` ending does not.
+export const TEST_FILES = [`**/*.{test,spec}.{${SCRIPT_EXTENSIONS}}`, '**/__tests__/**'];
 
-export const E2E_FILES = ['**/*.e2e.*', '**/e2e/**'];
+export const E2E_FILES = [`**/*.e2e.{${SCRIPT_EXTENSIONS}}`, '**/e2e/**'];
 
-export const STORY_FILES = ['**/*.stories.*'];
+export const STORY_FILES = [`**/*.stories.{${SCRIPT_EXTENSIONS},vue,svelte}`];
 
 export const MOCK_FILES = ['**/__mocks__/**'];
 

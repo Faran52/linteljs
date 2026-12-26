@@ -248,8 +248,9 @@ back on. The layer suites hold `base`, `typescript()`, `vitest()` and `html()` t
 
 ### End-to-end and story globs
 
-`playwright()` reads `**/*.e2e.*` and everything under an `e2e/` directory, not `*.spec.*`, so a unit suite never
-gets its rules. `storybook()` keeps the plugin's own `*.stories.{ts,tsx,js,jsx,mjs,cjs}`: `*.stories.*` would hand
+`playwright()` reads `*.e2e.*` scripts and everything under an `e2e/` directory, not `*.spec.*`, so a unit suite never
+gets its rules. The test, e2e and story globs name the script extensions: ESLint lints every file a glob ending in `.*`
+matches, so one snapshot beside a test would stop a typed lint. `storybook()` keeps the plugin's own `*.stories.{ts,tsx,js,jsx,mjs,cjs}`: `*.stories.*` would hand
 an `.mdx` story to the script parser. `e2e: 'maestro'` adds no layer, since Maestro flows are YAML.
 
 ### One Playwright suite for every shell
