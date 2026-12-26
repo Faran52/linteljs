@@ -14,6 +14,7 @@ import {
 } from '../../utils/jsxUtils.ts';
 import {
   createRule,
+  mustFind,
   optionsOf,
   type RuleNode,
 } from '../../utils/ruleUtils.ts';
@@ -60,19 +61,20 @@ export const nativeAccessibleName = createRule('native-accessible-name', {
     }],
   },
   create: (context) => {
-    const { components = [] } = optionsOf<Options>(context);
+    const { components } = optionsOf<Options>(context);
 
     const visitors: Rule.RuleListener = {
       JSXElement: (node: RuleNode) => {
         const element = asElement(node);
-        const { name } = openingOf(element);
+        const name = mustFind(openingOf(element).name);
         const scope = context.sourceCode.getScope(node);
         const nativeName = nativeNameOf(scope, name);
         const writtenName = elementNameOf(name);
-        const isListed = components.includes(writtenName);
+        const isListed = components?.includes(writtenName) ?? false;
+        const knownName = isListed ? writtenName : nativeName;
 
         // Any other component may set its name inside, where this rule cannot see.
-        if (nativeName === undefined && !isListed) {
+        if (knownName === undefined) {
           return;
         }
 
@@ -110,7 +112,7 @@ export const nativeAccessibleName = createRule('native-accessible-name', {
           return;
         }
 
-        if (isListed || (nativeName !== undefined && TOUCHABLE_COMPONENTS.includes(nativeName))) {
+        if (isListed || TOUCHABLE_COMPONENTS.includes(knownName)) {
           context.report({
             node,
             messageId: 'interactiveNeedsName',

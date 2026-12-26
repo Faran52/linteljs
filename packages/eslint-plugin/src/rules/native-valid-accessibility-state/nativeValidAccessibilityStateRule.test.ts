@@ -134,6 +134,7 @@ tsxRuleTester.run('native-valid-accessibility-state', nativeValidAccessibilitySt
       '{5}',
       "{'disabled'}",
       '{[]}',
+      '{<Text>busy</Text>}',
     ]
       .map((written) => {
         const testCase = {

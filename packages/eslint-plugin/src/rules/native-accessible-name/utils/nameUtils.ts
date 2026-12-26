@@ -15,8 +15,10 @@ import {
 } from '../../../utils/jsxUtils.ts';
 import {
   isIdentifierNamed,
+  type MaybeNamedNode,
   mustFind,
   resolveVariable,
+  type TypedNode,
 } from '../../../utils/ruleUtils.ts';
 
 import type { Scope } from 'eslint';
@@ -33,12 +35,12 @@ const NAME_PROPS = [
 
 const NAME_PROPS_INSIDE = [...LABEL_PROPS, 'alt'];
 
-const rootNameOf = (name: JsxName | undefined): string => {
-  return name?.object ? rootNameOf(name.object) : elementNameOf(name);
+const rootNameOf = (name: JsxName): string => {
+  return name.object ? rootNameOf(name.object) : elementNameOf(name);
 };
 
 // The name react-native exports an element under, or `undefined` where it comes from anywhere else.
-export const nativeNameOf = (scope: Scope.Scope, name: JsxName | undefined): string | undefined => {
+export const nativeNameOf = (scope: Scope.Scope, name: JsxName): string | undefined => {
   const rootName = rootNameOf(name);
   const definition = resolveVariable(scope, rootName)?.defs[0];
 
@@ -46,24 +48,31 @@ export const nativeNameOf = (scope: Scope.Scope, name: JsxName | undefined): str
     return undefined;
   }
 
-  if (name?.object) {
+  if (name.object) {
     return elementNameOf(name);
   }
 
   const { node } = definition;
 
-  return node.type === 'ImportSpecifier' && node.imported.type === 'Identifier' ? node.imported.name : undefined;
+  if (node.type !== 'ImportSpecifier') {
+    return undefined;
+  }
+
+  // A name imported in quotes is a literal, which has no `name`.
+  const imported: TypedNode & MaybeNamedNode = node.imported;
+
+  return imported.name;
 };
 
-const isBlank = ({ type, value }: JsxExpression): boolean => {
-  return type === 'Literal' && typeof value === 'string' && value.trim() === '';
+const isBlank = ({ value }: JsxExpression): boolean => {
+  return typeof value === 'string' && value.trim() === '';
 };
 
 // Certain only: a value computed at runtime counts as a name.
 const isNoName = (outcome: JsxExpression): boolean => {
   return isBlank(outcome)
     || isIdentifierNamed(outcome, 'undefined')
-    || (outcome.type === 'Literal' && outcome.value === null);
+    || outcome.value === null;
 };
 
 const setsName = (attribute: JsxAttribute): boolean => {
@@ -119,7 +128,7 @@ export const hasNameInside = (element: JsxElement): boolean => {
   return (element.children ?? NO_CHILDREN)
     .some((child) => {
       if (child.type === 'JSXText') {
-        return Boolean(child.value?.trim());
+        return !isBlank(child);
       }
 
       // Generous on purpose: assuming an expression renders text costs a missed report, not a false one.

@@ -51,9 +51,11 @@ describe('nativeNameOf', () => {
     const { firstNode, sourceCode } = parse(code);
     const node = firstNode('JSXElement');
     const scope = sourceCode.getScope(node);
-    const { name } = openingOf(asElement(node));
+    const element = asElement(node);
+    const { name } = openingOf(element);
+    const elementName = mustFind(name);
 
-    const nativeName = nativeNameOf(scope, name);
+    const nativeName = nativeNameOf(scope, elementName);
     expect(nativeName).toBe(expected);
   });
 });
