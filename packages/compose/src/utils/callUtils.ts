@@ -298,6 +298,15 @@ const effectRead = (proof: Proof, inner: ts.Node, passed: Passed): ts.Identifier
     throw refusal(before, `An argument with an effect must run first, and "${name}" is read after this, which may act`);
   }
 
+  const [live] = liveReadsIn(proof, inner)
+    .filter((read) => {
+      return isBefore(read, only);
+    });
+
+  if (live !== undefined) {
+    throw refusal(live, `An argument with an effect must run before "${live.text}" is read, which it may change`);
+  }
+
   return only;
 };
 

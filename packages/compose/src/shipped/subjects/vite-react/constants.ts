@@ -18,6 +18,12 @@ const VITE_CONFIG_PARAMETERS: Readonly<Record<string, Parameter>> = {
   },
 };
 
+const HEADER_PLAIN_DATA = [
+  ...STYLEX_PLAIN_DATA,
+  'react-router',
+  '@tanstack/react-router',
+];
+
 export const VITE_REACT_SUBJECTS: readonly Subject[] = [
   {
     shell: 'vite-react',
@@ -28,7 +34,7 @@ export const VITE_REACT_SUBJECTS: readonly Subject[] = [
       './styling': { question: 'styling' },
     },
     groups: ROUTER_GROUPS,
-    plainData: STYLEX_PLAIN_DATA,
+    plainData: HEADER_PLAIN_DATA,
     pureCalls: STYLEX_PURE_CALLS,
     modules: {},
   },

@@ -220,8 +220,6 @@ const readRefusal = (member: string, from: string, read: string): string => {
     + `give the engine that module, or declare it plain data: ${read}`;
 };
 
-const HEADER_READ = readRefusal('header', './AppHeader.styles', 'styles.header');
-
 const HERO_READ = readRefusal('hero', './HomePage.styles', 'styles.hero');
 
 const PROPS_ORDER = 'Error: An argument with an effect must run first, and "style" is read after this, '
@@ -234,6 +232,8 @@ const TAB_ORDER = 'Error: An argument with an effect must run first, and "childr
 
 const HEADER = 'styling/atomic/src/components/features/app-header/AppHeader.tsx';
 
+const CSS_HEADER = HEADER.replace('atomic', 'css');
+
 // The two whose router spreads what `styles.tab` answers before it renders the children.
 const CALLS_TAB = {
   [`vite-react/router/single-page/${HEADER}`]: `${TAB_ORDER}{...sx.tab(id === current)}`,
@@ -245,13 +245,19 @@ const loadedRefusal = (read: string): string => {
     + `give the engine that module, or declare it plain data: ${read}`;
 };
 
+const linkRefusal = (link: string): string => {
+  return `Error: An argument with an effect must run before "${link}" is read, which it may change: ${link}`;
+};
+
 const CONTACT_REACT = 'astro/form/libraries/hostedFramework/react/testing/vitest/src/views/contact';
 
 const CONTACT_SOLID = 'astro/form/tanstack-form/hostedFramework/solid/testing/vitest/src/views/contact';
 
 const READS_PLAIN_DATA = {
   ...CALLS_TAB,
-  [`vite-react/router/react-routers/${HEADER}`]: HEADER_READ,
+  [`vite-react/router/react-routers/${HEADER}`]: linkRefusal('NavLink'),
+  [`vite-react/router/react-routers/${CSS_HEADER}`]: linkRefusal('NavLink'),
+  [`vite-react/router/tanstack-router/${CSS_HEADER}`]: linkRefusal('Link'),
   'vite-react/data/redux-free/store/react-state/styling/atomic/src/pages/home/HomePage.tsx': HERO_READ,
   'vite-react/store/libraries/styling/atomic/src/pages/home/HomePage.tsx': HERO_READ,
   'vite-react/data/redux-free/store/react-state/styling/stylex/src/pages/home/HomePage.styles.ts': PROPS_ORDER,

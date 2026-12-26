@@ -424,6 +424,20 @@ describe('inlineCall', () => {
 });
 
 describe('inlineCall, for arguments that run or may be written', () => {
+  it('refuses an argument with an effect after an import the option reads', () => {
+    const run = (): string => {
+      return inlined('y = x(h());', 'import { live } from \'lib\';\n\nexport const x = (a: number) => [live, a];\n');
+    };
+
+    expect(run).toThrow('An argument with an effect must run before "live" is read, which it may change: live');
+  });
+
+  it('fills an argument with an effect before an import the option reads', () => {
+    const option = 'import { live } from \'lib\';\n\nexport const x = (a: number) => [a, live];\n';
+    const text = inlined('y = x(h());', option);
+    expect(text).toContain('y = [h(), live];');
+  });
+
   it('refuses an argument with an effect that the option\'s own call would run after (F9a)', () => {
     const run = (): string => {
       return inlined('export const y = x(h());', 'export const x = (a: number) => g() + a;\n');
