@@ -137,16 +137,11 @@ tsconfig checks, and ignores them where the types are missing.
   plugin test` runs every `*.test.ts(x)` under the folder it is given and cannot select files, and the Node hook
   suites fail there, so the gate's `test:band` (`scripts/test-band/`) runs it on a temp copy of the shipped folder
   without its `*.test.ts`, with the root devDependency `@anthropic-ai/claude-code`. `checkStatusHook.ts` runs the
-  shipped script. `register.tsx` takes only its refresh (`registerCheckRefresh`): the CI band draws the check state
-  on its line.
+  shipped script.
 - **Context ceiling**: `contextCeiling.tsx` and the `constants.ts` it imports are byte copies of the shipped
   files beside the band, held equal by the same `hooks.test.ts`; change the shipped file, then copy it. Its suite,
   `contextCeiling.test.tsx`, lives only beside the shipped file, and the manifest carries the same three
   `userConfig` fields (`context_warn_tokens`, `context_ceiling_tokens`, `context_wrap_up_calls`) for `options`.
-- **CI band** (`ciBand.tsx`): main's latest `ci` and `audit` runs from `gh run list` and the GitHub
-  Actions component from githubstatus, refreshed on `classic.SessionStart` and `classic.Stop` at most every 3
-  minutes. One line, `◐ check stale  │  main  ci ✓  audit ✗  │  actions ✓`: each glyph coloured (✓ green,
-  ✗ red, ◐ yellow, ○ gray) from the shipped band's `MARKS`, a segment with nothing read left out.
 - **Repo guards** (`repoGuards.ts`, deciding through `utils/guardUtils.ts` and `utils/shellUtils.ts`):
   - read guard: a `Read` or shell read of a file too large or noisy to take whole is denied with the targeted tool;
   - no polling in subagents: `Monitor`, sleep loops and `watch` from a subagent are denied;

@@ -1,6 +1,7 @@
 {
   "includeCoAuthoredBy": false,
   "env": {
+    "CI_BAND_WORKFLOWS": "ci,e2e,audit",
     "LINTELJS_GATE_WORKTREES": "off"
   },
   "hooks": {

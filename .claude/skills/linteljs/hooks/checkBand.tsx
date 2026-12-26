@@ -15,7 +15,7 @@ const check = atom({
 }, null);
 
 // Each state's glyph and its colour.
-export const MARKS: Record<CheckWord, [string, string]> = {
+const MARKS: Record<CheckWord, [string, string]> = {
   passed: ['✓', 'green'],
   stale: ['◐', 'yellow'],
   failed: ['✗', 'red'],
@@ -48,7 +48,7 @@ const refresh = async ($: EngineInterface): Promise<void> => {
   });
 };
 
-export const registerCheckRefresh = (on: On): void => {
+const registerCheckRefresh = (on: On): void => {
   on('session.start', async ($, e, next) => {
     const started = await next(e);
     await refresh($);

@@ -1505,9 +1505,6 @@ The decisions the mod's code cannot show:
   by the same test, registered with the manifest's three `userConfig` fields, so this repo's sessions get the
   ceiling without the shipped plugin installed. Its suite stays beside the shipped file.
 - **It is named `linteljs`**, since the band's atom is keyed to that plugin name.
-- **The CI band listens on classic events** (`classic.SessionStart`, `classic.Stop`), at most every 3 minutes.
-- **One line, drawn by the CI band**, check state first; it declares its own `check` atom, since the engine
-  refuses a `read` of an atom imported from another module.
 - **Stale worktrees warn, never deny**: one may belong to another session's live agent. A HEAD ahead of
   `origin/HEAD` adds an `ff-only` note, since a new worktree starts at origin's default branch.
 - **A refused note is swallowed**, so the spawn goes ahead.
@@ -1654,7 +1651,8 @@ Each block below was measured by removing it and running `pnpm lint`.
 
 `@linteljs/workspace/tsgo`: `sonarjs/function-return-type` crashes the run under tsgo. It throws
 `TypeError: Cannot read properties of undefined (reading 'kind')` from typescript-estree's
-`native/nativeNodeAdapter.js:204` (`isHeritageTypeReference`), first at `.claude/skills/linteljs/hooks/ciBand.tsx:72`.
+`native/nativeNodeAdapter.js:204` (`isHeritageTypeReference`), first at
+`.claude/skills/linteljs/hooks/contextCeiling.tsx:311`.
 
 No file stays on the classic backend: tsgo's project service finds a file only through its nearest tsconfig (and
 that config's references), so the tsconfig layout gives every linted file one (below). Measured before it, the 7 files

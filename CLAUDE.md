@@ -97,5 +97,5 @@ Detail per package is in `.claude/rules/`; these hold everywhere.
   `packages/create/templates/project/plugins/linteljs/hooks/`, with `.husky/`, `lint-staged.config.js` (which also
   runs the shipped `typecheckStaged.ts`) and `commitlint.config.js`. `scripts/checkBannedPatterns.ts` runs the
   shipped checker less this workspace's exemptions, each argued in `type-standards.md`.
-- `.claude/skills/linteljs/` is the repo's own Claude Code mod (the check band, a CI band and repo guards),
+- `.claude/skills/linteljs/` is the repo's own Claude Code mod (the check band and repo guards),
   described in `repo-structure.md`.

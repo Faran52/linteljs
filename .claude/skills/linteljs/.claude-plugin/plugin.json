@@ -1,7 +1,7 @@
 {
   "name": "linteljs",
   "version": "0.0.0",
-  "description": "This repo's own Claude Code mods: the shipped check band and context ceiling, a CI band and repo guards",
+  "description": "This repo's own Claude Code mods: the shipped check band and context ceiling, and repo guards",
   "author": {
     "name": "Faran Ali"
   },
