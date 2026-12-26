@@ -2,8 +2,8 @@
   "$schema": "../../../../schemas/share.schema.json",
   "package": {
     "workspaces": [
-      "apps/*",
-      "packages/*"
+      "packages/*",
+      "apps/*"
     ]
   },
   "scripts": {

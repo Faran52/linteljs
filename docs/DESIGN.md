@@ -920,8 +920,10 @@ moved under its directory, so nothing that writes a file knows where it lands.
 - **The root's `check`, `build`, `test` and `lint:fix` run in every project that has the script**, by the manager's own
   recursive run, so they hold whatever `--add` brings. One no project has is a pass. The root's `lint` stays its own:
   `check` runs it and then every project's `check`, so a wider one would lint twice. The hooks run ESLint on the staged
-  files, never `lint:fix`. pnpm and Bun build a project after those it depends on, Yarn does with `-t`, and npm builds
-  in the order of the workspace globs.
+  files, never `lint:fix`. An app reads the `dist/` its library's `build` and `check` write, so both run a project
+  after those it depends on: pnpm and Bun by default, Yarn with `-t`, which refuses projects that depend on each other.
+  npm has no such order and goes by the workspace globs, so there `packages/*` comes before `apps/*`; among packages it
+  is by name.
 - **The staged typecheck runs `node --run typecheck`.** npm refuses any script where `devEngines` names another manager,
   and `--run` finds each layout's `node_modules/.bin`. A command that fails and names no file fails the commit too.
 - **The root's `dev` starts every server at once.** pnpm's `-r` alone and Bun's `--filter` start a project only once those

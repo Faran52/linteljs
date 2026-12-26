@@ -234,6 +234,7 @@ when a version's change lives in a sibling it is described there instead:
 - The root `package.json` runs the projects' scripts: `check`, `build` and `test` in each project that has the script,
   `lint:fix` over the root's own files and then every project's, and `dev` in all of them at once. npm has no way to run
   workspaces at once, so an npm workspace gets `scripts/startProjects.ts`, which starts each and names it on every line.
+  `build` and `check` run a package before the apps that depend on it, under npm by listing `packages/*` first.
 - `create <name>` over a directory with files lists each script, package and field of yours it changes or
   removes in a `package.json` there, with its old and new value, and each `catalog` version it changes in
   `pnpm-workspace.yaml` and the `ignoredBuiltDependencies` it drops. A `catalog:` on either side shows the

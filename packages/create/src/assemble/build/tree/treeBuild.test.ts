@@ -2246,7 +2246,7 @@ it('excludes the project\'s early releases in a bun root\'s release age', async 
 const ROOT_CHECKS: [Host['packageManager'], string][] = [
   ['pnpm', 'pnpm lint && pnpm typecheck && pnpm -r --if-present run check'],
   ['npm', 'npm run lint && npm run typecheck && npm run check --workspaces --if-present'],
-  ['yarn', 'yarn lint && yarn typecheck && yarn workspaces foreach -A --exclude demo-app-workspace run check'],
+  ['yarn', 'yarn lint && yarn typecheck && yarn workspaces foreach -At --exclude demo-app-workspace run check'],
   ['bun', 'bun run lint && bun run typecheck && bun run --workspaces --if-present check'],
 ];
 
@@ -2356,18 +2356,17 @@ describe('the CI workflow', () => {
   });
 });
 
-const LISTING_MANAGERS: Host['packageManager'][] = [
-  'npm',
-  'yarn',
+// npm runs its workspaces in the order of the globs, so a package builds before the app that reads it.
+const WORKSPACE_FIELDS: [Host['packageManager'], string][] = [
+  ['npm', '  "workspaces": [\n    "packages/*",\n    "apps/*"\n  ],\n'],
+  ['yarn', '  "workspaces": [\n    "apps/*",\n    "packages/*"\n  ],\n'],
 ];
 
-const WORKSPACE_FIELD = '  "workspaces": [\n    "apps/*",\n    "packages/*"\n  ],\n';
-
-it.each(LISTING_MANAGERS)('lists the workspaces in the root\'s package.json for %s', async (manager) => {
+it.each(WORKSPACE_FIELDS)('lists the workspaces in the root\'s package.json for %s', async (manager, field) => {
   const tree = await managerTreeOf(manager, 'vite-react');
   const rootPackage = contentOf(tree, 'package.json');
 
-  expect(rootPackage).toContain(WORKSPACE_FIELD);
+  expect(rootPackage).toContain(field);
 });
 
 const writtenOf = (tree: Tree, path: string): string => {
@@ -2688,7 +2687,7 @@ it.each(CATALOG_CASES)('references the catalog from every package under %s', asy
   expect(listedVersions).toEqual(versions);
 });
 
-it.each(LISTING_MANAGERS)('writes plain versions and no catalog for %s', async (manager) => {
+it.each<Host['packageManager']>(['npm', 'yarn'])('writes plain versions and no catalog for %s', async (manager) => {
   const tree = await managerTreeOf(manager, 'nuxt');
   const packageJsons = packageJsonsOf(tree);
   const ranges = packageJsons.flatMap(rangesOf);

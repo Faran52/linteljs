@@ -176,6 +176,8 @@ The root holds one version catalog (pnpm and Bun), one set of install settings, 
 one set of agent files, each for every project. Its `package.json` runs the projects' scripts:
 
 - `build`, `test` and `check` run in each project that has the script. `check` covers the root's own files first.
+  `build` and `check` run a package before the apps that depend on it. Among packages npm goes by name, not by what depends
+  on what.
 - `lint:fix` covers the root's own files, then every project's. `lint` and `typecheck` cover the root's alone.
 - `dev` starts every project's `dev` at once, and one that fails leaves the others running. npm has no way to run
   projects side by side, so there it is `scripts/startProjects.ts`, which has no dependency. Expo's server is its own

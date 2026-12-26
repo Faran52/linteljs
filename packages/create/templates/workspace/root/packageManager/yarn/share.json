@@ -13,6 +13,6 @@
     "lint:fix": [
       "yarn workspaces foreach -A --exclude linteljs-project-name-workspace run lint:fix"
     ],
-    "check": "yarn lint && yarn typecheck && yarn workspaces foreach -A --exclude linteljs-project-name-workspace run check"
+    "check": "yarn lint && yarn typecheck && yarn workspaces foreach -At --exclude linteljs-project-name-workspace run check"
   }
 }
