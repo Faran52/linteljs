@@ -34,14 +34,14 @@ jobs:
       - run: pnpm expo-rtl "$RUNNER_TEMP/rtl"
 
       - name: read the app's identifier
-        working-directory: ${{ runner.temp }}/rtl/shop
+        working-directory: ${{ runner.temp }}/rtl/shop/apps/shop
         run: |
           app_id=$(pnpm exec expo config --json | jq --exit-status --raw-output .android.package)
           echo "APP_ID=$app_id" >> "$GITHUB_ENV"
 
       # Before the emulator starts, which would share the runner's memory. The template signs a release with its debug key.
       - name: build the release app
-        working-directory: ${{ runner.temp }}/rtl/shop
+        working-directory: ${{ runner.temp }}/rtl/shop/apps/shop
         run: |
           pnpm exec expo prebuild --no-install --platform android
           ./android/gradlew --project-dir android :app:assembleRelease -PreactNativeArchitectures=x86_64
@@ -64,7 +64,7 @@ jobs:
           # Each line runs in a shell of its own.
           script: |
             adb shell settings put global hide_error_dialogs 1
-            adb install "$RUNNER_TEMP/rtl/shop/android/app/build/outputs/apk/release/app-release.apk"
+            adb install "$RUNNER_TEMP/rtl/shop/apps/shop/android/app/build/outputs/apk/release/app-release.apk"
             maestro test -e APP_ID="$APP_ID" --test-output-dir "$RUNNER_TEMP/maestro-output" scripts/expo-rtl/rtl.flow.yaml
 
       - if: '!cancelled()'
@@ -89,7 +89,7 @@ jobs:
       - run: pnpm expo-rtl "$RUNNER_TEMP/rtl"
 
       - name: read the app's identifier
-        working-directory: ${{ runner.temp }}/rtl/shop
+        working-directory: ${{ runner.temp }}/rtl/shop/apps/shop
         run: |
           app_id=$(pnpm exec expo config --json | jq --exit-status --raw-output .ios.bundleIdentifier)
           echo "APP_ID=$app_id" >> "$GITHUB_ENV"
@@ -103,7 +103,7 @@ jobs:
           echo "SIMULATOR=$udid" >> "$GITHUB_ENV"
 
       - name: build the release app and install it
-        working-directory: ${{ runner.temp }}/rtl/shop
+        working-directory: ${{ runner.temp }}/rtl/shop/apps/shop
         run: |
           # Expo writes a marker there and does not make the directory.
           mkdir -p ~/.expo
