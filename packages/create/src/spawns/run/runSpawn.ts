@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 
 import { repositoryFreeEnv } from '../utils/envUtils';
+import { shellLineOf } from '../utils/shellLineUtils';
 
 import type { RunOutput } from '@config/types';
 
@@ -16,9 +17,11 @@ export const runSpawn = async (
   cwd: string,
   output?: RunOutput,
 ): Promise<RunResult> => {
+  const line = shellLineOf([command, ...args]);
+
   return await new Promise<RunResult>((settle, fail) => {
     const captured: string[] = [];
-    const child = spawn(command, args, {
+    const child = spawn(line, {
       cwd,
       stdio: output === 'capture'
         ? [
@@ -27,7 +30,7 @@ export const runSpawn = async (
             'pipe',
           ]
         : 'inherit',
-      shell: false,
+      shell: true,
       // Angular's CLI otherwise prompts for analytics; pnpm and Yarn 4 under CI refuse a lockfile the install changes.
       // Without the repository variables, husky's `prepare` sets its hooks path on this project, not the caller's.
       env: {

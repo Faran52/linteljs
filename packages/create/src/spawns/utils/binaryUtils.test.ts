@@ -47,6 +47,28 @@ describe('resolvedBinary', () => {
     expect(actual).toBeUndefined();
   });
 
+  it('takes the .exe over the shell script beside it, as npm links a tool on Windows', async () => {
+    const prefix = join(tmpdir(), 'linteljs-binary-');
+    const dir = await mkdtemp(prefix);
+
+    try {
+      await writeFile(join(dir, 'tool'), '', 'utf8');
+      await chmod(join(dir, 'tool'), 0o755);
+      await writeFile(join(dir, 'tool.exe'), '', 'utf8');
+      await chmod(join(dir, 'tool.exe'), 0o755);
+
+      vi.stubEnv('PATH', dir);
+      const actual = resolvedBinary('tool');
+      expect(actual).toBe(join(dir, 'tool.exe'));
+    }
+    finally {
+      await rm(dir, {
+        recursive: true,
+        force: true,
+      });
+    }
+  });
+
   it('skips an empty PATH entry rather than reading it as the working directory', async () => {
     const prefix = join(tmpdir(), 'linteljs-binary-');
     const dir = await mkdtemp(prefix);

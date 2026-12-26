@@ -20,10 +20,17 @@ export const resolvedBinary = (name: string): string | undefined => {
       continue;
     }
 
-    const candidate = resolve(join(directory, name));
+    // On Windows a bare name beside the `.exe` is a shell script, which no spawn can run.
+    const candidates = [`${name}.exe`, name]
+      .map((file) => {
+        const path = join(directory, file);
 
-    if (isExecutableFile(candidate)) {
-      return candidate;
+        return resolve(path);
+      });
+    const found = candidates.find(isExecutableFile);
+
+    if (found !== undefined) {
+      return found;
     }
   }
 

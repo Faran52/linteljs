@@ -200,7 +200,35 @@ describe('filesUnder', () => {
     await writeFile(join(cwd, '.a'), 'a', 'utf8');
 
     const actual = await filesUnder(cwd);
-    expect(actual).toEqual(['.a', join('b', '.c', 'd.txt')]);
+    expect(actual).toEqual(['.a', 'b/.c/d.txt']);
+  });
+
+  it('answers with forward slashes where the platform separates by backslashes', async () => {
+    const { win32, ...paths } = await vi.importActual<typeof import('node:path')>('node:path');
+
+    vi.resetModules();
+
+    vi.doMock('node:path', () => {
+      const windows = {
+        ...paths,
+        relative: win32.relative,
+        sep: win32.sep,
+      };
+      return windows;
+    });
+
+    try {
+      await mkdir(join(cwd, 'b', 'c'), { recursive: true });
+      await writeFile(join(cwd, 'b', 'c', 'd.txt'), 'd', 'utf8');
+
+      const onWindows = await import('./fsUtils');
+      const actual = await onWindows.filesUnder(cwd);
+      expect(actual).toEqual(['b/c/d.txt']);
+    }
+    finally {
+      vi.doUnmock('node:path');
+      vi.resetModules();
+    }
   });
 });
 

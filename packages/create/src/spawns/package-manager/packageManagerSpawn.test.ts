@@ -30,9 +30,11 @@ describe('packageManagerSpawn', () => {
     expect(actual).toBe('12.5.1');
 
     const expected = [[
-      'pnpm',
-      ['--version'],
-      { encoding: 'utf8' },
+      'pnpm --version',
+      {
+        encoding: 'utf8',
+        shell: true,
+      },
     ]];
     expect(spawn.mock.calls).toEqual(expected);
   });

@@ -18,6 +18,7 @@ import {
   dirname,
   join,
   relative,
+  sep,
 } from 'node:path';
 
 import { type Content } from '@utils/contentUtils';
@@ -119,7 +120,8 @@ export const directoriesIn = async (path: string): Promise<string[]> => {
     });
 };
 
-// `globSync` skips dotfiles, which drawers hold; a missing directory holds none.
+// With `/` on every platform, as the Tree names its files. `globSync` skips dotfiles, which drawers hold; a missing
+// directory holds none.
 export const filesUnder = async (path: string): Promise<string[]> => {
   const present = await exists(path);
 
@@ -139,7 +141,9 @@ export const filesUnder = async (path: string): Promise<string[]> => {
     .map((entry) => {
       const absolute = join(entry.parentPath, entry.name);
 
-      return relative(path, absolute);
+      return relative(path, absolute)
+        .split(sep)
+        .join('/');
     })
     .toSorted((left, right) => {
       return left.localeCompare(right);

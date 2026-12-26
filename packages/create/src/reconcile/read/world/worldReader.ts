@@ -1,8 +1,4 @@
-import {
-  join,
-  posix,
-  sep,
-} from 'node:path';
+import { join, posix } from 'node:path';
 
 import { uniq, zip } from 'es-toolkit';
 
@@ -35,9 +31,7 @@ const removableIn = async (root: string): Promise<string[]> => {
 
       return files
         .map((file) => {
-          const segments = file.split(sep);
-
-          return posix.join(folder, ...segments);
+          return posix.join(folder, file);
         });
     });
   const perFolder = await Promise.all(listed);
