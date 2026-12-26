@@ -67,7 +67,7 @@ describe('pnpmWorkspaceMerge', () => {
     expect(merged).toBe(expected);
   });
 
-  it('keeps the file blocks and values, adding the catalog, builds and overrides it lacks, in key order', () => {
+  it('keeps the file blocks, values and order, adding each entry it lacks before the first that sorts after', () => {
     const world = [
       'packages:',
       "  - 'libs/*'",
@@ -85,9 +85,9 @@ describe('pnpmWorkspaceMerge', () => {
       'packages:',
       "  - 'libs/*'",
       'allowBuilds:',
-      '  core-js: true',
       "  'esbuild': true",
       "  'sharp': false",
+      '  core-js: true',
       'minimumReleaseAge: 60',
       'overrides:',
       "  'a>b': '1.0.0'",
@@ -98,7 +98,7 @@ describe('pnpmWorkspaceMerge', () => {
     expect(merged).toBe(expected);
   });
 
-  it('merges the catalog as a union of entries in key order, the Tree winning a shared key', () => {
+  it('merges the catalog as a union of entries in the order of the file, the Tree winning a shared key', () => {
     const world = [
       'catalog:',
       "  'zod': '4.0.0'",
@@ -120,9 +120,9 @@ describe('pnpmWorkspaceMerge', () => {
     const expected = [
       'catalog:',
       "  'eslint': '10.0.0'",
-      '  react: 19.0.0',
-      "  'vite': '7.0.0'",
       "  'zod': '4.0.0'",
+      "  'vite': '7.0.0'",
+      '  react: 19.0.0',
       '',
       'minimumReleaseAge: 2880',
       'minimumReleaseAgeExclude:',
@@ -269,6 +269,158 @@ describe('pnpmWorkspaceMerge', () => {
     ].join('\n');
 
     expect(merged).toBe(expected);
+  });
+
+  const GROUPED = [
+    '# ours',
+    'packages:',
+    '  # what ships',
+    "  - 'apps/*'",
+    '',
+    "  - 'libs/*'",
+    '',
+    'catalogs:',
+    '  legacy:',
+    '    react: 18.0.0',
+    '',
+    '    # with react',
+    '    zod: 3.0.0',
+    '',
+    '# held to what we ship',
+    'catalog:',
+    '  # waits for the forms',
+    '  zod: 4.0.0 # see 12',
+    '',
+    '  # tools',
+    '  vite: 6.0.0',
+    '',
+    '  react: 19.0.0',
+    '  # typescript: 7.0.0',
+    '',
+    'allowBuilds:',
+    '  sharp: false',
+    '',
+    '  # slow',
+    '  core-js: true',
+    '',
+    'minimumReleaseAge: 60',
+    'minimumReleaseAgeExclude:',
+    "  - 'mine'",
+    '',
+    '  # nightly',
+    "  - 'nuxt'",
+    '',
+    'overrides:',
+    "  'x': '1'",
+    '',
+    '  # broken above',
+    "  'y': '1'",
+    '',
+    '# end',
+    '',
+  ].join('\n');
+
+  const GROUPED_TREE = [
+    'packages:',
+    "  - 'apps/*'",
+    '',
+    'catalog:',
+    "  'eslint': '10.0.0'",
+    "  'vite': '7.0.0'",
+    "  'zod': '4.0.0'",
+    "  'zustand': '5.0.0'",
+    '',
+    'allowBuilds:',
+    "  'core-js': true",
+    "  'unrs-resolver': true",
+    '',
+    'minimumReleaseAge: 2880',
+    'minimumReleaseAgeExclude:',
+    "  - '@linteljs/*'",
+    "  - 'nuxt'",
+    '',
+    'overrides:',
+    "  'a>b': '1.0.0'",
+    "  'x': '2'",
+    '',
+  ].join('\n');
+
+  it('keeps each blank line in its place and each comment with its entry, in every block', () => {
+    const merged = mergeOf(GROUPED, GROUPED_TREE);
+    const expected = [
+      '# ours',
+      'packages:',
+      '  # what ships',
+      "  - 'apps/*'",
+      '',
+      "  - 'libs/*'",
+      '',
+      'catalogs:',
+      '  legacy:',
+      '    react: 18.0.0',
+      '',
+      '    # with react',
+      '    zod: 3.0.0',
+      '',
+      '# held to what we ship',
+      'catalog:',
+      "  'eslint': '10.0.0'",
+      '  # waits for the forms',
+      "  'zod': '4.0.0' # see 12",
+      '',
+      '  # tools',
+      "  'vite': '7.0.0'",
+      '',
+      '  react: 19.0.0',
+      "  'zustand': '5.0.0'",
+      '  # typescript: 7.0.0',
+      '',
+      'allowBuilds:',
+      '  sharp: false',
+      '',
+      '  # slow',
+      '  core-js: true',
+      "  'unrs-resolver': true",
+      '',
+      'minimumReleaseAge: 60',
+      'minimumReleaseAgeExclude:',
+      "  - '@linteljs/*'",
+      "  - 'mine'",
+      '',
+      '  # nightly',
+      "  - 'nuxt'",
+      '',
+      'overrides:',
+      "  'a>b': '1.0.0'",
+      "  'x': '1'",
+      '',
+      '  # broken above',
+      "  'y': '1'",
+      '',
+      '# end',
+      '',
+    ].join('\n');
+
+    expect(merged).toBe(expected);
+  });
+
+  it('changes nothing in a file it merged before', () => {
+    const merged = mergeOf(GROUPED, GROUPED_TREE);
+    const again = mergeOf(merged, GROUPED_TREE);
+
+    expect(again).toBe(merged);
+  });
+
+  it('replaces a catalog version the file folds onto the next line', () => {
+    const merged = mergeOf('catalog:\n  vite:\n    6.0.0\n\n  zod: 4.0.0\n', "catalog:\n  'vite': '7.0.0'\n");
+
+    expect(merged).toBe("catalog:\n  'vite': '7.0.0'\n\n  zod: 4.0.0\n");
+  });
+
+  it('reads a block under a quoted key', () => {
+    const merged = mergeOf("'catalog':\n  zod: 4.0.0\n", "catalog:\n  'vite': '7.0.0'\n");
+
+    expect(merged).toBe("'catalog':\n  'vite': '7.0.0'\n  zod: 4.0.0\n");
   });
 
   it('writes no second exclusion list beside the one a file with no release age has', () => {

@@ -1,9 +1,18 @@
-import { takeWhile } from 'es-toolkit';
-
-import { listItemsOf, unquoted } from '../../utils/listUtils';
+import { listItemsOf } from '../../utils/listUtils';
+import {
+  type Block,
+  blockOf,
+  contentOf,
+  type Entry,
+  inserted,
+  isContent,
+  linesOf,
+  shifted,
+} from '../../utils/yamlBlockUtils';
 import { yarnrcMerge } from '../yarnrc/yarnrcMerge';
 
-type Union = (own: readonly string[], theirs: readonly string[]) => string[];
+// The lines of an entry the file and the Tree both have.
+type Settle = (own: Entry, tree: Entry) => string[];
 
 // create-next-app opts out of exactly the builds linteljs opts into; left in, pnpm refuses the install.
 const SUPERSEDED = /^ignoredBuiltDependencies:.*(?:\n(?![^\s\]\-]).*)*\n?/mu;
@@ -27,135 +36,134 @@ export const supersededIn = (text: string, path: string): string[] | undefined =
     });
 };
 
-const startOf = (lines: readonly string[], key: string): number => {
-  return lines
-    .findIndex((line) => {
-      return line.startsWith(`${key}:`);
+const fileOf = (text: string): Block => {
+  const lines = text.split('\n');
+
+  return blockOf(lines);
+};
+
+const keyIn = ({ entries }: Block, key: string): Entry | undefined => {
+  return entries
+    .find((entry) => {
+      return entry.key === key;
     });
-};
-
-const entriesAfter = (lines: readonly string[], start: number): string[] => {
-  const below = lines.slice(start + 1);
-
-  return takeWhile(below, (line) => {
-    return /^(?:\s+|- )\S/u.test(line);
-  });
-};
-
-const blockOf = (lines: readonly string[], key: string): string[] => {
-  const start = startOf(lines, key);
-  const header = lines[start];
-
-  if (header === undefined) {
-    return [];
-  }
-
-  const block = [header, ...entriesAfter(lines, start)];
-
-  return block;
 };
 
 const hasKey = (text: string, key: string): boolean => {
-  const lines = text.split('\n');
+  const file = fileOf(text);
 
-  return startOf(lines, key) !== -1;
+  return keyIn(file, key) !== undefined;
 };
 
-const keyOf = (entry: string): string => {
-  const key = entry
-    .trim()
-    .replace('- ', '')
-    .replace(/('[^']*'|"[^"]*"|[^:]*).*/u, '$1');
+const treeLinesOf = (tree: Block, key: string): string[] => {
+  const entry = keyIn(tree, key);
 
-  return unquoted(key);
+  return entry === undefined ? [] : contentOf(entry);
 };
 
-// Entries of `first` stay; `second` adds the keys `first` lacks.
-const unionOf = (first: readonly string[], second: readonly string[]): string[] => {
-  const firstKeys = new Set(first.map(keyOf));
-  const missing = second
-    .filter((entry) => {
-      const key = keyOf(entry);
+export const fileFirst: Settle = linesOf;
 
-      return !firstKeys.has(key);
+// The comment beside the version stays.
+const treeFirst: Settle = ({ head, below }, tree) => {
+  const comment = /\s#.*/u.exec(head)?.[0] ?? '';
+  const around = below
+    .filter((line) => {
+      return !isContent(line);
     });
+  const lines = [`${tree.head}${comment}`, ...around];
 
-  const entries = [...first, ...missing];
-
-  return entries
-    .toSorted((left, right) => {
-      const leftKey = keyOf(left);
-      const rightKey = keyOf(right);
-
-      return leftKey.localeCompare(rightKey, 'en');
-    });
+  return lines;
 };
 
-export const fileFirst: Union = unionOf;
-
-const treeFirst: Union = (own, theirs) => {
-  return unionOf(theirs, own);
-};
-
-// At the depth of the file's own entries, since YAML takes one depth per block.
-const alignedTo = (own: readonly string[], entries: readonly string[]): string[] => {
-  return entries
+// The file's entries keep their order, and each one it lacks goes before the first that sorts after it.
+const unionOf = (own: Block, tree: Block, settle: Settle): string[] => {
+  const settled = own.entries
     .map((entry) => {
-      const [first = entry] = own;
-      const depth = first.length - first.trimStart().length;
-      const indent = first.slice(0, depth);
+      const match = keyIn(tree, entry.key);
 
-      return `${indent}${entry.trim()}`;
+      return match === undefined ? linesOf(entry) : settle(entry, match);
     });
+  const missing = tree.entries
+    .filter(({ key }) => {
+      return keyIn(own, key) === undefined;
+    })
+    .toSorted((left, right) => {
+      return left.key.localeCompare(right.key, 'en');
+    });
+
+  const addedAt = (place: number): string[] => {
+    return missing
+      .filter(({ key }) => {
+        const after = own.entries
+          .findIndex((entry) => {
+            return entry.key.localeCompare(key, 'en') > 0;
+          });
+
+        return place === (after === -1 ? own.entries.length : after);
+      })
+      .flatMap(contentOf);
+  };
+
+  const kept = settled
+    .flatMap((lines, index) => {
+      const added = addedAt(index + 1);
+
+      return inserted(lines, added);
+    });
+
+  const union = [
+    ...addedAt(0),
+    ...own.lead,
+    ...kept,
+  ];
+
+  return union;
 };
 
 // The union of the file's entries and the Tree's, prepended when the file lacks the block.
 const withUnion = (
   remainder: string,
-  tree: readonly string[],
+  tree: Block,
   key: string,
-  union: Union,
+  settle: Settle,
   path: string,
 ): string => {
-  const block = blockOf(tree, key);
-  const [header, ...entries] = block;
+  const block = treeLinesOf(tree, key);
 
-  if (header === undefined) {
+  if (block.length === 0) {
     return remainder;
   }
 
-  const lines = remainder.split('\n');
-  const start = startOf(lines, key);
-  const opening = lines[start];
+  const file = fileOf(remainder);
+  const opening = keyIn(file, key);
 
   if (opening === undefined) {
-    const prepended = [
-      header,
-      ...entries,
-      remainder,
-    ];
+    const prepended = [...block, remainder];
 
     return prepended.join('\n');
   }
 
-  const value = opening
-    .slice(key.length + 1)
-    .trimStart();
-
-  // The yarnrc merge reads a value beside its key, past a comment or an anchor, and joins the one key it is given.
-  if (/^[^#&]/u.test(value)) {
+  // The yarnrc merge reads a value beside its key, and joins the one key it is given.
+  if (/^[^&]/u.test(opening.value)) {
     const added = block.join('\n');
 
     return yarnrcMerge(remainder, added, path);
   }
 
-  const own = entriesAfter(lines, start);
-  const theirs = alignedTo(own, entries);
-  const first = start + 1;
+  const own = blockOf(opening.below);
+  const added = block.slice(1);
+  const { indent } = own.entries.length === 0 ? blockOf(added) : own;
+  const aligned = shifted(added, blockOf(added).indent, indent);
+  const union = unionOf(own, blockOf(aligned), settle);
+  const filled = [opening.head, ...union];
+  const lines = file.entries
+    .flatMap((entry) => {
+      return entry === opening ? filled : linesOf(entry);
+    });
 
-  return lines
-    .toSpliced(first, own.length, ...union(own, theirs))
-    .join('\n');
+  const merged = [...file.lead, ...lines];
+
+  return merged.join('\n');
 };
 
 // Tree blocks the file lacks, joined after a blank line.
@@ -166,25 +174,25 @@ const appended = (text: string, block: readonly string[]): string => {
   return above === '' ? added : `${above}\n\n${added}`;
 };
 
-// Line-based: a YAML round-trip would reformat every line the user wrote. `catalogUnion` settles a version both have.
-export const pnpmWorkspaceUnion = (world: string, tree: string, path: string, catalogUnion: Union): string => {
-  const lines = tree.split('\n');
+// Line-based: a YAML round-trip would reformat every line the user wrote. `catalogSettle` settles a version both have.
+export const pnpmWorkspaceUnion = (world: string, tree: string, path: string, catalogSettle: Settle): string => {
+  const ours = fileOf(tree);
   const remainder = world
     .replace(SUPERSEDED, '')
     .replace(/^\n+/u, '');
-  const builds = withUnion(remainder, lines, 'allowBuilds', fileFirst, path);
-  const catalog = withUnion(builds, lines, 'catalog', catalogUnion, path);
-  const exclusions = hasKey(catalog, 'minimumReleaseAgeExclude') ? [] : blockOf(lines, 'minimumReleaseAgeExclude');
+  const builds = withUnion(remainder, ours, 'allowBuilds', fileFirst, path);
+  const catalog = withUnion(builds, ours, 'catalog', catalogSettle, path);
+  const exclusions = hasKey(catalog, 'minimumReleaseAgeExclude') ? [] : treeLinesOf(ours, 'minimumReleaseAgeExclude');
   const withAge = hasKey(catalog, 'minimumReleaseAge')
     ? catalog
-    : appended(catalog, [...blockOf(lines, 'minimumReleaseAge'), ...exclusions]);
+    : appended(catalog, [...treeLinesOf(ours, 'minimumReleaseAge'), ...exclusions]);
   const excluded = hasKey(withAge, 'minimumReleaseAgeExclude')
-    ? withUnion(withAge, lines, 'minimumReleaseAgeExclude', fileFirst, path)
+    ? withUnion(withAge, ours, 'minimumReleaseAgeExclude', fileFirst, path)
     : withAge;
   const withOverrides = hasKey(excluded, 'overrides')
-    ? withUnion(excluded, lines, 'overrides', fileFirst, path)
-    : appended(excluded, blockOf(lines, 'overrides'));
-  const packages = blockOf(lines, 'packages');
+    ? withUnion(excluded, ours, 'overrides', fileFirst, path)
+    : appended(excluded, treeLinesOf(ours, 'overrides'));
+  const packages = treeLinesOf(ours, 'packages');
   const withPackages = packages.length === 0 || hasKey(withOverrides, 'packages')
     ? withOverrides
     : `${packages.join('\n')}\n\n${withOverrides}`;

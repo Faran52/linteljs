@@ -1058,7 +1058,8 @@ scripts it calls stay the project's together.
 
 **`package.json`, `.gitignore`, `pnpm-workspace.yaml`, `.yarnrc.yml` and `bunfig.toml` are merged artifacts**: missing
 entries added, the rest kept. The last three are merged line by line, since a parse and a rewrite would drop comments and
-reformat what the user wrote. A Yarn mapping or a Bun table written in braces is refused, not rewritten. Since no scaffolder runs, `.gitignore` carries the whole list, the target's official scaffolder entries
+reformat what the user wrote. An entry a `pnpm-workspace.yaml` block lacks goes before the first that sorts after it,
+and the file's own keep their order, blank lines and comments. A Yarn mapping or a Bun table written in braces is refused, not rewritten. Since no scaffolder runs, `.gitignore` carries the whole list, the target's official scaffolder entries
 copied verbatim so a project born from it gains nothing twice.
 
 ### What `sync` may delete
