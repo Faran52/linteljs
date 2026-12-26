@@ -128,13 +128,15 @@ export const nativeValidAccessibilityActions = createRule('native-valid-accessib
         });
       }
 
-      for (const element of elements) {
-        const entries = element ? outcomesOf(element) : [];
+      const entries = elements
+        .filter((element) => {
+          return element !== null;
+        })
+        .flatMap(outcomesOf);
 
-        for (const entry of entries) {
-          if (entry.type === 'ObjectExpression') {
-            reportAction(node, entry);
-          }
+      for (const entry of entries) {
+        if (entry.type === 'ObjectExpression') {
+          reportAction(node, entry);
         }
       }
     };

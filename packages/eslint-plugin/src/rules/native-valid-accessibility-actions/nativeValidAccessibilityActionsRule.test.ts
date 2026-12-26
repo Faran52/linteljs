@@ -73,6 +73,10 @@ tsxRuleTester.run('native-valid-accessibility-actions', nativeValidAccessibility
       errors: [{ messageId: 'notAnArray' }],
     },
     {
+      code: 'const view = <View accessibilityActions={<Menu />} onAccessibilityAction={handle} />;',
+      errors: [{ messageId: 'notAnArray' }],
+    },
+    {
       code: 'const view = <View accessibilityActions={[]} onAccessibilityAction={handle} />;',
       errors: [{ messageId: 'emptyActions' }],
     },
