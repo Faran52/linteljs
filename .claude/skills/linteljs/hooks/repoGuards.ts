@@ -109,6 +109,18 @@ const stagedReason = async ($: EngineInterface, { dir }: CommitCommand): Promise
     });
 };
 
+// A session here can commit in a repo without commitlint, where `pnpm exec` would fail for want of it.
+const usesCommitlint = async ($: EngineInterface, dir: string): Promise<boolean> => {
+  const configs = await run($, [
+    'git',
+    'ls-files',
+    ':(top)commitlint.config.*',
+    ':(top).commitlintrc*',
+  ], dir);
+
+  return configs !== '';
+};
+
 const lintReason = async ($: EngineInterface, commit: CommitCommand): Promise<string | undefined> => {
   const { text, file } = commitMessage(commit.args);
   const fromPath = file === undefined || file === '' || file === '-'
@@ -118,6 +130,12 @@ const lintReason = async ($: EngineInterface, commit: CommitCommand): Promise<st
   const message = text ?? fromFile;
 
   if (message === undefined || message === '') {
+    return undefined;
+  }
+
+  const isLinted = await usesCommitlint($, commit.dir);
+
+  if (!isLinted) {
     return undefined;
   }
 
