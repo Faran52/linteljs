@@ -122,9 +122,11 @@ export const BASE_SKIPPED = ['/scripts/'];
 
 // The leading slash lets `/scripts/` match a relative `scripts/tool.ts` as well as an absolute path.
 const isSkipped = (filePath: string, skipped: string[]): boolean => {
+  const path = `/${filePath.replaceAll('\\', '/')}`;
+
   return skipped
     .some((fragment) => {
-      return `/${filePath}`.includes(fragment);
+      return path.includes(fragment);
     });
 };
 

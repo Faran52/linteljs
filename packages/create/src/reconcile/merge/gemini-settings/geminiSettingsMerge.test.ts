@@ -21,7 +21,7 @@ const hookOf = (command: string): object => {
   return hook;
 };
 
-const HOOKS = { BeforeTool: [hookOf('node "$GEMINI_PROJECT_DIR/plugins/linteljs/hooks/gitSafetyGuardHook.ts"')] };
+const HOOKS = { BeforeTool: [hookOf('node plugins/linteljs/hooks/gitSafetyGuardHook.ts')] };
 
 const TREE = textOf({
   context: { fileName: ['AGENTS.md', 'GEMINI.md'] },

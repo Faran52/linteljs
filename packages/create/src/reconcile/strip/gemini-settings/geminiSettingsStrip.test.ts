@@ -14,7 +14,7 @@ const HOOKS = {
   BeforeTool: [
     {
       matcher: 'run_shell_command',
-      hooks: [{ command: 'node "$GEMINI_PROJECT_DIR/plugins/linteljs/hooks/gitSafetyGuardHook.ts"' }],
+      hooks: [{ command: 'node plugins/linteljs/hooks/gitSafetyGuardHook.ts' }],
     },
   ],
 };

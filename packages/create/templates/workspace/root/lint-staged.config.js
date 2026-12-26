@@ -2,7 +2,12 @@
 // `.vue` and `.svelte` share the glob, so a component script meets the same gates as a `.ts` file.
 const config = {
   '*.{ts,tsx,mts,cts,vue,svelte}': (stagedFiles) => {
-    const files = stagedFiles.join(' ');
+    // Quoted, as a folder above the project may hold a space.
+    const files = stagedFiles
+      .map((file) => {
+        return `"${file}"`;
+      })
+      .join(' ');
 
     const commands = [
       `node scripts/checkBannedPatterns.ts ${files}`,

@@ -382,6 +382,11 @@ describe('the floor and the skips', () => {
     expect(relative).toBe('');
   });
 
+  it('skips a path under scripts written with backslashes', async () => {
+    const actual = await checkFile('src\\scripts\\tool.ts', 'const value = input as never;\n');
+    expect(actual).toBe('');
+  });
+
   it('skips a file it cannot read and a file that is not a script', async () => {
     const missing = reportOf([join(cwd, 'missing.ts')]);
     expect(missing).toBe('');

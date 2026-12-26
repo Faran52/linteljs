@@ -8,6 +8,8 @@ interface Answer {
 }
 
 interface World {
+  cwd: string;
+  env: Record<string, string>;
   files: Record<string, string>;
   // What each command line answers, by its first words; an unlisted one succeeds silently.
   runs: Record<string, Answer>;
@@ -26,13 +28,18 @@ const REV_PARSE = [
   '/project/.git',
 ];
 
+// Off Windows the engine puts its own folder before a drive.
+const namedPath = (path: string): string => {
+  return path.replace(/^.*\/(?=C:\/)/u, '');
+};
+
 const fake = (on: On, world: World): void => {
   on('session.cwd', () => {
     if (world.failing) {
       throw new Error('no cwd');
     }
 
-    const cwd = { value: '/project' };
+    const cwd = { value: world.cwd };
 
     return cwd;
   });
@@ -44,14 +51,14 @@ const fake = (on: On, world: World): void => {
   });
 
   on('env.get', (_, e) => {
-    const value = e.name === 'HOME' ? '/home/me' : undefined;
+    const value = world.env[e.name];
     const read = { value };
 
     return read;
   });
 
   on('fs.read', (_, e) => {
-    const text = world.files[e.path];
+    const text = world.files[namedPath(e.path)];
 
     if (text === undefined) {
       throw new Error('missing');
@@ -63,7 +70,7 @@ const fake = (on: On, world: World): void => {
   });
 
   on('fs.exists', (_, e) => {
-    const found = { value: e.path in world.files };
+    const found = { value: namedPath(e.path) in world.files };
 
     return found;
   });
@@ -109,6 +116,8 @@ const fake = (on: On, world: World): void => {
 
 const worldOf = (overrides: Partial<World> = {}): World => {
   const world: World = {
+    cwd: '/project',
+    env: { HOME: '/home/me' },
     files: {},
     runs: {},
     ran: [],
@@ -164,6 +173,31 @@ test('tells the model about a banned pattern after a write, from the project che
   expect(world.calls).toBe(1);
   expect(answer.context?.join('\n')).toContain('/project/src/app.ts now holds a banned pattern');
   expect(answer.context?.join('\n')).toContain('[ERROR] Banned pattern in src/app.ts');
+});
+
+test('reads the paths a Windows session names by drive and backslash', async ($, on) => {
+  const checker = 'C:/project/scripts/checkBannedPatterns.ts';
+  const world = worldOf({
+    cwd: 'C:\\project',
+    env: {
+      OS: 'Windows_NT',
+      USERPROFILE: 'C:\\Users\\me',
+    },
+    files: {
+      'C:/project/src/app.ts': 'export const x = 1 as unknown as string;\n',
+      [checker]: '',
+    },
+    runs: { [`node ${checker}`]: { exitCode: 1, stdout: '[ERROR] Banned pattern in src/app.ts' } },
+  });
+  fake(on, world);
+
+  const answer = await $.tool.call({
+    tool: 'Write',
+    file_path: 'C:\\project\\src\\app.ts',
+    content: 'x',
+  });
+
+  expect(answer.context?.join('\n')).toContain('C:/project/src/app.ts now holds a banned pattern');
 });
 
 test('asks before a commit the check has not passed on, and lets other commands through', async ($, on) => {

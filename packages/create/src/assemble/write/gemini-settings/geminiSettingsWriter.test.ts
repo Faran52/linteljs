@@ -27,7 +27,7 @@ const hookOf = (script: string, matcher: string): object => {
     hooks: [
       {
         type: 'command',
-        command: `node "$GEMINI_PROJECT_DIR/plugins/linteljs/hooks/${script}"`,
+        command: `node plugins/linteljs/hooks/${script}`,
       },
     ],
   };

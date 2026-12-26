@@ -18,13 +18,14 @@ interface GeminiHook {
   hooks: [GeminiCommand];
 }
 
+// Run from the project's directory. `$GEMINI_PROJECT_DIR` names the same one, and PowerShell gets it quoted twice.
 const hookOf = (name: string, matcher: string): GeminiHook => {
   const hook: GeminiHook = {
     matcher,
     hooks: [
       {
         type: 'command',
-        command: `node "$GEMINI_PROJECT_DIR/${HOOKS_DIR}/${name}Hook.ts"`,
+        command: `node ${HOOKS_DIR}/${name}Hook.ts`,
       },
     ],
   };

@@ -957,6 +957,9 @@ on disk, and `apply/` writes the difference.
 - `create` compares every path, each under its `POLICY` (`reconcile/constants.ts`): `owned` is rewritten, `birth-only`
   is written once, `merged` keeps the project's entries, and a path with no kind or no entry asks before it is replaced:
   its directory may hold files already, so `scripts/`, `.husky/` and `src/config/linteljs.ts` may be the project's own.
+- `.gitattributes` holds every checkout to LF. Without it Git for Windows checks out CRLF: `sync` compares bytes, so it
+  finds every file of ours changed, and `@stylistic/linebreak-style` reports every line. It is `birth-only`, since a
+  line added after a project's own would win over them.
 - A lint config or plugin in `LINT_ONLY` (`reconcile/merge/package-json/constants.ts`) goes by name and not by version,
   from `dependencies` as well, where some projects list it. Each config has a release whose peer range stops before
   ESLint 10, and no plugin there has a current one that takes it. `eslint-config-next` 16 takes any ESLint from 9, but

@@ -13,11 +13,13 @@ import { type EditInput, type HookSystem } from './utils/hostUtils.ts';
 
 import type { EngineInterface, On } from 'claude-code';
 
-// The engine resolves no paths: these follow POSIX, which every path the engine hands a hook uses.
+// The engine resolves no paths: these join with `/`, which Windows takes too.
 const SEP = '/';
 
+const ABSOLUTE = /^(?:\/|[a-z]:\/)/iu;
+
 const normalized = (path: string): string => {
-  const absolute = path.startsWith(SEP);
+  const rooted = path.startsWith(SEP);
   const parts: string[] = [];
 
   for (const part of path.split(SEP)) {
@@ -31,7 +33,7 @@ const normalized = (path: string): string => {
 
   const joined = parts.join(SEP);
 
-  return absolute ? `${SEP}${joined}` : joined;
+  return rooted ? `${SEP}${joined}` : joined;
 };
 
 const join = (...parts: string[]): string => {
@@ -43,7 +45,7 @@ const join = (...parts: string[]): string => {
 const resolve = (...parts: string[]): string => {
   const from = parts
     .findLastIndex((part) => {
-      return part.startsWith(SEP);
+      return ABSOLUTE.test(part);
     });
   const kept = parts.slice(Math.max(from, 0));
 
@@ -70,20 +72,29 @@ const fileOperation = async ($: EngineInterface, ...arguments_: string[]): Promi
 };
 
 const systemOf = async ($: EngineInterface): Promise<HookSystem> => {
-  const cwd = await $.session.cwd();
+  const sessionCwd = await $.session.cwd();
   const unixHome = await $.env.get('HOME');
   const windowsHome = await $.env.get('USERPROFILE');
-  const home = unixHome ?? windowsHome ?? cwd;
   const os = await $.env.get('OS');
+  const isWindows = os === 'Windows_NT';
+
+  const slashed = (path: string): string => {
+    return isWindows ? path.replaceAll('\\', SEP) : path;
+  };
+
+  const cwd = slashed(sessionCwd);
+  const home = slashed(unixHome ?? windowsHome ?? cwd);
   const system: HookSystem = {
     cwd,
     home,
-    platform: os === 'Windows_NT' ? 'win32' : 'posix',
+    platform: isWindows ? 'win32' : 'posix',
     gateWorktrees: async () => {
       return await $.env.get('LINTELJS_GATE_WORKTREES');
     },
     join,
-    resolve,
+    resolve: (...parts) => {
+      return resolve(...parts.map(slashed));
+    },
     dirname,
     sep: SEP,
     readText: async (path) => {

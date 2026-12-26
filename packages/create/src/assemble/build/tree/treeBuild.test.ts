@@ -2072,6 +2072,7 @@ it('writes the tooling and workspace files at the root, the src and lint-staged 
   const rootLintStaged = contentOf(tree, 'lint-staged.config.js');
   const projectLintStaged = contentOf(tree, 'apps/demo-app/lint-staged.config.js');
   const rootGitignore = contentOf(tree, '.gitignore');
+  const gitattributes = contentOf(tree, '.gitattributes');
   const preCommit = contentOf(tree, '.husky/pre-commit');
   const commitMsg = contentOf(tree, '.husky/commit-msg');
   const pnpmWorkspace = contentOf(tree, 'pnpm-workspace.yaml');
@@ -2091,6 +2092,7 @@ it('writes the tooling and workspace files at the root, the src and lint-staged 
 
   expect(misplaced).toEqual([]);
   expect(collisions).toEqual([]);
+  expect(gitattributes).toBe('* text=auto eol=lf\n');
   expect(preCommit).toBe('lint-staged\n');
   expect(commitMsg).toBe('commitlint --edit "$1"\n');
   expect(rootLintStaged).not.toContain('stylelint');

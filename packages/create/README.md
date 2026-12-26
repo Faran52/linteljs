@@ -66,10 +66,11 @@ Either line works: the first is the manager's `create` alias, the second runs th
 
 It asks the questions below, then plans and checks every file before it writes one:
 
-1. **Write:** ESLint and Stylelint config, `package.json`, TypeScript config, `.gitignore`, `linteljs.config.json`, the
-   manager's config (`pnpm-workspace.yaml`, `.yarnrc.yml` or `bunfig.toml`), the agent plugin and hooks, git hooks and
-   commit checks, the CI workflow, test setup, the starter source and its tests, and a `README.md` with the project's
-   commands and a section per agent you picked. `.vscode/extensions.json` recommends the ESLint extension, Stylelint's
+1. **Write:** ESLint and Stylelint config, `package.json`, TypeScript config, `.gitignore`, `.gitattributes` (LF on
+   every platform, which Git for Windows would check out as CRLF), `linteljs.config.json`, the manager's config
+   (`pnpm-workspace.yaml`, `.yarnrc.yml` or `bunfig.toml`), the agent plugin and hooks, git hooks and commit checks,
+   the CI workflow, test setup, the starter source and its tests, and a `README.md` with the project's commands and a
+   section per agent you picked. `.vscode/extensions.json` recommends the ESLint extension, Stylelint's
    where the project has it, and the framework's official one if there is one.
 2. **Steps:** `git init` outside a repository, the package manager's install, then ESLint and Stylelint with `--fix`.
    `--no-install` leaves out the last two.
@@ -203,7 +204,7 @@ answers: `create --add <name>` writes a new project there, and `sync` updates it
 `create <name>` over any other directory that holds files writes each file it lacks. `package.json`, `.gitignore` and
 the package manager's file are merged; `.vscode/extensions.json` gains the recommendations it lacks, never one it lists
 as unwanted, and stays as it is where it holds a comment; your source, a build or framework config, a test setup,
-`README.md` or a CI workflow stays as it is; any other file that differs, such as `tsconfig.json` or
+`README.md`, `.gitattributes` or a CI workflow stays as it is; any other file that differs, such as `tsconfig.json` or
 `.husky/pre-commit`, is replaced after a y/N, or under `--yes`, with yours kept as a `.bak`. The question names each
 `.bak`; under `--yes` the run prints a line for each file it moved. In each `package.json` it replaces your scripts, package versions and fields that
 share a name with its own, such as `dev`, `react`, `type`, `engines` and `packageManager`, and prints each it changed or

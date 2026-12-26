@@ -197,6 +197,7 @@ describe('changesRun', () => {
     '.github/workflows/ci.yml',
     '__mocks__/setupTests.ts',
     'apps/web/__mocks__/setupTests.tsx',
+    '.gitattributes',
     'manifest.json',
     'manifest.firefox.json',
     'apps/ext/manifest.chrome.json',
