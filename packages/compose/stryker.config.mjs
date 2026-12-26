@@ -26,10 +26,7 @@ const config = {
   // Stryker prefixes an `extends` with `../..`; naming no file keeps `../../tsconfig.json` as written.
   tsconfigFile: 'none',
   // The runner defaults to threads; this suite runs on vitest's forks.
-  vitest: {
-    ...STRYKER_BASE.vitest,
-    pool: 'forks',
-  },
+  vitest: { pool: 'forks' },
 
   coverageAnalysis: 'perTest',
   disableBail: !process.env.CI,

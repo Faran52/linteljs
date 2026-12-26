@@ -1,9 +1,5 @@
 // `.mjs`: Stryker 10's config lookup carries no `.ts`, so a `stryker.config.ts` is silently not found.
-import {
-  linkedTempDir,
-  STRYKER_BASE,
-  strykerPart,
-} from '../../stryker.parts.mjs';
+import { STRYKER_BASE, strykerPart } from '../../stryker.parts.mjs';
 
 const MUTATED = [
   'src/rules/**/*.ts',
@@ -32,10 +28,6 @@ const {
 
 const config = {
   ...STRYKER_BASE,
-  // Two below the root, where `vitest.config.ts` finds `../../vitest.setup.ts`.
-  tempDirName: linkedTempDir([]),
-  // Stryker prefixes an `extends` with `../..`; naming no file keeps `../../tsconfig.base.json` as written.
-  tsconfigFile: 'none',
   // `all`: a rule is built at module load, so per-test attribution scores caught mutants as survivors.
   coverageAnalysis: 'all',
 

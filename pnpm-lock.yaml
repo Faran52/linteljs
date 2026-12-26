@@ -250,9 +250,6 @@ catalogs:
       specifier: ^10.5.1
       version: 10.5.1
 
-patchedDependencies:
-  '@stryker-mutator/vitest-runner@10.2.0': 69f34fd566e7ddc63f54f191dec012f1d2537eecfec1183da6184c881e6cdb6b
-
 importers:
 
   .:
@@ -328,7 +325,7 @@ importers:
         version: 10.2.0(@types/node@26.6.12)
       '@stryker-mutator/vitest-runner':
         specifier: 'catalog:'
-        version: 10.2.0(patch_hash=69f34fd566e7ddc63f54f191dec012f1d2537eecfec1183da6184c881e6cdb6b)(@stryker-mutator/core@10.2.0(@types/node@26.6.12))(vitest@5.1.2)
+        version: 10.2.0(@stryker-mutator/core@10.2.0(@types/node@26.6.12))(vitest@5.1.2)
       es-toolkit:
         specifier: 'catalog:'
         version: 1.54.0
@@ -353,7 +350,7 @@ importers:
         version: 10.2.0(@types/node@26.6.12)
       '@stryker-mutator/vitest-runner':
         specifier: 'catalog:'
-        version: 10.2.0(patch_hash=69f34fd566e7ddc63f54f191dec012f1d2537eecfec1183da6184c881e6cdb6b)(@stryker-mutator/core@10.2.0(@types/node@26.6.12))(vitest@5.1.2)
+        version: 10.2.0(@stryker-mutator/core@10.2.0(@types/node@26.6.12))(vitest@5.1.2)
       ajv:
         specifier: 'catalog:'
         version: 8.20.0
@@ -414,7 +411,7 @@ importers:
         version: 10.2.0(@types/node@26.6.12)
       '@stryker-mutator/vitest-runner':
         specifier: 'catalog:'
-        version: 10.2.0(patch_hash=69f34fd566e7ddc63f54f191dec012f1d2537eecfec1183da6184c881e6cdb6b)(@stryker-mutator/core@10.2.0(@types/node@26.6.12))(vitest@5.1.2)
+        version: 10.2.0(@stryker-mutator/core@10.2.0(@types/node@26.6.12))(vitest@5.1.2)
       '@stylexjs/eslint-plugin':
         specifier: ^0.19.2
         version: 0.19.2
@@ -504,7 +501,7 @@ importers:
         version: 10.2.0(@types/node@26.6.12)
       '@stryker-mutator/vitest-runner':
         specifier: 'catalog:'
-        version: 10.2.0(patch_hash=69f34fd566e7ddc63f54f191dec012f1d2537eecfec1183da6184c881e6cdb6b)(@stryker-mutator/core@10.2.0(@types/node@26.6.12))(vitest@5.1.2)
+        version: 10.2.0(@stryker-mutator/core@10.2.0(@types/node@26.6.12))(vitest@5.1.2)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -7294,7 +7291,7 @@ snapshots:
 
   '@stryker-mutator/util@10.2.0': {}
 
-  '@stryker-mutator/vitest-runner@10.2.0(patch_hash=69f34fd566e7ddc63f54f191dec012f1d2537eecfec1183da6184c881e6cdb6b)(@stryker-mutator/core@10.2.0(@types/node@26.6.12))(vitest@5.1.2)':
+  '@stryker-mutator/vitest-runner@10.2.0(@stryker-mutator/core@10.2.0(@types/node@26.6.12))(vitest@5.1.2)':
     dependencies:
       '@stryker-mutator/api': 10.2.0
       '@stryker-mutator/core': 10.2.0(@types/node@26.6.12)
