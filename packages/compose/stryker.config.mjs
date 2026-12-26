@@ -1,29 +1,9 @@
 // `.mjs` for the reason `packages/eslint-plugin/stryker.config.mjs` records.
 import {
-  existsSync,
-  mkdirSync,
-  symlinkSync,
-} from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-import { STRYKER_BASE, strykerPart } from '../../stryker.parts.mjs';
-
-// Two below the root, with the siblings linked beside the sandbox: the suites read `create`'s templates and
-// `eslint-config`'s import groups by relative path.
-const TEMP_DIR = fileURLToPath(new URL('../../.stryker-tmp', import.meta.url));
-
-mkdirSync(TEMP_DIR, { recursive: true });
-
-const SIBLINGS = ['create', 'eslint-config'];
-
-for (const sibling of SIBLINGS) {
-  const isLinked = existsSync(join(TEMP_DIR, sibling));
-
-  if (!isLinked) {
-    symlinkSync(`../packages/${sibling}`, join(TEMP_DIR, sibling));
-  }
-}
+  linkedTempDir,
+  STRYKER_BASE,
+  strykerPart,
+} from '../../stryker.parts.mjs';
 
 // Split by lines of source, about 1,500 each, until a cold run measures them.
 const PARTS = {
@@ -41,7 +21,8 @@ const {
 
 const config = {
   ...STRYKER_BASE,
-  tempDirName: TEMP_DIR,
+  // The suites read `create`'s templates and `eslint-config`'s import groups by relative path.
+  tempDirName: linkedTempDir(['create', 'eslint-config']),
   // Stryker prefixes an `extends` with `../..`; naming no file keeps `../../tsconfig.json` as written.
   tsconfigFile: 'none',
   // The runner defaults to threads; this suite runs on vitest's forks.

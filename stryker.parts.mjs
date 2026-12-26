@@ -1,4 +1,12 @@
-// What every package's `stryker.config.mjs` shares: the runner, the reports, and the part `STRYKER_PART` picks.
+// What every package's `stryker.config.mjs` shares: the runner, the reports, the sandbox and the part `STRYKER_PART`
+// picks.
+import {
+  existsSync,
+  mkdirSync,
+  symlinkSync,
+} from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export const STRYKER_BASE = {
   packageManager: 'pnpm',
@@ -12,6 +20,23 @@ export const STRYKER_BASE = {
     'progress',
   ],
   incremental: true,
+};
+
+// Two below the root, as a package is, with the siblings its suites read by relative path linked beside the sandbox.
+export const linkedTempDir = (siblings) => {
+  const tempDir = fileURLToPath(new URL('.stryker-tmp', import.meta.url));
+
+  mkdirSync(tempDir, { recursive: true });
+
+  for (const sibling of siblings) {
+    const link = join(tempDir, sibling);
+
+    if (!existsSync(link)) {
+      symlinkSync(`../packages/${sibling}`, link);
+    }
+  }
+
+  return tempDir;
 };
 
 const chosenPart = (partNames) => {

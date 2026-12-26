@@ -1,28 +1,9 @@
 // `.mjs` for the reason `packages/eslint-plugin/stryker.config.mjs` records.
 import {
-  existsSync,
-  mkdirSync,
-  symlinkSync,
-} from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-import { STRYKER_BASE, strykerPart } from '../../stryker.parts.mjs';
-
-// Two below the root: suites read `../../package.json` off their own path, which the default sandbox breaks.
-const TEMP_DIR = fileURLToPath(new URL('../../.stryker-tmp', import.meta.url));
-
-mkdirSync(TEMP_DIR, { recursive: true });
-
-const SIBLINGS = ['eslint-config', 'eslint-plugin'];
-
-for (const sibling of SIBLINGS) {
-  const isLinked = existsSync(join(TEMP_DIR, sibling));
-
-  if (!isLinked) {
-    symlinkSync(`../packages/${sibling}`, join(TEMP_DIR, sibling));
-  }
-}
+  linkedTempDir,
+  STRYKER_BASE,
+  strykerPart,
+} from '../../stryker.parts.mjs';
 
 // A cold run outlasts a hosted runner's six hours.
 const PARTS = {
@@ -42,7 +23,8 @@ const {
 
 const config = {
   ...STRYKER_BASE,
-  tempDirName: TEMP_DIR,
+  // Suites read `../../package.json` off their own path, and both siblings.
+  tempDirName: linkedTempDir(['eslint-config', 'eslint-plugin']),
   // Stryker prefixes an `extends` with `../..`; naming no file keeps `../../tsconfig.json` as written.
   tsconfigFile: 'none',
   // Its `@ts-nocheck` header breaks the band's byte-equal copy, and vitest never typechecks a mutant anyway.

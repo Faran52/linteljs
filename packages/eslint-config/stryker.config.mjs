@@ -1,5 +1,9 @@
 // `.mjs` because Stryker's config lookup has no `.ts`.
-import { STRYKER_BASE, strykerPart } from '../../stryker.parts.mjs';
+import {
+  linkedTempDir,
+  STRYKER_BASE,
+  strykerPart,
+} from '../../stryker.parts.mjs';
 
 // A static mutant reruns every suite, so parts are sized by static mutants (of 1016 in all).
 const PARTS = {
@@ -15,6 +19,10 @@ const {
 
 const config = {
   ...STRYKER_BASE,
+  // The settling test reads `eslint-plugin`'s fixer samples by relative path.
+  tempDirName: linkedTempDir(['eslint-plugin']),
+  // Stryker prefixes an `extends` with `../..`; naming no file keeps `../../tsconfig.base.json` as written.
+  tsconfigFile: 'none',
   // The runner defaults to threads; this suite runs on vitest's forks.
   vitest: { pool: 'forks' },
 
