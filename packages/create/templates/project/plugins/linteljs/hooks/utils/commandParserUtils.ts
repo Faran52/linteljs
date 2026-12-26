@@ -327,8 +327,9 @@ const readHereString = (source: string, index: number, state: TokenizerState): n
   ] = match ?? [];
   const isExpanded = quote === '"';
 
+  // A space for each escape, so what stands on its two sides never joins into `$(`.
   if (whole === '' || (isExpanded && body
-    .replaceAll(ESCAPED, '')
+    .replaceAll(ESCAPED, ' ')
     .includes('$('))) {
     return undefined;
   }

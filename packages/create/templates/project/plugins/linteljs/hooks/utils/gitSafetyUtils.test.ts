@@ -1145,6 +1145,10 @@ const POWERSHELL_UNREADABLE: CommandProbe[] = [
 
 const POWERSHELL_CLEARED: CommandProbe[] = [
   {
+    label: 'a message with an escaped line break between a dollar and a parenthesis',
+    command: 'git commit -m @"\ncost: $`n(x)\n"@',
+  },
+  {
     label: 'status',
     command: 'git status',
   },

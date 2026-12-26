@@ -1010,6 +1010,11 @@ describe('parseCommand', () => {
       'fix: x',
     ],
     [
+      'with an escaped space between a dollar and a parenthesis',
+      'git commit -m @"\ncost: $` (x)\n"@ -q',
+      'cost: $ (x)',
+    ],
+    [
       'empty',
       'git commit -m @"\n"@ -q',
       '',
@@ -1035,6 +1040,7 @@ describe('parseCommand', () => {
     ['a here-string opened inside a line', "@'git log\n'@"],
     ['a here-string after one opened inside a line', "echo @'a' @'\nb\n'@ # it's"],
     ['a substitution in a here-string', 'echo @"\n$(git log)\n"@'],
+    ['a substitution after an escaped backtick in a here-string', 'echo @"\n``$(git log)\n"@'],
     ['a block comment', '<# git log #>'],
     ['an unclosed group', 'Invoke-Command { git log'],
     ['an unopened group', 'git log }'],
