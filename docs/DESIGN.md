@@ -147,6 +147,8 @@ so no project installs the original.
 | Svelte | `svelte-check --fail-on-warnings` | `eslint-plugin-svelte` v3 has zero; the compiler owns them |
 
 Svelte reports a11y as warnings and `svelte-check` exits 0 on one; drop the flag and the category is gone.
+The flag also fails a project with no `.svelte` file, as a new extension is: `svelte-check` warns that its tsconfig
+matches none. It leaves that check out where the tsconfig has `references`, so the extension's holds an empty list.
 
 Vue's preset is ordered *ahead* of `linteljs/vue/rules`: placed later, its `**/*.vue` parser entry takes the
 `parserOptions` carrying `projectService` with it.
@@ -322,6 +324,10 @@ Astro and the extension host a UI framework rather than being one. Both take the
 with its own `hostedFramework/<value>/` folders rather than the framework's shell, because a shell is app-shaped and a
 host needs only the narrow set that varies. Svelte's host entry is the bare `@sveltejs/vite-plugin-svelte`, since a
 host owns its entry.
+
+Neither `tsc` nor `astro check` reads a hosted `.vue` or `.svelte` file, so a host's `typecheck` runs `vue-tsc` or
+`svelte-check` for it. On Astro that comes before `astro check`: it covers every file the staged typecheck is given, so
+an error in some other `.astro` file cannot end the chain before it.
 
 ### The extension target has three axes, and none is a second target
 

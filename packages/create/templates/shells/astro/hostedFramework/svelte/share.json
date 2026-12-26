@@ -15,6 +15,9 @@
     "svelte-check",
     "svelte-eslint-parser"
   ],
+  "scripts": {
+    "typecheck": "astro sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && astro check"
+  },
   "framework": "svelte",
   "eslint": {
     "islands": [

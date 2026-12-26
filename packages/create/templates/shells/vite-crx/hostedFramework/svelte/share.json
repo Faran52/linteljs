@@ -14,6 +14,9 @@
     "svelte-check",
     "svelte-eslint-parser"
   ],
+  "scripts": {
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
+  },
   "framework": "svelte",
   "eslint": {
     "islands": [
@@ -23,5 +26,11 @@
       "src/**/*.svelte": "!([a-z]*[A-Z]*)",
       "src/**/!(*.d|*.test|*.spec|*.styles).ts": "CAMEL_CASE"
     }
+  },
+  "tsconfig": {
+    "include": [
+      "**/*.svelte"
+    ],
+    "references": []
   }
 }

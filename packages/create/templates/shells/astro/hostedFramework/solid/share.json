@@ -13,6 +13,9 @@
     "eslint-plugin-jsx-a11y-x",
     "eslint-plugin-solid"
   ],
+  "scripts": {
+    "typecheck": "astro sync && astro check"
+  },
   "framework": "solid",
   "eslint": {
     "islands": [

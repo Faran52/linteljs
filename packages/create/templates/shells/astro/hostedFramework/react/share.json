@@ -17,6 +17,9 @@
     "eslint-plugin-react-hooks",
     "oxc-transform-react"
   ],
+  "scripts": {
+    "typecheck": "astro sync && astro check"
+  },
   "framework": "react",
   "eslint": {
     "islands": [

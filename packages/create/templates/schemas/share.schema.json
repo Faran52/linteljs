@@ -184,6 +184,11 @@
         "extends": { "type": "string", "minLength": 1 },
         "include": { "$ref": "#/$defs/globs" },
         "exclude": { "$ref": "#/$defs/globs" },
+        "references": {
+          "description": "Always empty: with the key there, svelte-check passes a project that has no component yet.",
+          "type": "array",
+          "maxItems": 0
+        },
         "compilerOptions": {
           "type": "object",
           "additionalProperties": {

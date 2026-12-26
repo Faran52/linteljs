@@ -17,6 +17,9 @@
     "eslint-plugin-react-hooks",
     "oxc-transform-react"
   ],
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
   "framework": "react",
   "eslint": {
     "islands": [

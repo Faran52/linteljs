@@ -1,6 +1,9 @@
 {
   "$schema": "../../../../schemas/share.schema.json",
   "layers": [],
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
   "framework": "none",
   "eslint": {
     "naming": {

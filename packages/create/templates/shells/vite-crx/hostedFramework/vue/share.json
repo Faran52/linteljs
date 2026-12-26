@@ -18,6 +18,9 @@
   "allowBuilds": [
     "vue-demi"
   ],
+  "scripts": {
+    "typecheck": "vue-tsc --noEmit"
+  },
   "framework": "vue",
   "eslint": {
     "islands": [
@@ -27,5 +30,10 @@
       "src/**/*.vue": "!([a-z]*[A-Z]*)",
       "src/**/!(*.d|*.test|*.spec|*.styles).ts": "CAMEL_CASE"
     }
+  },
+  "tsconfig": {
+    "include": [
+      "**/*.vue"
+    ]
   }
 }

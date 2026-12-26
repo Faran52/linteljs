@@ -1674,6 +1674,99 @@ it.each([
   expect(surfacePages).toEqual(pages);
 });
 
+const SVELTE_CHECK = 'svelte-check --tsconfig ./tsconfig.json --fail-on-warnings';
+
+it.each([
+  [
+    'vite-crx',
+    'none',
+    'tsc --noEmit',
+    undefined,
+  ],
+  [
+    'vite-crx',
+    'react',
+    'tsc --noEmit',
+    undefined,
+  ],
+  [
+    'vite-crx',
+    'solid',
+    'tsc --noEmit',
+    undefined,
+  ],
+  [
+    'vite-crx',
+    'svelte',
+    SVELTE_CHECK,
+    '**/*.svelte',
+  ],
+  [
+    'vite-crx',
+    'vue',
+    'vue-tsc --noEmit',
+    '**/*.vue',
+  ],
+  [
+    'astro',
+    'none',
+    'astro sync && astro check',
+    undefined,
+  ],
+  [
+    'astro',
+    'react',
+    'astro sync && astro check',
+    undefined,
+  ],
+  [
+    'astro',
+    'solid',
+    'astro sync && astro check',
+    undefined,
+  ],
+  [
+    'astro',
+    'svelte',
+    `astro sync && ${SVELTE_CHECK} && astro check`,
+    '**/*.svelte',
+  ],
+  [
+    'astro',
+    'vue',
+    'astro sync && vue-tsc --noEmit && astro check',
+    '**/*.vue',
+  ],
+])('typechecks the components %s hosts from %s', async (target, hostedFramework, typecheck, glob) => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, target);
+  const plan = plannedOf(questions, catalog, { target, hostedFramework }, 'demo-app');
+  const built = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const tree = ownTreeOf(built);
+  const packageJson = contentOf(tree, 'package.json');
+  const tsconfig = contentOf(tree, 'tsconfig.json');
+  const included = tsconfig
+    ?.match(/"(\*\*\/\*\.(?:svelte|vue))"/u)
+    ?.at(1);
+
+  expect(packageJson).toContain(`"typecheck": "${typecheck}"`);
+  expect(included).toBe(glob);
+});
+
+it('lets svelte-check pass an extension that has no component yet', async () => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-crx');
+  const plan = plannedOf(questions, catalog, {
+    target: 'vite-crx',
+    hostedFramework: 'svelte',
+  }, 'demo-app');
+  const built = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const tree = ownTreeOf(built);
+  const tsconfig = contentOf(tree, 'tsconfig.json');
+
+  expect(tsconfig).toContain('"references": []');
+});
+
 const CRX_ICONS = {
   16: 'icons/icon-16.png',
   32: 'icons/icon-32.png',

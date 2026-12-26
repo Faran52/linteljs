@@ -19,6 +19,9 @@
   "allowBuilds": [
     "vue-demi"
   ],
+  "scripts": {
+    "typecheck": "astro sync && vue-tsc --noEmit && astro check"
+  },
   "framework": "vue",
   "eslint": {
     "islands": [

@@ -12,6 +12,9 @@
     "eslint-plugin-jsx-a11y-x",
     "eslint-plugin-solid"
   ],
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
   "framework": "solid",
   "eslint": {
     "islands": [
