@@ -831,11 +831,24 @@ const DUPLICATE_CASES: [string, LinteljsOptions, string][] = [
     'src/components/ui/Widget.tsx',
   ],
   [
-    'astro with every island',
+    'astro with every island but solid',
     {
       framework: 'astro',
       islands: [
         'react',
+        'vue',
+        'svelte',
+        'angular',
+      ],
+      html: false,
+    },
+    'src/components/ui/Widget.tsx',
+  ],
+  [
+    'astro with every island but react',
+    {
+      framework: 'astro',
+      islands: [
         'vue',
         'solid',
         'svelte',

@@ -189,6 +189,21 @@ describe('checkOptions', () => {
     expectTypeOf<AstroAngular>().toExtend<LinteljsOptions>();
   });
 
+  it('refuses react beside solid among the islands, and takes either with others', () => {
+    expect(() => {
+      checkOptions({ framework: 'astro', islands: [
+        'solid',
+        'vue',
+        'react',
+      ] });
+    }).toThrow("@linteljs/eslint-config: islands cannot hold both 'react' and 'solid'");
+
+    expect(() => {
+      checkOptions({ framework: 'astro', islands: ['react', 'vue'] });
+      checkOptions({ framework: 'astro', islands: ['solid', 'vue'] });
+    }).not.toThrow();
+  });
+
   it.each<LinteljsOptions>([
     { framework: 'angular', html: true },
     { framework: 'analog', html: true },

@@ -135,6 +135,12 @@ export const checkOptions = (options: LinteljsOptions): void => {
     }
   }
 
+  // One wants props destructured and the other forbids it, in every `.tsx`.
+  if (islands?.includes('react') === true && islands.includes('solid')) {
+    throw new Error(`${ERROR_PREFIX} islands cannot hold both 'react' and 'solid': `
+      + '`@linteljs/prefer-destructured-props` and `solid/no-destructure` ask for opposite code in a .tsx.');
+  }
+
   if (options.html === true && hasAngular(options)) {
     throw new Error(`${ERROR_PREFIX} html cannot be true with Angular, which lints .html itself.`);
   }

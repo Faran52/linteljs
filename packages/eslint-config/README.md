@@ -83,7 +83,7 @@ inside a workspace gets the workspace's. Where no folder names one it is the one
 | Option | Effect |
 | --- | --- |
 | `framework` | `react`, `vue`, `solid`, `angular`, `svelte`, `next`, `nuxt`, `sveltekit`, `analog`, `expo`, `astro` or `vite-crx`, with its UI rules. `next` brings the React layer and `nuxt` the Vue layer under their own; `sveltekit` is the Svelte layer and `analog` the Angular one. `expo` is the React Native layer alone: React without the web accessibility preset. `astro` adds Astro rules for `.astro` templates and widens `base` to them. |
-| `islands` | The UI frameworks an `astro` project hosts (any of `react`, `vue`, `solid`, `svelte`, `angular`) or the one a `vite-crx` extension uses. Each adds its framework layer. Any other `framework` throws, as does a second `vite-crx` island or an `angular` one. |
+| `islands` | The UI frameworks an `astro` project hosts (any of `react`, `vue`, `solid`, `svelte`, `angular`) or the one a `vite-crx` extension uses. Each adds its framework layer. Any other `framework` throws, as does a second `vite-crx` island or an `angular` one, and `react` beside `solid`: `@linteljs/prefer-destructured-props` and `solid/no-destructure` ask for opposite code. |
 | `typescript` | The TypeScript layer, on by default. `false` turns it off for a JavaScript project. |
 | `testing` | `vitest` or `jest`: rules for `*.test.*` and `*.spec.*` files from the runner's plugin (React Native on `jest-expo`). |
 | `e2e` | `playwright`: Playwright rules for `*.e2e.*` files and anything under `e2e/`. |
