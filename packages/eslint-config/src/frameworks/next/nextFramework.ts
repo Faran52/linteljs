@@ -24,9 +24,14 @@ export const next = (): Layer => {
       rules: {
         ...nextPlugin.configs['core-web-vitals'].rules,
 
-        // `next/image` renders an `img`.
+        // `next/image` renders an `img`. The rest are the rule's defaults, which naming any element replaces.
         'jsx-a11y-x/alt-text': ['error', {
-          elements: ['img'],
+          elements: [
+            'img',
+            'object',
+            'area',
+            'input[type="image"]',
+          ],
           img: ['Image'],
         }],
       },

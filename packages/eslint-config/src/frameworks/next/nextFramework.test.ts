@@ -68,12 +68,16 @@ describe('next', () => {
     expect(ruleIds).toContain('jsx-a11y-x/aria-props');
   });
 
-  it('tells alt-text about next/image', () => {
-    const expected = ['error', {
-      elements: ['img'],
-      img: ['Image'],
-    }];
-    expect(next()[0]?.rules?.['jsx-a11y-x/alt-text']).toEqual(expected);
+  it.each([
+    '<Image src="/a.png" />',
+    '<area href="/a" />',
+    '<input type="image" src="/a.png" />',
+    '<object data="/a.svg" />',
+  ])('reports %s without a text alternative', async (element) => {
+    const code = `export const Page = () => {\n  return ${element};\n};\n`;
+    const ruleIds = await ruleIdsFor(composed(), code, 'src/app/page.tsx');
+
+    expect(ruleIds).toContain('jsx-a11y-x/alt-text');
   });
 
   it('registers only the next plugin', () => {
