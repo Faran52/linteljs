@@ -114,10 +114,12 @@ when a version's change lives in a sibling it is described there instead:
   `case` of its `switch`, both of which threw `ReferenceError`. It no longer asks for a block body in a StyleX
   dynamic style inside `stylex.create()`, which the compiler refuses, and a fix inside a converted function's
   body now lands in the same `--fix` run.
-- `prefer-arrow-functions` leaves three more functions alone: one that returns `never`, since TypeScript stops
+- `prefer-arrow-functions` leaves more functions alone: one that returns `never`, since TypeScript stops
   narrowing after a call to the arrow; the implementation of a mock (`vi.fn`, `jest.fn`, `mockImplementation`,
   `mockImplementationOnce`, `withImplementation`), since a mock called with `new` cannot construct an arrow; and
-  one that a class extends, or that sits in a variable called with `new` or read for its `prototype`.
+  one that a class extends, or that sits in a variable called with `new` or read for its `prototype`. Two more stay
+  as written: what a `vi.mock`, `vi.doMock`, `jest.mock` or `jest.doMock` factory returns, and a function tested
+  against with `instanceof`.
 - `prefer-async-await` no longer reports a chain in a block at the top level of a file, such as an `if` or
   `for` body, which no function encloses and so none could make async. It reports a rejection handler on an
   awaited or async-returned chain behind a type wrapper, such as `await (fetch(url).catch(handle) as Promise<Data>)`,

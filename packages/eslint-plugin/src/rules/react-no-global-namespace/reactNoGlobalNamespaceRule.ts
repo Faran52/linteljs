@@ -1,4 +1,9 @@
-import { getIndent, type Located } from '../../utils/layoutUtils.ts';
+import { topAnchorOf } from '../../utils/anchorUtils.ts';
+import {
+  getIndent,
+  lineTerminatorOf,
+  type Located,
+} from '../../utils/layoutUtils.ts';
 import {
   createRule,
   type Fixer,
@@ -226,10 +231,13 @@ export const reactNoGlobalNamespace = createRule('react-no-global-namespace', {
 
         // A second `import { ... } from 'react'` beside these is valid, which rewriting them into one is not.
         if (mergeable === undefined) {
-          const anchorRange = rangeOf(anchor);
+          const { position, isUnderHeader } = topAnchorOf(source, anchor);
+          const eol = lineTerminatorOf(source);
+          const indent = getIndent(source, anchor);
+          const gap = isUnderHeader ? `${eol}${indent}` : '';
           const importFix = fixer.insertTextBeforeRange(
-            anchorRange,
-            `import { ${specifiers} } from '${MODULE}';\n\n${getIndent(source, anchor)}`,
+            [position, position],
+            `${gap}import { ${specifiers} } from '${MODULE}';${eol}${eol}${indent}`,
           );
           const withNewImport = [importFix, ...replaced];
 

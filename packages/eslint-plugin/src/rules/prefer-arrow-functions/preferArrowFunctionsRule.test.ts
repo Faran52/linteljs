@@ -102,8 +102,19 @@ jsRuleTester.run('prefer-arrow-functions', preferArrowFunctions, {
     'const load = jest.fn(function () {\n  return { run: 1 };\n});',
     'Service.mockImplementationOnce(function () {\n  return { run: 1 };\n});',
     'function fakeService() {\n  return { run: 1 };\n}\n\nService.mockImplementation(fakeService);',
+    "vi.mock('./api', () => {\n  return { Client: function () {} };\n});",
+    "jest.mock('./api', () => {\n  return function () {};\n});",
+    "vi.doMock('./api', () => {\n  function Client() {}\n\n  return { Client };\n});",
+    "vi.mock('./api', () => {\n  const Client = function () {};\n\n  return { Client };\n});",
+    'function Widget() {}\n\nconst isWidget = held instanceof Widget;',
+    'const Widget = function () {};\n\nconst isWidget = held instanceof Widget;',
   ],
   invalid: [
+    {
+      code: "vi.mock('./api', function () {\n  return { load() {} };\n});",
+      output: "vi.mock('./api', () => {\n  return { load: () => {} };\n});",
+      errors: [{ messageId: 'preferArrow' }, { messageId: 'preferArrow' }],
+    },
     {
       code: 'const greet = function () {\n  return 1;\n};\n\ngreet();\nregister(greet);',
       output: 'const greet = () => {\n  return 1;\n};\n\ngreet();\nregister(greet);',

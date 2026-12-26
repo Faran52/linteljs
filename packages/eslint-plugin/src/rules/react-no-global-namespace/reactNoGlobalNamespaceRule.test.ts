@@ -81,6 +81,33 @@ function build() {
     },
 
     {
+      code: '// @ts-expect-error: no types\nconst value: React.ReactNode = load();',
+      output: "import { type ReactNode } from 'react';\n\n// @ts-expect-error: no types\n"
+        + 'const value: ReactNode = load();',
+      errors: [{ messageId: 'globalNamespace' }],
+    },
+    {
+      code: '/** The page. */\nexport const value: React.ReactNode = null;',
+      output: "import { type ReactNode } from 'react';\n\n/** The page. */\nexport const value: ReactNode = null;",
+      errors: [{ messageId: 'globalNamespace' }],
+    },
+    {
+      code: '// @ts-check\nlet value: React.ReactNode;',
+      output: "// @ts-check\n\nimport { type ReactNode } from 'react';\n\nlet value: ReactNode;",
+      errors: [{ messageId: 'globalNamespace' }],
+    },
+    {
+      code: '// @ts-check\r\nlet value: React.ReactNode;',
+      output: "// @ts-check\r\n\r\nimport { type ReactNode } from 'react';\r\n\r\nlet value: ReactNode;",
+      errors: [{ messageId: 'globalNamespace' }],
+    },
+    {
+      code: "'use client'; // for the form\nlet value: React.ReactNode;",
+      output: "'use client'; // for the form\n\nimport { type ReactNode } from 'react';\n\nlet value: ReactNode;",
+      errors: [{ messageId: 'globalNamespace' }],
+    },
+
+    {
       code: "'use client';\n\ninterface Props { children?: React.ReactNode }",
       output: "'use client';\n\nimport { type ReactNode } from 'react';\n\ninterface Props { children?: ReactNode }",
       errors: [{ messageId: 'globalNamespace' }],
@@ -378,6 +405,14 @@ svelteRuleTester.run('react-no-global-namespace: svelte', reactNoGlobalNamespace
       filename: 'Probe.svelte',
       output: '<script lang="ts">\n  import { useState } from \'react\';\n\n  const state = useState(0);\n</script>\n\n'
         + '<p>{state}</p>\n',
+      errors: [{ messageId: 'globalNamespace' }],
+    },
+    {
+      code: '<script lang="ts">\n  // the state\n  const state = React.useState(0);\n'
+        + '</script>\n\n<p>{state}</p>\n',
+      filename: 'Probe.svelte',
+      output: '<script lang="ts">\n  import { useState } from \'react\';\n\n  // the state\n'
+        + '  const state = useState(0);\n</script>\n\n<p>{state}</p>\n',
       errors: [{ messageId: 'globalNamespace' }],
     },
     {

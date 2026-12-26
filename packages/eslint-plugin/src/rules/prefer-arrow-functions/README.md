@@ -151,8 +151,8 @@ class Row {
 }
 
 // something is done to the binding that only a `function` supports: called with
-// `new`, extended by a class, read for its `prototype`, or reassigned. A function
-// expression in a variable counts too
+// `new`, extended by a class, read for its `prototype`, tested against with
+// `instanceof`, or reassigned. A function expression in a variable counts too
 function Widget() {}
 
 const widget = new Widget();
@@ -173,6 +173,9 @@ Also left alone, for the same reason in each case:
 - a function handed to `vi.fn` or `jest.fn`, or to `mockImplementation`, `mockImplementationOnce` or
   `withImplementation` on any mock, inline or by name. The rule cannot tell whether the mock is ever called
   with `new`, so it never asks for an arrow there.
+- a function returned by the factory of `vi.mock`, `vi.doMock`, `jest.mock` or `jest.doMock`, or held by an object
+  it returns, inline or by name. It stands in for a module's export, which may be a class. A method converts, since
+  `new` refuses it already.
 - `export default function greet() {}`. There is no `export default const`, so the arrow would need
   a statement of its own and the export would have to be rewritten to name it, which is two edits to
   the module rather than one to the function. The anonymous form, `export default function () {}`,

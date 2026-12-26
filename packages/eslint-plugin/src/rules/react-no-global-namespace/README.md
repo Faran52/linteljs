@@ -85,7 +85,8 @@ not.
 
 A new statement goes after the directive prologue rather than at the top of the file. `'use client'`
 is a directive only while nothing precedes it, and an import above one leaves Next's compiler
-refusing the file.
+refusing the file. It also goes below a file's header, such as `// @ts-check` or a licence, and above the comments of
+the first statement, so a `// @ts-expect-error` keeps its line.
 
 Two cases report without a fix, both for the same reason: the name is taken and rewriting the member
 access would quietly mean something else.

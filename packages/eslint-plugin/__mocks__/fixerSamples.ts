@@ -77,6 +77,13 @@ export const FIXER_SAMPLES: FixerSample[] = [
     filename: 'panel.tsx',
   },
   {
+    // An import between the two would leave the error unexpected and the directive unused.
+    name: 'React global under a ts-expect-error',
+    code: '// @ts-expect-error: no types\nconst node: React.ReactNode = load();\nexport { node };\n',
+    typescript: true,
+    filename: 'widget.ts',
+  },
+  {
     // typescript-eslint gives every ExpressionStatement a `directive` key; the fix must not throw on it.
     name: 'React global in a file of expression statements',
     code: "React.createElement('div');\n",
@@ -778,6 +785,22 @@ export const FIXER_SAMPLES: FixerSample[] = [
       'const table = new Table();',
       'function track(id) { return id; }',
       'console.log(row, table);',
+      '',
+    ].join('\n'),
+  },
+  {
+    name: 'a class a mocked module exports',
+    code: [
+      "vi.mock('./client', () => {",
+      '  const Socket = function () {};',
+      '',
+      '  return {',
+      '    Client: function () {},',
+      '    Socket,',
+      '  };',
+      '});',
+      'const Row = function () {};',
+      'console.log(held instanceof Row);',
       '',
     ].join('\n'),
   },

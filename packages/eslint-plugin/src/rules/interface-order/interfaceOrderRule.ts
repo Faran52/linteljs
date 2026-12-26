@@ -1,3 +1,4 @@
+import { topAnchorOf } from '../../utils/anchorUtils.ts';
 import {
   adjacentPairs,
   getIndent,
@@ -12,7 +13,6 @@ import {
   isDirective,
   mustFind,
   optionsOf,
-  type Ranged,
   rangeOf,
   type RuleNode,
   type SourceCode,
@@ -46,17 +46,7 @@ interface Neighbours {
   next: ProgramEntry | undefined;
 }
 
-interface TopAnchor {
-  position: number;
-  isUnderHeader: boolean;
-}
-
 type CommentToken = ReturnType<SourceCode['getCommentsBefore']>[number];
-
-// `ClassDeclaration.decorators` is absent from ESLint's ESTree types.
-interface Decorated {
-  decorators: Ranged[];
-}
 
 interface InterfaceOrderOptions {
   trimBlankLines: boolean;
@@ -64,13 +54,6 @@ interface InterfaceOrderOptions {
 
 // An editor leaves this in a blank line, and a move would carry it along. The lookahead keeps a CRLF line ending.
 const WHITESPACE_LINE = /^[\t ]+(?=\r?$)/u;
-
-// Each of these acts from the top of the file, or on every line below it.
-const FILE_DIRECTIVE = /^\s*(?:@ts-(?:no)?check\b|eslint-(?:disable|enable)(?:\s|$))|^\/\s*<|@(?:jest-|jsx|vitest-)/u;
-
-const FILE_TAG = /@(?:copyright|file|fileoverview|licen[cs]e|module|packageDocumentation|preserve)\b/iu;
-
-const LICENCE = /copyright\s+(?:\(c\)|©|\d)|SPDX-License-Identifier/iu;
 
 // What a line break alone does not separate from the statement above.
 const CONTINUES_STATEMENT = /^(?:[(/[`]|[+\-<]$)/u;
@@ -93,28 +76,6 @@ const isTypeDeclaration = (node: ProgramEntry): boolean => {
   }
 
   return false;
-};
-
-const hasDecorators = (node: object): node is Decorated => {
-  return 'decorators' in node;
-};
-
-// A decorator written before `export` sits outside the export's range, and text inserted there detaches it.
-const decoratorsOf = (statement: ProgramEntry): Ranged[] => {
-  if (!('declaration' in statement) || !statement.declaration || !hasDecorators(statement.declaration)) {
-    return [];
-  }
-
-  return statement.declaration.decorators;
-};
-
-const statementStartOf = (statement: ProgramEntry): number => {
-  const starts = [statement, ...decoratorsOf(statement)]
-    .map((located) => {
-      return rangeOf(located)[0];
-    });
-
-  return Math.min(...starts);
 };
 
 const findHeaderEndIndex = (body: ProgramEntry[]): number => {
@@ -235,58 +196,6 @@ const cutsFor = (sourceCode: SourceCode, body: ProgramEntry[], firstRuntimeIndex
   }
 
   return cuts;
-};
-
-// A blank line, or the markup between two scripts.
-const isDetached = (sourceCode: SourceCode, comment: Ranged, next: Ranged): boolean => {
-  const gap = sourceCode.text.slice(rangeOf(comment)[1], rangeOf(next)[0]);
-
-  return /\n\s*\n|\S/u.test(gap);
-};
-
-// Below what heads the file, above the comments of the first statement.
-const topAnchorOf = (sourceCode: SourceCode, first: ProgramEntry): TopAnchor => {
-  const firstStart = statementStartOf(first);
-  const firstToken = mustFind(sourceCode.getTokenByRangeStart(firstStart));
-  const leading = sourceCode.getCommentsBefore(firstToken);
-  const stops = [...leading, firstToken];
-  const licenceIndex = leading
-    .findIndex(({ value }) => {
-      return value.startsWith('!') || FILE_TAG.test(value) || LICENCE.test(value);
-    });
-
-  // A licence in `//` lines runs to the last of them.
-  const isLicence = (index: number): boolean => {
-    if (licenceIndex === -1 || index <= licenceIndex) {
-      return index === licenceIndex;
-    }
-
-    return leading
-      .slice(licenceIndex, index + 1)
-      .every(({ type }) => {
-        return type === 'Line';
-      });
-  };
-
-  const headerIndex = leading
-    .findLastIndex((comment, index) => {
-      const type: string = comment.type;
-      const below = mustFind(stops[index + 1]);
-
-      return type === 'Shebang'
-        || FILE_DIRECTIVE.test(comment.value)
-        || isLicence(index)
-        || isDetached(sourceCode, comment, below);
-    });
-  const header = leading[headerIndex];
-  const firstOwned = mustFind(stops[headerIndex + 1]);
-
-  const anchor: TopAnchor = {
-    position: rangeOf(firstOwned)[0],
-    isUnderHeader: header !== undefined && !isDetached(sourceCode, header, firstOwned),
-  };
-
-  return anchor;
 };
 
 // Between two statements, anything but comments and whitespace is markup.

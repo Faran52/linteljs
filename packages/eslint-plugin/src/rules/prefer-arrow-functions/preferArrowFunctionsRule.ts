@@ -16,7 +16,7 @@ import {
 } from './utils/safetyUtils.ts';
 import {
   isClassUse,
-  isMockImplementation,
+  isMockValue,
 } from './utils/usageUtils.ts';
 import {
   type FunctionLike,
@@ -365,6 +365,11 @@ export const preferArrowFunctions = createRule('prefer-arrow-functions', {
         const arrow = writeArrowFunction(sourceCode, fn, isTsx);
 
         if (!property.method) {
+          // A method cannot be constructed to begin with, so only this form is held back.
+          if (isMockValue(fn)) {
+            return;
+          }
+
           reportFix(fn, 'preferArrow', arrow);
           return;
         }
@@ -377,7 +382,7 @@ export const preferArrowFunctions = createRule('prefer-arrow-functions', {
 
       'FunctionExpression[parent.type!=/^(Property|MethodDefinition|PropertyDefinition|ClassProperty)$/]:exit':
         (fn: FunctionLike) => {
-          if (sitsInUnsafePosition(sourceCode, fn) || referencesOwnName(fn) || isMockImplementation(fn)) {
+          if (sitsInUnsafePosition(sourceCode, fn) || referencesOwnName(fn) || isMockValue(fn)) {
             return;
           }
 

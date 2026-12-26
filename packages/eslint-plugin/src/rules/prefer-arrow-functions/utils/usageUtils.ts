@@ -1,5 +1,7 @@
 import {
+  FUNCTION_TYPES,
   isIdentifierNamed,
+  type MemberExpressionNode,
   mustFind,
   type RuleNode,
 } from '../../../utils/ruleUtils.ts';
@@ -16,6 +18,8 @@ const IMPLEMENTATION_SETTERS = new Set([
   'withImplementation',
 ]);
 
+const FACTORY_SETTERS = new Set(['doMock', 'mock']);
+
 const TYPE_WRAPPERS = new Set([
   'TSAsExpression',
   'TSNonNullExpression',
@@ -23,8 +27,63 @@ const TYPE_WRAPPERS = new Set([
   'TSTypeAssertion',
 ]);
 
+// What the returned value of a factory may sit in.
+const RESULT_WRAPPERS = new Set([
+  ...TYPE_WRAPPERS,
+  'ObjectExpression',
+  'Property',
+]);
+
+const isMockObject = (object: MemberExpressionNode['object']): boolean => {
+  return object.type === 'Identifier' && MOCK_OBJECTS.has(object.name);
+};
+
+const isMockFactory = (fn: RuleNode): boolean => {
+  const { parent } = fn;
+
+  if (parent?.type !== 'CallExpression' || parent.callee.type !== 'MemberExpression') {
+    return false;
+  }
+
+  const [, factory]: object[] = parent.arguments;
+
+  const { object, property } = parent.callee;
+
+  if (factory !== fn || property.type !== 'Identifier') {
+    return false;
+  }
+
+  return FACTORY_SETTERS.has(property.name) && isMockObject(object);
+};
+
+// What a `vi.mock` factory returns, or a property of it: the module's own code may call it with `new`.
+const isMockedExport = (node: RuleNode): boolean => {
+  let parent = mustFind(node.parent);
+
+  while (RESULT_WRAPPERS.has(parent.type)) {
+    parent = mustFind(parent.parent);
+  }
+
+  if (parent.type === 'ArrowFunctionExpression') {
+    return isMockFactory(parent);
+  }
+
+  if (parent.type !== 'ReturnStatement') {
+    return false;
+  }
+
+  let enclosing: RuleNode = parent;
+
+  // A script may return from its top level.
+  while (enclosing.type !== 'Program' && !FUNCTION_TYPES.has(enclosing.type)) {
+    enclosing = mustFind(enclosing.parent);
+  }
+
+  return isMockFactory(enclosing);
+};
+
 // A mock called with `new` constructs its implementation, and nothing at the mock says whether one is.
-export const isMockImplementation = (node: RuleNode): boolean => {
+const isMockImplementation = (node: RuleNode): boolean => {
   const parent = mustFind(node.parent);
 
   if (parent.type !== 'CallExpression' || parent.callee.type !== 'MemberExpression') {
@@ -41,7 +100,11 @@ export const isMockImplementation = (node: RuleNode): boolean => {
   }
 
   return IMPLEMENTATION_SETTERS.has(property.name)
-    || (property.name === 'fn' && object.type === 'Identifier' && MOCK_OBJECTS.has(object.name));
+    || (property.name === 'fn' && isMockObject(object));
+};
+
+export const isMockValue = (node: RuleNode): boolean => {
+  return isMockImplementation(node) || isMockedExport(node);
 };
 
 // An arrow has no `prototype` and cannot be constructed.
@@ -69,7 +132,9 @@ export const isClassUse = (identifier: RuleNode): boolean => {
 
     case 'MemberExpression':
       return parent.property !== used && isIdentifierNamed(parent.property, 'prototype');
+    case 'BinaryExpression':
+      return parent.operator === 'instanceof' && parent.right === used;
     default:
-      return isMockImplementation(node);
+      return isMockValue(node);
   }
 };
