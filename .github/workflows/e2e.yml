@@ -99,3 +99,116 @@ jobs:
           path: .e2e/logs/
           include-hidden-files: true
           retention-days: 7
+
+  # A created Expo app, built for release and run: Arabic mirrors its layout, and a cold start keeps it.
+  expo-android:
+    name: a created Expo app turns right to left on an Android emulator
+    if: inputs.target == '' || inputs.target == 'expo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      MAESTRO_CLI_NO_ANALYTICS: '1'
+      # Milliseconds. The default is short for a runner's first simulator launch.
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: '300000'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/maestro
+
+      - run: pnpm expo-rtl "$RUNNER_TEMP/rtl"
+
+      - name: read the app's identifier
+        working-directory: ${{ runner.temp }}/rtl/shop/apps/shop
+        run: |
+          app_id=$(pnpm exec expo config --json | jq --exit-status --raw-output .android.package)
+          echo "APP_ID=$app_id" >> "$GITHUB_ENV"
+
+      # Before the emulator starts, which would share the runner's memory. The template signs a release with its debug key.
+      - name: build the release app
+        working-directory: ${{ runner.temp }}/rtl/shop/apps/shop
+        run: |
+          pnpm exec expo prebuild --no-install --platform android
+          ./android/gradlew --project-dir android :app:assembleRelease -PreactNativeArchitectures=x86_64
+
+      # Without it the emulator has no hardware acceleration.
+      - name: open KVM to the runner's user
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: choose Arabic in the running app
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          cores: 4
+          ram-size: 4096M
+          # Each line runs in a shell of its own.
+          script: |
+            adb shell settings put global hide_error_dialogs 1
+            adb install "$RUNNER_TEMP/rtl/shop/apps/shop/android/app/build/outputs/apk/release/app-release.apk"
+            maestro test -e APP_ID="$APP_ID" --test-output-dir "$RUNNER_TEMP/maestro-output" scripts/expo-rtl/rtl.flow.yaml
+
+      - if: '!cancelled()'
+        uses: actions/upload-artifact@v7
+        with:
+          name: expo-rtl-android
+          path: |
+            .e2e/logs/
+            ${{ runner.temp }}/maestro-output/
+          include-hidden-files: true
+          retention-days: 7
+
+  expo-ios:
+    name: a created Expo app turns right to left on an iOS simulator
+    if: inputs.target == '' || inputs.target == 'expo'
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      MAESTRO_CLI_NO_ANALYTICS: '1'
+      # Milliseconds. The default is short for a runner's first simulator launch.
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: '300000'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/maestro
+
+      - run: pnpm expo-rtl "$RUNNER_TEMP/rtl"
+
+      - name: read the app's identifier
+        working-directory: ${{ runner.temp }}/rtl/shop/apps/shop
+        run: |
+          app_id=$(pnpm exec expo config --json | jq --exit-status --raw-output .ios.bundleIdentifier)
+          echo "APP_ID=$app_id" >> "$GITHUB_ENV"
+
+      - name: start a simulator
+        run: |
+          udid=$(xcrun simctl list devices available --json \
+            | jq --raw-output '[.devices[][] | select(.name | startswith("iPhone"))][-1].udid')
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid"
+          echo "SIMULATOR=$udid" >> "$GITHUB_ENV"
+
+      - name: build the release app and install it
+        working-directory: ${{ runner.temp }}/rtl/shop/apps/shop
+        run: |
+          # Expo writes a marker there and does not make the directory.
+          mkdir -p ~/.expo
+          pnpm exec expo run:ios --configuration Release --no-bundler --device "$SIMULATOR"
+
+      - name: choose Arabic in the running app
+        run: maestro --device "$SIMULATOR" test -e APP_ID="$APP_ID" --test-output-dir "$RUNNER_TEMP/maestro-output" scripts/expo-rtl/rtl.flow.yaml
+
+      - if: '!cancelled()'
+        uses: actions/upload-artifact@v7
+        with:
+          name: expo-rtl-ios
+          path: |
+            .e2e/logs/
+            ${{ runner.temp }}/maestro-output/
+          include-hidden-files: true
+          retention-days: 7

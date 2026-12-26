@@ -1359,7 +1359,7 @@ then installs, lints, checks and builds them. It never runs on a pull request or
 - `expo-doctor` only warns, since an Expo SDK patch days old turns it red.
 - An Expo case with languages ends in `expo prebuild`, and the languages and direction keys of both native projects
   are read against its answers.
-- `expo-rtl.yml` runs weekly and by hand: it builds one Expo project for release and drives it with Maestro on an iOS
+- Two jobs in `e2e.yml` build one Expo project for release and drive it with Maestro on an iOS
   simulator and an Android emulator, since only a running app shows that Arabic mirrors the layout and stays so.
 
 ### The coverage badge is CI's own number

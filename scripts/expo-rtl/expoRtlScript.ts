@@ -1,4 +1,4 @@
-// Creates the Expo project that `.github/workflows/expo-rtl.yml` builds and runs, at the path given. Cloud CI only.
+// Creates the Expo project that `.github/workflows/e2e.yml` builds and runs, at the path given. Cloud CI only.
 import { mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import process, { argv, env } from 'node:process';
@@ -30,7 +30,7 @@ if (parent === undefined) {
 }
 
 if (CI === undefined || userAgent === undefined) {
-  throw new Error('The expo-rtl run is cloud CI only: `gh workflow run expo-rtl.yml`.');
+  throw new Error('The expo-rtl run is cloud CI only: `gh workflow run e2e.yml -f target=expo`.');
 }
 
 rmSync(RUN_DIR, {
