@@ -65,7 +65,7 @@ export const kindOf = (answers: Answered): 'package' | 'app' => {
   return shellRulesOf(answers).library ? 'package' : 'app';
 };
 
-const rulesOf = (answers: Answered, monorepo: boolean): Rule[] => {
+const rulesOf = (answers: Answered): Rule[] => {
   const {
     label,
     library,
@@ -93,19 +93,18 @@ const rulesOf = (answers: Answered, monorepo: boolean): Rule[] => {
 
       return rule;
     });
-  // Their text differs by framework, so a monorepo keeps a copy each, and one project has the name it keeps at two.
-  const suffix = monorepo ? `.${label}` : '';
   const rules: Rule[] = [
     {
       name: 'type-standards.md',
       fragments: ['type-standards.md', ...relaxed],
     },
+    // Their text differs by framework, so each framework has a copy.
     {
-      name: `repo-structure${suffix}.md`,
+      name: `repo-structure.${label}.md`,
       fragments: [`repo-structure.${label}.md`, ...(library ? [] : ['repo-structure.standard.md'])],
     },
     {
-      name: `testing${suffix}.md`,
+      name: `testing.${label}.md`,
       fragments: [`testing.${label}.md`, 'testing.standard.md'],
     },
     ...plain,
@@ -118,7 +117,7 @@ export const ruleGroupsOf = (projects: readonly RuleProject[]): RuleGroup[] => {
   const groups = new Map<string, RuleGroup>();
 
   for (const project of projects) {
-    for (const rule of rulesOf(project.answers, project.dir !== '.')) {
+    for (const rule of rulesOf(project.answers)) {
       const known = groups.get(rule.name);
 
       if (known === undefined) {

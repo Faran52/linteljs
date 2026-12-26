@@ -7,7 +7,6 @@ import type {
   Form,
   HostedFramework,
   Language,
-  Layout,
   Library,
   Mocking,
   PackageManager,
@@ -53,15 +52,13 @@ export interface Answers {
   typeSafety: TypeSafety;
   agents: Agent[];
   plugins: Plugin[];
-  layout: Layout;
   // One manifest each: Chrome rejects `browser_specific_settings` and AMO requires it.
   browsers?: Browser[];
 }
 
 // Asked or recorded once for the whole repository; every other answer is a project's own.
 export type WorkspaceKey
-  = 'layout'
-    | 'packageManager'
+  = 'packageManager'
     | 'packageManagerVersion'
     | 'nodeVersion'
     | 'typeSafety'
@@ -70,9 +67,8 @@ export type WorkspaceKey
 
 export type WorkspaceAnswers = Pick<Answers, WorkspaceKey>;
 
-// `name` is required in a monorepo's config.
 export interface ProjectConfig extends Omit<Answers, WorkspaceKey> {
-  name?: string;
+  name: string;
 }
 
 export interface Host {
@@ -172,7 +168,6 @@ export type {
   Form,
   HostedFramework,
   Language,
-  Layout,
   Library,
   Mocking,
   PackageManager,

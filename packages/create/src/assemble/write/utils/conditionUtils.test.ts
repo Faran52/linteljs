@@ -333,7 +333,7 @@ describe('forProjects', () => {
       false,
     ],
   ])('reads %s from %o as %s', (condition, answers, held) => {
-    const lines = linesOf(['a', `b <!-- when ${condition} -->`], [projectOf('.', answers)]);
+    const lines = linesOf(['a', `b <!-- when ${condition} -->`], [projectOf('apps/web', answers)]);
 
     const expected = held ? ['a', 'b'] : ['a'];
 

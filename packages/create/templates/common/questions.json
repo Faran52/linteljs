@@ -139,25 +139,6 @@
     }
   },
   {
-    "key": "layout",
-    "type": "Layout",
-    "flag": "layout",
-    "prompt": "Repository layout",
-    "kind": "choice",
-    "scope": "workspace",
-    "default": "single",
-    "values": {
-      "single": {
-        "label": "Single repo",
-        "hint": "One package at the root"
-      },
-      "monorepo": {
-        "label": "Monorepo",
-        "hint": "Workspaces: the apps in apps/, packages in packages/"
-      }
-    }
-  },
-  {
     "key": "packageManager",
     "type": "PackageManager",
     "description": "The package manager that ran create, recorded so sync names the same one in the install it prints.",

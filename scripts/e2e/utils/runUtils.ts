@@ -172,7 +172,7 @@ const gatePassed = async (caseRun: CaseRun, dirs: readonly string[]): Promise<vo
 
   await expectUnchanged(caseRun, 'lint:fix');
 
-  // The last is the root where there is one, and its `check` runs every project's.
+  // The last is the root, whose `check` runs every project's, or the one project added.
   const checked = dirs.slice(-1);
 
   for (const dir of checked) {

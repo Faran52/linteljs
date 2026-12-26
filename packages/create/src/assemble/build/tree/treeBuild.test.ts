@@ -19,7 +19,7 @@ import {
 } from 'vitest';
 
 import { type Host } from '@config/types';
-import { type Layout, QUESTIONS as VOCABULARY } from '@config/vocabulary';
+import { QUESTIONS as VOCABULARY } from '@config/vocabulary';
 
 import { type Content, textOf } from '@utils/contentUtils';
 import {
@@ -213,18 +213,17 @@ const HOST: RawAnswers['host'] = {
 
 const RECORD = '{\n  "recorded": true\n}\n';
 
-const craftedOf = (shell: string, answers: Answered, layout: Layout = 'monorepo'): Plan => {
+const craftedOf = (shell: string, answers: Answered): Plan => {
   const plan: Plan = {
     workspace: {
       name: 'demo-app',
       packageName: 'demo-app',
-      layout,
       ...HOST,
     },
     projects: [
       {
         name: 'demo-app',
-        dir: layout === 'single' ? '.' : 'apps/demo-app',
+        dir: 'apps/demo-app',
         shell,
         answers,
       },
@@ -254,7 +253,8 @@ const plannedOf = (
   });
 };
 
-const PACKAGES = "packages:\n  - 'apps/*'\n  - 'packages/*'\n\n";
+// The crafted shells install nothing, so the catalog is empty.
+const PACKAGES = "packages:\n  - 'apps/*'\n  - 'packages/*'\n\ncatalog:\n\n";
 
 const RELEASE_AGE = "minimumReleaseAge: 2880\nminimumReleaseAgeExclude:\n  - '@linteljs/*'\n";
 
@@ -479,7 +479,7 @@ describe('treeBuild on a crafted shell', () => {
     ]);
   });
 
-  it.each<Layout>(['single', 'monorepo'])('carries the images of a %s tree as their bytes', async (layout) => {
+  it('carries the images as their bytes', async () => {
     const bytes = Buffer.from([
       0x89,
       0x50,
@@ -492,7 +492,7 @@ describe('treeBuild on a crafted shell', () => {
       target: 'demo',
       styling: 'extra',
       testing: 'vitest',
-    }, layout), RECORD);
+    }), RECORD);
     const images = tree.writes
       .filter(({ path }) => {
         return path.endsWith('.png');
@@ -653,89 +653,34 @@ describe('treeBuild on a crafted shell', () => {
     expect(built).toEqual(tree);
   });
 
-  it('moves a monorepo project\'s writes under its dir, the workspace and root package files at the root', async () => {
-    const answers: Answered = {
+  it('writes a project under its dir, and the workspace files alone at the root', async () => {
+    const tree = await treeBuild(root, QUESTIONS, craftedOf('demo', {
       target: 'demo',
       styling: 'extra',
       testing: 'vitest',
-    };
-    const single = craftedOf('demo', answers, 'single');
-    const monorepo = craftedOf('demo', answers, 'monorepo');
-    const plain = await treeBuild(root, QUESTIONS, single, RECORD);
-    const moved = await treeBuild(root, QUESTIONS, monorepo, RECORD);
-
-    const isWorkspaceFile = ({ path }: TreeWrite): boolean => {
-      return path === 'pnpm-workspace.yaml';
-    };
-
-    const isRecord = ({ path }: TreeWrite): boolean => {
-      return path === 'linteljs.config.json';
-    };
-
-    const isExtensions = ({ path }: TreeWrite): boolean => {
-      return path === '.vscode/extensions.json';
-    };
-
-    const isReadme = ({ path }: TreeWrite): boolean => {
-      return path === 'README.md';
-    };
-
-    const isAlone = (write: TreeWrite): boolean => {
-      return isWorkspaceFile(write) || isRecord(write) || isReadme(write) || isExtensions(write);
-    };
-
-    const isRootFile = (write: TreeWrite): boolean => {
-      return isAlone(write) || write.path === 'package.json';
-    };
-
-    const expected = plain.writes
-      .filter((write) => {
-        return !isAlone(write);
+    }), RECORD);
+    const rootPaths = tree.writes
+      .map(({ path }) => {
+        return path;
       })
-      .map((write) => {
-        const content = write.path === 'package.json' ? MEMBER_PACKAGE_JSON : write.content;
-        const prefixed: TreeWrite = {
-          ...write,
-          path: `apps/demo-app/${write.path}`,
-          content,
-        };
-
-        return prefixed;
+      .filter((path) => {
+        return !path.startsWith('apps/demo-app/');
       });
-    const movedRest = moved.writes
-      .filter((write) => {
-        return !isRootFile(write);
-      });
-    const plainWorkspace = contentOf(plain, 'pnpm-workspace.yaml');
-    const movedWorkspace = contentOf(moved, 'pnpm-workspace.yaml');
-    const expectedWorkspace = `${PACKAGES}${RELEASE_AGE}`;
-    const rootPackageJson = contentOf(moved, 'package.json');
 
-    expect(movedRest).toEqual(expected);
-    expect(plainWorkspace).toBe(RELEASE_AGE);
-    expect(movedWorkspace).toBe(expectedWorkspace);
-    expect(rootPackageJson).toBe(PACKAGE_JSON);
-    const [plainProject] = plain.projects;
-    const [movedProject] = moved.projects;
+    expect(tree.projects[0]?.dir).toBe('apps/demo-app');
 
-    expect(plainProject?.dir).toBe('.');
-
-    expect(movedProject).toEqual({
-      ...plainProject,
-      dir: 'apps/demo-app',
-    });
+    expect(rootPaths).toEqual([
+      'package.json',
+      'pnpm-workspace.yaml',
+      'linteljs.config.json',
+      '.vscode/extensions.json',
+      'README.md',
+    ]);
   });
 
-  it('records the config at the root of a single tree and at the workspace root of a monorepo', async () => {
-    const single = craftedOf('bare', { target: 'bare' }, 'single');
-    const monorepo = craftedOf('bare', { target: 'bare' }, 'monorepo');
-    const plain = await treeBuild(root, QUESTIONS, single, RECORD);
-    const moved = await treeBuild(root, QUESTIONS, monorepo, RECORD);
-    const plainRecord = plain.writes
-      .find(({ path }) => {
-        return path === 'linteljs.config.json';
-      });
-    const movedRecords = moved.writes
+  it('records the config once, at the root', async () => {
+    const tree = await treeBuild(root, QUESTIONS, craftedOf('bare', { target: 'bare' }), RECORD);
+    const records = tree.writes
       .filter(({ path }) => {
         return path.endsWith('linteljs.config.json');
       });
@@ -745,8 +690,7 @@ describe('treeBuild on a crafted shell', () => {
       source: 'choices/record/config',
     };
 
-    expect(plainRecord).toEqual(expected);
-    expect(movedRecords).toEqual([expected]);
+    expect(records).toEqual([expected]);
   });
 
   it('reads every file through the reader it is given', async () => {
@@ -1918,31 +1862,29 @@ it('places the project folder in every tree, its suites and what the tarball lea
   expect(leftOut).toEqual([]);
 });
 
-const typeSafetyTreeOf = async (typeSafety: string, layout: string): Promise<Tree> => {
+const typeSafetyTreeOf = async (typeSafety: string): Promise<Tree> => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
   const plan = plannedOf(questions, catalog, {
     target: 'vite-react',
-    layout,
     typeSafety,
   }, 'demo-app');
 
   return await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
 };
 
-describe.each([
-  ['single', 'src/typings/customTypes.d.ts'],
-  ['monorepo', 'apps/demo-app/src/typings/customTypes.d.ts'],
-])('the type safety answer in a %s tree', (layout, typesPath) => {
+describe('the type safety answer', () => {
+  const typesPath = 'apps/demo-app/src/typings/customTypes.d.ts';
+
   it('ships the custom types with relaxed', async () => {
-    const tree = await typeSafetyTreeOf('relaxed', layout);
+    const tree = await typeSafetyTreeOf('relaxed');
     const customTypes = contentOf(tree, typesPath);
 
     expect(customTypes).toContain('namespace CustomTypes');
   });
 
   it('leaves the editor config beside the custom types out', async () => {
-    const tree = await typeSafetyTreeOf('relaxed', layout);
+    const tree = await typeSafetyTreeOf('relaxed');
     const typings = tree.writes
       .map(({ path }) => {
         return path;
@@ -1955,7 +1897,7 @@ describe.each([
   });
 
   it('ships no custom types with strict', async () => {
-    const tree = await typeSafetyTreeOf('strict', layout);
+    const tree = await typeSafetyTreeOf('strict');
     const typings = tree.writes
       .filter(({ path }) => {
         return path.endsWith('customTypes.d.ts');
@@ -1965,31 +1907,28 @@ describe.each([
   });
 
   it.each(['strict', 'relaxed'])('sets the checker to the %s floor', async (typeSafety) => {
-    const tree = await typeSafetyTreeOf(typeSafety, layout);
+    const tree = await typeSafetyTreeOf(typeSafety);
     const checker = contentOf(tree, 'scripts/checkBannedPatterns.ts');
 
     expect(checker).toContain(`const TYPE_SAFETY: TypeSafety = '${typeSafety}';`);
   });
 
   it.each(['strict', 'relaxed'])('ships the project plugins with %s', async (typeSafety) => {
-    const tree = await typeSafetyTreeOf(typeSafety, layout);
+    const tree = await typeSafetyTreeOf(typeSafety);
     const hooks = contentOf(tree, 'plugins/linteljs/hooks/hooks.json');
 
     expect(hooks).toBeDefined();
   });
 });
 
-const configTreeOf = async (layout: string): Promise<[Tree, string]> => {
+const configTreeOf = async (): Promise<[Tree, string]> => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
   const raw: RawAnswers = {
     directory: 'demo-app',
     projects: [
       {
-        answered: {
-          target: 'vite-react',
-          layout,
-        },
+        answered: { target: 'vite-react' },
       },
     ],
     host: HOST,
@@ -2007,15 +1946,8 @@ const configTreeOf = async (layout: string): Promise<[Tree, string]> => {
   return recorded;
 };
 
-it('records the plan\'s config at the root of a single tree', async () => {
-  const [tree, record] = await configTreeOf('single');
-  const content = contentOf(tree, 'linteljs.config.json');
-
-  expect(content).toBe(record);
-});
-
-it('records the plan\'s config at the workspace root of a monorepo, not in the project dir', async () => {
-  const [tree, record] = await configTreeOf('monorepo');
+it('records the plan\'s config at the root, not in the project dir', async () => {
+  const [tree, record] = await configTreeOf();
   const content = contentOf(tree, 'linteljs.config.json');
   const inProject = contentOf(tree, 'apps/demo-app/linteljs.config.json');
 
@@ -2058,30 +1990,8 @@ describe('the files an agent reads', () => {
 
   const REFERENCES = 'plugins/linteljs/skills/linteljs/references';
 
-  it('sit at the root of a single project', async () => {
-    const tree = await agentTreeOf('vite-react', {
-      layout: 'single',
-      agents: ['codex'],
-    });
-    const paths = agentPathsOf(tree);
-    const agentsMd = contentOf(tree, 'AGENTS.md');
-
-    expect(paths).toStrictEqual([
-      `${REFERENCES}/type-standards.md`,
-      `${REFERENCES}/repo-structure.md`,
-      `${REFERENCES}/testing.md`,
-      `${REFERENCES}/react-state.md`,
-      `${REFERENCES}/hooks-order.md`,
-      'AGENTS.md',
-    ]);
-
-    expect(agentsMd).toContain('- Run `pnpm check` before');
-    expect(agentsMd).toContain('- Run `pnpm lint:fix`,');
-  });
-
-  it('sit at the root of a monorepo, with the project\'s facts in its dir', async () => {
+  it('sit at the root, with the project\'s facts in its dir', async () => {
     const tree = await agentTreeOf('nuxt', {
-      layout: 'monorepo',
       agents: ['claude-code'],
     });
     const paths = agentPathsOf(tree);
@@ -2099,6 +2009,8 @@ describe('the files an agent reads', () => {
       'apps/demo-app/CLAUDE.md',
     ]);
 
+    expect(root).toContain('- Run `pnpm check` before');
+    expect(root).toContain('- Run `pnpm lint:fix`,');
     expect(root).toContain('- `apps/demo-app` - app, nuxt');
     expect(own).toContain('- `pnpm check` run here checks this project alone');
   });
@@ -2123,9 +2035,8 @@ describe('the files an agent reads', () => {
     expect(standard?.includes('plugins/linteljs')).toBe(isNamed);
   });
 
-  it.each(['single', 'monorepo'])('come with the plugin files of the one agent in a %s tree', async (layout) => {
+  it('come with the plugin files of the one agent', async () => {
     const tree = await agentTreeOf('vite-react', {
-      layout,
       agents: ['antigravity'],
     });
     const plugin = pluginPathsOf(tree)
@@ -2137,12 +2048,11 @@ describe('the files an agent reads', () => {
   });
 });
 
-it('writes a monorepo\'s tooling and workspace files at the root, the src and lint-staged in its dir', async () => {
+it('writes the tooling and workspace files at the root, the src and lint-staged in the project\'s dir', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
   const plan = plannedOf(questions, catalog, {
     target: 'vite-react',
-    layout: 'monorepo',
   }, 'demo-app');
   const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
   const paths = tree.writes
@@ -2189,12 +2099,11 @@ it('writes a monorepo\'s tooling and workspace files at the root, the src and li
   expect(rootGitignore).toMatch(/^node_modules\/\n/u);
 });
 
-it('writes a monorepo root\'s package.json and lint config from its share, the hooks off the project', async () => {
+it('writes the root\'s package.json and lint config from its share, the hooks off the project', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
   const plan = plannedOf(questions, catalog, {
     target: 'vite-react',
-    layout: 'monorepo',
   }, 'demo-app');
   const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
   const rootPackage = contentOf(tree, 'package.json');
@@ -2221,7 +2130,6 @@ const MANAGER_FILES = [
 const managerTreeOf = async (
   packageManager: Host['packageManager'],
   target: string,
-  layout: string,
 ): Promise<Tree> => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, target);
@@ -2232,7 +2140,6 @@ const managerTreeOf = async (
   };
   const plan = plannedOf(questions, catalog, {
     target,
-    layout,
   }, 'demo-app', host);
 
   return await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
@@ -2258,19 +2165,16 @@ const MANAGER_CASES: [Host['packageManager'], string[]][] = [
   ['npm', []],
 ];
 
-it.each(MANAGER_CASES)('writes only the %s files, at the root in either layout', async (manager, files) => {
-  const single = await managerTreeOf(manager, 'vite-react', 'single');
-  const monorepo = await managerTreeOf(manager, 'vite-react', 'monorepo');
-  const singlePaths = managerPathsOf(single);
-  const monorepoPaths = managerPathsOf(monorepo);
+it.each(MANAGER_CASES)('writes only the %s files, at the root', async (manager, files) => {
+  const tree = await managerTreeOf(manager, 'vite-react');
+  const paths = managerPathsOf(tree);
 
-  expect(singlePaths).toEqual(files);
-  expect(monorepoPaths).toEqual(files);
+  expect(paths).toEqual(files);
 });
 
 it('runs the project\'s check through the manager it is handed', async () => {
-  const tree = await managerTreeOf('npm', 'vite-react', 'single');
-  const packageJson = contentOf(tree, 'package.json');
+  const tree = await managerTreeOf('npm', 'vite-react');
+  const packageJson = contentOf(tree, 'apps/demo-app/package.json');
 
   expect(packageJson).toMatch(/"check": "npm run lint && npm run /u);
 });
@@ -2287,15 +2191,16 @@ it.each([
   'vite-solid',
   'vite-vue',
 ])('names in a %s project the vite that vitest peers on, which yarn does not install', async (target) => {
-  const tree = await managerTreeOf('yarn', target, 'single');
-  const packageJson = contentOf(tree, 'package.json');
+  const tree = await managerTreeOf('yarn', target);
+  const own = ownTreeOf(tree);
+  const packageJson = contentOf(own, 'package.json');
 
   expect(packageJson).toContain(`"vitest": "${String(VERSIONS['vitest'])}"`);
   expect(packageJson).toContain(`"vite": "${String(VERSIONS['vite'])}"`);
 });
 
-it('extends at a monorepo root the packages the root and the project install, behind the age gate', async () => {
-  const tree = await managerTreeOf('yarn', 'nuxt', 'monorepo');
+it('extends at the root the packages the root and the project install, behind the age gate', async () => {
+  const tree = await managerTreeOf('yarn', 'nuxt');
   const yarnrc = contentOf(tree, '.yarnrc.yml');
 
   expect(yarnrc).toContain('npmMinimalAgeGate: 2880\n');
@@ -2313,9 +2218,9 @@ const YARN_IGNORES = [
   '!.yarn/versions',
 ];
 
-it.each(['single', 'monorepo'])('keeps yarn\'s state out of git in a %s tree, not its releases', async (layout) => {
-  const yarn = await managerTreeOf('yarn', 'vite-react', layout);
-  const npm = await managerTreeOf('npm', 'vite-react', layout);
+it('keeps yarn\'s state out of git, not its releases', async () => {
+  const yarn = await managerTreeOf('yarn', 'vite-react');
+  const npm = await managerTreeOf('npm', 'vite-react');
   const yarnLines = contentOf(yarn, '.gitignore')?.split('\n');
   const npmIgnores = contentOf(npm, '.gitignore');
   const states = yarnLines
@@ -2329,7 +2234,7 @@ it.each(['single', 'monorepo'])('keeps yarn\'s state out of git in a %s tree, no
 });
 
 it('excludes the project\'s early releases in a bun root\'s release age', async () => {
-  const tree = await managerTreeOf('bun', 'nuxt', 'monorepo');
+  const tree = await managerTreeOf('bun', 'nuxt');
   const bunfig = contentOf(tree, 'bunfig.toml');
 
   expect(bunfig).toContain('"@nuxt/test-utils@4.5.0"');
@@ -2342,8 +2247,8 @@ const ROOT_CHECKS: [Host['packageManager'], string][] = [
   ['bun', 'bun run lint && bun run typecheck && bun run --workspaces --if-present check'],
 ];
 
-it.each(ROOT_CHECKS)('runs a %s monorepo root\'s check through that manager', async (manager, check) => {
-  const tree = await managerTreeOf(manager, 'vite-react', 'monorepo');
+it.each(ROOT_CHECKS)('runs the root\'s check through %s', async (manager, check) => {
+  const tree = await managerTreeOf(manager, 'vite-react');
   const rootPackage = contentOf(tree, 'package.json');
 
   expect(rootPackage).toContain(`"check": "${check}"`);
@@ -2360,9 +2265,9 @@ const CI_RUNS: [Host['packageManager'], string[]][] = [
   ['bun', ['bun install --frozen-lockfile', 'bun run check']],
 ];
 
-describe.each(['single', 'monorepo'])('the CI workflow in a %s tree', (layout) => {
+describe('the CI workflow', () => {
   it.each(CI_RUNS)('runs on the Node that made the project and gates through %s, once', async (manager, commands) => {
-    const tree = await managerTreeOf(manager, 'vite-react', layout);
+    const tree = await managerTreeOf(manager, 'vite-react');
     const paths = tree.writes
       .map(({ path }) => {
         return path;
@@ -2396,8 +2301,8 @@ const LISTING_MANAGERS: Host['packageManager'][] = [
 
 const WORKSPACE_FIELD = '  "workspaces": [\n    "apps/*",\n    "packages/*"\n  ],\n';
 
-it.each(LISTING_MANAGERS)('lists the workspaces in a %s monorepo root\'s package.json', async (manager) => {
-  const tree = await managerTreeOf(manager, 'vite-react', 'monorepo');
+it.each(LISTING_MANAGERS)('lists the workspaces in the root\'s package.json for %s', async (manager) => {
+  const tree = await managerTreeOf(manager, 'vite-react');
   const rootPackage = contentOf(tree, 'package.json');
 
   expect(rootPackage).toContain(WORKSPACE_FIELD);
@@ -2698,8 +2603,8 @@ const CATALOG_CASES: [Host['packageManager'], (tree: Tree) => Record<string, str
   ['bun', bunCatalogOf],
 ];
 
-it.each(CATALOG_CASES)('references the catalog from every %s monorepo package', async (manager, catalogOf) => {
-  const tree = await managerTreeOf(manager, 'nuxt', 'monorepo');
+it.each(CATALOG_CASES)('references the catalog from every package under %s', async (manager, catalogOf) => {
+  const tree = await managerTreeOf(manager, 'nuxt');
   const packageJsons = packageJsonsOf(tree);
   const ranges = packageJsons.flatMap(rangesOf);
   const uncatalogued = ranges
@@ -2721,17 +2626,8 @@ it.each(CATALOG_CASES)('references the catalog from every %s monorepo package', 
   expect(listedVersions).toEqual(versions);
 });
 
-const PLAIN_CASES: [Host['packageManager'], string][] = [
-  ['pnpm', 'single'],
-  ['bun', 'single'],
-  ['npm', 'single'],
-  ['yarn', 'single'],
-  ['npm', 'monorepo'],
-  ['yarn', 'monorepo'],
-];
-
-it.each(PLAIN_CASES)('writes plain versions and no catalog for %s in a %s layout', async (manager, layout) => {
-  const tree = await managerTreeOf(manager, 'nuxt', layout);
+it.each(LISTING_MANAGERS)('writes plain versions and no catalog for %s', async (manager) => {
+  const tree = await managerTreeOf(manager, 'nuxt');
   const packageJsons = packageJsonsOf(tree);
   const ranges = packageJsons.flatMap(rangesOf);
   const catalogued = tree.writes
@@ -2743,8 +2639,8 @@ it.each(PLAIN_CASES)('writes plain versions and no catalog for %s in a %s layout
   expect(catalogued).toEqual([]);
 });
 
-it('keeps the workspace globs beside the catalog in a bun monorepo root\'s package.json', async () => {
-  const tree = await managerTreeOf('bun', 'vite-react', 'monorepo');
+it('keeps the workspace globs beside the catalog in the root\'s package.json for bun', async () => {
+  const tree = await managerTreeOf('bun', 'vite-react');
   const rootPackage = shareParsed(writtenOf(tree, 'package.json'));
   const packages = stringsOf(shareOf(rootPackage, 'workspaces'), 'packages');
 
@@ -2759,44 +2655,37 @@ const OVERRIDE_FIELDS: [Host['packageManager'], string][] = [
 
 const ALLOWLIST_FIELDS: [Host['packageManager'], string][] = [['npm', 'allowScripts'], ['bun', 'trustedDependencies']];
 
-it.each(ALLOWLIST_FIELDS)('allows install scripts in the root package.json alone for %s, in either layout', async (
+it.each(ALLOWLIST_FIELDS)('allows install scripts in the root package.json alone for %s', async (
   manager,
   field,
 ) => {
-  const single = await managerTreeOf(manager, 'angular-cli', 'single');
-  const monorepo = await managerTreeOf(manager, 'angular-cli', 'monorepo');
-  const singlePackage = shareParsed(writtenOf(single, 'package.json'));
-  const rootPackage = shareParsed(writtenOf(monorepo, 'package.json'));
-  const projectPackage = shareParsed(writtenOf(monorepo, 'apps/demo-app/package.json'));
-  const allowedText = JSON.stringify(singlePackage[field]);
+  const tree = await managerTreeOf(manager, 'angular-cli');
+  const rootPackage = shareParsed(writtenOf(tree, 'package.json'));
+  const projectPackage = shareParsed(writtenOf(tree, 'apps/demo-app/package.json'));
+  const allowedText = JSON.stringify(rootPackage[field]);
 
   expect(allowedText).toContain('"lmdb"');
   expect(allowedText).toContain('"sharp"');
-  expect(rootPackage[field]).toEqual(singlePackage[field]);
   expect(projectPackage).not.toHaveProperty(field);
 });
 
-it.each(OVERRIDE_FIELDS)('pins the overrides in the root package.json alone for %s, in either layout', async (
+it.each(OVERRIDE_FIELDS)('pins the overrides in the root package.json alone for %s', async (
   manager,
   field,
 ) => {
-  const single = await managerTreeOf(manager, 'angular-cli', 'single');
-  const monorepo = await managerTreeOf(manager, 'angular-cli', 'monorepo');
-  const singlePackage = shareParsed(writtenOf(single, 'package.json'));
-  const rootPackage = shareParsed(writtenOf(monorepo, 'package.json'));
-  const projectPackage = shareParsed(writtenOf(monorepo, 'apps/demo-app/package.json'));
-  const pins = shareOf(singlePackage, field);
-  const rootPins = shareOf(rootPackage, field);
+  const tree = await managerTreeOf(manager, 'angular-cli');
+  const rootPackage = shareParsed(writtenOf(tree, 'package.json'));
+  const projectPackage = shareParsed(writtenOf(tree, 'apps/demo-app/package.json'));
+  const pins = shareOf(rootPackage, field);
   const pinsText = JSON.stringify(pins);
   const parserPin = String(VERSIONS['oxc-parser']);
 
   expect(pinsText).toContain(`oxc-parser":"${parserPin}"`);
-  expect(rootPins).toEqual(pins);
   expect(projectPackage).not.toHaveProperty(field);
 });
 
-it('leaves the workspaces to pnpm-workspace.yaml in a pnpm monorepo root\'s package.json', async () => {
-  const tree = await managerTreeOf('pnpm', 'vite-react', 'monorepo');
+it('leaves the workspaces to pnpm-workspace.yaml for pnpm', async () => {
+  const tree = await managerTreeOf('pnpm', 'vite-react');
   const rootPackage = contentOf(tree, 'package.json');
 
   expect(rootPackage).not.toContain('"workspaces"');
@@ -2840,17 +2729,8 @@ const RECORDING_MANAGERS: Host['packageManager'][] = [
   'bun',
 ];
 
-it.each(RECORDING_MANAGERS)('records %s and the node floor in a single project\'s package.json', async (manager) => {
-  const tree = await managerTreeOf(manager, 'vite-react', 'single');
-  const packageJson = shareParsed(writtenOf(tree, 'package.json'));
-  const recorded = pick(packageJson, RECORDED_FIELDS);
-  const expected = recordedOf(manager);
-
-  expect(recorded).toEqual(expected);
-});
-
-it.each(RECORDING_MANAGERS)('records %s and the node floor at a monorepo root only', async (manager) => {
-  const tree = await managerTreeOf(manager, 'vite-react', 'monorepo');
+it.each(RECORDING_MANAGERS)('records %s and the node floor at the root only', async (manager) => {
+  const tree = await managerTreeOf(manager, 'vite-react');
   const rootPackage = shareParsed(writtenOf(tree, 'package.json'));
   const rootRecorded = pick(rootPackage, RECORDED_FIELDS);
   const expected = recordedOf(manager);
@@ -2886,20 +2766,17 @@ const privateModulesOf = (tree: Tree): string[] => {
     });
 };
 
-it.each(TARGETS)('makes a %s project a private ES module, as a monorepo\'s root and project are', async (target) => {
-  const single = await managerTreeOf('npm', target, 'single');
-  const monorepo = await managerTreeOf('npm', target, 'monorepo');
-  const singleModules = privateModulesOf(single);
-  const monorepoModules = privateModulesOf(monorepo);
+it.each(TARGETS)('makes the root and a %s project private ES modules', async (target) => {
+  const tree = await managerTreeOf('npm', target);
+  const modules = privateModulesOf(tree);
   const folder = target === 'typescript' ? 'packages' : 'apps';
 
-  expect(singleModules).toEqual(['package.json']);
-  expect(monorepoModules).toEqual([`${folder}/demo-app/package.json`, 'package.json']);
+  expect(modules).toEqual([`${folder}/demo-app/package.json`, 'package.json']);
 });
 
 it('gives a typescript library the version and entry points its build fills', async () => {
-  const tree = await managerTreeOf('npm', 'typescript', 'single');
-  const packageJson = shareParsed(writtenOf(tree, 'package.json'));
+  const tree = await managerTreeOf('npm', 'typescript');
+  const packageJson = shareParsed(writtenOf(tree, 'packages/demo-app/package.json'));
   const entryPoints = pick(packageJson, [
     'version',
     'types',
@@ -2944,32 +2821,24 @@ const HOOK_SCRIPTS: [Host['packageManager'], string, string][] = [
   ],
 ];
 
-it.each(HOOK_SCRIPTS)('installs the hooks on %s from %s, in either layout', async (manager, script, other) => {
-  const single = await managerTreeOf(manager, 'vite-react', 'single');
-  const monorepo = await managerTreeOf(manager, 'vite-react', 'monorepo');
-  const singlePackage = contentOf(single, 'package.json');
-  const monorepoPackage = contentOf(monorepo, 'package.json');
+it.each(HOOK_SCRIPTS)('installs the hooks on %s from %s', async (manager, script, other) => {
+  const tree = await managerTreeOf(manager, 'vite-react');
+  const rootPackage = contentOf(tree, 'package.json');
 
-  expect(singlePackage).toContain(`"${script}": "husky"`);
-  expect(singlePackage).not.toContain(`"${other}"`);
-  expect(monorepoPackage).toContain(`"${script}": "husky"`);
-  expect(monorepoPackage).not.toContain(`"${other}"`);
+  expect(rootPackage).toContain(`"${script}": "husky"`);
+  expect(rootPackage).not.toContain(`"${other}"`);
 });
 
-it('sets a yarn target up from postinstall, in the project\'s own package.json in either layout', async () => {
-  const single = await managerTreeOf('yarn', 'nuxt', 'single');
-  const monorepo = await managerTreeOf('yarn', 'nuxt', 'monorepo');
-  const singlePackage = contentOf(single, 'package.json');
-  const projectPackage = contentOf(monorepo, 'apps/demo-app/package.json');
+it('sets a yarn target up from postinstall, in the project\'s own package.json', async () => {
+  const tree = await managerTreeOf('yarn', 'nuxt');
+  const projectPackage = contentOf(tree, 'apps/demo-app/package.json');
 
-  expect(singlePackage).toContain('"postinstall": "husky && nuxt prepare"');
-  expect(singlePackage).not.toContain('"prepare"');
   expect(projectPackage).toContain('"postinstall": "nuxt prepare"');
   expect(projectPackage).not.toContain('"prepare"');
 });
 
-it('installs the inlang plugin at a sveltekit monorepo\'s root, where the project\'s settings read it', async () => {
-  const tree = await managerTreeOf('npm', 'sveltekit', 'monorepo');
+it('installs the inlang plugin at the root for sveltekit, where the project\'s settings read it', async () => {
+  const tree = await managerTreeOf('npm', 'sveltekit');
   const rootPackage = contentOf(tree, 'package.json');
   const settings = contentOf(tree, 'apps/demo-app/project.inlang/settings.json');
 
@@ -2977,52 +2846,12 @@ it('installs the inlang plugin at a sveltekit monorepo\'s root, where the projec
   expect(settings).toContain('"../../node_modules/@inlang/plugin-message-format/dist/index.js"');
 });
 
-it('installs no inlang plugin at the root of a monorepo with no project that reads it', async () => {
-  const tree = await managerTreeOf('npm', 'vite-react', 'monorepo');
+it('installs no inlang plugin at the root with no project that reads it', async () => {
+  const tree = await managerTreeOf('npm', 'vite-react');
   const rootPackage = contentOf(tree, 'package.json');
 
   expect(rootPackage).toContain('"typescript"');
   expect(rootPackage).not.toContain('inlang');
-});
-
-it('reads no workspace folder for a single project', async () => {
-  const questions = await manifestReader();
-  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
-  const plan = plannedOf(questions, catalog, {
-    target: 'vite-react',
-    layout: 'single',
-  }, 'demo-app');
-  const selection = await selectionOf(TEMPLATES_ROOT, questions, plan, RECORD);
-  const tree = await selectionBuild(selection);
-  const workspaceRoot = join(TEMPLATES_ROOT, 'workspace');
-  const fromWorkspace = tree.writes
-    .filter(({ source }) => {
-      return source.startsWith(workspaceRoot);
-    });
-
-  expect(selection.workspace).toBeNull();
-  expect(fromWorkspace).toEqual([]);
-});
-
-it('picks the same folders for answers that differ only in layout', async () => {
-  const questions = await manifestReader();
-  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
-  const single = plannedOf(questions, catalog, {
-    target: 'vite-react',
-    layout: 'single',
-  }, 'demo-app');
-  const monorepo = plannedOf(questions, catalog, {
-    target: 'vite-react',
-    layout: 'monorepo',
-  }, 'demo-app');
-  const singleSelection = await selectionOf(TEMPLATES_ROOT, questions, single, RECORD);
-  const monorepoSelection = await selectionOf(TEMPLATES_ROOT, questions, monorepo, RECORD);
-  const [singleProject] = singleSelection.projects;
-  const [monorepoProject] = monorepoSelection.projects;
-
-  expect(singleProject?.layers).not.toEqual([]);
-  expect(monorepoProject?.layers).toEqual(singleProject?.layers);
-  expect(monorepoProject?.shell).toEqual(singleProject?.shell);
 });
 
 const PACKAGES_DIR = join(import.meta.dirname, '..', '..', '..', '..', '..');
@@ -3322,7 +3151,7 @@ describe('the app config of an expo tree', () => {
   });
 });
 
-describe('three projects in one monorepo', () => {
+describe('three projects in one workspace', () => {
   const HOSTS: Host[] = [
     HOST,
     {
@@ -3340,7 +3169,6 @@ describe('three projects in one monorepo', () => {
       'typescript',
     ]);
     const workspace: Answered = {
-      layout: 'monorepo',
       agents: ['claude-code', 'cursor'],
     };
     const plan = planResolve({

@@ -122,7 +122,7 @@ export const WIDENED: ReadonlySet<AnswerKey> = new Set<AnswerKey>([
   'plugins',
 ]);
 
-export const MONOREPO = [
+export const SEVERAL = [
   '--project',
   'web',
   '--target',

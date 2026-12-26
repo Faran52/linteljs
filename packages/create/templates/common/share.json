@@ -1,7 +1,6 @@
 {
   "$schema": "../schemas/share.schema.json",
   "defaults": {
-    "layout": "monorepo",
     "typeSafety": "strict",
     "agents": [
       "claude-code"
@@ -25,8 +24,7 @@
   },
   "scripts": {
     "lint": "eslint . --concurrency auto",
-    "lint:fix": "eslint . --fix --concurrency auto",
-    "lint:types": "node scripts/checkBannedPatterns.ts src"
+    "lint:fix": "eslint . --fix --concurrency auto"
   },
   "gitignore": [
     "node_modules/",

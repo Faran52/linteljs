@@ -6,8 +6,6 @@ import {
   WORKSPACE_KEYS,
 } from '../constants';
 
-import type { Answers, ProjectConfig } from '@config/types';
-import type { LinteljsConfig } from '../registry';
 import type { JsonValue } from './readUtils';
 
 type FlatConfig = Partial<Record<string, JsonValue>>;
@@ -15,19 +13,13 @@ type FlatConfig = Partial<Record<string, JsonValue>>;
 export type ConfigEntry = readonly [FlatConfig, string];
 
 const projectConfigOf = ([flat, name]: ConfigEntry): FlatConfig => {
-  const project = omit(flat, WORKSPACE_KEYS);
-
-  if (flat['layout'] !== 'monorepo') {
-    return project;
-  }
-
-  const named = { name, ...project };
+  const named = { name, ...omit(flat, WORKSPACE_KEYS) };
 
   return named;
 };
 
-// A v2 config: the first project's workspace answers on top, then flat answers per project; a monorepo's project
-// keeps its name, which is also its directory.
+// A v2 config: the first project's workspace answers on top, then each project's name, which is also its directory,
+// and its flat answers.
 export const workspaceConfigOf = (entries: readonly [ConfigEntry, ...ConfigEntry[]]): FlatConfig => {
   const [[workspace]] = entries;
   const body: FlatConfig = {
@@ -45,13 +37,4 @@ export const isWorkspaceKey = (key: string): boolean => {
     .some((workspaceKey) => {
       return workspaceKey === key;
     });
-};
-
-export const projectAnswersOf = (config: LinteljsConfig, project: ProjectConfig): Answers => {
-  const answers: Answers = {
-    ...omit(project, ['name']),
-    ...pick(config, WORKSPACE_KEYS),
-  };
-
-  return answers;
 };

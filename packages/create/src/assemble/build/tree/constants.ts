@@ -25,10 +25,10 @@ export const CI_WORKFLOW_PATH = '.github/workflows/ci.yml';
 // The Expo shell's app config, which declares the chosen languages to each system.
 export const EXPO_CONFIG_PATH = 'app.config.ts';
 
-// Read only for a monorepo: `root/` is written at the workspace root, `project/` into each project's dir.
+// `root/` is written at the workspace root, `project/` into each project's dir.
 export const WORKSPACE_ROOT = 'workspace';
 
-// The managers whose monorepo pins every dependency once, in the workspace catalog.
+// The managers whose workspace pins every dependency once, in the workspace catalog.
 export const CATALOG_MANAGERS: readonly PackageManager[] = [
   'pnpm',
   'bun',

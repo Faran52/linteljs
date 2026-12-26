@@ -184,10 +184,10 @@ export const schemaFor = (
         items: {
           type: 'object',
           additionalProperties: false,
-          required: ['target'],
+          required: ['name', 'target'],
           properties: {
             name: {
-              description: 'The project\'s directory under apps/ or packages/; required in a monorepo.',
+              description: 'The project\'s directory under apps/ or packages/.',
               type: 'string',
               pattern: PROJECT_NAME_PATTERN,
             },
@@ -197,20 +197,6 @@ export const schemaFor = (
         },
       },
     },
-    // An absent layout is single, so the first rule applies to it too.
-    allOf: [
-      {
-        if: { properties: { layout: { const: 'single' } } },
-        then: { properties: { projects: { maxItems: 1 } } },
-      },
-      {
-        if: {
-          required: ['layout'],
-          properties: { layout: { const: 'monorepo' } },
-        },
-        then: { properties: { projects: { items: { required: ['name'] } } } },
-      },
-    ],
   };
 
   return `${JSON.stringify(schema, null, 2)}\n`;

@@ -30,7 +30,7 @@ it.each<[string, Share[], string[]]>([
     ['svelte.svelte-vscode', 'astro-build.astro-vscode'],
   ],
   [
-    'what each project of a monorepo needs, once',
+    'what each project needs, once',
     [
       VUE,
       { dependencies: ['nuxt', 'vue'], devDependencies: ['eslint'] },

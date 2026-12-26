@@ -106,10 +106,7 @@ export const walkedAnswers = (tokens: readonly ArgToken[], questions: readonly Q
         strays: [],
       }
     : {
-        answers: {
-          layout: 'monorepo',
-          ...workspace,
-        },
+        answers: workspace,
         projects,
         strays,
       };

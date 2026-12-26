@@ -7,12 +7,12 @@ import {
 import { inlangSettingsWriter } from './inlangSettingsWriter';
 
 describe('inlangSettingsWriter', () => {
-  it('lists the languages and reads the plugin from the project', () => {
+  it('lists the languages and reads the plugin from the root', () => {
     const text = inlangSettingsWriter([
       'en',
       'ar',
       'ja',
-    ], 'src/i18n', '.');
+    ], 'src/i18n', 'apps/web');
 
     const expected = [
       '{',
@@ -24,7 +24,7 @@ describe('inlangSettingsWriter', () => {
       '    "ja"',
       '  ],',
       '  "modules": [',
-      '    "./node_modules/@inlang/plugin-message-format/dist/index.js"',
+      '    "../../node_modules/@inlang/plugin-message-format/dist/index.js"',
       '  ],',
       '  "plugin.inlang.messageFormat": {',
       '    "pathPattern": "./src/i18n/locales/{locale}/common.json"',
@@ -33,11 +33,5 @@ describe('inlangSettingsWriter', () => {
       '',
     ].join('\n');
     expect(text).toBe(expected);
-  });
-
-  it('reads the plugin from the root of a monorepo', () => {
-    const text = inlangSettingsWriter(['en'], 'src/i18n', 'apps/web');
-
-    expect(text).toContain('"../../node_modules/@inlang/plugin-message-format/dist/index.js"');
   });
 });

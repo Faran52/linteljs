@@ -6,6 +6,7 @@ import {
 
 import { type PackageManager } from '@config/types';
 
+import { ROOT_NOTE } from './constants';
 import {
   type ReadmeFacts,
   type ReadmeProject,
@@ -25,7 +26,7 @@ const SCRIPTS = {
 
 const WEB: ReadmeProject = {
   name: 'web',
-  dir: '.',
+  dir: 'apps/web',
   label: 'Next.js',
   answers: {
     target: 'next',
@@ -58,7 +59,7 @@ const PACKAGE: ReadmeProject = {
   },
 };
 
-const singleOf = (project: ReadmeProject, manager: PackageManager = 'pnpm'): string => {
+const demoOf = (project: ReadmeProject, manager: PackageManager = 'pnpm'): string => {
   const { scripts } = project;
   const facts: ReadmeFacts = {
     name: 'demo',
@@ -82,7 +83,7 @@ const withAgents = (agents: string[]): ReadmeProject => {
   return project;
 };
 
-const monorepoOf = (manager: PackageManager, projects: ReadmeProject[]): string => {
+const shopOf = (manager: PackageManager, projects: ReadmeProject[]): string => {
   const scripts = { check: 'root check' };
 
   return readmeWriter({
@@ -93,29 +94,38 @@ const monorepoOf = (manager: PackageManager, projects: ReadmeProject[]): string 
   });
 };
 
-describe('readmeWriter on a single project', () => {
-  it('names the project, its framework and the lowest Node, then every command', () => {
-    const readme = singleOf(WEB);
+describe('readmeWriter', () => {
+  it('names the workspace and the lowest Node, then the gate and every command of the project', () => {
+    const readme = demoOf(WEB);
     const opening = [
       '# demo',
       '',
-      'Next.js, created with [linteljs](https://www.npmjs.com/package/@linteljs/create). Needs Node 22.18.0 or newer.',
+      'A monorepo, created with [linteljs](https://www.npmjs.com/package/@linteljs/create). Needs Node 22.18.0 or newer.',
       '',
       '## Commands',
       '',
       '| what | command |',
       '| --- | --- |',
-      '| dev server | `pnpm dev` |',
-      '| lint | `pnpm lint:fix`, then `pnpm lint` |',
-      '| lint styles | `pnpm lint:css` |',
-      '| typecheck | `pnpm typecheck` |',
-      '| test | `pnpm test` |',
-      '| coverage | `pnpm test:coverage` |',
-      '| build | `pnpm build` |',
       '| full gate | `pnpm check` |',
       '',
       '`check` runs `pnpm lint && pnpm build`. It passes on a new project, and coverage thresholds are 100%.',
       '`package.json` lists every other script.',
+      '',
+      ROOT_NOTE,
+      '',
+      '### web',
+      '',
+      'Next.js, in `apps/web/`.',
+      '',
+      '| what | command |',
+      '| --- | --- |',
+      '| dev server | `pnpm --filter web dev` |',
+      '| lint | `pnpm --filter web lint:fix`, then `pnpm --filter web lint` |',
+      '| lint styles | `pnpm --filter web lint:css` |',
+      '| typecheck | `pnpm --filter web typecheck` |',
+      '| test | `pnpm --filter web test` |',
+      '| coverage | `pnpm --filter web test:coverage` |',
+      '| build | `pnpm --filter web build` |',
       '',
       '## Where the standard lives',
       '',
@@ -136,31 +146,27 @@ describe('readmeWriter on a single project', () => {
       'the start of a target with no dev script',
       {
         ...NATIVE,
-        dir: '.',
         scripts: {
           ...SCRIPTS,
           start: 'expo start',
         },
       },
-      '| --- | --- |\n| dev server | `pnpm start` |\n| lint |',
+      '| --- | --- |\n| dev server | `pnpm --filter mobile start` |\n| lint |',
     ],
     [
       'no dev server for a library',
-      {
-        ...PACKAGE,
-        dir: '.',
-      },
+      PACKAGE,
       '| --- | --- |\n| lint |',
     ],
   ])('names %s', (_, project, rows) => {
-    const readme = singleOf(project);
+    const readme = demoOf(project);
 
     expect(readme).toContain(rows);
   });
 
   it('tells how to run the Playwright specs, and only with them', () => {
-    const plain = singleOf(WEB);
-    const readme = singleOf({
+    const plain = demoOf(WEB);
+    const readme = demoOf({
       ...WEB,
       answers: {
         target: 'next',
@@ -170,26 +176,26 @@ describe('readmeWriter on a single project', () => {
 
     expect(plain).not.toContain('## End-to-end tests');
 
-    expect(readme).toContain(
-      '## End-to-end tests\n\n`npx playwright install chromium` downloads the browser once, then\n`npm run e2e` builds',
-    );
+    expect(readme).toContain('## End-to-end tests\n\nIn `apps/web/`, `npx playwright install chromium` downloads');
+    expect(readme).toContain('once, then\n`npm run e2e` builds');
   });
 
   it('leaves out what the scripts lack', () => {
-    const readme = singleOf({
-      ...PACKAGE,
-      dir: '.',
-    });
+    const readme = demoOf(PACKAGE);
+    const rows = [
+      '| lint | `pnpm --filter core lint:fix`, then `pnpm --filter core lint` |',
+      '| build | `pnpm --filter core build` |\n\n## Where the standard lives',
+    ].join('\n');
 
-    expect(readme).toContain('| lint | `pnpm lint:fix`, then `pnpm lint` |\n| build | `pnpm build` |\n| full gate |');
-    expect(readme).toContain('| full gate | `pnpm check` |\n\n## Where the standard lives');
+    expect(readme).toContain(rows);
+
+    expect(readme).toContain(`| full gate | \`pnpm check\` |\n\n${ROOT_NOTE}`);
     expect(readme).toContain('`eslint --fix` and a typecheck');
   });
 
   it('promises coverage only where the project measures it', () => {
-    const readme = singleOf({
+    const readme = demoOf({
       ...PACKAGE,
-      dir: '.',
       scripts: { check: 'x' },
     });
 
@@ -218,26 +224,23 @@ describe('readmeWriter on a single project', () => {
       '`bunx expo run:ios` or `bunx expo run:android`',
     ],
   ])('tells an Expo project how %s builds it', (manager, start, build) => {
-    const readme = singleOf({
-      ...NATIVE,
-      dir: '.',
-    }, manager);
+    const readme = demoOf(NATIVE, manager);
 
-    expect(readme).toContain(`## Native builds\n\n${start} open the app in Expo Go.\n`);
+    expect(readme).toContain(`## Native builds\n\nIn \`apps/mobile/\`, ${start} open the app in Expo Go.\n`);
     expect(readme).toContain(build);
     expect(readme).toContain('`APP_ID` in `app.config.ts`: change it before publishing.');
     expect(readme).toContain(`\`${manager} install\` installs the git hooks.`);
   });
 });
 
-describe('readmeWriter on a monorepo', () => {
+describe('readmeWriter on several projects', () => {
   it.each<[PackageManager, string]>([
     ['pnpm', 'pnpm --filter mobile build'],
     ['npm', 'npm run build -w mobile'],
     ['yarn', 'yarn workspace mobile build'],
     ['bun', 'bun run --filter mobile build'],
   ])('runs a project from the root with %s', (manager, command) => {
-    const readme = monorepoOf(manager, [NATIVE, PACKAGE]);
+    const readme = shopOf(manager, [NATIVE, PACKAGE]);
 
     expect(readme).toContain(`| build | \`${command}\` |`);
   });
@@ -248,7 +251,7 @@ describe('readmeWriter on a monorepo', () => {
       name: 'tablet',
       dir: 'apps/tablet',
     };
-    const readme = monorepoOf('pnpm', [
+    const readme = shopOf('pnpm', [
       NATIVE,
       second,
       PACKAGE,
@@ -267,7 +270,7 @@ describe('readmeWriter on a monorepo', () => {
 
 describe('readmeWriter on the agents', () => {
   it('writes a section for each picked agent, once, after what the hooks do', () => {
-    const readme = singleOf(withAgents([
+    const readme = demoOf(withAgents([
       'cursor',
       'claude-code',
       'claude-code',
@@ -278,7 +281,12 @@ describe('readmeWriter on the agents', () => {
         return line.startsWith('### ');
       });
 
-    expect(headings).toEqual(['### Claude Code', '### Cursor']);
+    expect(headings).toEqual([
+      '### web',
+      '### Claude Code',
+      '### Cursor',
+    ]);
+
     expect(readme).toContain('## Agents\n\nThe hooks in `plugins/linteljs/hooks/` deny');
     expect(readme).toContain('A commit is held until `pnpm check`');
     expect(readme).toContain('`plugins/linteljs/skills/linteljs/references/`');
@@ -317,7 +325,7 @@ describe('readmeWriter on the agents', () => {
       '.agents/rules/',
     ],
   ])('names the files %s reads', (agent, title, file) => {
-    const readme = singleOf(withAgents([agent]));
+    const readme = demoOf(withAgents([agent]));
     const section = readme
       .split(`### ${title}\n\n`)
       .at(1);
@@ -326,19 +334,19 @@ describe('readmeWriter on the agents', () => {
   });
 
   it('tells what the hooks do where one of the agents runs them', () => {
-    const readme = singleOf(withAgents(['cursor', 'antigravity']));
+    const readme = demoOf(withAgents(['cursor', 'antigravity']));
 
     expect(readme).toContain('## Agents\n\nThe hooks in `plugins/linteljs/hooks/` deny');
   });
 
   it('claims no hooks for Antigravity alone', () => {
-    const readme = singleOf(withAgents(['antigravity']));
+    const readme = demoOf(withAgents(['antigravity']));
 
     expect(readme).toContain('## Agents\n\n### Antigravity');
   });
 
   it('names no agent file where none is picked', () => {
-    const readme = singleOf(withAgents([]));
+    const readme = demoOf(withAgents([]));
 
     expect(readme).toContain('reaches this project on update.\n- `pnpm dlx @linteljs/create sync` asks before');
     expect(readme).toMatch(/commitlint checks the message\.\n$/u);

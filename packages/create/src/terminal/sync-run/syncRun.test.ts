@@ -373,7 +373,7 @@ it.each([
     'package.json',
     /("@linteljs\/eslint-config": ")\^[^"]+(")/u,
   ],
-])('offers the root catalog of a %s monorepo, under the root\'s own step', async (agent, file, entry) => {
+])('offers the root catalog of a %s workspace, under the root\'s own step', async (agent, file, entry) => {
   await monoWith(agent);
 
   const planned = await textAt(file);

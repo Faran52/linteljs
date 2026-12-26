@@ -7,7 +7,7 @@ import {
 } from '../constants';
 
 import { parseLinteljsConfig } from './configUtils';
-import { projectAnswersOf, workspaceConfigOf } from './projectUtils';
+import { workspaceConfigOf } from './projectUtils';
 
 import type { Answers, TargetId } from '@config/types';
 import type { AnswerKey } from '@config/vocabulary';
@@ -44,7 +44,6 @@ const TARGET_CHOICES = [
 
 const ANSWERS: Answers = {
   target: 'vite-react',
-  layout: 'single',
   testing: 'vitest',
   packageManager: 'pnpm',
   packageManagerVersion: '12.9.0',
@@ -103,9 +102,13 @@ const offersOf = (target: TargetId): ShellOffers => {
 };
 
 const answersOf = (text: string): Answers => {
-  const parsed = parseLinteljsConfig(text, offersOf);
+  const { projects: [project], ...workspace } = parseLinteljsConfig(text, offersOf);
+  const answers: Answers = {
+    ...omit(project, ['name']),
+    ...pick(workspace, WORKSPACE_KEYS),
+  };
 
-  return projectAnswersOf(parsed, parsed.projects[0]);
+  return answers;
 };
 
 const emit = (answers: Answers): string => {
@@ -162,7 +165,6 @@ describe('parseLinteljsConfig', () => {
       browser: 'firefox',
       hostedFramework: 'solid',
       surfaces: ['devtools-panel'],
-      layout: 'monorepo',
     };
 
     const actual = answersOf(emit(answers));
@@ -177,7 +179,6 @@ describe('parseLinteljsConfig', () => {
   it.each([
     ['browser', 'safari'],
     ['hostedFramework', 'angular'],
-    ['layout', 'polyrepo'],
   ])('rejects an unknown %s', (field, value) => {
     const config = v2({
       ...ANSWERS,
@@ -771,13 +772,12 @@ describe('the languages answer', () => {
   });
 });
 
-describe('a version-three config', () => {
-  const monorepo = (projects: object, top: object = {}): string => {
+describe('a config of several projects', () => {
+  const configTextOf = (projects: object, top: object = {}): string => {
     return JSON.stringify({
       $schema: CONFIG_SCHEMA_URL,
       schemaVersion: CURRENT_SCHEMA_VERSION,
       ...pick(ANSWERS, WORKSPACE_KEYS),
-      layout: 'monorepo',
       projects,
       ...top,
     });
@@ -797,8 +797,8 @@ describe('a version-three config', () => {
     }).toThrow(/unexpected property: target/);
   });
 
-  it('keeps each named project of a monorepo, in order', () => {
-    const actual = parseLinteljsConfig(monorepo([
+  it('keeps each project under its name, in order', () => {
+    const actual = parseLinteljsConfig(configTextOf([
       {
         name: 'web',
         ...project,
@@ -817,7 +817,6 @@ describe('a version-three config', () => {
 
     expect(names).toEqual(['web', 'docs']);
     expect(second?.target).toBe('astro');
-    expect(actual.layout).toBe('monorepo');
   });
 
   it.each([
@@ -848,7 +847,7 @@ describe('a version-three config', () => {
     [
       'a name that is not a string',
       [{ name: 1, ...project }],
-      /a project name must be a string/,
+      /needs a name matching/,
     ],
     [
       'an unnamed project',
@@ -886,29 +885,14 @@ describe('a version-three config', () => {
     ],
   ])('refuses %s', (_label, projects, error) => {
     expect(() => {
-      const configText = monorepo(projects);
+      const configText = configTextOf(projects);
 
       return parseLinteljsConfig(configText, offersOf);
     }).toThrow(error);
   });
 
-  it('writes no name on a single project that has none', () => {
-    const configText = monorepo([project], { layout: 'single' });
-    const { projects } = parseLinteljsConfig(configText, offersOf);
-
-    expect(projects[0]).not.toHaveProperty('name');
-  });
-
-  it('refuses a second project in a single layout', () => {
-    const configText = monorepo([project, project], { layout: 'single' });
-
-    expect(() => {
-      return parseLinteljsConfig(configText, offersOf);
-    }).toThrow(/a single layout holds one project/);
-  });
-
   it('refuses an unexpected top-level property', () => {
-    const configText = monorepo([{ name: 'web', ...project }], { target: 'vite-react' });
+    const configText = configTextOf([{ name: 'web', ...project }], { target: 'vite-react' });
 
     expect(() => {
       return parseLinteljsConfig(configText, offersOf);

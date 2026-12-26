@@ -17,7 +17,7 @@ export interface Override {
   version: string;
 }
 
-// The lists a manager reads from the install root alone, so a monorepo's root carries every project's.
+// The lists a manager reads from the install root alone, so the root carries every project's.
 const INSTALL_KEYS = [
   'allowBuilds',
   'overrides',

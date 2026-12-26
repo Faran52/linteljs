@@ -110,23 +110,15 @@ describe.each(SHELLS)('the default plan of %s', (shell) => {
 it('records the workspace above projects and the project under its name', async () => {
   const plan = await planOf('vite-react');
   const [project] = plan.projects;
-  const monorepo: Plan = {
+  const named: Plan = {
     ...plan,
-    workspace: {
-      ...plan.workspace,
-      layout: 'monorepo',
-    },
     projects: [{
       ...project,
       name: 'web',
-      answers: {
-        ...project.answers,
-        layout: 'monorepo',
-      },
     }],
   };
 
-  const text = configRecord(monorepo, offersOf);
+  const text = configRecord(named, offersOf);
 
   const closed = text.endsWith('}\n');
   expect(closed).toBe(true);
@@ -136,7 +128,6 @@ it('records the workspace above projects and the project under its name', async 
   expect(parsed).toMatchObject({
     $schema: CONFIG_SCHEMA_URL,
     schemaVersion: 2,
-    layout: 'monorepo',
     packageManagerVersion: '12.9.0',
     nodeVersion: '26.0.0',
     projects: [{
@@ -146,17 +137,14 @@ it('records the workspace above projects and the project under its name', async 
   });
 });
 
-it('records a resolved monorepo plan that reads back with the project under its name', async () => {
+it('records a resolved plan that reads back with the project under its name', async () => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'vite-react');
   const plan = planResolve({
     directory: '/work/app',
     projects: [
       {
-        answered: {
-          target: 'vite-react',
-          layout: 'monorepo',
-        },
+        answered: { target: 'vite-react' },
       },
     ],
     host: {
@@ -173,7 +161,6 @@ it('records a resolved monorepo plan that reads back with the project under its 
   const config = parseLinteljsConfig(text, offersOf);
   const [project] = config.projects;
 
-  expect(config.layout).toBe('monorepo');
   expect(project.name).toBe('app');
   expect(text).not.toContain('"dir"');
 });
@@ -183,26 +170,14 @@ it('records every project of a plan, in order, under one set of workspace answer
   const core = await planOf('typescript');
   const plan: Plan = {
     ...web,
-    workspace: {
-      ...web.workspace,
-      layout: 'monorepo',
-    },
     projects: [
       {
         ...web.projects[0],
         name: 'web',
-        answers: {
-          ...web.projects[0].answers,
-          layout: 'monorepo',
-        },
       },
       {
         ...core.projects[0],
         name: 'core',
-        answers: {
-          ...core.projects[0].answers,
-          layout: 'monorepo',
-        },
       },
     ],
   };

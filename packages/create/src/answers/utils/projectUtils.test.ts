@@ -5,19 +5,13 @@ import {
   CURRENT_SCHEMA_VERSION,
   WORKSPACE_KEYS,
 } from '../constants';
-import { type LinteljsConfig } from '../registry';
 
-import {
-  isWorkspaceKey,
-  projectAnswersOf,
-  workspaceConfigOf,
-} from './projectUtils';
+import { isWorkspaceKey, workspaceConfigOf } from './projectUtils';
 
 import type { Answers } from '@config/types';
 
 const ANSWERS: Answers = {
   target: 'typescript',
-  layout: 'single',
   testing: 'vitest',
   packageManager: 'pnpm',
   packageManagerVersion: '12.9.0',
@@ -30,75 +24,37 @@ const ANSWERS: Answers = {
 
 describe('isWorkspaceKey', () => {
   it('answers whether a key is recorded once for the workspace', () => {
-    const isLayout = isWorkspaceKey('layout');
+    const isTypeSafety = isWorkspaceKey('typeSafety');
     const isTarget = isWorkspaceKey('target');
 
-    expect(isLayout).toBe(true);
+    expect(isTypeSafety).toBe(true);
     expect(isTarget).toBe(false);
   });
 });
 
 describe('workspaceConfigOf, for one project', () => {
-  it('lifts the workspace answers above one unnamed project in a single layout', () => {
-    const actual = workspaceConfigOf([[{ ...ANSWERS }, '@acme/web']]);
+  it('lifts the workspace answers above the project', () => {
+    const actual = workspaceConfigOf([[{ ...ANSWERS }, 'web']]);
     const expected = {
       $schema: CONFIG_SCHEMA_URL,
       schemaVersion: CURRENT_SCHEMA_VERSION,
       ...pick(ANSWERS, WORKSPACE_KEYS),
-      projects: [omit(ANSWERS, WORKSPACE_KEYS)],
+      projects: [{ name: 'web', ...omit(ANSWERS, WORKSPACE_KEYS) }],
     };
 
     expect(actual).toStrictEqual(expected);
-  });
-
-  it('keeps a monorepo project\'s name as its directory has it', () => {
-    const actual = workspaceConfigOf([[{
-      ...ANSWERS,
-      layout: 'monorepo',
-    }, 'web2']]);
-
-    expect(actual).toHaveProperty('projects.0.name', 'web2');
   });
 });
 
 describe('workspaceConfigOf', () => {
   it('lists every project in order under the first one\'s workspace answers', () => {
-    const monorepo = {
-      ...ANSWERS,
-      layout: 'monorepo',
-    };
-    const actual = workspaceConfigOf([[monorepo, 'web'], [{
-      ...monorepo,
-      target: 'typescript',
-    }, 'shared']]);
+    const second = { ...ANSWERS, target: 'next' };
+    const actual = workspaceConfigOf([[{ ...ANSWERS }, 'web'], [second, 'shared']]);
 
-    expect(actual).toHaveProperty('layout', 'monorepo');
+    expect(actual).toHaveProperty('typeSafety', 'strict');
     expect(actual).toHaveProperty('projects.0.name', 'web');
     expect(actual).toHaveProperty('projects.1.name', 'shared');
-    expect(actual).toHaveProperty('projects.1.target', 'typescript');
-    expect(actual).not.toHaveProperty('projects.1.layout');
-  });
-});
-
-describe('projectAnswersOf', () => {
-  it('gives one project the workspace answers and drops its name', () => {
-    const config: LinteljsConfig = {
-      $schema: CONFIG_SCHEMA_URL,
-      schemaVersion: CURRENT_SCHEMA_VERSION,
-      ...pick(ANSWERS, WORKSPACE_KEYS),
-      layout: 'monorepo',
-      projects: [{
-        name: 'web',
-        ...omit(ANSWERS, WORKSPACE_KEYS),
-      }],
-    };
-
-    const actual = projectAnswersOf(config, config.projects[0]);
-    const expected = {
-      ...ANSWERS,
-      layout: 'monorepo',
-    };
-
-    expect(actual).toStrictEqual(expected);
+    expect(actual).toHaveProperty('projects.1.target', 'next');
+    expect(actual).not.toHaveProperty('projects.1.typeSafety');
   });
 });

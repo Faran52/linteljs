@@ -39,8 +39,8 @@ const timesIn = (messages: readonly string[], wanted: string): number => {
     .length;
 };
 
-describe('a single repo', () => {
-  it('is one unnamed project, asked its layout first and no count', async () => {
+describe('projectsAsk', () => {
+  it('leaves one project unnamed, asked right after the count', async () => {
     const { prompter, messages } = scriptedPrompter();
 
     const projects = await projectsAsk(prompter, questions, nameErrorOf);
@@ -52,32 +52,15 @@ describe('a single repo', () => {
     expect(project).not.toHaveProperty('name');
 
     expect(project.answered).toMatchObject({
-      layout: 'single',
       target: 'vite-react',
       typeSafety: 'strict',
     });
 
-    expect(opening).toStrictEqual(['Repository layout', 'Framework']);
-    expect(messages).not.toContain(COUNT);
-  });
-});
-
-describe('a monorepo', () => {
-  it('of one project stays unnamed', async () => {
-    const { prompter, messages } = scriptedPrompter({ 'Repository layout': ['monorepo'] });
-
-    const projects = await projectsAsk(prompter, questions, nameErrorOf);
-    const [project] = projects;
-
-    expect(projects).toHaveLength(1);
-    expect(project).not.toHaveProperty('name');
-    expect(project.answered.layout).toBe('monorepo');
-    expect(messages).not.toContain('Project 1 name');
+    expect(opening).toStrictEqual([COUNT, 'Framework']);
   });
 
   it('asks each project its name, framework and questions, and the workspace questions once', async () => {
     const { prompter, messages } = scriptedPrompter({
-      'Repository layout': ['monorepo'],
       [COUNT]: ['3'],
       'Project 1 name': ['web'],
       'Project 2 name': ['core'],
@@ -101,7 +84,6 @@ describe('a monorepo', () => {
     const closing = messages.slice(-3);
     const safetyTimes = timesIn(messages, 'Type safety');
     const shared = {
-      layout: 'monorepo',
       typeSafety: 'relaxed',
       agents: ['cursor'],
     };
@@ -130,7 +112,7 @@ describe('a monorepo', () => {
       },
     ]);
 
-    expect(opening).toStrictEqual(['Repository layout', COUNT]);
+    expect(opening).toStrictEqual([COUNT, 'Project 1 name']);
 
     expect(opened).toStrictEqual([
       'Project 1 name',
@@ -162,7 +144,6 @@ describe('a monorepo', () => {
     ],
   ])('%s', async (_, targets, expected) => {
     const { prompter } = scriptedPrompter({
-      'Repository layout': ['monorepo'],
       [COUNT]: ['2'],
       'Project 1 name': ['core'],
       'Project 2 name': ['web'],
@@ -180,7 +161,6 @@ describe('a monorepo', () => {
 
   it('asks a name again when it is refused, one already taken included', async () => {
     const { prompter, messages } = scriptedPrompter({
-      'Repository layout': ['monorepo'],
       [COUNT]: ['2'],
       'Project 1 name': ['Web', 'web'],
       'Project 2 name': ['web', 'admin'],
@@ -216,7 +196,6 @@ describe('a monorepo', () => {
     });
     const { prompter, messages } = scriptedPrompter({
       ...Object.fromEntries(names),
-      'Repository layout': ['monorepo'],
       [COUNT]: [...refused, '20'],
     });
 
@@ -230,7 +209,6 @@ describe('a monorepo', () => {
 
   it('says which counts it takes', async () => {
     const { prompter } = scriptedPrompter({
-      'Repository layout': ['monorepo'],
       [COUNT]: ['21', '1'],
     });
     const refusals: (string | undefined)[] = [];
@@ -258,7 +236,6 @@ describe('a monorepo', () => {
 
   it('opens a name empty', async () => {
     const { prompter } = scriptedPrompter({
-      'Repository layout': ['monorepo'],
       [COUNT]: ['2'],
       'Project 2 name': ['admin'],
     });
@@ -270,7 +247,6 @@ describe('a monorepo', () => {
 
   it.each([COUNT, 'Project 2 name'])('stops where %s is cancelled', async (cancelAt) => {
     const { prompter, messages } = scriptedPrompter({
-      'Repository layout': ['monorepo'],
       [COUNT]: ['2'],
       'Project 1 name': ['web'],
     }, cancelAt);

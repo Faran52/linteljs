@@ -1,5 +1,5 @@
 import { type Host } from '@config/types';
-import { type Layout, type PackageManager } from '@config/vocabulary';
+import { type PackageManager } from '@config/vocabulary';
 
 import { type Answered } from '@choices/read/manifest/manifestReader';
 
@@ -39,7 +39,6 @@ export interface PlannedWorkspace {
   readonly name: string;
   // As given, so a scope reaches package.json, which the directory and the titles drop.
   readonly packageName: string;
-  readonly layout: Layout;
   readonly packageManager: PackageManager;
   readonly packageManagerVersion: string;
   readonly nodeVersion: string;

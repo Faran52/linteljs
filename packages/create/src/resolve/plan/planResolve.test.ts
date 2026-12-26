@@ -40,7 +40,6 @@ it('plans one project in the target directory with every default filled and all 
     workspace: {
       name: 'my-app',
       packageName: 'my-app',
-      layout: 'monorepo',
       ...HOST,
     },
     projects: [
@@ -68,7 +67,6 @@ it('plans one project in the target directory with every default filled and all 
   });
 
   expect(filled).toMatchObject({
-    layout: 'monorepo',
     typeSafety: 'strict',
     testing: 'vitest',
   });
@@ -123,28 +121,8 @@ it('takes the host keys from the host, not from the answers', () => {
   expect(plan.workspace).toEqual({
     name: 'my-app',
     packageName: 'my-app',
-    layout: 'monorepo',
     ...HOST,
   });
-});
-
-it('plans a single layout at the root', () => {
-  const plan = planResolve({
-    ...RAW,
-    projects: [
-      {
-        answered: {
-          target: 'vite-react',
-          layout: 'single',
-        },
-      },
-    ],
-  }, questions, () => {
-    return catalog;
-  });
-
-  expect(plan.workspace.layout).toBe('single');
-  expect(plan.projects[0].dir).toBe('.');
 });
 
 it('names the workspace as it is given, not for the directory', () => {
@@ -154,10 +132,7 @@ it('names the workspace as it is given, not for the directory', () => {
     projects: [
       {
         name: 'web',
-        answered: {
-          target: 'vite-react',
-          layout: 'monorepo',
-        },
+        answered: { target: 'vite-react' },
       },
     ],
   }, questions, () => {
@@ -167,16 +142,13 @@ it('names the workspace as it is given, not for the directory', () => {
   expect(plan.workspace.name).toBe('shop');
 });
 
-it('places a monorepo typescript project under packages/', async () => {
+it('places a typescript project under packages/', async () => {
   const typescript = await catalogReader(questions, TEMPLATES_ROOT, 'typescript');
   const plan = planResolve({
     ...RAW,
     projects: [
       {
-        answered: {
-          target: 'typescript',
-          layout: 'monorepo',
-        },
+        answered: { target: 'typescript' },
       },
     ],
   }, questions, () => {
@@ -194,17 +166,11 @@ it('plans several projects, each under its own name, folder and answers', async 
     projects: [
       {
         name: 'web',
-        answered: {
-          target: 'next',
-          layout: 'monorepo',
-        },
+        answered: { target: 'next' },
       },
       {
         name: 'core',
-        answered: {
-          target: 'typescript',
-          layout: 'monorepo',
-        },
+        answered: { target: 'typescript' },
       },
     ],
   }, questions, catalogOf);
@@ -212,7 +178,6 @@ it('plans several projects, each under its own name, folder and answers', async 
   expect(plan.workspace).toMatchObject({
     name: 'my-app',
     packageName: 'my-app',
-    layout: 'monorepo',
   });
 
   expect(plan.projects).toMatchObject([
@@ -246,7 +211,7 @@ it.each([
       'frontend-design',
     ],
   ],
-])('gives a monorepo %s', async (_, targets, expected) => {
+])('gives a workspace %s', async (_, targets, expected) => {
   const catalogOf = await catalogsReader(questions, TEMPLATES_ROOT, targets);
   const [first, second] = targets
     .map((target, index) => {
@@ -254,7 +219,6 @@ it.each([
         name: `project-${String(index)}`,
         answered: {
           target,
-          layout: 'monorepo',
         },
       };
 
@@ -262,7 +226,7 @@ it.each([
     });
 
   if (first === undefined || second === undefined) {
-    throw new Error('a monorepo here holds two projects');
+    throw new Error('a plan here holds two projects');
   }
 
   const plan = planResolve({
@@ -287,10 +251,7 @@ it.each([
   [
     'a project named like the root package',
     'my-app-workspace',
-    {
-      target: 'vite-react',
-      layout: 'monorepo',
-    },
+    { target: 'vite-react' },
     'project name "my-app-workspace" is the root package\'s',
   ],
   [
@@ -340,44 +301,6 @@ it('records an empty list for a workspace question no project is asked', () => {
   const [project] = plan.projects;
 
   expect(project.answers.languages).toStrictEqual([]);
-});
-
-it('refuses a layout the manifest names but this code does not know', () => {
-  const flat = questions
-    .map((question) => {
-      if (question.key !== 'layout') {
-        return question;
-      }
-
-      const widened: Question = {
-        ...question,
-        values: {
-          ...question.values,
-          flat: { label: 'Flat' },
-        },
-      };
-
-      return widened;
-    });
-
-  const resolving = (): void => {
-    planResolve({
-      ...RAW,
-      projects: [
-        {
-          answered: {
-            target: 'vite-react',
-            layout: 'flat',
-          },
-        },
-      ],
-    }, flat, () => {
-      return catalog;
-    });
-  };
-
-  expect(resolving).toThrow(Refused);
-  expect(resolving).toThrow('the answers name no known layout');
 });
 
 it('keeps the npm name given for package.json, and drops its scope from the project', () => {

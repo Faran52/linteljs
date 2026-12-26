@@ -11,7 +11,6 @@ export type {
 export { parseLinteljsConfig } from './utils/configUtils';
 export {
   type ConfigEntry,
-  projectAnswersOf,
   workspaceConfigOf,
 } from './utils/projectUtils';
 export {

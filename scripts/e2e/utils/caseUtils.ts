@@ -16,8 +16,8 @@ import { TEMPLATES_ROOT } from '@disk';
 import { coveringSubset } from '../../verify-shells/utils/pairwiseUtils.ts';
 import { targetsOf } from '../../verify-shells/utils/selectionUtils.ts';
 import {
-  MONOREPO,
   PROJECT_NAME,
+  SEVERAL,
   WIDENED,
 } from '../constants.ts';
 
@@ -50,10 +50,10 @@ const flagsFor = (questions: readonly Question[], answered: Answered, scope: Que
 };
 
 const flagsOf = (questions: readonly Question[], answered: Answered): string[] => {
-  const project = answered.layout === 'monorepo' ? ['--project', PROJECT_NAME] : [];
   const flags = [
     ...flagsFor(questions, answered, 'workspace'),
-    ...project,
+    '--project',
+    PROJECT_NAME,
     ...flagsFor(questions, answered, 'project'),
   ];
 
@@ -126,7 +126,7 @@ const defaultCases = (targets: readonly string[], manager: PackageManager): E2eC
     });
 };
 
-// The monorepo first, so the longest case never starts last. One target alone runs no monorepo.
+// The several projects first, so the longest case never starts last. One target alone runs without them.
 export const casesOf = async (manager: PackageManager, target: string | undefined): Promise<E2eCase[]> => {
   const questions = await manifestReader();
   const targets = targetsOf(questions)
@@ -138,21 +138,21 @@ export const casesOf = async (manager: PackageManager, target: string | undefine
     throw new Error(`no target named ${String(target)}`);
   }
 
-  const monorepo: E2eCase = {
-    label: 'monorepo',
+  const several: E2eCase = {
+    label: 'several-projects',
     manager,
-    flags: MONOREPO,
+    flags: SEVERAL,
     grows: true,
     browses: true,
   };
-  const monorepos = target === undefined ? [monorepo] : [];
+  const together = target === undefined ? [several] : [];
   const covering = targets
     .map(async (name) => {
       return await coveringCases(questions, name);
     });
   const own = manager === 'pnpm' ? await Promise.all(covering) : [defaultCases(targets, manager)];
   const cases = [
-    ...monorepos,
+    ...together,
     ...own.flat(),
   ];
 

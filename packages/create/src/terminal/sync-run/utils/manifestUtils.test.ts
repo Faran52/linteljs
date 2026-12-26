@@ -26,12 +26,10 @@ const treeOf = (dirs: readonly string[]): Tree => {
   return tree;
 };
 
-it('names each project in config order and the root last, once', () => {
-  const mono = treeOf(['apps/web', 'packages/core']);
-  const single = treeOf(['.']);
-  const dirs = dirsOf(mono);
-  const paths = manifestPathsOf(mono);
-  const alone = dirsOf(single);
+it('names each project in config order and the root last', () => {
+  const tree = treeOf(['apps/web', 'packages/core']);
+  const dirs = dirsOf(tree);
+  const paths = manifestPathsOf(tree);
 
   expect(dirs).toStrictEqual([
     'apps/web',
@@ -44,8 +42,6 @@ it('names each project in config order and the root last, once', () => {
     'packages/core/package.json',
     'package.json',
   ]);
-
-  expect(alone).toStrictEqual(['.']);
 });
 
 it('reads the package.json of a project, and none as empty', () => {

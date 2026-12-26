@@ -22,19 +22,12 @@ const projectOf = (dir: string, agents: string[]): RuleProject => {
 };
 
 describe('claudeMdWriter', () => {
-  it('imports the AGENTS.md of a single project', () => {
-    const files = claudeMdWriter([projectOf('.', ['codex', 'claude-code'])]);
-
-    expect(files).toStrictEqual([
-      {
-        path: 'CLAUDE.md',
-        content: '@AGENTS.md\n',
-      },
+  it('imports the AGENTS.md at the root and in each project that picked it', () => {
+    const files = claudeMdWriter([
+      projectOf('apps/web', ['codex', 'claude-code']),
+      projectOf('apps/site', ['claude-code']),
+      projectOf('apps/admin', ['codex']),
     ]);
-  });
-
-  it('writes one at a monorepo\'s root and one in each project', () => {
-    const files = claudeMdWriter([projectOf('apps/web', ['claude-code']), projectOf('apps/site', ['claude-code'])]);
 
     expect(files).toStrictEqual([
       {
@@ -53,7 +46,7 @@ describe('claudeMdWriter', () => {
   });
 
   it('writes none where Claude Code is not picked', () => {
-    const files = claudeMdWriter([projectOf('.', ['codex'])]);
+    const files = claudeMdWriter([projectOf('apps/web', ['codex'])]);
 
     expect(files).toStrictEqual([]);
   });

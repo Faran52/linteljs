@@ -25,7 +25,7 @@ const WORKSPACE: RecordedWorkspace = {
     packageManagerVersion: '12.0.0',
     nodeVersion: '26.0.0',
   },
-  answers: { layout: 'monorepo' },
+  answers: { typeSafety: 'strict' },
   projects: [
     {
       name: 'web',
@@ -77,15 +77,6 @@ it('passes a new name, the twentieth project included', async () => {
 
 it.each<[string, string, RecordedWorkspace, string]>([
   [
-    'a single repo',
-    'mobile',
-    {
-      ...WORKSPACE,
-      answers: { layout: 'single' },
-    },
-    'records a single repo',
-  ],
-  [
     'a recorded name',
     'web',
     WORKSPACE,
@@ -104,7 +95,7 @@ it.each<[string, string, RecordedWorkspace, string]>([
     'a 21st project',
     'mobile',
     holding(20),
-    'a monorepo holds 1 to 20 projects, and this one is full',
+    'a workspace holds 1 to 20 projects, and this one is full',
   ],
 ])('refuses %s', async (_, name, workspace, message) => {
   const checking = additionCheck(root, name, workspace);

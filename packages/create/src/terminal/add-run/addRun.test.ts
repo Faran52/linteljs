@@ -255,7 +255,6 @@ it('asks for the project\'s own answers in a terminal, and none of the workspace
 
   expect(files).toContain('packages/ui/package.json');
   expect(messages[0]).toBe('Framework');
-  expect(messages).not.toContain('Repository layout');
   expect(messages).not.toContain('Type safety');
   expect(messages).not.toContain('AI agents');
   expect(messages).not.toContain('AI plugins');

@@ -40,21 +40,16 @@ const countAsk = async (prompter: Prompter): Promise<number> => {
   return Number(count);
 };
 
-// The layout, then each project in turn, one prompt at a time; a monorepo's workspace questions come once, last.
+// The count, then each project in turn, one prompt at a time; the workspace's questions come once, last.
 export const projectsAsk = async (
   prompter: Prompter,
   questions: readonly Question[],
   nameErrorOf: NameErrorOf,
 ): Promise<RawProjects> => {
-  const layoutQuestions = questions
-    .filter((question) => {
-      return question.key === 'layout';
-    });
-  const laidOut = await questionsAsk(prompter, layoutQuestions, NO_SHELL, {});
-  const count = laidOut.layout === 'monorepo' ? await countAsk(prompter) : 1;
+  const count = await countAsk(prompter);
 
   if (count === 1) {
-    const answered = await projectAsk(prompter, questions, laidOut);
+    const answered = await projectAsk(prompter, questions, {});
     const unnamed: RawProjects = [{ answered }];
 
     return unnamed;
@@ -72,7 +67,7 @@ export const projectsAsk = async (
     const name = await nameAsk(prompter, `Project ${String(position)} name`, (value) => {
       return nameErrorOf(value, taken);
     });
-    const answered = await projectAsk(prompter, projectQuestions, laidOut);
+    const answered = await projectAsk(prompter, projectQuestions, {});
 
     const named: NamedProject = {
       name,
@@ -101,7 +96,7 @@ export const projectsAsk = async (
     .map((question) => {
       return sharedDefaulted(question, catalogs);
     });
-  const shared = await questionsAsk(prompter, sharedQuestions, NO_SHELL, laidOut);
+  const shared = await questionsAsk(prompter, sharedQuestions, NO_SHELL, {});
 
   const sharedInto = (project: RawProject): RawProject => {
     const joined: RawProject = {

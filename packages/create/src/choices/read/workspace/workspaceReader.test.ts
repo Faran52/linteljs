@@ -72,7 +72,6 @@ const written = async (workspace: Answered): Promise<string> => {
       answered: {
         ...workspace,
         target,
-        layout: 'monorepo',
       },
     };
 
@@ -158,11 +157,11 @@ it('refuses a directory with no config', async () => {
 
 it('refuses a config the strict parser refuses', async () => {
   const text = await written({});
-  const broken = text.replace('"monorepo"', '"nested"');
+  const broken = text.replace('"strict"', '"loose"');
 
   await writeFile(join(root, 'linteljs.config.json'), broken);
 
   const reading = workspaceReader(root, questions, catalogOf);
 
-  await expect(reading).rejects.toThrow('layout must be one of');
+  await expect(reading).rejects.toThrow('typeSafety must be one of');
 });

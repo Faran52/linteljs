@@ -86,7 +86,7 @@ export const globsOf = (group: RuleGroup, fragments: ReadonlyMap<string, string>
     .flatMap((glob) => {
       return group.projects
         .map(({ dir }) => {
-          return dir === '.' ? glob : `${dir}/${glob}`;
+          return `${dir}/${glob}`;
         });
     })
     .join(',');

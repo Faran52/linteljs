@@ -13,16 +13,8 @@ const PARENTS = ['apps', 'packages'];
 export const additionCheck = async (
   root: string,
   name: string,
-  {
-    rootName,
-    answers,
-    projects,
-  }: RecordedWorkspace,
+  { rootName, projects }: RecordedWorkspace,
 ): Promise<void> => {
-  if (answers.layout !== 'monorepo') {
-    throw new Refused('--add writes into a monorepo, and linteljs.config.json records a single repo');
-  }
-
   const isRecorded = projects
     .some((project) => {
       return project.name === name;
@@ -37,7 +29,7 @@ export const additionCheck = async (
   }
 
   if (projects.length >= MAX_PROJECTS) {
-    throw new Refused(`a monorepo holds 1 to ${String(MAX_PROJECTS)} projects, and this one is full`);
+    throw new Refused(`a workspace holds 1 to ${String(MAX_PROJECTS)} projects, and this one is full`);
   }
 
   for (const parent of PARENTS) {

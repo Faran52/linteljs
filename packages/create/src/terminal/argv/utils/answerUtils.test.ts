@@ -148,7 +148,6 @@ describe('walkedAnswers', () => {
 
     expect(answers).toEqual({
       answers: {
-        layout: 'monorepo',
         typeSafety: 'relaxed',
       },
       projects: [

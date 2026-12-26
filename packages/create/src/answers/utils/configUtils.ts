@@ -38,12 +38,12 @@ type RawConfig = Record<string, JsonValue>;
 type OffersOf = (target: Answers['target']) => ShellOffers;
 
 interface NamedAnswers extends Answers {
-  name?: string;
+  name: string;
 }
 
 interface FlatProject {
   flat: RawConfig;
-  name: string | undefined;
+  name: string;
 }
 
 const expectedKeys = Object.keys(EXPECTED);
@@ -166,7 +166,6 @@ const answersFrom = (parsed: ConfigObject): Answers => {
     agents: readAnswer('agents', parsed.agents),
     ...(browsersValue === undefined ? {} : { browsers: browsersValue }),
     plugins: readAnswer('plugins', parsed.plugins),
-    layout: readAnswer('layout', parsed.layout),
   };
 
   return config;
@@ -214,8 +213,8 @@ const flatProjectOf = (top: RawConfig, item: JsonValue): FlatProject => {
     throw new Error(`${shared} is a workspace answer: set it above projects`);
   }
 
-  if (name !== undefined && typeof name !== 'string') {
-    throw new Error('a project name must be a string');
+  if (typeof name !== 'string' || !new RegExp(PROJECT_NAME_PATTERN).test(name)) {
+    throw new Error(`each project needs a name matching ${PROJECT_NAME_PATTERN}`);
   }
 
   const project: FlatProject = {
@@ -261,24 +260,9 @@ const flatProjectsOf = (raw: RawConfig): [FlatProject, ...FlatProject[]] => {
   return flats;
 };
 
-const refuseProjectNames = (layout: Answers['layout'], names: (string | undefined)[]): void => {
-  if (layout === 'single' && names.length > 1) {
-    throw new Error('a single layout holds one project');
-  }
-
-  if (layout === 'monorepo' && names
-    .some((name) => {
-      return name === undefined || !new RegExp(PROJECT_NAME_PATTERN).test(name);
-    })) {
-    throw new Error(`each project in a monorepo needs a name matching ${PROJECT_NAME_PATTERN}`);
-  }
-
-  refuseDuplicates(names, 'project names');
-};
-
 const readProject = ({ flat, name }: FlatProject, offersOf: OffersOf): NamedAnswers => {
   const project: NamedAnswers = {
-    ...(name === undefined ? {} : { name }),
+    name,
     ...projectFrom(flat, offersOf),
   };
 
@@ -297,10 +281,12 @@ const configFrom = (raw: RawConfig, offersOf: OffersOf): LinteljsConfig => {
   const read = [head, ...tail];
   const workspace = pick(head, WORKSPACE_KEYS);
 
-  refuseProjectNames(workspace.layout, read
+  const names = read
     .map(({ name }) => {
       return name;
-    }));
+    });
+
+  refuseDuplicates(names, 'project names');
 
   const config: LinteljsConfig = {
     $schema: CONFIG_SCHEMA_URL,

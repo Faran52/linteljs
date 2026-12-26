@@ -88,15 +88,11 @@ const resolves = (files: Files, configs: Configs, path: string, specifier: strin
     });
 };
 
-const isUnder = (dir: string, path: string): boolean => {
-  return dir === '.' || path.startsWith(`${dir}/`);
-};
-
 // The virtual module prefixes of the project that holds the file; another project's bundler does not serve them.
 const virtualPrefixesOf = (tree: Tree, path: string): string[] => {
   return tree.projects
     .filter(({ dir }) => {
-      return isUnder(dir, path);
+      return path.startsWith(`${dir}/`);
     })
     .flatMap(({ shares }) => {
       return shares;

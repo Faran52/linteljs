@@ -16,7 +16,6 @@ import { VERSIONS } from '../constants';
 import {
   namedOf,
   overriddenBy,
-  rootRecordedOf,
   rootToolingOf,
   withSharedPins,
   workspaceWritesOf,
@@ -118,20 +117,6 @@ it('has every project install what one shell pins', () => {
     },
     { share: { versions: { react: '19.3.0' } } },
   ]);
-});
-
-describe('rootRecordedOf', () => {
-  it('records the manager beside the install settings it reads', () => {
-    const recorded = rootRecordedOf({ package: { name: 'shop-workspace' } }, { allowBuilds: ['msw'] }, hostOf('npm'));
-
-    expect(recorded).toMatchObject({
-      package: {
-        name: 'shop-workspace',
-        packageManager: 'npm@12.9.0',
-        allowScripts: { msw: true },
-      },
-    });
-  });
 });
 
 describe('workspaceWritesOf', () => {

@@ -11,7 +11,7 @@ import {
   titleOf,
 } from './ruleTextUtils';
 
-const groupOf = (fragments: string[], dirs: string[] = ['.']): RuleGroup => {
+const groupOf = (fragments: string[], dirs: string[] = ['apps/web']): RuleGroup => {
   const projects = dirs
     .map((dir) => {
       const project: RuleProject = {
@@ -91,15 +91,15 @@ describe('globsOf', () => {
     const spelled = globs.split(',');
 
     expect(spelled).toStrictEqual([
-      'src/**/*.test.ts',
-      'src/**/*.test.tsx',
-      'src/**/*.spec.ts',
-      'src/**/*.spec.tsx',
-      'vitest.config.ts',
+      'apps/web/src/**/*.test.ts',
+      'apps/web/src/**/*.test.tsx',
+      'apps/web/src/**/*.spec.ts',
+      'apps/web/src/**/*.spec.tsx',
+      'apps/web/vitest.config.ts',
     ]);
   });
 
-  it('roots each glob at every project of a monorepo', () => {
+  it('roots each glob at every project it covers', () => {
     const fragments = new Map([['a.md', '---\npaths:\n  - "**/*.tsx"\n---\n\n# A\n']]);
     const globs = globsOf(groupOf(['a.md'], ['apps/web', 'packages/ui']), fragments);
 

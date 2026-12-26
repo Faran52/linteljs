@@ -21,25 +21,25 @@ const WORKSPACE: RecordedWorkspace = {
     nodeVersion: '26.0.0',
   },
   answers: {},
-  projects: [{ answered: { target: 'next' } }],
+  projects: [{ name: 'web', answered: { target: 'next' } }],
 };
 
 const RECORD = JSON.stringify({
   $schema: CONFIG_SCHEMA_URL,
   schemaVersion: CURRENT_SCHEMA_VERSION,
-  layout: 'single',
   ...WORKSPACE.host,
   typeSafety: 'strict',
   agents: [],
   plugins: [],
   projects: [{
+    name: 'core',
     target: 'typescript',
     testing: 'vitest',
     libraries: [],
   }],
 });
 
-it('takes the name of the root package, less the suffix a monorepo gives it', () => {
+it('takes the name of the root package, less its suffix', () => {
   const raw = recordedRawOf('/work/checkout', {
     ...WORKSPACE,
     rootName: 'shop-workspace',

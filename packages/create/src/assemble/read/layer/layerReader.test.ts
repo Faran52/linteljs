@@ -475,13 +475,14 @@ describe('layerReader, on the vite-react shell', () => {
     expect(both).toEqual([]);
   });
 
-  it('defines each script the gate names', () => {
+  it('defines each script the gate names', async () => {
+    const project = await readShare('workspace/project/share.json');
     const gate = stringsOf(root, 'gate');
     const scriptNames = keysUnder('scripts');
     const shellDefined = settingsOf(scriptNames)
       .map(keyOf);
-    const commonDefined = scriptNames(common);
-    const defined = [...commonDefined, ...shellDefined];
+    const everyDefined = [common, project].flatMap(scriptNames);
+    const defined = [...everyDefined, ...shellDefined];
     const missing = difference(gate, defined);
 
     expect(gate).not.toEqual([]);

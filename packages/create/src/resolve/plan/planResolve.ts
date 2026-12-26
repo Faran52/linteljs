@@ -2,8 +2,6 @@ import { basename } from 'node:path';
 
 import { isString, uniq } from 'es-toolkit';
 
-import { type Layout } from '@config/vocabulary';
-
 import { projectNameOf } from '@utils/nameUtils';
 
 import { PROJECT_NAME_PATTERN } from '@answers/constants';
@@ -27,15 +25,6 @@ const checkedName = (name: string): string => {
   }
 
   return name;
-};
-
-// A manifest is read from disk, so it may name a layout this code does not know.
-const layoutOf = ({ layout }: Answered): Layout => {
-  if (layout !== 'single' && layout !== 'monorepo') {
-    throw new Refused('the answers name no known layout');
-  }
-
-  return layout;
 };
 
 // The workspace's lists are recorded once, and their default may differ by shell: each project takes what any picks.
@@ -79,7 +68,7 @@ export const planResolve = (raw: RawAnswers, questions: readonly Question[], cat
     const group = target === 'typescript' ? 'packages' : 'apps';
     const project: PlannedProject = {
       name: checkedName(name),
-      dir: layoutOf(answers) === 'single' ? '.' : `${group}/${name}`,
+      dir: `${group}/${name}`,
       shell: shellOf(questions, target),
       answers,
     };
@@ -112,7 +101,6 @@ export const planResolve = (raw: RawAnswers, questions: readonly Question[], cat
     workspace: {
       name: workspaceName,
       packageName,
-      layout: layoutOf(planned.answers),
       ...raw.host,
     },
     projects: [sharedInto(planned), ...others.map(sharedInto)],

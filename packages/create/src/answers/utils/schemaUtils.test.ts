@@ -58,7 +58,6 @@ const REQUIRED_BY_TARGET: Readonly<Record<string, readonly AnswerKey[]>> = {
   'vite-react': [
     'target',
     'testing',
-    'layout',
     'packageManager',
   ],
   'vite-crx': [
@@ -87,12 +86,11 @@ describe('schemaFor', () => {
     expect(packaged).toBe(canonical);
   });
 
-  it('requires the workspace keys at the top and target in every project', () => {
+  it('requires the workspace keys at the top and a name and target in every project', () => {
     const schema = JSON.parse(schemaFor(QUESTIONS, REQUIRED_BY_TARGET)) as GeneratedSchema;
     const expected = [
       '$schema',
       'schemaVersion',
-      'layout',
       'packageManager',
       'packageManagerVersion',
       'nodeVersion',
@@ -104,7 +102,7 @@ describe('schemaFor', () => {
     const projectRequired = schema.properties.projects.items.required;
 
     expect(schema.required).toEqual(expected);
-    expect(projectRequired).toEqual(['target']);
+    expect(projectRequired).toEqual(['name', 'target']);
   });
 
   it('branches per target on the project keys its shell requires, in ask order, without workspace keys', () => {

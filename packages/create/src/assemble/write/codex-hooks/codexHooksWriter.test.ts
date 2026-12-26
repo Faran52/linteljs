@@ -63,7 +63,7 @@ describe('codexHooksWriter', () => {
   });
 
   it('writes none where Codex is not picked', () => {
-    const files = codexHooksWriter([projectOf('.', ['cursor'])]);
+    const files = codexHooksWriter([projectOf('apps/web', ['cursor'])]);
 
     expect(files).toStrictEqual([]);
   });

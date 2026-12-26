@@ -31,26 +31,26 @@ const target = (values: Question['values']): Question => {
 };
 
 it('names a target value its own shell folder, whatever is asked before it', () => {
-  const layout: Question = {
-    ...target({ single: { label: 'Single' } }),
-    key: 'layout',
+  const testing: Question = {
+    ...target({ vitest: { label: 'Vitest' } }),
+    key: 'testing',
   };
-  const questions = [layout, target({ 'vite-react': { label: 'React' } })];
+  const questions = [testing, target({ 'vite-react': { label: 'React' } })];
   const shell = shellOf(questions, 'vite-react');
 
   expect(shell).toBe('vite-react');
 });
 
 it('lists the values of the target question alone', () => {
-  const layout: Question = {
-    ...target({ single: { label: 'Single' } }),
-    key: 'layout',
+  const testing: Question = {
+    ...target({ vitest: { label: 'Vitest' } }),
+    key: 'testing',
   };
   const values = {
     next: { label: 'Next' },
     astro: { label: 'Astro' },
   };
-  const targets = targetsOf([layout, target(values)]);
+  const targets = targetsOf([testing, target(values)]);
 
   expect(targets).toStrictEqual(['next', 'astro']);
 });
@@ -119,7 +119,6 @@ it('offers per question what the shell covers, nothing where it has no folder, a
     defaults: { store: 'zustand' },
     required: [
       'target',
-      'layout',
       'packageManager',
       'packageManagerVersion',
       'nodeVersion',

@@ -59,7 +59,7 @@ export const fixStep: StepRunner = async ({
   tree,
   onNotice,
 }) => {
-  const { layout, packageManager } = plan.workspace;
+  const { packageManager } = plan.workspace;
   const paths = tree.writes
     .map((write) => {
       return join(cwd, write.path);
@@ -67,7 +67,6 @@ export const fixStep: StepRunner = async ({
 
   for (const project of plan.projects) {
     const dir = join(cwd, project.dir);
-    const prefix = layout === 'monorepo' ? `${project.name}: ` : '';
     const fixers = await fixersIn(dir);
 
     for (const { script, command } of fixers) {
@@ -75,7 +74,7 @@ export const fixStep: StepRunner = async ({
       const { status } = await runSpawn(packageManager, ['run', script], dir, 'capture');
 
       if (status !== 0) {
-        onNotice(`${prefix}${script} left findings; run it yourself`);
+        onNotice(`${project.name}: ${script} left findings; run it yourself`);
       }
 
       const after = await snapshotOf(paths);
@@ -84,7 +83,7 @@ export const fixStep: StepRunner = async ({
           return content !== before[index];
         });
 
-      onNotice(`${prefix}${command}: ${outcomeOf(changed.length)}`);
+      onNotice(`${project.name}: ${command}: ${outcomeOf(changed.length)}`);
     }
   }
 

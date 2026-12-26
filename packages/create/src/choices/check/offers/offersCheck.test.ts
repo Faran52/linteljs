@@ -121,11 +121,6 @@ describe('offersCheck', () => {
       ],
     ],
     [
-      'layout',
-      {},
-      ['single', 'monorepo'],
-    ],
-    [
       'typeSafety',
       {},
       ['strict', 'relaxed'],

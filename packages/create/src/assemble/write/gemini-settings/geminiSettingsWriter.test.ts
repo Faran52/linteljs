@@ -61,7 +61,7 @@ describe('geminiSettingsWriter', () => {
   });
 
   it('writes none where Gemini CLI is not picked', () => {
-    const files = geminiSettingsWriter([projectOf('.', ['codex'])]);
+    const files = geminiSettingsWriter([projectOf('apps/web', ['codex'])]);
 
     expect(files).toStrictEqual([]);
   });

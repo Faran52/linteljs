@@ -376,18 +376,12 @@ it('names each stage of a fresh project, lints it, and says nothing but what its
 
 const web = {
   name: 'web',
-  answered: {
-    target: 'vite-react',
-    layout: 'monorepo',
-  },
+  answered: { target: 'vite-react' },
 };
 
 const core = {
   name: 'core',
-  answered: {
-    target: 'typescript',
-    layout: 'monorepo',
-  },
+  answered: { target: 'typescript' },
 };
 
 it('moves the TypeScript pins of the workspace a project is added to, and names them', async () => {

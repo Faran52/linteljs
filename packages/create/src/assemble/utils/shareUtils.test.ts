@@ -157,13 +157,13 @@ describe('underlaidShare', () => {
     const under = {
       scripts: { lint: 'eslint', prepare: ['husky'] },
       gitignore: ['node_modules/'],
-      defaults: { layout: 'single', agents: ['claude-code'] },
+      defaults: { typeSafety: 'strict', agents: ['claude-code'] },
     };
     const over = {
       gate: ['lint'],
       scripts: { build: 'tsdown', prepare: ['msw init'] },
       gitignore: ['dist', 'node_modules/'],
-      defaults: { layout: 'monorepo' },
+      defaults: { typeSafety: 'relaxed' },
     };
 
     const merged = underlaidShare(under, over);
@@ -190,7 +190,7 @@ describe('underlaidShare', () => {
         build: 'tsdown',
       },
       gitignore: ['node_modules/', 'dist'],
-      defaults: { layout: 'monorepo', agents: ['claude-code'] },
+      defaults: { typeSafety: 'relaxed', agents: ['claude-code'] },
       gate: ['lint'],
     });
   });

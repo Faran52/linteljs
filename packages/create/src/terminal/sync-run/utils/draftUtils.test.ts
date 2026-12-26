@@ -134,13 +134,10 @@ describe('draftsOf', () => {
     expect(drafts).toStrictEqual([SETTLED]);
   });
 
-  it('drafts a single repo once', async () => {
+  it('drafts the lint config a root lacks', async () => {
     const tree: Tree = {
       writes: [writeOf('eslint.config.ts', 'planned\n')],
-      projects: [{
-        dir: '.',
-        shares: [],
-      }],
+      projects: [],
     };
 
     const drafts = await draftsOf(tree, new Map(), root);

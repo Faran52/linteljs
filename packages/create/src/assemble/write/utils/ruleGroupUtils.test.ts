@@ -46,7 +46,7 @@ const filesOf = (projects: readonly RuleProject[]): [string, string[], string[]]
 };
 
 const namesOf = (answers: Answered): string[] => {
-  return filesOf([projectOf('.', answers)])
+  return filesOf([projectOf('apps/web', answers)])
     .map(([name]) => {
       return name;
     });
@@ -104,55 +104,55 @@ describe('kindOf', () => {
 
 describe('ruleGroupsOf', () => {
   it('gives an app its framework\'s structure and testing rules over the standard ones', () => {
-    const files = filesOf([projectOf('.', { target: 'vite-react' })]);
+    const files = filesOf([projectOf('apps/web', { target: 'vite-react' })]);
 
     expect(files).toStrictEqual([
       [
         'type-standards.md',
         ['type-standards.md'],
-        ['.'],
+        ['apps/web'],
       ],
       [
-        'repo-structure.md',
+        'repo-structure.react.md',
         ['repo-structure.react.md', 'repo-structure.standard.md'],
-        ['.'],
+        ['apps/web'],
       ],
       [
-        'testing.md',
+        'testing.react.md',
         ['testing.react.md', 'testing.standard.md'],
-        ['.'],
+        ['apps/web'],
       ],
       [
         'react-state.md',
         ['react-state.md'],
-        ['.'],
+        ['apps/web'],
       ],
       [
         'hooks-order.md',
         ['hooks-order.md'],
-        ['.'],
+        ['apps/web'],
       ],
     ]);
   });
 
   it('gives a package its own structure rule alone', () => {
-    const files = filesOf([projectOf('.', { target: 'typescript' })]);
+    const files = filesOf([projectOf('packages/core', { target: 'typescript' })]);
 
     expect(files).toStrictEqual([
       [
         'type-standards.md',
         ['type-standards.md'],
-        ['.'],
+        ['packages/core'],
       ],
       [
-        'repo-structure.md',
+        'repo-structure.package.md',
         ['repo-structure.package.md'],
-        ['.'],
+        ['packages/core'],
       ],
       [
-        'testing.md',
+        'testing.package.md',
         ['testing.package.md', 'testing.standard.md'],
-        ['.'],
+        ['packages/core'],
       ],
     ]);
   });
@@ -210,7 +210,7 @@ describe('ruleGroupsOf', () => {
     ],
   ])('gives %s with %o the standard structure and its state rules', (target, answers, expected) => {
     const files = filesOf([
-      projectOf('.', {
+      projectOf('apps/web', {
         target,
         ...answers,
       }),
@@ -256,13 +256,13 @@ describe('ruleGroupsOf', () => {
 
   it('extends the type rule with relaxed\'s only under relaxed', () => {
     const [relaxed] = filesOf([
-      projectOf('.', {
+      projectOf('apps/web', {
         target: 'typescript',
         typeSafety: 'relaxed',
       }),
     ]);
     const [strict] = filesOf([
-      projectOf('.', {
+      projectOf('apps/web', {
         target: 'typescript',
         typeSafety: 'strict',
       }),
@@ -271,17 +271,17 @@ describe('ruleGroupsOf', () => {
     expect(relaxed).toStrictEqual([
       'type-standards.md',
       ['type-standards.md', 'type-standards.relaxed.md'],
-      ['.'],
+      ['apps/web'],
     ]);
 
     expect(strict).toStrictEqual([
       'type-standards.md',
       ['type-standards.md'],
-      ['.'],
+      ['apps/web'],
     ]);
   });
 
-  it('keeps a copy per framework in a monorepo and shares the rest', () => {
+  it('keeps a copy per framework and shares the rest', () => {
     const files = filesOf([
       projectOf('apps/web', { target: 'vite-react' }),
       projectOf('apps/admin', { target: 'vite-react' }),
@@ -315,7 +315,7 @@ describe('ruleGroupsOf', () => {
     ['undefined', {}],
   ])('refuses the target %s, which has no rules', (target, answers) => {
     expect(() => {
-      return ruleGroupsOf([projectOf('.', answers)]);
+      return ruleGroupsOf([projectOf('apps/web', answers)]);
     }).toThrow(new TypeError(`no rules are written for the target ${target}`));
   });
 });

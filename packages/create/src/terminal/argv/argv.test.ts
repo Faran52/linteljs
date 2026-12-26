@@ -191,7 +191,6 @@ describe('parseCliArgs', () => {
     );
 
     expect(options.answers).toEqual({
-      layout: 'monorepo',
       agents: ['claude'],
     });
 
@@ -212,11 +211,18 @@ describe('parseCliArgs', () => {
     expect(options.strayFlags).toEqual([]);
   });
 
+  it('asks nothing of a run that names a project and answers nothing else', () => {
+    const { yes, answers } = parsed('--project', 'web');
+
+    expect(yes).toBe(true);
+    expect(answers).toEqual({});
+  });
+
   it('keeps a project answer before the first --project as a stray', () => {
     const options = parsed('--target', 'next', '--project', 'web');
 
     expect(options.strayFlags).toEqual(['--target']);
-    expect(options.answers).toEqual({ layout: 'monorepo' });
+    expect(options.answers).toEqual({});
   });
 });
 
@@ -242,7 +248,7 @@ describe('argumentError', () => {
   it.each([
     [
       ['--project', 'web'],
-      '--add writes one project into an existing monorepo, so it takes no --project.',
+      '--add writes one project into an existing workspace, so it takes no --project.',
     ],
     [
       ['shop'],
@@ -250,14 +256,14 @@ describe('argumentError', () => {
     ],
     [
       [
-        '--layout',
-        'monorepo',
         '--type-safety',
         'strict',
+        '--plugins',
+        '',
         '--target',
         'next',
       ],
-      "--layout, --type-safety beside --add: linteljs.config.json records the workspace's answers.",
+      "--type-safety, --plugins beside --add: linteljs.config.json records the workspace's answers.",
     ],
     [
       [
@@ -293,12 +299,6 @@ describe('argumentError', () => {
     expect(error).toBe("--target, --languages before the first --project: a project's flags follow its --project.");
   });
 
-  it('refuses --project with --layout single', () => {
-    const error = errorOf('--project', 'web', '--layout', 'single');
-
-    expect(error).toBe('--project opens a monorepo project, so it takes no --layout single.');
-  });
-
   it('takes 20 projects and refuses one more', () => {
     const flags = Array.from({ length: 21 }, (_, index) => {
       const flag = ['--project', `app-${String(index)}`];
@@ -312,7 +312,7 @@ describe('argumentError', () => {
     const refused = errorOf(...flags.flat());
 
     expect(passed).toBeUndefined();
-    expect(refused).toBe('A monorepo holds 1 to 20 projects, not 21.');
+    expect(refused).toBe('A workspace holds 1 to 20 projects, not 21.');
   });
 
   it.each([

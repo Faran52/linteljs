@@ -38,7 +38,7 @@ const projectOf = (dir: string, agents: string[]): RuleProject => {
 
 describe('copilotRulesWriter', () => {
   it('writes each rule whole, under the files it applies to', () => {
-    const files = copilotRulesWriter([projectOf('.', ['copilot'])], FRAGMENTS);
+    const files = copilotRulesWriter([projectOf('packages/ui', ['copilot'])], FRAGMENTS);
 
     expect(files).toStrictEqual([
       {
@@ -46,17 +46,17 @@ describe('copilotRulesWriter', () => {
         content: '---\napplyTo: "**"\n---\n\n# Types\n\nOne.\n',
       },
       {
-        path: '.github/instructions/linteljs-repo-structure.instructions.md',
-        content: '---\napplyTo: "src/**/*.ts,tsconfig.json"\n---\n\n# Structure\n',
+        path: '.github/instructions/linteljs-repo-structure.package.instructions.md',
+        content: '---\napplyTo: "packages/ui/src/**/*.ts,packages/ui/tsconfig.json"\n---\n\n# Structure\n',
       },
       {
-        path: '.github/instructions/linteljs-testing.instructions.md',
-        content: '---\napplyTo: "**/*.test.ts,**/*.spec.ts"\n---\n\n# Testing\n\n## Standard\n',
+        path: '.github/instructions/linteljs-testing.package.instructions.md',
+        content: '---\napplyTo: "packages/ui/**/*.test.ts,packages/ui/**/*.spec.ts"\n---\n\n# Testing\n\n## Standard\n',
       },
     ]);
   });
 
-  it('roots the globs of a monorepo at the projects that picked it', () => {
+  it('roots the globs at every project that picked it', () => {
     const projects = [
       projectOf('packages/ui', ['copilot']),
       projectOf('packages/api', ['copilot']),
@@ -71,7 +71,7 @@ describe('copilotRulesWriter', () => {
   });
 
   it('writes none where it is not picked', () => {
-    const files = copilotRulesWriter([projectOf('.', ['codex'])], FRAGMENTS);
+    const files = copilotRulesWriter([projectOf('packages/ui', ['codex'])], FRAGMENTS);
 
     expect(files).toStrictEqual([]);
   });

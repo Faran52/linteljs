@@ -7,7 +7,6 @@
   "required": [
     "$schema",
     "schemaVersion",
-    "layout",
     "packageManager",
     "packageManagerVersion",
     "nodeVersion",
@@ -22,12 +21,6 @@
     },
     "schemaVersion": {
       "const": 2
-    },
-    "layout": {
-      "enum": [
-        "single",
-        "monorepo"
-      ]
     },
     "packageManager": {
       "description": "The package manager that ran create, recorded so sync names the same one in the install it prints.",
@@ -86,11 +79,12 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
+          "name",
           "target"
         ],
         "properties": {
           "name": {
-            "description": "The project's directory under apps/ or packages/; required in a monorepo.",
+            "description": "The project's directory under apps/ or packages/.",
             "type": "string",
             "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
           },
@@ -538,46 +532,5 @@
         ]
       }
     }
-  },
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "layout": {
-            "const": "single"
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "projects": {
-            "maxItems": 1
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "required": [
-          "layout"
-        ],
-        "properties": {
-          "layout": {
-            "const": "monorepo"
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "projects": {
-            "items": {
-              "required": [
-                "name"
-              ]
-            }
-          }
-        }
-      }
-    }
-  ]
+  }
 }

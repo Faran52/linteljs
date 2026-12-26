@@ -36,7 +36,7 @@ export interface ReadmeProject extends RuleProject {
 export interface ReadmeFacts {
   name: string;
   manager: PackageManager;
-  // The root package.json's, which in a single repo are the project's.
+  // The root package.json's.
   scripts: Scripts;
   projects: readonly ReadmeProject[];
 }
@@ -89,14 +89,6 @@ const tableOf = (rows: readonly string[]): string => {
   return lines.join('\n');
 };
 
-// A monorepo has none at its root.
-const singleOf = ({ projects }: ReadmeFacts): ReadmeProject | undefined => {
-  return projects
-    .find(({ dir }) => {
-      return dir === '.';
-    });
-};
-
 const projectSectionOf = (manager: PackageManager, project: ReadmeProject): string => {
   const {
     name,
@@ -139,29 +131,16 @@ const commandsOf = (facts: ReadmeFacts): string[] => {
   const { manager, projects } = facts;
   const gate = gateRowOf(manager);
   const chain = chainOf(facts);
-  const single = singleOf(facts);
-
-  if (single === undefined) {
-    const sections = projects
-      .map((project) => {
-        return projectSectionOf(manager, project);
-      });
-    const monorepo = [
-      '## Commands',
-      tableOf([gate]),
-      ...chain,
-      ROOT_NOTE,
-      ...sections,
-    ];
-
-    return monorepo;
-  }
-
-  const rows = projectRowsOf(single.scripts, runOf(manager));
+  const sections = projects
+    .map((project) => {
+      return projectSectionOf(manager, project);
+    });
   const commands = [
     '## Commands',
-    tableOf([...rows, gate]),
+    tableOf([gate]),
     ...chain,
+    ROOT_NOTE,
+    ...sections,
   ];
 
   return commands;
@@ -177,7 +156,7 @@ const commandSectionOf = (
   const dirs = projects
     .filter(isTold)
     .map(({ dir }) => {
-      return dir;
+      return `\`${dir}/\``;
     });
 
   if (dirs.length === 0) {
@@ -186,16 +165,8 @@ const commandSectionOf = (
     return none;
   }
 
-  const named = dirs
-    .filter((dir) => {
-      return dir !== '.';
-    })
-    .map((dir) => {
-      return `\`${dir}/\``;
-    });
-  const from = named.length === 0 ? '' : `In ${named.join(' or ')}, `;
   const text = body
-    .replace('{from}', from)
+    .replace('{from}', `In ${dirs.join(' or ')}, `)
     .replaceAll('{run}', RUN_PREFIX[manager])
     .replaceAll('{exec}', EXEC_PREFIX[manager]);
   const section = [`## ${title}`, text];
@@ -285,9 +256,7 @@ export const readmeWriter = (facts: ReadmeFacts): string => {
     .flatMap(({ answers }) => {
       return picksOf(answers, 'agents');
     });
-  const single = singleOf(facts);
   const node = `Needs Node ${NODE_FLOOR} or newer.`;
-  const kind = single === undefined ? 'A monorepo' : single.label;
   const commands = commandsOf(facts);
   const native = nativeOf(facts);
   const e2e = e2eOf(facts);
@@ -296,7 +265,7 @@ export const readmeWriter = (facts: ReadmeFacts): string => {
   const agentHooks = agentsOf(manager, agents);
   const sections = [
     `# ${name}`,
-    `${kind}, created with [linteljs](https://www.npmjs.com/package/@linteljs/create). ${node}`,
+    `A monorepo, created with [linteljs](https://www.npmjs.com/package/@linteljs/create). ${node}`,
     ...commands,
     ...native,
     ...e2e,

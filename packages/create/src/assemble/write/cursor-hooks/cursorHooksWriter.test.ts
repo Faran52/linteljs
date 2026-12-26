@@ -48,7 +48,7 @@ describe('cursorHooksWriter', () => {
   });
 
   it('writes none where Cursor is not picked', () => {
-    const files = cursorHooksWriter([projectOf('.', ['codex'])]);
+    const files = cursorHooksWriter([projectOf('apps/web', ['codex'])]);
 
     expect(files).toStrictEqual([]);
   });

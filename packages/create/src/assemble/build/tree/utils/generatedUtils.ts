@@ -37,7 +37,11 @@ import { chosenLanguagesOf, languagesOf } from '../../../write/utils/languageUti
 import { EXTENSIONS_PATH } from '../../../write/vscode-extensions/constants';
 import { vscodeExtensionsWriter } from '../../../write/vscode-extensions/vscodeExtensionsWriter';
 import { yarnrcWriter } from '../../../write/yarnrc/yarnrcWriter';
-import { EXPO_CONFIG_PATH, VERSIONS } from '../constants';
+import {
+  EXPO_CONFIG_PATH,
+  VERSIONS,
+  WORKSPACE_GLOBS,
+} from '../constants';
 
 import { rootScriptsIn } from './scriptUtils';
 
@@ -331,13 +335,12 @@ export const keyedOf = (share: Share): TreeWrite[] => {
 export const managerFilesOf = (
   shares: readonly Share[],
   host: Host,
-  packages: readonly string[],
   catalog: Readonly<Record<string, string>>,
 ): TreeWrite[] => {
   const share = installShareOf(shares);
 
   if (host.packageManager === 'pnpm') {
-    const text = pnpmWorkspaceWriter(share, VERSIONS, packages, catalog);
+    const text = pnpmWorkspaceWriter(share, VERSIONS, WORKSPACE_GLOBS, catalog);
 
     const pnpmWorkspace = [writeOf('pnpm-workspace.yaml', text, 'assemble/write/pnpm-workspace')];
 

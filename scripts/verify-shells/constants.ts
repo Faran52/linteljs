@@ -18,7 +18,7 @@ export const SHOWN_DETAILS = 3;
 // Folder lists kept per finding in the report.
 export const EXAMPLES = 3;
 
-// Each takes one answer set per layout beside the host's manager, at its floor version.
+// Each takes the first answer set beside the host's manager, at its floor version.
 export const OTHER_MANAGERS: PackageManager[] = [
   'npm',
   'yarn',

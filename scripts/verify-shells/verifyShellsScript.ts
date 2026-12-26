@@ -36,7 +36,6 @@ import {
 import {
   answerSetsOf,
   cachedDisk,
-  perLayoutOf,
   selectionKeyOf,
   targetsOf,
 } from './utils/selectionUtils.ts';
@@ -88,7 +87,8 @@ for (const target of targets) {
         packageManagerVersion: MANAGER_FLOORS[packageManager],
       };
 
-      return perLayoutOf(answerSets)
+      return answerSets
+        .slice(0, 1)
         .map((answers) => {
           const run: [Host, Answered] = [managerHost, answers];
 

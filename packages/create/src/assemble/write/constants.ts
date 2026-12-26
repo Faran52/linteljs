@@ -7,7 +7,7 @@ import {
 import { type Answered } from '@choices/read/manifest/manifestReader';
 
 interface ShellRules {
-  // The suffix of the shell's own fragments, and in a monorepo of its copies.
+  // The suffix of the shell's own fragments and of its copies.
   label: string;
   // A library has no pages, components or api layer, so the standard layout's rules do not apply.
   library: boolean;

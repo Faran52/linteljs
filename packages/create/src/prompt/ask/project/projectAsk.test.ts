@@ -10,14 +10,12 @@ const questions = await manifestReader();
 it('asks the framework first, then what its shell offers', async () => {
   const { prompter, messages } = scriptedPrompter({ Framework: ['expo'] });
 
-  const answered = await projectAsk(prompter, questions, { layout: 'single' });
+  const answered = await projectAsk(prompter, questions, {});
 
   expect(messages[0]).toBe('Framework');
-  expect(messages).not.toContain('Repository layout');
 
   expect(answered).toMatchObject({
     target: 'expo',
-    layout: 'single',
     testing: 'jest',
   });
 });
@@ -25,7 +23,7 @@ it('asks the framework first, then what its shell offers', async () => {
 it('asks the workspace questions after the ones of the shell', async () => {
   const { prompter, messages } = scriptedPrompter();
 
-  await projectAsk(prompter, questions, { layout: 'single' });
+  await projectAsk(prompter, questions, {});
 
   const closing = messages.slice(-3);
 

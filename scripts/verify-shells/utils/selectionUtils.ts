@@ -1,4 +1,4 @@
-import { uniq, uniqBy } from 'es-toolkit';
+import { uniq } from 'es-toolkit';
 
 import { type Selection } from '@assemble/build/tree/treeBuild';
 import { type DiskPort } from '@assemble/read/drawer/drawerReader';
@@ -47,14 +47,7 @@ export const answerSetsOf = (
   return answerSets;
 };
 
-// The first answer set of each layout, which the other managers are built from.
-export const perLayoutOf = (answerSets: readonly Answered[]): Answered[] => {
-  return uniqBy(answerSets, ({ layout }) => {
-    return layout;
-  });
-};
-
-// Two answer sets that pick the same folders for the same target, layout and manager build the same Tree.
+// Two answer sets that pick the same folders for the same target and manager build the same Tree.
 export const selectionKeyOf = ({ host, projects }: Selection): string => {
   const picked = projects
     .flatMap(({
@@ -70,11 +63,7 @@ export const selectionKeyOf = ({ host, projects }: Selection): string => {
 
       return parts;
     });
-  const key = [
-    host.layout,
-    host.packageManager,
-    ...picked,
-  ];
+  const key = [host.packageManager, ...picked];
 
   return key.join('\n');
 };

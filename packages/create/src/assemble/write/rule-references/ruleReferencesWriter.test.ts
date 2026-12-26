@@ -21,7 +21,7 @@ const REFERENCES = 'plugins/linteljs/skills/linteljs/references';
 
 const PACKAGE: RuleProject = {
   name: 'demo',
-  dir: '.',
+  dir: 'packages/demo',
   answers: { target: 'typescript' },
 };
 
@@ -51,11 +51,11 @@ describe('ruleReferencesWriter', () => {
         content: '# Types\n\nOne.\n\n## Relaxed\n\nTwo.\n',
       },
       {
-        path: `${REFERENCES}/repo-structure.md`,
+        path: `${REFERENCES}/repo-structure.package.md`,
         content: '# Structure\n\nb\n',
       },
       {
-        path: `${REFERENCES}/testing.md`,
+        path: `${REFERENCES}/testing.package.md`,
         content: '# Testing\n\n## Standard\n',
       },
     ]);
@@ -100,7 +100,7 @@ describe('the shipped rule fragments', () => {
   ])('write %s rules with no marker left', (target) => {
     const project: RuleProject = {
       name: 'demo',
-      dir: '.',
+      dir: 'apps/demo',
       answers: {
         target,
         typeSafety: 'relaxed',
@@ -117,7 +117,7 @@ describe('the shipped rule fragments', () => {
     expect(marked).toStrictEqual([]);
   });
 
-  it('write a monorepo of two frameworks one rule for each, and scope what they share', () => {
+  it('write two frameworks one rule each, and scope what they share', () => {
     const projects: RuleProject[] = [
       {
         name: 'web',

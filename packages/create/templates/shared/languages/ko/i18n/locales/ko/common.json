@@ -30,7 +30,6 @@
   "answerHostedFramework": "UI 프레임워크",
   "answerRouter": "라우터",
   "answerStore": "상태 저장소",
-  "answerLayout": "저장소 구조",
   "answerMocking": "API 모킹",
   "answerE2e": "E2E 테스트",
   "answerStories": "컴포넌트 스토리",

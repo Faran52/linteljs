@@ -9,7 +9,7 @@ export const EXEC_PREFIX: Record<PackageManager, string> = {
   bun: 'bunx',
 };
 
-// A script of one project, run from the monorepo's root.
+// A script of one project, run from the root.
 export const FILTERED: Record<PackageManager, string> = {
   pnpm: 'pnpm --filter {name} {script}',
   npm: 'npm run {script} -w {name}',

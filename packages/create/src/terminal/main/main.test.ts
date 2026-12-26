@@ -152,7 +152,7 @@ describe('a create run', () => {
     expect(opening).toEqual([
       'Project name',
       'Project name',
-      'Repository layout',
+      'How many projects?',
     ]);
   });
 
@@ -218,14 +218,14 @@ describe('a create run', () => {
   });
 });
 
-describe('a monorepo of three projects', () => {
+describe('a workspace of three projects', () => {
   const RULES = 'plugins/linteljs/skills/linteljs/references/';
 
   const isKeptRule = (path: string): boolean => {
     return path.startsWith(RULES) || path.startsWith('.cursor/rules/');
   };
 
-  const monorepoOf = (agents: string): string[] => {
+  const argsOf = (agents: string): string[] => {
     const argv = [
       'shop',
       '--no-install',
@@ -251,7 +251,7 @@ describe('a monorepo of three projects', () => {
   it('writes and records every project, asking nothing', async () => {
     const prompter = answering('unasked');
 
-    await main(monorepoOf('cursor'), depsOf({
+    await main(argsOf('cursor'), depsOf({
       prompter,
       isTerminal: true,
     }));
@@ -273,7 +273,6 @@ describe('a monorepo of three projects', () => {
 
   it('asks for each project in a terminal, refusing the name of the root package', async () => {
     const { prompter, messages } = scriptedPrompter({
-      'Repository layout': ['monorepo'],
       'How many projects?': ['2'],
       'Project 1 name': ['shop-workspace', 'web'],
       'Project 2 name': ['core'],
@@ -296,12 +295,12 @@ describe('a monorepo of three projects', () => {
   });
 
   it('writes nothing on a second identical run', async () => {
-    await main(monorepoOf('cursor'), depsOf());
+    await main(argsOf('cursor'), depsOf());
 
     const first = await filesUnder(join(root, 'shop'));
     const sink = silentPrinter();
 
-    await main(monorepoOf('cursor'), depsOf({ printer: sink }));
+    await main(argsOf('cursor'), depsOf({ printer: sink }));
 
     const second = await filesUnder(join(root, 'shop'));
     const notices = vi.mocked(sink.notice)
@@ -316,11 +315,11 @@ describe('a monorepo of three projects', () => {
   });
 
   it('drops one agent\'s files and keeps every project\'s rules', async () => {
-    await main(monorepoOf('cursor,copilot'), depsOf());
+    await main(argsOf('cursor,copilot'), depsOf());
 
     const before = await filesUnder(join(root, 'shop'));
 
-    await main(monorepoOf('cursor'), depsOf());
+    await main(argsOf('cursor'), depsOf());
 
     const after = await filesUnder(join(root, 'shop'));
     const keptBefore = before.filter(isKeptRule);

@@ -157,12 +157,15 @@ it('finds a bare specifier in a tree with no package.json or tsconfig.json', () 
 it('accepts a specifier under a virtual module prefix a share declares, and only there', () => {
   const tree = {
     writes: written({
-      'package.json': manifest,
-      'src/routes/+page.ts': 'import { goto } from \'$app/navigation\';\nimport { env } from \'$env/static/public\';',
+      'apps/kit/package.json': manifest,
+      'apps/kit/src/routes/+page.ts': [
+        'import { goto } from \'$app/navigation\';',
+        'import { env } from \'$env/static/public\';',
+      ].join('\n'),
     }),
     projects: [
       {
-        dir: '.',
+        dir: 'apps/kit',
         shares: [{ source: 'shells/sveltekit', share: { virtualModules: ['$app/'] } }],
       },
     ],

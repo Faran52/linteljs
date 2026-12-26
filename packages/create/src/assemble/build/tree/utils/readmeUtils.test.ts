@@ -15,7 +15,6 @@ const questions = await manifestReader();
 const HOST: PlannedWorkspace = {
   name: 'shop',
   packageName: 'shop',
-  layout: 'monorepo',
   packageManager: 'pnpm',
   packageManagerVersion: '12.9.0',
   nodeVersion: '26.0.0',

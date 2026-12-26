@@ -31,7 +31,6 @@ export const EXPECTED: Record<keyof Answers | '$schema' | 'schemaVersion', null>
   typeSafety: null,
   agents: null,
   plugins: null,
-  layout: null,
   browsers: null,
 };
 
@@ -55,7 +54,6 @@ export const OPTIONAL_ANSWERS: Record<OptionalKey, null> = {
 
 // In ask order, which is the order a config writes them above `projects`.
 export const WORKSPACE_KEYS: readonly WorkspaceKey[] = [
-  'layout',
   'packageManager',
   'packageManagerVersion',
   'nodeVersion',
@@ -70,7 +68,7 @@ export const TOP_KEYS: readonly string[] = [
   ...WORKSPACE_KEYS,
 ];
 
-// A monorepo project's name and its directory under apps/ or packages/: kebab-case only.
+// A project's name and its directory under apps/ or packages/: kebab-case only.
 export const PROJECT_NAME_PATTERN = '^[a-z0-9]+(-[a-z0-9]+)*$';
 
 export const VOCABULARY_HEADER

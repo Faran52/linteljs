@@ -1,7 +1,5 @@
 import { posix } from 'node:path';
 
-import { uniq } from 'es-toolkit';
-
 import { textOf } from '@utils/contentUtils';
 import { parsedAs } from '@utils/objectUtils';
 
@@ -16,7 +14,9 @@ export const dirsOf = ({ projects }: Tree): string[] => {
       return dir;
     });
 
-  return uniq([...projectDirs, '.']);
+  const dirs = [...projectDirs, '.'];
+
+  return dirs;
 };
 
 export const manifestPathsOf = (tree: Tree): string[] => {

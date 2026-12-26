@@ -92,14 +92,14 @@ describe('codexMarketplaceWriter', () => {
   });
 
   it('leaves out a plugin nobody picked', () => {
-    const files = codexMarketplaceWriter([projectOf('.', ['codex'], ['context7'])]);
+    const files = codexMarketplaceWriter([projectOf('apps/web', ['codex'], ['context7'])]);
     const marketplace = marketplaceOf([LINTELJS, CONTEXT7]);
 
     expect(files).toStrictEqual([marketplace]);
   });
 
   it('writes none where Codex is not picked', () => {
-    const files = codexMarketplaceWriter([projectOf('.', ['cursor'], ['context7'])]);
+    const files = codexMarketplaceWriter([projectOf('apps/web', ['cursor'], ['context7'])]);
 
     expect(files).toStrictEqual([]);
   });

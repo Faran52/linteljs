@@ -57,7 +57,7 @@ const contentAt = (writes: readonly TreeWrite[], path: string): string | undefin
 
 describe('agentWritesOf', () => {
   it('writes the rules and AGENTS.md of a project with an agent', () => {
-    const project = projectOf('.', ['codex']);
+    const project = projectOf('packages/kit', ['codex']);
     const writes = agentWritesOf([project], 'pnpm', RULES, [manifestOf('package.json', { check: 'x' })]);
     const named = writes
       .map(({ path, source }) => {
@@ -68,9 +68,10 @@ describe('agentWritesOf', () => {
 
     expect(named).toStrictEqual([
       ['plugins/linteljs/skills/linteljs/references/type-standards.md', 'assemble/write/rule-references'],
-      ['plugins/linteljs/skills/linteljs/references/repo-structure.md', 'assemble/write/rule-references'],
-      ['plugins/linteljs/skills/linteljs/references/testing.md', 'assemble/write/rule-references'],
+      ['plugins/linteljs/skills/linteljs/references/repo-structure.package.md', 'assemble/write/rule-references'],
+      ['plugins/linteljs/skills/linteljs/references/testing.package.md', 'assemble/write/rule-references'],
       ['AGENTS.md', 'assemble/write/agents-md'],
+      ['packages/kit/AGENTS.md', 'assemble/write/agents-md'],
       ['.agents/plugins/marketplace.json', 'assemble/write/codex-marketplace'],
       ['plugins/linteljs/hooks/codexHooks.json', 'assemble/write/codex-hooks'],
     ]);
@@ -95,24 +96,24 @@ describe('agentWritesOf', () => {
   it.each([
     [
       'copilot',
-      '.github/instructions/linteljs-testing.instructions.md',
+      '.github/instructions/linteljs-testing.package.instructions.md',
       'copilot-rules',
     ],
     [
       'cursor',
-      '.cursor/rules/linteljs-testing.mdc',
+      '.cursor/rules/linteljs-testing.package.mdc',
       'cursor-rules',
     ],
     [
       'antigravity',
-      '.agents/rules/linteljs-testing.md',
+      '.agents/rules/linteljs-testing.package.md',
       'antigravity-rules',
     ],
   ])('writes the rule files of %s after AGENTS.md', (agent, path, writer) => {
-    const project = projectOf('.', [agent]);
+    const project = projectOf('packages/kit', [agent]);
     const writes = agentWritesOf([project], 'pnpm', RULES, []);
 
-    expect(writes[6]).toMatchObject({
+    expect(writes[7]).toMatchObject({
       path,
       source: `assemble/write/${writer}`,
     });
@@ -130,11 +131,11 @@ describe('agentWritesOf', () => {
       'cursor-hooks',
     ],
   ])('wires the hooks of %s last', (agent, path, writer) => {
-    const project = projectOf('.', [agent]);
+    const project = projectOf('packages/kit', [agent]);
     const writes = agentWritesOf([project], 'pnpm', RULES, []);
     const last = writes.at(-1);
 
-    expect(writes).toHaveLength(8);
+    expect(writes).toHaveLength(9);
 
     expect(last).toMatchObject({
       path,
@@ -143,7 +144,7 @@ describe('agentWritesOf', () => {
   });
 
   it('points Gemini CLI at AGENTS.md', () => {
-    const project = projectOf('.', ['gemini-cli']);
+    const project = projectOf('packages/kit', ['gemini-cli']);
     const writes = agentWritesOf([project], 'pnpm', RULES, []);
     const last = writes.at(-1);
 
@@ -191,7 +192,7 @@ describe('agentWritesOf', () => {
   });
 
   it('writes nothing with no agent', () => {
-    const project = projectOf('.', []);
+    const project = projectOf('packages/kit', []);
     const writes = agentWritesOf([project], 'pnpm', RULES, []);
 
     expect(writes).toStrictEqual([]);

@@ -38,7 +38,7 @@ const projectOf = (dir: string, agents: string[]): RuleProject => {
 
 describe('antigravityRulesWriter', () => {
   it('writes each rule whole, with the trigger it needs', () => {
-    const files = antigravityRulesWriter([projectOf('.', ['antigravity'])], FRAGMENTS);
+    const files = antigravityRulesWriter([projectOf('packages/ui', ['antigravity'])], FRAGMENTS);
 
     expect(files).toStrictEqual([
       {
@@ -46,17 +46,24 @@ describe('antigravityRulesWriter', () => {
         content: '---\ntrigger: always_on\n---\n\n# Types\n\nOne.\n',
       },
       {
-        path: '.agents/rules/linteljs-repo-structure.md',
-        content: '---\ntrigger: glob\nglobs: "src/**/*.ts,tsconfig.json"\n---\n\n# Structure\n',
+        path: '.agents/rules/linteljs-repo-structure.package.md',
+        content: '---\ntrigger: glob\nglobs: "packages/ui/src/**/*.ts,packages/ui/tsconfig.json"\n---\n\n# Structure\n',
       },
       {
-        path: '.agents/rules/linteljs-testing.md',
-        content: '---\ntrigger: glob\nglobs: "**/*.test.ts,**/*.spec.ts"\n---\n\n# Testing\n\n## Standard\n',
+        path: '.agents/rules/linteljs-testing.package.md',
+        content: [
+          '---',
+          'trigger: glob',
+          'globs: "packages/ui/**/*.test.ts,packages/ui/**/*.spec.ts"',
+          '---\n',
+          '# Testing\n',
+          '## Standard\n',
+        ].join('\n'),
       },
     ]);
   });
 
-  it('roots the globs of a monorepo at the projects that picked it', () => {
+  it('roots the globs at every project that picked it', () => {
     const projects = [
       projectOf('packages/ui', ['antigravity']),
       projectOf('packages/api', ['antigravity']),
@@ -71,7 +78,7 @@ describe('antigravityRulesWriter', () => {
   });
 
   it('writes none where it is not picked', () => {
-    const files = antigravityRulesWriter([projectOf('.', ['codex'])], FRAGMENTS);
+    const files = antigravityRulesWriter([projectOf('packages/ui', ['codex'])], FRAGMENTS);
 
     expect(files).toStrictEqual([]);
   });

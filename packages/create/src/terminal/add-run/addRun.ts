@@ -15,7 +15,7 @@ export interface Addition {
   install: boolean;
 }
 
-// One more project in the monorepo at `deps.cwd`, on the package manager and the answers its config records.
+// One more project in the workspace at `deps.cwd`, on the package manager and the answers its config records.
 export const addRun = async (
   {
     name,

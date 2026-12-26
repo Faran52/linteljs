@@ -18,8 +18,6 @@ export type Surface = 'popup' | 'background' | 'devtools-panel';
 
 export type HostedFramework = 'react' | 'vue' | 'svelte' | 'solid';
 
-export type Layout = 'single' | 'monorepo';
-
 export type PackageManager = 'pnpm' | 'npm' | 'yarn' | 'bun';
 
 export type Testing = 'vitest' | 'jest';
@@ -76,7 +74,6 @@ export type AnswerKey
     | 'browsers'
     | 'surfaces'
     | 'hostedFramework'
-    | 'layout'
     | 'packageManager'
     | 'packageManagerVersion'
     | 'nodeVersion'
@@ -177,19 +174,6 @@ export const QUESTIONS = [
       vue: { label: 'Vue', hint: 'Single-file components' },
       svelte: { label: 'Svelte', hint: 'Svelte 5 runes' },
       solid: { label: 'Solid', hint: 'Fine-grained signals' },
-    },
-  },
-  {
-    key: 'layout',
-    type: 'Layout',
-    flag: 'layout',
-    prompt: 'Repository layout',
-    kind: 'choice',
-    scope: 'workspace',
-    default: 'single',
-    values: {
-      single: { label: 'Single repo', hint: 'One package at the root' },
-      monorepo: { label: 'Monorepo', hint: 'Workspaces: the apps in apps/, packages in packages/' },
     },
   },
   {

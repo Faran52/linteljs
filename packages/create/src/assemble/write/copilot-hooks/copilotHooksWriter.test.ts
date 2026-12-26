@@ -58,7 +58,7 @@ describe('copilotHooksWriter', () => {
   });
 
   it('writes none where Copilot is not picked', () => {
-    const files = copilotHooksWriter([projectOf('.', ['codex'])]);
+    const files = copilotHooksWriter([projectOf('apps/web', ['codex'])]);
 
     expect(files).toStrictEqual([]);
   });

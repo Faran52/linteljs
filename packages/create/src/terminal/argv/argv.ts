@@ -13,7 +13,6 @@ import {
   PACKAGE_NAME_RULE,
   PROJECT_DIR_NAME_RULE,
   PROJECT_NAME_RULE,
-  PROJECT_NEEDS_MONOREPO,
   USAGE_HEAD,
   USAGE_TAIL,
 } from './constants';
@@ -67,7 +66,7 @@ export const parseCliArgs = (argv: readonly string[], questions: readonly Questi
     projects,
     strays,
   } = walkedAnswers(tokens, questions);
-  const answered = Object.keys(answers).length > 0;
+  const answered = Object.keys(answers).length > 0 || projects.length > 0;
   const [first = '', ...unexpectedArguments] = positionals;
   const command = first === 'sync' ? 'sync' : 'create';
   const isBareSync = command === 'sync' && values.add === undefined;
@@ -160,12 +159,8 @@ const projectsError = (options: CliOptions): string | undefined => {
     return `${strayFlags.join(', ')} before the first --project: a project's flags follow its --project.`;
   }
 
-  if (projects.length > 0 && options.answers.layout !== 'monorepo') {
-    return PROJECT_NEEDS_MONOREPO;
-  }
-
   if (projects.length > MAX_PROJECTS) {
-    return `A monorepo holds 1 to ${String(MAX_PROJECTS)} projects, not ${String(projects.length)}.`;
+    return `A workspace holds 1 to ${String(MAX_PROJECTS)} projects, not ${String(projects.length)}.`;
   }
 
   const names = projects

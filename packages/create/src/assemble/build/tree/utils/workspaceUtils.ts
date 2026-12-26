@@ -16,11 +16,7 @@ import {
   workspacesCataloguedOf,
 } from '../../../utils/shareUtils';
 import { INLANG_PLUGIN } from '../../../write/inlang-settings/constants';
-import {
-  CATALOG_MANAGERS,
-  VERSIONS,
-  WORKSPACE_GLOBS,
-} from '../constants';
+import { CATALOG_MANAGERS, VERSIONS } from '../constants';
 
 import {
   keyedOf,
@@ -29,7 +25,7 @@ import {
   rewrittenOf,
 } from './generatedUtils';
 
-// What a monorepo writes at the workspace root and into each project's dir, and the share the root .gitignore reads.
+// What is written at the workspace root and into each project's dir, and the share the root .gitignore reads.
 export interface WorkspaceRead {
   root: Drawn;
   project: Drawn;
@@ -156,13 +152,6 @@ export const withSharedPins = <T extends Shared>(projects: readonly T[]): T[] =>
     });
 };
 
-// The package.json at the install root: the host and the install settings of the projects' share.
-export const rootRecordedOf = (rootShare: Share, installShare: Share, host: Host): Share => {
-  const hostRecorded = hostRecordedOf(rootShare, host);
-
-  return installRecordedOf(hostRecorded, installShare, VERSIONS, host.packageManager);
-};
-
 // The workspace root's files, the manager's, and those generated from the root share: the workspace root's and the
 // project folder's.
 export const workspaceWritesOf = (
@@ -185,11 +174,12 @@ export const workspaceWritesOf = (
   const catalogued = CATALOG_MANAGERS.includes(host.packageManager);
   const catalog = catalogOf([...shares, rootShare], VERSIONS);
   const rootPackageShare = host.packageManager === 'bun' ? workspacesCataloguedOf(rootShare, catalog) : rootShare;
-  const recordedRootShare = rootRecordedOf(rootPackageShare, installShareOf(shares), host);
+  const hostRecorded = hostRecordedOf(rootPackageShare, host);
+  const recordedRootShare = installRecordedOf(hostRecorded, installShareOf(shares), VERSIONS, host.packageManager);
   const workspaceWrites = [
     ...rootFiles,
     packageJsonOf(recordedRootShare, host, catalogued),
-    ...managerFilesOf([...shares, rootShare], host, WORKSPACE_GLOBS, catalog),
+    ...managerFilesOf([...shares, rootShare], host, catalog),
     ...keyedOf(rootShare),
   ];
 

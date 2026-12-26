@@ -8,10 +8,10 @@ export const USAGE_HEAD = `@linteljs/create [name] [options]
 
   --no-install      skip the install
   --yes, -y         accept the defaults, ask nothing; sync: accept every step
-  --add <name>      in a monorepo's root: write one more project, record it in linteljs.config.json
+  --add <name>      in the workspace's root: write one more project, record it in linteljs.config.json
                     and install it; it takes the project answers;
                     sync --add is the same run
-  --project <name>  open a monorepo project (repeatable); the project answers after it apply
+  --project <name>  open a project (repeatable); the project answers after it apply
                     to it alone
   --version, -v
   --help, -h
@@ -33,9 +33,7 @@ need --yes. Run it through the project's own manager:
 pnpm dlx, npx, yarn dlx or bunx @linteljs/create sync.
 `;
 
-export const ADD_BESIDE_PROJECT = '--add writes one project into an existing monorepo, so it takes no --project.';
-
-export const PROJECT_NEEDS_MONOREPO = '--project opens a monorepo project, so it takes no --layout single.';
+export const ADD_BESIDE_PROJECT = '--add writes one project into an existing workspace, so it takes no --project.';
 
 export const PROJECT_NAME_RULE
   = "a valid npm package name, scoped as @scope/name or not: lowercase letters, digits, '.', '-' and '_' only, "

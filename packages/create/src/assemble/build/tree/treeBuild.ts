@@ -63,7 +63,6 @@ import {
   expoConfiguredOf,
   extensionsOf,
   generatedOf,
-  managerFilesOf,
   packageJsonOf,
   playwrightConfiguredOf,
   rewrittenAt,
@@ -75,7 +74,6 @@ import { readmeWriteOf } from './utils/readmeUtils';
 import {
   namedOf,
   overriddenBy,
-  rootRecordedOf,
   rootToolingOf,
   withSharedPins,
   type WorkspaceRead,
@@ -92,7 +90,6 @@ interface ReadFile extends TextFile {
 // over those.
 export interface ProjectSelection {
   name: string;
-  packageName: string;
   dir: string;
   target: string;
   project: Drawn;
@@ -105,7 +102,7 @@ export interface ProjectSelection {
 export interface Selection {
   host: PlannedWorkspace;
   questions: readonly Question[];
-  workspace: WorkspaceRead | null;
+  workspace: WorkspaceRead;
   rules: Drawn;
   record: string;
   projects: ProjectSelection[];
@@ -272,15 +269,15 @@ const workspaceRead = async (root: string, common: Share, host: Host, disk: Disk
 
 /**
  * The shell's shares name its layers and facts; the layers then the shell are listed, in read order. `common`, then the
- * project folder's share or in a monorepo the workspace project's, lies under every tree: its keys and list items lead,
- * a layer or the shell keeps its own scalar, and lists union.
+ * workspace project's share, lies under every project: its keys and list items lead, a layer or the shell keeps its own
+ * scalar, and lists union.
  */
 const projectSelectionOf = async (
   root: string,
   questions: readonly Question[],
   host: PlannedWorkspace,
   project: PlannedProject,
-  workspace: WorkspaceRead | null,
+  workspace: WorkspaceRead,
   common: Share,
   disk: DiskPort,
 ): Promise<ProjectSelection> => {
@@ -309,12 +306,10 @@ const projectSelectionOf = async (
   const agents = picksOf(answers, 'agents');
   const projectDrawn = await projectRead(root, answered, agents, host, disk);
   const folded = foldedShare([...layers, ...shellDrawn]);
-  const projectShare = workspace === null ? projectDrawn.share : workspace.project.share;
-  const under = underlaidShare(common, projectShare);
+  const under = underlaidShare(common, workspace.project.share);
   const share = underlaidShare(under, folded);
   const selection: ProjectSelection = {
     name: project.name,
-    packageName: host.layout === 'single' ? host.packageName : project.name,
     dir: project.dir,
     target,
     project: projectDrawn,
@@ -337,7 +332,7 @@ export const selectionOf = async (
   const { workspace: host } = plan;
   const { share: common } = await drawerReader(root, COMMON_ROOT, disk);
   const rules = await drawerReader(root, RULES_ROOT, disk);
-  const workspace = host.layout === 'single' ? null : await workspaceRead(root, common, host, disk);
+  const workspace = await workspaceRead(root, common, host, disk);
   const reads = plan.projects
     .map(async (project) => {
       return await projectSelectionOf(root, questions, host, project, workspace, common, disk);
@@ -427,11 +422,7 @@ const isSource = ({ path }: TreeWrite): boolean => {
 
 // Only layer files are placed, since a project or shell file already sits at its destination.
 const projectBuild = async (
-  {
-    host,
-    questions,
-    workspace,
-  }: Selection,
+  { host, questions }: Selection,
   project: ProjectSelection,
   read: ContentReader,
 ): Promise<ProjectBuilt> => {
@@ -454,10 +445,8 @@ const projectBuild = async (
   const projectWrites = await projectWritesOf(project.project, answers, host, read);
   const [sources, tooling] = partition(projectWrites, isSource);
   const shellWrites = await unplacedOf(shell, read);
-  const managerFiles = workspace === null ? managerFilesOf([share], host, [], {}) : [];
-  const catalogued = workspace !== null && CATALOG_MANAGERS.includes(host.packageManager);
-  const packageShare = workspace === null ? rootRecordedOf(share, share, host) : share;
-  const packageFiles = [packageJsonOf(packageShare, host, catalogued), ...managerFiles];
+  const catalogued = CATALOG_MANAGERS.includes(host.packageManager);
+  const packageFiles = [packageJsonOf(share, host, catalogued)];
   const generated = generatedOf(share, answers, packageFiles, {
     name,
     dir,
@@ -492,7 +481,6 @@ const workspaceBuild = async (
 const memberWritesOf = (
   {
     name,
-    packageName,
     dir,
     own,
   }: ProjectBuilt,
@@ -505,7 +493,7 @@ const memberWritesOf = (
       return writeOf(path, write.content, write.source);
     });
 
-  return namedOf(moved, name, packageName);
+  return namedOf(moved, name);
 };
 
 const treeProjectOf = ({
@@ -549,8 +537,8 @@ export const selectionBuild = async (
       return await projectBuild(selection, project, read);
     });
   const built = await Promise.all(builds);
-  const workspaceWrites = workspace === null ? [] : await workspaceBuild(host, workspace, projects, read);
-  const projectFiles = workspace === null ? [] : await unplacedOf([workspace.project], read);
+  const workspaceWrites = await workspaceBuild(host, workspace, projects, read);
+  const projectFiles = await unplacedOf([workspace.project], read);
   const atRoot = overriddenBy(rootToolingOf(built), [
     ...workspaceWrites,
     writeOf('linteljs.config.json', record, 'choices/record/config'),

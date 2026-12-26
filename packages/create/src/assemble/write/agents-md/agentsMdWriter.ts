@@ -93,28 +93,17 @@ const projectFactsOf = (facts: AgentsMdFacts, { dir, answers }: RuleProject): st
   return lines.join('\n');
 };
 
-// The root's instructions, and in a monorepo each project's facts beside its package.json.
+// The root's instructions, and each project's facts beside its package.json.
 export const agentsMdWriter = (facts: AgentsMdFacts): AgentsMd[] => {
   const instructions = ['# LintelJS project', instructionsOf(facts)];
-  const inMonorepo = facts.projects
-    .filter(({ dir }) => {
-      return dir !== '.';
-    });
-
-  if (inMonorepo.length === 0) {
-    const single = [blockOf('AGENTS.md', instructions)];
-
-    return single;
-  }
-
-  const projectLines = inMonorepo.map(projectLineOf);
+  const projectLines = facts.projects.map(projectLineOf);
   const root = blockOf('AGENTS.md', [
     ...instructions,
     '## Projects',
     'Each has its own `AGENTS.md` naming its rule files.',
     projectLines.join('\n'),
   ]);
-  const own = inMonorepo
+  const own = facts.projects
     .map((project) => {
       const path = posix.join(project.dir, 'AGENTS.md');
 

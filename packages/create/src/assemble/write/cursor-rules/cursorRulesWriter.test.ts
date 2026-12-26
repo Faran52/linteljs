@@ -40,7 +40,7 @@ const projectOf = (dir: string, agents: string[]): RuleProject => {
 
 describe('cursorRulesWriter', () => {
   it('names the reference of each rule, under the files it applies to', () => {
-    const files = cursorRulesWriter([projectOf('.', ['cursor'])], FRAGMENTS);
+    const files = cursorRulesWriter([projectOf('packages/ui', ['cursor'])], FRAGMENTS);
 
     expect(files).toStrictEqual([
       {
@@ -57,29 +57,29 @@ describe('cursorRulesWriter', () => {
           .join('\n'),
       },
       {
-        path: '.cursor/rules/linteljs-repo-structure.mdc',
+        path: '.cursor/rules/linteljs-repo-structure.package.mdc',
         content: [
           '---',
           'description: Structure',
-          'globs: src/**/*.ts,tsconfig.json',
+          'globs: packages/ui/src/**/*.ts,packages/ui/tsconfig.json',
           'alwaysApply: false',
           '---',
           '',
-          `Read \`@${REFERENCES}/repo-structure.md\` before editing, and follow it.`,
+          `Read \`@${REFERENCES}/repo-structure.package.md\` before editing, and follow it.`,
           '',
         ]
           .join('\n'),
       },
       {
-        path: '.cursor/rules/linteljs-testing.mdc',
+        path: '.cursor/rules/linteljs-testing.package.mdc',
         content: [
           '---',
           'description: Testing',
-          'globs: **/*.test.ts,**/*.spec.ts',
+          'globs: packages/ui/**/*.test.ts,packages/ui/**/*.spec.ts',
           'alwaysApply: false',
           '---',
           '',
-          `Read \`@${REFERENCES}/testing.md\` before editing, and follow it.`,
+          `Read \`@${REFERENCES}/testing.package.md\` before editing, and follow it.`,
           '',
         ]
           .join('\n'),
@@ -87,7 +87,7 @@ describe('cursorRulesWriter', () => {
     ]);
   });
 
-  it('roots the globs of a monorepo at the projects that picked it', () => {
+  it('roots the globs at every project that picked it', () => {
     const projects = [
       projectOf('packages/ui', ['cursor']),
       projectOf('packages/api', ['cursor']),
@@ -102,7 +102,7 @@ describe('cursorRulesWriter', () => {
   });
 
   it('writes none where it is not picked', () => {
-    const files = cursorRulesWriter([projectOf('.', ['codex'])], FRAGMENTS);
+    const files = cursorRulesWriter([projectOf('packages/ui', ['codex'])], FRAGMENTS);
 
     expect(files).toStrictEqual([]);
   });

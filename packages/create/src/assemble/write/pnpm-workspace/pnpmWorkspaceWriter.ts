@@ -41,8 +41,7 @@ const blockOf = (key: string, entries: readonly string[]): string => {
   return `${key}:\n${entries.join('')}`;
 };
 
-// A single project lists no `packages:` and no `catalog:`: its file exists for its install settings; an empty block is
-// left out.
+// Builds and overrides are left out when there are none.
 export const pnpmWorkspaceWriter = (
   share: Share,
   versions: Readonly<Record<string, string>>,
@@ -53,9 +52,7 @@ export const pnpmWorkspaceWriter = (
     .map((glob) => {
       return `  - '${glob}'\n`;
     });
-  const listed = globs.length === 0 ? [] : [blockOf('packages', globs)];
   const catalogEntries = catalogEntriesOf(catalog);
-  const catalogued = catalogEntries.length === 0 ? [] : [blockOf('catalog', catalogEntries)];
   const allowBuilds = allowBuildLinesOf(share);
   const overrides = overrideLinesOf(share, versions);
   const excluded = blockOf('minimumReleaseAgeExclude', releaseAgeOf(share, versions));
@@ -63,8 +60,8 @@ export const pnpmWorkspaceWriter = (
   const builds = allowBuilds.length === 0 ? [] : [blockOf('allowBuilds', allowBuilds)];
   const pins = overrides.length === 0 ? [] : [blockOf('overrides', overrides)];
   const blocks = [
-    ...listed,
-    ...catalogued,
+    blockOf('packages', globs),
+    blockOf('catalog', catalogEntries),
     ...builds,
     releaseAge,
     ...pins,

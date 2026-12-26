@@ -45,7 +45,6 @@ it('fills each asked question with its offered default and skips the unasked', a
 
   expect(actual).toEqual({
     target: 'vite-react',
-    layout: 'single',
     testing: 'vitest',
     styling: 'css',
     form: 'react-actions',
@@ -89,9 +88,9 @@ it('takes the shell default over the question default where the shell names one'
 it('takes the first offer for a choice whose default is not offered', async () => {
   const questions = await manifestReader();
   const catalog = catalogOf();
-  const layouts = questions
+  const typeSafeties = questions
     .filter((question) => {
-      return question.key === 'layout';
+      return question.key === 'typeSafety';
     })
     .map((question) => {
       const moved: Question = {
@@ -101,9 +100,9 @@ it('takes the first offer for a choice whose default is not offered', async () =
 
       return moved;
     });
-  const actual = answersCheck(layouts, catalog, {});
+  const actual = answersCheck(typeSafeties, catalog, {});
 
-  expect(actual).toEqual({ layout: 'single' });
+  expect(actual).toEqual({ typeSafety: 'strict' });
 });
 
 it('keeps what is given and offered', async () => {

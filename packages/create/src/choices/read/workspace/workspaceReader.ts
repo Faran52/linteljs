@@ -17,7 +17,7 @@ import { type CatalogOf } from '../catalogs/catalogsReader';
 import { type Answered, type Question } from '../manifest/manifestReader';
 
 interface ProjectRecord extends Answered {
-  name?: string;
+  name: string;
 }
 
 interface WorkspaceRecord extends Omit<Answered, keyof Host>, Host {
@@ -25,7 +25,7 @@ interface WorkspaceRecord extends Omit<Answered, keyof Host>, Host {
 }
 
 export interface RecordedProject {
-  name?: string;
+  name: string;
   // The workspace's answers included.
   answered: Answered;
 }
@@ -78,7 +78,7 @@ export const workspaceReader = async (
 
   const projectOf = (project: ProjectRecord): RecordedProject => {
     const recorded: RecordedProject = {
-      ...pick(project, ['name']),
+      name: project.name,
       answered: {
         ...omit(project, ['name']),
         ...answers,

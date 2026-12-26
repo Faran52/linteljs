@@ -54,7 +54,7 @@ const settingsOf = (enabledPlugins: object, extraKnownMarketplaces: object): str
 
 describe('claudeSettingsWriter', () => {
   it('wires the status lines and enables our plugin alone', () => {
-    const files = claudeSettingsWriter([projectOf('.', ['claude-code'], [])]);
+    const files = claudeSettingsWriter([projectOf('apps/web', ['claude-code'], [])]);
     const content = settingsOf({ 'linteljs@linteljs': true }, { linteljs: gitHubOf('Faran52/linteljs') });
 
     expect(files).toStrictEqual([
@@ -90,7 +90,7 @@ describe('claudeSettingsWriter', () => {
   });
 
   it('leaves out a plugin nobody picked', () => {
-    const files = claudeSettingsWriter([projectOf('.', ['claude-code'], ['ponytail'])]);
+    const files = claudeSettingsWriter([projectOf('apps/web', ['claude-code'], ['ponytail'])]);
     const content = settingsOf({
       'linteljs@linteljs': true,
       'ponytail@ponytail': true,
@@ -108,7 +108,7 @@ describe('claudeSettingsWriter', () => {
   });
 
   it('writes none where Claude Code is not picked', () => {
-    const files = claudeSettingsWriter([projectOf('.', ['codex'], ['context7'])]);
+    const files = claudeSettingsWriter([projectOf('apps/web', ['codex'], ['context7'])]);
 
     expect(files).toStrictEqual([]);
   });
