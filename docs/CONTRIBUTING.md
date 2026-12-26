@@ -94,8 +94,8 @@ Prove a new test can fail. Break the code, watch it go red, revert. A test added
 still passes with the fix reverted has pinned nothing.
 
 What a generated project installs, lints and builds is proven by the `e2e` workflow, once a month and by
-hand (`gh workflow run e2e.yml -f target=next`): run it before a release, which waits for `ci` alone. The mutation
-`audit` runs by hand only (`gh workflow run audit.yml`). `pnpm e2e --list` prints its cases; it runs them in the cloud only.
+hand (`gh workflow run e2e.yml -f target=next`): run it before a release, which waits for `ci` alone.
+`pnpm e2e --list` prints its cases; it runs them in the cloud only. The mutation `audit` runs by hand only (`gh workflow run audit.yml`).
 
 ## Commits
 
