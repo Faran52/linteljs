@@ -11,7 +11,6 @@ import { VERSIONS } from '@assemble/build/tree/constants';
 import { type Share } from '@assemble/utils/shareUtils';
 
 import { type DependencyMoves } from '../../types';
-import { catalogEntriesIn } from '../../utils/catalogUtils';
 import { jsonObjectOf, objectAt } from '../../utils/jsonUtils';
 
 import { ESLINT_CONFIG_PEERS } from './constants';
@@ -31,7 +30,7 @@ const movesOf = (current: Share, planned = PLANNED): DependencyMoves => {
   const plannedText = JSON.stringify(planned);
   const currentText = JSON.stringify(current);
 
-  return dependenciesRun(plannedText, currentText, 'package.json', []);
+  return dependenciesRun(plannedText, currentText, 'package.json');
 };
 
 describe('dependenciesRun', () => {
@@ -168,25 +167,9 @@ describe('dependenciesRun', () => {
     }]);
   });
 
-  it('leaves a range a catalog holds, and no other', () => {
-    const planned = JSON.stringify({ devDependencies: { typescript: '~6.0.3' } });
-    const current = JSON.stringify({ devDependencies: { typescript: 'catalog:old' } });
-    const catalogs = catalogEntriesIn('catalogs:\n  old:\n    typescript: ~5.9.3\n', '.yarnrc.yml');
-    const held = dependenciesRun(planned, current, 'package.json', catalogs);
-    const lacking = dependenciesRun(planned, current, 'package.json', []);
-
-    expect(held.peers).toStrictEqual([]);
-
-    expect(lacking.peers).toStrictEqual([{
-      name: 'typescript',
-      from: 'catalog:old',
-      to: '~6.0.3',
-    }]);
-  });
-
   it('names the manifest it cannot read', () => {
     const run = (): DependencyMoves => {
-      return dependenciesRun('{}', '// mine\n{}', 'apps/web/package.json', []);
+      return dependenciesRun('{}', '// mine\n{}', 'apps/web/package.json');
     };
 
     expect(run).toThrow('apps/web/package.json must be plain JSON');

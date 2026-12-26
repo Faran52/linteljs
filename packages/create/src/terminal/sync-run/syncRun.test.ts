@@ -343,184 +343,6 @@ it('writes nothing at all where a step is cancelled', async () => {
 
 const TYPESCRIPT = /("typescript": ")[^"]+"/u;
 
-const RESOLUTION = '"moduleResolution": "bundler"';
-
-it('takes TypeScript 6 on a no, with what the config of each project needs, and says so once', async () => {
-  await replaceIn('apps/web/package.json', TYPESCRIPT, '$1~5.9.3"');
-  await replaceIn('apps/web/tsconfig.json', RESOLUTION, '"moduleResolution": "node"');
-  await replaceIn('packages/core/package.json', / {4}"jiti": "[^"]+",\n/u, '');
-
-  const deps = depsOf();
-
-  await syncRun(false, questions, deps);
-
-  const manifest = await textAt('apps/web/package.json');
-  const config = await textAt('apps/web/tsconfig.json');
-  const backup = await textAt('apps/web/tsconfig.json.bak');
-  const core = await textAt('packages/core/package.json');
-  const notices = noticesOf(deps);
-
-  expect(manifest).toContain('"typescript": "~6.0.3"');
-  expect(core).not.toContain('"jiti"');
-  expect(config).toContain('"ignoreDeprecations": "6.0"');
-  expect(backup).not.toContain('ignoreDeprecations');
-
-  expect(notices).toStrictEqual([
-    'apps/web: linteljs requires TypeScript 6, so this run moves it in package.json:\n  typescript  ~5.9.3 -> ~6.0.3',
-    expect.stringContaining('packages/core: lint dependencies missing or behind:'),
-    'Moved apps/web/tsconfig.json to apps/web/tsconfig.json.bak',
-    'Wrote apps/web/package.json',
-    'Wrote apps/web/tsconfig.json',
-    'Install the lint dependencies:\n  npm install',
-    expect.stringContaining('apps/web: tsconfig.json keeps your build settings, and gains '),
-    expect.stringContaining('apps/web: tsconfig.json sets what TypeScript 7 drops'),
-  ]);
-});
-
-it.each(['5.9.3', '^7'])('moves a pin on TypeScript %s, and says all is up to date after it', async (pin) => {
-  await replaceIn('package.json', /^\{/u, `{\n  "overrides": { "typescript": "${pin}" },`);
-
-  const deps = depsOf();
-
-  await syncRun(false, questions, deps);
-
-  const manifest = await textAt('package.json');
-  const notices = noticesOf(deps);
-  const again = depsOf();
-
-  await syncRun(false, questions, again);
-
-  const settled = noticesOf(again);
-
-  expect(manifest).toMatch(/"overrides": \{\s+"typescript": "~6\.0\.3"/u);
-  expect(notices).toContain('Install the lint dependencies:\n  npm install');
-  expect(notices).toContainEqual(expect.stringContaining(`package.json overrides: ${pin} -> ~6.0.3`));
-  expect(settled).toStrictEqual([UP_TO_DATE]);
-});
-
-it('moves a pin the pnpm settings hold on one line, and leaves the rest of it', async () => {
-  await monoWith('pnpm/12.0.0');
-
-  const held = await replaceIn('pnpm-workspace.yaml', /$/u, '\noverrides: { semver: ^7.0.0, typescript: "^5.9.3" }\n');
-  const deps = depsOf();
-
-  await syncRun(false, questions, deps);
-
-  const settings = await textAt('pnpm-workspace.yaml');
-  const notices = noticesOf(deps);
-
-  expect(settings).toBe(held.replace('^5.9.3', '~6.0.3'));
-  expect(notices).toContainEqual(expect.stringContaining('pnpm-workspace.yaml overrides: ^5.9.3 -> ~6.0.3'));
-});
-
-it.each([
-  'latest',
-  '>=6',
-  '^7',
-])('takes TypeScript 6 for %s, which may install another', async (range) => {
-  await replaceIn('packages/core/package.json', TYPESCRIPT, `$1${range}"`);
-
-  const deps = depsOf();
-
-  await syncRun(false, questions, deps);
-
-  const manifest = await textAt('packages/core/package.json');
-
-  expect(manifest).toContain('"typescript": "~6.0.3"');
-  expect(deps.printer.notice).toHaveBeenCalledWith(expect.stringContaining(`typescript  ${range} -> ~6.0.3`));
-});
-
-it('moves TypeScript in both fields that hold it, and says so for each range', async () => {
-  const path = 'apps/web/package.json';
-
-  await replaceIn(path, TYPESCRIPT, '$1~5.8.0"');
-  await replaceIn(path, '"dependencies": {', '"dependencies": {\n    "typescript": "~5.9.0",');
-
-  const deps = depsOf();
-
-  await syncRun(false, questions, deps);
-
-  const manifest = await textAt(path);
-  const ranges = manifest.match(/"typescript": "[^"]+"/gu);
-
-  expect(ranges).toStrictEqual(['"typescript": "~6.0.3"', '"typescript": "~6.0.3"']);
-
-  expect(deps.printer.notice).toHaveBeenCalledWith(
-    expect.stringContaining('typescript  ~5.9.0 -> ~6.0.3\n  typescript  ~5.8.0 -> ~6.0.3'),
-  );
-});
-
-it('stops before any write where TypeScript 6 needs a newer framework, naming each project', async () => {
-  await main([
-    'ng',
-    '--no-install',
-    '--project',
-    'admin',
-    '--target',
-    'angular-cli',
-    '--project',
-    'store',
-    '--target',
-    'angular-cli',
-  ], depsOf({ cwd: parent }));
-
-  root = join(parent, 'ng');
-
-  const manifests = ['apps/admin/package.json', 'apps/store/package.json'];
-
-  for (const path of manifests) {
-    await replaceIn(path, TYPESCRIPT, '$1~5.9.3"');
-    await replaceIn(path, /("@angular\/[\w-]+": ")[^"]+"/gu, '$1^21.1.0"');
-  }
-
-  await writeFile(join(root, 'plugins/linteljs/hooks/hooks.json'), 'edited\n');
-
-  const before = await textsUnder();
-  const syncing = syncRun(true, questions, depsOf());
-
-  await expect(syncing).rejects.toThrow(
-    /^apps\/admin: linteljs needs [^]+ and run sync again\.\napps\/store: linteljs needs [^]+ and run sync again\.$/u,
-  );
-
-  const after = await textsUnder();
-
-  expect(after).toStrictEqual(before);
-});
-
-it('refuses a project on another test runner before any write', async () => {
-  await replaceIn('apps/web/package.json', '"vitest":', '"jest":');
-  await rm(join(root, 'plugins/linteljs/hooks/hooks.json'));
-
-  const before = await textsUnder();
-  const syncing = syncRun(false, questions, depsOf());
-
-  await expect(syncing).rejects.toThrow(
-    'apps/web: nothing was written: this project runs its suites on jest, and linteljs now runs them on vitest. '
-    + 'sync changes no runner,',
-  );
-
-  const after = await textsUnder();
-
-  expect(after).toStrictEqual(before);
-});
-
-it('names no directory in the refusal of a single repo', async () => {
-  await main([
-    'app',
-    '--no-install',
-    '--target',
-    'vite-react',
-  ], depsOf({ cwd: parent }));
-
-  root = join(parent, 'app');
-
-  await replaceIn('package.json', '"vitest":', '"jest":');
-
-  const syncing = syncRun(false, questions, depsOf());
-
-  await expect(syncing).rejects.toThrow(/^nothing was written: /u);
-});
-
 const monoWith = async (agent: string): Promise<void> => {
   vi.stubEnv('npm_config_user_agent', `${agent} node/v26.0.0 darwin arm64`);
 
@@ -576,63 +398,20 @@ it.each([
   ]);
 });
 
-it.each([
-  [
-    'a named catalog of pnpm',
-    'pnpm/12.0.0',
-    'pnpm-workspace.yaml',
-    "\ncatalogs:\n  old: # until the port\n    typescript: '~5.9.3'   # held\n    react: ^18.3.1\n",
-  ],
-  [
-    'a catalog of pnpm on one line',
-    'pnpm/12.0.0',
-    'pnpm-workspace.yaml',
-    '\ncatalogs: { old: { "react": ^18.3.1, typescript: ~5.9.3 } }\n',
-  ],
-  [
-    'a catalog of pnpm with an alias',
-    'pnpm/12.0.0',
-    'pnpm-workspace.yaml',
-    '\ncatalogs:\n  mine: &mine\n    typescript: ~5.9.3\n  old: *mine\n',
-  ],
-  [
-    'a catalog of Yarn',
-    'yarn/4.10.0',
-    '.yarnrc.yml',
-    '\ncatalogs:\n  old:\n    typescript: "~5.9.3"\n',
-  ],
-  [
-    'a catalog of Bun at the top level',
-    'bun/1.4.0',
-    'package.json',
-    ',\n  "catalogs": { "old": { "typescript": "~5.9.3" } }\n}\n',
-  ],
-])('moves TypeScript in %s, where it stands', async (_, agent, file, catalogs) => {
-  await monoWith(agent);
+it('writes nothing where a TypeScript is not on 6, and says where and what to write', async () => {
+  await replaceIn('apps/web/package.json', TYPESCRIPT, '$1^5.9.0"');
+  await writeFile(join(root, 'plugins/linteljs/hooks/hooks.json'), 'edited\n');
 
-  const held = await replaceIn(file, file === 'package.json' ? /\n\}\n$/u : /$/u, catalogs);
-  const manifest = await replaceIn('apps/web/package.json', TYPESCRIPT, '$1catalog:old"');
-  const deps = depsOf();
+  const before = await textsUnder();
+  const syncing = syncRun(true, questions, depsOf());
 
-  await syncRun(false, questions, deps);
-
-  const synced = await textAt(file);
-  const kept = await textAt('apps/web/package.json');
-  const notices = noticesOf(deps);
-  const again = depsOf();
-
-  await syncRun(false, questions, again);
-
-  const settled = noticesOf(again);
-
-  expect(synced).toBe(held.replace('~5.9.3', '~6.0.3'));
-  expect(kept).toBe(manifest);
-
-  expect(notices).toContain(
-    `linteljs requires TypeScript 6, so this run moves it in ${file}:\n  typescript  ~5.9.3 -> ~6.0.3`,
+  await expect(syncing).rejects.toThrow(
+    /^nothing was written: [^]+:\n {2}apps\/web\/package\.json devDependencies: \^5\.9\.0 -> ~6\.0\.3$/u,
   );
 
-  expect(settled).toStrictEqual([UP_TO_DATE]);
+  const after = await textsUnder();
+
+  expect(after).toStrictEqual(before);
 });
 
 it('writes nothing where the pnpm settings are not YAML, and names the file', async () => {

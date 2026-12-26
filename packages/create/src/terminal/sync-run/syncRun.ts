@@ -5,20 +5,17 @@ import { Refused } from '@choices/errors/refused/refusedError';
 import { type Question } from '@choices/read/manifest/manifestReader';
 import { worldReader } from '@reconcile/read/world/worldReader';
 import { agentFilesRun } from '@reconcile/run/agent-files/agentFilesRun';
-import { typescriptPinsRun } from '@reconcile/run/typescript-pins/typescriptPinsRun';
 
 import { projectPlan } from '../project-plan/projectPlan';
 import { type MainDeps } from '../types';
 import { recordedRawOf, recordedRead } from '../utils/recordedUtils';
-import { isRefusedTypescript } from '../utils/requiredVersionUtils';
 import { staged } from '../utils/stageUtils';
 
 import { SYNC_NEEDS_YES, UP_TO_DATE } from './constants';
 import { type Decision, decisionOf } from './utils/decisionUtils';
 import { draftsOf, isSettled } from './utils/draftUtils';
 import { expoNoticesOf } from './utils/expoNoticeUtils';
-import { runnerCheck } from './utils/runnerUtils';
-import { typescriptMoveOf } from './utils/typescriptUtils';
+import { typescriptCheck } from './utils/typescriptUtils';
 
 // Brings the workspace at `deps.cwd` up to date with the answers its config records. Every step is asked before the
 // first write, so a cancelled run leaves the workspace as it was.
@@ -33,16 +30,13 @@ export const syncRun = async (isYes: boolean, questions: readonly Question[], de
   }, sink);
   const world = await worldReader(tree, cwd);
 
-  runnerCheck(tree, world);
+  typescriptCheck(tree, world);
 
   const agentFiles = agentFilesRun(tree, world);
   const drafts = await draftsOf(tree, world, cwd);
-  const typescript = await typescriptMoveOf(tree, world, cwd);
-  const unpinned = typescriptPinsRun(world, [], isRefusedTypescript);
-  const isPinned = unpinned.changes.length > 0;
   const expoNotices = expoNoticesOf(plan, world);
 
-  if (!isPinned && agentFiles.length === 0 && drafts.every(isSettled)) {
+  if (agentFiles.length === 0 && drafts.every(isSettled)) {
     const notices = expoNotices.length === 0 ? [UP_TO_DATE] : expoNotices;
 
     for (const notice of notices) {
@@ -50,12 +44,6 @@ export const syncRun = async (isYes: boolean, questions: readonly Question[], de
     }
 
     return;
-  }
-
-  if (typescript.stops.length > 0) {
-    const stopped = typescript.stops.join('\n');
-
-    throw new Refused(stopped);
   }
 
   const decisions: Decision[] = [];
@@ -70,21 +58,17 @@ export const syncRun = async (isYes: boolean, questions: readonly Question[], de
     .flatMap(({ changes }) => {
       return changes;
     });
-  const { changes, notices: pinned } = typescriptPinsRun(world, [...agentFiles, ...decided], isRefusedTypescript);
+  const changes = [...agentFiles, ...decided];
 
   if (changes.length > 0) {
     await staged(sink, 'Write', async () => {
       await changesWrite(changes, cwd, () => {
         return true;
       }, sink.notice, isYes);
-
-      await changesWrite(typescript.changes, cwd, () => {
-        return true;
-      }, sink.notice, true);
     });
   }
 
-  const written = [...changes, ...typescript.changes]
+  const written = changes
     .filter(({ kind }) => {
       return kind !== 'remove';
     })
@@ -96,7 +80,7 @@ export const syncRun = async (isYes: boolean, questions: readonly Question[], de
     sink.notice(`Wrote ${path}`);
   }
 
-  const needsInstall = pinned.length > 0 || decisions
+  const needsInstall = decisions
     .some(({ addsPeers }) => {
       return addsPeers;
     });
@@ -105,13 +89,7 @@ export const syncRun = async (isYes: boolean, questions: readonly Question[], de
     sink.notice(`Install the lint dependencies:\n  ${plan.workspace.packageManager} install`);
   }
 
-  const said = [
-    ...pinned,
-    ...typescript.notices,
-    ...expoNotices,
-  ];
-
-  for (const notice of said) {
+  for (const notice of expoNotices) {
     sink.notice(notice);
   }
 

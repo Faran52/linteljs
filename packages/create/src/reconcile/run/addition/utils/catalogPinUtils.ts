@@ -9,9 +9,14 @@ import { type Share } from '@assemble/utils/shareUtils';
 
 import { jsonObjectOf, objectAt } from '../../../utils/jsonUtils';
 import { type Pins } from '../../../utils/pinUtils';
-import { isCapped, type Ranges } from '../../utils/moveUtils';
+import { type Ranges } from '../../utils/moveUtils';
 
 const SECTIONS = ['dependencies', 'devDependencies'];
+
+// Any but a caret range stops short of a version something here refuses.
+const isCapped = (range: string): boolean => {
+  return /^[~\d]/u.test(range);
+};
 
 // The new project's package.json, on the versions another project `held` pins, and saying itself each version that must
 // be ours where the catalog holds another.

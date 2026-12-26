@@ -1,185 +1,93 @@
-import { join, posix } from 'node:path';
+import { uniq } from 'es-toolkit';
 
-import {
-  mapValues,
-  omit,
-  pick,
-  uniq,
-} from 'es-toolkit';
-
-import { type Share, stringRecordOf } from '@assemble/utils/shareUtils';
-import { entryExists } from '@disk';
-import { compiledReader } from '@reconcile/read/compiled/compiledReader';
-import { MANIFEST } from '@reconcile/run/standard/constants';
-import { movedConfigsOf } from '@reconcile/run/tsconfig/tsconfigRun';
-import { typescriptPinIn } from '@reconcile/run/typescript-pins/typescriptPinsRun';
-import { listedTypescriptIn } from '@reconcile/run/utils/moveUtils';
-import {
-  type Compiled,
-  type World,
-  type WrittenChange,
-} from '@reconcile/types';
-import {
-  type CatalogEntry,
-  catalogsIn,
-  heldRangeOf,
-} from '@reconcile/utils/catalogUtils';
+import { VERSIONS } from '@assemble/build/tree/constants';
+import { stringRecordOf } from '@assemble/utils/shareUtils';
+import { Refused } from '@choices/errors/refused/refusedError';
+import { type TypescriptPin, typescriptPinsIn } from '@reconcile/run/typescript-pins/typescriptPinsRun';
+import { isRefusedTypescript } from '@reconcile/run/utils/moveUtils';
+import { type World } from '@reconcile/types';
+import { catalogsIn, heldEntryOf } from '@reconcile/utils/catalogUtils';
 
 import { type Tree } from '../../../verify/constants';
-import { TYPESCRIPT } from '../../constants';
-import {
-  manifestIn,
-  packagesIn,
-  plannedWorldOf,
-  type Strings,
-} from '../../utils/manifestUtils';
-import { requiredMovesOf } from '../../utils/requiredVersionUtils';
-import { trackedPaths } from '../../utils/trackedUtils';
-import { unjudgedNoticesOf } from '../../utils/unjudgedNoticeUtils';
-import { SYNC_UPGRADING } from '../constants';
 
-import { prefixOf } from './prefixUtils';
+import { manifestIn, manifestPathsOf } from './manifestUtils';
 
-export interface TypescriptMove {
-  // Why TypeScript 6 cannot go in, by project.
-  readonly stops: readonly string[];
-  readonly changes: readonly WrittenChange[];
-  readonly notices: readonly string[];
-}
+const FIELDS = ['dependencies', 'devDependencies'];
 
-// One project's package.json, each `catalog:` read as the range it stands for.
-const manifestAt = (world: World, path: string, catalogs: readonly CatalogEntry[]): Share => {
-  const manifest = manifestIn(world, path);
+const listedIn = (tree: Tree, world: World): TypescriptPin[] => {
+  return manifestPathsOf(tree)
+    .flatMap((path) => {
+      const manifest = manifestIn(world, path);
 
-  const rangesAt = (field: string): Strings => {
-    const ranges = stringRecordOf(manifest, field);
+      return FIELDS
+        .flatMap((field) => {
+          const { typescript: range } = stringRecordOf(manifest, field);
+          const listed: TypescriptPin[] = range === undefined
+            ? []
+            : [{
+                path,
+                field,
+                range,
+              }];
 
-    return mapValues(ranges, (range, name) => {
-      return heldRangeOf(catalogs, name, range) ?? range;
-    });
-  };
-
-  const listed: Share = {
-    dependencies: rangesAt('dependencies'),
-    devDependencies: rangesAt('devDependencies'),
-  };
-  const typescript = listedTypescriptIn(listed);
-  const read: Share = {
-    ...omit(manifest, ['devDependencies']),
-    dependencies: {
-      ...packagesIn(listed),
-      ...(typescript === undefined ? {} : { typescript }),
-    },
-  };
-
-  return read;
-};
-
-const stopOf = (held: Strings, ours: Strings): string | null => {
-  const moved: Strings = {
-    ...held,
-    ...ours,
-  };
-  const { stop } = requiredMovesOf(moved, ours, (taken) => {
-    const packages: Strings = {
-      ...held,
-      ...pick(ours, taken),
-    };
-
-    return packages;
-  }, false, SYNC_UPGRADING);
-
-  return stop;
-};
-
-const trackedIn = (tracked: readonly string[], dir: string): string[] => {
-  return tracked
-    .map((path) => {
-      return posix.relative(dir, path);
-    })
-    .filter((path) => {
-      return !path.startsWith('../');
+          return listed;
+        });
     });
 };
 
-// What each project below TypeScript 6 asks for to move to it: its configs, or a framework only the user can move.
-export const typescriptMoveOf = async (tree: Tree, world: World, root: string): Promise<TypescriptMove> => {
-  const offered = plannedWorldOf(tree);
-  const plannedCatalogs = catalogsIn(offered);
+// Refused before the first write: sync moves no project to another major of TypeScript.
+export const typescriptCheck = (tree: Tree, world: World): void => {
   const catalogs = catalogsIn(world);
-  const shared = packagesIn(manifestAt(world, MANIFEST, catalogs));
-  const hasTypesInstalled = await entryExists(join(root, 'node_modules/@types'));
-  const isTypedAtRoot = hasTypesInstalled || Object.keys(shared)
-    .some((name) => {
-      return name.startsWith('@types/');
+  const lines = [...listedIn(tree, world), ...typescriptPinsIn(world)]
+    .map((listed) => {
+      const entry = heldEntryOf(catalogs, 'typescript', listed.range);
+
+      if (entry === undefined) {
+        return listed;
+      }
+
+      const {
+        path,
+        keys,
+        range,
+      } = entry;
+      const held: TypescriptPin = {
+        path,
+        field: keys
+          .slice(0, -1)
+          .join('.'),
+        range,
+      };
+
+      return held;
+    })
+    .filter(({ range }) => {
+      return range
+        .split('||')
+        .some((alternative) => {
+          const held = alternative.trim();
+
+          return isRefusedTypescript(held);
+        });
+    })
+    .map(({
+      path,
+      field,
+      range,
+    }) => {
+      const { typescript: ours = range } = VERSIONS;
+
+      return `\n  ${path} ${field}: ${range} -> ${ours}`;
     });
-  const tracked = await trackedPaths(root);
-  const dirs = tree.projects
-    .map(({ dir }) => {
-      return dir;
-    });
-  const stops: string[] = [];
-  const changes: WrittenChange[] = [];
-  const notices: string[] = [];
-  const unread: string[] = [];
 
-  const pin = typescriptPinIn(world);
-
-  for (const dir of uniq([...dirs, '.'])) {
-    const path = posix.join(dir, MANIFEST);
-    const manifest = manifestAt(world, path, catalogs);
-    const dependencies: Strings = {
-      ...pick(shared, [TYPESCRIPT]),
-      ...packagesIn(manifest),
-      ...(pin === undefined ? {} : { typescript: pin }),
-    };
-    const held: Share = {
-      ...manifest,
-      dependencies,
-    };
-    const local: World = new Map([[MANIFEST, JSON.stringify(held)]]);
-    const own = trackedIn(tracked, dir);
-    const { compiled, unjudged } = await compiledReader(join(root, dir), local, own, root);
-
-    for (const config of unjudged) {
-      unread.push(posix.join(dir, config));
-    }
-
-    if (compiled === null) {
-      continue;
-    }
-
-    const prefix = prefixOf(dir);
-    const planned = manifestAt(offered, path, plannedCatalogs);
-    const stop = stopOf(dependencies, packagesIn(planned));
-
-    if (stop !== null) {
-      stops.push(`${prefix}${stop}`);
-    }
-
-    const typed: Compiled = {
-      ...compiled,
-      hasTypes: compiled.hasTypes || isTypedAtRoot,
-    };
-    const moved = movedConfigsOf(typed, local, own);
-
-    for (const change of moved.changes) {
-      changes.push({
-        ...change,
-        path: posix.join(dir, change.path),
-      });
-    }
-
-    for (const notice of moved.notices) {
-      notices.push(`${prefix}${notice}`);
-    }
+  if (lines.length === 0) {
+    return;
   }
 
-  const move: TypescriptMove = {
-    stops,
-    changes,
-    notices: [...notices, ...unjudgedNoticesOf(unread)],
-  };
+  const places = uniq(lines).join('');
 
-  return move;
+  const refusal = 'nothing was written: linteljs needs TypeScript 6, and a range here can install another. Write '
+    + `the one after the arrow, install, and run sync again:${places}`;
+
+  throw new Refused(refusal);
 };

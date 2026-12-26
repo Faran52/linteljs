@@ -53,14 +53,8 @@ const isConfigObject = (value: unknown): value is RawConfig => {
 };
 
 const refuseSchemaVersion = (value: JsonValue | undefined): void => {
-  if (typeof value !== 'number') {
+  if (typeof value !== 'number' || value < CURRENT_SCHEMA_VERSION) {
     throw new Error(`schemaVersion must be ${String(CURRENT_SCHEMA_VERSION)}`);
-  }
-
-  if (value === 1) {
-    throw new Error(
-      'linteljs.config.json schema version 1 is not read: linteljs sets up new projects only',
-    );
   }
 
   if (value !== CURRENT_SCHEMA_VERSION) {

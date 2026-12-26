@@ -3,7 +3,6 @@ import { isNotNil, uniq } from 'es-toolkit';
 import { VERSIONS } from '@assemble/build/tree/constants';
 
 import { type DependencyMoves, type RangeMove } from '../../types';
-import { type CatalogEntry, heldRangeOf } from '../../utils/catalogUtils';
 import { jsonObjectOf, objectAt } from '../../utils/jsonUtils';
 import {
   dependencyMovesOf,
@@ -44,12 +43,7 @@ export const plannedRangesIn = (text: string, path: string): Ranges => {
 };
 
 // A package in both fields moves in each.
-export const dependenciesRun = (
-  planned: string,
-  current: string,
-  path: string,
-  catalogs: readonly CatalogEntry[],
-): DependencyMoves => {
+export const dependenciesRun = (planned: string, current: string, path: string): DependencyMoves => {
   const fields = fieldsIn(current, path);
   const moves = [...plannedRangesIn(planned, path)]
     .flatMap(([name, to]) => {
@@ -74,10 +68,6 @@ export const dependenciesRun = (
         });
 
       return listed.length === 0 ? missing : listed;
-    })
-    // A range a catalog holds moves there.
-    .filter(({ name, from }) => {
-      return heldRangeOf(catalogs, name, from) === undefined;
     });
 
   return dependencyMovesOf(moves);

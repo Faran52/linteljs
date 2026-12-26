@@ -211,15 +211,16 @@ our range where it would install another, and the run names each one. A pin for 
 `knip>typescript`, stays.
 It does not look for imports of the lint packages it removes, so put back any your code uses.
 
-`sync` refuses first where `package.json` installs one test runner and the target now runs another, as a React
-Native project from before 2.0 does: it writes nothing and exits 1, since the suites, setup and test scripts it
-would strand are yours to port. Otherwise it takes four steps:
+`sync` stops first where TypeScript can install as another version than 6: in a `package.json`, in the catalog entry
+one takes, or in a pin (`overrides`, `resolutions` or `pnpm.overrides`). That is a range below or past 6, one that names
+no version, such as `latest`, and one that lets TypeScript 7 in, such as `>=6`. It writes nothing, exits 1 and names
+each file, its range and the one to write. Otherwise it takes four steps:
 
 1. `plugins/linteljs/` and the agent files are linteljs's, so they are rewritten without asking: the rules and
    each agent's `linteljs-*` rule files, linteljs's entries in the settings files you share with it, and the block
    between `<!-- linteljs:begin -->` and `<!-- linteljs:end -->` in every `AGENTS.md`, whose other text is yours.
    A file of ours that nothing needs now, such as a dropped agent's, is deleted, and the run names each one: a file
-   linteljs ships in `plugins/linteljs/`, or shipped there in 1.x, anything in the plugin's `references/`, a `linteljs-*` file in
+   linteljs ships in `plugins/linteljs/`, anything in the plugin's `references/`, a `linteljs-*` file in
    `.github/instructions/`, `.cursor/rules/` or `.agents/rules/`, and `.github/hooks/linteljs.json`. A settings file
    you share with linteljs (`.claude/settings.json`, `.cursor/hooks.json`, `.gemini/settings.json`,
    `.agents/plugins/marketplace.json`) and `AGENTS.md` lose linteljs's entries once no agent you kept reads them,
@@ -232,17 +233,10 @@ would strand are yours to port. Otherwise it takes four steps:
    `.yarnrc.yml`, or the root `package.json` on Bun. Only those versions change there. One in a named catalog
    (`catalogs`) changes where a `package.json` takes that package from it. An entry that is a YAML alias gets the
    version itself, and the anchor stays.
-3. TypeScript below 6 or past it moves to 6 without a question, in each `package.json`, in both dependency fields where
-   both list it, or in the catalog that holds it, and the run says so. Each `tsconfig*.json` of a project it moves gets
-   what TypeScript 5 took by itself and `"ignoreDeprecations": "6.0"` where it needs them, with
-   yours kept as a `.bak`. Where 6 needs a newer version of the framework, such as Angular 22, `sync` stops before
-   it writes anything. A range that does not say which version it installs, such as `latest`, one that lets TypeScript 7
-   in, such as `>=6`, and a pin in `overrides` or `resolutions` move the same way. Where nothing is installed to say
-   which version `latest` was, the run names the `tsconfig*.json` files it could not check.
-4. The other peers `@linteljs/eslint-config` needs that are missing or behind get their own y/N, the root's with those
+3. The peers `@linteljs/eslint-config` needs that are missing or behind get their own y/N, the root's with those
    behind in its catalog; on yes a missing one is written to `package.json`, one behind is updated where it stands,
    and the `<pm> install` to run is printed.
-5. A missing ESLint config is written without asking. One that differs from what linteljs would write gets a
+4. A missing ESLint config is written without asking. One that differs from what linteljs would write gets a
    y/N; on yes it moves to the first free `.bak`, `.bak.1` and so on, in whichever spelling ESLint loads it, and a
    fresh `eslint.config.ts` is written.
 
@@ -252,9 +246,9 @@ prints the lines to add and where they go, and leaves the file as it is.
 Every step is asked before the first write, so Ctrl+C at one leaves the workspace as it was. `--yes` accepts every
 step. Without a terminal and without `--yes`, a step that would ask writes nothing, the run says so on stderr and
 exits 1. Declining a step exits 0. Nothing else is touched: your other dependencies and
-scripts, a `tsconfig.json` on TypeScript 6, `.github/workflows/ci.yml`, the build and test configs, a `CLAUDE.md` with text of your own (a
+scripts, every `tsconfig.json`, `.github/workflows/ci.yml`, the build and test configs, a `CLAUDE.md` with text of your own (a
 missing one is written), the text of an `AGENTS.md` outside its linteljs block, `linteljs.config.json`, your README and the
-starter source are yours after `create`. A project from 1.x has no `linteljs.config.json`, so `sync` refuses it.
+starter source are yours after `create`.
 
 In a monorepo, `sync` syncs every project, then the root, each with its own questions.
 

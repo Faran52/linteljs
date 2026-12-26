@@ -2,7 +2,6 @@ import {
   IMPORT_ANCHOR,
   LIST_GLOBALS,
   LIST_TOKENS,
-  LOCAL_DIRECTIVE,
   PROJECT_LISTS,
   UTILS_NAMES,
 } from './constants';
@@ -96,8 +95,7 @@ export const bannedPatternsMerge = (world: string, tree: string): string | null 
   const current = world.replaceAll('\r\n', '\n');
   const imported = importsIn(tree);
   const importable = new Set([...imported, 'directive']);
-  const theirImports = importsIn(current);
-  const theirNames = current.includes(LOCAL_DIRECTIVE) ? [...theirImports, 'directive'] : theirImports;
+  const theirNames = importsIn(current);
 
   const isCarried = (name: string): boolean => {
     return LIST_GLOBALS.includes(name) || (importable.has(name) && theirNames.includes(name));

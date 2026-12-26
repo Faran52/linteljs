@@ -16,7 +16,6 @@ import {
 } from '@assemble/utils/shareUtils';
 import { UNITED } from '@reconcile/merge/package-json/constants';
 import { supersededIn } from '@reconcile/merge/pnpm-workspace/pnpmWorkspaceMerge';
-import { MANIFEST } from '@reconcile/run/standard/constants';
 import { type Change, type World } from '@reconcile/types';
 import {
   catalogEntriesIn,
@@ -150,7 +149,7 @@ export const manifestNoticesOf = (world: World, changes: readonly Change[]): str
         return noticeOf(`${path} fields changed`, own, settings, catalogs);
       }
 
-      if (posix.basename(path) !== MANIFEST) {
+      if (posix.basename(path) !== 'package.json') {
         return [];
       }
 

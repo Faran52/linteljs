@@ -46,7 +46,7 @@ copy was right.
 
 ## The goal, and the rule under it
 
-One command creates a project with the standard applied, one re-applies it to an existing project, and the shared
+One command creates a project with the standard applied, one brings a project it wrote up to date, and the shared
 rules live in a published package so a fix reaches every project on update. Under every decision below: a thing is
 spelled once, in one place, and everything else points at it.
 
@@ -76,7 +76,7 @@ Decisions, not omissions. Re-adding any of them needs an argument.
   the same answers, both passing `check`, is accepted.
 - **No JavaScript output.** The standard is typed end to end; a JavaScript answer would switch it off under the
   same name. A recorded `typescript: false` is refused, not converted: `parseLinteljsConfig` rejects an unknown
-  property, so `sync` and `create --existing` stop before writing. The parser is the one list of known answers.
+  property, so `sync` stops before writing. The parser is the one list of known answers.
 - **No Prettier.** `@stylistic/eslint-plugin` owns formatting as lint rules.
 - **No Stryker in a generated project.** It does not earn its setup in an empty project. This workspace runs it.
   MSW is an answer, not a default ([The api edge](#the-api-edge)).
@@ -536,10 +536,6 @@ Anything that changes what is emitted, or of which at most one can be installed,
 (`form`, `styling`, `data`, `mocking`, `router`, `store`); a single select hidden in a multi-select makes every
 consumer re-impose the exclusion.
 
-**A 1.x `lintel.config.json` is not migrated**, and no run reads, changes or deletes it: its project answers again with
-`create --existing`, which names the old file as one to delete. `lintel.config.v1.schema.json` stays
-published because old files name it in `$schema`.
-
 ### Form, bindings, and the React test
 
 At most one form library, or the framework's own form. React Hook Form is offered only where the target renders with
@@ -724,7 +720,7 @@ fallback, through the same library and `LanguageSelect`, so a language added lat
 
 ### Recorded answers
 
-`linteljs.config.json` holds answers alone. 1.x's `aliases`, `ignores` and `resolveConditions` are not recorded: an alias
+`linteljs.config.json` holds answers alone. `aliases`, `ignores` and `resolveConditions` are not recorded: an alias
 belongs to the project's `tsconfig.json`, which ESLint reads its aliases from, and the other two to the `linteljs()`
 options in its `eslint.config.ts`. `browsers` (how many manifests, asked as "Package for") is separate from `browser` (the
 background shape and types): one bundle, the manifest swapped at package time. `packageManager`,
@@ -790,9 +786,6 @@ throws. Reanimated keeps the View stand-in mock.
 The `react-native` export condition needs `jest.config.js` to un-ignore redux-toolkit's `immer` and `react-redux`.
 No `babel.config.js`: the default preset carries its own transform.
 
-`sync` changes no runner. A project whose installed runner differs from the target's is refused before any write,
-naming both; rewriting its lint and tsconfig for Jest would strand suites `sync` does not own.
-
 ### `build` is `expo export`, and it takes a layout rule
 
 `check` ends on `build` everywhere. `eas build` needs an account and a remote builder, so this `build` is
@@ -853,7 +846,7 @@ half-published dependency once failed every bun and yarn case that pnpm's gate h
 none of them.
 
 pnpm also holds an existing lockfile to the rule, and refuses the install over one release under two days old
-(measured on 11.5.0 and 12.30.1; 10.34.10 and 11.0.0 take it). `create --existing`, `create --add`, and
+(measured on 11.5.0 and 12.30.1; 10.34.10 and 11.0.0 take it). `create --add`, and
 `create <name>` over a directory with files, add the rule all the same, and where there is a `pnpm-lock.yaml` they say
 how to get past that:
 `pnpm purge --lockfile`, or a wait. `pnpm clean` is the same command, but a project's own `clean` script runs in its
@@ -935,10 +928,13 @@ moved under its directory, so nothing that writes a file knows the layout. A sin
   run on it. The fix step runs on the new project alone. It reads the recorded answers as written, since the parsed
   config drops each `none`, and takes the workspace's name from the root `package.json`, since a clone can sit in any
   directory.
-- **Single only for `--existing`**, which never moves files and cannot infer N frameworks without guessing;
-  `--layout monorepo` is refused there.
 
 ## What a project owns
+
+2.0 sets up new projects only: `create` writes one, `create --add` gives a monorepo one more, and `sync` brings one it
+wrote up to date. A project from 1.x, or one linteljs did not write, has no way in: that would mean rewriting its
+versions, compiler options and scripts, which only its owner can judge.
+`lintel.config.v1.schema.json` stays published because old files name it in `$schema`.
 
 Every run builds the whole Tree, every file of every project, from the answers; `reconcile/` compares it with what is
 on disk, and `apply/` writes the difference.
@@ -948,133 +944,35 @@ on disk, and `apply/` writes the difference.
 - `create` compares every path, each under its `POLICY` (`reconcile/constants.ts`): `owned` is rewritten, `birth-only`
   is written once, `merged` keeps the project's entries, and a path with no kind or no entry asks before it is replaced:
   its directory may hold files already, so `scripts/`, `.husky/` and `src/config/linteljs.ts` may be the project's own.
-- `create --existing` compares what `STANDARD` lists and the agent files, under the same `POLICY`, and what `REFRESHED`
-  lists only where the project has it: nothing but the starter's page reads `src/config/linteljs.ts`. The rest is a
-  starter's, and a starter planted in a project that has its own source would only be deleted. Recorded answers win over
-  answer flags, which the run names as not used.
-- The `package.json` that `--existing` merges is first cut to what the project needs (`reconcile/run/needs/`). A package
-  goes in where a file this run writes names it, a script runs it or a lint layer loads it, read from those files, so a
-  new target needs no list; `BESIDE` holds only the peers no file names. The package of an answer the user gave
-  (`NAMED_ANSWERS`) goes in too, read from that answer's folders; a default confirmed in the prompt counts as given. A
-  starter's spec does not, so the run asks for one under `e2e/`. The suite pins what every shell leaves out. A
-  script the project has stays unless the gate runs it by name: a `build` replaced by ours would publish another folder.
-- `--existing` never moves a package across a major, or down, unasked (`stepOf` in `reconcile/run/utils/`): the user has
-  code on that version. The standard is built both ways, and where the two `package.json` part is what one question
-  lists. Under `--yes` the run takes ours only where a need in `PEER_NEEDS`, `GATE_NEEDS` or `HOOK_NEEDS` is missed,
-  since a project that npm refuses, whose lint cannot load or whose commit hooks never run is no use to anyone, and
-  again for each need that move brings, until none is left (`requiredRunOf`): Vite 8 brings a newer
-  `@vitejs/plugin-react`. The rest of the user's stay. A move that ends at one of `FRAMEWORKS`, as TypeScript 6 does at
-  Angular 22, stops the run before any write: create changes the version and runs no migration, so nobody there would
-  see the app break. TypeScript is not the user's to keep: no project leaves `create` below `TYPESCRIPT_FLOOR`, so a no
-  in the terminal takes it as well, with only what it brings, and stops where that ends at a framework. A range that
-  names no version (`isUnjudgedTypescript`) takes ours, since nothing says it is on 6, and so does one that lets 7 in
-  (`isOpenTypescript`), as `>=6` does: npm would install the newest, which typescript-eslint refuses. It refuses 6.1
-  too, but none is published, so `^6.0.0` is accepted. Which defaults a project on such a range built with is read from
-  `node_modules`, the workspace's too, and with nothing there the run names the configs it cannot judge
-  (`unjudgedNoticeUtils.ts`). A pin decides what installs whatever the manifest lists, so one the setup refuses takes
-  ours as well (`typescriptPinsRun`, under every `create` and `sync`): npm refuses an override that differs from a
-  direct dependency, so it is our range to the letter. One scoped to another package, one on versions below 6 alone and
-  `$typescript` stay. The other tools of `GATE_NEEDS` stay on a no. All three (`terminal/constants.ts`) list what a run
-  can break by keeping one: Husky 8 takes the bare `husky` of our `prepare`, prints its usage and exits 0, so a kept one
-  keeps its own `husky install` beside ours. A lint plugin has one row, for ESLint 10 or for the peer range of
-  `@linteljs/eslint-config`, whichever asks for more. A package released in step with one the project keeps goes in at
-  that one's release (`RELEASED_WITH`): `@vitest/coverage-v8` by Vitest, `jest-expo` by the Expo SDK, Angular's compiler
-  and build by `@angular/core`, `@react-router/*` by `react-router`.
 - A lint config or plugin in `LINT_ONLY` (`reconcile/merge/package-json/constants.ts`) goes by name and not by version,
   from `dependencies` as well, where some projects list it. Each config has a release whose peer range stops before
   ESLint 10, and no plugin there has a current one that takes it. `eslint-config-next` 16 takes any ESLint from 9, but
   it brings plugins that stop at 9, and the Next layer runs the same `@next/next` rules through the plugin itself. The
   project's own config, the one reader, has moved aside. The other superseded packages go from `devDependencies` alone,
   since an app may run on `jsdom`.
-- The packages of `LINT_SCOPES` are libraries as well as plugins, so one stays where a tracked file other than a lint
-  config imports or requires it (`importedUtils.ts`), and so does one `angular.json` names, a `ng lint` builder. A name
-  built at run time cannot be read. The plugins and configs go wherever they are imported, since only a part of the old
-  lint config does so. `create <name>` over a directory with files does not look and drops them all. It lists every
-  value of the user's the merge replaces in a `package.json` or `pnpm-workspace.yaml`, old and new, by
-  `manifestNoticeUtils.ts`, which `--existing` shares. The merges of `.yarnrc.yml` and `bunfig.toml` replace none. Both
-  compare before `typescriptPinsRun`, which names each pin it moves with the reason.
-- A lint plugin the setup does not list has no version of ours to move to, and may be one the user still wants, so it
-  stays, and the run names it where `PEER_NEEDS` or `LEFT_NEEDS` says npm refuses it.
-- The gates look where a project under `--existing` keeps its source (`reconcile/run/source/`): the root folders and files
-  that hold tracked source, less configs, tests, tools and assets. `lint:types`, `lint:css` and the coverage list all take
-  that one answer, since each passed over a missing `src/` in silence. With `src/` alone they stay as a created
-  project's, byte for byte, and the run names a gate that would find nothing.
-- The project's `tsconfig.json` stays under `--existing` (`reconcile/run/tsconfig/`), since a build config that extends it
-  took our `noEmit` and wrote nothing. Only the options in `STRICTNESS`, which check and never change an output, go over
-  it, or over the configs it references where it lists no file itself, which `typecheck` then reads with `tsc -b`; the
-  suite holds every other option a shell sets as the project's. Its `include` often leaves out `eslint.config.ts` and
-  `scripts/`, which a build must not emit and typed lint cannot read outside every config, so
-  `tsconfig.linteljs.json` holds them and the root references it. That one is `composite` beside a root with files, as
-  TypeScript asks of a reference, and never shares a file with another config, which TypeScript 6 refuses (TS6305). An
-  alias of ours goes in only for a folder the project has, where nothing is emitted and no build or test config of its own
-  would fail to follow it, since the linter rewrites imports to it.
-- A run that moves TypeScript past 5 (`compiledReader.ts`) writes the defaults 6 changed into each config that relied on
-  one (`defaultUtils.ts`), since the project's build settings stay. Measured on the option tables and computed options of
-  5.9.3 and 6.0.3: `types` went from every `@types` package to none, `noUncheckedSideEffectImports` and `strict` from
-  off to on, `rootDir` from the folder that holds the source to the config's (TS5011), `target` from ES5 to ES2025,
-  `module` from CommonJS to ES where no target is set, `libReplacement` from on to off. Each goes in only where the
-  project shows it, read from its files, since `--existing` may run before an install. `types` is `["*"]`, which
-  TypeScript names to restore 5. A stylesheet import gets the old `noUncheckedSideEffectImports` and not `vite/client`:
-  that one brings the types of assets and `import.meta.env` along, which may clash with the project's own, and it serves
-  no other bundler. A `rootDir` moves the `.tsbuildinfo` out of `outDir`, where a build after a cleaned `outDir` would
-  find it and write nothing, so a build that keeps one names its place.
-- `moduleResolution: node10` and `esModuleInterop: false` were defaults as well, and 6 deprecates both. A resolution left
-  out becomes `bundler`, which reads a package's `exports`. A call of a whole package (`import * as x`) is what breaks
-  without the second: 6.0.3 refuses it (TS2349), and its CommonJS output throws. With the option off again it compiles
-  and emits the bytes 5.9.3 did, under `commonjs` and `esnext`, so a project that holds one gets it, and the run names
-  the files. 5 had it on under Node.js's modules and `preserve`, so a config with one of those is left. The config lint
-  reads tests by inherits the option (`coveringOf`), since a test imports those files. Options the project sets and 6 deprecates stay, with
-  `ignoreDeprecations: "6.0"` in the config that sets them, or in one that inherits them from a config this run does not
-  write (`deprecatedUtils.ts`). What replaces a resolution depends on what runs the code, so that is the user's to change
-  before TypeScript 7, and the run names each (`refusedUtils.ts`). Measured on 6.0.3, the setting silences every option
-  in `DEPRECATED_OPTIONS`, and `esModuleInterop: false` still means what it did. It silences nothing in
-  `REMOVED_OPTIONS`, which 5.5 dropped, and "5.0" silences none of the first list, so an older one is raised.
-- TypeScript the project's configs leave out, such as `tests/`, goes into `tsconfig.linteljs.json` as well
-  (`outsideUtils.ts`), since the linter fails on a file in no config. That config then extends the project's main one,
-  for its `jsx`, `paths`, `lib` and `types`, and takes in the declarations beside the source, such as a
-  `vite-env.d.ts`, since no import leads to them and a declaration may sit in two configs. Under a root with files, one its source imports must stay out (TS6305), so
-  the project's own `tsc --listFilesOnly` says what is read, or `vue-tsc`, which follows a component. Our reading of
-  `include` cannot see an import, and without the project's packages nothing is covered and the run says so. Under a
-  root that only references others, the linter looks at what each `include` names and not at imports, so that reading is
-  the answer. A folder with a `tsconfig.json` answers for itself.
-- A root with files that a script builds with `tsc -b` gets a `tsconfig.build.json` (`splitUtils.ts`), and the scripts
-  name it. TypeScript would build the reference to our config too, and a composite one refuses the source `tests/`
-  imports (TS6307), while holding that source as well fails the root (TS6305). The new config extends the root, so it
-  has its files and options, and repeats the project's `references`, which are not inherited. It names the root's
-  `.tsbuildinfo`, which TypeScript would call after the config, so the build writes the same files as before and no
-  ignore line has to follow. The root's `include` stays, so a plain `tsc`, tsup, tsdown, Next or a declaration plugin
-  that reads the root sees no test. Where a script names the root or another config, cannot be read, or the project has
-  a `tsconfig.build.json` that a bare build does not name, nothing is split, and the run names the files lint cannot
-  cover.
-- Where the root only references others, a bare `tsc -b` in a script would now build `tsconfig.linteljs.json` too, and a
-  type error in a test would stop a build that passed. `tsconfig.json` serves lint and the editor, and a build names its
-  own configs, so the run writes what the root referenced before into the command (`buildScriptUtils.ts`). That goes for
-  every script but the gate's own, a watcher and create-vue's `type-check` among them: the first watches what it did, and
-  that project's `build` runs the second. `typecheck` stays bare and checks every config. `--clean` stays too. A call
-  that names the root, sits in quotes, follows a `cd` or has a runner we do not know stays as it is, and the run says
-  what it now checks.
-- A build that runs the project's `typecheck` takes that script's own text in the place of the call
-  (`gateCallUtils.ts`), since ours takes the name and checks the tests too. The same for `check`, in the build scripts
-  alone: ours ends with the build, so a build that runs it never ends. A call to `lint` stays,
-  since replacing the project's lint is what the run is for. A call among several (`run-p`), in quotes, after a `cd`, or to a script with a `pre` or `post` hook stays, and
-  the run says what it now does. A project a run has been through is left alone, since those scripts are ours there.
+- `create <name>` over a directory with files lists every value of the user's the merge replaces in a `package.json` or
+  `pnpm-workspace.yaml`, old and new, by `manifestNoticeUtils.ts`. The merges of `.yarnrc.yml` and `bunfig.toml`
+  replace none. It compares before `typescriptPinsRun`, which names each pin it moves with the reason: a pin decides
+  what installs whatever the manifest lists, and npm refuses an override that differs from a direct dependency, so one
+  the setup refuses takes our range to the letter, under `create --add` too. One scoped to another package, one on
+  versions below 6 alone and `$typescript` stay.
 - `sync` builds the same Tree from the recorded answers, for every project, so no other project's rule reads as stale,
   and compares the plugin and the agent files (`reconcile/run/agent-files/`), then the `@linteljs/*` ranges and the
   lint peers, in each manifest and the root catalog, and the ESLint configs. No script, other dependency,
-  workflow or build config is compared, since each is the project's after its birth, and a `tsconfig` is read only
-  where TypeScript moves to 6.
+  workflow or build config is compared, since each is the project's after its birth.
 - `sync --add <name>` is a birth: `create --add <name>` under another name ([Monorepo layout](#monorepo-layout)).
 
 `sync` reads `linteljs.config.json` and, but for `--add`, never writes it, so a reformatted config keeps its bytes.
-A 1.x project has no recorded answers, so `sync` stops, and says to answer again with `create --existing` and then
-delete `lintel.config.json`.
-
 ### What `sync` writes, and what it asks first
 
 Everything that names `sync` names it under the project's own manager (`pnpm dlx`, `npx`, `yarn dlx`, `bunx`): the
 project has no bin, and `npx` fails `devEngines` with `EBADDEVENGINES` under another manager.
 
-The runner-switch refusal runs first. Then:
+A TypeScript range that can install another than 6 stops the run first (`typescriptCheck`): in a `package.json`, in the
+catalog entry one takes, or in a pin (`overrides`, `resolutions`). 6 changed defaults a `tsconfig.json` relies on, and
+may need a newer framework, so the move is the user's: the run names each file, its range and the one to write, and
+writes nothing. A range that names no version, such as `latest`, stops it too, and so does one that lets 7 in, as `>=6`
+does, which typescript-eslint refuses. It refuses 6.1 too, but none is published, so `^6.0.0` is accepted. Then:
 
 - **`plugins/linteljs/` is written without asking**: the one tree no project edits.
 - **The agent files are written without asking**: the rules in the plugin's `references/`, and the
@@ -1097,12 +995,6 @@ The runner-switch refusal runs first. Then:
   package says where each value stands (`yamlUtils.ts`), and only that text is replaced. A name the catalog lacks is not
   added, and a named catalog's moves only where a manifest takes the package from it. An alias is replaced and its
   anchor left, since other packages may use it. A file that is not YAML stops the run, as the package manager would.
-- **TypeScript below `TYPESCRIPT_FLOOR` or past 6 moves unasked**, as under `--existing`, in the manifest, both its
-  dependency fields included, or the catalog that holds it, with nobody to answer as well. Each project it moves is read
-  as `--existing` reads one, with its `catalog:` ranges resolved and the root's TypeScript where it lists none, and gets
-  the same options and notices, but none of our strictness (`movedConfigsOf`). The types installed at the root count for
-  every project. Where the move ends at a framework, the run stops before any write (`requiredRunOf`). A single repo's
-  own catalog moves in place too, though its Tree has none.
 - **The other lint dependencies missing or behind** get their own y/N. Every other dependency stays the project's.
 - **The ESLint config** is written unasked when none exists; one that differs gets a y/N and is moved to the first
   free `.bak`, so nothing is lost. Every other spelling ESLint loads moves with it, since `eslint.config.js` is read
@@ -1119,7 +1011,7 @@ writes nothing.
 ### Birth-only and merged files
 
 Every file outside `plugins/linteljs/`, the agent files and the ESLint config is the project's once written, and
-`sync` writes none but for the ranges it asks about, and TypeScript 6 with the options a `tsconfig` needs for it.
+`sync` writes none but for the ranges it asks about.
 
 **The build and framework configs are birth-only**: `vite.config`, `vitest.config`, `astro.config`, `next.config`,
 `nuxt.config`, `react-router.config`, `metro.config`, `.babelrc`, `jest.config` and `tsdown.config`,
@@ -1135,12 +1027,12 @@ missing, is not one literal, or reads a name the new file neither imports nor ca
 **`package.json`, `.gitignore`, `pnpm-workspace.yaml`, `.yarnrc.yml` and `bunfig.toml` are merged artifacts**: missing
 entries added, the rest kept. The last three are merged line by line, since a parse and a rewrite would drop comments and
 reformat what the user wrote. A Yarn mapping or a Bun table written in braces is refused, not rewritten. Since no scaffolder runs, `.gitignore` carries the whole list, the target's official scaffolder entries
-copied verbatim so an `--existing` project born from it gains nothing twice.
+copied verbatim so a project born from it gains nothing twice.
 
 ### What `sync` may delete
 
 `REMOVABLE` (`reconcile/constants.ts`) names it: our `linteljs-*` rule files, `.github/hooks/linteljs.json`, the
-plugin's `references/` and `codexHooks.json`, 1.x's four hook scripts and `marketplace.json`, and each path in
+plugin's `references/` and `codexHooks.json`, and each path in
 `PLUGIN_FILES`. A path there that the Tree does not
 write goes, so a dropped agent's files do, whatever the earlier answers were. A plugin file is matched by its whole
 path, so a project's own file beside ours stays. A plugin file renamed or no longer shipped leaves `PLUGIN_FILES`, and
@@ -1174,7 +1066,7 @@ construct is denied outside a commit message. It is a guardrail, not a sandbox.
 ### Context: a ceiling mod and two status lines
 
 A plugin's `settings.json` cannot set `statusLine`, so both badges go in the generated `.claude/settings.json`; a
-project's own wins on `create --existing`. The ceiling is `hooks/contextCeiling.tsx` in the plugin's mod, since a
+project's own wins over a directory with files. The ceiling is `hooks/contextCeiling.tsx` in the plugin's mod, since a
 classic hook could not hold it: it ran on `PostToolUse`, after the tool, where `decision: "block"` only hands Claude a
 reason, and it read a transcript Claude Code writes behind the conversation, so agents ran on to 156K to 186K. The mod
 reads each loop's prompt size from its `turn.step` usage (input plus cache read and written), and on `tool.call` warns a
@@ -1401,14 +1293,9 @@ then installs, lints, checks and builds them. It never runs on a pull request or
 - One Playwright case a target, and one a router, runs its suite, and so does every manager's monorepo. They take turns,
   as two apps would serve on one port.
 - Every manager takes one monorepo, which then grows by `create --add` and must leave `sync` nothing to write.
-- pnpm takes two projects create never made, both the small Vite app in `scripts/e2e/existing-project/`: `--existing`
-  runs in each under `--yes`, which takes ESLint 10 and TypeScript 6 and keeps its Vitest 4. Its own `check` must then
-  pass on its own source, suite and test config. `existing` has a root tsconfig that only references, and no package
-  installed before the run. `existing-built` has a root with files that `tsc -b` builds, and Husky 8, with its packages
-  installed, since the run asks its TypeScript what the root reads. Its lockfile is then cleaned as the run says to. A `target` of `vite-react` reaches both.
 - Nothing in a project is edited to reach the local packages. The registry comes from the environment, and what create
   writes already exempts `@linteljs/*` from the release-age gate.
-- A second create and `create --existing` are held to no write at all, by each file's time and size: `git status`
+- A second create is held to no write at all, by each file's time and size: `git status`
   misses a rewrite with the same content.
 - `expo-doctor` only warns, since an Expo SDK patch days old turns it red.
 - An Expo case with languages ends in `expo prebuild`, and the languages and direction keys of both native projects

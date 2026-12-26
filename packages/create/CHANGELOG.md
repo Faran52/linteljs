@@ -37,9 +37,11 @@ when a version's change lives in a sibling it is described there instead:
 - **The agent hooks are TypeScript run by `node`.** `plugins/linteljs/hooks/` holds `hooks.json` and the `*Hook.ts`
   scripts; the `.sh` hooks, `commandParser.js` and `.claude-plugin/marketplace.json` are gone. Reinstall
   the plugin in Codex after a `sync` that changes `plugins/linteljs/`, since Codex runs a cached copy.
-- **`sync` writes only `plugins/linteljs/` and the agent files without asking, and asks before each other step**, but for TypeScript 6
-  where a project is below it. `--force` is gone, and `sync` no longer prints a diff per file.
-  - A test-runner switch is refused first: it writes nothing and exits 1.
+- **`sync` writes only `plugins/linteljs/` and the agent files without asking, and asks before each other step.**
+  `--force` is gone, and `sync` no longer prints a diff per file.
+  - A TypeScript range that can install another version than 6 stops it first, in a `package.json`, in the catalog
+    entry one takes, or in a pin. It writes nothing, exits 1 and names each file, its range and the one to write.
+    `latest` and `>=6` stop it too; `^6.0.0` and `>=6 <7` do not.
   - `plugins/linteljs/` is rewritten. A path recorded there and no longer written is deleted, and the directories
     left empty with it. Outside `plugins/linteljs/` only a rule file of ours is.
   - The agent files are rewritten: the rules, each agent's `linteljs-*` rule files, linteljs's entries in its settings,
@@ -233,14 +235,9 @@ when a version's change lives in a sibling it is described there instead:
   removes in a `package.json` there, with its old and new value, and each `catalog` version it changes in
   `pnpm-workspace.yaml` and the `ignoredBuiltDependencies` it drops. A `catalog:` on either side shows the
   version the catalog holds.
-- `sync` moves a project below TypeScript 6 to 6 whatever its other questions are answered, in its `package.json` or the
-  catalog that holds it, and helps the `tsconfig*.json` files of each project the same way. A package listed in both
-  `dependencies` and `devDependencies` moves in each, and one in an unsorted list moves too. Where 6 needs a newer major
-  of a framework, it stops before any write. Where a range such as `latest` names no version and none is installed,
-  `sync` names the `tsconfig*.json` files they could not check.
-- `create`, with `--add` too, and `sync` move a pin on `typescript` in `overrides`, `resolutions` or
-  pnpm's `overrides` that would install a TypeScript the setup cannot take, and name each one, `overrides` on one line
-  included. A TypeScript range that does not say which version it installs (`latest`, `<6`, an alias), or that lets
+- `create`, with `--add` too, moves a pin on `typescript` in `overrides`, `resolutions` or
+  pnpm's `overrides` that would install a TypeScript the setup cannot take, and names each one, `overrides` on one line
+  included. A pin that does not say which version it installs (`latest`, `<6`, an alias), or that lets
   TypeScript 7 in (`>=6`, `^6 || ^7`), takes ours too. `^6.0.0` and `>=6 <7` do not.
 - Every catalog of pnpm, Yarn and Bun is read, the default and the named ones, in every way YAML can write one, and
   `sync` moves a version in the catalog that holds it, with your quotes, spacing and comments kept. A
@@ -301,8 +298,7 @@ when a version's change lives in a sibling it is described there instead:
   Jest's types, and drops the Vitest plugin that stood in for the native renderer, `@vitejs/plugin-react` and the
   `esbuild` build approval. Coverage stays at 100%, and RNTL's `hostComponentNames` warning is gone. Suites compile through Babel to CommonJS, and a run takes about 3.6 s where
   Vitest took 1.4 s. Each test gets 15 s, since a file's first render transforms React Native lazily. With redux-toolkit, the config transforms
-  `immer` and `react-redux`. A React Native project from before 2.0 keeps its suites on Vitest until they are
-  ported: `sync` writes nothing there and exits 1, naming both runners.
+  `immer` and `react-redux`.
 - **A new project passes its own `check` with nothing from the fix stage.** Every emitted file lands as
   `eslint --fix` and `stylelint --fix` would leave it, under the layers' layout rules: one call per line in a chain,
   one item per line in a list of three or more, imports grouped by framework and by the project's own aliases, one

@@ -1,9 +1,5 @@
 import { CHECKER_PATH } from '@assemble/build/tree/constants';
-import {
-  HOOKS_DIR,
-  PLUGIN_DIR,
-  PLUGIN_FILES,
-} from '@assemble/write/constants';
+import { HOOKS_DIR, PLUGIN_FILES } from '@assemble/write/constants';
 import { REFERENCES_DIR } from '@assemble/write/rule-references/constants';
 import { EXTENSIONS_PATH } from '@assemble/write/vscode-extensions/constants';
 
@@ -164,10 +160,6 @@ export const POLICY: readonly PolicyEntry[] = [
     kind: 'owned',
   },
   {
-    pattern: 'tsconfig.linteljs.json',
-    kind: 'owned',
-  },
-  {
     pattern: 'package.json',
     kind: 'merged',
     merge: packageJsonMerge,
@@ -242,49 +234,8 @@ export const REMOVABLE: readonly string[] = [
   '.github/hooks/linteljs.json',
   `${REFERENCES_DIR}/**`,
   `${HOOKS_DIR}/codexHooks.json`,
-  // 1.x's.
-  `${PLUGIN_DIR}/.claude-plugin/marketplace.json`,
-  `${HOOKS_DIR}/banned-pattern-guard.sh`,
-  `${HOOKS_DIR}/commandParser.js`,
-  `${HOOKS_DIR}/eslint-fix-warning.sh`,
-  `${HOOKS_DIR}/git-safety-guard.sh`,
   ...Object.values(PLUGIN_FILES).flat(),
 ];
-
-// What --existing writes beside the agent files, each under its POLICY. Any other file is a starter's: its source, its
-// assets and the configs only it needs.
-export const STANDARD: readonly string[] = [
-  '.claude/**',
-  '.github/workflows/ci.yml',
-  '.gitignore',
-  '.husky/**',
-  EXTENSIONS_PATH,
-  '.yarnrc.yml',
-  'README.md',
-  'angular.json',
-  'astro.config.*',
-  'bunfig.toml',
-  'commitlint.config.js',
-  'index.html',
-  'jest.config.*',
-  'lint-staged.config.js',
-  'linteljs.config.json',
-  'nuxt.config.ts',
-  'package.json',
-  'playwright.config.ts',
-  'pnpm-workspace.yaml',
-  'react-router.config.ts',
-  'scripts/**',
-  'src/typings/**',
-  'stylelint.config.js',
-  'tsconfig.json',
-  'tsdown.config.ts',
-  'vite.config.*',
-  'vitest.config.*',
-];
-
-// What --existing brings up to date and never adds: a starter page alone reads it.
-export const REFRESHED: readonly string[] = ['src/config/linteljs.ts'];
 
 // The merged files an agent reads, relative to the workspace root; a project's own AGENTS.md goes by the root's.
 export const STRIPPED: readonly StripEntry[] = [

@@ -10,11 +10,6 @@ export const LIST_GLOBALS: readonly string[] = [
   'undefined',
 ];
 
-// Up to 1.x the checker held this itself, where it now sits in the utils file.
-export const LOCAL_DIRECTIVE = `const directive = (name: string): RegExp => {
-  return new RegExp(\`(?://|/\\\\*)\\\\s*\${name}\`);
-};`;
-
 // What a list is made of, the first that matches at each place.
 export const LIST_TOKENS: readonly string[] = [
   // Comments.

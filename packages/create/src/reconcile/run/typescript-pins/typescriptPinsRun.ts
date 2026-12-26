@@ -20,18 +20,27 @@ import {
 import { indentedAs } from '../../utils/jsonUtils';
 import { contentAfter, worldAfter } from '../../utils/worldUtils';
 import { yamlEntriesOf } from '../../utils/yamlUtils';
-import { MANIFEST, TYPESCRIPT_FLOOR } from '../standard/constants';
-import { isBelow, isDefaultCatalog } from '../utils/moveUtils';
+import { isBelow, isRefusedTypescript } from '../utils/moveUtils';
+
+import {
+  MANIFEST,
+  SETTINGS,
+  TYPESCRIPT_FLOOR,
+} from './constants';
 
 export interface TypescriptPins {
   readonly changes: readonly Change[];
   readonly notices: readonly string[];
 }
 
+export interface TypescriptPin {
+  readonly path: string;
+  readonly field: string;
+  readonly range: string;
+}
+
 // The range to write for one a field pins.
 type PinMove = (range: string, field: string) => string;
-
-const SETTINGS = 'pnpm-workspace.yaml';
 
 // What leads a pin on every TypeScript, or on those the rest of it takes; under another package it is that one's own.
 const PIN = /^(?:\*\*\/)?typescript(?:@(?:npm:)?|$)/u;
@@ -119,30 +128,31 @@ const isReference = (range: string): boolean => {
   return /^[$-]/u.test(range);
 };
 
-// The TypeScript a project's pin installs whatever it lists, undefined where nothing pins one.
-export const typescriptPinIn = (world: World): string | undefined => {
+// What pins the TypeScript a project installs, whatever it lists.
+export const typescriptPinsIn = (world: World): TypescriptPin[] => {
   const settings = textOf(world.get(SETTINGS));
   const text = textOf(world.get(MANIFEST));
   const manifest = parsedAs(text, isShare) ?? {};
-  const found: string[] = [];
+  const pins: TypescriptPin[] = [];
 
-  const read: PinMove = (range) => {
-    found.push(range);
+  const readIn = (path: string): PinMove => {
+    return (range, field) => {
+      if (!isReference(range)) {
+        pins.push({
+          path,
+          field,
+          range,
+        });
+      }
 
-    return range;
+      return range;
+    };
   };
 
-  movedSettings(settings, read);
-  movedManifest(manifest, read);
+  movedManifest(manifest, readIn(MANIFEST));
+  movedSettings(settings, readIn(SETTINGS));
 
-  const pin = found
-    .find((range) => {
-      return !isReference(range);
-    });
-
-  const held = heldRangeOf(catalogsIn(world), 'typescript', pin);
-
-  return held ?? (isDefaultCatalog(pin) ? undefined : pin);
+  return pins;
 };
 
 const withContent = (changes: readonly Change[], path: string, content: string): Change[] => {
@@ -172,11 +182,7 @@ const withContent = (changes: readonly Change[], path: string, content: string):
 };
 
 // What pins a TypeScript the setup refuses takes ours, since the install would leave the range the project lists aside.
-export const typescriptPinsRun = (
-  world: World,
-  changes: readonly Change[],
-  isRefused: (range: string) => boolean,
-): TypescriptPins => {
+export const typescriptPinsRun = (world: World, changes: readonly Change[]): TypescriptPins => {
   const manifest = contentAfter(world, changes, MANIFEST);
   const settings = contentAfter(world, changes, SETTINGS);
   const catalogs = catalogsIn(worldAfter(world, changes));
@@ -187,7 +193,7 @@ export const typescriptPinsRun = (
       const held = heldRangeOf(catalogs, 'typescript', range) ?? range;
       const { typescript: ours = range } = VERSIONS;
 
-      if (isReference(range) || !isRefused(held)) {
+      if (isReference(range) || !isRefusedTypescript(held)) {
         return range;
       }
 

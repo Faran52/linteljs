@@ -12,7 +12,6 @@ import { type Tree } from '../../verify/constants';
 import { confirm } from '../confirm/confirm';
 import { type Planning, projectPlan } from '../project-plan/projectPlan';
 import { type MainDeps, type Prompter } from '../types';
-import { isRefusedTypescript } from '../utils/requiredVersionUtils';
 import { staged } from '../utils/stageUtils';
 
 import { manifestNoticesOf } from './utils/manifestNoticeUtils';
@@ -68,7 +67,7 @@ const approvalOf = async (
 const wholeOutline = async (tree: Tree, world: World, root: string): Promise<Outline> => {
   const merged = changesRun(tree, world);
   const manifest = manifestNoticesOf(world, merged);
-  const { changes, notices: pinned } = typescriptPinsRun(world, merged, isRefusedTypescript);
+  const { changes, notices: pinned } = typescriptPinsRun(world, merged);
   const releaseAge = await releaseAgeNoticesOf(root, world, changes);
   const outline: Outline = {
     changes,
@@ -84,7 +83,7 @@ const wholeOutline = async (tree: Tree, world: World, root: string): Promise<Out
 
 const additionOutline = async (tree: Tree, world: World, dir: string, root: string): Promise<Outline> => {
   const merged = additionRun(tree, world, dir);
-  const { changes, notices: pinned } = typescriptPinsRun(world, merged, isRefusedTypescript);
+  const { changes, notices: pinned } = typescriptPinsRun(world, merged);
   const releaseAge = await releaseAgeNoticesOf(root, world, changes);
   const outline: Outline = {
     changes,

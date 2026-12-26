@@ -7,9 +7,8 @@ import {
 import { type Share } from '@assemble/utils/shareUtils';
 
 import { type Change, type World } from '../../types';
-import { isBehind, isUnjudgedTypescript } from '../utils/moveUtils';
 
-import { typescriptPinIn, typescriptPinsRun } from './typescriptPinsRun';
+import { typescriptPinsIn, typescriptPinsRun } from './typescriptPinsRun';
 
 const SETTINGS = 'pnpm-workspace.yaml';
 
@@ -21,10 +20,6 @@ const worldOf = (manifest: Share, settings?: string): World => {
   }
 
   return world;
-};
-
-const isRefused = (range: string): boolean => {
-  return isBehind(range, '6.0') || isUnjudgedTypescript('typescript', range);
 };
 
 const manifestChange = (manifest: Share): Change => {
@@ -41,12 +36,12 @@ const manifestChange = (manifest: Share): Change => {
 const SAID = 'linteljs requires TypeScript 6, and these pins would install another whatever package.json lists, so '
   + 'they move too:';
 
-describe('typescriptPinIn', () => {
-  it.each<[string, World, string | undefined]>([
+describe('typescriptPinsIn', () => {
+  it.each<[string, World, string[]]>([
     [
       'an override of npm or Bun',
       worldOf({ overrides: { typescript: '5.9.3' } }),
-      '5.9.3',
+      ['package.json overrides: 5.9.3'],
     ],
     [
       'one of a package that pins what it installs too',
@@ -58,52 +53,47 @@ describe('typescriptPinIn', () => {
           },
         },
       }),
-      '5.9.3',
+      ['package.json overrides: 5.9.3'],
     ],
     [
       'an override of pnpm in package.json',
       worldOf({ pnpm: { overrides: { typescript: '5.9.3' } } }),
-      '5.9.3',
+      ['package.json pnpm.overrides: 5.9.3'],
     ],
     [
       'a resolution',
       worldOf({ resolutions: { '**/typescript': '5.9.3' } }),
-      '5.9.3',
+      ['package.json resolutions: 5.9.3'],
     ],
     [
       'an override in the pnpm settings',
       worldOf({}, "overrides:\n  'typescript': '5.9.3'\n"),
-      '5.9.3',
+      ['pnpm-workspace.yaml overrides: 5.9.3'],
     ],
     [
       'an override in the pnpm settings on one line',
       worldOf({}, 'overrides: { semver: 7.0.0, "typescript@>=5": 5.9.3 }\n'),
-      '5.9.3',
+      ['pnpm-workspace.yaml overrides: 5.9.3'],
     ],
     [
       'none in pnpm settings that override nothing',
       worldOf({}, 'overrides: {}\ncatalog: { typescript: ~5.9.3 }\n'),
-      undefined,
+      [],
     ],
     [
-      'the range its catalog holds',
+      'one on a catalog',
       worldOf({}, 'overrides:\n  typescript: "catalog:"\ncatalog:\n  typescript: ~5.8.0\n'),
-      '~5.8.0',
-    ],
-    [
-      'none where the default catalog it names lacks one',
-      worldOf({}, 'overrides:\n  typescript: "catalog:"\ncatalog:\n  vite: ^8.0.0\n'),
-      undefined,
+      ['pnpm-workspace.yaml overrides: catalog:'],
     ],
     [
       'a selector that takes 6',
       worldOf({ overrides: { 'typescript@>=5': '5.9.3' } }),
-      '5.9.3',
+      ['package.json overrides: 5.9.3'],
     ],
     [
       'none where the pin follows the range the project lists',
       worldOf({ overrides: { typescript: '$typescript' } }),
-      undefined,
+      [],
     ],
     [
       'none of another package, or for the versions below 6',
@@ -119,27 +109,34 @@ describe('typescriptPinIn', () => {
           'typescript@npm:^5.0.0': '5.9.3',
         },
       }),
-      undefined,
+      [],
     ],
     [
       'a prerelease',
       worldOf({ overrides: { typescript: '5.9.0-beta' } }),
-      '5.9.0-beta',
+      ['package.json overrides: 5.9.0-beta'],
     ],
     [
       'none in an override that names no package',
       worldOf({}, 'overrides: 5.9.3\n'),
-      undefined,
+      [],
     ],
     [
       'none in a project with no package.json',
       new Map(),
-      undefined,
+      [],
     ],
   ])('reads %s', (_, world, expected) => {
-    const pin = typescriptPinIn(world);
+    const pins = typescriptPinsIn(world)
+      .map(({
+        path,
+        field,
+        range,
+      }) => {
+        return `${path} ${field}: ${range}`;
+      });
 
-    expect(pin).toBe(expected);
+    expect(pins).toStrictEqual(expected);
   });
 });
 
@@ -169,7 +166,7 @@ describe('typescriptPinsRun', () => {
         'typescript@npm:^6.0.0': false,
       },
     });
-    const { changes, notices } = typescriptPinsRun(world, [removal, written], isRefused);
+    const { changes, notices } = typescriptPinsRun(world, [removal, written]);
 
     expect(changes).toStrictEqual([
       removal,
@@ -208,7 +205,7 @@ describe('typescriptPinsRun', () => {
 
   it('writes a package.json the run left as it was', () => {
     const world = worldOf({ resolutions: { typescript: '5.9.3' } });
-    const { changes } = typescriptPinsRun(world, [], isRefused);
+    const { changes } = typescriptPinsRun(world, []);
 
     expect(changes).toStrictEqual([manifestChange({ resolutions: { typescript: '~6.0.3' } })]);
   });
@@ -222,8 +219,8 @@ describe('typescriptPinsRun', () => {
       content: held.replace('~5.9.3', '~6.0.3'),
       needsApproval: true,
     };
-    const left = typescriptPinsRun(world, [], isRefused);
-    const followed = typescriptPinsRun(world, [moved], isRefused);
+    const left = typescriptPinsRun(world, []);
+    const followed = typescriptPinsRun(world, [moved]);
 
     expect(left.changes).toStrictEqual([{
       kind: 'update',
@@ -237,16 +234,16 @@ describe('typescriptPinsRun', () => {
   });
 
   it('writes nothing where there is no package.json', () => {
-    const { changes } = typescriptPinsRun(new Map(), [], isRefused);
+    const { changes } = typescriptPinsRun(new Map(), []);
 
     expect(changes).toStrictEqual([]);
   });
 
-  it.each(['catalog:', 'catalog:default'])('leaves a pin on %s where that catalog lists no TypeScript', (range) => {
-    const world = worldOf({ overrides: { typescript: range } });
-    const { changes } = typescriptPinsRun(world, [], isRefused);
+  it('moves a pin on a catalog that lists no TypeScript', () => {
+    const world = worldOf({ overrides: { typescript: 'catalog:' } });
+    const { changes } = typescriptPinsRun(world, []);
 
-    expect(changes).toStrictEqual([]);
+    expect(changes).toStrictEqual([manifestChange({ overrides: { typescript: '~6.0.3' } })]);
   });
 
   it('leaves a file the run removes to its removal', () => {
@@ -256,7 +253,7 @@ describe('typescriptPinsRun', () => {
       path: SETTINGS,
       needsApproval: false,
     };
-    const { changes } = typescriptPinsRun(world, [removal], isRefused);
+    const { changes } = typescriptPinsRun(world, [removal]);
 
     expect(changes).toStrictEqual([removal]);
   });
@@ -266,7 +263,7 @@ describe('typescriptPinsRun', () => {
       ...worldOf({ resolutions: { typescript: 'catalog:' } }),
       ['.yarnrc.yml', 'catalog:\n  typescript: ~6.0.2\n'],
     ]);
-    const { changes } = typescriptPinsRun(world, [], isRefused);
+    const { changes } = typescriptPinsRun(world, []);
 
     expect(changes).toStrictEqual([]);
   });
@@ -284,7 +281,7 @@ describe('typescriptPinsRun', () => {
     ],
   ])('moves a pin of the pnpm settings %s', (_, settings, content) => {
     const world = worldOf({}, settings);
-    const run = typescriptPinsRun(world, [], isRefused);
+    const run = typescriptPinsRun(world, []);
 
     expect(run).toStrictEqual({
       changes: [{
@@ -305,7 +302,7 @@ describe('typescriptPinsRun', () => {
       }),
       [SETTINGS, 'catalogs:\n  old: { typescript: ~5.9.3 }\n  new: { typescript: ~6.0.2 }\n'],
     ]);
-    const { changes } = typescriptPinsRun(world, [], isRefused);
+    const { changes } = typescriptPinsRun(world, []);
 
     expect(changes).toStrictEqual([
       manifestChange({
@@ -320,7 +317,7 @@ describe('typescriptPinsRun', () => {
       overrides: { typescript: '$typescript' },
       resolutions: { typescript: '6.0.2' },
     });
-    const run = typescriptPinsRun(world, [], isRefused);
+    const run = typescriptPinsRun(world, []);
 
     expect(run).toStrictEqual({
       changes: [],

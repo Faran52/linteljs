@@ -11,7 +11,6 @@ import { CHECKER_PATH } from '@assemble/build/tree/constants';
 import { TEMPLATES_ROOT } from '@disk';
 
 import { bannedPatternsMerge } from './bannedPatternsMerge';
-import { LOCAL_DIRECTIVE } from './constants';
 
 const SHIPPED = await readFile(join(TEMPLATES_ROOT, 'project', CHECKER_PATH), 'utf8');
 
@@ -111,16 +110,7 @@ describe('bannedPatternsMerge', () => {
     expect(merged).toBe(current);
   });
 
-  it('imports the directive a 1.x file declared itself', () => {
-    const current = `${LOCAL_DIRECTIVE}\n\n${CALLING}\n\n${NO_SKIPPED}\n`;
-    const expected = fileOf(CALLING, NO_SKIPPED, IMPORTING);
-
-    const merged = bannedPatternsMerge(current, SHIPPED);
-
-    expect(merged).toBe(expected);
-  });
-
-  it('imports it once where the new file does already', () => {
+  it('imports the directive once where the new file does already', () => {
     const current = fileOf(CALLING, NO_SKIPPED, IMPORTING);
 
     const merged = bannedPatternsMerge(current, IMPORTING);
@@ -183,6 +173,6 @@ ${SKIPPED}`;
   it('imports a name the utils file exports', async () => {
     const utils = await readFile(join(TEMPLATES_ROOT, 'project/scripts/utils/bannedPatternsUtils.ts'), 'utf8');
 
-    expect(utils).toContain(LOCAL_DIRECTIVE.replace('const', 'export const'));
+    expect(utils).toContain('export const directive = ');
   });
 });

@@ -17,6 +17,7 @@ import { yamlEntriesOf } from './yamlUtils';
 
 // One package's version in a catalog.
 export interface CatalogEntry extends RangeEntry {
+  readonly path: string;
   readonly catalog: string;
   readonly name: string;
 }
@@ -53,6 +54,7 @@ export const catalogEntriesIn = (text: string, path: string): CatalogEntry[] => 
 
       const read: CatalogEntry = {
         ...entry,
+        path,
         catalog,
         name,
       };
@@ -97,19 +99,26 @@ export const catalogNamed = (range: ShareValue | undefined): string | undefined 
   return range === protocol ? DEFAULT : range.slice(protocol.length);
 };
 
-// The range a `catalog:` stands for, undefined where the range is no such one or its catalog lacks the name.
-export const heldRangeOf = (
+// The entry a `catalog:` stands for, undefined where the range is no such one or its catalog lacks the name.
+export const heldEntryOf = (
   entries: readonly CatalogEntry[],
   name: string,
   range: ShareValue | undefined,
-): string | undefined => {
+): CatalogEntry | undefined => {
   const catalog = catalogNamed(range);
 
   return entries
     .findLast((entry) => {
       return entry.catalog === catalog && entry.name === name;
-    })
-    ?.range;
+    });
+};
+
+export const heldRangeOf = (
+  entries: readonly CatalogEntry[],
+  name: string,
+  range: ShareValue | undefined,
+): string | undefined => {
+  return heldEntryOf(entries, name, range)?.range;
 };
 
 // The text with each range replaced where it stands, and every other byte kept. Catalogs may share a place.

@@ -253,7 +253,7 @@ describe('parseLinteljsConfig', () => {
     }).toThrow(/schemaVersion must be 2/);
   });
 
-  it('refuses a version-one config', () => {
+  it('rejects a schema version below the one it reads', () => {
     const configText = JSON.stringify({
       $schema: CONFIG_SCHEMA_URL,
       schemaVersion: 1,
@@ -261,7 +261,7 @@ describe('parseLinteljsConfig', () => {
 
     expect(() => {
       return answersOf(configText);
-    }).toThrow('schema version 1 is not read: linteljs sets up new projects only');
+    }).toThrow('schemaVersion must be 2');
   });
 
   const MISSING: [AnswerKey, ConfigOverrides][] = [

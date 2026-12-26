@@ -9,7 +9,7 @@ import { type Content } from '@utils/contentUtils';
 import { type Tree, type TreeWrite } from '../../../verify/constants';
 import { type Change, type World } from '../../types';
 
-import { changesRun, isBirthOnly } from './changesRun';
+import { changesRun } from './changesRun';
 
 const BLOCK = '<!-- linteljs:begin -->\nours\n<!-- linteljs:end -->\n';
 
@@ -47,19 +47,6 @@ const changesOf = (path: string, content: Content, current: Content | null): Cha
 
   return changesRun(tree, world);
 };
-
-describe('isBirthOnly', () => {
-  it.each([
-    ['vite.config.ts', true],
-    ['apps/web/vite.config.ts', true],
-    ['tsconfig.json', false],
-    ['commitlint.config.js', false],
-  ])('reads the policy of %s', (path, expected) => {
-    const answer = isBirthOnly(path);
-
-    expect(answer).toBe(expected);
-  });
-});
 
 describe('changesRun', () => {
   it('creates an absent file whatever its policy', () => {
@@ -158,7 +145,6 @@ describe('changesRun', () => {
     'plugins/linteljs/.claude-plugin/plugin.json',
     '.claude/rules/testing.md',
     'linteljs.config.json',
-    'tsconfig.linteljs.json',
     'apps/web/.claude/rules/testing.md',
     '.github/instructions/linteljs-testing.instructions.md',
     '.github/hooks/linteljs.json',
@@ -218,29 +204,6 @@ describe('changesRun', () => {
     const changes = changesOf(path, 'new\n', 'old\n');
 
     expect(changes).toStrictEqual([]);
-  });
-
-  it('asks before replacing a tsconfig adapted to the project, in a starter folder too', () => {
-    const path = 'e2e/tsconfig.json';
-    const write: TreeWrite = {
-      path,
-      content: 'new\n',
-      source: 'reconcile/run/tsconfig',
-    };
-    const tree: Tree = {
-      ...EMPTY,
-      writes: [write],
-    };
-    const changes = changesRun(tree, new Map([[path, 'old\n']]));
-
-    expect(changes).toStrictEqual([
-      {
-        kind: 'conflict',
-        path,
-        content: 'new\n',
-        needsApproval: true,
-      },
-    ]);
   });
 
   it.each([

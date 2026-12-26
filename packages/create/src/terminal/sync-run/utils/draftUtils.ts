@@ -1,6 +1,6 @@
 import { posix } from 'node:path';
 
-import { isString, uniq } from 'es-toolkit';
+import { isString } from 'es-toolkit';
 
 import { textOf } from '@utils/contentUtils';
 
@@ -17,14 +17,15 @@ import {
   type World,
   type WrittenChange,
 } from '@reconcile/types';
-import {
-  catalogEntriesIn,
-  catalogNamed,
-  catalogsIn,
-} from '@reconcile/utils/catalogUtils';
+import { catalogEntriesIn, catalogNamed } from '@reconcile/utils/catalogUtils';
 
 import { type Tree, type TreeWrite } from '../../../verify/constants';
-import { manifestIn } from '../../utils/manifestUtils';
+
+import {
+  dirsOf,
+  manifestIn,
+  manifestPathsOf,
+} from './manifestUtils';
 
 type MovesMerge = (text: string, moves: readonly RangeMove[], path: string) => string;
 
@@ -71,22 +72,6 @@ const plannedAt = (tree: Tree, path: string): TreeWrite | undefined => {
     });
 };
 
-const dirsOf = ({ projects }: Tree): string[] => {
-  const projectDirs = projects
-    .map(({ dir }) => {
-      return dir;
-    });
-
-  return uniq([...projectDirs, '.']);
-};
-
-const manifestPathsOf = (tree: Tree): string[] => {
-  return dirsOf(tree)
-    .map((dir) => {
-      return posix.join(dir, 'package.json');
-    });
-};
-
 const isOffering = ({ upgrades, peers }: RangeDraft): boolean => {
   return upgrades.length > 0 || peers.length > 0;
 };
@@ -101,12 +86,11 @@ const manifestDraftsOf = (tree: Tree, world: World, dir: string): RangeDraft[] =
   }
 
   const ours = textOf(planned.content);
-  const catalogs = catalogsIn(world);
   const draft: RangeDraft = {
     path,
     text,
     merge: rangesMerge,
-    ...dependenciesRun(ours, text, path, catalogs),
+    ...dependenciesRun(ours, text, path),
   };
 
   const drafts = [draft];
