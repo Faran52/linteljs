@@ -59,11 +59,13 @@ describe('topAnchorOf', () => {
     '// @ts-check',
     '/// <reference lib="dom" />',
     '/* eslint-disable no-console */',
+    '/*eslint-disable*/',
     '/** @jsxImportSource preact */',
     '/*! widget 1.0.0 */',
     '/** @license MIT */',
     '// SPDX-License-Identifier: MIT',
     '// Copyright 2026 Ada\n// All rights reserved.',
+    '/* the queue */\n// Copyright 2026 Ada\n// All rights reserved.',
   ])('is below what heads the file: %s', (header) => {
     const anchor = anchored(`${header}\nconst a = 1;`);
 
@@ -79,12 +81,16 @@ describe('topAnchorOf', () => {
     expect(anchor.marked).toBe('// Copyright 2026 Ada\n|/* the first */\nconst a = 1;');
   });
 
-  it('is below a comment set apart by a blank line', () => {
-    const anchor = anchored('// about the file\n\n// about a\nconst a = 1;');
+  it.each([
+    '\n\n',
+    '\n  \n',
+    '\r\n\r\n',
+  ])('is below a comment set apart by %j', (gap) => {
+    const anchor = anchored(`// about the file${gap}// about a\nconst a = 1;`);
 
     expect(anchor).toEqual({
       isUnderHeader: false,
-      marked: '// about the file\n\n|// about a\nconst a = 1;',
+      marked: `// about the file${gap}|// about a\nconst a = 1;`,
     });
   });
 

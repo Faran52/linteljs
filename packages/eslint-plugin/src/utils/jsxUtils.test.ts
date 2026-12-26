@@ -22,6 +22,7 @@ import {
   openingOf,
   outcomesOf,
   propertiesOf,
+  TOUCHABLE_COMPONENTS,
 } from './jsxUtils.ts';
 
 describe('attributesOf', () => {
@@ -254,11 +255,17 @@ describe('outcomesOf', () => {
       expression: yes,
       typeAnnotation: {},
     };
+    const satisfied = {
+      ...constant,
+      type: 'TSSatisfiesExpression',
+    };
 
     const constantOutcomes = outcomesOf(constant);
     const castOutcomes = outcomesOf(cast);
+    const satisfiedOutcomes = outcomesOf(satisfied);
     expect(constantOutcomes).toEqual([yes]);
     expect(castOutcomes).toEqual([cast]);
+    expect(satisfiedOutcomes).toEqual([satisfied]);
   });
 
   it('reads a template literal with nothing computed in it as its text', () => {
@@ -302,6 +309,26 @@ describe('outcomesOf', () => {
     const outcomes = attributeOutcomesOf(attribute);
     const literal = literalValueOf(attribute);
     expect(outcomes).toEqual([yes, no]);
+    expect(literal).toBeUndefined();
+  });
+
+  it('reads an attribute whose arms are both null as no literal', () => {
+    const literal = literalValueOf({
+      type: 'JSXAttribute',
+      name: {
+        type: 'JSXIdentifier',
+        name: 'accessible',
+      },
+      value: {
+        type: 'JSXExpressionContainer',
+        expression: {
+          type: 'ConditionalExpression',
+          consequent: nothing,
+          alternate: nothing,
+        },
+      },
+    });
+
     expect(literal).toBeUndefined();
   });
 });
@@ -574,6 +601,32 @@ describe('isInteractive', () => {
     };
 
     const actual = isInteractive(element, ['Pressable']);
+    expect(actual).toBe(true);
+  });
+
+  it.each([
+    'Button',
+    'Pressable',
+    'Switch',
+    'TextInput',
+    'Touchable',
+    'TouchableBounce',
+    'TouchableHighlight',
+    'TouchableNativeFeedback',
+    'TouchableOpacity',
+    'TouchableWithoutFeedback',
+  ])('counts %s among the components that take a touch', (name) => {
+    const element = {
+      type: 'JSXElement',
+      openingElement: {
+        name: {
+          type: 'JSXIdentifier',
+          name,
+        },
+      },
+    };
+
+    const actual = isInteractive(element, TOUCHABLE_COMPONENTS);
     expect(actual).toBe(true);
   });
 });

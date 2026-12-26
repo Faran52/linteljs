@@ -199,7 +199,7 @@ const isConstAssertion = ({ type, typeAnnotation }: JsxExpression): boolean => {
 };
 
 const isNull = (expression: JsxExpression): boolean => {
-  return expression.type === 'Literal' && expression.value === null;
+  return expression.value === null;
 };
 
 // What an expression comes to, as written. A `null` arm of a ternary sets nothing, so it is left out.
@@ -220,16 +220,18 @@ export const outcomesOf = (expression: JsxExpression): JsxExpression[] => {
       });
   }
 
-  if (expression.type === 'TemplateLiteral' && expression.quasis?.length === 1) {
-    const [text] = expression.quasis;
+  const { quasis } = expression;
 
-    const literal = {
-      type: 'Literal',
-      value: text?.value.cooked,
-    };
-    const outcomes = [literal];
+  if (quasis?.length === 1) {
+    return quasis
+      .map(({ value }) => {
+        const literal: JsxExpression = {
+          type: 'Literal',
+          value: value.cooked,
+        };
 
-    return outcomes;
+        return literal;
+      });
   }
 
   const outcomes = [expression];
@@ -248,7 +250,7 @@ export const attributeOutcomesOf = (attribute: JsxAttribute): JsxExpression[] =>
 export const literalValueOf = (attribute: JsxAttribute): LiteralValue => {
   const [outcome, ...others] = attributeOutcomesOf(attribute);
 
-  return outcome?.type === 'Literal' && others.length === 0 ? outcome.value : undefined;
+  return others.length === 0 ? outcome?.value : undefined;
 };
 
 export const keyNameOf = (property: JsxProperty): string | undefined => {
