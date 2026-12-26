@@ -577,7 +577,7 @@
       },
       "copilot": {
         "label": "GitHub Copilot",
-        "hint": "Reads .github/copilot-instructions.md and .github/instructions/"
+        "hint": "Reads AGENTS.md and .github/instructions/"
       },
       "cursor": {
         "label": "Cursor",

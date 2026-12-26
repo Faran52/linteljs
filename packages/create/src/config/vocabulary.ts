@@ -457,7 +457,7 @@ export const QUESTIONS = [
     values: {
       'claude-code': { label: 'Claude Code', hint: 'Anthropic\'s coding agent' },
       'codex': { label: 'Codex', hint: 'OpenAI\'s coding agent' },
-      'copilot': { label: 'GitHub Copilot', hint: 'Reads .github/copilot-instructions.md and .github/instructions/' },
+      'copilot': { label: 'GitHub Copilot', hint: 'Reads AGENTS.md and .github/instructions/' },
       'cursor': { label: 'Cursor', hint: 'Reads .cursor/rules/' },
       'gemini-cli': { label: 'Gemini CLI', hint: 'Reads AGENTS.md through .gemini/settings.json' },
       'antigravity': { label: 'Antigravity', hint: 'Reads AGENTS.md and .agents/rules/' },
