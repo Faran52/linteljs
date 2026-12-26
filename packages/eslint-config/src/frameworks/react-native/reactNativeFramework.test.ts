@@ -31,7 +31,8 @@ describe('reactNative', () => {
     ],
     [
       'reports a touchable with no accessible name',
-      'export const Save = () => {\n  return <Pressable onPress={() => {}} />;\n};\n',
+      'import { Pressable } from \'react-native\';\n\n'
+      + 'export const Save = () => {\n  return <Pressable onPress={() => {}} />;\n};\n',
       'src/Save.tsx',
       '@linteljs/native-accessible-name',
     ],
