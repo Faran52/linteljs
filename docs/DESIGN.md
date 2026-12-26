@@ -117,8 +117,8 @@ frameworks, through `islands`, so no layer is composed twice. A config written i
 refuse a misspelling, so every option and enumerated value is checked at runtime and the error names the closest
 match. Every load goes through `withPeer`: when Node reports `Cannot find package`, the error names the option,
 the package and the install command of the project's manager: the nearest `packageManager` or lockfile from `root`
-up, since a workspace holds both above its projects, else the `npm_config_user_agent` that ran ESLint, else npm. The
-peer is never installed for the user.
+up to the folder that holds `.git`, since a workspace holds both above its projects, else the `npm_config_user_agent`
+that ran ESLint, else npm. The peer is never installed for the user.
 
 ### Rule names and options are generated, and committed
 

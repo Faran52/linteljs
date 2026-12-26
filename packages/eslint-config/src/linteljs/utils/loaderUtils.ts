@@ -226,14 +226,16 @@ const commandOf = (manager: string | undefined): string | undefined => {
   return known?.[1];
 };
 
-// A workspace declares its manager at its root, above the project a config sits in.
+// A workspace declares its manager at its root, above the project a config sits in. The repository is as far as it
+// goes: a lockfile left in a home folder is no project's. `.git` is a file in a linked worktree.
 const nearestCommand = (folder: string): string | undefined => {
   const declared = declaredManager(folder);
   const locked = lockedManager(folder);
   const command = commandOf(declared) ?? commandOf(locked);
   const parent = dirname(folder);
+  const isTop = parent === folder || existsSync(join(folder, '.git'));
 
-  return command ?? (parent === folder ? undefined : nearestCommand(parent));
+  return command ?? (isTop ? undefined : nearestCommand(parent));
 };
 
 // The nearest `packageManager` or lockfile from root up, then whatever ran ESLint, then npm.

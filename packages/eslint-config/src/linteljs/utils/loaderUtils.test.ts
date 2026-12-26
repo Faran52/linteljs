@@ -329,6 +329,29 @@ describe('withPeer', () => {
     await expect(missing).rejects.toThrow('Install it with: yarn add -D eslint-plugin-playwright');
   });
 
+  it('takes no lockfile from above the repository', async () => {
+    const home = await rootWith({ 'yarn.lock': '' }, PNPM_AGENT);
+    const repository = join(home, 'shop');
+    const project = join(repository, 'web');
+    await mkdir(project, { recursive: true });
+    await writeFile(join(repository, '.git'), 'gitdir: elsewhere\n');
+
+    const missing = withPeer('playwright', notFound, project);
+
+    await expect(missing).rejects.toThrow('Install it with: pnpm add -D eslint-plugin-playwright');
+  });
+
+  it('takes the lockfile beside the repository folder', async () => {
+    const repository = await rootWith({ 'yarn.lock': '' }, PNPM_AGENT);
+    const project = join(repository, 'web');
+    await mkdir(join(repository, '.git'));
+    await mkdir(project);
+
+    const missing = withPeer('playwright', notFound, project);
+
+    await expect(missing).rejects.toThrow('Install it with: yarn add -D eslint-plugin-playwright');
+  });
+
   it.each([
     '[]',
     'null',

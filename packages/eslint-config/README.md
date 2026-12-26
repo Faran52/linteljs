@@ -77,8 +77,8 @@ The options are named after the answers `@linteljs/create` asks. Each is off unl
 throws and names the closest one (`unknown option 'framwork'. Did you mean 'framework'?`). An option whose layer
 needs an optional peer that is not installed throws, naming the option, the package and the command that installs
 it (`pnpm add -D eslint-plugin-solid`). The package manager is the one the nearest folder names, from
-`root` up, by `packageManager` in its `package.json` or else by its lockfile, so a project inside a workspace gets
-the workspace's. Where no folder names one it is the one that ran ESLint, else npm.
+`root` up to the repository's own, by `packageManager` in its `package.json` or else by its lockfile, so a project
+inside a workspace gets the workspace's. Where no folder names one it is the one that ran ESLint, else npm.
 
 | Option | Effect |
 | --- | --- |
