@@ -3,7 +3,7 @@ import { isEmptyObject, omit } from 'es-toolkit';
 import { type Share } from '@assemble/utils/shareUtils';
 import { UNNAMED_SETTINGS } from '@assemble/write/claude-settings/constants';
 
-import { hooksStrip, isOurs } from '../../utils/hookUtils';
+import { isOurs } from '../../utils/hookUtils';
 import {
   jsonObjectOf,
   objectAt,
@@ -37,7 +37,7 @@ export const claudeSettingsStrip = (world: string, path: string): string | null 
     .filter((key) => {
       return isOurs(current[key]);
     });
-  const unwired = hooksStrip(omit(current, statusLines), path);
+  const unwired = omit(current, statusLines);
   const unplugged = entryStrip(unwired, 'enabledPlugins', 'linteljs@linteljs', path);
   const stripped = entryStrip(unplugged, 'extraKnownMarketplaces', 'linteljs', path);
 

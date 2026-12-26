@@ -69,20 +69,14 @@ describe('claudeSettingsMerge', () => {
     expect(merged).toBe(expected);
   });
 
-  it('takes out a hook of ours, which the plugin carries, and keeps one of the project', () => {
-    const own = { command: 'own' };
-    const old = { command: 'node plugins/linteljs/hooks/oldHook.ts' };
+  it('keeps every hook the project wired, one of a script in the plugin included', () => {
     const world = textOf({
       ...SETTINGS,
-      hooks: { Stop: [{ hooks: [old, own] }], PreToolUse: [{ hooks: [old] }] },
+      hooks: { Stop: [{ hooks: [{ command: 'node plugins/linteljs/hooks/ownHook.ts' }, { command: 'own' }] }] },
     });
     const merged = claudeSettingsMerge(world, TREE, PATH);
-    const expected = textOf({
-      ...SETTINGS,
-      hooks: { Stop: [{ hooks: [own] }] },
-    });
 
-    expect(merged).toBe(expected);
+    expect(merged).toBe(world);
   });
 
   it('keeps the bytes of a file that holds ours already', () => {

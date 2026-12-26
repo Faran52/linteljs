@@ -52,7 +52,7 @@ describe('claudeSettingsStrip', () => {
         linteljs: { source: 'ours' },
         own: { source: 'own' },
       },
-      hooks: { Stop: [{ hooks: [{ command: COMMAND }, { command: 'own' }] }] },
+      hooks: { Stop: [{ hooks: [{ command: 'own' }] }] },
     });
     const stripped = claudeSettingsStrip(world, PATH);
     const expected = textOf({

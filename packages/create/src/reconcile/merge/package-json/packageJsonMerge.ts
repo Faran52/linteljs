@@ -64,8 +64,6 @@ const ownOf = (theirs: Share, ours: Share): Manifest => {
   const dependencies = own.get('dependencies');
   const devDependencies = own.get('devDependencies');
 
-  own.delete('linteljs');
-
   if (isShare(dependencies)) {
     const kept = keptOf(dependencies, ours['dependencies'], isLintOnly);
 

@@ -204,7 +204,7 @@ describe('packageJsonMerge', () => {
     expect(merged).toBe(expected);
   });
 
-  it('drops the linteljs field and the superseded devDependencies', () => {
+  it('drops the superseded devDependencies, and keeps a field of any name', () => {
     const merged = mergeOf(textOf({
       linteljs: { target: 'react' },
       devDependencies: {
@@ -222,6 +222,7 @@ describe('packageJsonMerge', () => {
       },
     }), textOf({ devDependencies: { '@linteljs/eslint-config': '^2.0.0' } }));
     const expected = textOf({
+      linteljs: { target: 'react' },
       devDependencies: {
         'vite': '^7.0.0',
         '@linteljs/eslint-config': '^2.0.0',
