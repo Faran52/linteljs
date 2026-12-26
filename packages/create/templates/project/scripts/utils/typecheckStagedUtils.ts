@@ -14,7 +14,7 @@ const ANSI_ESCAPES = /\u001b\[[0-9;]*m/g;
 const FILE_GROUP = '$<file>';
 
 const DIAGNOSTICS = [
-  // tsc and vue-tsc, plain or pretty, and `astro check`.
+  // tsc and vue-tsc, plain or pretty, `ngc` and `astro check`.
   /^(?<file>.+?)(?:\(\d+,\d+\): |:\d+:\d+ - )error .+$/gm,
   // svelte-check, with the message on the next line.
   /^(?<file>.+):\d+:\d+\r?\n(?:Error|Warn): .+$/gm,

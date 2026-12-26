@@ -25,6 +25,7 @@ describe('lintStagedWriter', () => {
 
   it.each([
     ['astro', 'astro'],
+    ['angular-cli', 'html'],
   ])('adds the components of %s to the script glob alone', (target, extension) => {
     const text = lintStagedWriter(SHIPPED, target);
     const expected = configOf(`*.{ts,tsx,mts,cts,vue,svelte,${extension}}`);

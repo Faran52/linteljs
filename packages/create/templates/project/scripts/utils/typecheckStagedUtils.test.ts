@@ -118,6 +118,13 @@ describe('typecheckStaged', () => {
       '\u001b[96msrc/a.ts\u001b[0m:\u001b[93m1\u001b[0m:\u001b[93m14\u001b[0m'
       + ' - \u001b[91merror\u001b[0m\u001b[90m ts(2322): \u001b[0mwrong',
     ],
+    [
+      'ngc in a template',
+      '\u001b[96msrc/a.ts\u001b[0m:\u001b[93m1\u001b[0m:\u001b[93m14\u001b[0m'
+      + ' - \u001b[91merror\u001b[0m\u001b[90m NG8002: \u001b[0mwrong\n\n'
+      + '  \u001b[96msrc/b.ts\u001b[0m:\u001b[93m5\u001b[0m:\u001b[93m16\u001b[0m\n'
+      + '    Error occurs in the template of component A.',
+    ],
     ['svelte-check', `${resolve('src/a.ts')}:1:14\nError: wrong (ts)\nexport const value`],
     ['svelte-check on Windows', `${resolve('src/a.ts')}:1:14\r\nError: wrong (ts)\r\nexport const value\r\n`],
     [

@@ -2196,8 +2196,20 @@ it('writes the tooling and workspace files at the root, the src and lint-staged 
   expect(rootGitignore).toMatch(/^node_modules\/\n/u);
 });
 
+it('has an Angular project\'s typecheck read its templates', async () => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'angular-cli');
+  const plan = plannedOf(questions, catalog, { target: 'angular-cli' }, 'demo-app');
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const packageJson = contentOf(tree, 'apps/demo-app/package.json');
+
+  expect(packageJson).toContain('"typecheck": "ngc -p tsconfig.json --noEmit"');
+  expect(packageJson).toContain('"@angular/compiler-cli"');
+});
+
 it.each([
   ['astro', '*.{ts,tsx,mts,cts,vue,svelte,astro}'],
+  ['angular-cli', '*.{ts,tsx,mts,cts,vue,svelte,html}'],
   ['vite-react', '*.{ts,tsx,mts,cts,vue,svelte}'],
 ])('has the %s project check %s on commit', async (target, glob) => {
   const questions = await manifestReader();
