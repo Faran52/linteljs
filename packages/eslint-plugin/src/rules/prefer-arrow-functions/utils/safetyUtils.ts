@@ -54,9 +54,12 @@ export const sitsInUnsafePosition = (sourceCode: SourceCode, fn: FunctionLike): 
   return !SAFE_FUNCTION_PARENTS.has(parent.type);
 };
 
-const isAssertionFunction = (fn: FunctionLike): boolean => {
+// TypeScript narrows after an `asserts` or a `never` call only where the callee's own type is written out.
+const narrowsItsCaller = (fn: FunctionLike): boolean => {
   const annotation = fn.returnType?.typeAnnotation;
-  return annotation?.type === 'TSTypePredicate' && annotation.asserts === true;
+
+  return annotation?.type === 'TSNeverKeyword'
+    || (annotation?.type === 'TSTypePredicate' && annotation.asserts === true);
 };
 
 // Parameter properties are constructor-only.
@@ -128,7 +131,7 @@ export const isSafeToConvert = (
   fn: FunctionLike,
   containsThis: WeakSet<FunctionLike>,
 ): boolean => {
-  if (fn.generator === true || isAssertionFunction(fn) || hasThisParameter(fn) || hasDuplicateParameters(fn)) {
+  if (fn.generator === true || narrowsItsCaller(fn) || hasThisParameter(fn) || hasDuplicateParameters(fn)) {
     return false;
   }
 

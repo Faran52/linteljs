@@ -767,6 +767,44 @@ export const FIXER_SAMPLES: FixerSample[] = [
     typescript: true,
     filename: 'posts.service.ts',
   },
+  // prefer-arrow-functions once made an arrow of each of these, which `new` and `extends` refuse.
+  {
+    name: 'function expressions constructed and extended',
+    code: [
+      'const Row = function (id) { track(id); };',
+      'const row = new Row(1);',
+      'const Base = function () {};',
+      'class Table extends Base {}',
+      'const table = new Table();',
+      'function track(id) { return id; }',
+      'console.log(row, table);',
+      '',
+    ].join('\n'),
+  },
+  {
+    name: 'a mock constructed through its implementation',
+    code: [
+      'const vi = { fn: (run) => run };',
+      'const Client = vi.fn(function () { return { sent: 1 }; });',
+      'const client = new Client();',
+      'console.log(client.sent);',
+      '',
+    ].join('\n'),
+  },
+  {
+    name: 'a function that returns never',
+    code: [
+      'function fail(message: string): never { throw new Error(message); }',
+      'const read = (value: string | null): string => {',
+      "  if (value === null) { fail('no value'); }",
+      '  return value;',
+      '};',
+      "console.log(read('a'));",
+      '',
+    ].join('\n'),
+    typescript: true,
+    filename: 'fail.ts',
+  },
   // interface-order once moved the types above each of these, and a shebang below line one does not parse.
   {
     name: 'a type below runtime code under a shebang and a reference',

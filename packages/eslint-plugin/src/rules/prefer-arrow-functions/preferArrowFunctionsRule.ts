@@ -4,6 +4,7 @@ import {
   mustFind,
   optionsOf,
   rangeOf,
+  resolveVariable,
   type RuleContext,
   type RuleNode,
 } from '../../utils/ruleUtils.ts';
@@ -13,6 +14,10 @@ import {
   SAFE_DECLARATION_PARENTS,
   sitsInUnsafePosition,
 } from './utils/safetyUtils.ts';
+import {
+  isClassUse,
+  isMockImplementation,
+} from './utils/usageUtils.ts';
 import {
   type FunctionLike,
   getFunctionId,
@@ -61,8 +66,17 @@ const isClassMemberValue = (fn: FunctionLike): boolean => {
 };
 
 // An identifier is never the Program, and ESLint links every node in a full pass before any listener.
-const parentOf = (reference: Scope.Reference): RuleNode => {
-  return mustFind((reference.identifier as RuleNode).parent);
+const nodeOf = ({ identifier }: Scope.Reference): RuleNode => {
+  return identifier as RuleNode;
+};
+
+const isUsedAsClass = (variable: Scope.Variable): boolean => {
+  return variable.references
+    .some((reference) => {
+      const identifier = nodeOf(reference);
+
+      return isClassUse(identifier);
+    });
 };
 
 // StyleX takes a dynamic style only as `(x) => ({ ... })`; a block body fails its build.
@@ -154,7 +168,9 @@ export const preferArrowFunctions = createRule('prefer-arrow-functions', {
       const outermostDeclarationOf = (reference: Scope.Reference): FunctionDeclarationNode | undefined => {
         let outermost: FunctionDeclarationNode | undefined;
 
-        for (let node = parentOf(reference); rangeOf(node)[0] > declarationStart; node = mustFind(node.parent)) {
+        const { parent } = nodeOf(reference);
+
+        for (let node = mustFind(parent); rangeOf(node)[0] > declarationStart; node = mustFind(node.parent)) {
           outermost = node.type === 'FunctionDeclaration' ? node : outermost;
         }
 
@@ -211,25 +227,23 @@ export const preferArrowFunctions = createRule('prefer-arrow-functions', {
       return false;
     };
 
-    // A `function` binding is writable, constructible and carries a `prototype`; an arrow on a `const` has none.
-    const hasFunctionOnlyUsage = (nameVariable: Scope.Variable): boolean => {
+    // A `function` binding is writable, and an arrow goes on a `const`.
+    const isReassigned = (nameVariable: Scope.Variable): boolean => {
       return nameVariable.references
         .some((reference) => {
-          if (reference.isWrite()) {
-            return true;
-          }
-
-          const parent = parentOf(reference);
-
-          if (parent.type === 'NewExpression' && parent.callee === reference.identifier) {
-            return true;
-          }
-
-          return parent.type === 'MemberExpression'
-            && parent.object === reference.identifier
-            && parent.property.type === 'Identifier'
-            && parent.property.name === 'prototype';
+          return reference.isWrite();
         });
+    };
+
+    // The variable a function expression is put in, which its uses go through.
+    const heldBy = ({ parent }: FunctionLike): Scope.Variable | null | undefined => {
+      if (parent.type === 'AssignmentExpression' && parent.left.type === 'Identifier') {
+        const scope = sourceCode.getScope(parent);
+
+        return resolveVariable(scope, parent.left.name);
+      }
+
+      return parent.type === 'VariableDeclarator' ? sourceCode.getDeclaredVariables(parent)[0] : undefined;
     };
 
     // A var-scoped `function` and a TypeScript overload may bind twice; a `const` may not.
@@ -312,7 +326,7 @@ export const preferArrowFunctions = createRule('prefer-arrow-functions', {
 
         const nameVariable = mustFind(nameVariableOf(context, fn));
 
-        if (hasFunctionOnlyUsage(nameVariable) || isRedeclared(nameVariable)) {
+        if (isUsedAsClass(nameVariable) || isReassigned(nameVariable) || isRedeclared(nameVariable)) {
           return;
         }
 
@@ -363,7 +377,13 @@ export const preferArrowFunctions = createRule('prefer-arrow-functions', {
 
       'FunctionExpression[parent.type!=/^(Property|MethodDefinition|PropertyDefinition|ClassProperty)$/]:exit':
         (fn: FunctionLike) => {
-          if (sitsInUnsafePosition(sourceCode, fn) || referencesOwnName(fn)) {
+          if (sitsInUnsafePosition(sourceCode, fn) || referencesOwnName(fn) || isMockImplementation(fn)) {
+            return;
+          }
+
+          const holder = heldBy(fn);
+
+          if (holder && isUsedAsClass(holder)) {
             return;
           }
 

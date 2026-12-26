@@ -117,6 +117,11 @@ function assertString(value: unknown): asserts value is string {
   }
 }
 
+// a `never` return type. TypeScript stops narrowing after the call once it is an arrow on a `const`
+function fail(message: string): never {
+  throw new Error(message);
+}
+
 // a named function expression that calls itself. The name is scoped to the
 // function, so an arrow assigned to a `const` of the same name is a different
 // binding and the recursion would break
@@ -146,14 +151,28 @@ class Row {
 }
 
 // something is done to the binding that only a `function` supports: called with
-// `new`, assigned a `prototype`, or reassigned
+// `new`, extended by a class, read for its `prototype`, or reassigned. A function
+// expression in a variable counts too
 function Widget() {}
 
 const widget = new Widget();
+
+const Panel = function () {};
+
+class SidePanel extends Panel {}
+
+// a mock called with `new` constructs its implementation, and an arrow throws
+// "is not a constructor" there
+const Client = vi.fn(function () {
+  return { send };
+});
 ```
 
 Also left alone, for the same reason in each case:
 
+- a function handed to `vi.fn` or `jest.fn`, or to `mockImplementation`, `mockImplementationOnce` or
+  `withImplementation` on any mock, inline or by name. The rule cannot tell whether the mock is ever called
+  with `new`, so it never asks for an arrow there.
 - `export default function greet() {}`. There is no `export default const`, so the arrow would need
   a statement of its own and the export would have to be rewritten to name it, which is two edits to
   the module rather than one to the function. The anonymous form, `export default function () {}`,

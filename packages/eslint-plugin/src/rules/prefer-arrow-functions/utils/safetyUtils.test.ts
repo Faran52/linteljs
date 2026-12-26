@@ -211,6 +211,18 @@ describe('isSafeToConvert', () => {
       expected: false,
     },
     {
+      label: 'a never return type',
+      code: 'function fail(): never {\n  throw new Error("x");\n}',
+      options: { ts: true },
+      expected: false,
+    },
+    {
+      label: 'a type predicate that asserts nothing',
+      code: 'function isString(value: unknown): value is string {\n  return typeof value === "string";\n}',
+      options: { ts: true },
+      expected: true,
+    },
+    {
       label: 'an assertion signature',
       code: 'function assertString(value: unknown): asserts value is string {\n  return;\n}',
       options: { ts: true },

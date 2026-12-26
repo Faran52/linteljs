@@ -91,8 +91,34 @@ jsRuleTester.run('prefer-arrow-functions', preferArrowFunctions, {
     },
 
     'const sheet = stylex.create({\n  box: (width) => ({ width }),\n});',
+
+    'const Widget = function () {};\n\nconst widget = new Widget();',
+    'let Widget = function () {};\n\nWidget.prototype.draw = draw;',
+    'let Widget;\n\nWidget = function () {};\n\nconst widget = new Widget();',
+    'const Base = function () {};\n\nclass Widget extends Base {}',
+    'function Base() {}\n\nclass Widget extends Base {}',
+    'function Base() {}\n\nconst Widget = class extends Base {};',
+    'const load = vi.fn(function () {\n  return { run: 1 };\n});',
+    'const load = jest.fn(function () {\n  return { run: 1 };\n});',
+    'Service.mockImplementationOnce(function () {\n  return { run: 1 };\n});',
+    'function fakeService() {\n  return { run: 1 };\n}\n\nService.mockImplementation(fakeService);',
   ],
   invalid: [
+    {
+      code: 'const greet = function () {\n  return 1;\n};\n\ngreet();\nregister(greet);',
+      output: 'const greet = () => {\n  return 1;\n};\n\ngreet();\nregister(greet);',
+      errors: [{ messageId: 'preferArrow' }],
+    },
+    {
+      code: 'const make = function () {\n  return 1;\n};\n\nconst held = new Wrapper(make);',
+      output: 'const make = () => {\n  return 1;\n};\n\nconst held = new Wrapper(make);',
+      errors: [{ messageId: 'preferArrow' }],
+    },
+    {
+      code: 'window.greet = function () {\n  return 1;\n};',
+      output: 'window.greet = () => {\n  return 1;\n};',
+      errors: [{ messageId: 'preferArrow' }],
+    },
     ...[
       'const sheet = { box: (width) => ({ width }) };',
       'const sheet = create({ box: (width) => ({ width }) });',
@@ -580,6 +606,7 @@ tsRuleTester.run('prefer-arrow-functions (typescript)', preferArrowFunctions, {
     'const fn = (function (): number {\n  return 1;\n})!;',
     'const load = async () => {\n  return await function () {\n    return 1;\n  };\n};',
 
+    'function fail(message: string): never {\n  throw new Error(message);\n}',
     `function assertString(value: unknown): asserts value is string {
   if (typeof value !== 'string') {
     throw new Error('no');
