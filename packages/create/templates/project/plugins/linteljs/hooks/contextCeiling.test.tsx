@@ -22,6 +22,17 @@ interface World {
   answer?: ToolCallResult;
 }
 
+interface Report {
+  report: string;
+}
+
+declare module 'claude-code' {
+  // The engine lists it only where agents report through it.
+  interface BuiltinToolInputs {
+    SubagentHandback: Report;
+  }
+}
+
 const LIMITS = {
   options: {
     context_warn_tokens: 1000,
@@ -249,6 +260,38 @@ test('refuses every call of a subagent past the ceiling at once with no wrap-up 
   expect(second.deny).toBe(REFUSAL);
   expect(world.ran).toBe(0);
   expect(world.toasts).toEqual(['Subagent Port the ceiling passed 2K (2K); its tool calls are refused.']);
+});
+
+test('never refuses the call that returns a subagent\'s report', NO_WRAP_UP, async ($, on) => {
+  const world = fakeWorld(on);
+  await step($, world, 2000, AGENT);
+  const refused = await call($, AGENT);
+  const reported = await $.tool.call({
+    tool: 'SubagentHandback',
+    report: 'done',
+    agentId: AGENT,
+  });
+
+  expect(refused.deny).toBe(REFUSAL);
+  expect(reported.deny).toBeUndefined();
+  expect(world.ran).toBe(1);
+});
+
+test('counts wrap-up calls that run at once one each', LIMITS, async ($, on) => {
+  const world = fakeWorld(on);
+  await step($, world, 2000, AGENT);
+  const answers = await Promise.all([
+    call($, AGENT),
+    call($, AGENT),
+    call($, AGENT),
+  ]);
+  const refused = answers
+    .filter((answer) => {
+      return answer.deny === REFUSAL;
+    });
+
+  expect(refused).toHaveLength(1);
+  expect(world.ran).toBe(2);
 });
 
 test('counts a wrap-up call whose tool refused it', LIMITS, async ($, on) => {
