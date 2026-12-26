@@ -451,6 +451,8 @@ describe('parseCommand', () => {
     ['watch with a missing operand', 'watch -n'],
     ['xargs with a missing operand', 'xargs -n'],
     ['a find command that cannot be read', 'find . -exec sudo -u ";"'],
+    ['finds nested past the depth limit', `${'find . -exec '.repeat(9)}git log`],
+    ['watch with a missing operand after a quoted prompt', "sudo -p 'sudo password:' watch -n"],
   ])('cannot read %s', (_label, source) => {
     const actual = parseCommand(source, 'bash');
     expect(actual).toBeUndefined();
@@ -874,6 +876,7 @@ describe('parseCommand', () => {
     'A=1 sudo B=2 git log',
     'env A=1 B=2 git log',
     "env -S 'A=1 B=2' git log",
+    '! A=1 B=2 git log',
   ])('names the assignments `%s` runs git under', (source) => {
     const actual = parseCommand(source, 'bash');
 
@@ -904,6 +907,8 @@ describe('parseCommand', () => {
     'watch -d -n 5 --interval 5 -q 3 --equexit 3 "git log"',
     'watch git log',
     'find . -exec git log ";"',
+    'find -exec git log ";"',
+    'sudo -p -exec find . -exec git log ";"',
   ])('reads the command `%s` runs', (source) => {
     const tokens = tokensOf(source);
     expect(tokens).toEqual([['git', 'log']]);
@@ -933,6 +938,43 @@ describe('parseCommand', () => {
     ]]);
   });
 
+  it.each([
+    "eval 'git log $(a)'",
+    "watch 'git log $(a)'",
+  ])('reads the substitution in the bash `%s` runs', (source) => {
+    const tokens = tokensOf(source);
+
+    expect(tokens).toEqual([
+      ['a'],
+      [
+        'git',
+        'log',
+        COMPUTED,
+      ],
+    ]);
+  });
+
+  it('takes no replacement from the options of the command xargs runs', () => {
+    const tokens = tokensOf('xargs grep -I foo');
+
+    expect(tokens).toEqual([[
+      'grep',
+      '-I',
+      'foo',
+      COMPUTED,
+    ]]);
+  });
+
+  it('vouches for a command find runs, under no assignment', () => {
+    const actual = parseCommand('find . -exec git log ";"', 'bash');
+
+    expect(actual).toEqual([{
+      tokens: ['git', 'log'],
+      opaque: false,
+      environment: [],
+    }]);
+  });
+
   it('reads each command one find runs', () => {
     const tokens = tokensOf('find . -exec a ";" -exec sudo b +');
     expect(tokens).toEqual([['a'], ['b']]);
@@ -941,6 +983,8 @@ describe('parseCommand', () => {
   it.each([
     'xargs -0',
     'find . -name x',
+    'find . -name pre-exec -print',
+    'find . -name -exec-notes -print',
     'eval "$()"',
     'timeout 60',
     'timeout',
@@ -959,6 +1003,11 @@ describe('parseCommand', () => {
       'with its escapes resolved between double quotes',
       'git commit -m @"  \r\nfix: `$(x) `"y`"\r\n"@ -q',
       'fix: $(x) "y"',
+    ],
+    [
+      'with an escaped space between double quotes',
+      'git commit -m @"\nfix:` x\n"@ -q',
+      'fix: x',
     ],
     [
       'empty',
@@ -984,6 +1033,7 @@ describe('parseCommand', () => {
   it.each([
     ['a here-string left open', "@'\ngit log"],
     ['a here-string opened inside a line', "@'git log\n'@"],
+    ['a here-string after one opened inside a line', "echo @'a' @'\nb\n'@ # it's"],
     ['a substitution in a here-string', 'echo @"\n$(git log)\n"@'],
     ['a block comment', '<# git log #>'],
     ['an unclosed group', 'Invoke-Command { git log'],

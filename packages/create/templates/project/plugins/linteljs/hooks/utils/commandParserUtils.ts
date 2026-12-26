@@ -343,7 +343,7 @@ const readPowerShellGroup = (source: string, index: number, state: TokenizerStat
   const character = source.charAt(index);
   const pair = source.slice(index, index + 2);
 
-  if (/^@['"]/u.test(pair)) {
+  if (/@['"]/u.test(pair)) {
     return readHereString(source, index, state);
   }
 
