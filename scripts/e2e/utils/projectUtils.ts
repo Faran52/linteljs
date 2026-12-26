@@ -3,6 +3,7 @@ import {
   lstatSync,
   readdirSync,
   readFileSync,
+  writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
 
@@ -10,7 +11,11 @@ import { union } from 'es-toolkit';
 
 import { parsedAs } from '@utils/objectUtils';
 
-import { isShare, stringRecordOf } from '@assemble/utils/shareUtils';
+import {
+  isShare,
+  type Share,
+  stringRecordOf,
+} from '@assemble/utils/shareUtils';
 
 // Each file's time and size, so a rewrite with the same content shows too.
 export type Snapshot = ReadonlyMap<string, string>;
@@ -63,13 +68,34 @@ export const projectDirsOf = (root: string): string[] => {
   return all;
 };
 
-export const manifestRecordOf = (dir: string, key: 'bin' | 'dependencies' | 'scripts'): Record<string, string> => {
-  const path = join(dir, 'package.json');
+const manifestOf = (path: string): Share => {
   const manifest = parsedAs(readFileSync(path, 'utf8'), isShare);
 
   if (manifest === null) {
     throw new Error(`${path} is not an object`);
   }
 
+  return manifest;
+};
+
+export const manifestRecordOf = (dir: string, key: 'bin' | 'dependencies' | 'scripts'): Record<string, string> => {
+  const path = join(dir, 'package.json');
+  const manifest = manifestOf(path);
+
   return stringRecordOf(manifest, key);
+};
+
+export const dependencyAdded = (dir: string, name: string, range: string): void => {
+  const path = join(dir, 'package.json');
+  const manifest = manifestOf(path);
+  const dependencies = {
+    [name]: range,
+    ...stringRecordOf(manifest, 'dependencies'),
+  };
+  const text = JSON.stringify({
+    ...manifest,
+    dependencies,
+  }, null, 2);
+
+  writeFileSync(path, `${text}\n`);
 };

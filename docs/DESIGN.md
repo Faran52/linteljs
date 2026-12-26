@@ -1321,6 +1321,8 @@ then installs, lints, checks and builds them. It never runs on a pull request or
 - One Playwright case a target, and one a router, runs its suite, and so does every manager's workspace of several projects. They take turns,
   as two apps would serve on one port.
 - Every manager takes one workspace of several projects, which then grows by `create --add` and must leave `sync` nothing to write.
+- In that workspace the app imports the scoped library, which is built by the README's command before the lint reads
+  its types.
 - Nothing in a project is edited to reach the local packages. The registry comes from the environment, and what create
   writes already exempts `@linteljs/*` from the release-age gate.
 - A second create must be refused and write nothing, by each file's time and size: `git status`

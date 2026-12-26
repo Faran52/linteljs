@@ -26,6 +26,8 @@ export interface E2eCase {
   manager: PackageManager;
   // What create is given after the directory name.
   flags: string[];
+  // Whether its app depends on its library.
+  links: boolean;
   // Whether `create --add` and `sync` follow.
   grows: boolean;
   // Whether its Playwright suite runs, which takes a browser and one more build.
@@ -105,6 +107,7 @@ const coveringCases = async (questions: readonly Question[], target: string): Pr
         label: `${target}-${String(index + 1)}`,
         manager: 'pnpm',
         flags: flagsOf(questions, answers),
+        links: false,
         grows: false,
         browses: browsing.includes(answered),
         quick: false,
@@ -121,6 +124,7 @@ const defaultCases = (targets: readonly string[], manager: PackageManager): E2eC
         label: `${target}-defaults`,
         manager,
         flags: ['--target', target],
+        links: false,
         grows: false,
         browses: false,
         quick: false,
@@ -146,6 +150,7 @@ export const casesOf = async (manager: PackageManager, target: string | undefine
     label: 'several-projects',
     manager,
     flags: SEVERAL,
+    links: true,
     grows: true,
     browses: true,
     quick: false,

@@ -123,9 +123,39 @@ export const WIDENED: ReadonlySet<AnswerKey> = new Set<AnswerKey>([
   'plugins',
 ]);
 
+export const LIBRARY_NAME = '@shop/core';
+
+// How a manager is told to take a package from the workspace; npm does so for any range the package satisfies.
+export const LIBRARY_RANGE: Record<PackageManager, string> = {
+  pnpm: 'workspace:*',
+  npm: '*',
+  yarn: 'workspace:*',
+  bun: 'workspace:*',
+};
+
+// What the app reads the library in, by path: its coverage is held at 100%, so with a suite.
+export const LIBRARY_READER: Readonly<Record<string, string>> = {
+  'src/lib/utils/welcomeUtils.ts': `import { greeting } from '${LIBRARY_NAME}';
+
+export const welcomeOf = (name: string): string => {
+  return greeting(name);
+};
+`,
+  'src/lib/utils/welcomeUtils.test.ts': `import { expect, it } from 'vitest';
+
+import { welcomeOf } from './welcomeUtils';
+
+it('greets by name through the library', () => {
+  const welcome = welcomeOf('Ada');
+
+  expect(welcome).toBe('Hello, Ada!');
+});
+`,
+};
+
 export const SEVERAL = [
   '--project',
-  'web',
+  PROJECT_NAME,
   '--target',
   'next',
   '--e2e',
@@ -135,7 +165,7 @@ export const SEVERAL = [
   '--target',
   'expo',
   '--project',
-  '@shop/core',
+  LIBRARY_NAME,
   '--target',
   'typescript',
 ];

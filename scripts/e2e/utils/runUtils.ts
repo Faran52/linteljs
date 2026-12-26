@@ -3,12 +3,18 @@ import { basename, join } from 'node:path';
 
 import { type PackageManager } from '@config/types';
 
+import { FILTERED } from '@assemble/write/readme/constants';
+
 import { logWarn } from '../../../packages/create/templates/project/scripts/utils/loggerUtils.ts';
 import {
   ADDED_NAME,
   ADDED_TARGET,
   EXPO_DOCTOR,
   INSTALL,
+  LIBRARY_NAME,
+  LIBRARY_RANGE,
+  LIBRARY_READER,
+  PROJECT_NAME,
   TYPE_ERROR,
   WORKSPACE_NAME,
 } from '../constants.ts';
@@ -19,6 +25,7 @@ import { type Runner } from './commandUtils.ts';
 import { nativeLanguagesDeclared } from './nativeUtils.ts';
 import {
   changedBetween,
+  dependencyAdded,
   manifestRecordOf,
   projectDirsOf,
   snapshotOf,
@@ -130,6 +137,33 @@ const expectUnchanged = async ({ run, root }: CaseRun, after: string): Promise<v
   if (changed.length > 0) {
     throw new Error(`${after} changed the committed files\n${changed.join('\n')}`);
   }
+};
+
+const libraryLinked = ({ manager, root }: CaseRun): void => {
+  const app = join(root, 'apps', PROJECT_NAME);
+
+  dependencyAdded(app, LIBRARY_NAME, LIBRARY_RANGE[manager]);
+
+  for (const [path, content] of Object.entries(LIBRARY_READER)) {
+    writeFileSync(join(app, path), content);
+  }
+};
+
+// The typed lint of what imports the library needs its built types. By the README's own command.
+const libraryBuilt = async ({
+  run,
+  manager,
+  root,
+}: CaseRun): Promise<void> => {
+  const command = FILTERED[manager]
+    .replace('{name}', LIBRARY_NAME)
+    .replace('{script}', 'build');
+
+  await run({
+    step: `build ${LIBRARY_NAME}`,
+    argv: command.split(' '),
+    cwd: root,
+  });
 };
 
 const scriptRun = async ({ run, manager }: CaseRun, script: string, dir: string): Promise<void> => {
@@ -346,6 +380,11 @@ export const caseRan = async (item: E2eCase, run: Runner, cli: Cli, dir: string)
   mkdirSync(dir, { recursive: true });
 
   await cliRun(caseRun, 'create', dir, args);
+
+  if (item.links) {
+    libraryLinked(caseRun);
+  }
+
   await committed(caseRun, 'feat: start the project');
 
   const dirs = projectDirsOf(root);
@@ -355,6 +394,10 @@ export const caseRan = async (item: E2eCase, run: Runner, cli: Cli, dir: string)
     await expectUnchanged(caseRun, 'install');
     // Through the hooks that install set up.
     await committed(caseRun, 'chore: add what the install wrote');
+  }
+
+  if (item.links) {
+    await libraryBuilt(caseRun);
   }
 
   await gatePassed(caseRun, dirs);
