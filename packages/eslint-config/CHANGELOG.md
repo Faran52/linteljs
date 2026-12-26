@@ -141,7 +141,7 @@ when a version's change lives in a sibling it is described there instead:
   - `storybook()` at `./storybook` (`stories: 'storybook'`), over the optional peer `eslint-plugin-storybook`
     `>=10`: its `flat/recommended` rules on story files and `.storybook/main.*`.
 - `nuxtGroup` and `reactNativeGroup` sit on their layers' subpaths, and `TypescriptOptions` joins the types.
-- `base` turns on `@linteljs/prefer-alias` over `.ts`, `.tsx`, `.mts`, `.cts`, `.vue` and `.svelte`, and
+- `base` turns on `@linteljs/prefer-alias` over `.ts`, `.tsx`, `.mts`, `.cts`, `.vue` and `.svelte`, not `.astro`, and
   `typescript()` takes `aliasExempt` and `enforceRelativeImports` for it, as does `linteljs`.
 - Astro projects lint `.astro` files as scripts. `base({ astro: true })`, which `linteljs` sets for
   `framework: 'astro'`, gives the frontmatter and template every rule a script gets, the size caps included. The Tailwind layer reaches `.astro` class attributes too. `@stylistic/jsx-one-expression-per-line` stays
@@ -153,11 +153,10 @@ when a version's change lives in a sibling it is described there instead:
 
 ### Changed
 
-- `react()`, `solid()` and `reactNative()` run `@linteljs/no-duplicate-jsx-props` over `.js` and `.jsx` only:
+- `react()` and `solid()` run `@linteljs/no-duplicate-jsx-props` over `.js` and `.jsx` only:
   TypeScript reports a duplicate JSX prop in `.tsx` itself (TS17001).
-- `react()`, `reactNative()` and `solid()` parse JSX in `.js` and `.jsx` files, so a project no longer sets
+- `react()` and `solid()` parse JSX in `.js` and `.jsx` files, so a project no longer sets
   `ecmaFeatures.jsx` itself.
-- `base({ astro: true })` leaves `@linteljs/prefer-alias` off in `.astro` files.
 - `svelte()` sorts SvelteKit 3's `#lib` into its framework group and resolves it through `package.json` `imports`,
   so `$lib` is no longer let go unresolved. Kit 3 has no `$env/*` modules either, so `$env/` leaves the group
   and the unresolved ignore list.
@@ -193,7 +192,6 @@ when a version's change lives in a sibling it is described there instead:
 - `sonarjs/code-eval` stands down under a `__mocks__/` at any depth, not only at the root.
 - `vuejs-accessibility/label-has-for` accepts a label bound by `for` alone.
 - Angular's `@typescript-eslint/no-extraneous-class` allows a decorated class.
-- `vue/multi-word-component-names` is no longer restated over `vue/flat/recommended`.
 - `@stylistic/comma-dangle` keeps the comma in a `.tsx` generic arrow, `<T,>(value: T) => value`. Its fix
   wrote `<T>`, which a `.tsx` file parses as JSX.
 
@@ -342,8 +340,6 @@ surfaces axis in `@linteljs/create`.
 - `vitest/valid-expect` allows the second argument. Vitest's `expect(actual, message)` takes a message naming what the
   assertion means, which Jest has no equivalent for and which the rule's default of one argument reported. Raised to
   two rather than turned off, so a third argument is still a mistake.
-
-
 
 - `defineConfig` takes `tailwindEntryPoint`, the CSS file holding `@import "tailwindcss"`, and passes it to the
   tailwind layer as `settings['better-tailwindcss'].entryPoint`. Without it the plugin reasons about Tailwind's

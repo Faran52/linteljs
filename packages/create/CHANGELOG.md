@@ -27,21 +27,18 @@ when a version's change lives in a sibling it is described there instead:
 - **The package manager is no longer asked.** The manager that runs `create` is the project's, read from
   `npm_config_user_agent`, else a lockfile in the directory, else npm, and recorded with its exact version. One
   below its floor is refused, never upgraded: pnpm 10.26, npm 9.6.5, Yarn 4, Bun 1.4. Yarn 1 is refused too.
-- **The recorded answers are `linteljs.config.json`, schema version 2.** The workspace answers sit at the top
-  once: the package manager and its version, the Node version, `typeSafety`, `agents` and `plugins`.
-  Every other answer belongs to a project under `projects`. A 1.x
-  `lintel.config.json` is not read.
-  The form library, `tailwind` and `tanstack-query` are answers of their own now, `form`, `styling` and `data`, and
-  `store` names a store. `aliases`, `ignores` and `resolveConditions` are not recorded: an alias goes in
-  `tsconfig.json`, the other two in the `linteljs()` options in `eslint.config.ts`.
-- **The generated ESLint config is `eslint.config.ts`, calling `linteljs` from `@linteljs/eslint-config`.**
-  `jiti` is a new dev dependency, which ESLint loads a TypeScript config through. `sync` offers to move the old
-  `eslint.config.js` to `.bak` and write the new file, and offers `jiti` with the `@linteljs/eslint-config`
-  peers. It passes the answers as `linteljs` options: `framework` (`expo` on React Native; `astro`, or
-  `vite-crx` on a web extension, with the hosted framework as `islands`), `testing`, `e2e` and `stories`, with
-  `eslint-plugin-playwright` or `eslint-plugin-storybook` as a dev dependency, `router`, `data`, `styling` and
-  `tailwind: { entryPoint }` where the target has a stylesheet. Next and Nuxt no longer list their build
-  output in `ignores`: their layers ignore it.
+- **The recorded answers are `linteljs.config.json`, schema version 2.** The workspace answers sit at the top once:
+  the package manager and its version, the Node version, `typeSafety`, `agents` and `plugins`. Every other answer
+  belongs to a project under `projects`. A 1.x `lintel.config.json` is not read. `tailwind` and `tanstack-query` are
+  answers of their own now, `styling` and `data`, and `store` names a store. `aliases`, `ignores` and
+  `resolveConditions` are not recorded: an alias goes in `tsconfig.json`, the other two in the `linteljs()` options in
+  `eslint.config.ts`.
+- **The generated ESLint config is `eslint.config.ts`, calling `linteljs` from `@linteljs/eslint-config`.** `jiti` is
+  a new dev dependency, which ESLint loads a TypeScript config through. The config passes the answers as options:
+  `framework` (`expo` on React Native; `astro`, or `vite-crx` on a web extension, with the hosted framework as
+  `islands`), `testing`, `e2e` and `stories`, with `eslint-plugin-playwright` or `eslint-plugin-storybook` as a dev
+  dependency, `router`, `data`, `styling` and `tailwind: { entryPoint }` where the target has a stylesheet. Next no
+  longer lists its build output in `ignores`: its layer ignores it.
 - **The agent hooks are TypeScript run by `node`.** `plugins/linteljs/hooks/` holds `hooks.json` and the `*Hook.ts`
   scripts; the `.sh` hooks, `commandParser.js` and `.claude-plugin/marketplace.json` are gone. Reinstall
   the plugin in Codex after a `sync` that changes `plugins/linteljs/`, since Codex runs a cached copy.
@@ -66,11 +63,7 @@ when a version's change lives in a sibling it is described there instead:
   - `--yes` accepts every step. Without a terminal and without `--yes`, a step writes nothing, says so on stderr,
     and the run exits 1. Declining exits 0.
   - Every other file, `.github/workflows/ci.yml`, `scripts/` and the manager files included, is the project's after `create`.
-- **The web extension asks no form, data or mocking question.** It renders no contact page, so those answers
-  wrote dependencies nothing used. A `linteljs.config.json` for `vite-crx` that carries `form`, `data` or
-  `mocking` is now refused; remove the key. The hosted framework still brings its plugin, `tsconfig` and lint layer.
-- **Every project has tests.** `--testing none` is refused, and so is a `linteljs.config.json` that records
-  `"testing": "none"`: name the target's runner, `jest` on expo and `vitest` elsewhere.
+- **Every project has tests.** The `none` choice is gone: a project runs `jest` on expo and `vitest` elsewhere.
 
 ### Added
 
@@ -174,11 +167,10 @@ when a version's change lives in a sibling it is described there instead:
 - Each rule is written for the agents chosen, as `.github/instructions/linteljs-<rule>.instructions.md` for Copilot,
   `.cursor/rules/linteljs-<rule>.mdc` for Cursor and `.agents/rules/linteljs-<rule>.md` for Antigravity, scoped to the
   files it applies to. Cursor's name the reference to read, the others hold the rule whole.
-  `.github/copilot-instructions.md` and `.cursor/rules/linteljs.mdc` are gone: both tools read `AGENTS.md`.
-- Gemini CLI and Antigravity are agent choices, and read that `AGENTS.md`. Gemini CLI gets `.gemini/settings.json` (merged with a project's own), which adds `AGENTS.md` to
-  `context.fileName` and runs the git and generated-file guards before a tool and the eslint warning and the
-  banned-pattern check after it. Antigravity gets the rules in `.agents/rules/`, each with the `trigger` it
-  needs, and no hooks.
+- GitHub Copilot, Cursor, Gemini CLI and Antigravity are agent choices, and read that `AGENTS.md`. Gemini CLI gets
+  `.gemini/settings.json` (merged with a project's own), which adds `AGENTS.md` to `context.fileName` and runs the git
+  and generated-file guards before a tool and the eslint warning and the banned-pattern check after it. Antigravity
+  gets the rules in `.agents/rules/`, each with the `trigger` it needs, and no hooks.
 - Cursor and Copilot run the agent hooks: `.cursor/hooks.json` (merged with a project's own) and
   `.github/hooks/linteljs.json`. The command guards read PowerShell as well as Bash, and `--no-verify` is denied
   on any git subcommand.
@@ -226,8 +218,8 @@ when a version's change lives in a sibling it is described there instead:
   `allowImportingTsExtensions` (Angular: `rewriteRelativeImportExtensions`).
 - The package also provides a `create` binary, which `yarn create @linteljs` looks for.
 - The React Compiler runs natively through `@vitejs/plugin-react`'s `compiler` and `oxc-transform-react`, with no
-  Babel pass; Expo's `app.config.ts` sets `experiments.reactCompiler`. `eslint-plugin-react-compiler` is gone, since
-  `eslint-plugin-react-hooks` 7 carries its rules. `oxc-transform-react` stays on 0.156, the newest
+  Babel pass; Expo's `app.config.ts` sets `experiments.reactCompiler`. `eslint-plugin-react-hooks` 7
+  carries its rules. `oxc-transform-react` stays on 0.156, the newest
   `@astrojs/react` 7 peers.
 - The questionnaire is one line per question over `@inquirer/prompts`, shows every option, and skips the AI plugins
   question when no agent is chosen. A run on a terminal is one line per stage, spinning while it works; behind a
@@ -268,35 +260,28 @@ when a version's change lives in a sibling it is described there instead:
   one of Vue, Nuxt, Svelte, SvelteKit, Angular, Astro or Expo, an island's framework included. There is one file,
   at the root. `--add` adds what yours lacks, never one it lists as unwanted, and leaves a file with
   comments as it is; `sync` does not touch it.
+- **`--mocking msw` answers the contact form.** Its submit is a real `POST /api/contact`, which the handler in
+  `__mocks__/msw/handlers.ts` answers with `{ status: 200 }` or a 422 carrying the field errors, in the suites and, on
+  React, Solid, Vue, Angular, Next and SvelteKit, in the browser under the dev server. The pages say so in every
+  language. Without MSW the submit validates and resolves locally. React Native is offered no MSW, since msw 3
+  dropped `msw/native`.
+- Every project with a contact page gets `validateContact` in `src/lib/services/contact-form/` with its suite.
+- A web extension has no contact page, so it is asked no form, data or mocking question.
+- With TanStack Query, a server render on Next, React Router's framework mode or an Astro island gets a query cache of
+  its own, and the browser keeps one. With Redux Toolkit, Zustand or TanStack Store, a server render on Next or React
+  Router's framework mode gets a store of its own, RTK Query's cache with it.
 - Angular with `--store ngrx-signals` gets an NgRx Signals `CounterStore` in `src/lib/store/counter/` and a home
   page that counts up through it.
-- Every MSW project with a contact page gets the `/api/contact` handler in `__mocks__/msw/handlers.ts`, whatever
-  its form answer, and every project with a contact page gets `validateContact` in
-  `src/lib/services/contact-form/` with its suite.
 
 ### Changed
 
 - **The generated `README.md` follows the answers.** It names only the commands the project has, gives each picked
   agent its own section and none to the others, and lists every project with its commands from the root.
-- **With MSW, the contact form posts.** Under `mocking: msw` the starter's submit is a real `POST /api/contact`
-  through the fetch adapter, and RTK Query's contact endpoint a `query` POST, which the MSW handler answers with
-  `{ status: 200 }` or a 422 carrying the field errors. Without MSW the submit validates and resolves locally.
-  Either way the submit is `lib/apis/contact/contactEndpoints.ts`, beside the wrapper that reads it, since a
-  service may not import from `apis/`; RTK Query keeps its own endpoints there instead.
-- **With MSW, the dev server answers it.** React, Solid, Vue, Angular, Next and SvelteKit start the MSW browser
-  worker from their entry in development, so the contact form's POST is answered in the browser too. React
-  Native is offered no MSW: msw 3 dropped `msw/native`.
-- **With MSW, the contact copy says the form posts.** The pages, their suites and every locale file say it posts
-  to `/api/contact`, mocked in development, instead of saying nothing is sent. The words are the same locale keys
-  either way, so a project carries only the ones that are true of it.
 - **Svelte moves to SvelteKit 3 and `@sveltejs/adapter-auto` 10.** `#lib/*` comes from a `package.json` `imports`
   entry in place of `$lib`, and every import names its file with the extension; `tsconfig.json` extends
-  `$app/tsconfig` and takes its types from `$app/types`. `$app/environment` is `$app/env`, the error page calls
-  `refreshAll` in place of `invalidateAll`, and the hooks import `Handle` and `ResolveOptions` from
-  `@sveltejs/kit/hooks`. `vite.config.ts` turns runes on for every component outside `node_modules`.
-- Svelte starts at `^5.63.0`, and SvelteKit's language select declares with `{const ...}`: from 5.62 the compiler
-  warns on `{@const ...}`, and a warning fails the typecheck. SvelteKit starts at `^3.7.0`, whose `enhance` the contact
-  form attaches with `{@attach ...}`, since Svelte deprecates `use:`.
+  `$app/tsconfig` and takes its types from `$app/types`. `$app/environment` is `$app/env`. `vite.config.ts` turns
+  runes on for every component outside `node_modules`.
+- Svelte starts at `^5.63.0` and SvelteKit at `^3.7.0`.
 - **React Native runs its suites on Jest, through `jest-expo`, not Vitest.** The project gets `jest.config.js`
   (the `jest-expo` preset, a module mapper from `tsconfig.json`'s paths, 100% thresholds on all four metrics),
   `jest`, `@types/jest`, `eslint-plugin-jest`, `jest-expo` and `@react-native/jest-preset`, the `jest` lint layer and
@@ -336,9 +321,8 @@ when a version's change lives in a sibling it is described there instead:
   `pnpm-workspace.yaml` for pnpm. An Expo project with Tailwind needs its `lightningcss` pin to build. Bun reads a
   scoped override from 1.4.0; an older one warns and installs without it.
 - `es-toolkit` and `yaml` join `@inquirer/prompts`, now 10, as the runtime dependencies of this package.
-- The emitted agent instructions say each thing once: `CLAUDE.md`, `AGENTS.md`, Copilot's and Cursor's always-on
-  file carry the gate and the git rules, and the plugin `SKILL.md` only routes a change to its reference. The rule
-  files drop their "shipped verbatim" note.
+- The emitted agent instructions say each thing once: `AGENTS.md` carries the gate and the git rules, and the plugin
+  `SKILL.md` only routes a change to its reference. The rule files drop their "shipped verbatim" note.
 - The emitted structure rule describes the folders the answers write, and only those: a router's route table, a
   store, the query wrappers, RTK Query's `lib/apis/` and the MSW handlers. A shared section covers every target:
   files under 500 lines, one subject directory per module holding one entry named for it, helpers in a `utils/`
@@ -370,11 +354,6 @@ when a version's change lives in a sibling it is described there instead:
   install `create` runs under `CI` may write its lockfile; and husky and a target's own setup run from `postinstall`,
   since Yarn 2 and later never run `prepare`.
 - On Yarn, Next and Astro projects with Vitest list the `vite` it peers on, so their suites run.
-- With TanStack Query, a server render on Next, React Router's framework mode or an Astro island gets a query cache of
-  its own, where every visitor shared one. The browser still keeps one.
-- With Redux Toolkit, Zustand or TanStack Store, a server render on Next or React Router's framework mode gets a store of
-  its own, RTK Query's cache with it, where every visitor shared one. `counterStore.ts` exports `makeStore`, and
-  `StoreProvider` holds the store it makes.
 - `stylelint-order` is an explicit dev dependency, since `stylelint-config-recess-order` peers on it.
 - The generated CI workflow pins `oven-sh/setup-bun` to a commit, as it already did `pnpm/action-setup`.
 - **The staged typecheck passes nothing it did not check.** A typecheck that fails without naming a file, as `npm run`
