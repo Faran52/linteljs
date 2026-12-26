@@ -1470,8 +1470,7 @@ import and a `node:fs` import in `assemble/` are each reported.
 
 `src/config/` is data only, so it carries no suite and no coverage: asserting a table equals itself proves nothing.
 A function that builds a table goes to a `utils/` at the level of its readers. The selector is the three function
-node kinds, not `TSFunctionType`: a function *type* is vocabulary a ring implements. `src/types.test.ts` pins the
-types redeclared from `@linteljs/eslint-config`.
+node kinds, not `TSFunctionType`: a function *type* is vocabulary a ring implements.
 
 ### `noInlineConfig`
 

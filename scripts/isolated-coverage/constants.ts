@@ -12,7 +12,6 @@ export const DATA_FILES = new Set(['constants.ts', 'vocabulary.ts']);
 // Each named in .claude/rules/repo-structure.md.
 export const DOCUMENTED_SUITES = [
   'meta.test.ts',
-  'types.test.ts',
   'fixerSafety.test.ts',
   'ruleModules.test.ts',
   'hooks.test.ts',

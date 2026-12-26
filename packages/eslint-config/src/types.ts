@@ -1,7 +1,7 @@
 import type { Linter } from 'eslint';
 import type { RuleOptions } from './typegen';
 
-// Frozen contract with `@linteljs/create`, which mirrors these types without resolving this package.
+// Frozen contract with `@linteljs/create`, whose projects pass these options and which never resolves this package.
 
 export type Layer = Linter.Config[];
 

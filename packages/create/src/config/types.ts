@@ -77,87 +77,6 @@ export interface Host {
   nodeVersion: string;
 }
 
-type NamingConvention
-  = 'PASCAL_CASE'
-    | 'CAMEL_CASE'
-    | 'KEBAB_CASE';
-
-// `check-file` micromatches the basename, so a folder rule can admit `[slug]`.
-type NamingRule = NamingConvention | (string & {});
-
-export type NamingMap = Record<string, NamingRule>;
-
-export type Framework
-  = 'react'
-    | 'next'
-    | 'react-native'
-    | 'vue'
-    | 'nuxt'
-    | 'svelte'
-    | 'solid'
-    | 'angular';
-
-export type LinteljsFramework
-  = 'react'
-    | 'vue'
-    | 'solid'
-    | 'angular'
-    | 'svelte'
-    | 'next'
-    | 'nuxt'
-    | 'sveltekit'
-    | 'analog'
-    | 'expo'
-    | 'astro'
-    | 'vite-crx';
-
-export type LinteljsIsland = 'react' | 'vue' | 'solid' | 'svelte' | 'angular';
-
-interface ResolverOptions {
-  project?: string;
-  conditionNames?: string[];
-  noWarnOnMultipleProjects?: boolean;
-}
-
-interface TailwindOptions {
-  entryPoint?: string;
-}
-
-type LinteljsViteCrxIsland = Exclude<LinteljsIsland, 'angular'>;
-
-interface LinteljsAnswerOptions {
-  root?: string;
-  tsconfig?: string;
-  gitignore?: boolean;
-  ignores?: string[];
-  naming?: NamingMap;
-  folderNaming?: NamingMap;
-  resolver?: ResolverOptions;
-  aliasExempt?: string[];
-  enforceRelativeImports?: boolean;
-  typescript?: boolean;
-  html?: boolean;
-  testing?: 'vitest' | 'jest';
-  e2e?: 'playwright';
-  stories?: 'storybook';
-  router?: 'tanstack-router';
-  data?: 'tanstack-query';
-  styling?: 'tailwind' | 'stylex';
-  tailwind?: TailwindOptions;
-}
-
-interface LinteljsFrameworkOptions {
-  framework?: Exclude<LinteljsFramework, 'vite-crx'>;
-  islands?: LinteljsIsland[];
-}
-
-interface LinteljsViteCrxOptions {
-  framework: 'vite-crx';
-  islands?: LinteljsViteCrxIsland[];
-}
-
-export type LinteljsOptions = LinteljsAnswerOptions & (LinteljsFrameworkOptions | LinteljsViteCrxOptions);
-
 export type RunOutput = 'capture' | 'inherit';
 
 export type {
@@ -181,5 +100,3 @@ export type {
   Testing,
   TypeSafety,
 } from './vocabulary';
-
-// Redeclared, not imported: this package installs before eslint-config publishes. `src/types.test.ts` pins them equal.
