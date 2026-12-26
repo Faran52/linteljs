@@ -17,7 +17,7 @@ answers/    what the user chose: one record per question, the registry, the reco
 utils/      what more than one ring reads. Reads config/'s types.
 config/     data only: the types and constants no ring owns. Reads nothing.
 terminal/   argv, the prompters, the printer, the host and one run per command (`project-run/`, `sync-run/`,
-            `existing-run/`, `add-run/`), over the pipeline.
+            `add-run/`), over the pipeline.
 disk/       reading and writing files.
 spawns/     running a binary and waiting. Reads disk/ for isExecutableFile, never the reverse.
 ```
@@ -38,7 +38,7 @@ verify/     pure checks over a composed Tree (`constants.ts`: every write with i
             each `check/<subject>/<subject>Check.ts` answering every Finding: path-collision, name-token,
             missing-file, unresolved-import, share-clash, missing-export; `run/checks/checksRun.ts` runs all but
             missing-export, which `verify:shells` alone runs, since it reads with `typescript`. Reads @assemble.
-reconcile/  the Tree against the disk: `constants.ts` holds `POLICY`, `STANDARD` and `REMOVABLE`, `merge/` and
+reconcile/  the Tree against the disk: `constants.ts` holds `POLICY` and `REMOVABLE`, `merge/` and
             `strip/` what a shared file gains and loses, `run/` what each command compares. `run/expo-languages/`
             finds the recorded languages an Expo project's own app.config.ts lacks, which `sync` prints and never
             writes; `expoConfigWriter` spells them for a new one, both through assemble's `localizationUtils.ts`.

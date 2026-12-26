@@ -23,7 +23,7 @@ eslint-plugin  <-  eslint-config  <-  create
 ```
 
 `create` never imports `eslint-config` at runtime: it writes the package name into text, so it builds and tests
-before that package publishes. The types it redeclares are held equal by `packages/create/src/types.test.ts`.
+before that package publishes.
 
 `packages/compose` (`@linteljs/compose`, `"private": true`) is the compose engine, run only at build time by the
 gate's `compose` step. No package depends on it and it never publishes. It reads nothing from disk: its suites read
@@ -93,8 +93,8 @@ what the three share.
 
 ## `packages/create/templates/`
 
-Outside `src/`, laid out as the destination: `project/` is the tree a project receives, `workspace/` what a monorepo
-adds at its root and in each project, `common/` the manifest and the share every tree takes, `shells/`, `shared/`,
+Outside `src/`, laid out as the destination: `project/` is the tree the root receives, `workspace/` what is added at
+the root and in each project, `common/` the manifest and the share every tree takes, `shells/`, `shared/`,
 `bindings/`, `app/` and `kit/` the question/value trees (a folder serving several values of one question takes a group
 name, listed under `groups` in that question folder's `share.json`), `fragments/` the rule bodies the agent files are
 written from, `schemas/` the mirror of the root `schemas/` published by raw URL (`answers/utils/schemaUtils.test.ts`
@@ -114,7 +114,7 @@ How a template file is authored once and placed per shell, with no copies: `temp
   excluded from the tarball by `package.json`. The hook suites share `packages/create/__mocks__/runHook.ts`.
 - Suites named for what they cover rather than one file: `meta.test.ts` in each package (the tree, and in the
   plugin the published surface against `__mocks__/ruleMetadata.json`), the plugin's `ruleModules.test.ts` and
-  `fixerSafety.test.ts`, `create/src/types.test.ts`, and `hooks.test.ts`. `pnpm test:isolated` skips exactly
+  `fixerSafety.test.ts`, and `hooks.test.ts`. `pnpm test:isolated` skips exactly
   these, listed in `scripts/isolated-coverage/constants.ts`.
 
 ## The repo mod
