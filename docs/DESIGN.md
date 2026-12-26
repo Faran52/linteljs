@@ -1086,8 +1086,12 @@ under sh, PowerShell and cmd. Claude Code runs the same checks in process, from 
 
 The command guards pick a dialect from `tool_name`. `commandParserUtils.ts` answers the commands a line would run,
 or nothing when it cannot read it, and nothing is a finding (the git guard denies, the eslint guard warns).
-Substitutions and nested shells are read as the commands inside them; a computed word or opaque PowerShell
-construct is denied outside a commit message. It is a guardrail, not a sandbox.
+Substitutions, nested shells and the commands a wrapper runs (`timeout`, `xargs`, `find -exec`, `git rebase --exec`)
+are read as the commands inside them. A computed word or PowerShell group is denied where it could be a banned
+command or flag, so not in a quoted commit message, nor in a subcommand with no banned form (`git diff $(...)`). What
+`xargs` or `find` fills in is computed too. An `eval` of nothing but a substitution goes through: `eval "$(fnm env)"`
+is everyday, and what it runs is not in the line. The git guard also denies `HUSKY=0` and a moved `core.hooksPath`,
+which skip the hooks as `--no-verify` does. It is a guardrail, not a sandbox.
 
 ### Context: a ceiling mod and two status lines
 

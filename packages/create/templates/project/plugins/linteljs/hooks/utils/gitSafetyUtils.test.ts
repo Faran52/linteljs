@@ -245,12 +245,244 @@ const DENIED: CommandProbe[] = [
     label: 'add --all cut to one letter',
     command: 'git add --a',
   },
+  {
+    label: 'timeout 60 git add -A',
+    command: 'timeout 60 git add -A',
+  },
+  {
+    label: 'echo a | xargs git add -A',
+    command: 'echo a | xargs git add -A',
+  },
+  {
+    label: 'nice git stash',
+    command: 'nice git stash',
+  },
+  {
+    label: 'stdbuf -oL git stash',
+    command: 'stdbuf -oL git stash',
+  },
+  {
+    label: 'watch git stash',
+    command: 'watch git stash',
+  },
+  {
+    label: 'eval "git stash"',
+    command: 'eval "git stash"',
+  },
+  {
+    label: 'find . -exec git add -A ";"',
+    command: 'find . -exec git add -A ";"',
+  },
+  {
+    label: 'git stage -A',
+    command: 'git stage -A',
+  },
+  {
+    label: 'git stage .',
+    command: 'git stage .',
+  },
+  {
+    label: 'git add ./.',
+    command: 'git add ./.',
+  },
+  {
+    label: 'git add .//',
+    command: 'git add .//',
+  },
+  {
+    label: 'git add "*"',
+    command: 'git add "*"',
+  },
+  {
+    label: 'git add "./**"',
+    command: 'git add "./**"',
+  },
+  {
+    label: 'git add "*/*"',
+    command: 'git add "*/*"',
+  },
+  {
+    label: 'git add ..',
+    command: 'git add ..',
+  },
+  {
+    label: 'git add ../..',
+    command: 'git add ../..',
+  },
+  {
+    label: 'git add $PWD',
+    command: 'git add $PWD',
+  },
+  {
+    label: 'git add "${PWD}/"',
+    command: 'git add "${PWD}/"',
+  },
+  {
+    label: 'git add ":(top,glob)**"',
+    command: 'git add ":(top,glob)**"',
+  },
+  {
+    label: 'git add ":!dist"',
+    command: 'git add ":!dist"',
+  },
+  {
+    label: 'git add ":^dist"',
+    command: 'git add ":^dist"',
+  },
+  {
+    label: 'git add ":/!dist"',
+    command: 'git add ":/!dist"',
+  },
+  {
+    label: 'git add -v ":(exclude)dist"',
+    command: 'git add -v ":(exclude)dist"',
+  },
+  {
+    label: 'git add --no-ignore-removal',
+    command: 'git add --no-ignore-removal',
+  },
+  {
+    label: 'git add --no-i',
+    command: 'git add --no-i',
+  },
+  {
+    label: 'git rebase -x "git add -A" main',
+    command: 'git rebase -x "git add -A" main',
+  },
+  {
+    label: 'git rebase -ix "git stash" main',
+    command: 'git rebase -ix "git stash" main',
+  },
+  {
+    label: 'git rebase --exec "git stash" main',
+    command: 'git rebase --exec "git stash" main',
+  },
+  {
+    label: 'git rebase "--exec=git stash" main',
+    command: 'git rebase "--exec=git stash" main',
+  },
+  {
+    label: 'git rebase -x "pnpm test" -x "git stash" main',
+    command: 'git rebase -x "pnpm test" -x "git stash" main',
+  },
+  {
+    label: 'git bisect run git stash',
+    command: 'git bisect run git stash',
+  },
+  {
+    label: 'git bisect run sh -c "git stash"',
+    command: 'git bisect run sh -c "git stash"',
+  },
+  {
+    label: 'git submodule foreach "git stash"',
+    command: 'git submodule foreach "git stash"',
+  },
+  {
+    label: 'git submodule foreach --recursive "git stash"',
+    command: 'git submodule foreach --recursive "git stash"',
+  },
+  {
+    label: 'git submodule foreach sh -c "echo \'a b\'; git stash"',
+    command: 'git submodule foreach sh -c "echo \'a b\'; git stash"',
+  },
+  {
+    label: 'HUSKY=0 git commit',
+    command: 'HUSKY=0 git commit',
+  },
+  {
+    label: 'env HUSKY=0 git push',
+    command: 'env HUSKY=0 git push',
+  },
+  {
+    label: 'HUSKY=0 bash -c "git commit"',
+    command: 'HUSKY=0 bash -c "git commit"',
+  },
+  {
+    label: 'export HUSKY=0',
+    command: 'export HUSKY=0',
+  },
+  {
+    label: 'declare -x HUSKY=0; git commit',
+    command: 'declare -x HUSKY=0; git commit',
+  },
+  {
+    label: 'typeset -x HUSKY=0; git commit',
+    command: 'typeset -x HUSKY=0; git commit',
+  },
+  {
+    label: 'git -c core.hooksPath=/dev/null commit',
+    command: 'git -c core.hooksPath=/dev/null commit',
+  },
+  {
+    label: 'git -c core.hookspath= push',
+    command: 'git -c core.hookspath= push',
+  },
+  {
+    label: 'git --config-env=core.hooksPath=X commit',
+    command: 'git --config-env=core.hooksPath=X commit',
+  },
+  {
+    label: 'git --config-env core.hooksPath=X commit',
+    command: 'git --config-env core.hooksPath=X commit',
+  },
+  {
+    label: 'GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath git commit',
+    command: 'GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath git commit',
+  },
+  {
+    label: 'git config core.hooksPath /dev/null',
+    command: 'git config core.hooksPath /dev/null',
+  },
+  {
+    label: 'git config --global core.hooksPath x',
+    command: 'git config --global core.hooksPath x',
+  },
+  {
+    label: 'git config set core.hooksPath x',
+    command: 'git config set core.hooksPath x',
+  },
+  {
+    label: 'git config unset core.hooksPath',
+    command: 'git config unset core.hooksPath',
+  },
+  {
+    label: 'git config --add core.hooksPath x',
+    command: 'git config --add core.hooksPath x',
+  },
+  {
+    label: 'git config --replace-all core.hooksPath x',
+    command: 'git config --replace-all core.hooksPath x',
+  },
+  {
+    label: 'git config --unset core.hooksPath',
+    command: 'git config --unset core.hooksPath',
+  },
+  {
+    label: 'git config --unset-all core.hooksPath',
+    command: 'git config --unset-all core.hooksPath',
+  },
+  {
+    label: 'git diff "$(git stash create)"',
+    command: 'git diff "$(git stash create)"',
+  },
+  {
+    label: 'git commit --amend -m $(date)',
+    command: 'git commit --amend -m $(date)',
+  },
+  {
+    label: 'git stash $(date)',
+    command: 'git stash $(date)',
+  },
 ];
 
 const UNREADABLE_COMMANDS: CommandProbe[] = [
   {
+    label: 'a global option with no value',
+    command: 'git -C',
+  },
+  {
     label: 'a computed operand holding -m past its start',
-    command: 'git checkout "feat-m$(date)"',
+    command: 'git push "feat-m$(date)"',
   },
   {
     label: 'env missing path operand',
@@ -291,6 +523,58 @@ const UNREADABLE_COMMANDS: CommandProbe[] = [
   {
     label: 'unquoted substitution',
     command: 'git commit -m $(echo x)',
+  },
+  {
+    label: 'echo a | xargs git add',
+    command: 'echo a | xargs git add',
+  },
+  {
+    label: 'xargs -I{} git add {}',
+    command: 'xargs -I{} git add {}',
+  },
+  {
+    label: 'find . -name x -exec git add {} +',
+    command: 'find . -name x -exec git add {} +',
+  },
+  {
+    label: 'git add $(git diff --name-only)',
+    command: 'git add $(git diff --name-only)',
+  },
+  {
+    label: 'git -C $(pwd) diff',
+    command: 'git -C $(pwd) diff',
+  },
+  {
+    label: 'git $(echo diff) stash',
+    command: 'git $(echo diff) stash',
+  },
+  {
+    label: 'HUSKY="$(echo 0)" git commit',
+    command: 'HUSKY="$(echo 0)" git commit',
+  },
+  {
+    label: 'git push origin "$(git branch --show-current)"',
+    command: 'git push origin "$(git branch --show-current)"',
+  },
+  {
+    label: 'git commit --author "$(a)"',
+    command: 'git commit --author "$(a)"',
+  },
+  {
+    label: 'git commit -vc "$(a)"',
+    command: 'git commit -vc "$(a)"',
+  },
+  {
+    label: 'git rebase -x "echo \'open" main',
+    command: 'git rebase -x "echo \'open" main',
+  },
+  {
+    label: 'eval "$(a) && git log"',
+    command: 'eval "$(a) && git log"',
+  },
+  {
+    label: 'FOO=$(a) git push $(b)',
+    command: 'FOO=$(a) git push $(b)',
   },
 ];
 
@@ -455,6 +739,146 @@ const CLEARED: CommandProbe[] = [
     label: 'an ambiguous --a',
     command: 'git commit --a -F m.txt',
   },
+  {
+    label: 'git diff $(git merge-base main HEAD)',
+    command: 'git diff $(git merge-base main HEAD)',
+  },
+  {
+    label: 'git diff `git merge-base main HEAD`',
+    command: 'git diff `git merge-base main HEAD`',
+  },
+  {
+    label: 'git log "$(git describe --tags)"..HEAD',
+    command: 'git log "$(git describe --tags)"..HEAD',
+  },
+  {
+    label: 'git show $(git rev-parse HEAD)',
+    command: 'git show $(git rev-parse HEAD)',
+  },
+  {
+    label: 'git -C "$(git rev-parse --show-toplevel)" diff',
+    command: 'git -C "$(git rev-parse --show-toplevel)" diff',
+  },
+  {
+    label: 'git checkout -b "feat-$(date +%F)"',
+    command: 'git checkout -b "feat-$(date +%F)"',
+  },
+  {
+    label: 'git worktree add "$(mktemp -d)"',
+    command: 'git worktree add "$(mktemp -d)"',
+  },
+  {
+    label: 'xargs git show',
+    command: 'xargs git show',
+  },
+  {
+    label: 'xargs -I{} git log {}',
+    command: 'xargs -I{} git log {}',
+  },
+  {
+    label: 'eval "$(fnm env)" && git status',
+    command: 'eval "$(fnm env)" && git status',
+  },
+  {
+    label: 'git commit -am "$(cat m.txt)"',
+    command: 'git commit -am "$(cat m.txt)"',
+  },
+  {
+    label: 'git commit -F"$(a)" --file="$(b)"',
+    command: 'git commit -F"$(a)" --file="$(b)"',
+  },
+  {
+    label: 'GIT_COMMITTER_DATE=$(date) git commit -m x',
+    command: 'GIT_COMMITTER_DATE=$(date) git commit -m x',
+  },
+  {
+    label: 'FOO="$(a)" git commit -m x',
+    command: 'FOO="$(a)" git commit -m x',
+  },
+  {
+    label: 'timeout 60 git add src/app.ts',
+    command: 'timeout 60 git add src/app.ts',
+  },
+  {
+    label: 'git add "*.ts"',
+    command: 'git add "*.ts"',
+  },
+  {
+    label: 'git add "src/*"',
+    command: 'git add "src/*"',
+  },
+  {
+    label: 'git add ../lib',
+    command: 'git add ../lib',
+  },
+  {
+    label: 'git add src ":!src/a.ts"',
+    command: 'git add src ":!src/a.ts"',
+  },
+  {
+    label: 'git add ":(top)src"',
+    command: 'git add ":(top)src"',
+  },
+  {
+    label: 'git rebase -x "pnpm test" main',
+    command: 'git rebase -x "pnpm test" main',
+  },
+  {
+    label: 'git rebase -Xours main',
+    command: 'git rebase -Xours main',
+  },
+  {
+    label: 'git rebase main -x',
+    command: 'git rebase main -x',
+  },
+  {
+    label: 'git bisect run pnpm test',
+    command: 'git bisect run pnpm test',
+  },
+  {
+    label: 'git bisect start',
+    command: 'git bisect start',
+  },
+  {
+    label: 'git submodule update',
+    command: 'git submodule update',
+  },
+  {
+    label: 'HUSKY=0 pnpm install',
+    command: 'HUSKY=0 pnpm install',
+  },
+  {
+    label: 'HUSKY=0 git status',
+    command: 'HUSKY=0 git status',
+  },
+  {
+    label: 'HUSKY=1 git commit',
+    command: 'HUSKY=1 git commit',
+  },
+  {
+    label: 'HUSKY=01 git commit',
+    command: 'HUSKY=01 git commit',
+  },
+  {
+    label: 'echo HUSKY=0',
+    command: 'echo HUSKY=0',
+  },
+  {
+    label: 'export CI=1',
+    command: 'export CI=1',
+  },
+  {
+    label: 'git config core.hooksPath',
+    command: 'git config core.hooksPath',
+  },
+  {
+    label: 'git config --get core.hooksPath --show-origin',
+    command: 'git config --get core.hooksPath --show-origin',
+  },
+  {
+    label: 'git config user.name x',
+    command: 'git config user.name x',
+  },
 ];
 
 const POWERSHELL_DENIED: CommandProbe[] = [
@@ -526,6 +950,42 @@ const POWERSHELL_DENIED: CommandProbe[] = [
     label: 'cmd /c',
     command: 'cmd /c "git stash"',
   },
+  {
+    label: '$env:HUSKY=0; git commit',
+    command: '$env:HUSKY=0; git commit',
+  },
+  {
+    label: '$Env:HUSKY = "0"; git commit',
+    command: '$Env:HUSKY = "0"; git commit',
+  },
+  {
+    label: 'cmd /c "set HUSKY=0&& git commit"',
+    command: 'cmd /c "set HUSKY=0&& git commit"',
+  },
+  {
+    label: 'git stage -A',
+    command: 'git stage -A',
+  },
+  {
+    label: 'git add .\\',
+    command: 'git add .\\',
+  },
+  {
+    label: 'git add .\\*',
+    command: 'git add .\\*',
+  },
+  {
+    label: 'git commit --amend (Get-Date)',
+    command: 'git commit --amend (Get-Date)',
+  },
+  {
+    label: 'git show "$(git stash)"',
+    command: 'git show "$(git stash)"',
+  },
+  {
+    label: 'if ($x) { git stash }',
+    command: 'if ($x) { git stash }',
+  },
 ];
 
 const POWERSHELL_UNREADABLE: CommandProbe[] = [
@@ -536,10 +996,6 @@ const POWERSHELL_UNREADABLE: CommandProbe[] = [
   {
     label: 'Start-Process with an argument list',
     command: 'Start-Process git -ArgumentList stash',
-  },
-  {
-    label: 'a subexpression inside double quotes',
-    command: 'git commit -m "$(Get-Date)"',
   },
   {
     label: 'an encoded command',
@@ -560,6 +1016,34 @@ const POWERSHELL_UNREADABLE: CommandProbe[] = [
   {
     label: 'an unbalanced brace',
     command: 'Get-Item x }',
+  },
+  {
+    label: 'git (Write-Output stash) diff',
+    command: 'git (Write-Output stash) diff',
+  },
+  {
+    label: 'git -C (Get-Location) diff',
+    command: 'git -C (Get-Location) diff',
+  },
+  {
+    label: 'git add (git diff --name-only)',
+    command: 'git add (git diff --name-only)',
+  },
+  {
+    label: 'git add "$(git diff --name-only)"',
+    command: 'git add "$(git diff --name-only)"',
+  },
+  {
+    label: 'git commit -m (Get-Content m.txt)',
+    command: 'git commit -m (Get-Content m.txt)',
+  },
+  {
+    label: 'Start-Process git -ArgumentList diff',
+    command: 'Start-Process git -ArgumentList diff',
+  },
+  {
+    label: 'Start-Process git',
+    command: 'Start-Process git',
   },
 ];
 
@@ -591,6 +1075,34 @@ const POWERSHELL_CLEARED: CommandProbe[] = [
   {
     label: 'Start-Process on another program',
     command: 'Start-Process notepad',
+  },
+  {
+    label: 'git diff $(git merge-base main HEAD)',
+    command: 'git diff $(git merge-base main HEAD)',
+  },
+  {
+    label: 'git diff (git merge-base main HEAD)',
+    command: 'git diff (git merge-base main HEAD)',
+  },
+  {
+    label: 'git log "$(git describe)..HEAD"',
+    command: 'git log "$(git describe)..HEAD"',
+  },
+  {
+    label: 'git commit -m "$(Get-Date)"',
+    command: 'git commit -m "$(Get-Date)"',
+  },
+  {
+    label: 'if (Test-Path x) { git status }',
+    command: 'if (Test-Path x) { git status }',
+  },
+  {
+    label: '$env:HUSKY = 1; git commit',
+    command: '$env:HUSKY = 1; git commit',
+  },
+  {
+    label: '(git status).Length',
+    command: '(git status).Length',
   },
 ];
 
@@ -682,6 +1194,11 @@ describe('gitSafetyReason', () => {
       'stage files that are not yours',
       '`git add <path>...`',
     ],
+    [
+      'git -c core.hooksPath=x commit',
+      'skip the hooks',
+      'without them',
+    ],
   ])('tells the agent why %s is banned and what to do instead', (command, why, advice) => {
     const reason = gitSafetyReason(command, 'bash');
 
@@ -691,15 +1208,19 @@ describe('gitSafetyReason', () => {
   });
 
   it('tells the agent why it cannot read a command and how to run git instead', () => {
-    const reason = gitSafetyReason('git status $(date)', 'bash');
+    const reason = gitSafetyReason('git push $(date)', 'bash');
 
     expect(reason).toContain('could not read this command');
     expect(reason).toContain('(stash, reset, --no-verify, --amend, add -A)');
+    expect(reason).toContain('a commit message in double quotes may hold one');
     expect(reason).toContain('PowerShell subexpressions');
   });
 
   it('shows a computed token in a blocked command as a substitution', () => {
     const reason = gitSafetyReason('git commit --amend -m "$(date)"', 'bash');
+    const powershell = gitSafetyReason('git commit --amend (date)', 'powershell');
+
     expect(reason).toContain('Blocked `git commit --amend -m $(...)`.');
+    expect(powershell).toContain('Blocked `git commit --amend (...)`.');
   });
 });

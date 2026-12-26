@@ -8,6 +8,7 @@ import {
   commandName,
   COMPUTED,
   type Dialect,
+  GROUP,
   parseCommand,
   skipOptions,
   wordsOf,
@@ -446,6 +447,10 @@ describe('parseCommand', () => {
     ['a heredoc delimiter with an unclosed quote', 'cat <<"x <<EOF'],
     ['an env split string of two commands', "env -S 'git log; git stash'"],
     ['an env option holding -S', 'env --x-Sgit log'],
+    ['timeout with a missing operand', 'timeout -s'],
+    ['watch with a missing operand', 'watch -n'],
+    ['xargs with a missing operand', 'xargs -n'],
+    ['a find command that cannot be read', 'find . -exec sudo -u ";"'],
   ])('cannot read %s', (_label, source) => {
     const actual = parseCommand(source, 'bash');
     expect(actual).toBeUndefined();
@@ -563,7 +568,7 @@ describe('parseCommand', () => {
       [
         ['git', 'log'],
         ['git', 'status'],
-        ['Invoke-Command'],
+        ['Invoke-Command', GROUP],
       ],
     ],
     [
@@ -598,7 +603,12 @@ describe('parseCommand', () => {
     [
       'a subexpression as the commands inside it',
       'git $(Write-Output log)',
-      [['Write-Output', 'log'], ['git']],
+      [['Write-Output', 'log'], ['git', GROUP]],
+    ],
+    [
+      'a subexpression in double quotes as the commands inside it',
+      'echo "a $(git log) b"',
+      [['git', 'log'], ['echo', `a ${COMPUTED} b`]],
     ],
     [
       'pwsh with a bare command',
@@ -628,7 +638,7 @@ describe('parseCommand', () => {
     [
       'Start-Process with no -FilePath',
       'Start-Process -Verb runas git',
-      [['git']],
+      [['git', GROUP]],
     ],
     [
       'Start-Process with options only',
@@ -648,7 +658,14 @@ describe('parseCommand', () => {
     [
       'a subexpression ending the token before it',
       'git$(Write-Output x)log',
-      [['Write-Output', 'x'], ['git', 'log']],
+      [
+        ['Write-Output', 'x'],
+        [
+          'git',
+          GROUP,
+          'log',
+        ],
+      ],
     ],
     [
       'a group opening right after one closes',
@@ -703,12 +720,12 @@ describe('parseCommand', () => {
     [
       'saps',
       'saps -Wait git',
-      [['git']],
+      [['git', GROUP]],
     ],
     [
       'start',
       'start -Wait git',
-      [['git']],
+      [['git', GROUP]],
     ],
   ])('reads PowerShell %s', (_label, source, expected) => {
     const tokens = tokensOf(source, 'powershell');
@@ -745,7 +762,7 @@ describe('parseCommand', () => {
     '-WorkingDirectory',
   ])('skips the operand of Start-Process %s', (option) => {
     const tokens = tokensOf(`Start-Process ${option} x git`, 'powershell');
-    expect(tokens).toEqual([['git']]);
+    expect(tokens).toEqual([['git', GROUP]]);
   });
 
   it('marks a command with an unquoted substitution as opaque, and a quoted one as readable', () => {
@@ -754,10 +771,12 @@ describe('parseCommand', () => {
       {
         tokens: ['a'],
         opaque: false,
+        environment: [],
       },
       {
         tokens: ['b'],
         opaque: false,
+        environment: [],
       },
       {
         tokens: [
@@ -766,14 +785,17 @@ describe('parseCommand', () => {
           COMPUTED,
         ],
         opaque: true,
+        environment: [],
       },
       {
         tokens: ['c'],
         opaque: false,
+        environment: [],
       },
       {
         tokens: ['git', COMPUTED],
         opaque: false,
+        environment: [],
       },
     ];
     expect(actual).toEqual(expected);
@@ -785,14 +807,17 @@ describe('parseCommand', () => {
       {
         tokens: ['Write-Output', 'log'],
         opaque: false,
+        environment: [],
       },
       {
-        tokens: ['git'],
+        tokens: ['git', GROUP],
         opaque: true,
+        environment: [],
       },
       {
         tokens: ['git', 'status'],
         opaque: false,
+        environment: [],
       },
     ];
     expect(subexpressionParse).toEqual(expectedSubexpression);
@@ -801,16 +826,130 @@ describe('parseCommand', () => {
     const expectedStartProcess = [{
       tokens: [
         'git',
+        GROUP,
         '-ArgumentList',
         'log',
       ],
       opaque: true,
+      environment: [],
     }];
     expect(startProcessParse).toEqual(expectedStartProcess);
   });
 
+  it('reads a group that opens a command as no command', () => {
+    const tokens = tokensOf('if (a) { b }; (c).d', 'powershell');
+
+    expect(tokens).toEqual([
+      ['a'],
+      ['b'],
+      ['c'],
+      ['.d'],
+    ]);
+  });
+
+  it('splits no substitution in the value of a leading assignment', () => {
+    const actual = parseCommand('A=$(a) git log B=$(b)', 'bash');
+    const opaque = actual
+      ?.map((command) => {
+        return command.opaque;
+      });
+    const value = parseCommand('A=1 B=$(b) git log', 'bash')?.at(-1);
+
+    expect(opaque).toEqual([
+      false,
+      false,
+      true,
+    ]);
+
+    expect(value).toEqual({
+      tokens: ['git', 'log'],
+      opaque: false,
+      environment: ['A=1', `B=${COMPUTED}`],
+    });
+  });
+
   it.each([
-    ['a subexpression in double quotes', 'echo "$(git log)"'],
+    'A=1 env B=2 git log',
+    'A=1 bash -c "B=2 git log"',
+    'A=1 sudo B=2 git log',
+    'env A=1 B=2 git log',
+    "env -S 'A=1 B=2' git log",
+  ])('names the assignments `%s` runs git under', (source) => {
+    const actual = parseCommand(source, 'bash');
+
+    expect(actual).toEqual([{
+      tokens: ['git', 'log'],
+      opaque: false,
+      environment: ['A=1', 'B=2'],
+    }]);
+  });
+
+  it.each([
+    'timeout 60 git log',
+    'timeout --foreground -k 5 --kill-after 5 -s KILL --signal KILL 60 git log',
+    'gtimeout -k 5 60 git log',
+    'flock /tmp/lock git log',
+    'flock -n -w 5 --wait 5 --timeout 5 -E 2 --conflict-exit-code 2 /tmp/lock git log',
+    'nice git log',
+    'nice -n 5 --adjustment 5 git log',
+    'ionice -c 2 --class 2 -n 7 --classdata 7 git log',
+    'stdbuf -oL git log',
+    'stdbuf -i 0 --input 0 -o L --output L -e 0 --error 0 git log',
+    'caffeinate -i -t 60 -w 1 git log',
+    'doas -u me -C doas.conf git log',
+    'setsid --wait git log',
+    'builtin git log',
+    'eval git log',
+    'eval "git log"',
+    'watch -d -n 5 --interval 5 -q 3 --equexit 3 "git log"',
+    'watch git log',
+    'find . -exec git log ";"',
+  ])('reads the command `%s` runs', (source) => {
+    const tokens = tokensOf(source);
+    expect(tokens).toEqual([['git', 'log']]);
+  });
+
+  it.each([
+    'xargs git log',
+    'xargs -0 -n1 git log',
+    'xargs -a f --arg-file f -d , --delimiter , -E e -L 1 -n 1 --max-args 1 -P 2 --max-procs 2 git log',
+    'xargs -R 1 -S 9 -s 9 --max-chars 9 git log',
+    'xargs -I % git log %',
+    'xargs -I% git log %',
+    'xargs -J % git log %',
+    'xargs --replace=% git log %',
+    'xargs -0 -I {} sh -c "git log {}"',
+    'find . -name x -exec git log {} +',
+    'find . -execdir git log {} ";" -print',
+    'find . -ok git log {} ";"',
+    'find . -okdir git log {}',
+  ])('leaves what fills in `%s` computed', (source) => {
+    const tokens = tokensOf(source);
+
+    expect(tokens).toEqual([[
+      'git',
+      'log',
+      COMPUTED,
+    ]]);
+  });
+
+  it('reads each command one find runs', () => {
+    const tokens = tokensOf('find . -exec a ";" -exec sudo b +');
+    expect(tokens).toEqual([['a'], ['b']]);
+  });
+
+  it.each([
+    'xargs -0',
+    'find . -name x',
+    'eval "$()"',
+    'timeout 60',
+    'timeout',
+  ])('reads no command in `%s`', (source) => {
+    const tokens = tokensOf(source);
+    expect(tokens).toEqual([]);
+  });
+
+  it.each([
     ['a here-string', "@'\ngit log\n'@"],
     ['a block comment', '<# git log #>'],
     ['an unclosed group', 'Invoke-Command { git log'],
@@ -875,7 +1014,7 @@ describe('wordsOf', () => {
     'a; b',
     'a | b',
     'CI="$(true)" pnpm check',
-    'CI=$() pnpm check',
+    'pnpm $() check',
     'echo "open',
   ])('answers nothing for `%s`', (source) => {
     const words = wordsOf(source, 'bash');
