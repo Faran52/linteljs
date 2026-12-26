@@ -81,4 +81,34 @@ describe('TextInput', () => {
 
     expect(blurred).toEqual([[]]);
   });
+
+  it('marks only the field a rule fails', () => {
+    const email = mount(TextInput, {
+      props: {
+        id: 'email',
+        label: 'Email',
+        value: 'not-an-address',
+        error: 'Enter a valid email address.',
+      },
+    });
+    const message = mount(TextInput, {
+      props: {
+        id: 'message',
+        label: 'Message',
+        multiline: true,
+        value: 'long enough now',
+        error: undefined,
+      },
+    });
+
+    const emailInvalid = email
+      .get('input')
+      .attributes('aria-invalid');
+    const messageInvalid = message
+      .get('textarea')
+      .attributes('aria-invalid');
+
+    expect(emailInvalid).toBe('true');
+    expect(messageInvalid).toBe('false');
+  });
 });
