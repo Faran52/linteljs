@@ -19,8 +19,8 @@ const {
 
 const config = {
   ...STRYKER_BASE,
-  // The settling test reads `eslint-plugin`'s fixer samples by relative path.
-  tempDirName: linkedTempDir(['eslint-plugin']),
+  // The suites read `eslint-plugin`'s fixer samples and `create`'s shells by relative path.
+  tempDirName: linkedTempDir(['eslint-plugin', 'create']),
   // Stryker prefixes an `extends` with `../..`; naming no file keeps `../../tsconfig.base.json` as written.
   tsconfigFile: 'none',
   // The runner defaults to threads; this suite runs on vitest's forks.
