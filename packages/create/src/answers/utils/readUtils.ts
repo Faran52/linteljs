@@ -224,7 +224,12 @@ export const readValue = (question: QuestionData, value: JsonValue | undefined):
     case 'choice': {
       const none = question.none === undefined ? [] : ['none'];
 
-      if (typeof value === 'string' && none.includes(value)) {
+      const isNone = none
+        .some((name) => {
+          return name === value;
+        });
+
+      if (isNone) {
         return undefined;
       }
 

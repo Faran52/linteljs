@@ -257,6 +257,20 @@ describe('draftsOf', () => {
     expect(unread).toStrictEqual([SETTLED]);
   });
 
+  it('drafts nothing for a catalog that is behind on nothing', async () => {
+    const tree: Tree = {
+      writes: [writeOf('package.json', LINT), writeOf('pnpm-workspace.yaml', '')],
+      projects: [],
+    };
+    const world: World = new Map([
+      ['package.json', '{"devDependencies":{"eslint":"catalog:"}}'],
+      ['pnpm-workspace.yaml', 'catalog:\n  eslint: ^10.0.0\n'],
+    ]);
+    const drafts = await draftsOf(tree, world, root);
+
+    expect(drafts).toStrictEqual([SETTLED]);
+  });
+
   it('drafts a named catalog\'s range for the package some project takes from it, in either field', async () => {
     const text = 'catalogs:\n  a: { eslint: ^9.0.0, jiti: ^2.0.0 }\n  b: { eslint: ^9.0.0, jiti: ^2.0.0 }\n';
     const ours = '{"devDependencies":{"eslint":"^10.0.0","jiti":"^2.7.0"}}';

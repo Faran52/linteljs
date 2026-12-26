@@ -19,10 +19,10 @@ const linkRefusal = (target: string): Error => {
 };
 
 // Windows has no flag for `open` to refuse a link by, and would write what it points at.
-const isFollowedLink = async (path: string): Promise<boolean> => {
+const isLink = async (path: string): Promise<boolean> => {
   const isPresent = await entryExists(path);
 
-  if (!isPresent || Object.hasOwn(constants, 'O_NOFOLLOW')) {
+  if (!isPresent) {
     return false;
   }
 
@@ -38,14 +38,14 @@ export const projectFileWriter = async (cwd: string, target: string, content: Co
   // Walked again: the first walk stopped at the first missing parent.
   await safeProjectPath(cwd, target);
 
-  const isFollowed = await isFollowedLink(path);
+  const isLinked = await isLink(path);
 
-  if (isFollowed) {
+  if (isLinked) {
     throw linkRefusal(target);
   }
 
   try {
-    // Never a symbolic link and whatever it points at.
+    // Never a symbolic link made since the check, and whatever it points at.
     const file = await open(
       path,
       constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | constants.O_NOFOLLOW,

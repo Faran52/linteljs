@@ -2,6 +2,7 @@ import { constants } from 'node:fs';
 import {
   mkdir,
   mkdtemp,
+  open,
   readdir,
   readFile,
   readlink,
@@ -42,9 +43,12 @@ vi.mock('node:fs/promises', async (importOriginal) => {
   const fs = {
     ...actual,
     mkdir: vi.fn(actual.mkdir),
+    open: vi.fn(actual.open),
   };
   return fs;
 });
+
+const LINK_REFUSAL = new Error('Refusing to write generated.txt: target is a symbolic link');
 
 let cwd = '';
 
@@ -117,7 +121,7 @@ describe('projectFileWriter', () => {
     const writing = projectFileWriter(cwd, 'generated.txt', 'generated\n');
 
     await expect(writing)
-      .rejects.toThrow('Refusing to write generated.txt: target is a symbolic link');
+      .rejects.toStrictEqual(LINK_REFUSAL);
 
     const actual = await readlink(target);
     expect(actual).toBe(external);
@@ -144,7 +148,7 @@ describe('projectFileWriter', () => {
       const writing = projectFileWriter(cwd, 'generated.txt', 'generated\n');
 
       await expect(writing)
-        .rejects.toThrow('Refusing to write generated.txt: target is a symbolic link');
+        .rejects.toStrictEqual(LINK_REFUSAL);
 
       const file = await readIfPresent(external);
       expect(file).toBe('external\n');
@@ -157,6 +161,28 @@ describe('projectFileWriter', () => {
       const file = await readIfPresent(join(cwd, 'file.txt'));
       expect(file).toBe('two\n');
     });
+  });
+
+  it('refuses a symbolic link made between the check and the write', async () => {
+    const external = join(cwd, 'external.txt');
+    await writeFile(external, 'external\n', 'utf8');
+
+    vi.mocked(open)
+      .mockImplementationOnce(async (path, flags, mode) => {
+        const actual = await vi.importActual<typeof import('node:fs/promises')>('node:fs/promises');
+
+        await actual.symlink(external, join(cwd, 'generated.txt'));
+
+        return await actual.open(path, flags, mode);
+      });
+
+    const writing = projectFileWriter(cwd, 'generated.txt', 'generated\n');
+
+    await expect(writing)
+      .rejects.toStrictEqual(LINK_REFUSAL);
+
+    const file = await readIfPresent(external);
+    expect(file).toBe('external\n');
   });
 
   it('refuses a symbolic-link parent without touching its destination', async () => {

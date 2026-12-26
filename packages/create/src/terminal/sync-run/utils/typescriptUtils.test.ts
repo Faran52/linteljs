@@ -59,6 +59,7 @@ describe('typescriptCheck', () => {
     '>=6',
     'latest',
     '^6.0.0 || ^5.9.0',
+    '~6.0.3 || <6.0.3',
   ])('stops at %s', (range) => {
     const check = checking({ 'apps/web/package.json': listing(range) });
 

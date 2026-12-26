@@ -43,6 +43,7 @@ it('names each CLAUDE.md that does not import the AGENTS.md beside it, and no ot
 
 it.each([
   ['imports it on a line of its own', '# Mine\n\n@AGENTS.md\n'],
+  ['opens with it', '@AGENTS.md\n\n# Mine\n'],
   ['imports it inside a line', 'Read @./AGENTS.md first.\n'],
   ['is absent', null],
 ])('says nothing of one that %s', (_title, content) => {

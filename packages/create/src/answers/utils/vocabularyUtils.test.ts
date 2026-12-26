@@ -156,8 +156,8 @@ describe('vocabularyFor', () => {
   });
 
   it('keeps a union of exactly the line limit on one line', () => {
-    const fitting = 'x'.repeat(96);
-    const over = 'x'.repeat(97);
+    const fitting = 'x'.repeat(97);
+    const over = 'x'.repeat(98);
     const typed = [questionOf('theme', 'Theme', [fitting]), questionOf('store', 'Stores', [over, 'runes'])];
     const vocabulary = vocabularyFor(typed);
 

@@ -62,7 +62,9 @@ describe('readAnswer', () => {
 
     expect(() => {
       return readAnswer('agents', ['gemini']);
-    }).toThrow('agents must be one of: claude-code, codex, copilot, cursor');
+    }).toThrow(new Error(
+      'agents must be one of: claude-code, codex, copilot, cursor, gemini-cli, antigravity, not "gemini"',
+    ));
 
     expect(() => {
       return readAnswer('agents', 'codex');

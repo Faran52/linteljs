@@ -104,13 +104,21 @@ export const projectNameError = (name: string): string | undefined => {
 };
 
 // The name becomes a path under apps/ or packages/, so nothing that could leave it gets that far.
+const dirNameError = (name: string, workspaceName: string): string | undefined => {
+  return isWorkspaceProjectName(name, workspaceName)
+    ? undefined
+    : `Project name ${name} must be ${PROJECT_DIR_NAME_RULE}.`;
+};
+
 export const projectDirError = (
   name: string,
   workspaceName: string,
   taken: readonly string[],
 ): string | undefined => {
-  if (!isWorkspaceProjectName(name, workspaceName)) {
-    return `Project name ${name} must be ${PROJECT_DIR_NAME_RULE}.`;
+  const misnamed = dirNameError(name, workspaceName);
+
+  if (misnamed !== undefined) {
+    return misnamed;
   }
 
   const clash = folderClashOf(name, taken);
@@ -142,7 +150,7 @@ const addError = ({
     return `${workspaceFlags.join(', ')} beside --add: linteljs.config.json records the workspace's answers.`;
   }
 
-  return projectDirError(add, name, []);
+  return dirNameError(add, name);
 };
 
 const projectsError = (options: CliOptions): string | undefined => {

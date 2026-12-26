@@ -96,7 +96,9 @@ const unionOf = (own: Block, tree: Block, settle: Settle): string[] => {
       .filter(({ key }) => {
         const after = own.entries
           .findIndex((entry) => {
-            return entry.key.localeCompare(key, 'en') > 0;
+            const order = entry.key.localeCompare(key, 'en');
+
+            return Math.sign(order) === 1;
           });
 
         return place === (after === -1 ? own.entries.length : after);
@@ -129,10 +131,6 @@ const withUnion = (
   path: string,
 ): string => {
   const block = treeLinesOf(tree, key);
-
-  if (block.length === 0) {
-    return remainder;
-  }
 
   const file = fileOf(remainder);
   const opening = keyIn(file, key);

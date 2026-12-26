@@ -187,6 +187,13 @@ describe('pnpmWorkspaceMerge', () => {
     expect(merged).toBe(expected);
   });
 
+  it('sorts the release age exclusions it adds in one place', () => {
+    const world = 'minimumReleaseAge: 60\nminimumReleaseAgeExclude:\n  - zod\n';
+    const merged = mergeOf(world, 'minimumReleaseAgeExclude:\n  - vite\n  - nuxt\n');
+
+    expect(merged).toBe('minimumReleaseAge: 60\nminimumReleaseAgeExclude:\n  - nuxt\n  - vite\n  - zod\n');
+  });
+
   it('drops ignoredBuiltDependencies and prepends allowBuilds to the rest of the file', () => {
     const world = [
       '',

@@ -21,9 +21,7 @@ export type Ranges = ReadonlyMap<string, string>;
 // NaN for a range that is not a version, which is then never behind: a `workspace:`, `catalog:`, `link:` or `file:`
 // range, a tag and a URL all start with a letter.
 const rankOfRange = (range: string): number => {
-  const version = range
-    .replace(/^[\s<=>^v~]+/u, '')
-    .replaceAll(/\.[*x]/giu, '');
+  const version = range.replaceAll(/(?:^[\s<=>^v~]+)|\.[*xX]/gu, '');
 
   return rankOf(version);
 };
