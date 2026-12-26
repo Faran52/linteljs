@@ -34,5 +34,3 @@ minimumReleaseAgeExclude:
 
 packages:
   - 'packages/*'
-patchedDependencies:
-  '@stryker-mutator/vitest-runner@10.2.0': patches/@stryker-mutator__vitest-runner@10.2.0.patch

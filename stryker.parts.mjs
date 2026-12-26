@@ -20,8 +20,7 @@ export const STRYKER_BASE = {
     'progress',
   ],
   incremental: true,
-  // From `patches/`: a worker outlives its mutant and reloads the project's modules alone.
-  vitest: { reuseWorkers: true },
+  vitest: {},
 };
 
 // Two below the root, as a package is, with the siblings its suites read by relative path linked beside the sandbox.

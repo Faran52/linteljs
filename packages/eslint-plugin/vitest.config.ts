@@ -10,7 +10,7 @@ const config: ViteUserConfig = {
   test: {
     globals: true,
     // Stryker reuses a worker between mutants, so every run holds the suites to sharing one.
-    isolate: false,
+    isolate: true,
     setupFiles: ['../../vitest.setup.ts'],
     unstubGlobals: true,
     watch: false,
