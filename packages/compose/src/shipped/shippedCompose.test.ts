@@ -246,7 +246,7 @@ describe('the shipped table', () => {
     expect(table).toEqual(groups);
   });
 
-  it('trusts no module but the stylex sheets, tokens and package', () => {
+  it('trusts no module but the stylex sheets, tokens and package, and the testing libraries', () => {
     const declared = SUBJECTS
       .map(({ plainData, pureCalls }) => {
         const trust = { plainData, pureCalls };
@@ -263,7 +263,12 @@ describe('the shipped table', () => {
       pureCalls: ['./*.styles'],
     };
     const none = { plainData: [], pureCalls: [] };
+    const testing = { plainData: ['@testing-library/react', '@solidjs/testing-library'], pureCalls: [] };
 
-    expect(trusts).toEqual([stylex, none]);
+    expect(trusts).toEqual([
+      stylex,
+      none,
+      testing,
+    ]);
   });
 });

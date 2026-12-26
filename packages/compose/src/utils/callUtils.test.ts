@@ -935,3 +935,74 @@ describe('inlineValue and inlineMember, for a value read twice', () => {
     expect(run).toThrow('A member beside the one read must have no effect');
   });
 });
+
+describe('inlineValue and inlineMember, for a value that reads an import', () => {
+  const readOf = (body: string, option: string, plainData: string[]): string[] => {
+    const trust = { plainData, pureCalls: [] };
+    const base = `import { hit } from 'other';\nimport { x } from './p';\n\n${body}\n`;
+    const sources = sourcesOf(base, { './p': `import { live } from 'lib';\n\n${option}` }, {}, trust);
+    const file = parse(sources.body);
+    const checker = scopeOf(file, sources.modules, sources.held);
+
+    return collect(file, ts.isIdentifier)
+      .filter((read) => {
+        return read.text === 'x';
+      })
+      .flatMap((read) => {
+        const { parent } = read;
+
+        return ts.isPropertyAccessExpression(parent)
+          ? inlineMember(file.text, sources, read, parent, checker)
+          : inlineValue(file.text, sources, read, checker);
+      })
+      .map((edit) => {
+        return edit.insert;
+      });
+  };
+
+  it.each([
+    ['hit(); y = x;', 'export const x = live;\n'],
+    ['hit(); y = x;', 'export const x = [live];\n'],
+    ['hit(); y = x.a;', 'export const x = { a: live };\n'],
+    ['y = () => x;', 'export const x = live;\n'],
+    ['y = () => x.a;', 'export const x = { a: live };\n'],
+    ['class Y { a = x; }', 'export const x = live;\n'],
+    ['y = () => { @hit(x) class Y {} };', 'export const x = live;\n'],
+  ])('refuses %s, which reads it later than the option did', (body, option) => {
+    const run = (): string[] => {
+      return readOf(body, option, []);
+    };
+
+    expect(run).toThrow('"live" is imported where the engine cannot see it stay the same, and is read later here');
+  });
+
+  it.each([
+    [
+      'y = x; hit();',
+      'export const x = live;\n',
+      [],
+      ['live'],
+    ],
+    [
+      '@hit(x) class Y {}',
+      'export const x = live;\n',
+      [],
+      ['live'],
+    ],
+    [
+      'hit(); y = x;',
+      'export const x = () => live;\n',
+      [],
+      ['() => live'],
+    ],
+    [
+      'hit(); y = () => x.a;',
+      'export const x = { a: live };\n',
+      ['lib'],
+      ['live'],
+    ],
+  ])('fills %s of %s', (body, option, plainData, expected) => {
+    const inserts = readOf(body, option, plainData);
+    expect(inserts).toEqual(expected);
+  });
+});

@@ -1290,13 +1290,14 @@ sandbox so those paths hold there too.
 under `shells/`, so a composition cannot be written and not tested. Deriving them could also lose one in silence, so
 one test pins each subject's variant count as a literal.
 
-**Trust is declared, never inferred.** The engine moves an option's code into the base only where it proves the
-move keeps the meaning: a member read is plain only when the engine sees the member written, in the option or
-a source the step hands it in `modules`, or the module is named in `plainData`; a call may be moved past other code only when its module is named
-in `pureCalls`; the members a trusted call returns are plain only when its module is in both. The two lists are
-plain data per composition in the package's `SUBJECTS` table, kept in the repo, and the engine refuses anything else. A
-module in either is also taken never to assign to an export again, so a read of one may move past a call. An object, array
-or function an option exports lands in one place: read twice, it would be two values, so the engine refuses.
+**Trust is declared, never inferred.** The engine moves an option's code into the base only where it proves the move
+keeps the meaning: a member read is plain only when the engine sees the member written, in the option or a source the
+step hands it in `modules`, or the module is named in `plainData`; a call may be moved past other code only when its
+module is named in `pureCalls`; the members a trusted call returns are plain only when its module is in both. The two
+lists are plain data per composition in the package's `SUBJECTS` table, kept in the repo, and the engine refuses
+anything else. A module in either is also taken never to assign to an export again, so a read of one may move past a
+call, or land where it runs later than the option loaded. An object, array or function an option exports lands in one
+place: read twice, it would be two values, so the engine refuses.
 
 ## How `check` runs
 

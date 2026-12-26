@@ -220,6 +220,14 @@ const isLive = ({ checker, sources }: Proof, read: ts.Identifier): boolean => {
   return !isConstant && !isDeclared([...sources.plainData, ...sources.pureCalls], entry.specifier);
 };
 
+// The reads a node makes as it runs of what another module may assign to later.
+const liveReadsIn = (proof: Proof, node: ts.Node): ts.Identifier[] => {
+  return heldIn(node, ts.isIdentifier)
+    .filter((read) => {
+      return isReference(read) && isLive(proof, read);
+    });
+};
+
 // How an argument can change by moving: by running its effect, or by reading what other code may write.
 export const kindOf = (proof: Proof, argument: ts.Expression): ArgumentKind => {
   const { checker } = proof;
@@ -248,7 +256,8 @@ const isDeferred = (node: ts.Node, inner: ts.Node, isSkippable: boolean): boolea
   const isRight = ts.isBinaryExpression(parent) && parent.right === node && LOGICAL.has(parent.operatorToken.kind);
   const isTail = ts.isOptionalChain(parent) && parent.expression !== node;
 
-  const isEnclosed = ts.isFunctionLike(parent) || ts.isClassLike(parent);
+  // A class runs its decorators as it is declared.
+  const isEnclosed = !ts.isDecorator(node) && (ts.isFunctionLike(parent) || ts.isClassLike(parent));
   const isSkipped = isBranch || isRight || isTail;
 
   if (isEnclosed || (isSkippable && isSkipped)) {
@@ -579,6 +588,19 @@ const besideCheck = (
   }
 };
 
+// An import an option exports is read as the option loads, so code that may assign to it must not run before the read.
+const loadedCheck = (proof: Proof, value: ts.Expression, site: ts.Node): void => {
+  const [live] = liveReadsIn(proof, value);
+  const file = site.getSourceFile();
+  const isLater = isDeferred(site, file, false) || effectBefore(proof, site, file) !== undefined;
+
+  if (live !== undefined && isLater) {
+    const reason = `"${live.text}" is imported where the engine cannot see it stay the same, and is read later here`;
+
+    throw refusal(site, `${reason}: give the engine that module, or declare it plain data`);
+  }
+};
+
 export const inlineMember = (
   text: string,
   sources: Sources,
@@ -617,6 +639,7 @@ export const inlineMember = (
   besideCheck(proof, table, value, access);
   landedCheck(checker, sources, value, value, access);
   freshCheck(sources, value, access);
+  loadedCheck(proof, value, access);
 
   const read = written(access, value);
 
@@ -647,6 +670,7 @@ export const inlineValue = (
 
   landedCheck(checker, sources, value, value, local);
   freshCheck(sources, value, local);
+  loadedCheck(proof, value, local);
 
   const read = written(local, value);
 

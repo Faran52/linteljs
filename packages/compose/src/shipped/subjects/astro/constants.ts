@@ -17,6 +17,8 @@ const CONFIG_PARAMETERS: Readonly<Record<string, Parameter>> = {
   './form': { question: 'form', default: 'astro-actions-off' },
 };
 
+const TESTING_PLAIN_DATA = ['@testing-library/react', '@solidjs/testing-library'];
+
 export const ASTRO_SUBJECTS: readonly Subject[] = [
   {
     shell: 'astro',
@@ -46,7 +48,7 @@ export const ASTRO_SUBJECTS: readonly Subject[] = [
     base: 'astro/contact-page/ContactPage.test.tsx',
     parameters: { './hostedFramework': { question: 'hostedFramework' } },
     groups: PLAIN_GROUPS,
-    plainData: [],
+    plainData: TESTING_PLAIN_DATA,
     pureCalls: [],
     modules: {},
   },
@@ -78,7 +80,7 @@ export const ASTRO_SUBJECTS: readonly Subject[] = [
     base: 'astro/contact-island/ContactIsland.test.tsx',
     parameters: { './hostedFramework': { question: 'hostedFramework' } },
     groups: REACT_GROUPS,
-    plainData: [],
+    plainData: TESTING_PLAIN_DATA,
     pureCalls: [],
     modules: {},
   },

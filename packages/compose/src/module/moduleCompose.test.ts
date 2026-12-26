@@ -240,6 +240,15 @@ const CALLS_TAB = {
   [`vite-react/router/tanstack-router/${HEADER}`]: `${TAB_ORDER}{...sx.tab(false)}`,
 };
 
+const loadedRefusal = (read: string): string => {
+  return 'Error: "screen" is imported where the engine cannot see it stay the same, and is read later here: '
+    + `give the engine that module, or declare it plain data: ${read}`;
+};
+
+const CONTACT_REACT = 'astro/form/libraries/hostedFramework/react/testing/vitest/src/views/contact';
+
+const CONTACT_SOLID = 'astro/form/tanstack-form/hostedFramework/solid/testing/vitest/src/views/contact';
+
 const READS_PLAIN_DATA = {
   ...CALLS_TAB,
   [`vite-react/router/react-routers/${HEADER}`]: HEADER_READ,
@@ -255,6 +264,10 @@ const READS_PLAIN_DATA = {
   'vite-solid/store/tanstack-store/styling/stylex/src/pages/home/HomePage.styles.ts': ATTRS_ORDER,
   'vite-vue/store/libraries/styling/stylex/src/views/home/HomeView.styles.ts': PROPS_ORDER,
   'vite-vue/store/vue-reactivity/styling/stylex/src/views/home/HomeView.styles.ts': PROPS_ORDER,
+  [`${CONTACT_REACT}/ContactPage.test.tsx`]: loadedRefusal('testing.screen'),
+  [`${CONTACT_REACT}/ContactIsland.test.tsx`]: loadedRefusal('testing.screen'),
+  [`${CONTACT_SOLID}/ContactPage.test.tsx`]: loadedRefusal('testing.screen'),
+  [`${CONTACT_SOLID}/ContactIsland.test.tsx`]: loadedRefusal('testing.screen'),
 };
 
 describe('moduleCompose, on the shipped compositions with no module declared plain data', () => {
