@@ -1382,8 +1382,10 @@ smoke tests, publishes all three, then writes the tag and the GitHub release. No
   matrix nothing tests. The run refuses if any package disagrees with the branch.
 - **The branch is the trigger, not a tag.** A tag can be pushed onto any commit, so it never says where a release
   came from.
-- **The tag is written after the publish**, so a tag means all three are on npm, and a second push to the same
-  branch is refused early.
+- **The tag is written after the publish**, so a tag means all three are on npm, and a push of another commit to the
+  same branch is refused early.
+- **A failed run is finished by rerunning it.** `pnpm publish` skips a version npm has, a tag on the run's own commit is
+  left as it is, and the GitHub release and the branch deletion run again.
 - **The branch deletes itself once the tag holds the commit**, naming `refs/heads/` in full, since a same-named tag
   makes the short form ambiguous and delete neither.
 - **`release` waits for `ci` rather than reading its conclusion**: an in-progress run has none, so

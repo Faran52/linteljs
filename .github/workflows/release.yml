@@ -51,14 +51,27 @@ jobs:
           echo "The release notes are written from those sections, so this would publish an empty release." >&2
           exit 1
 
-      # A second push would otherwise fail deep in the publish, after twenty minutes of gates.
-      - name: Refuse to release a version that already went out
+      # A second push would otherwise fail deep in the publish, after twenty minutes of gates. A rerun on the tagged
+      # commit goes on: the run that tagged it may have failed at the GitHub release or the branch.
+      - name: Refuse to release a version that went out from another commit
+        id: tag
         run: |
-          if git ls-remote --exit-code --tags origin "refs/tags/$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            echo "$GITHUB_REF_NAME is tagged, so it is already published." >&2
+          # The `^{}` line comes last and names the commit an annotated tag points at.
+          REFS="$(git ls-remote origin "refs/tags/$GITHUB_REF_NAME" "refs/tags/$GITHUB_REF_NAME^{}")"
+          TAGGED="$(awk 'END { print $1 }' <<< "$REFS")"
+
+          if [ -z "$TAGGED" ]; then
+            exit 0
+          fi
+
+          if [ "$TAGGED" != "$GITHUB_SHA" ]; then
+            echo "$GITHUB_REF_NAME is tagged on $TAGGED, so it is already published." >&2
             echo "Bump the three versions and push the next v* branch." >&2
             exit 1
           fi
+
+          echo "$GITHUB_REF_NAME is tagged on this commit: finishing its release."
+          echo "exists=true" >> "$GITHUB_OUTPUT"
 
       # `ci` starts from the same push, so reading its conclusion without waiting passes it mid-run.
       - name: Wait for ci to pass on this commit
@@ -132,6 +145,7 @@ jobs:
 
       # After the publish: the tag records that all three are on npm, and the gate above reads it.
       - name: Tag the released commit
+        if: steps.tag.outputs.exists != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -162,4 +176,9 @@ jobs:
 
       # `refs/heads/` spelled out: the tag shares the name, and a bare delete then deletes neither.
       - name: Delete the release branch
-        run: git push origin --delete "refs/heads/$GITHUB_REF_NAME"
+        run: |
+          BRANCH="$(git ls-remote origin "refs/heads/$GITHUB_REF_NAME")"
+
+          if [ -n "$BRANCH" ]; then
+            git push origin --delete "refs/heads/$GITHUB_REF_NAME"
+          fi
