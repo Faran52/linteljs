@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import {
   chmod,
   mkdir,
@@ -228,6 +229,21 @@ describe('startProjects', () => {
     }, WAIT);
   };
 
+  const stubTaskkill = async (): Promise<string> => {
+    const bin = join(root, 'bin');
+    const taskkill = join(bin, 'taskkill');
+    const log = join(root, 'taskkill.log');
+    const { PATH: path } = env;
+    const paths = [bin, path];
+
+    await writeAt('bin/taskkill', TASKKILL);
+    await chmod(taskkill, 0o755);
+    vi.stubEnv('PATH', paths.join(delimiter));
+    vi.stubEnv('TASKKILL_LOG', log);
+
+    return log;
+  };
+
   it('ends at once and well where nothing has a dev script', async () => {
     const { ended } = startProjects(root);
     const code = await ended;
@@ -300,7 +316,6 @@ describe('startProjects', () => {
     const lines = linesOf(stdout);
 
     linesOf(stderr);
-    await writeProject('ended', 'console.log("done")');
     await writeProject('web', STUBBORN);
 
     const { ended, stop } = startProjects(root);
@@ -348,23 +363,14 @@ describe('startProjects', () => {
 
   it('ends the whole tree through taskkill on Windows', async () => {
     const lines = linesOf(stdout);
-    const bin = join(root, 'bin');
-    const taskkill = join(bin, 'taskkill');
-    const log = join(root, 'taskkill.log');
-    const { PATH: path } = env;
+    const log = await stubTaskkill();
 
     linesOf(stderr);
     await writeProject('web', SERVER);
-    await writeAt('bin/taskkill', TASKKILL);
-    await chmod(taskkill, 0o755);
 
     const { ended, stop } = startProjects(root, 'win32');
     const pid = await pidIn(lines, 'web', 'up');
 
-    const paths = [bin, path];
-
-    vi.stubEnv('PATH', paths.join(delimiter));
-    vi.stubEnv('TASKKILL_LOG', log);
     vi.stubEnv('SERVER_PID', String(pid));
     stop('SIGINT');
 
@@ -375,5 +381,22 @@ describe('startProjects', () => {
     expect(code).toBe(130);
     expect(words).toMatch(/^\/pid \d+ \/t \/f\n$/u);
     expect(isGone).toBe(true);
+  });
+
+  it('leaves a project that has ended alone, as its id may be another process by then', async () => {
+    linesOf(stdout);
+
+    const log = await stubTaskkill();
+
+    await writeProject('web', 'console.log("done")');
+
+    const { ended, stop } = startProjects(root, 'win32');
+
+    await ended;
+    stop('SIGINT');
+
+    const isSignalled = existsSync(log);
+
+    expect(isSignalled).toBe(false);
   });
 });
