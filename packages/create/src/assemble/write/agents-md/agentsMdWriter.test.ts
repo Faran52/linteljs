@@ -60,7 +60,7 @@ describe('agentsMdWriter', () => {
 - Run it alone or redirected out of the work tree (\`npm run check > /tmp/check.log 2>&1\`), never piped or chained.
   Leading \`NAME=value\` assignments are fine.
 - Never edit a file whose first line marks it generated.
-- Run \`npm run lint:fix\`, not lint without fixes.
+- Run \`npm run lint:fix\`, not lint without fixes. At the root it covers every project too.
 - Comments are minimal: a short why, or none. Never restate the code; no comments in tests.
 - Never use \`git stash\`, \`git reset\`, \`--no-verify\`, \`--amend\`, \`git add -A\`, or \`git add .\`.
 - Commit messages carry no \`Co-Authored-By\` or tool-attribution trailers.

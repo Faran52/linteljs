@@ -165,17 +165,20 @@ const expoDoctored = async ({ run, manager }: CaseRun, dir: string): Promise<voi
 };
 
 const gatePassed = async (caseRun: CaseRun, dirs: readonly string[]): Promise<void> => {
-  for (const dir of dirs) {
+  // The last is the root, whose scripts run every project's, or the one project added.
+  const covering = dirs.slice(-1);
+
+  for (const dir of covering) {
     await scriptRun(caseRun, 'lint:fix', dir);
+  }
+
+  for (const dir of dirs) {
     await scriptRun(caseRun, 'lint:css:fix', dir);
   }
 
   await expectUnchanged(caseRun, 'lint:fix');
 
-  // The last is the root, whose `check` runs every project's, or the one project added.
-  const checked = dirs.slice(-1);
-
-  for (const dir of checked) {
+  for (const dir of covering) {
     await caseRun.run({
       step: 'check',
       argv: [
@@ -185,10 +188,11 @@ const gatePassed = async (caseRun: CaseRun, dirs: readonly string[]): Promise<vo
       ],
       cwd: dir,
     });
+
+    await scriptRun(caseRun, 'build', dir);
   }
 
   for (const dir of dirs) {
-    await scriptRun(caseRun, 'build', dir);
     await expoDoctored(caseRun, dir);
   }
 };

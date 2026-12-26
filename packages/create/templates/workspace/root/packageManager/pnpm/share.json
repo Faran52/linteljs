@@ -1,6 +1,12 @@
 {
   "$schema": "../../../../schemas/share.schema.json",
   "scripts": {
+    "dev": "pnpm -r --parallel --no-bail --if-present run dev",
+    "build": "pnpm -r --if-present run build",
+    "test": "pnpm -r --if-present run test",
+    "lint:fix": [
+      "pnpm -r --if-present run lint:fix"
+    ],
     "check": "pnpm lint && pnpm typecheck && pnpm -r --if-present run check"
   }
 }

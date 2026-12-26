@@ -7,6 +7,12 @@
     ]
   },
   "scripts": {
+    "dev": "yarn workspaces foreach -Apiv -j unlimited --exclude linteljs-project-name-workspace run dev",
+    "build": "yarn workspaces foreach -At --exclude linteljs-project-name-workspace run build",
+    "test": "yarn workspaces foreach -A --exclude linteljs-project-name-workspace run test",
+    "lint:fix": [
+      "yarn workspaces foreach -A --exclude linteljs-project-name-workspace run lint:fix"
+    ],
     "check": "yarn lint && yarn typecheck && yarn workspaces foreach -A --exclude linteljs-project-name-workspace run check"
   }
 }

@@ -7,7 +7,9 @@
   },
   "scripts": {
     "lint": "eslint . --concurrency auto",
-    "lint:fix": "eslint . --fix --concurrency auto",
+    "lint:fix": [
+      "eslint . --fix --concurrency auto"
+    ],
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": [

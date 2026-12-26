@@ -7,6 +7,12 @@
     ]
   },
   "scripts": {
+    "dev": "bun run --parallel --no-exit-on-error --workspaces --if-present dev",
+    "build": "bun run --workspaces --if-present build",
+    "test": "bun run --workspaces --if-present test",
+    "lint:fix": [
+      "bun run --workspaces --if-present lint:fix"
+    ],
     "check": "bun run lint && bun run typecheck && bun run --workspaces --if-present check"
   }
 }

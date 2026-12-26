@@ -61,6 +61,7 @@ import {
   selectionOf,
   treeBuild,
 } from './treeBuild';
+import { rootScriptsIn } from './utils/scriptUtils';
 
 interface Manifest {
   name: string;
@@ -2252,6 +2253,49 @@ it.each(ROOT_CHECKS)('runs the root\'s check through %s', async (manager, check)
   const rootPackage = contentOf(tree, 'package.json');
 
   expect(rootPackage).toContain(`"check": "${check}"`);
+});
+
+const EXCLUDED = '--exclude demo-app-workspace run';
+const LINT_FIX = 'eslint . --fix --concurrency auto';
+
+const ROOT_SCRIPTS: [Host['packageManager'], Record<string, string>][] = [
+  ['pnpm', {
+    'dev': 'pnpm -r --parallel --no-bail --if-present run dev',
+    'build': 'pnpm -r --if-present run build',
+    'test': 'pnpm -r --if-present run test',
+    'lint:fix': `${LINT_FIX} && pnpm -r --if-present run lint:fix`,
+  }],
+  // Without `dev`: npm runs one workspace after another, so the first server would block the rest.
+  ['npm', {
+    'build': 'npm run build --workspaces --if-present',
+    'test': 'npm run test --workspaces --if-present',
+    'lint:fix': `${LINT_FIX} && npm run lint:fix --workspaces --if-present`,
+  }],
+  ['yarn', {
+    'dev': `yarn workspaces foreach -Apiv -j unlimited ${EXCLUDED} dev`,
+    'build': `yarn workspaces foreach -At ${EXCLUDED} build`,
+    'test': `yarn workspaces foreach -A ${EXCLUDED} test`,
+    'lint:fix': `${LINT_FIX} && yarn workspaces foreach -A ${EXCLUDED} lint:fix`,
+  }],
+  ['bun', {
+    'dev': 'bun run --parallel --no-exit-on-error --workspaces --if-present dev',
+    'build': 'bun run --workspaces --if-present build',
+    'test': 'bun run --workspaces --if-present test',
+    'lint:fix': `${LINT_FIX} && bun run --workspaces --if-present lint:fix`,
+  }],
+];
+
+it.each(ROOT_SCRIPTS)('runs the projects\' scripts from the root through %s', async (manager, scripts) => {
+  const tree = await managerTreeOf(manager, 'vite-react');
+  const written = rootScriptsIn(tree.writes);
+  const picked = pick(written, [
+    'dev',
+    'build',
+    'test',
+    'lint:fix',
+  ]);
+
+  expect(picked).toEqual(scripts);
 });
 
 const CI_RUNS: [Host['packageManager'], string[]][] = [

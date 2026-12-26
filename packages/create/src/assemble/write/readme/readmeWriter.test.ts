@@ -107,6 +107,10 @@ describe('readmeWriter', () => {
       '| what | command |',
       '| --- | --- |',
       '| full gate | `pnpm check` |',
+      '| dev servers, all at once | `pnpm dev` |',
+      '| lint with fixes | `pnpm lint:fix` |',
+      '| test | `pnpm test` |',
+      '| build | `pnpm build` |',
       '',
       '`check` runs `pnpm lint && pnpm build`. It passes on a new project, and coverage thresholds are 100%.',
       '`package.json` lists every other script.',
@@ -186,10 +190,18 @@ describe('readmeWriter', () => {
       '| lint | `pnpm --filter core lint:fix`, then `pnpm --filter core lint` |',
       '| build | `pnpm --filter core build` |\n\n## Where the standard lives',
     ].join('\n');
+    const rootRows = [
+      '| full gate | `pnpm check` |',
+      '| lint with fixes | `pnpm lint:fix` |',
+      '| build | `pnpm build` |',
+      '',
+      ROOT_NOTE,
+    ].join('\n');
 
     expect(readme).toContain(rows);
 
-    expect(readme).toContain(`| full gate | \`pnpm check\` |\n\n${ROOT_NOTE}`);
+    expect(readme).toContain(rootRows);
+
     expect(readme).toContain('`eslint --fix` and a typecheck');
   });
 
@@ -261,7 +273,7 @@ describe('readmeWriter on several projects', () => {
     expect(readme).toContain('## Commands\n\n| what | command |\n| --- | --- |\n| full gate | `pnpm check` |\n\n');
     expect(readme).toContain('`check` runs `root check`.');
     expect(readme).toContain('It passes on a new project.\n');
-    expect(readme).toContain('every project\'s `check`.\n\n### mobile\n\nReact Native (Expo), in `apps/mobile/`.');
+    expect(readme).toContain(`${ROOT_NOTE}\n\n### mobile\n\nReact Native (Expo), in \`apps/mobile/\`.`);
     expect(readme).toContain('### core\n\nTypeScript package, no framework, in `packages/core/`.');
     expect(readme).toContain('## Native builds\n\nIn `apps/mobile/` or `apps/tablet/`, `pnpm ios` and');
     expect(readme).toContain('`eslint --fix`, `stylelint --fix` and a typecheck');

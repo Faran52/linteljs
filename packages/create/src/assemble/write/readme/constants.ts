@@ -32,8 +32,17 @@ export const SCRIPT_ROWS: readonly (readonly [string, string])[] = [
   ['build', 'build'],
 ];
 
+// The root's own rows past the gate, and the script each needs there.
+export const ROOT_ROWS: readonly (readonly [string, string])[] = [
+  ['dev servers, all at once', 'dev'],
+  ['lint with fixes', 'lint:fix'],
+  ['test', 'test'],
+  ['build', 'build'],
+];
+
 export const ROOT_NOTE = `At the root, \`lint\` and \`typecheck\` cover the root's own files, and \`check\` runs them,
-then every project's \`check\`.`;
+then every project's \`check\`. \`lint:fix\` covers the root's own files, then every project's. The other commands above
+run in each project that has the script.`;
 
 export const NATIVE_BUILDS = `{from}\`{run} ios\` and \`{run} android\` open the app in Expo Go.
 A development build compiles the native project instead: \`{exec} expo run:ios\` or \`{exec} expo run:android\`.

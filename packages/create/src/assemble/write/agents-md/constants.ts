@@ -36,7 +36,7 @@ export const INSTRUCTIONS: readonly Instruction[] = [
     text: '- Never edit a file whose first line marks it generated.',
   },
   {
-    text: '- Run `{run} lint:fix`, not lint without fixes.',
+    text: '- Run `{run} lint:fix`, not lint without fixes. At the root it covers every project too.',
     script: 'lint:fix',
   },
   {

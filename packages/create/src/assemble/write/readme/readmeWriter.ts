@@ -18,6 +18,7 @@ import {
   LINT_CONFIG,
   NATIVE_BUILDS,
   ROOT_NOTE,
+  ROOT_ROWS,
   RULES,
   SCRIPT_ROWS,
   SYNC_ALONE,
@@ -47,14 +48,23 @@ const rowOf = (what: string, command: string): string => {
   return `| ${what} | ${command} |`;
 };
 
-const projectRowsOf = (scripts: Scripts, commandOf: CommandOf): string[] => {
-  const rows = SCRIPT_ROWS
+// A row for each script there is.
+const presentRowsOf = (
+  listed: readonly (readonly [string, string])[],
+  scripts: Scripts,
+  commandOf: CommandOf,
+): string[] => {
+  return listed
     .filter(([, script]) => {
       return Object.hasOwn(scripts, script);
     })
     .map(([what, script]) => {
       return rowOf(what, `\`${commandOf(script)}\``);
     });
+};
+
+const projectRowsOf = (scripts: Scripts, commandOf: CommandOf): string[] => {
+  const rows = presentRowsOf(SCRIPT_ROWS, scripts, commandOf);
   const dev = DEV_SCRIPTS
     .filter((script) => {
       return Object.hasOwn(scripts, script);
@@ -128,8 +138,13 @@ const chainOf = ({ scripts, projects }: ReadmeFacts): string[] => {
 };
 
 const commandsOf = (facts: ReadmeFacts): string[] => {
-  const { manager, projects } = facts;
-  const gate = gateRowOf(manager);
+  const {
+    manager,
+    scripts,
+    projects,
+  } = facts;
+  const others = presentRowsOf(ROOT_ROWS, scripts, runOf(manager));
+  const rows = [gateRowOf(manager), ...others];
   const chain = chainOf(facts);
   const sections = projects
     .map((project) => {
@@ -137,7 +152,7 @@ const commandsOf = (facts: ReadmeFacts): string[] => {
     });
   const commands = [
     '## Commands',
-    tableOf([gate]),
+    tableOf(rows),
     ...chain,
     ROOT_NOTE,
     ...sections,
