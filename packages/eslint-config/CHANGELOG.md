@@ -101,11 +101,12 @@ when a version's change lives in a sibling it is described there instead:
     or `vite-crx`, each with its UI rules: `next` brings `react`'s, `nuxt` `vue`'s, `sveltekit` `svelte`'s, `analog`
     `angular`'s, and `expo` `reactNative()` alone.
   - `islands`: the UI frameworks an `astro` project hosts (several) or a `vite-crx` one (one, not `angular`); any other
-    `framework` throws.
+    `framework` throws, and so does `react` beside `solid`, whose layers ask for opposite code.
   - `testing` (`vitest` | `jest`), `e2e` (`playwright`), `stories` (`storybook`), `router` (`tanstack-router`),
     `data` (`tanstack-query`), `styling` (`tailwind` | `stylex`), and `tailwind: { entryPoint }` beside
     `styling: 'tailwind'`.
-  - `typescript` is on unless set to `false`; `html` is off unless set to `true`.
+  - `typescript` is on unless set to `false`; `html` is off unless set to `true`, which throws with
+    Angular, whose layer lints every `.html`.
 
   The configs after the options are appended last. A misspelt option or value throws and names the closest one
   (`unknown option 'framwork'. Did you mean 'framework'?`). An option whose optional peer is missing throws with
