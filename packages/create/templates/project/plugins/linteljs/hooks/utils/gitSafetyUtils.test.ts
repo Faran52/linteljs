@@ -473,6 +473,18 @@ const DENIED: CommandProbe[] = [
     label: 'git stash $(date)',
     command: 'git stash $(date)',
   },
+  {
+    label: 'add :.',
+    command: 'git add :.',
+  },
+  {
+    label: 'add with only an exclusion after other magic',
+    command: 'git add ":(top,exclude)src"',
+  },
+  {
+    label: 'add with only an exclusion before other magic',
+    command: 'git add ":(exclude,icase)src"',
+  },
 ];
 
 const UNREADABLE_COMMANDS: CommandProbe[] = [
@@ -575,6 +587,18 @@ const UNREADABLE_COMMANDS: CommandProbe[] = [
   {
     label: 'FOO=$(a) git push $(b)',
     command: 'FOO=$(a) git push $(b)',
+  },
+  {
+    label: 'a substitution after a message',
+    command: 'git commit -m x "$(a)"',
+  },
+  {
+    label: 'a substitution after a joined message',
+    command: 'git commit --message=x "$(a)"',
+  },
+  {
+    label: 'a substitution after a path ending like a message option',
+    command: 'git commit src/date-form "$(a)"',
   },
 ];
 
@@ -879,6 +903,54 @@ const CLEARED: CommandProbe[] = [
     label: 'git config user.name x',
     command: 'git config user.name x',
   },
+  {
+    label: 'add of names with a colon',
+    command: 'git add "*:*"',
+  },
+  {
+    label: 'add of a path after an empty magic',
+    command: 'git add :src',
+  },
+  {
+    label: 'add of a path with exclusion magic inside',
+    command: 'git add "src/a:!b.ts"',
+  },
+  {
+    label: 'a program whose path reads as an assignment',
+    command: 'nohup A=core.hooksPath/export',
+  },
+  {
+    label: 'reading core.hooksPath from a file ending in set',
+    command: 'git config -f preset core.hooksPath',
+  },
+  {
+    label: 'reading core.hooksPath from a file starting with set',
+    command: 'git config -f settings core.hooksPath',
+  },
+  {
+    label: 'a commit message naming core.hooksPath',
+    command: 'git commit -m "docs: name core.hooksPath" README.md',
+  },
+  {
+    label: 'a quoted stash in what bisect runs',
+    command: 'git bisect run sh -c "echo \'legit; git stash\'"',
+  },
+  {
+    label: 'rebase onto a branch with an option inside its name',
+    command: 'git rebase "fix-max\'s-bug"',
+  },
+  {
+    label: 'rebase --exec before a branch with a quote',
+    command: 'git rebase -x "pnpm test" "it\'s-done"',
+  },
+  {
+    label: 'another program given what rebase would run',
+    command: 'echo rebase -x "git stash"',
+  },
+  {
+    label: 'rebase with an option that only starts like --exec',
+    command: 'git rebase "--execute=it\'s"',
+  },
 ];
 
 const POWERSHELL_DENIED: CommandProbe[] = [
@@ -1005,6 +1077,10 @@ const POWERSHELL_DENIED: CommandProbe[] = [
   {
     label: 'if ($x) { git stash }',
     command: 'if ($x) { git stash }',
+  },
+  {
+    label: 'ni env:HUSKY',
+    command: 'ni env:HUSKY 0',
   },
 ];
 
@@ -1136,6 +1212,26 @@ const POWERSHELL_CLEARED: CommandProbe[] = [
     label: '(git status).Length',
     command: '(git status).Length',
   },
+  {
+    label: 'a printed variable',
+    command: 'echo "$env:KEY=core.hooksPath"',
+  },
+  {
+    label: 'a file stream named HUSKY',
+    command: 'Set-Content .env:HUSKY 0',
+  },
+  {
+    label: 'a variable starting with HUSKY',
+    command: 'Set-Item env:HUSKY_LEVEL 0',
+  },
+  {
+    label: 'Set-Item env:HUSKY 10',
+    command: 'Set-Item env:HUSKY 10',
+  },
+  {
+    label: 'Set-Item env:HUSKY 01',
+    command: 'Set-Item env:HUSKY 01',
+  },
 ];
 
 describe('gitSafetyReason', () => {
@@ -1151,6 +1247,47 @@ describe('gitSafetyReason', () => {
 
   it.each(CLEARED)('clears $label', ({ command }) => {
     const reply = gitSafetyReason(command, 'bash');
+    expect(reply).toBeUndefined();
+  });
+
+  it.each([
+    'blame',
+    'branch',
+    'cat-file',
+    'check-ignore',
+    'checkout',
+    'cherry',
+    'cherry-pick',
+    'clone',
+    'describe',
+    'diff',
+    'diff-index',
+    'diff-tree',
+    'fetch',
+    'for-each-ref',
+    'grep',
+    'log',
+    'ls-files',
+    'ls-remote',
+    'ls-tree',
+    'merge-base',
+    'mv',
+    'name-rev',
+    'range-diff',
+    'restore',
+    'rev-list',
+    'rev-parse',
+    'revert',
+    'rm',
+    'shortlog',
+    'show',
+    'show-ref',
+    'status',
+    'switch',
+    'tag',
+    'worktree',
+  ])('clears a computed operand after git %s, which has no banned form', (subcommand) => {
+    const reply = gitSafetyReason(`git ${subcommand} "$(a)"`, 'bash');
     expect(reply).toBeUndefined();
   });
 

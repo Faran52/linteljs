@@ -114,8 +114,8 @@ const hasShortNoVerify = (options: string[]): boolean => {
 // `-m <message>`, alone or ending a cluster such as `-am`, and `-F <file>`.
 const MESSAGE_OPTION = /^(?:-[^-CFcmt]*[Fm]|--message|--file)$/u;
 
-const takesMessage = (option: string | undefined): boolean => {
-  return option !== undefined && MESSAGE_OPTION.test(option);
+const takesMessage = (option: string): boolean => {
+  return MESSAGE_OPTION.test(option);
 };
 
 const JOINED_MESSAGE = /^(?:-[Fm]|--message=|--file=)/u;
@@ -144,8 +144,10 @@ const isComputed = (token: string | undefined): boolean => {
 const hasComputedOperand = (operands: string[]): boolean => {
   return operands
     .some((operand, index) => {
+      const before = operands.slice(index - 1, index);
+
       return isComputed(operand)
-        && !takesMessage(operands[index - 1])
+        && !before.some(takesMessage)
         && !JOINED_MESSAGE.test(operand);
     });
 };
@@ -280,23 +282,21 @@ const COMMAND_AFTER = new Map<string | undefined, string>([
   ['submodule', 'foreach'],
 ]);
 
-const REBASE_EXEC = /^(?:-[a-wyz]*x|--exec(?:=|$))(.*)$/su;
+const REBASE_EXEC = /^(?:-[a-wyz]*x|--exec(?:=|$))/u;
 
 // The shell commands git runs itself: `rebase --exec`, `bisect run` and `submodule foreach`.
 const commandsRunBy = ({ subcommand, operands }: GitCall): string[] => {
   if (subcommand === 'rebase') {
-    return operands
-      .flatMap((operand, index) => {
-        const joined = REBASE_EXEC
-          .exec(operand)
-          ?.slice(1);
-        const separate = operands.slice(index + 1, index + 2);
+    const entries = [...operands.entries()];
 
-        if (joined === undefined) {
-          return [];
-        }
+    return entries
+      .filter(([, operand]) => {
+        return REBASE_EXEC.test(operand);
+      })
+      .flatMap(([index, operand]) => {
+        const joined = operand.replace(REBASE_EXEC, '');
 
-        return joined.includes('') ? separate : joined;
+        return joined === '' ? operands.slice(index + 1, index + 2) : joined;
       });
   }
 
@@ -306,14 +306,9 @@ const commandsRunBy = ({ subcommand, operands }: GitCall): string[] => {
       return operand === after;
     });
   const words = operands
-    .slice(start + 1)
-    .filter((word) => {
-      return word !== '--recursive';
+    .filter((word, index) => {
+      return start !== -1 && index > start && word !== '--recursive';
     });
-
-  if (start === -1) {
-    return [];
-  }
 
   const line = words
     .map(quoted)
