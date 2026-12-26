@@ -1,4 +1,5 @@
 import { ruleIdsFor } from '@mocks/lintText';
+import { shellFolderNaming } from '@mocks/shellNaming';
 import {
   describe,
   expect,
@@ -99,5 +100,158 @@ describe('base: check-file', () => {
 
     expect(ruleIds).not.toContain('check-file/filename-naming-convention');
     expect(ruleIds).not.toContain('check-file/folder-naming-convention');
+  });
+});
+
+const refusedFolders = async (shell: string, folders: string[]): Promise<string[]> => {
+  const folderNaming = await shellFolderNaming(shell);
+  const config = base({ folderNaming });
+  const refused: string[] = [];
+
+  for (const folder of folders) {
+    const ruleIds = await ruleIdsFor(config, SOURCE, `${folder}/card.ts`);
+
+    if (ruleIds.includes('check-file/folder-naming-convention')) {
+      refused.push(folder);
+    }
+  }
+
+  return refused;
+};
+
+const BRACKETED = [
+  '(group)',
+  '[id]',
+  '[...rest]',
+  '[[slug]]',
+];
+
+// The names each router's own docs give a folder.
+const ROUTE_FOLDERS: [string, string, string[]][] = [
+  [
+    'vite-react',
+    'src/routes',
+    [
+      '$postId',
+      '_authenticated',
+      '_pathlessLayout',
+      '-components',
+      '(app)',
+      '{-$category}',
+      'storage-{$postId}',
+      'v{-$version}',
+      'posts_',
+      'script[.]js',
+    ],
+  ],
+  [
+    'next',
+    'src/app',
+    [
+      ...BRACKETED,
+      '[[...slug]]',
+      '@modal',
+      '@teamMembers',
+      '_components',
+      '_folderName',
+      '%5Fprivate',
+      '(.)photo',
+      '(..)photo',
+      '(..)(..)photo',
+      '(...)photo',
+      '(.)[photoId]',
+    ],
+  ],
+  [
+    'sveltekit',
+    'src/routes',
+    [
+      ...BRACKETED,
+      '[id=integer]',
+      '[[lang=locale]]',
+      'foo-[c]',
+      '[a]-[b]',
+      '[x+3a]-[x+29]',
+      '[x+2e]well-known',
+    ],
+  ],
+  [
+    'nuxt',
+    'src/pages',
+    [
+      ...BRACKETED,
+      'users-[group]',
+    ],
+  ],
+  [
+    'expo',
+    'src/app',
+    [
+      '(tabs)',
+      '(home,search)',
+      '[userId]',
+      '[...rest]',
+    ],
+  ],
+  [
+    'astro',
+    'src/pages',
+    [
+      '[lang]',
+      '[...path]',
+      '[lang]-[version]',
+      '_hidden-directory',
+      'pt-br',
+      'zh-CN',
+    ],
+  ],
+];
+
+describe('the folder names of the shells', () => {
+  it.each(ROUTE_FOLDERS)('accepts in %s what its router names a folder in %s', async (shell, routes, names) => {
+    const folders = names
+      .flatMap((name) => {
+        const placed = [`${routes}/${name}`, `${routes}/shop/${name}/cart`];
+
+        return placed;
+      });
+    const refused = await refusedFolders(shell, folders);
+
+    expect(refused).toEqual([]);
+  });
+
+  it.each(ROUTE_FOLDERS)('holds every other folder of %s to kebab-case, %s included', async (shell, routes) => {
+    const folders = [
+      `${routes}/userProfile`,
+      `${routes}/shop/UserProfile`,
+      'src/lib/userProfile',
+      'src/Lib',
+      'src/lib/_private',
+      'src/lib/@slot',
+      'src/lib/$id',
+      'src/lib/-ignored',
+      'src/lib/zh-CN',
+      'src/lib/foo-[c]',
+      'src/lib/(.)photo',
+    ];
+    const refused = await refusedFolders(shell, folders);
+
+    expect(refused).toEqual(folders);
+  });
+
+  it.each([
+    'angular-cli',
+    'typescript',
+    'vite-crx',
+    'vite-solid',
+    'vite-vue',
+  ])('holds %s, which routes by no folder, to kebab-case', async (shell) => {
+    const refused = await refusedFolders(shell, [
+      'src/pages/home',
+      'src/pages/_home',
+      'src/routes/$id',
+    ]);
+
+    expect(refused).toEqual(['src/pages/_home', 'src/routes/$id']);
   });
 });

@@ -537,6 +537,11 @@ Each shell's `naming` and `folderNaming` sit under `eslint` in its `share.json`.
 - **Angular is one kebab-case key, declarations and `utils/` aside.**
 - **Router folder segments are granted only where a file-based router exists or is plausible**: every target but
   Vue, Angular, the extension and the library.
+- **The routes folder takes the names its router documents, and no other folder does**: `$id`, `_layout` and `-ignored`
+  under TanStack Router's `src/routes`, `@slot`, `_private` and `(..)photo` under Next's `src/app`, `users-[group]` in
+  Nuxt and SvelteKit, `_draft` and a locale such as `zh-CN` under Astro's `src/pages`. `check-file` applies every key
+  that matches, so the other folders are a key of their own, `src/!(app)/**/`. A pattern stays within the 120 columns
+  a project lints its own `eslint.config.ts` to.
 
 ## Answers
 
