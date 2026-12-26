@@ -23,7 +23,8 @@ export interface BannedScan {
   extensions: string[];
 }
 
-const NARROWING_GUARD = /:\s*unknown\b[^)]*\)\s*:\s*\w+\s+is\s/;
+// Up to the `)` that closes its own list, which may hold a function type, so nothing past the signature counts.
+const NARROWING_GUARD = /:\s*unknown\b[^()]*(?:\([^()]*\)[^()]*)*\)\s*:\s*(?:asserts\s+)?\w+\s+is\s/;
 const PARSED_JSON = /:\s*unknown\s*=\s*JSON\.parse\(/;
 const DYNAMIC_IMPORT = /:\s*unknown\s*=\s*await import\(/;
 
@@ -143,11 +144,44 @@ const blankSpan = (match: string): string => {
   return match.replace(/[^\n]/g, ' ');
 };
 
-// One pass, so whichever opens first owns the span and unmatched prose backticks cannot span the file.
-const MULTILINE_SPAN = /\/\*[\s\S]*?\*\/|`(?:\\[\s\S]|[^`\\])*`/g;
+const PLAIN_TEMPLATE = '`(?:\\\\[\\s\\S]|[^`\\\\])*`';
 
+const BRACE_DEPTH = 3;
+
+// What an expression holds: templates of its own, and nested braces.
+const expressionOf = (depth: number): string => {
+  const braced = depth === 0 ? '' : `|\\{${expressionOf(depth - 1)}\\}`;
+
+  return `(?:[^{}\`]|${PLAIN_TEMPLATE}${braced})*`;
+};
+
+const EXPRESSION = String.raw`\$\{${expressionOf(BRACE_DEPTH)}\}`;
+
+const TEMPLATE = `\`(?:\\\\[\\s\\S]|[^\`\\\\$]|\\$(?!\\{)|${EXPRESSION})*\``;
+
+// One pass, so whichever opens first owns the span and unmatched prose backticks cannot span the file. A template
+// whose expressions nest deeper than read here is one plain span.
+const MULTILINE_SPAN = new RegExp(String.raw`/\*[\s\S]*?\*/|${TEMPLATE}|${PLAIN_TEMPLATE}`, 'g');
+
+const TEMPLATE_PART = new RegExp(String.raw`\\[\s\S]|(${EXPRESSION})|[^\n]`, 'g');
+
+// A template's text is blanked and its expressions are code, so they are read as the rest of the file is.
 const blankMultilineSpans = (content: string): string => {
-  return content.replace(MULTILINE_SPAN, blankSpan);
+  return content
+    .replace(MULTILINE_SPAN, (span) => {
+      return span.startsWith('/*')
+        ? blankSpan(span)
+        : span
+            .replace(TEMPLATE_PART, (part, expression?: string) => {
+              if (expression === undefined) {
+                return blankSpan(part);
+              }
+
+              const body = expression.slice(1);
+
+              return ` ${blankMultilineSpans(body)}`;
+            });
+    });
 };
 
 // A block directive sits on its comment's first line, so only that line is kept for the comment patterns.
@@ -209,30 +243,43 @@ const filesUnder = (path: string, extensions: string[]): string[] => {
     });
 };
 
+// An allowed shape starts on the line of the hit and may end on a later one, as a wrapped signature does.
+const isAllowed = ({ allowed }: BannedPattern, lines: string[], length: number): boolean => {
+  const text = lines.join('\n');
+
+  return allowed
+    ?.some((shape) => {
+      const index = text.search(shape);
+
+      return index !== -1 && index < length;
+    }) === true;
+};
+
 const hitsIn = (content: string, sfc: boolean, patterns: BannedPattern[]): string[] => {
   const scripts = sfc ? scriptBlocksOnly(content) : content;
   const code = blankMultilineSpans(scripts);
   const comments = keepBlockCommentHeads(scripts);
   const hits: string[] = [];
-  // Every view keeps the content's offsets, so one line's span reads the same line in each.
-  let start = 0;
+  const scrubbed = code
+    .split('\n')
+    .map(stripStringsAndComments);
+  const commented = comments
+    .split('\n')
+    .map(stripStrings);
 
   for (const [index, line] of content
     .split('\n')
     .entries()) {
-    const end = start + line.length;
-    const scrubbed = stripStringsAndComments(code.slice(start, end));
-    const withComments = stripStrings(comments.slice(start, end));
-
-    start = end + 1;
-
     const match = patterns
       .find((pattern) => {
-        const subject = pattern.inComments === true ? withComments : scrubbed;
+        const lines = pattern.inComments === true ? commented : scrubbed;
 
-        return pattern.re.test(subject) && !pattern.allowed
-          ?.some((shape) => {
-            return shape.test(subject);
+        const rest = lines.slice(index);
+
+        return rest
+          .slice(0, 1)
+          .some((subject) => {
+            return pattern.re.test(subject) && !isAllowed(pattern, rest, subject.length);
           });
       });
 

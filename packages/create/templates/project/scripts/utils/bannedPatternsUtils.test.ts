@@ -95,6 +95,17 @@ describe('the carve-out the rule file grants', () => {
     ['a caught value named cause', 'const codeOf = (cause: unknown): string => {\n  return String(cause);\n};\n'],
     ['a caught value in a promise chain', 'run().catch((err: unknown) => {\n  report(err);\n});\n'],
     ['a caught value in an async promise chain', 'run().catch(async (e: unknown) => {\n  await report(e);\n});\n'],
+    ['an asserting guard', 'function assertTarget(value: unknown): asserts value is Target {\n}\n'],
+    ['a guard with one parameter per line', 'const isTarget = (\n  value: unknown,\n): value is Target => {\n'],
+    [
+      'a wrapped guard with parameters after the value',
+      'const isTarget = (\n  value: unknown, // any\n  name: string,\n): value is Target => {\n',
+    ],
+    [
+      'a wrapped guard that takes a guard',
+      'const all = <T>(\n  value: unknown,\n  is: (item: unknown) => item is T,\n): value is T[] => {\n',
+    ],
+    ['a wrapped asserting guard', 'function assertTarget(\n  value: unknown,\n): asserts value is Target {\n}\n'],
     ['a labelled tuple element', 'const emit = defineEmits<{\n  change: [value: string];\n}>();\n'],
     ['a named tuple type', 'type Pair = [first: string, second: number];\n'],
   ])('allows %s', async (_label, source) => {
@@ -111,6 +122,11 @@ describe('the carve-out the rule file grants', () => {
     ['a callback answering a boolean', 'const f = (run: (value: unknown) => boolean): void => {\n'],
     ['a predicate on another name', 'const f = (run: (value: unknown) => other is T): void => {\n'],
     ['a second parameter beside it', 'const f = (error: unknown, name: string): string => {\n  return name;\n};\n'],
+    ['an assertion that names no type', 'function assert(value: unknown): asserts value {\n}\n'],
+    ['a wrapped parameter of no guard', 'const f = (\n  value: unknown,\n): boolean => {\n'],
+    ['a binding above a guard', 'let value: unknown;\nconst isA = (value: string): value is A => {\n'],
+    ['a member above a guard', 'type A = { a: unknown }\nconst isA = (value: string): value is A => {\n'],
+    ['a parameter above a guard', 'type F = (a: unknown) => void\nconst isA = (value: A | B): value is A => {\n'],
     ['a parameter named for anything else', 'const f = (value: unknown): string => {\n  return String(value);\n};\n'],
     ['a caught value in a wider list', 'const f = (name: string, error: unknown): string => {\n  return name;\n};\n'],
   ])('still blocks %s', async (_label, source) => {
@@ -340,6 +356,59 @@ describe('block comments', () => {
 
   it('reads a directive only on the first line of a block comment', async () => {
     const actual = await check('/**\n// eslint-disable-next-line\n */\nconst value = 1;\n');
+    expect(actual).toBe('');
+  });
+
+  it.each([
+    [
+      'one line',
+      'const a = `x ${input as unknown as string} y`;\n',
+      1,
+    ],
+    [
+      'a wrapped expression',
+      'const a = `x ${\n  input as unknown as string\n}`;\n',
+      2,
+    ],
+    [
+      'a block',
+      'const a = `${list.map((x) => { return x as unknown as A; })}`;\n',
+      1,
+    ],
+    [
+      'a nested block',
+      'const a = `${f(() => { return { a: x as unknown as A }; })}`;\n',
+      1,
+    ],
+    [
+      'a template inside the expression',
+      'const a = `x ${b ? `y ${c}` : (z as unknown as A)} w`;\n',
+      1,
+    ],
+    [
+      'an expression of that template',
+      'const a = `x ${b ? `y ${z as unknown as A}` : ""} w`;\n',
+      1,
+    ],
+    [
+      'a second expression',
+      'const a = `$ ${b} $${z as unknown as A}`;\n',
+      1,
+    ],
+  ])('reads the expression of a template literal on %s', async (_label, source, line) => {
+    const actual = await check(source);
+    expect(actual).toContain(`\n  ${String(line)}: `);
+    expect(actual).toContain('[as unknown as]');
+  });
+
+  it.each([
+    ['its text beside an expression', 'const a = `${b} as unknown as ${c}`;\n'],
+    ['an escaped expression', 'const a = `\\${b as unknown as c}`;\n'],
+    ['the text of a template inside an expression', 'const a = `x ${b ? `as unknown as ${c}` : d} as never`;\n'],
+    ['a string inside an expression', 'const a = `${f("as unknown as")}`;\n'],
+    ['a comment inside an expression', 'const a = `${/* as unknown as */ b}`;\n'],
+  ])('says nothing about %s in a template literal', async (_label, source) => {
+    const actual = await check(source);
     expect(actual).toBe('');
   });
 
