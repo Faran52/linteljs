@@ -15,6 +15,7 @@ import { type MainDeps, type Prompter } from '../types';
 import { missingNoticesOf } from '../utils/missingNoticeUtils';
 import { staged } from '../utils/stageUtils';
 
+import { agentsImportNoticesOf } from './utils/agentsNoticeUtils';
 import { manifestNoticesOf } from './utils/manifestNoticeUtils';
 import { pinNoticesOf } from './utils/pinNoticeUtils';
 import { releaseAgeNoticesOf } from './utils/releaseAgeUtils';
@@ -75,6 +76,7 @@ const wholeOutline = async (tree: Tree, world: World, root: string): Promise<Out
     notices: [
       ...pinned,
       ...manifest,
+      ...agentsImportNoticesOf(tree, world),
       ...releaseAge,
     ],
   };

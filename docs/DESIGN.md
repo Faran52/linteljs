@@ -1030,7 +1030,8 @@ does, which typescript-eslint refuses. It refuses 6.1 too, but none is published
   `<!-- linteljs:end -->`, and appends the block to a file with neither marker. One marker alone, the two reversed or
   a repeat is refused, since where the user's text starts would be a guess.
 - **`CLAUDE.md` is written once**, as `@AGENTS.md`, and is the user's from then on. It is deleted only while it says
-  nothing else, by the run that deletes the `AGENTS.md` beside it.
+  nothing else, by the run that deletes the `AGENTS.md` beside it. One the directory had is kept, and `create` names the
+  line that imports `AGENTS.md` where it lacks one.
 - **The `@linteljs/*` versions missing or behind** are shown, then a y/N. A non-version range like `workspace:*` or
   `catalog:` never moves; a lint peer a project lacks is written as its version, since the catalog may
   lack it too.

@@ -170,7 +170,7 @@ when a version's change lives in a sibling it is described there instead:
 - `AGENTS.md` is written for every agent choice, at the root and in each project, as a block between
   `<!-- linteljs:begin -->` and `<!-- linteljs:end -->`. Text outside the two markers is yours and survives a sync; a
   file with only one of them is refused. Claude Code gets a `CLAUDE.md` beside each that says `@AGENTS.md`, written
-  once.
+  once. One the directory already had is kept, and `create` says which line to add where it does not import `AGENTS.md`.
 - Each rule is written for the agents chosen, as `.github/instructions/linteljs-<rule>.instructions.md` for Copilot,
   `.cursor/rules/linteljs-<rule>.mdc` for Cursor and `.agents/rules/linteljs-<rule>.md` for Antigravity, scoped to the
   files it applies to. Cursor's name the reference to read, the others hold the rule whole.

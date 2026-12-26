@@ -234,6 +234,28 @@ it('lists what it replaces in a package.json the directory had', async () => {
   );
 });
 
+it('names the line a CLAUDE.md the directory had lacks, and keeps the file', async () => {
+  const path = join(root, 'CLAUDE.md');
+
+  await writeFile(path, CHANGED);
+
+  const deps = depsOf();
+  const answered: Answered = {
+    target: 'vite-react',
+    agents: ['claude-code'],
+  };
+
+  await projectRun(runOf([{ answered }]), deps);
+
+  const said = noticesOf(deps);
+  const kept = await readFile(path, 'utf8');
+
+  expect(said).toContain('CLAUDE.md is yours and stays as it is, so Claude Code does not read the AGENTS.md beside it. '
+    + 'Add the line @AGENTS.md to it.');
+
+  expect(kept).toBe(CHANGED);
+});
+
 it('moves the TypeScript pins the directory had, and names them once', async () => {
   const path = join(root, 'package.json');
   const settingsPath = join(root, 'pnpm-workspace.yaml');
