@@ -177,8 +177,9 @@ one set of agent files, each for every project. Its `package.json` runs the proj
 
 - `build`, `test` and `check` run in each project that has the script. `check` covers the root's own files first.
 - `lint:fix` covers the root's own files, then every project's. `lint` and `typecheck` cover the root's alone.
-- `dev` starts every project's `dev` at once under pnpm, Yarn and Bun. npm runs one project after another, so there the
-  root has no `dev`: start each with `npm run dev -w <name>`. Expo's server is its own `start`, which no root script runs.
+- `dev` starts every project's `dev` at once, and one that fails leaves the others running. npm has no way to run
+  projects side by side, so there it is `scripts/startProjects.ts`, which has no dependency. Expo's server is its own
+  `start`, which no root script runs.
 
 ## Updates
 

@@ -114,7 +114,7 @@ const config = [
     ],
     naming: {
       'packages/*/src/**/*.ts': 'CAMEL_CASE',
-      'packages/create/templates/project/{scripts,plugins}/**/*.ts': 'CAMEL_CASE',
+      'packages/create/templates/project/{scripts,plugins,packageManager}/**/*.ts': 'CAMEL_CASE',
       // docs/DESIGN.md: `'**/utils/*.ts': '*Utils'`
       '**/utils/*.ts': '*Utils',
     },

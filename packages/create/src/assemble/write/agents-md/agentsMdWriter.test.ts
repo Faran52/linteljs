@@ -8,7 +8,11 @@ import { type RuleProject } from '../utils/ruleGroupUtils';
 
 import { type AgentsMdFacts, agentsMdWriter } from './agentsMdWriter';
 
-const SCRIPTS = ['check', 'lint:fix'];
+const SCRIPTS = [
+  'check',
+  'lint:fix',
+  'dev',
+];
 
 const WEB: RuleProject = {
   name: 'web',
@@ -61,6 +65,7 @@ describe('agentsMdWriter', () => {
   Leading \`NAME=value\` assignments are fine.
 - Never edit a file whose first line marks it generated.
 - Run \`npm run lint:fix\`, not lint without fixes. At the root it covers every project too.
+- \`npm run dev\` at the root starts every project's dev server, and runs until it is stopped.
 - Comments are minimal: a short why, or none. Never restate the code; no comments in tests.
 - Never use \`git stash\`, \`git reset\`, \`--no-verify\`, \`--amend\`, \`git add -A\`, or \`git add .\`.
 - Commit messages carry no \`Co-Authored-By\` or tool-attribution trailers.
@@ -97,6 +102,7 @@ Each has its own \`AGENTS.md\` naming its rule files.
   it.each([
     ['check', ['lint:fix']],
     ['lint:fix', ['check']],
+    ['dev', ['check']],
   ])('names no %s where the package.json has none', (script, scripts) => {
     const content = contentOf({
       ...FACTS,

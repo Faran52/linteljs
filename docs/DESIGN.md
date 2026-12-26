@@ -927,7 +927,9 @@ moved under its directory, so nothing that writes a file knows where it lands.
 - **The root's `dev` starts every server at once.** pnpm's `-r` alone and Bun's `--filter` start a project only once those
   it depends on have ended, which a server never does, so both run with `--parallel`. By default either stops every
   server when one fails, hence `--no-bail` and `--no-exit-on-error`. npm runs its workspaces one after another and has
-  no option for more, so under npm the root has no `dev`.
+  no option for more, so there `dev` is a shipped script, `scripts/startProjects.ts`. Each project runs in its own
+  process group, and a stop goes to the group, or on Windows to the tree through `taskkill`; one still up five seconds
+  later is killed. It reads the root `package.json`'s own globs, so a project added by hand starts too.
 - **The root has no `start`.** It is Expo's dev server, and the production server of Next and of React Router's
   framework mode, which needs a build first.
 - **A `create` over a workspace is refused**, told by its `linteljs.config.json`: the answers of that run would replace

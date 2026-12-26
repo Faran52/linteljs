@@ -2267,8 +2267,8 @@ const ROOT_SCRIPTS: [Host['packageManager'], Record<string, string>][] = [
     'test': 'pnpm -r --if-present run test',
     'lint:fix': `${LINT_FIX} && pnpm -r --if-present run lint:fix`,
   }],
-  // Without `dev`: npm runs one workspace after another, so the first server would block the rest.
   ['npm', {
+    'dev': 'node scripts/startProjects.ts',
     'build': 'npm run build --workspaces --if-present',
     'test': 'npm run test --workspaces --if-present',
     'lint:fix': `${LINT_FIX} && npm run lint:fix --workspaces --if-present`,
@@ -2298,6 +2298,22 @@ it.each(ROOT_SCRIPTS)('runs the projects\' scripts from the root through %s', as
   ]);
 
   expect(picked).toEqual(scripts);
+});
+
+it.each(ROOT_SCRIPTS)('ships the script that starts every project where %s needs it', async (manager) => {
+  const tree = await managerTreeOf(manager, 'vite-react');
+  const paths = tree.writes
+    .map(({ path }) => {
+      return path;
+    })
+    .filter((path) => {
+      return path.includes('startProjects');
+    });
+  const shipped = manager === 'npm'
+    ? ['scripts/startProjects.ts', 'scripts/utils/startProjectsUtils.ts']
+    : [];
+
+  expect(paths).toEqual(shipped);
 });
 
 const CI_RUNS: [Host['packageManager'], string[]][] = [

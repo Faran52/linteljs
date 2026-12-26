@@ -40,6 +40,10 @@ export const INSTRUCTIONS: readonly Instruction[] = [
     script: 'lint:fix',
   },
   {
+    text: "- `{run} dev` at the root starts every project's dev server, and runs until it is stopped.",
+    script: 'dev',
+  },
+  {
     text: `- Comments are minimal: a short why, or none. Never restate the code; no comments in tests.
 - Never use \`git stash\`, \`git reset\`, \`--no-verify\`, \`--amend\`, \`git add -A\`, or \`git add .\`.
 - Commit messages carry no \`Co-Authored-By\` or tool-attribution trailers.`,

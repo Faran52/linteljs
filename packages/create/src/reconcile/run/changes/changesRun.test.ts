@@ -224,6 +224,7 @@ describe('changesRun', () => {
     'src/config/linteljs.ts',
     'apps/web/src/config/linteljs.ts',
     'scripts/checkBannedPatterns.ts',
+    'scripts/startProjects.ts',
   ])('asks before replacing %s', (path) => {
     const changes = changesOf(path, 'new\n', 'old\n');
 

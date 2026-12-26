@@ -36,6 +36,7 @@
     "__mocks__/**/*.ts",
     "scripts/**/*.ts",
     "templates/project/scripts/**/*.ts",
+    "templates/project/packageManager/**/*.ts",
     "tsdown.config.ts",
     "vitest.config.ts"
   ]

@@ -15,6 +15,7 @@ export default defineConfig({
     include: [
       'src/**/*.test.ts',
       'templates/project/scripts/**/*.test.ts',
+      'templates/project/packageManager/**/*.test.ts',
       'templates/project/plugins/**/*.test.ts',
     ],
   },

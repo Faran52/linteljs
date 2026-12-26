@@ -42,6 +42,7 @@
     "dist",
     "templates",
     "!templates/project/scripts/**/*.test.ts",
+    "!templates/project/packageManager/**/*.test.ts",
     "!templates/project/plugins/**/*.test.ts",
     "!templates/project/plugins/**/*.test.tsx",
     "!templates/project/plugins/linteljs/tsconfig.json",
