@@ -103,14 +103,20 @@ describe('solid', () => {
     expect(ruleIds).toContain('@linteljs/no-duplicate-jsx-props');
   });
 
-  it('parses JSX in .js itself, not through the jsx-a11y preset', async () => {
+  it('parses JSX in .js itself, not through a preset', async () => {
     const code = 'export const Chip = () => {\n  return <span class="a" class="b" />;\n};\n';
-    const withoutA11y = solid()
-      .filter((block) => {
-        return block.name !== 'jsx-a11y-x/recommended';
+    const unparsed = { languageOptions: {} };
+    const own = solid()
+      .map((block) => {
+        const bare = {
+          ...block,
+          ...unparsed,
+        };
+
+        return block.name === 'linteljs/solid/javascript' ? block : bare;
       });
 
-    const ruleIds = await ruleIdsFor(withoutA11y, code, 'src/pages/Chip.js');
+    const ruleIds = await ruleIdsFor(own, code, 'src/pages/Chip.js');
     expect(ruleIds).toContain('@linteljs/no-duplicate-jsx-props');
   });
 
