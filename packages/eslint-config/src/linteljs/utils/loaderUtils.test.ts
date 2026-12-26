@@ -7,6 +7,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { rootWithSolid } from '@mocks/solidRoot';
 import {
   afterEach,
   describe,
@@ -167,6 +168,17 @@ describe('FRAMEWORKS', () => {
       group,
     };
     expect(actual).toEqual(expected);
+  });
+
+  it('loads the Solid 1 preset for a root that installs Solid 1', async () => {
+    const root = await rootWithSolid('1.9.21');
+    const { layer } = await FRAMEWORKS.solid({ root });
+
+    const solidOne = solid({ root });
+    expect(layer).toEqual(solidOne);
+
+    const solidTwo = solid();
+    expect(layer).not.toEqual(solidTwo);
   });
 });
 

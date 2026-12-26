@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import {
-  dirname,
   join,
   resolve,
+  sep,
 } from 'node:path';
 import process from 'node:process';
 
@@ -230,16 +230,31 @@ const commandOf = (manager: string | undefined): string | undefined => {
   return known?.[1];
 };
 
+const foldersUpFrom = (folder: string): string[] => {
+  return folder
+    .split(sep)
+    .map((_, depth) => {
+      const up = '../'.repeat(depth);
+
+      return resolve(folder, up);
+    });
+};
+
 // A workspace declares its manager at its root, above the project a config sits in. The repository is as far as it
 // goes: a lockfile left in a home folder is no project's. `.git` is a file in a linked worktree.
-const nearestCommand = (folder: string): string | undefined => {
-  const declared = declaredManager(folder);
-  const locked = lockedManager(folder);
-  const command = commandOf(declared) ?? commandOf(locked);
-  const parent = dirname(folder);
-  const isTop = parent === folder || existsSync(join(folder, '.git'));
+const nearestCommand = (root: string): string | undefined => {
+  for (const folder of foldersUpFrom(root)) {
+    const declared = declaredManager(folder);
+    const locked = lockedManager(folder);
+    const command = commandOf(declared) ?? commandOf(locked);
+    const repository = join(folder, '.git');
 
-  return command ?? (isTop ? undefined : nearestCommand(parent));
+    if (command !== undefined || existsSync(repository)) {
+      return command;
+    }
+  }
+
+  return undefined;
 };
 
 // The nearest `packageManager` or lockfile from root up, then whatever ran ESLint, then npm.

@@ -94,11 +94,11 @@ const checkNames = (options: LinteljsOptions): void => {
   }
 };
 
-export const hasAngular = ({ framework, islands = [] }: LinteljsOptions): boolean => {
+export const hasAngular = ({ framework, islands }: LinteljsOptions): boolean => {
   const isIsland = islands
-    .some((island) => {
+    ?.some((island) => {
       return island === 'angular';
-    });
+    }) === true;
 
   return framework === 'angular' || framework === 'analog' || isIsland;
 };

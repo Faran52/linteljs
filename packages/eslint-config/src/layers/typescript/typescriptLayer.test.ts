@@ -169,6 +169,14 @@ describe('typescript', () => {
     expect(programs).toEqual([false, false]);
   });
 
+  it('hands a .js file no program where a block above asks for one on every file', async () => {
+    const everyFileTyped = { languageOptions: { parserOptions: { projectService: true } } };
+    const config = [everyFileTyped, ...typescript()];
+    const programs = await programsOverTwoParsesOf(config, 'run();\n', 'src/untyped.js');
+
+    expect(programs).toEqual([false, false]);
+  });
+
   it('restates the prefer-alias defaults', () => {
     const block = typescript()
       .find(({ name }) => {

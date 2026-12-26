@@ -196,7 +196,8 @@ describe('checkOptions', () => {
         'vue',
         'react',
       ] });
-    }).toThrow("@linteljs/eslint-config: islands cannot hold both 'react' and 'solid'");
+    }).toThrow("@linteljs/eslint-config: islands cannot hold both 'react' and 'solid': "
+      + '`@linteljs/prefer-destructured-props` and `solid/no-destructure` ask for opposite code in a .tsx.');
 
     expect(() => {
       checkOptions({ framework: 'astro', islands: ['react', 'vue'] });
@@ -209,7 +210,7 @@ describe('checkOptions', () => {
     { framework: 'analog', html: true },
     {
       framework: 'astro',
-      islands: ['angular'],
+      islands: ['angular', 'react'],
       html: true,
     },
   ])('refuses html beside Angular: %j', (options) => {
