@@ -9,6 +9,7 @@ const config: ViteUserConfig = {
   },
   test: {
     globals: true,
+    setupFiles: ['../../vitest.setup.ts'],
     unstubGlobals: true,
     watch: false,
     pool: 'threads',

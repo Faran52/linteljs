@@ -8,8 +8,7 @@ export default defineConfig({
   },
   test: {
     globals: true,
-    // Vitest's default, pinned: `isolate: false` leaves three `vi.mock` suites running real binaries.
-    isolate: true,
+    setupFiles: ['../../vitest.setup.ts'],
     // Real fs and spawned binaries per test; shared CI runners need more than the 5s default.
     testTimeout: 30000,
     include: [

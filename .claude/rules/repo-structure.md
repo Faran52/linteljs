@@ -158,7 +158,8 @@ tsconfig checks, and ignores them where the types are missing.
   block in the root `eslint.config.ts` names its section there. `docs/CONTRIBUTING.md` is for people.
   `docs/assets/` holds what a README shows by raw URL on `main` (`logo.svg`, the Mark); no tarball ships it.
 - Root config: `eslint.config.ts` (the workspace's own lint, built from the layers' source), `vitest.config.ts`
-  (one project per package, the coverage thresholds), `tsconfig.json` (the solution referencing every typechecked
+  (one project per package, the coverage thresholds), `vitest.setup.ts` (each suite loads its modules afresh),
+  `tsconfig.json` (the solution referencing every typechecked
   config), `tsconfig.base.json` (the options each extends), `tsconfig.root.json` (root scripts and configs),
   `pnpm-workspace.yaml` (the `catalog:` versions), `lint-staged.config.js`, `commitlint.config.js`, `.husky/`,
   `.claude/settings.json` (the shipped hooks, run from `templates/project/plugins/linteljs/hooks/`),

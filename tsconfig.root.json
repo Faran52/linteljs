@@ -17,6 +17,7 @@
   "include": [
     "eslint.config.ts",
     "vitest.config.ts",
+    "vitest.setup.ts",
     "scripts/**/*.ts",
 
     // The layers `eslint.config.ts` pulls in from source lean on these shims for plugins that ship no types.
