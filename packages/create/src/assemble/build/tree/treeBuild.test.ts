@@ -224,6 +224,7 @@ const craftedOf = (shell: string, answers: Answered): Plan => {
     projects: [
       {
         name: 'demo-app',
+        packageName: 'demo-app',
         dir: 'apps/demo-app',
         shell,
         answers,
@@ -3349,4 +3350,38 @@ describe('three projects in one workspace', () => {
 
     expect(agents).toContain('- `apps/web` - app, next\n- `apps/mobile` - app, expo\n- `packages/core` - package');
   });
+});
+
+it.each([
+  'angular-cli',
+  'expo',
+  'nuxt',
+  'typescript',
+  'vite-crx',
+])('writes the scope of a %s project into its package.json and the README alone', async (target) => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, target);
+  const plan = planResolve({
+    directory: 'shop',
+    projects: [
+      {
+        name: '@me/ui',
+        answered: { target },
+      },
+    ],
+    host: HOST,
+  }, questions, () => {
+    return catalog;
+  });
+  const [project] = plan.projects;
+  const tree = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+  const scoped = tree.writes
+    .filter(({ content }) => {
+      return textOf(content).includes('@me/');
+    })
+    .map(({ path }) => {
+      return path;
+    });
+
+  expect(scoped).toEqual([`${project.dir}/package.json`, 'README.md']);
 });

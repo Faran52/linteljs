@@ -180,7 +180,7 @@ describe('a create run', () => {
     expect(manifest).toContain(`"name": "${expected}-workspace"`);
   });
 
-  it('writes a scoped name into <cwd>/<name>, and keeps the scope in the root package.json alone', async () => {
+  it('writes a scoped name into <cwd>/<name>, and keeps the scope in both package.json files', async () => {
     await main([
       '@acme/app',
       '--yes',
@@ -192,7 +192,7 @@ describe('a create run', () => {
     const page = await readFile(join(root, 'app', 'apps', 'app', 'index.html'), 'utf8');
 
     expect(manifest).toContain('"name": "@acme/app-workspace"');
-    expect(member).toContain('"name": "app"');
+    expect(member).toContain('"name": "@acme/app"');
     expect(page).toContain('<title>app</title>');
   });
 

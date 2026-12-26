@@ -1,4 +1,8 @@
-import { projectNameOf, unscopedName } from './nameUtils';
+import {
+  packageNameOf,
+  projectNameOf,
+  unscopedName,
+} from './nameUtils';
 
 describe('unscopedName', () => {
   it('drops the scope of a scoped name', () => {
@@ -21,5 +25,15 @@ describe('projectNameOf', () => {
   it('kebab-cases the unscoped name', () => {
     const name = projectNameOf('@acme/my_app.v2');
     expect(name).toBe('my-app-v-2');
+  });
+});
+
+describe('packageNameOf', () => {
+  it.each([
+    ['@acme/my_app', '@acme/my-app'],
+    ['My App', 'my-app'],
+  ])('names the project of %s %s', (given, expected) => {
+    const name = packageNameOf(given);
+    expect(name).toBe(expected);
   });
 });

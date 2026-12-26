@@ -29,6 +29,8 @@ import {
 type Scripts = Readonly<Record<string, string>>;
 
 export interface ReadmeProject extends RuleProject {
+  // What a manager's command calls the project.
+  packageName: string;
   // The target as the framework question lists it.
   label: string;
   scripts: Scripts;
@@ -102,13 +104,14 @@ const tableOf = (rows: readonly string[]): string => {
 const projectSectionOf = (manager: PackageManager, project: ReadmeProject): string => {
   const {
     name,
+    packageName,
     dir,
     label,
     scripts,
   } = project;
   const rows = projectRowsOf(scripts, (script) => {
     return FILTERED[manager]
-      .replace('{name}', name)
+      .replace('{name}', packageName)
       .replace('{script}', script);
   });
 

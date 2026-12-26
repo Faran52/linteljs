@@ -40,13 +40,8 @@ export const PROJECT_NAME_RULE
     + 'each part starting with a letter or digit, at most 214 characters, and not a reserved npm name';
 
 export const PROJECT_DIR_NAME_RULE
-  = 'kebab-case (lowercase letters and digits, single dashes between), at most 214 characters, unique, '
-    + 'and not the root package name <name>-workspace';
-
-// The directory under packages/ and the package name both, so no scope.
-export const PACKAGE_NAME_RULE
-  = "an unscoped npm package name: lowercase letters, digits, '.', '-' and '_' only, starting with a letter or "
-    + 'digit, at most 214 characters, and not a reserved npm name';
+  = 'kebab-case (lowercase letters and digits, single dashes between), scoped as @scope/name or not, at most 214 '
+    + 'characters, and not the root package name <name>-workspace';
 
 // npm's own ceiling on a package name.
 export const MAX_PROJECT_NAME_LENGTH = 214;

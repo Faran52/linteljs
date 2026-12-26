@@ -2,6 +2,8 @@ import { parseArgs } from 'node:util';
 
 import { MAX_PROJECTS } from '@config/constants';
 
+import { unscopedName } from '@utils/nameUtils';
+
 import { type CatalogOf } from '@choices/read/catalogs/catalogsReader';
 import { type Answered, type Question } from '@choices/read/manifest/manifestReader';
 
@@ -10,7 +12,6 @@ import packageJson from '../../../package.json' with { type: 'json' };
 import {
   ADD_BESIDE_PROJECT,
   CLI_OPTIONS,
-  PACKAGE_NAME_RULE,
   PROJECT_DIR_NAME_RULE,
   PROJECT_NAME_RULE,
   USAGE_HEAD,
@@ -22,9 +23,9 @@ import {
   walkedAnswers,
 } from './utils/answerUtils';
 import {
-  isDirectoryName,
-  isValidProjectDirName,
+  folderClashOf,
   isValidProjectName,
+  isWorkspaceProjectName,
 } from './utils/projectNameUtils';
 import { answerUsage } from './utils/usageUtils';
 
@@ -102,29 +103,21 @@ export const projectNameError = (name: string): string | undefined => {
   return isValidProjectName(name) ? undefined : `Project name must be ${PROJECT_NAME_RULE}.`;
 };
 
-const directoryNameError = (name: string): string => {
-  return `Project name ${name} must be ${PROJECT_DIR_NAME_RULE}.`;
-};
-
+// The name becomes a path under apps/ or packages/, so nothing that could leave it gets that far.
 export const projectDirError = (
   name: string,
   workspaceName: string,
   taken: readonly string[],
 ): string | undefined => {
-  return isValidProjectDirName(name, workspaceName, taken)
-    ? undefined
-    : directoryNameError(name);
-};
-
-// The name becomes a path under apps/ or packages/, so nothing that could leave it gets that far.
-const addNameError = (add: string): string | undefined => {
-  const isPackageName = isValidProjectName(add) && !add.startsWith('@');
-
-  if (!isPackageName) {
-    return `Package name must be ${PACKAGE_NAME_RULE}.`;
+  if (!isWorkspaceProjectName(name, workspaceName)) {
+    return `Project name ${name} must be ${PROJECT_DIR_NAME_RULE}.`;
   }
 
-  return isDirectoryName(add) ? undefined : directoryNameError(add);
+  const clash = folderClashOf(name, taken);
+
+  return clash === undefined
+    ? undefined
+    : `Projects ${clash} and ${name} would share the folder name ${unscopedName(name)}.`;
 };
 
 const addError = ({
@@ -149,7 +142,7 @@ const addError = ({
     return `${workspaceFlags.join(', ')} beside --add: linteljs.config.json records the workspace's answers.`;
   }
 
-  return addNameError(add);
+  return projectDirError(add, name, []);
 };
 
 const projectsError = (options: CliOptions): string | undefined => {

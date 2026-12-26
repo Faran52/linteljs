@@ -26,6 +26,7 @@ const SCRIPTS = {
 
 const WEB: ReadmeProject = {
   name: 'web',
+  packageName: 'web',
   dir: 'apps/web',
   label: 'Next.js',
   answers: {
@@ -41,6 +42,7 @@ const WEB: ReadmeProject = {
 
 const NATIVE: ReadmeProject = {
   name: 'mobile',
+  packageName: 'mobile',
   dir: 'apps/mobile',
   label: 'React Native (Expo)',
   answers: { target: 'expo' },
@@ -49,6 +51,7 @@ const NATIVE: ReadmeProject = {
 
 const PACKAGE: ReadmeProject = {
   name: 'core',
+  packageName: 'core',
   dir: 'packages/core',
   label: 'TypeScript package, no framework',
   answers: { target: 'typescript' },
@@ -261,6 +264,7 @@ describe('readmeWriter on several projects', () => {
     const second = {
       ...NATIVE,
       name: 'tablet',
+      packageName: 'tablet',
       dir: 'apps/tablet',
     };
     const readme = shopOf('pnpm', [

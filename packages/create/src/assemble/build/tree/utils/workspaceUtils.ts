@@ -61,7 +61,8 @@ const pathsOf = (writes: readonly TreeWrite[]): Set<string> => {
   return new Set(paths);
 };
 
-// The name token in the root's files is the workspace's name, and in a project's its own; a package.json may scope it.
+// The name token in the root's files is the workspace's name, and in a project's its own; a package.json keeps the
+// scope.
 export const namedOf = (writes: readonly TreeWrite[], name: string, packageName = name): TreeWrite[] => {
   return writes
     .map((write) => {

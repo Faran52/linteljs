@@ -83,6 +83,12 @@ it.each<[string, string, RecordedWorkspace, string]>([
     'web is a project already',
   ],
   [
+    'a scoped name whose folder name is recorded',
+    '@me/web',
+    WORKSPACE,
+    'web is a project already',
+  ],
+  [
     'the name of the root package',
     'shop',
     {
@@ -104,10 +110,14 @@ it.each<[string, string, RecordedWorkspace, string]>([
   await expect(checking).rejects.toThrow(message);
 });
 
-it.each(['apps', 'packages'])('refuses a name %s/ already holds', async (parent) => {
+it.each([
+  ['apps', 'mobile'],
+  ['packages', 'mobile'],
+  ['packages', '@me/mobile'],
+])('refuses a folder %s/ already holds, for %s', async (parent, name) => {
   await mkdir(join(root, parent, 'mobile'), { recursive: true });
 
-  const checking = additionCheck(root, 'mobile', WORKSPACE);
+  const checking = additionCheck(root, name, WORKSPACE);
 
   await expect(checking).rejects.toThrow(`${parent}/mobile exists already`);
 });

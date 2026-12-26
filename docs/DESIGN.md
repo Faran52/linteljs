@@ -906,7 +906,9 @@ moved under its directory, so nothing that writes a file knows where it lands.
   `agents` and `plugins` are asked once and sit at the top of `linteljs.config.json`; every other answer belongs
   to a project under `projects`. `plugins` is offered with any agent.
 - **Names.** The workspace name follows the npm-name rule and names the root `<name>-workspace`. A project name is
-  kebab-case, unique, and not the root's, since it is both the directory and the package name.
+  kebab-case, unique, and not the root's, since it is both the directory and the package name. A scope goes into its
+  `package.json` and the README's commands alone. The record holds the folder's name, without it: `sync` and `--add`
+  never rewrite a project's `package.json` name, so nothing that reads the record needs the scope.
 - **A terminal asks one project after another**: how many projects, then each one's name, framework and
   questions, then the workspace questions. A count of 1 asks no name and takes the workspace's.
 - **`--project <name>` groups the answer flags after it**, repeatable, so N projects are one non-interactive run.

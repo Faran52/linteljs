@@ -41,6 +41,7 @@ const CONTEXT: StepContext = {
     projects: [
       {
         name: 'web',
+        packageName: 'web',
         dir: 'apps/web',
         shell: 'react',
         answers: {},

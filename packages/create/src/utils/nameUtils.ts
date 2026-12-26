@@ -1,6 +1,6 @@
 import { kebabCase } from 'es-toolkit';
 
-// A scoped package keeps its scope in package.json alone: the directory, title and heading drop it.
+// A scoped name keeps its scope in package.json and in a manager's commands: the directory, title and heading drop it.
 export const unscopedName = (name: string): string => {
   return name.replace(/^@[^/]*\//, '');
 };
@@ -10,4 +10,12 @@ export const projectNameOf = (name: string): string => {
   const unscoped = unscopedName(name);
 
   return kebabCase(unscoped);
+};
+
+// The npm name of the project that `name` gives, its scope kept.
+export const packageNameOf = (name: string): string => {
+  const unscoped = unscopedName(name);
+  const scope = name.slice(0, name.length - unscoped.length);
+
+  return `${scope}${projectNameOf(name)}`;
 };

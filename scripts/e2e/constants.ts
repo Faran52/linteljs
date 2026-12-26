@@ -135,7 +135,7 @@ export const SEVERAL = [
   '--target',
   'expo',
   '--project',
-  'core',
+  '@shop/core',
   '--target',
   'typescript',
 ];

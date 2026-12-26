@@ -91,8 +91,9 @@ when a version's change lives in a sibling it is described there instead:
 - `typescript` is a target: a package with no framework, built by `tsdown` to `dist/` with its declarations, and
   packable from the start, with a `version`, `exports`, `types` and `files`. It asks no styling, form library,
   data fetching or API mocking question. `frontend-design` is not a default where every project is one.
-- A scoped project name is accepted: `create @acme/app` writes `app/`, records `@acme/app` in `package.json`, and
-  titles the page `app`.
+- A scoped project name is accepted: `create @acme/app` writes `app/`, names the root package `@acme/app-workspace` and
+  its one project `@acme/app`, and titles the page `app`. `--project` and `--add` take one too: `@me/ui` goes in
+  `packages/ui/` or `apps/ui/`, and two projects cannot differ by scope alone.
 - Every answer is a flag, and one makes the run non-interactive: `--target`, `--browser`, `--surfaces`, `--hosted`,
   `--store`, `--router`, `--testing`, `--type-safety`, `--libraries`, `--styling`, `--data`, `--form`, `--mocking`,
   `--languages`, `--agents`, `--plugins`. An empty list, such as `--libraries ''`, answers none. `--version`

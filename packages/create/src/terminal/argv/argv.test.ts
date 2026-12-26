@@ -21,12 +21,8 @@ import {
 import { CLI_OPTIONS } from './constants';
 
 const DIRECTORY_RULE = [
-  'kebab-case (lowercase letters and digits, single dashes between),',
-  'at most 214 characters, unique, and not the root package name <name>-workspace',
-].join(' ');
-const PACKAGE_RULE = [
-  "Package name must be an unscoped npm package name: lowercase letters, digits, '.', '-' and '_' only,",
-  'starting with a letter or digit, at most 214 characters, and not a reserved npm name.',
+  'kebab-case (lowercase letters and digits, single dashes between), scoped as @scope/name or not,',
+  'at most 214 characters, and not the root package name <name>-workspace',
 ].join(' ');
 const PROJECT_RULE = [
   'Project name must be a valid npm package name, scoped as @scope/name or not:',
@@ -317,12 +313,8 @@ describe('argumentError', () => {
 
   it.each([
     [['--project', 'Web'], 'Web'],
-    [[
-      '--project',
-      'web',
-      '--project',
-      'web',
-    ], 'web'],
+    [['--project', '@me/Ui'], '@me/Ui'],
+    [['--project', '@me/../ui'], '@me/../ui'],
     [[
       'my-app',
       '--project',
@@ -334,18 +326,46 @@ describe('argumentError', () => {
     expect(error).toBe(`Project name ${name} must be ${DIRECTORY_RULE}.`);
   });
 
+  it('takes scoped projects beside unscoped ones', () => {
+    const error = errorOf('shop', '--project', 'web', '--project', '@me/ui', '--project', '@you/core');
+
+    expect(error).toBeUndefined();
+  });
+
+  it.each([
+    [
+      'web',
+      'web',
+      'web',
+    ],
+    [
+      '@a/ui',
+      '@b/ui',
+      'ui',
+    ],
+    [
+      'ui',
+      '@me/ui',
+      'ui',
+    ],
+  ])('refuses %s beside %s, which have one folder name', (first, second, folder) => {
+    const error = errorOf('--project', first, '--project', 'admin', '--project', second);
+
+    expect(error).toBe(`Projects ${first} and ${second} would share the folder name ${folder}.`);
+  });
+
   it('refuses a bad sync --add name, and any other argument', () => {
-    const scoped = errorOf('sync', '--add', '@scope/ui');
+    const bad = errorOf('sync', '--add', 'Ui');
     const stray = errorOf('sync', 'shop', '--add', 'ui');
 
-    expect(scoped).toMatch(/^Package name must be/u);
+    expect(bad).toBe(`Project name Ui must be ${DIRECTORY_RULE}.`);
     expect(stray).toBe('Unexpected argument: shop');
   });
 
-  it('refuses a scoped --add name', () => {
+  it('takes a scoped --add name', () => {
     const error = errorOf('--add', '@scope/ui');
 
-    expect(error).toBe(PACKAGE_RULE);
+    expect(error).toBeUndefined();
   });
 
   it('refuses an --add name that is no directory name', () => {

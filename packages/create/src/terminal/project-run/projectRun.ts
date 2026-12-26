@@ -117,8 +117,8 @@ export const projectRun = async (
   }, sink);
   const { directory } = raw;
   const addition = plan.projects
-    .find(({ name }) => {
-      return name === added;
+    .find(({ packageName }) => {
+      return packageName === added;
     });
   const world = await worldReader(tree, directory);
   const { changes, notices } = addition === undefined

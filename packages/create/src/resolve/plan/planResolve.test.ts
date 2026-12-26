@@ -45,6 +45,7 @@ it('plans one project in the target directory with every default filled and all 
     projects: [
       {
         name: 'my-app',
+        packageName: 'my-app',
         dir: 'apps/my-app',
         shell: 'vite-react',
         answers: filled,
@@ -317,5 +318,44 @@ it('keeps the npm name given for package.json, and drops its scope from the proj
   expect(plan.workspace).toMatchObject({
     name: 'my-app',
     packageName: '@acme/my_app',
+  });
+});
+
+it('keeps the scope of the one project that takes the workspace\'s name', () => {
+  const plan = planResolve({
+    ...RAW,
+    workspaceName: '@acme/my_shop',
+  }, questions, () => {
+    return catalog;
+  });
+  const [project] = plan.projects;
+
+  expect(plan.workspace.packageName).toBe('@acme/my_shop');
+
+  expect(project).toMatchObject({
+    name: 'my-shop',
+    packageName: '@acme/my-shop',
+    dir: 'apps/my-shop',
+  });
+});
+
+it('puts a scoped project in the folder of its unscoped name', () => {
+  const plan = planResolve({
+    ...RAW,
+    projects: [
+      {
+        name: '@me/ui',
+        answered: { target: 'vite-react' },
+      },
+    ],
+  }, questions, () => {
+    return catalog;
+  });
+  const [project] = plan.projects;
+
+  expect(project).toMatchObject({
+    name: 'ui',
+    packageName: '@me/ui',
+    dir: 'apps/ui',
   });
 });

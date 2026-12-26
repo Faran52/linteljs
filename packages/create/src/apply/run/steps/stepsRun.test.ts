@@ -50,6 +50,7 @@ const contextWith = (steps: readonly Step[]): StepContext => {
       projects: [
         {
           name: 'app',
+          packageName: 'app',
           dir: '.',
           shell: 'react',
           answers: {},

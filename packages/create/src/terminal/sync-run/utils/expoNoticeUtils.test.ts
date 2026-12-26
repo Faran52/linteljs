@@ -32,6 +32,7 @@ const planOf = (first: PlannedProject, ...rest: PlannedProject[]): Plan => {
 const projectOf = (target: string, languages: string[]): PlannedProject => {
   const project: PlannedProject = {
     name: 'mobile',
+    packageName: 'mobile',
     dir: 'apps/mobile',
     shell: target,
     answers: {

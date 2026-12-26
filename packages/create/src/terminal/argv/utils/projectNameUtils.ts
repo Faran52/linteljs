@@ -16,13 +16,21 @@ export const isValidProjectName = (name: string): boolean => {
     && !RESERVED_PROJECT_NAMES.has(directory);
 };
 
-export const isDirectoryName = (name: string): boolean => {
-  return name.length <= MAX_PROJECT_NAME_LENGTH && new RegExp(PROJECT_NAME_PATTERN).test(name);
+// Its folder is named for it without the scope: kebab-case, and never the root package's name.
+export const isWorkspaceProjectName = (name: string, workspaceName: string): boolean => {
+  const folder = unscopedName(name);
+
+  return isValidProjectName(name)
+    && new RegExp(PROJECT_NAME_PATTERN).test(folder)
+    && folder !== `${projectNameOf(workspaceName)}-workspace`;
 };
 
-// A project's name is its directory: kebab-case, unique, and never the root package's name.
-export const isValidProjectDirName = (name: string, workspaceName: string, taken: readonly string[]): boolean => {
-  return isDirectoryName(name)
-    && name !== `${projectNameOf(workspaceName)}-workspace`
-    && !taken.includes(name);
+// The name among `taken` that has the same folder name.
+export const folderClashOf = (name: string, taken: readonly string[]): string | undefined => {
+  const folder = unscopedName(name);
+
+  return taken
+    .find((other) => {
+      return unscopedName(other) === folder;
+    });
 };

@@ -9,6 +9,7 @@ import { writeOf } from './generatedUtils';
 import { rootScriptsIn, scriptsIn } from './scriptUtils';
 
 interface TargetedProject extends RuleProject {
+  packageName: string;
   target: string;
 }
 
@@ -38,6 +39,7 @@ export const readmeWriteOf = (
     .map((project) => {
       const readmeProject: ReadmeProject = {
         name: project.name,
+        packageName: project.packageName,
         dir: project.dir,
         answers: project.answers,
         label: labelOf(questions, project.target),

@@ -90,6 +90,7 @@ interface ReadFile extends TextFile {
 // over those.
 export interface ProjectSelection {
   name: string;
+  packageName: string;
   dir: string;
   target: string;
   project: Drawn;
@@ -310,6 +311,7 @@ const projectSelectionOf = async (
   const share = underlaidShare(under, folded);
   const selection: ProjectSelection = {
     name: project.name,
+    packageName: project.packageName,
     dir: project.dir,
     target,
     project: projectDrawn,
@@ -481,6 +483,7 @@ const workspaceBuild = async (
 const memberWritesOf = (
   {
     name,
+    packageName,
     dir,
     own,
   }: ProjectBuilt,
@@ -493,7 +496,7 @@ const memberWritesOf = (
       return writeOf(path, write.content, write.source);
     });
 
-  return namedOf(moved, name);
+  return namedOf(moved, name, packageName);
 };
 
 const treeProjectOf = ({

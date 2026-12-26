@@ -148,6 +148,9 @@ a terminal run asks for one, and `--yes` or a run that asks nothing takes the di
 `create` writes a monorepo of 1 to 20 projects, each an app in `apps/<name>/` or a TypeScript package in
 `packages/<name>/`. The run's name is the workspace's, and names the root package `<name>-workspace`. Without
 `--project` it holds one project under that same name. A project name is kebab-case, unique, and not the root package's.
+It may have a scope: `--project @me/ui` writes `packages/ui/` or `apps/ui/`, and `@me/ui` is the name in its
+`package.json` and in the commands of the README. `linteljs.config.json` records `ui`, so two projects cannot differ by
+scope alone. `create @me/shop` names its one project `@me/shop` too.
 
 In a terminal, `create` asks how many projects there are, then each one's name, framework and questions in turn,
 and the type safety, agents and plugins questions once. A count of 1 is that one project under the run's name.
@@ -272,7 +275,7 @@ under `create <name>`. Where the new project needs an exact or tilde version and
 own `package.json` says that version instead of `catalog:`. A workspace with an Expo project runs on the one React that
 Expo pins: a new React project takes it, and adding Expo prints which of your projects must move to which version and
 leaves them as they are. A `.yarnrc.yml` or `bunfig.toml` is merged the same way, without asking: it takes the keys and
-list entries it lacks. `<name>` is kebab-case, and the run refuses a directory with no `linteljs.config.json`, a name the config already records or `apps/` or `packages/` already holds, the root package's name, and a 21st
+list entries it lacks. `<name>` is kebab-case, with a scope or not, and the run refuses a directory with no `linteljs.config.json`, a name the config already records or `apps/` or `packages/` already holds, the root package's name, and a 21st
 project.
 
 ## Agents

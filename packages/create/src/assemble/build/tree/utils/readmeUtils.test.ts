@@ -20,9 +20,10 @@ const HOST: PlannedWorkspace = {
   nodeVersion: '26.0.0',
 };
 
-const projectOf = (name: string, dir: string, target: string) => {
+const projectOf = (name: string, dir: string, target: string, packageName = name) => {
   const project = {
     name,
+    packageName,
     dir,
     target,
     answers: { target },
@@ -50,6 +51,16 @@ describe('readmeWriteOf', () => {
     expect(readme.content).toContain('`pnpm --filter web lint:css`');
     expect(readme.content).toContain('### core\n\nTypeScript package, no framework, in `packages/core/`.');
     expect(readme.content).not.toContain('`pnpm --filter core lint:css`');
+  });
+
+  it('names a scoped project to its manager in full, and its section for its folder', () => {
+    const projects = [projectOf('ui', 'packages/ui', 'typescript', '@me/ui')];
+    const readme = readmeWriteOf(HOST, questions, projects, [
+      writeOf('packages/ui/package.json', '{ "scripts": { "build": "x" } }', 'demo'),
+    ]);
+
+    expect(readme.content).toContain('### ui\n');
+    expect(readme.content).toContain('`pnpm --filter @me/ui build`');
   });
 
   it('finds the framework question wherever it is asked', () => {

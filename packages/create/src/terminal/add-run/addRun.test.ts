@@ -330,3 +330,24 @@ it('says what to do where pnpm refuses the lockfile, when the workspace had no r
   expect(ruleless).not.toBe(text);
   expect(printer.notice).toHaveBeenCalledWith(RELEASE_AGE_ADDED);
 });
+
+it('keeps a scoped name in the project\'s package.json through sync and another --add', async () => {
+  await addRun({
+    ...MOBILE,
+    name: '@me/ui',
+    answers: { target: 'typescript' },
+  }, questions, depsOf());
+
+  const path = join(root, 'packages', 'ui', 'package.json');
+  const written = await readFile(path, 'utf8');
+  const recorded = await readFile(join(root, 'linteljs.config.json'), 'utf8');
+
+  await main(['sync', '--yes'], depsOf());
+  await addRun(MOBILE, questions, depsOf());
+
+  const kept = await readFile(path, 'utf8');
+
+  expect(written).toContain('"name": "@me/ui"');
+  expect(recorded).toContain('"name": "ui"');
+  expect(kept).toBe(written);
+});

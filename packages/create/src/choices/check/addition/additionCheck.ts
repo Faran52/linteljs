@@ -2,6 +2,8 @@ import { join } from 'node:path';
 
 import { MAX_PROJECTS } from '@config/constants';
 
+import { unscopedName } from '@utils/nameUtils';
+
 import { entryExists } from '@disk';
 
 import { Refused } from '../../errors/refused/refusedError';
@@ -9,19 +11,20 @@ import { type RecordedWorkspace } from '../../read/workspace/workspaceReader';
 
 const PARENTS = ['apps', 'packages'];
 
-// Whatever would leave the workspace two projects of one name, or a project over files already there.
+// Whatever would leave the workspace two projects of one folder name, or a project over files already there.
 export const additionCheck = async (
   root: string,
   name: string,
   { rootName, projects }: RecordedWorkspace,
 ): Promise<void> => {
+  const folder = unscopedName(name);
   const isRecorded = projects
     .some((project) => {
-      return project.name === name;
+      return project.name === folder;
     });
 
   if (isRecorded) {
-    throw new Refused(`${name} is a project already: --add writes a new one`);
+    throw new Refused(`${folder} is a project already: --add writes a new one`);
   }
 
   if (name === rootName) {
@@ -33,10 +36,10 @@ export const additionCheck = async (
   }
 
   for (const parent of PARENTS) {
-    const isTaken = await entryExists(join(root, parent, name));
+    const isTaken = await entryExists(join(root, parent, folder));
 
     if (isTaken) {
-      throw new Refused(`${parent}/${name} exists already: --add writes a new project`);
+      throw new Refused(`${parent}/${folder} exists already: --add writes a new project`);
     }
   }
 };

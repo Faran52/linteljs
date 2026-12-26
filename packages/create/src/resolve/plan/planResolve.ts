@@ -2,7 +2,11 @@ import { basename } from 'node:path';
 
 import { isString, uniq } from 'es-toolkit';
 
-import { projectNameOf } from '@utils/nameUtils';
+import {
+  packageNameOf,
+  projectNameOf,
+  unscopedName,
+} from '@utils/nameUtils';
 
 import { PROJECT_NAME_PATTERN } from '@answers/constants';
 import { answersCheck } from '@choices/check/answers/answersCheck';
@@ -53,21 +57,23 @@ export const planResolve = (raw: RawAnswers, questions: readonly Question[], cat
   const workspaceName = checkedName(kebabName);
   const { workspaceName: packageName = workspaceName } = raw;
 
-  const projectOf = ({ name = workspaceName, answered }: RawProject): PlannedProject => {
+  const projectOf = ({ name: npmName = packageNameOf(givenName), answered }: RawProject): PlannedProject => {
     const { target } = answered;
+    const name = unscopedName(npmName);
 
     if (typeof target !== 'string') {
       throw new Refused('the answers name no single target');
     }
 
     if (name === `${workspaceName}-workspace`) {
-      throw new Refused(`project name "${name}" is the root package's`);
+      throw new Refused(`project name "${npmName}" is the root package's`);
     }
 
     const answers = answersCheck(questions, catalogOf(target), answered);
     const group = target === 'typescript' ? 'packages' : 'apps';
     const project: PlannedProject = {
       name: checkedName(name),
+      packageName: npmName,
       dir: `${group}/${name}`,
       shell: shellOf(questions, target),
       answers,

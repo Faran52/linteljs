@@ -29,7 +29,10 @@ export interface RawAnswers {
 }
 
 export interface PlannedProject {
+  // Its folder's name, which linteljs.config.json records.
   readonly name: string;
+  // As given, scope included. Only a new project's: a recorded one keeps its scope in its own package.json.
+  readonly packageName: string;
   readonly dir: string;
   readonly shell: string;
   readonly answers: Answered;
