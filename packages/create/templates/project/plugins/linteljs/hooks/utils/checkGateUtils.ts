@@ -359,10 +359,15 @@ const runsAtRoot = async (system: HookSystem, project: Project, cwd: string): Pr
 // `cd <dir> &&`, or none: a pipe hides its exit status, and any other chain adds to it.
 const checkProjectOf = async (system: HookSystem, payload: object): Promise<Project | undefined> => {
   const located = claudeCommandOf(system, payload);
-  const project = located === undefined ? undefined : await projectOf(system, located.cwd);
-  const command = located?.words === undefined ? undefined : commandOf(located.words);
 
-  if (located === undefined || project === undefined) {
+  if (located === undefined) {
+    return undefined;
+  }
+
+  const project = await projectOf(system, located.cwd);
+  const command = located.words === undefined ? undefined : commandOf(located.words);
+
+  if (project === undefined) {
     return undefined;
   }
 
