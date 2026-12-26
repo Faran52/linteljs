@@ -129,3 +129,27 @@ describe('files it does not check', () => {
     expect(run(['clean.ts']).status).toBe(0);
   }, 30000);
 });
+
+describe('a project for another package manager than npm', () => {
+  it('still runs the typecheck script', async () => {
+    const manifest = JSON.stringify({
+      scripts: { typecheck: `"${TSC}" --noEmit -p tsconfig.json` },
+      devEngines: {
+        packageManager: {
+          name: 'pnpm',
+          onFail: 'error',
+        },
+      },
+    });
+    await writeFile(join(cwd, 'package.json'), manifest, 'utf8');
+    await writeFile(join(cwd, 'broken.ts'), "export const value: number = 'nope';\n", 'utf8');
+
+    const result = spawnSync(execPath, [CHECKER, 'broken.ts'], {
+      encoding: 'utf8',
+      cwd,
+    });
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('Type errors in staged files:\nbroken.ts(1,14): error TS2322');
+  }, 30000);
+});

@@ -6,9 +6,9 @@ import {
 
 import { typecheckStaged } from './utils/typecheckStagedUtils.ts';
 
-// Overridable for vue-tsc or svelte-check.
 const { TYPECHECK_COMMAND } = env;
 
-const code = typecheckStaged(argv.slice(2), TYPECHECK_COMMAND ?? 'npm run typecheck');
+// By node, since npm refuses to run a script where `devEngines` names another package manager.
+const code = typecheckStaged(argv.slice(2), TYPECHECK_COMMAND ?? 'node --run typecheck');
 
 exit(code);

@@ -143,3 +143,8 @@ export const SEVERAL = [
 export const ADDED_NAME = 'docs';
 
 export const ADDED_TARGET = 'vite-vue';
+
+export const TYPE_ERROR = `export const widthOf = (width: string): number => {
+  return width;
+};
+`;

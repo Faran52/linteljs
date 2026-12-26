@@ -922,6 +922,8 @@ moved under its directory, so nothing that writes a file knows where it lands.
   `check` runs it and then every project's `check`, so a wider one would lint twice. The hooks run ESLint on the staged
   files, never `lint:fix`. pnpm and Bun build a project after those it depends on, Yarn does with `-t`, and npm builds
   in the order of the workspace globs.
+- **The staged typecheck runs `node --run typecheck`.** npm refuses any script where `devEngines` names another manager,
+  and `--run` finds each layout's `node_modules/.bin`. A command that fails and names no file fails the commit too.
 - **The root's `dev` starts every server at once.** pnpm's `-r` alone and Bun's `--filter` start a project only once those
   it depends on have ended, which a server never does, so both run with `--parallel`. By default either stops every
   server when one fails, hence `--no-bail` and `--no-exit-on-error`. npm runs its workspaces one after another and has
@@ -1311,6 +1313,7 @@ then installs, lints, checks and builds them. It never runs on a pull request or
   writes already exempts `@linteljs/*` from the release-age gate.
 - A second create must be refused and write nothing, by each file's time and size: `git status`
   misses a rewrite with the same content.
+- A type error staged in each project must be refused by the staged typecheck: each checker prints it in its own form.
 - `expo-doctor` only warns, since an Expo SDK patch days old turns it red.
 - An Expo case with languages ends in `expo prebuild`, and the languages and direction keys of both native projects
   are read against its answers.

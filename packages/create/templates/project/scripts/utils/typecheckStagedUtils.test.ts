@@ -1,11 +1,13 @@
 import { existsSync } from 'node:fs';
 import {
+  mkdir,
   mkdtemp,
   rm,
+  symlink,
   writeFile,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { execPath } from 'node:process';
 
 import {
@@ -45,7 +47,7 @@ const failingWith = async (output: string): Promise<string> => {
   const path = join(cwd, 'output.txt');
   await writeFile(path, output, 'utf8');
 
-  const script = "process.stdout.write(require('node:fs').readFileSync(process.argv[1], 'utf8')); process.exit(2)";
+  const script = "process.stdout.write(require('node:fs').readFileSync(process.argv[1], 'utf8')); process.exitCode = 2";
 
   return `"${execPath}" -e "${script}" "${path}"`;
 };
@@ -82,40 +84,109 @@ describe('typecheckStaged', () => {
     expect(code).toBe(0);
   });
 
-  it('reports the errors in a staged file, in either tsc format and through colour codes', async () => {
+  it('reports the errors in a staged file, and no line without one', async () => {
     const output = [
       'src/broken.ts(1,14): error TS2322: wrong',
-      '\u001b[96msrc/broken.ts\u001b[0m:\u001b[93m2\u001b[0m:\u001b[93m3\u001b[0m'
-      + ' - \u001b[91merror\u001b[0m\u001b[90m TS2304: \u001b[0mmissing',
       'src/other.ts(1,1): error TS2322: elsewhere',
       'src/broken.ts: a line with no diagnostic',
+      'src/broken.ts(2,3): error TS2304: missing',
       '',
     ].join('\n');
     const command = await failingWith(output);
 
-    const { code, logged } = run([String.raw`C:\repo\src\broken.ts`], command);
+    const { code, logged } = run(['src/broken.ts'], command);
 
     expect(code).toBe(1);
-    expect(logged).toContain('TypeScript errors in staged files:\nsrc/broken.ts(1,14): error TS2322: wrong');
-    expect(logged).toContain('wrong\n\u001b[96msrc/broken.ts');
-    expect(logged).not.toContain('elsewhere');
-    expect(logged).not.toContain('no diagnostic');
+
+    const errors = [
+      '[ERROR] Type errors in staged files:',
+      'src/broken.ts(1,14): error TS2322: wrong',
+      'src/broken.ts(2,3): error TS2304: missing',
+    ].join('\n');
+    expect(logged).toBe(errors);
   });
 
-  it('matches a staged path with no src segment as written', async () => {
-    const command = await failingWith('lib/tool.ts(1,1): error TS2322: wrong\n');
+  it.each([
+    ['tsc', 'src/a.ts(1,14): error TS2322: wrong'],
+    [
+      'tsc --pretty',
+      '\u001b[96msrc/a.ts\u001b[0m:\u001b[93m1\u001b[0m:\u001b[93m14\u001b[0m'
+      + ' - \u001b[91merror\u001b[0m\u001b[90m TS2322: \u001b[0mwrong',
+    ],
+    [
+      'astro check',
+      '\u001b[96msrc/a.ts\u001b[0m:\u001b[93m1\u001b[0m:\u001b[93m14\u001b[0m'
+      + ' - \u001b[91merror\u001b[0m\u001b[90m ts(2322): \u001b[0mwrong',
+    ],
+    ['svelte-check', `${resolve('src/a.ts')}:1:14\nError: wrong (ts)\nexport const value`],
+    ['svelte-check on Windows', `${resolve('src/a.ts')}:1:14\r\nError: wrong (ts)\r\nexport const value\r\n`],
+    [
+      'svelte-check in colour',
+      `${resolve('.')}/\u001b[32msrc/a.ts\u001b[39m:1:14\n\u001b[31mError\u001b[39m: wrong (ts)`,
+    ],
+    ['svelte-check --fail-on-warnings', `${resolve('src/a.ts')}:1:14\nWarn: wrong (svelte)`],
+    ['svelte-check under Claude Code', '1798282312680 ERROR "src/a.ts" 1:14 "wrong"'],
+    ['the same with --fail-on-warnings', '1798282312680 WARNING "src/a.ts" 1:14 "wrong"'],
+  ])('knows the file an error of %s is in', async (_checker, output) => {
+    const command = await failingWith(`${output}\n`);
 
-    const { code } = run(['lib/tool.ts'], command);
+    const staged = run(['src/a.ts'], command);
+    const unstaged = run(['src/b.ts'], command);
+
+    expect(staged.code).toBe(1);
+    expect(staged.logged).toContain('wrong');
+    expect(unstaged.code).toBe(0);
+  });
+
+  it('finds an error below a parent folder named src', async () => {
+    const file = join(cwd, 'src/app/src/a.ts');
+    const command = await failingWith(`${file}(1,1): error TS2322: wrong\n`);
+
+    const { code } = run([file], command);
 
     expect(code).toBe(1);
   });
 
-  it('does not match a path with no src segment against any other file', async () => {
-    const command = await failingWith('lib/other.ts(1,1): error TS2322: elsewhere\n');
+  it('does not take the same path in another project for the staged file', async () => {
+    const command = await failingWith('src/a.ts(1,1): error TS2322: elsewhere\n');
 
-    const { code } = run(['lib/tool.ts'], command);
+    const { code } = run([resolve('../other/src/a.ts')], command);
 
     expect(code).toBe(0);
+  });
+
+  it('knows a file by two names of its folder', async () => {
+    const real = join(cwd, 'real');
+    const linked = join(cwd, 'linked');
+    await mkdir(real);
+    await writeFile(join(real, 'a.ts'), '', 'utf8');
+    await symlink(real, linked, 'junction');
+    const command = await failingWith(`${join(linked, 'a.ts')}(1,1): error TS2322: wrong\n`);
+
+    const { code } = run([join(real, 'a.ts')], command);
+
+    expect(code).toBe(1);
+  });
+
+  it.each([
+    ['cannot run', 'npm error code EBADDEVENGINES\n'],
+    ['stops at its config', "error TS5083: Cannot read file 'tsconfig.base.json'.\n"],
+  ])('fails with the output of a command that %s', async (_reason, output) => {
+    const command = await failingWith(output);
+
+    const { code, logged } = run(['src/a.ts'], command);
+
+    expect(code).toBe(1);
+    expect(logged).toBe(`[ERROR] \`${command}\` failed and named no file:\n${output.trim()}`);
+  });
+
+  it('reads an output of any length', async () => {
+    const elsewhere = 'src/other.ts(1,1): error TS2322: elsewhere\n'.repeat(30000);
+    const command = await failingWith(`${elsewhere}src/a.ts(1,1): error TS2322: wrong\n`);
+
+    const { code } = run(['src/a.ts'], command);
+
+    expect(code).toBe(1);
   });
 
   it('reports an error in any one of several staged files', async () => {

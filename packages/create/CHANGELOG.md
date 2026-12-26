@@ -375,6 +375,10 @@ when a version's change lives in a sibling it is described there instead:
   `StoreProvider` holds the store it makes.
 - `stylelint-order` is an explicit dev dependency, since `stylelint-config-recess-order` peers on it.
 - The generated CI workflow pins `oven-sh/setup-bun` to a commit, as it already did `pnpm/action-setup`.
+- **The staged typecheck passes nothing it did not check.** A typecheck that fails without naming a file, as `npm run`
+  does in a pnpm, Yarn or Bun project, now fails the commit with its output. `scripts/typecheckStaged.ts` runs the
+  script through `node --run`, reads the errors of `astro check` and `svelte-check` too, and tells apart files of the
+  same path in two projects.
 
 ## 1.5.3
 

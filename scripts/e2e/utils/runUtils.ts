@@ -1,4 +1,4 @@
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
 import { type PackageManager } from '@config/types';
@@ -9,6 +9,7 @@ import {
   ADDED_TARGET,
   EXPO_DOCTOR,
   INSTALL,
+  TYPE_ERROR,
   WORKSPACE_NAME,
 } from '../constants.ts';
 
@@ -49,25 +50,7 @@ const cliRun = async ({ run, cli }: CaseRun, step: string, cwd: string, args: re
   });
 };
 
-const committed = async ({ run, root }: CaseRun, message: string): Promise<void> => {
-  const listed = await run({
-    step: 'git ls-files',
-    argv: [
-      'git',
-      'ls-files',
-      '--others',
-      '--modified',
-      '--exclude-standard',
-      '-z',
-    ],
-    cwd: root,
-  });
-  const paths = listed
-    .split('\0')
-    .filter((path) => {
-      return path !== '';
-    });
-
+const stagedCommitted = async ({ run, root }: CaseRun, message: string, paths: readonly string[]): Promise<void> => {
   await run({
     step: 'git add',
     argv: [
@@ -89,6 +72,29 @@ const committed = async ({ run, root }: CaseRun, message: string): Promise<void>
     ],
     cwd: root,
   });
+};
+
+const committed = async (caseRun: CaseRun, message: string): Promise<void> => {
+  const { run, root } = caseRun;
+  const listed = await run({
+    step: 'git ls-files',
+    argv: [
+      'git',
+      'ls-files',
+      '--others',
+      '--modified',
+      '--exclude-standard',
+      '-z',
+    ],
+    cwd: root,
+  });
+  const paths = listed
+    .split('\0')
+    .filter((path) => {
+      return path !== '';
+    });
+
+  await stagedCommitted(caseRun, message, paths);
 };
 
 const installed = async ({
@@ -228,20 +234,55 @@ const expectNothingWritten = async (root: string, step: string, ran: () => Promi
   }
 };
 
-const expectRefused = async (caseRun: CaseRun, dir: string, args: readonly string[]): Promise<void> => {
-  const step = 'create again';
-  let refusal = '';
-
+// What a step that has to fail threw.
+const refusalOf = async (step: string, ran: () => Promise<void>): Promise<string> => {
   try {
-    await cliRun(caseRun, step, dir, args);
+    await ran();
   }
   catch (error) {
-    refusal = String(error);
+    return String(error);
   }
 
+  throw new Error(`${step} was not refused`);
+};
+
+const expectRefused = async (caseRun: CaseRun, dir: string, args: readonly string[]): Promise<void> => {
+  const step = 'create again';
+  const refusal = await refusalOf(step, async () => {
+    await cliRun(caseRun, step, dir, args);
+  });
+
   if (!refusal.includes(`${step} exited 1 `) || !refusal.includes('create --add')) {
-    throw new Error(`${step} was not refused\n${refusal}`);
+    throw new Error(`${step} was refused for another reason\n${refusal}`);
   }
+};
+
+// By the staged typecheck: the file passes the hook's steps before it.
+const expectTypeErrorRefused = async (caseRun: CaseRun, dir: string): Promise<void> => {
+  const path = join(dir, 'src/width.ts');
+  const step = `a type error in ${basename(dir)}`;
+
+  writeFileSync(path, TYPE_ERROR);
+
+  const refusal = await refusalOf(step, async () => {
+    await stagedCommitted(caseRun, 'feat: add a width', [path]);
+  });
+
+  if (!refusal.includes('Type errors in staged files')) {
+    throw new Error(`${step} was refused for another reason\n${refusal}`);
+  }
+
+  await caseRun.run({
+    step: 'git rm',
+    argv: [
+      'git',
+      'rm',
+      '--force',
+      '--',
+      path,
+    ],
+    cwd: caseRun.root,
+  });
 };
 
 const grown = async (caseRun: CaseRun): Promise<void> => {
@@ -317,6 +358,10 @@ export const caseRan = async (item: E2eCase, run: Runner, cli: Cli, dir: string)
   }
 
   await gatePassed(caseRun, dirs);
+
+  for (const project of dirs.slice(0, -1)) {
+    await expectTypeErrorRefused(caseRun, project);
+  }
 
   if (item.quick) {
     await cloneSynced(caseRun, dir);
