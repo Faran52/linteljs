@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import {
   chmod,
@@ -16,6 +17,7 @@ import {
 import {
   env,
   kill,
+  pid as ownPid,
   stderr,
   stdout,
 } from 'node:process';
@@ -34,6 +36,15 @@ import { devProjectsOf, startProjects } from './startProjectsUtils';
 const SERVER = 'console.log(`up ${process.pid}`); setInterval(() => {}, 1000);';
 
 const STUBBORN = `process.on('SIGTERM', () => {}); ${SERVER}`;
+
+// Fails where its input stays open.
+const READER = `
+const late = setTimeout(() => process.exit(1), 5000);
+
+process.stdin
+  .on('end', () => clearTimeout(late))
+  .resume();
+`;
 
 // Leaves a process of its own session behind, which holds the output, and names the npm that ran it.
 const LEAVER = `
@@ -150,6 +161,7 @@ describe('devProjectsOf', () => {
       'libs/ui',
       'libs/deep/core',
       'libs/old',
+      'libs/old/plugin',
       'libs/ui/node_modules/dep',
       'apps/web',
       'apps/admin',
@@ -163,9 +175,29 @@ describe('devProjectsOf', () => {
 
     expect(names).toEqual([
       'core',
+      'plugin',
       'ui',
       'web',
     ]);
+  });
+
+  it('takes a glob that starts with `!` for one to leave out, whatever follows', async () => {
+    await writeManifest('', { workspaces: ['apps/*', '!(libs)'] });
+    await writeManifest('apps/web', { scripts: DEV });
+    await writeManifest('tools', { scripts: DEV });
+
+    const names = devProjectsOf(root);
+
+    expect(names).toEqual(['web']);
+  });
+
+  it('leaves out nothing where no glob asks for it', async () => {
+    await writeManifest('', { workspaces: ['**'] });
+    await writeManifest('web', { scripts: DEV });
+
+    const names = devProjectsOf(root);
+
+    expect(names).toEqual(['web']);
   });
 
   it('finds none where the root lists no workspaces', async () => {
@@ -176,8 +208,8 @@ describe('devProjectsOf', () => {
     expect(names).toEqual([]);
   });
 
-  it('names a package.json that holds no object', async () => {
-    await writeAt('package.json', 'null');
+  it.each(['null', '1'])('names a package.json that holds %s, which is no object', async (text) => {
+    await writeAt('package.json', text);
 
     expect(() => {
       devProjectsOf(root);
@@ -229,6 +261,17 @@ describe('startProjects', () => {
     }, WAIT);
   };
 
+  const groupOf = (pid: number): number => {
+    const { stdout: group } = spawnSync('/bin/ps', [
+      '-o',
+      'pgid=',
+      '-p',
+      String(pid),
+    ], { encoding: 'utf8' });
+
+    return Number(group);
+  };
+
   const stubTaskkill = async (): Promise<string> => {
     const bin = join(root, 'bin');
     const taskkill = join(bin, 'taskkill');
@@ -262,6 +305,15 @@ describe('startProjects', () => {
     expect(code).toBe(0);
     expect(lines).toContain('[web] one\n');
     expect(lines).toContain('[web] two\n');
+  });
+
+  it('gives a project no input to wait for', async () => {
+    await writeProject('web', READER);
+
+    const { ended } = startProjects(root);
+    const code = await ended;
+
+    expect(code).toBe(0);
   });
 
   it('keeps the others running where one fails, and fails in the end', async () => {
@@ -371,13 +423,19 @@ describe('startProjects', () => {
     const { ended, stop } = startProjects(root, 'win32');
     const pid = await pidIn(lines, 'web', 'up');
 
+    const group = groupOf(pid);
+    const ownGroup = groupOf(ownPid);
+
     vi.stubEnv('SERVER_PID', String(pid));
     stop('SIGINT');
 
+    const isToldAtOnce = existsSync(log);
     const code = await ended;
     const words = await readFile(log, 'utf8');
     const isGone = await goneOf(pid);
 
+    expect(group).toBe(ownGroup);
+    expect(isToldAtOnce).toBe(true);
     expect(code).toBe(130);
     expect(words).toMatch(/^\/pid \d+ \/t \/f\n$/u);
     expect(isGone).toBe(true);

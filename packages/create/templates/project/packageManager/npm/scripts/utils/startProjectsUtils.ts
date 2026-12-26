@@ -53,7 +53,7 @@ const isManifest = (value: unknown): value is Manifest => {
 };
 
 const manifestOf = (path: string): Manifest => {
-  const text = readFileSync(path, 'utf8');
+  const text = String(readFileSync(path));
   const parsed: unknown = JSON.parse(text);
 
   if (!isManifest(parsed)) {
@@ -63,16 +63,16 @@ const manifestOf = (path: string): Manifest => {
   return parsed;
 };
 
-const workspaceGlobsOf = (root: string): string[] => {
-  const path = join(root, 'package.json');
-  const { workspaces = [] } = manifestOf(path);
-
-  return Array.isArray(workspaces) ? workspaces : workspaces.packages;
-};
-
 // The names of the workspaces that have a `dev` script.
 export const devProjectsOf = (root: string): string[] => {
-  const globs = workspaceGlobsOf(root);
+  const rootManifest = join(root, 'package.json');
+  const { workspaces } = manifestOf(rootManifest);
+
+  if (workspaces === undefined) {
+    return [];
+  }
+
+  const globs = Array.isArray(workspaces) ? workspaces : workspaces.packages;
   const included = globs
     .filter((glob) => {
       return !glob.startsWith('!');
@@ -153,7 +153,7 @@ const startProject = (root: string, name: string, platform: NodeJS.Platform): Se
       'pipe',
     ],
   });
-  let isOpen = true;
+  let openPid = child.pid;
 
   relay(name, child.stdout, stdout);
   relay(name, child.stderr, stderr);
@@ -163,13 +163,13 @@ const startProject = (root: string, name: string, platform: NodeJS.Platform): Se
       // Once everything that holds its output has ended, not npm alone.
       child
         .once('close', (code) => {
-          isOpen = false;
+          openPid = undefined;
           settle(code !== 0);
         });
     }),
     signal: (signal) => {
-      if (isOpen && child.pid !== undefined) {
-        signalTree(child.pid, signal, platform);
+      if (openPid !== undefined) {
+        signalTree(openPid, signal, platform);
       }
     },
   };
