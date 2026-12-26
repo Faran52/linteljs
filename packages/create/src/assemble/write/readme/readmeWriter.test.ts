@@ -118,7 +118,10 @@ describe('readmeWriter', () => {
       '`check` runs `pnpm lint && pnpm build`. It passes on a new project, and coverage thresholds are 100%.',
       '`package.json` lists every other script.',
       '',
-      ROOT_NOTE,
+      "At the root, `lint` and `typecheck` cover the root's own files, and `check` runs them,",
+      "then every project's `check`. `lint:fix` covers the root's own files, then every project's. "
+      + 'The other commands above',
+      'run in each project that has the script.',
       '',
       '### web',
       '',

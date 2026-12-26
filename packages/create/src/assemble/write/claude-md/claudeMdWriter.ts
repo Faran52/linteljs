@@ -13,17 +13,17 @@ export interface ClaudeMd {
 
 // Each imports the AGENTS.md beside it, so the instructions are written once.
 export const claudeMdWriter = (projects: readonly RuleProject[]): ClaudeMd[] => {
-  const dirs = projectsWith(projects, 'claude-code')
+  const paths = projectsWith(projects, 'claude-code')
     .flatMap(({ dir }) => {
-      const rootAndOwn = ['.', dir];
+      const rootAndOwn = ['CLAUDE.md', posix.join(dir, 'CLAUDE.md')];
 
       return rootAndOwn;
     });
 
-  return uniq(dirs)
-    .map((dir) => {
+  return uniq(paths)
+    .map((path) => {
       const file: ClaudeMd = {
-        path: posix.join(dir, 'CLAUDE.md'),
+        path,
         content: `${AGENTS_IMPORT}\n`,
       };
 
