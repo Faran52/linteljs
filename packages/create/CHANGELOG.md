@@ -74,8 +74,8 @@ when a version's change lives in a sibling it is described there instead:
   contact page, `@playwright/test`, an `e2e` script and a rules file for agents. `check` leaves it out, since it needs
   a downloaded browser. A web extension is not asked, since a spec would need the extension loaded into a browser
   profile of its own.
-- `--e2e maestro` on expo and `--stories` (`storybook`) are asked per project and recorded in `linteljs.config.json`;
-  the files they emit arrive in a later release.
+- `--e2e maestro` on expo is asked per project and recorded in `linteljs.config.json`; the files it emits arrive in a
+  later release.
 - Nuxt is a target. Its components use Nuxt auto-imports, `src/components/` registers by file name alone
   (`<AppButton>`), and its suites run inside Nuxt through `@nuxt/test-utils`, which mocks one with `mockNuxtImport`.
 - Astro renders the hosted framework's contact page as an island at `/contact`; hosting Solid or nothing, the page
