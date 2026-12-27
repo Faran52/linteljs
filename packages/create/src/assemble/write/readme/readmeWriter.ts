@@ -17,6 +17,7 @@ import {
   GIT_HOOKS,
   LINT_CONFIG,
   NATIVE_BUILDS,
+  NATIVE_E2E,
   ROOT_NOTE,
   ROOT_ROWS,
   RULES,
@@ -204,6 +205,12 @@ const e2eOf = (facts: ReadmeFacts): string[] => {
   });
 };
 
+const nativeE2eOf = (facts: ReadmeFacts): string[] => {
+  return commandSectionOf(facts, 'End-to-end tests on a device', NATIVE_E2E, ({ answers }) => {
+    return answers.e2e === 'maestro';
+  });
+};
+
 const standardOf = (manager: PackageManager, agents: readonly string[]): string[] => {
   const sync = agents.length === 0 ? SYNC_ALONE : SYNC_WITH_AGENTS;
   const rules = agents.length === 0 ? [] : [RULES.replace('{references}', REFERENCES_DIR)];
@@ -278,6 +285,7 @@ export const readmeWriter = (facts: ReadmeFacts): string => {
   const commands = commandsOf(facts);
   const native = nativeOf(facts);
   const e2e = e2eOf(facts);
+  const nativeE2e = nativeE2eOf(facts);
   const standard = standardOf(manager, agents);
   const gitHooks = gitHooksOf(facts);
   const agentHooks = agentsOf(manager, agents);
@@ -287,6 +295,7 @@ export const readmeWriter = (facts: ReadmeFacts): string => {
     ...commands,
     ...native,
     ...e2e,
+    ...nativeE2e,
     ...standard,
     ...gitHooks,
     ...agentHooks,

@@ -79,11 +79,13 @@ const rulesOf = (answers: Answered): Rule[] => {
   const relaxed = answers.typeSafety === 'relaxed' ? ['type-standards.relaxed.md'] : [];
   const zod = picksOf(answers, 'libraries').includes('zod') ? ['type-standards-zod.md'] : [];
   const playwright = picksOf(answers, 'e2e').includes('playwright') ? ['testing-playwright.md'] : [];
+  const maestro = picksOf(answers, 'e2e').includes('maestro') ? ['testing-maestro.md'] : [];
   const plain = [
     ...state,
     ...hosted,
     ...zod,
     ...playwright,
+    ...maestro,
   ]
     .map((name) => {
       const rule: Rule = {

@@ -56,6 +56,12 @@ export const E2E = `{from}\`{exec} playwright install chromium\` downloads the b
 \`{run} e2e\` builds the app and runs the Playwright specs in \`e2e/\` against it. \`check\` leaves them out, since
 they need that browser.`;
 
+export const NATIVE_E2E = `Install the [Maestro CLI](https://docs.maestro.dev) and start a simulator or an emulator.
+{from}\`{exec} expo run:ios --configuration Release\` or
+\`{exec} expo run:android --variant release\` puts a release build on it, then
+\`{run} e2e\` runs the flows in \`e2e/\`. \`check\` leaves them out, since they need a device.
+They open the app by its identifier: a changed \`APP_ID\` in \`app.config.ts\` is changed in \`e2e/\` too.`;
+
 export const LINT_CONFIG = `- \`eslint.config.ts\` calls \`linteljs\` from \`@linteljs/eslint-config\` and holds no
   rule logic of its own, so a rule fixed there reaches this project on update.`;
 

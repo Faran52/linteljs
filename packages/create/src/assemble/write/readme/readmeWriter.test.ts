@@ -49,6 +49,14 @@ const NATIVE: ReadmeProject = {
   scripts: SCRIPTS,
 };
 
+const NATIVE_TESTED: ReadmeProject = {
+  ...NATIVE,
+  answers: {
+    target: 'expo',
+    e2e: 'maestro',
+  },
+};
+
 const PACKAGE: ReadmeProject = {
   name: 'core',
   packageName: 'core',
@@ -190,6 +198,19 @@ describe('readmeWriter', () => {
     expect(readme).toContain('once, then\n`npm run e2e` builds');
   });
 
+  it('tells how to run the Maestro flows, and only with them', () => {
+    const plain = demoOf(NATIVE);
+    const readme = demoOf(NATIVE_TESTED, 'npm');
+
+    expect(plain).not.toContain('## End-to-end tests');
+
+    expect(readme).toContain('## End-to-end tests on a device\n\nInstall the [Maestro CLI]');
+    expect(readme).toContain('In `apps/mobile/`, `npx expo run:ios --configuration Release` or\n');
+    expect(readme).toContain('`npx expo run:android --variant release` puts');
+    expect(readme).toContain('`npm run e2e` runs the flows');
+    expect(readme).not.toContain('## End-to-end tests\n');
+  });
+
   it('leaves out what the scripts lack', () => {
     const readme = demoOf(PACKAGE);
     const rows = [
@@ -261,6 +282,21 @@ describe('readmeWriter on several projects', () => {
     const readme = shopOf(manager, [NATIVE, PACKAGE]);
 
     expect(readme).toContain(`| build | \`${command}\` |`);
+  });
+
+  it('gives each kind of end-to-end test its own heading', () => {
+    const web = {
+      ...WEB,
+      answers: {
+        target: 'next',
+        e2e: 'playwright',
+      },
+    };
+    const readme = shopOf('pnpm', [web, NATIVE_TESTED]);
+
+    expect(readme).toContain('## End-to-end tests\n\nIn `apps/web/`, `pnpm exec playwright');
+    expect(readme).toContain('## End-to-end tests on a device\n\nInstall');
+    expect(readme).toContain('In `apps/mobile/`, `pnpm exec expo run:ios');
   });
 
   it('gives the gate first, then each project its own section', () => {

@@ -240,7 +240,7 @@ describe('ruleGroupsOf', () => {
     expect(without).not.toContain('type-standards-zod.md');
   });
 
-  it('adds the Playwright rule only with Playwright', () => {
+  it('adds the rule of the end-to-end runner picked, and no other', () => {
     const withPlaywright = namesOf({
       target: 'next',
       e2e: 'playwright',
@@ -251,6 +251,8 @@ describe('ruleGroupsOf', () => {
     });
 
     expect(withPlaywright).toContain('testing-playwright.md');
+    expect(withPlaywright).not.toContain('testing-maestro.md');
+    expect(withMaestro).toContain('testing-maestro.md');
     expect(withMaestro).not.toContain('testing-playwright.md');
   });
 

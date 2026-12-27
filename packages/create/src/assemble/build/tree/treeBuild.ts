@@ -65,6 +65,7 @@ import {
   expoConfiguredOf,
   extensionsOf,
   generatedOf,
+  maestroConfiguredOf,
   packageJsonOf,
   playwrightConfiguredOf,
   rewrittenAt,
@@ -445,7 +446,8 @@ const projectBuild = async (
     return writeOf(file.path, file.text ?? content, file.source);
   });
   const suited = playwrightConfiguredOf(placed, share);
-  const localised = localisedOf(suited, share, answers);
+  const identified = maestroConfiguredOf(suited, name);
+  const localised = localisedOf(identified, share, answers);
   const projectWrites = await projectWritesOf(project.project, answers, host, read);
   const [sources, tooling] = partition(projectWrites, isSource);
   const shellWrites = await unplacedOf(shell, read);

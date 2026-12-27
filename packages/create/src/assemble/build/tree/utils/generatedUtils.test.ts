@@ -31,6 +31,7 @@ import {
   extensionsOf,
   generatedOf,
   keyedOf,
+  maestroConfiguredOf,
   managerFilesOf,
   packageJsonOf,
   playwrightConfiguredOf,
@@ -328,6 +329,18 @@ describe('playwrightConfiguredOf', () => {
     const writes = playwrightConfiguredOf([config], { playwright: { port: 3000 } });
 
     expect(writes).toEqual([config]);
+  });
+});
+
+describe('maestroConfiguredOf', () => {
+  it('gives the flows the identifier of the app, and leaves their neighbours', () => {
+    const template = 'appId: com.anonymous.linteljs-project-name\n';
+    const flow = writeOf('e2e/home.yaml', template, 'shared/e2e/maestro');
+    const page = writeOf('src/app/index.tsx', template, 'shells/expo');
+    const writes = maestroConfiguredOf([flow, page], 'demo-app');
+    const identified = writeOf(flow.path, 'appId: com.anonymous.demoapp\n', flow.source);
+
+    expect(writes).toEqual([identified, page]);
   });
 });
 

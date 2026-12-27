@@ -265,6 +265,9 @@ Maestro flows are YAML.
 - **`vite-crx` is not asked.** A spec needs a persistent context with the built extension loaded and its id, which only
   a background surface gives, and Firefox loads none.
 
+Expo has Maestro flows instead, in `shared/e2e/maestro/`. Each carries a literal `appId`, since the CLI alone runs
+a flow file and nothing passes the identifier in; `maestroWriter` sets the one `app.config.ts` gets.
+
 ### Destructuring in declarations only
 
 `prefer-destructuring` covers declarations only: on an assignment the fix needs `({ width } = box);`. Arrays are

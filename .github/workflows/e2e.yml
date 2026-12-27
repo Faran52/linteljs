@@ -150,6 +150,7 @@ jobs:
           script: |
             adb shell settings put global hide_error_dialogs 1
             adb install "$RUNNER_TEMP/rtl/shop/apps/shop/android/app/build/outputs/apk/release/app-release.apk"
+            cd "$RUNNER_TEMP/rtl/shop/apps/shop" && pnpm e2e
             maestro test -e APP_ID="$APP_ID" --test-output-dir "$RUNNER_TEMP/maestro-output" scripts/expo-rtl/rtl.flow.yaml
 
       - if: '!cancelled()'
@@ -199,6 +200,10 @@ jobs:
           # Expo writes a marker there and does not make the directory.
           mkdir -p ~/.expo
           pnpm exec expo run:ios --configuration Release --no-bundler --device "$SIMULATOR"
+
+      - name: run the project's own flows
+        working-directory: ${{ runner.temp }}/rtl/shop/apps/shop
+        run: pnpm e2e
 
       - name: choose Arabic in the running app
         run: maestro --device "$SIMULATOR" test -e APP_ID="$APP_ID" --test-output-dir "$RUNNER_TEMP/maestro-output" scripts/expo-rtl/rtl.flow.yaml

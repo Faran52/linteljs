@@ -2700,6 +2700,56 @@ it.each([
   expect(findings).toEqual([]);
 });
 
+it('ships the Maestro flows on expo, and only with maestro', async () => {
+  const questions = await manifestReader();
+  const catalog = await catalogReader(questions, TEMPLATES_ROOT, 'expo');
+
+  const treeOf = async (e2e: string): Promise<[Tree, unknown[]]> => {
+    const plan = plannedOf(questions, catalog, {
+      target: 'expo',
+      e2e,
+    }, 'demo-app');
+    const built = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
+
+    const tree = ownTreeOf(built);
+    const findings = checksRun(built);
+    const checked: [Tree, unknown[]] = [tree, findings];
+
+    return checked;
+  };
+
+  const scriptsOf = (tree: Tree): Record<string, string> => {
+    const packageJson = shareParsed(writtenOf(tree, 'package.json'));
+
+    return stringRecordOf(packageJson, 'scripts');
+  };
+
+  const [tree, findings] = await treeOf('maestro');
+  const [plain] = await treeOf('none');
+  const scripts = scriptsOf(tree);
+  const plainScripts = scriptsOf(plain);
+  const appConfig = writtenOf(tree, 'app.config.ts');
+  const home = writtenOf(tree, 'e2e/home.yaml');
+  const contact = writtenOf(tree, 'e2e/contact.yaml');
+  const identified = /^appId: com\.anonymous\.demoapp\n---\n/u;
+  const plainFlows = plain.writes
+    .filter(({ path }) => {
+      return path.startsWith('e2e/');
+    });
+
+  expect(scripts).toMatchObject({ e2e: 'maestro test e2e' });
+  expect(scripts['check']).not.toContain('e2e');
+  expect(appConfig).toContain("'com.anonymous.demoapp'");
+
+  expect(home).toMatch(identified);
+  expect(contact).toMatch(identified);
+
+  expect(findings).toEqual([]);
+
+  expect(plainScripts).not.toHaveProperty('e2e');
+  expect(plainFlows).toEqual([]);
+});
+
 const packageJsonsOf = (tree: Tree): Share[] => {
   return tree.writes
     .filter(({ path }) => {

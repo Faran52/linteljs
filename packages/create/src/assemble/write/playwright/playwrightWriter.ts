@@ -5,6 +5,7 @@ import {
   type Share,
   shareOf,
 } from '../../utils/shareUtils';
+import { anchoredReplace } from '../utils/anchorUtils';
 
 import {
   HOME_SPEC,
@@ -13,15 +14,6 @@ import {
   PORT_ANCHOR,
   SCRIPT_ANCHOR,
 } from './constants';
-
-// Throws: a silent miss on a drifted anchor would test the wrong server, or wait for a control the header lacks.
-const anchoredReplace = (text: string, path: string, anchor: string, replacement: string): string => {
-  if (!text.includes(anchor)) {
-    throw new Error(`${path} no longer contains the anchor: ${anchor}`);
-  }
-
-  return text.replace(anchor, replacement);
-};
 
 const configOf = (text: string, { script, port }: Share): string => {
   const scripted = isString(script)

@@ -8,6 +8,8 @@ export const IOS_LOCALES: Partial<Record<Language, string>> = {
   'zh-TW': 'zh-Hant',
 };
 
+export const CONFIG_FILE = 'app.config.ts';
+
 export const ROUTER_PLUGIN = "    'expo-router',\n";
 
 export const APP_ID_PREFIX = 'com.anonymous.';

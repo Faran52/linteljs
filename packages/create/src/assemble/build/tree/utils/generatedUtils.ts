@@ -25,6 +25,7 @@ import { INLANG_PLUGIN, INLANG_SETTINGS } from '../../../write/inlang-settings/c
 import { inlangSettingsWriter } from '../../../write/inlang-settings/inlangSettingsWriter';
 import { RECORD_FILE } from '../../../write/linteljs-record/constants';
 import { type LinteljsRecord, linteljsRecordWriter } from '../../../write/linteljs-record/linteljsRecordWriter';
+import { maestroWriter } from '../../../write/maestro/maestroWriter';
 import { manifestWriter } from '../../../write/manifest/manifestWriter';
 import { nuxtConfigWriter } from '../../../write/nuxt-config/nuxtConfigWriter';
 import { packageJsonWriter } from '../../../write/package-json/packageJsonWriter';
@@ -191,6 +192,18 @@ export const playwrightConfiguredOf = (
     .map((write) => {
       return rewrittenOf(write, (text) => {
         return playwrightWriter(write.path, text, share);
+      });
+    });
+};
+
+export const maestroConfiguredOf = (
+  writes: readonly TreeWrite[],
+  name: string,
+): readonly TreeWrite[] => {
+  return writes
+    .map((write) => {
+      return rewrittenOf(write, (text) => {
+        return maestroWriter(write.path, text, name);
       });
     });
 };

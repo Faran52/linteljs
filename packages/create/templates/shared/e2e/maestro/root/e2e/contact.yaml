@@ -1,0 +1,16 @@
+appId: com.anonymous.linteljs-project-name
+---
+- launchApp
+- extendedWaitUntil:
+    visible: 'Expo, expo-router and the standard already applied.'
+    timeout: 120000
+
+- tapOn: 'Contact.*'
+- tapOn: 'Email'
+- inputText: 'ada@example.com'
+- tapOn: 'Message'
+- inputText: 'A message from a Maestro flow.'
+- tapOn: 'Send'
+- extendedWaitUntil:
+    visible: 'Thanks. Nothing was sent, this is a starter.'
+    timeout: 30000

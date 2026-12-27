@@ -60,6 +60,8 @@ try {
       'expo',
       '--languages',
       'ar',
+      '--e2e',
+      'maestro',
       '--no-install',
     ],
     cwd: parent,
