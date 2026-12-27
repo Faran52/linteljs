@@ -11,6 +11,6 @@
     "hooks",
     "types"
   ],
-  // A classic hook command run by node, checked as Node code by the root `tsconfig.root.json`.
-  "exclude": ["hooks/checkStatusHook.ts"]
+  // The classic hook commands run by node, checked as Node code by the root `tsconfig.root.json`.
+  "exclude": ["hooks/checkStatusHook.ts", "hooks/pickupOnClearHook.ts"]
 }

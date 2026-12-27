@@ -138,6 +138,8 @@ tsconfig checks, and ignores them where the types are missing.
   suites fail there, so the gate's `test:band` (`scripts/test-band/`) runs it on a temp copy of the shipped folder
   without its `*.test.ts`, with the root devDependency `@anthropic-ai/claude-code`. `checkStatusHook.ts` runs the
   shipped script.
+- **Pickup**: `pickupOnClearHook.ts`, a classic `SessionStart` hook that `.claude/settings.json` runs after `/clear`,
+  prints the local ledger status and the last commits, and nothing where there is no ledger.
 - **Context ceiling**: `contextCeiling.tsx` and the `constants.ts` it imports are byte copies of the shipped
   files beside the band, held equal by the same `hooks.test.ts`; change the shipped file, then copy it. Its suite,
   `contextCeiling.test.tsx`, lives only beside the shipped file, and the manifest carries the same three
