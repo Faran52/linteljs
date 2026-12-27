@@ -301,7 +301,6 @@ describe('the vite-react target', () => {
       'tanstack-store',
       'zustand',
     ]],
-    ['stories', ['none', 'storybook']],
     ['styling', [
       'css',
       'stylex',
@@ -311,7 +310,7 @@ describe('the vite-react target', () => {
   ])('offers %s', (key, values) => {
     const keys = Object.keys(offered);
 
-    expect(keys).toHaveLength(10);
+    expect(keys).toHaveLength(9);
 
     expect(offered[key]).toEqual(values);
   });
@@ -321,7 +320,7 @@ it.each([
   'vite-vue',
   'nuxt',
   'astro',
-])('offers libraries, e2e and stories on the %s target', async (target) => {
+])('offers libraries and e2e on the %s target', async (target) => {
   const questions = await manifestReader();
   const { values } = await catalogReader(questions, TEMPLATES_ROOT, target);
   const libraries = values.libraries
@@ -337,7 +336,6 @@ it.each([
   ]);
 
   expect(values.e2e).toEqual(['none', 'playwright']);
-  expect(values.stories).toEqual(['none', 'storybook']);
 });
 
 it('maps every target to the keys its shell requires', async () => {

@@ -154,12 +154,6 @@
               "maestro"
             ]
           },
-          "stories": {
-            "enum": [
-              "none",
-              "storybook"
-            ]
-          },
           "libraries": {
             "type": "array",
             "items": {
@@ -261,7 +255,6 @@
                 "target",
                 "testing",
                 "e2e",
-                "stories",
                 "libraries",
                 "styling",
                 "form",
@@ -289,7 +282,6 @@
                 "target",
                 "testing",
                 "e2e",
-                "stories",
                 "libraries",
                 "styling",
                 "form",
@@ -316,7 +308,6 @@
                 "target",
                 "testing",
                 "e2e",
-                "stories",
                 "libraries",
                 "styling",
                 "form",
@@ -343,7 +334,6 @@
                 "target",
                 "testing",
                 "e2e",
-                "stories",
                 "libraries",
                 "styling",
                 "form",
@@ -370,7 +360,6 @@
                 "target",
                 "testing",
                 "e2e",
-                "stories",
                 "libraries",
                 "styling",
                 "form",
@@ -423,7 +412,6 @@
                 "target",
                 "testing",
                 "e2e",
-                "stories",
                 "libraries",
                 "styling",
                 "form",

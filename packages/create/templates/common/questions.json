@@ -217,32 +217,6 @@
     }
   },
   {
-    "key": "stories",
-    "type": "Stories",
-    "flag": "stories",
-    "prompt": "Component stories",
-    "kind": "choice",
-    "scope": "project",
-    "default": "none",
-    "none": {
-      "label": "None",
-      "hint": "No component workshop"
-    },
-    "values": {
-      "storybook": {
-        "label": "Storybook",
-        "hint": "Components rendered and tested in isolation",
-        "requires": {
-          "hostedFramework": [
-            "react",
-            "vue",
-            "svelte"
-          ]
-        }
-      }
-    }
-  },
-  {
     "key": "libraries",
     "type": "Library",
     "flag": "libraries",

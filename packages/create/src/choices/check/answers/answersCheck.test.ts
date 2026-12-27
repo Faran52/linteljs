@@ -248,8 +248,8 @@ it.each<[string, Answered, RegExp]>([
   ],
   [
     'an unasked question',
-    { stories: 'storybook' },
-    /--stories is not asked here/u,
+    { e2e: 'playwright' },
+    /--e2e is not asked here/u,
   ],
   [
     'a list for a choice',

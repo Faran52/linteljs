@@ -102,9 +102,8 @@ when a version's change lives in a sibling it is described there instead:
     `angular`'s, and `expo` `reactNative()` alone.
   - `islands`: the UI frameworks an `astro` project hosts (several) or a `vite-crx` one (one, not `angular`); any other
     `framework` throws, and so does `react` beside `solid`, whose layers ask for opposite code.
-  - `testing` (`vitest` | `jest`), `e2e` (`playwright`), `stories` (`storybook`), `router` (`tanstack-router`),
-    `data` (`tanstack-query`), `styling` (`tailwind` | `stylex`), and `tailwind: { entryPoint }` beside
-    `styling: 'tailwind'`.
+  - `testing` (`vitest` | `jest`), `e2e` (`playwright`), `router` (`tanstack-router`), `data` (`tanstack-query`),
+    `styling` (`tailwind` | `stylex`), and `tailwind: { entryPoint }` beside `styling: 'tailwind'`.
   - `typescript` is on unless set to `false`; `html` is off unless set to `true`, which throws with
     Angular, whose layer lints every `.html`.
 
@@ -117,8 +116,7 @@ when a version's change lives in a sibling it is described there instead:
 - **Typed `rules` in the configs handed to `linteljs()`**: every rule of ESLint and of every plugin a layer can load,
   with its options, generated from the rule schemas by `eslint-typegen`. Exported as `Rules`.
 - **One test-file table, exported**: `TEST_FILES` (`*.test.*` and `*.spec.*` scripts, `__tests__/**`), `E2E_FILES`
-  (`*.e2e.*` scripts, `e2e/**`), `STORY_FILES` (`*.stories.*` scripts, `.vue` and `.svelte`) and `MOCK_FILES`
-  (`__mocks__/**`). `base`, `vitest()`, `jest()` and `playwright()` all read it, so a suite under `__tests__/` gets
+  (`*.e2e.*` scripts, `e2e/**`) and `MOCK_FILES` (`__mocks__/**`). `base`, `vitest()`, `jest()` and `playwright()` all read it, so a suite under `__tests__/` gets
   the test runner's rules and the suite exemptions, and an `*.e2e.*` script of any extension gets Playwright's. `base` turns `@linteljs/comment-delimiter` off in
   `TEST_FILES`.
 
@@ -138,8 +136,6 @@ when a version's change lives in a sibling it is described there instead:
     Native on `jest-expo`.
   - `playwright()` at `./playwright` (`e2e: 'playwright'`), over the optional peer `eslint-plugin-playwright`
     `>=2`: its `flat/recommended` rules on `*.e2e.*` files and `e2e/`.
-  - `storybook()` at `./storybook` (`stories: 'storybook'`), over the optional peer `eslint-plugin-storybook`
-    `>=10`: its `flat/recommended` rules on story files and `.storybook/main.*`.
 - `nuxtGroup` and `reactNativeGroup` sit on their layers' subpaths, and `TypescriptOptions` joins the types.
 - `base` turns on `@linteljs/prefer-alias` over `.ts`, `.tsx`, `.mts`, `.cts`, `.vue` and `.svelte`, not `.astro`, and
   `typescript()` takes `aliasExempt` and `enforceRelativeImports` for it, as does `linteljs`.

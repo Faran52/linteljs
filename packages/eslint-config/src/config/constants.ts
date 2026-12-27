@@ -12,8 +12,6 @@ export const TEST_FILES = [`**/*.{test,spec}.{${SCRIPT_EXTENSIONS}}`, '**/__test
 
 export const E2E_FILES = [`**/*.e2e.{${SCRIPT_EXTENSIONS}}`, '**/e2e/**'];
 
-export const STORY_FILES = [`**/*.stories.{${SCRIPT_EXTENSIONS},vue,svelte}`];
-
 export const MOCK_FILES = ['**/__mocks__/**'];
 
 // For a JSX-in-JS framework, where a `.js` or `.jsx` file holds markup.

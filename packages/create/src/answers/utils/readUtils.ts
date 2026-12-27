@@ -59,7 +59,7 @@ const isStringList = (value: unknown): value is readonly string[] => {
 const isRequires = (value: unknown): value is Requires => {
   return isJsonObject(value) && Object.entries(value)
     .every(([key, wanted]) => {
-      return isAnswerKey(key) && (typeof wanted === 'string' || isStringList(wanted));
+      return isAnswerKey(key) && typeof wanted === 'string';
     });
 };
 

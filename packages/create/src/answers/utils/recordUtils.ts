@@ -28,15 +28,6 @@ export const givenOf = (answered: Given, key: AnswerKey): string[] => {
     });
 };
 
-const hasAny = (given: readonly string[], wanted: string | readonly string[] | undefined): boolean => {
-  const accepted = [wanted].flat();
-
-  return given
-    .some((value) => {
-      return accepted.includes(value);
-    });
-};
-
 /**
  * The first key, in ask order, whose answer rules the value out: one it requires and lacks, or one it excludes. `*`
  * wants any answer but none, and a question the shell does not ask counts as met. Only the keys the value names are
@@ -64,8 +55,9 @@ export const unmetOf = (
 
       const given = givenOf(answered, key);
       const wanted = requires[key];
+      const excluded = excludes[key];
 
-      if (hasAny(given, excludes[key])) {
+      if (excluded !== undefined && given.includes(excluded)) {
         return true;
       }
 
@@ -73,7 +65,7 @@ export const unmetOf = (
         return false;
       }
 
-      return wanted === '*' ? given.length === 0 : !hasAny(given, wanted);
+      return wanted === '*' ? given.length === 0 : !given.includes(wanted);
     });
 
   return minBy(ruling, (key) => {

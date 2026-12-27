@@ -219,9 +219,6 @@ catalogs:
     eslint-plugin-sonarjs:
       specifier: ^4.2.3
       version: 4.2.3
-    eslint-plugin-storybook:
-      specifier: ^11.1.0
-      version: 11.1.0
     jiti:
       specifier: ^2.7.0
       version: 2.7.0
@@ -457,9 +454,6 @@ importers:
       eslint-plugin-solid:
         specifier: ^0.20.1
         version: 0.20.1(eslint@10.17.0(jiti@2.7.0))
-      eslint-plugin-storybook:
-        specifier: 'catalog:'
-        version: 11.1.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2)
       eslint-plugin-svelte:
         specifier: ^3.24.1
         version: 3.24.1(eslint@10.17.0(jiti@2.7.0))(svelte@5.63.0(@typescript-eslint/types@8.77.0))
@@ -3704,11 +3698,6 @@ packages:
     resolution: {integrity: sha512-yR0AflB1rmuHUYarKknnSi5Fc5uxwnkE/CdMiGLgQz2XnUt4Aj6oMyB9OfGkgZ+uhhbYxHFtReX0UpH1nZLn5A==}
     peerDependencies:
       eslint: ^8.0.0 || ^9.0.0 || ^10.0.0
-
-  eslint-plugin-storybook@11.1.0:
-    resolution: {integrity: sha512-J/6IxUJ/qQa0x7nthmJhzVHZbpWxhY+2/RDcN+mhT7yUAx6j6Z9k5BEExKTKSvkbw7NZ858LNBqRWBsSxe60kw==}
-    peerDependencies:
-      eslint: '>=8'
 
   eslint-plugin-svelte@3.24.1:
     resolution: {integrity: sha512-XYzp318u8UkDH4ZdRkdSomOYnwMTeJP2Zw9u6DuBj3mViFZD8zS+mhfTYq34plm3SH9eF7ZaiYJfQYq2xMhPHg==}
@@ -8829,17 +8818,6 @@ snapshots:
       ts-api-utils: 2.5.0(typescript@6.0.3)
       typescript: 6.0.3
       yaml: 2.9.1
-
-  eslint-plugin-storybook@11.1.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2):
-    dependencies:
-      '@typescript-eslint/types': 8.77.0
-      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2)
-      eslint: 10.17.0(jiti@2.7.0)
-    transitivePeerDependencies:
-      - '@typescript/native'
-      - supports-color
-      - tsrs
-      - typescript
 
   eslint-plugin-svelte@3.24.1(eslint@10.17.0(jiti@2.7.0))(svelte@5.63.0(@typescript-eslint/types@8.77.0)):
     dependencies:

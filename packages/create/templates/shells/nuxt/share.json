@@ -9,7 +9,6 @@
   "defaults": {
     "testing": "vitest",
     "e2e": "none",
-    "stories": "none",
     "libraries": [
       "es-toolkit"
     ],

@@ -87,7 +87,6 @@ inside a workspace gets the workspace's. Where no folder names one it is the one
 | `typescript` | The TypeScript layer, on by default. `false` turns it off for a JavaScript project. |
 | `testing` | `vitest` or `jest`: rules for `*.test.*` and `*.spec.*` files from the runner's plugin (React Native on `jest-expo`). |
 | `e2e` | `playwright`: Playwright rules for `*.e2e.*` files and anything under `e2e/`. |
-| `stories` | `storybook`: Storybook rules for `*.stories.*` script files and `.storybook/main.*`. |
 | `html` | `true` enables the HTML layer. Angular, as the framework or an island, throws: its layer lints every `.html`. |
 | `router`, `data` | `tanstack-router`, `tanstack-query`: that library's layer. |
 | `styling` | `tailwind` or `stylex`: that library's layer. |
@@ -104,7 +103,7 @@ import sorting stays aligned with the frameworks that loaded it.
 ## Layer order
 
 The composer applies the layers in this order: base, TypeScript, framework, library, testing, end-to-end,
-stories, HTML, then Astro, then the configs you hand `linteljs` after its options.
+HTML, then Astro, then the configs you hand `linteljs` after its options.
 Framework layers override shared layers. Vue and Svelte must come after TypeScript so their top-level parsers
 can nest the TypeScript parser correctly. Astro is last for the same reason: it sets its own top-level parser for
 `.astro` files, and any layer placed after it that carries a parser with no `files` glob would replace it.
@@ -141,7 +140,6 @@ layer, so importing it loads no optional peer.
 | `vitest()` | `/vitest` | Vitest recommended rules for test files. | `@vitest/eslint-plugin` |
 | `jest()` | `/jest` | Jest recommended rules and globals for test files. | `eslint-plugin-jest` |
 | `playwright()` | `/playwright` | Playwright recommended rules for `*.e2e.*` files and `e2e/`. | `eslint-plugin-playwright` |
-| `storybook()` | `/storybook` | Storybook recommended rules for story files and `.storybook/main.*`. | `eslint-plugin-storybook` |
 | `html()` | `/html` | HTML rules with its own parser. | `@html-eslint/eslint-plugin`, `@html-eslint/parser` |
 | `astro()` | `/astro` | `.astro` template rules and accessibility, with its own parser. A file type, so it stacks with a framework layer rather than replacing one. | `eslint-plugin-astro`, `eslint-plugin-jsx-a11y-x` |
 | `react()` | `/react` | `@eslint-react` with its stricter rules, React Hooks, JSX accessibility, the four `@eslint-react` DOM rules (`<button>` type, `<iframe>` sandbox, unsafe `target="_blank"`, `javascript:` URLs), sonarjs's React rules, and Lintel React rules. | `@eslint-react/eslint-plugin`, `eslint-plugin-react-hooks`, `eslint-plugin-jsx-a11y-x` |

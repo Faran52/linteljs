@@ -17,7 +17,6 @@ export const ESLINT_CONFIG_PEERS: readonly string[] = [
   'eslint-plugin-playwright',
   'eslint-plugin-react-hooks',
   'eslint-plugin-solid',
-  'eslint-plugin-storybook',
   'eslint-plugin-svelte',
   'eslint-plugin-vue',
   'eslint-plugin-vuejs-accessibility',

@@ -7,7 +7,6 @@
     "hostedFramework": "none",
     "testing": "vitest",
     "e2e": "none",
-    "stories": "none",
     "libraries": [
       "es-toolkit"
     ],

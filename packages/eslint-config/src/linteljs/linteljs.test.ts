@@ -30,7 +30,6 @@ import {
   vi,
 } from 'vitest';
 
-import { STORY_FILES } from '../config/constants';
 import angular from '../frameworks/angular/angularFramework';
 import next from '../frameworks/next/nextFramework';
 import react from '../frameworks/react/reactFramework';
@@ -109,13 +108,6 @@ const MISSING_PEERS: [string, LinteljsOptions, string, string, string][] = [
     '../frameworks/solid/solidFramework',
     'eslint-plugin-solid',
     'islands: "solid"',
-  ],
-  [
-    'storybook',
-    { stories: 'storybook' },
-    '../layers/storybook/storybookLayer',
-    'eslint-plugin-storybook',
-    'stories: "storybook"',
   ],
 ];
 
@@ -493,15 +485,11 @@ describe('linteljs', () => {
     expect(plainRuleIds).not.toContain('playwright/no-focused-test');
   });
 
-  it('lints no data file named like a test, a flow or a story', async () => {
+  it('lints no data file named like a test or a flow', async () => {
     const config = await linteljs({ testing: 'vitest', e2e: 'playwright' });
-    const stories = {
-      files: STORY_FILES,
-      rules: {},
-    };
 
     const ignores = async (path: string): Promise<boolean> => {
-      return isIgnored([...config, stories], path);
+      return isIgnored(config, path);
     };
 
     const dataFiles = [
@@ -510,8 +498,6 @@ describe('linteljs', () => {
       'src/card/card.spec.snap',
       'src/card/card.e2e.json',
       'src/card/card.e2e.ts.png',
-      'src/card/card.stories.mdx',
-      'src/card/card.stories.json',
     ];
     const data = await Promise.all(dataFiles.map(ignores));
     expect(data).not.toContain(false);
@@ -519,23 +505,9 @@ describe('linteljs', () => {
     const scriptFiles = [
       'src/card/card.test.tsx',
       'src/card/card.e2e.mts',
-      'src/card/card.stories.svelte',
     ];
     const scripts = await Promise.all(scriptFiles.map(ignores));
     expect(scripts).not.toContain(true);
-  });
-
-  it('composes the storybook layer on request and not otherwise', async () => {
-    const code = 'export const Primary = {};\n';
-    const path = 'src/components/button/Button.stories.ts';
-
-    const storybookConfig = await linteljs({ stories: 'storybook', typescript: false });
-    const storybookRuleIds = await ruleIdsFor(storybookConfig, code, path);
-    expect(storybookRuleIds).toContain('storybook/default-exports');
-
-    const plainConfig = await linteljs({ typescript: false });
-    const plainRuleIds = await ruleIdsFor(plainConfig, code, path);
-    expect(plainRuleIds).not.toContain('storybook/default-exports');
   });
 
   it('composes the html layer on request and not otherwise', async () => {

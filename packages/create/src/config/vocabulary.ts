@@ -24,8 +24,6 @@ export type Testing = 'vitest' | 'jest';
 
 export type E2e = 'playwright' | 'maestro';
 
-export type Stories = 'storybook';
-
 export type Library = 'zod' | 'es-toolkit' | 'ts-pattern' | 't3-env';
 
 export type Styling = 'tailwind' | 'stylex' | 'css';
@@ -79,7 +77,6 @@ export type AnswerKey
     | 'nodeVersion'
     | 'testing'
     | 'e2e'
-    | 'stories'
     | 'libraries'
     | 'styling'
     | 'form'
@@ -230,29 +227,6 @@ export const QUESTIONS = [
     values: {
       playwright: { label: 'Playwright', hint: 'Browser tests against the built app' },
       maestro: { label: 'Maestro', hint: 'Flows on a simulator or an emulator' },
-    },
-  },
-  {
-    key: 'stories',
-    type: 'Stories',
-    flag: 'stories',
-    prompt: 'Component stories',
-    kind: 'choice',
-    scope: 'project',
-    default: 'none',
-    none: { label: 'None', hint: 'No component workshop' },
-    values: {
-      storybook: {
-        label: 'Storybook',
-        hint: 'Components rendered and tested in isolation',
-        requires: {
-          hostedFramework: [
-            'react',
-            'vue',
-            'svelte',
-          ],
-        },
-      },
     },
   },
   {

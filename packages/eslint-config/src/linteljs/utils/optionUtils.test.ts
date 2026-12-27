@@ -83,7 +83,6 @@ describe('checkOptions', () => {
       html: false,
       testing: 'vitest',
       e2e: 'playwright',
-      stories: 'storybook',
       router: 'tanstack-router',
       data: 'tanstack-query',
       styling: 'tailwind',

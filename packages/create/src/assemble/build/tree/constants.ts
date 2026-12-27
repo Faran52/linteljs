@@ -171,7 +171,6 @@ export const VERSIONS: Record<string, string> = {
   'eslint-plugin-jest': '^29.18.3',
   '@playwright/test': '^1.66.1',
   'eslint-plugin-playwright': '^2.12.3',
-  'eslint-plugin-storybook': '^11.1.0',
   'expo-router': '~58.1.2',
   'expo-constants': '~58.0.16',
   'expo-linking': '~58.0.18',

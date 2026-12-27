@@ -28,7 +28,6 @@ import { vue, vueGroup } from '../../frameworks/vue/vueFramework';
 import { html } from '../../layers/html/htmlLayer';
 import { jest } from '../../layers/jest/jestLayer';
 import { playwright } from '../../layers/playwright/playwrightLayer';
-import { storybook } from '../../layers/storybook/storybookLayer';
 import { vitest } from '../../layers/vitest/vitestLayer';
 import { stylex } from '../../libraries/stylex/stylexLibrary';
 import { tailwind } from '../../libraries/tailwind/tailwindLibrary';
@@ -128,7 +127,6 @@ const LAYER_BUILDERS: [LayerKey, () => Layer][] = [
   ['vitest', vitest],
   ['jest', jest],
   ['playwright', playwright],
-  ['storybook', storybook],
   ['html', html],
   ['astro', astro],
   [

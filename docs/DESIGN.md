@@ -110,8 +110,8 @@ ESLint started from, so one config ignored different files per run. The import-s
 
 ### Options named after create's answers, and a missing peer names its install command
 
-`linteljs()` takes the answers `@linteljs/create` asks (`framework`, `islands`, `testing`, `e2e`, `stories`,
-`router`, `data`, `styling`), so `@linteljs/create` writes what a standalone user would type and one `framework`
+`linteljs()` takes the answers `@linteljs/create` asks (`framework`, `islands`, `testing`, `e2e`, `router`,
+`data`, `styling`), so `@linteljs/create` writes what a standalone user would type and one `framework`
 brings the UI rules it runs on (`next` the React layer, `nuxt` the Vue layer). Only `astro` and `vite-crx` host other
 frameworks, through `islands`, so no layer is composed twice. A config written in JavaScript has no types to
 refuse a misspelling, so every option and enumerated value is checked at runtime and the error names the closest
@@ -246,12 +246,12 @@ suites included. A suite names parsed JSON `const parsed: unknown = JSON.parse(t
 stylistic preset with `jsx: false` and turns the sonarjs framework rules off; each framework layer turns its own
 back on. The layer suites hold `base`, `typescript()`, `vitest()` and `html()` to no framework rule.
 
-### End-to-end and story globs
+### End-to-end globs
 
 `playwright()` reads `*.e2e.*` scripts and everything under an `e2e/` directory, not `*.spec.*`, so a unit suite never
-gets its rules. The test, e2e and story globs name the script extensions: ESLint lints every file a glob ending in `.*`
-matches, so one snapshot beside a test would stop a typed lint. `storybook()` keeps the plugin's own `*.stories.{ts,tsx,js,jsx,mjs,cjs}`: `*.stories.*` would hand
-an `.mdx` story to the script parser. `e2e: 'maestro'` adds no layer, since Maestro flows are YAML.
+gets its rules. The test and e2e globs name the script extensions: ESLint lints every file a glob ending in `.*`
+matches, so one snapshot beside a test would stop a typed lint. `e2e: 'maestro'` adds no layer, since
+Maestro flows are YAML.
 
 ### One Playwright suite for every shell
 

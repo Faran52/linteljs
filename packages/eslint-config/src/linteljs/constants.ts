@@ -44,11 +44,6 @@ export const LAYER_OPTIONS: [LayerKey, keyof LinteljsOptions, string | boolean][
     'playwright',
   ],
   [
-    'storybook',
-    'stories',
-    'storybook',
-  ],
-  [
     'html',
     'html',
     true,
@@ -120,7 +115,6 @@ export const OPTION_VALUES: Record<keyof LinteljsOptions, string[] | undefined> 
   html: undefined,
   testing: ['vitest', 'jest'],
   e2e: ['playwright'],
-  stories: ['storybook'],
   router: ['tanstack-router'],
   data: ['tanstack-query'],
   styling: ['tailwind', 'stylex'],

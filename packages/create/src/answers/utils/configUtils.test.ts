@@ -18,7 +18,6 @@ interface ConfigOverrides {
   target?: string | undefined;
   testing?: string;
   e2e?: string;
-  stories?: string;
   packageManager?: string;
   browser?: string;
   hostedFramework?: string;
@@ -721,35 +720,6 @@ describe('the form answer', () => {
     expect(() => {
       return answersOf(refused);
     }).toThrow('tanstack-form is not an answer for astro');
-  });
-});
-
-describe('the stories answer', () => {
-  it('round-trips through a config rather than being dropped', () => {
-    const configText = config({ stories: 'storybook' });
-    const { stories } = answersOf(configText);
-
-    expect(stories).toBe('storybook');
-  });
-
-  it('accepts storybook on astro with the vue host and refuses it with solid', () => {
-    const hostedBy = (hostedFramework: string): string => {
-      return config({
-        target: 'astro',
-        hostedFramework,
-        stories: 'storybook',
-      });
-    };
-
-    const hosted = hostedBy('vue');
-    const refused = hostedBy('solid');
-    const { stories } = answersOf(hosted);
-
-    expect(stories).toBe('storybook');
-
-    expect(() => {
-      return answersOf(refused);
-    }).toThrow('storybook is not an answer for astro');
   });
 });
 

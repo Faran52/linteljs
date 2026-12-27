@@ -36,9 +36,8 @@ when a version's change lives in a sibling it is described there instead:
 - **The generated ESLint config is `eslint.config.ts`, calling `linteljs` from `@linteljs/eslint-config`.** `jiti` is
   a new dev dependency, which ESLint loads a TypeScript config through. The config passes the answers as options:
   `framework` (`expo` on React Native; `astro`, or `vite-crx` on a web extension, with the hosted framework as
-  `islands`), `testing`, `e2e` and `stories`, with `eslint-plugin-playwright` or `eslint-plugin-storybook` as a dev
-  dependency, `router`, `data`, `styling` and `tailwind: { entryPoint }` where the target has a stylesheet. Next no
-  longer lists its build output in `ignores`: its layer ignores it.
+  `islands`), `testing`, `e2e`, with `eslint-plugin-playwright` as a dev dependency, `router`, `data`, `styling` and
+  `tailwind: { entryPoint }` where the target has a stylesheet. Next no longer lists its build output in `ignores`: its layer ignores it.
 - **The agent hooks are TypeScript run by `node`.** `plugins/linteljs/hooks/` holds `hooks.json` and the `*Hook.ts`
   scripts; the `.sh` hooks, `commandParser.js` and `.claude-plugin/marketplace.json` are gone. Reinstall
   the plugin in Codex after a `sync` that changes `plugins/linteljs/`, since Codex runs a cached copy.

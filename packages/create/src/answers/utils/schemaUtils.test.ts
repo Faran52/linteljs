@@ -144,7 +144,6 @@ describe('schemaFor, on none', () => {
     const expected = [
       'hostedFramework',
       'e2e',
-      'stories',
     ];
 
     expect(withNone).toEqual(expected);

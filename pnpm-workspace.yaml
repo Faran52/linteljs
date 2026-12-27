@@ -17,7 +17,6 @@ catalog:
   eslint: ^10.17.0
   eslint-plugin-playwright: ^2.12.3
   eslint-plugin-sonarjs: ^4.2.3
-  eslint-plugin-storybook: ^11.1.0
   jiti: ^2.7.0
   svelte: ^5.63.0
   svelte-eslint-parser: ^1.13.0

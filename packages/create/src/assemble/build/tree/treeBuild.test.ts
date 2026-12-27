@@ -2572,7 +2572,7 @@ it.each(['fetch', 'tanstack-query'])('aliases in the nuxt config what tsconfig.j
   expect(hasComposables).toBe(data === 'tanstack-query');
 });
 
-it.each(['vite-vue', 'nuxt'])('builds the %s tree with zod, playwright and storybook, no check finding', async (
+it.each(['vite-vue', 'nuxt'])('builds the %s tree with zod and playwright, no check finding', async (
   target,
 ) => {
   const questions = await manifestReader();
@@ -2581,7 +2581,6 @@ it.each(['vite-vue', 'nuxt'])('builds the %s tree with zod, playwright and story
     target,
     libraries: ['zod'],
     e2e: 'playwright',
-    stories: 'storybook',
   }, 'demo-app');
   const built = await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
   const tree = ownTreeOf(built);
@@ -2595,9 +2594,7 @@ it.each(['vite-vue', 'nuxt'])('builds the %s tree with zod, playwright and story
   expect(dependencies).toHaveProperty('zod');
   expect(dependencies).not.toHaveProperty('es-toolkit');
   expect(devDependencies).toHaveProperty('eslint-plugin-playwright');
-  expect(devDependencies).toHaveProperty('eslint-plugin-storybook');
   expect(eslintConfig).toContain('e2e: \'playwright\'');
-  expect(eslintConfig).toContain('stories: \'storybook\'');
   expect(service).toContain('import { z } from \'zod\';');
   expect(findings).toEqual([]);
 });

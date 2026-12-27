@@ -13,7 +13,6 @@ import type {
   Plugin,
   Router,
   Store,
-  Stories,
   Styling,
   Surface,
   TargetId,
@@ -31,8 +30,6 @@ export interface Answers {
   testing: Testing;
   // Absent is no end-to-end suite.
   e2e?: E2e;
-  // Absent is no component workshop.
-  stories?: Stories;
   packageManager: PackageManager;
   packageManagerVersion: string;
   nodeVersion: string;
@@ -93,7 +90,6 @@ export type {
   Plugin,
   Router,
   Store,
-  Stories,
   Styling,
   Surface,
   TargetId,

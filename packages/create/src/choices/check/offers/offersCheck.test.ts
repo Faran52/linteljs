@@ -70,7 +70,7 @@ describe('offersCheck', () => {
       ['react-hook-form', 'react-actions'],
     ],
     [
-      'stories',
+      'e2e',
       {},
       [],
     ],

@@ -85,23 +85,6 @@ describe('unmetOf', () => {
     ]);
   });
 
-  it('wants one of a listed requirement', () => {
-    const stories = questionOf('stories');
-    const svelte = unmetOf(stories, 'storybook', { hostedFramework: 'svelte' }, asksAll);
-    const solid = unmetOf(stories, 'storybook', { hostedFramework: 'solid' }, asksAll);
-    const none = unmetOf(stories, 'storybook', { hostedFramework: 'none' }, asksAll);
-
-    expect([
-      svelte,
-      solid,
-      none,
-    ]).toEqual([
-      undefined,
-      'hostedFramework',
-      'hostedFramework',
-    ]);
-  });
-
   it('rules a value out beside an answer it excludes', () => {
     const form = questionOf('form');
     const store = questionOf('store');

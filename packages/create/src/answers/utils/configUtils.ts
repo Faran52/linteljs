@@ -127,7 +127,6 @@ const libraryAnswersFrom = (parsed: ConfigObject): Partial<Answers> => {
   const mockingValue = readAnswer('mocking', parsed.mocking);
   const languagesValue = readAnswer('languages', parsed.languages);
   const e2eValue = readAnswer('e2e', parsed.e2e);
-  const storiesValue = readAnswer('stories', parsed.stories);
   const libraryAnswers: Partial<Answers> = {
     ...(stylingValue === undefined ? {} : { styling: stylingValue }),
     ...(formValue === undefined ? {} : { form: formValue }),
@@ -137,7 +136,6 @@ const libraryAnswersFrom = (parsed: ConfigObject): Partial<Answers> => {
     ...(mockingValue === undefined ? {} : { mocking: mockingValue }),
     ...(languagesValue === undefined ? {} : { languages: languagesValue }),
     ...(e2eValue === undefined ? {} : { e2e: e2eValue }),
-    ...(storiesValue === undefined ? {} : { stories: storiesValue }),
   };
 
   return libraryAnswers;

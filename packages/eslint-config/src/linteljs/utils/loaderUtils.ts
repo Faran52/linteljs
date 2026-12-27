@@ -170,11 +170,6 @@ export const LAYERS: Record<LayerKey, (options: LinteljsOptions) => Promise<Laye
 
     return playwright();
   },
-  'storybook': async () => {
-    const { storybook } = await import('../../layers/storybook/storybookLayer');
-
-    return storybook();
-  },
   'html': async () => {
     const { html } = await import('../../layers/html/htmlLayer');
 

@@ -77,7 +77,6 @@ export type LayerKey
     | 'vitest'
     | 'jest'
     | 'playwright'
-    | 'storybook'
     | 'html'
     | 'astro'
     | 'vite-crx';
@@ -95,7 +94,6 @@ interface AnswerOptions
   html?: boolean;
   testing?: 'vitest' | 'jest';
   e2e?: 'playwright';
-  stories?: 'storybook';
   router?: 'tanstack-router';
   data?: 'tanstack-query';
   styling?: 'tailwind' | 'stylex';
