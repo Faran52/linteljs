@@ -46,6 +46,14 @@ log:
   level: http
 `;
 
+// The targets whose first case is one package at the root. Every other case is a monorepo.
+export const SINGLE: Record<PackageManager, readonly string[]> = {
+  pnpm: ['next', 'expo'],
+  npm: ['vite-react', 'typescript'],
+  yarn: ['sveltekit'],
+  bun: ['nuxt'],
+};
+
 // What this script's own launcher sets: a project's scripts would run its manager instead of the case's.
 export const LAUNCHER_ENV = /^(?:NODE_ENV$|npm_(?:execpath|node_execpath|config_user_agent|lifecycle_|package_))/;
 

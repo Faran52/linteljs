@@ -291,7 +291,7 @@ const expectRefused = async (caseRun: CaseRun, dir: string, args: readonly strin
     await cliRun(caseRun, step, dir, args);
   });
 
-  if (!refusal.includes(`${step} exited 1 `) || !refusal.includes('create --add')) {
+  if (!refusal.includes(`${step} exited 1 `) || !refusal.includes('linteljs wrote')) {
     throw new Error(`${step} was refused for another reason\n${refusal}`);
   }
 };
@@ -362,6 +362,10 @@ const grown = async (caseRun: CaseRun): Promise<void> => {
   await installed(caseRun);
   await committed(caseRun, `feat: add the ${ADDED_NAME} project`);
   await gatePassed(caseRun, [join(root, 'apps', ADDED_NAME)]);
+};
+
+const expectSynced = async (caseRun: CaseRun): Promise<void> => {
+  const { root } = caseRun;
 
   await expectNothingWritten(root, 'sync', async () => {
     await cliRun(caseRun, 'sync', root, ['sync']);
@@ -431,7 +435,9 @@ export const caseRan = async (item: E2eCase, run: Runner, cli: Cli, dir: string)
 
   await gatePassed(caseRun, dirs);
 
-  for (const project of dirs.slice(0, -1)) {
+  const projects = item.single ? dirs : dirs.slice(0, -1);
+
+  for (const project of projects) {
     await expectTypeErrorRefused(caseRun, project);
 
     if (item.markupError !== undefined) {
@@ -453,6 +459,10 @@ export const caseRan = async (item: E2eCase, run: Runner, cli: Cli, dir: string)
 
   if (item.grows) {
     await grown(caseRun);
+  }
+
+  if (item.grows || item.single) {
+    await expectSynced(caseRun);
   }
 
   await nativeLanguagesDeclared(item, run, dirs, root);

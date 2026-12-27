@@ -14,12 +14,13 @@ import { answeredAxesOf, combosOf } from '@choices/utils/comboUtils';
 import { TEMPLATES_ROOT } from '@disk';
 
 import { coveringSubset } from '../../verify-shells/utils/pairwiseUtils.ts';
-import { targetsOf } from '../../verify-shells/utils/selectionUtils.ts';
+import { monorepoCombosOf, targetsOf } from '../../verify-shells/utils/selectionUtils.ts';
 import {
   MARKUP_ERRORS,
   type MarkupError,
   PROJECT_NAME,
   SEVERAL,
+  SINGLE,
   WIDENED,
 } from '../constants.ts';
 
@@ -28,6 +29,8 @@ export interface E2eCase {
   manager: PackageManager;
   // What create is given after the directory name.
   flags: string[];
+  // Whether it is one package at the root, on which `sync` follows.
+  single: boolean;
   // Whether its app depends on its library.
   links: boolean;
   // Whether `create --add` and `sync` follow.
@@ -58,10 +61,10 @@ const flagsFor = (questions: readonly Question[], answered: Answered, scope: Que
 };
 
 const flagsOf = (questions: readonly Question[], answered: Answered): string[] => {
+  const opened = answered.layout === 'single' ? [] : ['--project', PROJECT_NAME];
   const flags = [
     ...flagsFor(questions, answered, 'workspace'),
-    '--project',
-    PROJECT_NAME,
+    ...opened,
     ...flagsFor(questions, answered, 'project'),
   ];
 
@@ -90,7 +93,8 @@ const widened = (questions: readonly Question[], catalog: Catalog, answered: Ans
 
 const coveringCases = async (questions: readonly Question[], target: string): Promise<E2eCase[]> => {
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, target);
-  const combos = combosOf(questions, catalog, target);
+  const legal = combosOf(questions, catalog, target);
+  const combos = monorepoCombosOf(legal);
   const covering = coveringSubset(combos, (answered) => {
     return answeredAxesOf(questions, catalog, answered);
   });
@@ -106,11 +110,17 @@ const coveringCases = async (questions: readonly Question[], target: string): Pr
 
   return covering
     .map((answered, index) => {
-      const answers = index % 2 === 0 ? widened(questions, catalog, answered) : answered;
+      const wide = index % 2 === 0 ? widened(questions, catalog, answered) : answered;
+      const single = index === 0 && SINGLE.pnpm.includes(target);
+      const answers: Answered = {
+        ...wide,
+        layout: single ? 'single' : 'monorepo',
+      };
       const e2eCase: E2eCase = {
         label: `${target}-${String(index + 1)}`,
         manager: 'pnpm',
         flags: flagsOf(questions, answers),
+        single,
         links: false,
         grows: false,
         browses: browsing.includes(answered),
@@ -125,10 +135,17 @@ const coveringCases = async (questions: readonly Question[], target: string): Pr
 const defaultCases = (targets: readonly string[], manager: PackageManager): E2eCase[] => {
   return targets
     .map((target) => {
+      const single = SINGLE[manager].includes(target);
+      const layout = single ? ['--layout', 'single'] : [];
       const e2eCase: E2eCase = {
         label: `${target}-defaults`,
         manager,
-        flags: ['--target', target],
+        flags: [
+          '--target',
+          target,
+          ...layout,
+        ],
+        single,
         links: false,
         grows: false,
         browses: false,
@@ -156,6 +173,7 @@ export const casesOf = async (manager: PackageManager, target: string | undefine
     label: 'several-projects',
     manager,
     flags: SEVERAL,
+    single: false,
     links: true,
     grows: true,
     browses: true,

@@ -38,7 +38,7 @@ jobs:
           path: packages/eslint-plugin/dist
           retention-days: 1
 
-  # Every legal answer combo per shell; a finding fails the run.
+  # Every legal answer combo of a monorepo per shell, and a covering set of both layouts; a finding fails the run.
   verify-shells:
     name: verify shells, ${{ matrix.shell }}
     runs-on: ubuntu-latest

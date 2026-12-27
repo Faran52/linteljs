@@ -70,7 +70,7 @@ jobs:
           include-hidden-files: true
           retention-days: 7
 
-  # Two small cases, for the paths and commands that differ there. No browser and no simulator.
+  # Two small cases, one of each layout, for the paths and commands that differ there. No browser and no simulator.
   windows:
     name: created projects pass their gate on Windows (${{ matrix.case }} on ${{ matrix.manager }})
     if: inputs.target == ''

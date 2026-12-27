@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import process from 'node:process';
 import { parseArgs } from 'node:util';
 
+import { uniqBy } from 'es-toolkit';
+
 import { MANAGER_FLOORS } from '@config/constants';
 import { type Host } from '@config/types';
 
@@ -79,6 +81,9 @@ for (const target of targets) {
 
       return run;
     });
+  const managerSets = uniqBy(answerSets, ({ layout }) => {
+    return layout;
+  });
   const managerRuns = OTHER_MANAGERS
     .flatMap((packageManager) => {
       const managerHost: Host = {
@@ -87,8 +92,7 @@ for (const target of targets) {
         packageManagerVersion: MANAGER_FLOORS[packageManager],
       };
 
-      return answerSets
-        .slice(0, 1)
+      return managerSets
         .map((answers) => {
           const run: [Host, Answered] = [managerHost, answers];
 

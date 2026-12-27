@@ -53,7 +53,7 @@ export const changedBetween = (before: Snapshot, after: Snapshot): string[] => {
     });
 };
 
-// The root last, as its scripts cover the projects.
+// The root last, as its scripts cover the projects. A single package is the root alone.
 export const projectDirsOf = (root: string): string[] => {
   const manifests = globSync('{apps,packages}/*/package.json', { cwd: root });
   const dirs = manifests

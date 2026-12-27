@@ -24,7 +24,14 @@ export const targetsOf = (questions: readonly Question[]): string[] => {
   return uniq(targets);
 };
 
-// Locally the pairwise cover plus each pinned value alone; `every` takes each legal combo.
+export const monorepoCombosOf = (combos: readonly Answered[]): Answered[] => {
+  return combos
+    .filter(({ layout }) => {
+      return layout === 'monorepo';
+    });
+};
+
+// The pairwise cover plus each pinned value alone; `every` adds each legal combo of a monorepo.
 export const answerSetsOf = (
   questions: readonly Question[],
   catalog: Catalog,
@@ -32,22 +39,22 @@ export const answerSetsOf = (
   every: boolean,
 ): Answered[] => {
   const combos = combosOf(questions, catalog, target);
-
-  if (every) {
-    return combos;
-  }
-
+  const full = every ? monorepoCombosOf(combos) : [];
   const covering = coveringSubset(combos, (answered) => {
     return answeredAxesOf(questions, catalog, answered);
   });
   const pinned = pinnedPassOf(questions, catalog, target);
 
-  const answerSets = [...covering, ...pinned];
+  const answerSets = [
+    ...full,
+    ...covering,
+    ...pinned,
+  ];
 
   return answerSets;
 };
 
-// Two answer sets that pick the same folders for the same target and manager build the same Tree.
+// Two answer sets that pick the same folders for the same target, manager and layout build the same Tree.
 export const selectionKeyOf = ({ host, projects }: Selection): string => {
   const picked = projects
     .flatMap(({
@@ -63,7 +70,12 @@ export const selectionKeyOf = ({ host, projects }: Selection): string => {
 
       return parts;
     });
-  const key = [host.packageManager, ...picked];
+  const layout = host.isMonorepo ? 'monorepo' : 'single';
+  const key = [
+    host.packageManager,
+    layout,
+    ...picked,
+  ];
 
   return key.join('\n');
 };
