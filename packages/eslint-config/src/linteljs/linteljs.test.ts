@@ -109,6 +109,13 @@ const MISSING_PEERS: [string, LinteljsOptions, string, string, string][] = [
     'eslint-plugin-solid',
     'islands: "solid"',
   ],
+  [
+    'playwright',
+    { e2e: 'playwright' },
+    '../layers/playwright/playwrightLayer',
+    'eslint-plugin-playwright',
+    'e2e: "playwright"',
+  ],
 ];
 
 describe('a missing peer', () => {

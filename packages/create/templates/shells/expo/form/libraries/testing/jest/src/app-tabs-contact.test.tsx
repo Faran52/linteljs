@@ -223,12 +223,14 @@ describe('the contact screen', () => {
         <ContactScreen />
       </HeaderHeightContext>,
     );
-    const [view] = avoiding.mock.contexts;
+    const [view]: unknown[] = avoiding.mock.contexts;
 
-    expect(view?.props).toMatchObject({
-      behavior: 'padding',
-      enabled: os === 'android',
-      keyboardVerticalOffset: 64,
+    expect(view).toMatchObject({
+      props: {
+        behavior: 'padding',
+        enabled: os === 'android',
+        keyboardVerticalOffset: 64,
+      },
     });
 
     platform.restore();
