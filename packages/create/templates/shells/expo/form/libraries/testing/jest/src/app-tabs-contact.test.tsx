@@ -225,10 +225,7 @@ describe('the contact screen', () => {
       </HeaderHeightContext>,
     );
 
-    const views: unknown[] = avoiding.mock.contexts;
-    const [view] = views;
-
-    expect(view).toMatchObject({
+    expect(avoiding.mock.contexts[0]).toMatchObject({
       props: {
         behavior: 'padding',
         enabled: os === 'android',
