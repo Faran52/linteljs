@@ -16,6 +16,10 @@ when a version's change lives in a sibling it is described there instead:
 - **`linteljs.config.json` records `layout`**, and one without it is a monorepo. `sync` updates either layout. `--add` in
   a single package is refused, and so is `--project` beside `--layout single`.
 
+### Fixed
+
+- **The Maestro flows retry their first tap**, which a device still busy after a launch could drop.
+
 ## 2.0.0
 
 ### Breaking

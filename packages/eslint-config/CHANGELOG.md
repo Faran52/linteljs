@@ -6,6 +6,10 @@ when a version's change lives in a sibling it is described there instead:
 - [`@linteljs/create`](../create/CHANGELOG.md)
 - [`@linteljs/eslint-plugin`](../eslint-plugin/CHANGELOG.md)
 
+## 2.1.0
+
+No config changes. The version moves with `@linteljs/create`.
+
 ## 2.0.0
 
 ### Breaking
