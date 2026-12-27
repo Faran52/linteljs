@@ -71,7 +71,7 @@ export const workspaceReader = async (
   const record = parsedAs(text, isRecord);
 
   if (record === null) {
-    throw new Refused(`there is no ${CONFIG_PATH} here: run this in the root of a workspace linteljs wrote`);
+    throw new Refused(`there is no ${CONFIG_PATH} here: run this in the root of a project linteljs wrote`);
   }
 
   const answers: Answered = {

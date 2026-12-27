@@ -25,7 +25,7 @@ A list is comma-separated or the flag repeated.
 Without a terminal, create needs --yes or an answer flag; a name alone exits 1.
 With no name a terminal run asks for one, and any other takes the directory's.
 
-sync, run in the root of a workspace linteljs wrote, rewrites plugins/linteljs/ and
+sync, run in the root of a project linteljs wrote, rewrites plugins/linteljs/ and
 the agent files without asking. It asks before each of: the @linteljs/* versions
 in package.json, the lint dependencies missing or behind, and an ESLint config that
 differs, which it backs up first; a missing one is written. Without a terminal these

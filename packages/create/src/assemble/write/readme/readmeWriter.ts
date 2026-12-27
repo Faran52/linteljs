@@ -296,7 +296,14 @@ export const readmeWriter = (facts: ReadmeFacts): string => {
     .flatMap(({ answers }) => {
       return picksOf(answers, 'agents');
     });
-  const kind = projects.find(isAtRoot)?.label ?? 'A monorepo';
+  const [kind = 'A monorepo'] = projects
+    .filter(isAtRoot)
+    .flatMap(({ answers }) => {
+      return picksOf(answers, 'target');
+    })
+    .map((target) => {
+      return `A single \`${target}\` package`;
+    });
   const node = `Needs Node ${NODE_FLOOR} or newer.`;
   const commands = commandsOf(facts);
   const native = nativeOf(facts);

@@ -159,6 +159,15 @@ describe('readmeWriter', () => {
     expect(readme).not.toContain('## Native builds');
   });
 
+  it('opens a package at the root as a sentence', () => {
+    const readme = demoOf({
+      ...PACKAGE,
+      dir: '.',
+    });
+
+    expect(readme).toContain('# demo\n\nA single `typescript` package, created with [linteljs]');
+  });
+
   it('gives a project at the root one table of its own commands, and no directory', () => {
     const readme = demoOf({
       ...WEB,
@@ -171,7 +180,7 @@ describe('readmeWriter', () => {
     const opening = [
       '# demo',
       '',
-      'Next.js, created with [linteljs](https://www.npmjs.com/package/@linteljs/create). Needs Node 22.18.0 or newer.',
+      'A single `next` package, created with [linteljs](https://www.npmjs.com/package/@linteljs/create). Needs Node 22.18.0 or newer.',
       '',
       '## Commands',
       '',
