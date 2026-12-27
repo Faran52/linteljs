@@ -218,11 +218,13 @@ describe('the contact screen', () => {
   it.each<typeof Platform.OS>(['android', 'ios'])('stays clear of the keyboard below its header on %s', async (os) => {
     const platform = jest.replaceProperty(Platform, 'OS', os);
     const avoiding = jest.spyOn(KeyboardAvoidingView.prototype, 'render');
+
     await renderScreen(
       <HeaderHeightContext value={64}>
         <ContactScreen />
       </HeaderHeightContext>,
     );
+
     const views: unknown[] = avoiding.mock.contexts;
     const [view] = views;
 

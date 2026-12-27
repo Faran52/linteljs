@@ -52,6 +52,7 @@ const ContactScreen = (): ReactNode => {
   } = useContactForm((key) => {
     return t(key);
   });
+
   // Android lays the screen out above the keyboard only after `keyboardDidShow`.
   const onLayout = (): void => {
     if (Keyboard.isVisible()) {
