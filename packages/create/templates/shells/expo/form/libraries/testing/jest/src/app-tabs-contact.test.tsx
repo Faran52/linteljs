@@ -223,7 +223,8 @@ describe('the contact screen', () => {
         <ContactScreen />
       </HeaderHeightContext>,
     );
-    const [view]: unknown[] = avoiding.mock.contexts;
+    const views: unknown[] = avoiding.mock.contexts;
+    const [view] = views;
 
     expect(view).toMatchObject({
       props: {
