@@ -93,8 +93,8 @@ what the three share.
 
 ## `packages/create/templates/`
 
-Outside `src/`, laid out as the destination: `project/` is the tree the root receives, `workspace/` what is added at
-the root and in each project, `common/` the manifest and the share every tree takes, `shells/`, `shared/`,
+Outside `src/`, laid out as the destination: `project/` is the tree the root receives, `workspace/root/` what a
+monorepo's root adds, `workspace/project/` what each project gets in either layout, `common/` the manifest and the share every tree takes, `shells/`, `shared/`,
 `bindings/`, `app/` and `kit/` the question/value trees (a folder serving several values of one question takes a group
 name, listed under `groups` in that question folder's `share.json`), `fragments/` the rule bodies the agent files are
 written from, `schemas/` the mirror of the root `schemas/` published by raw URL (`answers/utils/schemaUtils.test.ts`

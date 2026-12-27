@@ -27,7 +27,8 @@ The pipeline is `REWRITE_RINGS`, which has no zones:
 ```
 choices/    the question manifest, the shell catalog, what each question offers, the checked answers and the
             recorded config. Reads @answers and @disk.
-resolve/    the Plan: each project's answers, directory and shell, and the host.
+resolve/    the Plan: each project's answers, directory (`.` for a single) and shell, the host, and `isMonorepo`,
+            derived once from the `layout` answer.
 prompt/     asking the questions; throws Cancelled.
 assemble/   reads layers, builds the Tree and places layer files; its writers write what the answers decide, such as
             package.json, eslint.config.ts and the agent files, from the merged share. `build/tree/constants.ts` holds
