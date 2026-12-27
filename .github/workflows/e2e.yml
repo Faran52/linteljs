@@ -160,6 +160,7 @@ jobs:
           path: |
             .e2e/logs/
             ${{ runner.temp }}/maestro-output/
+            ~/.maestro/tests/
           include-hidden-files: true
           retention-days: 7
 
@@ -215,5 +216,6 @@ jobs:
           path: |
             .e2e/logs/
             ${{ runner.temp }}/maestro-output/
+            ~/.maestro/tests/
           include-hidden-files: true
           retention-days: 7

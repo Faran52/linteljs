@@ -55,9 +55,12 @@ export const unmetOf = (
 
       const given = givenOf(answered, key);
       const wanted = requires[key];
-      const excluded = excludes[key];
+      const isExcluded = given
+        .some((answer) => {
+          return answer === excludes[key];
+        });
 
-      if (excluded !== undefined && given.includes(excluded)) {
+      if (isExcluded) {
         return true;
       }
 
