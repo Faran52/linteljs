@@ -5,7 +5,9 @@ appId: com.anonymous.linteljs-project-name
     visible: 'Expo, expo-router and the standard already applied.'
     timeout: 120000
 
-- tapOn: 'Contact.*'
+- tapOn:
+    text: 'Contact.*'
+    retryTapIfNoChange: true
 - tapOn: 'Email'
 - inputText: 'ada@example.com'
 - tapOn: 'Message'

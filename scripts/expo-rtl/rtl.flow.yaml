@@ -9,7 +9,9 @@ appId: ${APP_ID}
     timeout: 120000
 - takeScreenshot: 1-english
 
-- tapOn: 'Language'
+- tapOn:
+    text: 'Language'
+    retryTapIfNoChange: true
 - tapOn: 'العربية'
 - extendedWaitUntil:
     visible:
