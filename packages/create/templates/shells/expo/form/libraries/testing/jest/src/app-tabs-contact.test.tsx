@@ -1,5 +1,11 @@
 import { renderToString } from 'react-dom/server';
-import { DeviceEventEmitter, ScrollView } from 'react-native';
+import {
+  DeviceEventEmitter,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+} from 'react-native';
 
 import {
   act,
@@ -7,6 +13,7 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react-native';
+import { HeaderHeightContext } from 'expo-router/react-navigation';
 import i18next from 'i18next';
 
 import { useSubmitContact } from '@apis/contact';
@@ -174,5 +181,57 @@ describe('the contact screen', () => {
     });
 
     expect(scrollToEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it('scrolls again once the screen is laid out above the keyboard, and not without one', async () => {
+    const scrollToEnd = jest.spyOn(ScrollView.prototype, 'scrollToEnd').mockClear();
+    const isVisible = jest.spyOn(Keyboard, 'isVisible').mockReturnValue(false);
+    const layout = {
+      nativeEvent: {
+        layout: {
+          x: 0,
+          y: 0,
+          width: 390,
+          height: 400,
+        },
+      },
+    };
+    await renderScreen(<ContactScreen />);
+    const [landmark] = screen.container.queryAll((node) => {
+      return node.props.role === 'main';
+    });
+
+    if (landmark === undefined) {
+      throw new Error('the page has no main landmark');
+    }
+
+    await fireEvent(landmark, 'layout', layout);
+    expect(scrollToEnd).not.toHaveBeenCalled();
+
+    isVisible.mockReturnValue(true);
+    await fireEvent(landmark, 'layout', layout);
+    expect(scrollToEnd).toHaveBeenCalledTimes(1);
+
+    isVisible.mockRestore();
+  });
+
+  it.each<typeof Platform.OS>(['android', 'ios'])('stays clear of the keyboard below its header on %s', async (os) => {
+    const platform = jest.replaceProperty(Platform, 'OS', os);
+    const avoiding = jest.spyOn(KeyboardAvoidingView.prototype, 'render');
+    await renderScreen(
+      <HeaderHeightContext value={64}>
+        <ContactScreen />
+      </HeaderHeightContext>,
+    );
+    const [view] = avoiding.mock.contexts;
+
+    expect(view?.props).toMatchObject({
+      behavior: 'padding',
+      enabled: os === 'android',
+      keyboardVerticalOffset: 64,
+    });
+
+    platform.restore();
+    avoiding.mockRestore();
   });
 });

@@ -144,6 +144,24 @@ describe('offersCheck', () => {
 
     expect(actual).toEqual(expected);
   });
+
+  it('leaves a question unasked when none is all the shell offers, and keeps none beside a value', async () => {
+    const question = await questionOf('e2e');
+    const catalog = catalogOf();
+    const bare: Catalog = {
+      ...catalog,
+      values: { e2e: ['none'] },
+    };
+    const full: Catalog = {
+      ...catalog,
+      values: { e2e: ['none', 'playwright'] },
+    };
+    const unasked = offersCheck(bare, question, {});
+    const asked = offersCheck(full, question, {});
+
+    expect(unasked).toEqual([]);
+    expect(asked).toEqual(['playwright', 'none']);
+  });
 });
 
 describe('unmetIn', () => {
