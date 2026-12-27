@@ -34,6 +34,7 @@ const CONTEXT: StepContext = {
     workspace: {
       name: 'shop',
       packageName: 'shop',
+      isMonorepo: true,
       packageManager: 'bun',
       packageManagerVersion: '1.3.0',
       nodeVersion: '26.0.0',

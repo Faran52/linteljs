@@ -1,3 +1,5 @@
+import { partition } from 'es-toolkit';
+
 import { NODE_FLOOR, RUN_PREFIX } from '@config/constants';
 import { type PackageManager } from '@config/types';
 
@@ -5,7 +7,11 @@ import { keysOf } from '@utils/objectUtils';
 
 import { SYNC_COMMAND } from '../linteljs-record/constants';
 import { REFERENCES_DIR } from '../rule-references/constants';
-import { picksOf, type RuleProject } from '../utils/ruleGroupUtils';
+import {
+  isAtRoot,
+  picksOf,
+  type RuleProject,
+} from '../utils/ruleGroupUtils';
 
 import {
   AGENT_HOOKS,
@@ -147,18 +153,23 @@ const commandsOf = (facts: ReadmeFacts): string[] => {
     scripts,
     projects,
   } = facts;
-  const others = presentRowsOf(ROOT_ROWS, scripts, runOf(manager));
-  const rows = [gateRowOf(manager), ...others];
+  const run = runOf(manager);
+  const [atRoot, apart] = partition(projects, isAtRoot);
+  const own = atRoot
+    .flatMap((project) => {
+      return projectRowsOf(project.scripts, run);
+    });
+  const rows = atRoot.length === 0 ? presentRowsOf(ROOT_ROWS, scripts, run) : own;
   const chain = chainOf(facts);
-  const sections = projects
+  const sections = apart
     .map((project) => {
       return projectSectionOf(manager, project);
     });
   const commands = [
     '## Commands',
-    tableOf(rows),
+    tableOf([gateRowOf(manager), ...rows]),
     ...chain,
-    ROOT_NOTE,
+    ...(apart.length === 0 ? [] : [ROOT_NOTE]),
     ...sections,
   ];
 
@@ -172,20 +183,24 @@ const commandSectionOf = (
   body: string,
   isTold: (project: ReadmeProject) => boolean,
 ): string[] => {
-  const dirs = projects
-    .filter(isTold)
-    .map(({ dir }) => {
-      return `\`${dir}/\``;
-    });
+  const told = projects.filter(isTold);
 
-  if (dirs.length === 0) {
+  if (told.length === 0) {
     const none: string[] = [];
 
     return none;
   }
 
+  const dirs = told
+    .filter((project) => {
+      return !isAtRoot(project);
+    })
+    .map(({ dir }) => {
+      return `\`${dir}/\``;
+    });
+  const from = dirs.length === 0 ? '' : `In ${dirs.join(' or ')}, `;
   const text = body
-    .replace('{from}', `In ${dirs.join(' or ')}, `)
+    .replace('{from}', from)
     .replaceAll('{run}', RUN_PREFIX[manager])
     .replaceAll('{exec}', EXEC_PREFIX[manager]);
   const section = [`## ${title}`, text];
@@ -281,6 +296,7 @@ export const readmeWriter = (facts: ReadmeFacts): string => {
     .flatMap(({ answers }) => {
       return picksOf(answers, 'agents');
     });
+  const kind = projects.find(isAtRoot)?.label ?? 'A monorepo';
   const node = `Needs Node ${NODE_FLOOR} or newer.`;
   const commands = commandsOf(facts);
   const native = nativeOf(facts);
@@ -291,7 +307,7 @@ export const readmeWriter = (facts: ReadmeFacts): string => {
   const agentHooks = agentsOf(manager, agents);
   const sections = [
     `# ${name}`,
-    `A monorepo, created with [linteljs](https://www.npmjs.com/package/@linteljs/create). ${node}`,
+    `${kind}, created with [linteljs](https://www.npmjs.com/package/@linteljs/create). ${node}`,
     ...commands,
     ...native,
     ...e2e,

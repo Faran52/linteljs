@@ -197,6 +197,7 @@ describe('hosted', () => {
   it('records the host over whatever manager the answers carried', () => {
     const answers: Answers = {
       target: 'typescript',
+      layout: 'monorepo',
       testing: 'vitest',
       packageManager: 'npm',
       packageManagerVersion: '10.30.0',

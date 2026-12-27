@@ -1,6 +1,6 @@
 {
   "$schema": "../../schemas/share.schema.json",
   "scripts": {
-    "lint:types": "node ../../scripts/checkBannedPatterns.ts src"
+    "lint:types": "node linteljs-root-scripts/checkBannedPatterns.ts src"
   }
 }

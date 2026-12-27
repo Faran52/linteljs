@@ -98,6 +98,15 @@ it.each<[string, string, RecordedWorkspace, string]>([
     'project name "shop" is the root package\'s',
   ],
   [
+    'a new name in a single repo',
+    'mobile',
+    {
+      ...WORKSPACE,
+      answers: { layout: 'single' },
+    },
+    '--add writes into a monorepo, and linteljs.config.json records a single repo',
+  ],
+  [
     'a 21st project',
     'mobile',
     holding(20),

@@ -80,6 +80,30 @@ Each has its own \`AGENTS.md\` naming its rule files.
     });
   });
 
+  it('writes one file where the project sits at the root, its facts in the block', () => {
+    const files = agentsMdWriter({
+      ...FACTS,
+      projects: [
+        {
+          ...WEB,
+          dir: '.',
+        },
+      ],
+    });
+    const [root] = files;
+    const closing = `- Kind: app on vite-react, at the repository root.
+- Its rule files, in \`plugins/linteljs/skills/linteljs/references/\` at the repository root:
+`;
+
+    expect(files).toHaveLength(1);
+    expect(root?.path).toBe('AGENTS.md');
+    expect(root?.content).toContain('- Run `npm run lint:fix`, not lint without fixes.\n');
+    expect(root?.content).toContain(closing);
+    expect(root?.content).not.toContain('npm run dev');
+    expect(root?.content).not.toContain('checks this project alone');
+    expect(root?.content).not.toContain('## Projects');
+  });
+
   it('tells of the commit guard only where Claude Code is picked', () => {
     const claude = contentOf({
       ...FACTS,

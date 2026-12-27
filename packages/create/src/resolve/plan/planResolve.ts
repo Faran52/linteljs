@@ -74,7 +74,7 @@ export const planResolve = (raw: RawAnswers, questions: readonly Question[], cat
     const project: PlannedProject = {
       name: checkedName(name),
       packageName: npmName,
-      dir: `${group}/${name}`,
+      dir: answers.layout === 'single' ? '.' : `${group}/${name}`,
       shell: shellOf(questions, target),
       answers,
     };
@@ -107,6 +107,7 @@ export const planResolve = (raw: RawAnswers, questions: readonly Question[], cat
     workspace: {
       name: workspaceName,
       packageName,
+      isMonorepo: planned.dir !== '.',
       ...raw.host,
     },
     projects: [sharedInto(planned), ...others.map(sharedInto)],

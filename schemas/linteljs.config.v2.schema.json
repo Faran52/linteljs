@@ -22,6 +22,12 @@
     "schemaVersion": {
       "const": 2
     },
+    "layout": {
+      "enum": [
+        "single",
+        "monorepo"
+      ]
+    },
     "packageManager": {
       "description": "The package manager that ran create, recorded so sync names the same one in the install it prints.",
       "enum": [
@@ -84,7 +90,7 @@
         ],
         "properties": {
           "name": {
-            "description": "The project's directory under apps/ or packages/.",
+            "description": "The project's directory under apps/ or packages/; a single repo has it at the root.",
             "type": "string",
             "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
           },
@@ -518,6 +524,23 @@
             }
           }
         ]
+      }
+    }
+  },
+  "if": {
+    "required": [
+      "layout"
+    ],
+    "properties": {
+      "layout": {
+        "const": "single"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "projects": {
+        "maxItems": 1
       }
     }
   }

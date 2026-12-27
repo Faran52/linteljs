@@ -99,6 +99,13 @@ describe('globsOf', () => {
     ]);
   });
 
+  it('leaves a glob of a project at the root as it is', () => {
+    const fragments = new Map([['a.md', '---\npaths:\n  - "**/*.tsx"\n---\n\n# A\n']]);
+    const globs = globsOf(groupOf(['a.md'], ['.']), fragments);
+
+    expect(globs).toBe('**/*.tsx');
+  });
+
   it('roots each glob at every project it covers', () => {
     const fragments = new Map([['a.md', '---\npaths:\n  - "**/*.tsx"\n---\n\n# A\n']]);
     const globs = globsOf(groupOf(['a.md'], ['apps/web', 'packages/ui']), fragments);

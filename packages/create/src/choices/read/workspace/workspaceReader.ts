@@ -7,7 +7,7 @@ import { type Host } from '@config/types';
 import { isJsonObject, parsedAs } from '@utils/objectUtils';
 
 import { parseLinteljsConfig, WORKSPACE_KEYS } from '@answers';
-import { CONFIG_PATH } from '@answers/constants';
+import { CONFIG_PATH, UNRECORDED_LAYOUT } from '@answers/constants';
 import { isShare } from '@assemble/utils/shareUtils';
 import { readIfPresent } from '@disk';
 
@@ -74,7 +74,10 @@ export const workspaceReader = async (
     throw new Refused(`there is no ${CONFIG_PATH} here: run this in the root of a workspace linteljs wrote`);
   }
 
-  const answers = pick(record, WORKSPACE_KEYS);
+  const answers: Answered = {
+    layout: UNRECORDED_LAYOUT,
+    ...pick(record, WORKSPACE_KEYS),
+  };
 
   const projectOf = (project: ProjectRecord): RecordedProject => {
     const recorded: RecordedProject = {

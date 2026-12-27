@@ -12,6 +12,7 @@ import {
   EXPECTED,
   PROJECT_NAME_PATTERN,
   TOP_KEYS,
+  UNRECORDED_LAYOUT,
   WORKSPACE_KEYS,
 } from '../constants';
 import { ANSWER_KEYS, type LinteljsConfig } from '../registry';
@@ -164,6 +165,7 @@ const answersFrom = (parsed: ConfigObject): Answers => {
     agents: readAnswer('agents', parsed.agents),
     ...(browsersValue === undefined ? {} : { browsers: browsersValue }),
     plugins: readAnswer('plugins', parsed.plugins),
+    layout: readAnswer('layout', parsed.layout),
   };
 
   return config;
@@ -270,7 +272,11 @@ const readProject = ({ flat, name }: FlatProject, offersOf: OffersOf): NamedAnsw
 const configFrom = (raw: RawConfig, offersOf: OffersOf): LinteljsConfig => {
   refuseSchemaVersion(raw['schemaVersion']);
 
-  const [first, ...others] = flatProjectsOf(raw);
+  const laidOut: RawConfig = {
+    layout: UNRECORDED_LAYOUT,
+    ...raw,
+  };
+  const [first, ...others] = flatProjectsOf(laidOut);
   const head = readProject(first, offersOf);
   const tail = others
     .map((project) => {
@@ -285,6 +291,10 @@ const configFrom = (raw: RawConfig, offersOf: OffersOf): LinteljsConfig => {
     });
 
   refuseDuplicates(names, 'project names');
+
+  if (workspace.layout === 'single' && names.length > 1) {
+    throw new Error('a single layout holds one project');
+  }
 
   const config: LinteljsConfig = {
     $schema: CONFIG_SCHEMA_URL,

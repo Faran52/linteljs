@@ -44,6 +44,13 @@ it('names each project in config order and the root last', () => {
   ]);
 });
 
+it('names a project at the root once', () => {
+  const tree = treeOf(['.']);
+  const paths = manifestPathsOf(tree);
+
+  expect(paths).toStrictEqual(['package.json']);
+});
+
 it('reads the package.json of a project, and none as empty', () => {
   const world = new Map([['package.json', '{ "name": "mine" }']]);
   const found = manifestIn(world, 'package.json');

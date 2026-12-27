@@ -30,6 +30,7 @@
   "answerHostedFramework": "إطار واجهة المستخدم",
   "answerRouter": "الموجّه",
   "answerStore": "مخزن الحالة",
+  "answerLayout": "بنية المستودع",
   "answerMocking": "محاكاة الواجهات البرمجية",
   "answerE2e": "الاختبار الشامل",
   "answerForm": "مكتبة النماذج",

@@ -7,6 +7,7 @@ import {
 import { type Answered } from '@choices/read/manifest/manifestReader';
 
 import {
+  isAtRoot,
   kindOf,
   picksOf,
   projectsWith,
@@ -89,6 +90,15 @@ describe('picksOf', () => {
 
     expect(picks).toStrictEqual(expected);
   });
+});
+
+it.each([
+  ['.', true],
+  ['apps/web', false],
+])('reads whether a project in %s sits at the root', (dir, expected) => {
+  const atRoot = isAtRoot(projectOf(dir, {}));
+
+  expect(atRoot).toBe(expected);
 });
 
 describe('kindOf', () => {

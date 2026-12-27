@@ -124,6 +124,7 @@ it('offers per question what the shell covers, nothing where it has no folder, a
     defaults: { store: 'zustand' },
     required: [
       'target',
+      'layout',
       'packageManager',
       'packageManagerVersion',
       'nodeVersion',

@@ -219,6 +219,7 @@ const craftedOf = (shell: string, answers: Answered): Plan => {
     workspace: {
       name: 'demo-app',
       packageName: 'demo-app',
+      isMonorepo: true,
       ...HOST,
     },
     projects: [
@@ -2250,9 +2251,12 @@ const MANAGER_FILES = [
   'bunfig.toml',
 ];
 
+const LAYOUTS = ['monorepo', 'single'];
+
 const managerTreeOf = async (
   packageManager: Host['packageManager'],
   target: string,
+  layout = 'monorepo',
 ): Promise<Tree> => {
   const questions = await manifestReader();
   const catalog = await catalogReader(questions, TEMPLATES_ROOT, target);
@@ -2263,6 +2267,7 @@ const managerTreeOf = async (
   };
   const plan = plannedOf(questions, catalog, {
     target,
+    layout,
   }, 'demo-app', host);
 
   return await treeBuild(TEMPLATES_ROOT, questions, plan, RECORD);
@@ -2288,11 +2293,13 @@ const MANAGER_CASES: [Host['packageManager'], string[]][] = [
   ['npm', []],
 ];
 
-it.each(MANAGER_CASES)('writes only the %s files, at the root', async (manager, files) => {
-  const tree = await managerTreeOf(manager, 'vite-react');
-  const paths = managerPathsOf(tree);
+describe.each(LAYOUTS)('the manager files of a %s', (layout) => {
+  it.each(MANAGER_CASES)('are the %s ones alone, at the root', async (manager, files) => {
+    const tree = await managerTreeOf(manager, 'vite-react', layout);
+    const paths = managerPathsOf(tree);
 
-  expect(paths).toEqual(files);
+    expect(paths).toEqual(files);
+  });
 });
 
 it('runs the project\'s check through the manager it is handed', async () => {
@@ -2447,9 +2454,9 @@ const CI_RUNS: [Host['packageManager'], string[]][] = [
   ['bun', ['bun install --frozen-lockfile', 'bun run check']],
 ];
 
-describe('the CI workflow', () => {
+describe.each(LAYOUTS)('the CI workflow of a %s', (layout) => {
   it.each(CI_RUNS)('runs on the Node that made the project and gates through %s, once', async (manager, commands) => {
-    const tree = await managerTreeOf(manager, 'vite-react');
+    const tree = await managerTreeOf(manager, 'vite-react', layout);
     const paths = tree.writes
       .map(({ path }) => {
         return path;
@@ -3049,12 +3056,48 @@ const HOOK_SCRIPTS: [Host['packageManager'], string, string][] = [
   ],
 ];
 
-it.each(HOOK_SCRIPTS)('installs the hooks on %s from %s', async (manager, script, other) => {
-  const tree = await managerTreeOf(manager, 'vite-react');
-  const rootPackage = contentOf(tree, 'package.json');
+describe.each(LAYOUTS)('the root of a %s', (layout) => {
+  it.each(HOOK_SCRIPTS)('installs the hooks on %s from %s', async (manager, script, other) => {
+    const tree = await managerTreeOf(manager, 'vite-react', layout);
+    const rootPackage = contentOf(tree, 'package.json');
 
-  expect(rootPackage).toContain(`"${script}": "husky"`);
-  expect(rootPackage).not.toContain(`"${other}"`);
+    expect(rootPackage).toContain(`"${script}": "husky"`);
+    expect(rootPackage).not.toContain(`"${other}"`);
+  });
+});
+
+describe('a single layout', () => {
+  it.each(TARGETS)('writes %s as one package at the root, no check finding', async (target) => {
+    const tree = await managerTreeOf('npm', target, 'single');
+    const modules = privateModulesOf(tree);
+    const findings = checksRun(tree);
+    const nested = tree.writes
+      .filter(({ path, content }) => {
+        const isMonorepoFile = /^(?:(?:apps|packages)\/|scripts\/startProjects)/u.test(path);
+
+        return isMonorepoFile || textOf(content).includes('demo-app-workspace');
+      });
+
+    expect(modules).toEqual(['package.json']);
+    expect(nested).toEqual([]);
+    expect(findings).toEqual([]);
+  });
+
+  it('runs its scripts directly, beside its own configs', async () => {
+    const tree = await managerTreeOf('pnpm', 'next', 'single');
+    const scripts = rootScriptsIn(tree.writes);
+    const staged = writtenOf(tree, 'lint-staged.config.js');
+    const settings = writtenOf(tree, 'pnpm-workspace.yaml');
+
+    expect(scripts).toMatchObject({
+      'dev': 'next dev',
+      'lint:types': 'node scripts/checkBannedPatterns.ts src',
+    });
+
+    expect(staged).toContain('`node scripts/typecheckStaged.ts ');
+    expect(staged).toContain('stylelint --fix');
+    expect(settings).not.toMatch(/^(?:packages|catalog):/mu);
+  });
 });
 
 it('sets a yarn target up from postinstall, in the project\'s own package.json', async () => {

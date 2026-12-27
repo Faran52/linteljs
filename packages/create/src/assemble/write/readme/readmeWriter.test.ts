@@ -159,6 +159,47 @@ describe('readmeWriter', () => {
     expect(readme).not.toContain('## Native builds');
   });
 
+  it('gives a project at the root one table of its own commands, and no directory', () => {
+    const readme = demoOf({
+      ...WEB,
+      dir: '.',
+      answers: {
+        target: 'next',
+        e2e: 'playwright',
+      },
+    });
+    const opening = [
+      '# demo',
+      '',
+      'Next.js, created with [linteljs](https://www.npmjs.com/package/@linteljs/create). Needs Node 22.18.0 or newer.',
+      '',
+      '## Commands',
+      '',
+      '| what | command |',
+      '| --- | --- |',
+      '| full gate | `pnpm check` |',
+      '| dev server | `pnpm dev` |',
+      '| lint | `pnpm lint:fix`, then `pnpm lint` |',
+      '| lint styles | `pnpm lint:css` |',
+      '| typecheck | `pnpm typecheck` |',
+      '| test | `pnpm test` |',
+      '| coverage | `pnpm test:coverage` |',
+      '| build | `pnpm build` |',
+      '',
+      '`check` runs `pnpm lint && pnpm build`. It passes on a new project, and coverage thresholds are 100%.',
+      '`package.json` lists every other script.',
+      '',
+      '## End-to-end tests',
+      '',
+      '`pnpm exec playwright install chromium` downloads',
+    ].join('\n');
+
+    const start = readme.slice(0, opening.length);
+
+    expect(start).toBe(opening);
+    expect(readme).not.toContain(ROOT_NOTE);
+  });
+
   it.each([
     [
       'the start of a target with no dev script',

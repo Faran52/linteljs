@@ -8,6 +8,7 @@ import { type Answered, type Question } from '../../read/manifest/manifestReader
 // Asked of every shell, so no folder of one names their values.
 export const ALWAYS_OFFERED: ReadonlySet<AnswerKey> = new Set<AnswerKey>([
   'target',
+  'layout',
   'plugins',
   'typeSafety',
   'agents',

@@ -17,9 +17,9 @@ import {
   it,
 } from 'vitest';
 
-import { TEMPLATES_ROOT } from '../../../../../src/disk';
+import { TEMPLATES_ROOT } from '../../../../../../../src/disk';
 
-const ENTRY = join(TEMPLATES_ROOT, 'project/packageManager/npm/scripts/startProjects.ts');
+const ENTRY = join(TEMPLATES_ROOT, 'project/packageManager/npm/layout/monorepo/scripts/startProjects.ts');
 
 const SERVER = 'console.log(\'up\'); setInterval(() => {}, 1000);';
 

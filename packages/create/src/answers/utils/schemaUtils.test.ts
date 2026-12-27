@@ -7,6 +7,8 @@ import { type AnswerKey, QUESTIONS } from '@config/vocabulary';
 
 import { filesUnder } from '@disk';
 
+import { CONFIG_SCHEMA_URL } from '../constants';
+
 import { schemaFor } from './schemaUtils';
 
 interface RequiredKeys {
@@ -103,6 +105,62 @@ describe('schemaFor', () => {
 
     expect(schema.required).toEqual(expected);
     expect(projectRequired).toEqual(['name', 'target']);
+  });
+
+  it.each([
+    [
+      'a 2.0 config of two projects, with no layout',
+      {},
+      2,
+      true,
+    ],
+    [
+      'two projects in a monorepo',
+      { layout: 'monorepo' },
+      2,
+      true,
+    ],
+    [
+      'one project in a single layout',
+      { layout: 'single' },
+      1,
+      true,
+    ],
+    [
+      'two projects in a single layout',
+      { layout: 'single' },
+      2,
+      false,
+    ],
+  ])('reads %s', (_, recorded, count, expected) => {
+    const ajv = new Ajv2020({ allowUnionTypes: true });
+    const schemaText = schemaFor(QUESTIONS, REQUIRED_BY_TARGET);
+    const validate = ajv.compile(JSON.parse(schemaText));
+    const names = ['web', 'docs'];
+    const projects = names
+      .slice(0, count)
+      .map((name) => {
+        const project = {
+          name,
+          target: 'next',
+        };
+
+        return project;
+      });
+    const isValid = validate({
+      $schema: CONFIG_SCHEMA_URL,
+      schemaVersion: 2,
+      ...recorded,
+      packageManager: 'pnpm',
+      packageManagerVersion: '12.0.0',
+      nodeVersion: '26.0.0',
+      typeSafety: 'strict',
+      agents: [],
+      plugins: [],
+      projects,
+    });
+
+    expect(isValid).toBe(expected);
   });
 
   it('branches per target on the project keys its shell requires, in ask order, without workspace keys', () => {

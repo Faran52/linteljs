@@ -247,6 +247,10 @@ describe('argumentError', () => {
       '--add writes one project into an existing workspace, so it takes no --project.',
     ],
     [
+      ['--layout', 'single'],
+      "--layout beside --add: linteljs.config.json records the workspace's answers.",
+    ],
+    [
       ['shop'],
       '--add runs in the workspace root and takes no other name: shop',
     ],
@@ -293,6 +297,39 @@ describe('argumentError', () => {
     const error = errorOf('--target', 'next', '--languages', 'en', '--project', 'web');
 
     expect(error).toBe("--target, --languages before the first --project: a project's flags follow its --project.");
+  });
+
+  it.each([
+    [[
+      '--layout',
+      'single',
+      '--project',
+      'web',
+    ]],
+    [[
+      '--project',
+      'web',
+      '--layout',
+      'single',
+    ]],
+  ])('refuses a single layout with %j', (argv) => {
+    const error = errorOf('shop', ...argv);
+
+    expect(error).toBe('--project opens a monorepo project, so it takes no --layout single.');
+  });
+
+  it.each([
+    ['--layout', 'single'],
+    [
+      '--layout',
+      'monorepo',
+      '--project',
+      'web',
+    ],
+  ])('passes %s %s', (...argv) => {
+    const error = errorOf('shop', ...argv);
+
+    expect(error).toBeUndefined();
   });
 
   it('takes 20 projects and refuses one more', () => {

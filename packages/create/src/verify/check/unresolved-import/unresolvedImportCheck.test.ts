@@ -239,6 +239,25 @@ it('takes a virtual module only in the project whose share declares it', () => {
   expect(paths).toEqual(['apps/kit-docs/src/env.ts']);
 });
 
+it('takes a virtual module of a project at the root', () => {
+  const findings = unresolvedImportCheck({
+    writes: written({ 'src/env.ts': 'import { page } from \'$app/state\';' }),
+    projects: [
+      {
+        dir: '.',
+        shares: [
+          {
+            source: 'shells/sveltekit',
+            share: { virtualModules: ['$app/'] },
+          },
+        ],
+      },
+    ],
+  });
+
+  expect(findings).toEqual([]);
+});
+
 const specifiersOf = (tested: Record<string, string>): string[] => {
   const tree = {
     writes: written(tested),

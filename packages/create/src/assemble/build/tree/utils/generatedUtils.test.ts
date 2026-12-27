@@ -102,7 +102,7 @@ describe('extensionsOf', () => {
 
 describe('managerFilesOf', () => {
   it('writes pnpm-workspace.yaml for pnpm', () => {
-    const files = managerFilesOf([share], hostOf('pnpm'), { zod: '4.0.0' });
+    const files = managerFilesOf([share], hostOf('pnpm'), WORKSPACE_GLOBS, { zod: '4.0.0' });
     const text = pnpmWorkspaceWriter(share, VERSIONS, WORKSPACE_GLOBS, { zod: '4.0.0' });
     const expected = [writeOf('pnpm-workspace.yaml', text, 'assemble/write/pnpm-workspace')];
 
@@ -111,7 +111,7 @@ describe('managerFilesOf', () => {
 
   it('writes .yarnrc.yml from every share for yarn', () => {
     const root = { name: 'root' };
-    const files = managerFilesOf([share, root], hostOf('yarn'), {});
+    const files = managerFilesOf([share, root], hostOf('yarn'), WORKSPACE_GLOBS, {});
     const text = yarnrcWriter([share, root], '4.9.0');
     const expected = [writeOf('.yarnrc.yml', text, 'assemble/write/yarnrc')];
 
@@ -119,7 +119,7 @@ describe('managerFilesOf', () => {
   });
 
   it('writes bunfig.toml for bun', () => {
-    const files = managerFilesOf([share], hostOf('bun'), {});
+    const files = managerFilesOf([share], hostOf('bun'), WORKSPACE_GLOBS, {});
     const text = bunfigWriter(share, VERSIONS);
     const expected = [writeOf('bunfig.toml', text, 'assemble/write/bunfig')];
 
@@ -127,7 +127,7 @@ describe('managerFilesOf', () => {
   });
 
   it('writes no file for npm', () => {
-    const files = managerFilesOf([share], hostOf('npm'), {});
+    const files = managerFilesOf([share], hostOf('npm'), WORKSPACE_GLOBS, {});
 
     expect(files).toEqual([]);
   });

@@ -15,8 +15,16 @@ const PARENTS = ['apps', 'packages'];
 export const additionCheck = async (
   root: string,
   name: string,
-  { rootName, projects }: RecordedWorkspace,
+  {
+    rootName,
+    answers,
+    projects,
+  }: RecordedWorkspace,
 ): Promise<void> => {
+  if (answers.layout === 'single') {
+    throw new Refused('--add writes into a monorepo, and linteljs.config.json records a single repo');
+  }
+
   const folder = unscopedName(name);
   const isRecorded = projects
     .some((project) => {

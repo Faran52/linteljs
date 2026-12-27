@@ -159,13 +159,14 @@ describe('a create run', () => {
     }));
 
     const written = await readdir(root);
-    const opening = messages.slice(0, 3);
+    const opening = messages.slice(0, 4);
 
     expect(written).toEqual(['shop']);
 
     expect(opening).toEqual([
       'Project name',
       'Project name',
+      'Repository layout',
       'How many projects?',
     ]);
   });
@@ -194,6 +195,45 @@ describe('a create run', () => {
     expect(manifest).toContain('"name": "@acme/app-workspace"');
     expect(member).toContain('"name": "@acme/app"');
     expect(page).toContain('<title>app</title>');
+  });
+
+  it('writes a single layout as one package at the root, under the scoped name', async () => {
+    await main([
+      '@acme/app',
+      '--no-install',
+      '--layout',
+      'single',
+    ], depsOf());
+
+    const written = await filesUnder(join(root, 'app'));
+    const manifest = await readFile(join(root, 'app', 'package.json'), 'utf8');
+    const recorded = await readFile(join(root, 'app', 'linteljs.config.json'), 'utf8');
+
+    expect(written).toContain('index.html');
+    expect(manifest).toContain('"name": "@acme/app"');
+    expect(recorded).toContain('"layout": "single"');
+  });
+
+  it('writes nothing over a single project, and names sync alone', async () => {
+    const single = [
+      ...CREATE,
+      '--layout',
+      'single',
+    ];
+
+    await main(single, depsOf());
+
+    const app = join(root, 'app');
+    const first = await textsUnder(app);
+    const again = main(CREATE, depsOf());
+
+    await expect(again).rejects.toThrow(new Refused(
+      `Nothing was written: ${app} is a project linteljs wrote. Run \`sync\` there to update it.`,
+    ));
+
+    const second = await textsUnder(app);
+
+    expect(second).toEqual(first);
   });
 
   it('keeps the scope beside --project in the root package.json alone', async () => {
@@ -392,8 +432,12 @@ describe('the command line', () => {
     expect(recorded).toMatch(/"name": "web"[^]*"name": "core"/u);
   });
 
-  it('hands sync to the sync run, with no terminal, in the working directory', async () => {
-    await main(CREATE, depsOf());
+  it.each(['monorepo', 'single'])('hands sync of a %s to the sync run, in the working directory', async (layout) => {
+    await main([
+      ...CREATE,
+      '--layout',
+      layout,
+    ], depsOf());
 
     const app = join(root, 'app');
     const reference = join(app, 'plugins/linteljs/hooks/hooks.json');

@@ -13,7 +13,11 @@ import type { Answers } from '@config/types';
 const entryOf = (workspace: Plan['workspace'], { name, answers }: PlannedProject): ConfigEntry => {
   // The workspace names only name the root package; the record keeps each project's own.
   const flat = {
-    ...omit(workspace, ['name', 'packageName']),
+    ...omit(workspace, [
+      'name',
+      'packageName',
+      'isMonorepo',
+    ]),
     ...answers,
   };
 

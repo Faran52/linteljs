@@ -27,6 +27,8 @@ const PROJECT_PROMPTS = [
 
 const COUNT = 'How many projects?';
 
+const LAYOUT = 'Repository layout';
+
 const nameErrorOf: NameErrorOf = (name, taken) => {
   return name !== name.toLowerCase() || taken.includes(name) ? `${name} is refused` : undefined;
 };
@@ -46,7 +48,7 @@ describe('projectsAsk', () => {
     const projects = await projectsAsk(prompter, questions, nameErrorOf);
     const [project] = projects;
 
-    const opening = messages.slice(0, 2);
+    const opening = messages.slice(0, 3);
 
     expect(projects).toHaveLength(1);
     expect(project).not.toHaveProperty('name');
@@ -56,7 +58,24 @@ describe('projectsAsk', () => {
       typeSafety: 'strict',
     });
 
-    expect(opening).toStrictEqual([COUNT, 'Framework']);
+    expect(opening).toStrictEqual([
+      LAYOUT,
+      COUNT,
+      'Framework',
+    ]);
+  });
+
+  it('asks a single layout no count and no project name', async () => {
+    const { prompter, messages } = scriptedPrompter({ [LAYOUT]: ['single'] });
+
+    const projects = await projectsAsk(prompter, questions, nameErrorOf);
+    const opening = messages.slice(0, 2);
+    const layoutTimes = timesIn(messages, LAYOUT);
+
+    expect(projects).toMatchObject([{ answered: { layout: 'single' } }]);
+    expect(opening).toStrictEqual([LAYOUT, 'Framework']);
+    expect(messages).not.toContain(COUNT);
+    expect(layoutTimes).toBe(1);
   });
 
   it('asks each project its name, framework and questions, and the workspace questions once', async () => {
@@ -80,10 +99,12 @@ describe('projectsAsk', () => {
         return PROJECT_PROMPTS.includes(message);
       });
 
-    const opening = messages.slice(0, 2);
+    const opening = messages.slice(0, 3);
     const closing = messages.slice(-3);
     const safetyTimes = timesIn(messages, 'Type safety');
+    const layoutTimes = timesIn(messages, LAYOUT);
     const shared = {
+      layout: 'monorepo',
       typeSafety: 'relaxed',
       agents: ['cursor'],
     };
@@ -112,7 +133,11 @@ describe('projectsAsk', () => {
       },
     ]);
 
-    expect(opening).toStrictEqual([COUNT, 'Project 1 name']);
+    expect(opening).toStrictEqual([
+      LAYOUT,
+      COUNT,
+      'Project 1 name',
+    ]);
 
     expect(opened).toStrictEqual([
       'Project 1 name',
@@ -125,6 +150,7 @@ describe('projectsAsk', () => {
 
     expect(closing).toStrictEqual(WORKSPACE_PROMPTS);
     expect(safetyTimes).toBe(1);
+    expect(layoutTimes).toBe(1);
   });
 
   it.each([

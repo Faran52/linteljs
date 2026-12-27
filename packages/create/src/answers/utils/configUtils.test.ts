@@ -43,6 +43,7 @@ const TARGET_CHOICES = [
 
 const ANSWERS: Answers = {
   target: 'vite-react',
+  layout: 'monorepo',
   testing: 'vitest',
   packageManager: 'pnpm',
   packageManagerVersion: '12.9.0',
@@ -134,6 +135,16 @@ describe('parseLinteljsConfig', () => {
 
     expect(actual)
       .toStrictEqual(expected);
+  });
+
+  it('reads a 2.0 config, which records no layout, as a monorepo', () => {
+    const answers = omit(ANSWERS, ['layout']);
+    const recorded = v2(answers);
+    const text = JSON.stringify(recorded);
+    const { layout } = answersOf(text);
+
+    expect(text).not.toContain('layout');
+    expect(layout).toBe('monorepo');
   });
 
   it('fills no extension axis a config leaves out', () => {
@@ -859,6 +870,27 @@ describe('a config of several projects', () => {
 
       return parseLinteljsConfig(configText, offersOf);
     }).toThrow(error);
+  });
+
+  it('takes one project in a single layout, and refuses two', () => {
+    const web = {
+      name: 'web',
+      ...project,
+    };
+    const docs = {
+      ...web,
+      name: 'docs',
+    };
+    const single = { layout: 'single' };
+    const singleText = configTextOf([web], single);
+    const pairText = configTextOf([web, docs], single);
+    const { layout } = parseLinteljsConfig(singleText, offersOf);
+
+    expect(layout).toBe('single');
+
+    expect(() => {
+      return parseLinteljsConfig(pairText, offersOf);
+    }).toThrow('a single layout holds one project');
   });
 
   it('refuses an unexpected top-level property', () => {

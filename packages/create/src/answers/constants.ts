@@ -1,4 +1,8 @@
-import type { Answers, WorkspaceKey } from '@config/types';
+import type {
+  Answers,
+  Layout,
+  WorkspaceKey,
+} from '@config/types';
 import type { OptionalKey } from './types';
 
 export const CONFIG_PATH = 'linteljs.config.json';
@@ -30,6 +34,7 @@ export const EXPECTED: Record<keyof Answers | '$schema' | 'schemaVersion', null>
   typeSafety: null,
   agents: null,
   plugins: null,
+  layout: null,
   browsers: null,
 };
 
@@ -52,6 +57,7 @@ export const OPTIONAL_ANSWERS: Record<OptionalKey, null> = {
 
 // In ask order, which is the order a config writes them above `projects`.
 export const WORKSPACE_KEYS: readonly WorkspaceKey[] = [
+  'layout',
   'packageManager',
   'packageManagerVersion',
   'nodeVersion',
@@ -59,6 +65,9 @@ export const WORKSPACE_KEYS: readonly WorkspaceKey[] = [
   'agents',
   'plugins',
 ];
+
+// A 2.0 config records no layout: a monorepo was the only one.
+export const UNRECORDED_LAYOUT: Layout = 'monorepo';
 
 export const TOP_KEYS: readonly string[] = [
   '$schema',

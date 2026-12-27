@@ -10,13 +10,19 @@ import {
 } from 'node:process';
 
 import { unscopedName } from '@utils/nameUtils';
+import { parsedAs } from '@utils/objectUtils';
 
 import { CONFIG_PATH } from '@answers/constants';
+import { isShare } from '@assemble/utils/shareUtils';
 import { Refused } from '@choices/errors/refused/refusedError';
 import { catalogsReader } from '@choices/read/catalogs/catalogsReader';
 import { manifestReader, type Question } from '@choices/read/manifest/manifestReader';
 import { targetOf, targetsOf } from '@choices/utils/shellUtils';
-import { entryExists, TEMPLATES_ROOT } from '@disk';
+import {
+  entryExists,
+  readIfPresent,
+  TEMPLATES_ROOT,
+} from '@disk';
 import { nameAsk } from '@prompt/ask/name/nameAsk';
 import { projectAsk } from '@prompt/ask/project/projectAsk';
 import { projectsAsk } from '@prompt/ask/projects/projectsAsk';
@@ -40,7 +46,11 @@ import { projectRun } from '../project-run/projectRun';
 import { syncRun } from '../sync-run/syncRun';
 import { type MainDeps } from '../types';
 
-import { ALREADY_A_WORKSPACE, NOTHING_ANSWERED } from './constants';
+import {
+  ALREADY_A_SINGLE,
+  ALREADY_A_WORKSPACE,
+  NOTHING_ANSWERED,
+} from './constants';
 
 const say = (message: string): void => {
   stdout.write(`${message}\n`);
@@ -90,6 +100,22 @@ const flaggedProjects = async (options: CliOptions, questions: readonly Question
   const projects: RawProjects = [filledFirst, ...filledRest];
 
   return projects;
+};
+
+// A record that does not read still marks a project linteljs wrote.
+const writtenRefuse = async (directory: string): Promise<void> => {
+  const configPath = join(directory, CONFIG_PATH);
+  const isWritten = await entryExists(configPath);
+
+  if (!isWritten) {
+    return;
+  }
+
+  const text = await readIfPresent(configPath);
+  const config = parsedAs(text, isShare);
+  const written = config?.['layout'] === 'single' ? ALREADY_A_SINGLE : ALREADY_A_WORKSPACE;
+
+  throw new Refused(`Nothing was written: ${directory} ${written}`);
 };
 
 export const main = async (argv: readonly string[], given: Partial<MainDeps> = {}): Promise<void> => {
@@ -154,11 +180,8 @@ export const main = async (argv: readonly string[], given: Partial<MainDeps> = {
   const isUnnamed = options.name === '' && !options.yes;
   const name = isUnnamed ? await nameAsk(deps.prompter, 'Project name', projectNameError) : options.name;
   const directory = resolve(deps.cwd, unscopedName(name));
-  const isWorkspace = await entryExists(join(directory, CONFIG_PATH));
 
-  if (isWorkspace) {
-    throw new Refused(`Nothing was written: ${directory} ${ALREADY_A_WORKSPACE}`);
-  }
+  await writtenRefuse(directory);
 
   const directoryName = basename(directory);
   const projects = options.yes

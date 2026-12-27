@@ -8,12 +8,19 @@ import { type Host, type PackageManager } from '@config/types';
 
 import { textOf } from '@utils/contentUtils';
 
-import { NAME_TOKEN, type TreeWrite } from '../../../../verify/constants';
+import { type PlannedWorkspace } from '@resolve/types';
+
+import {
+  NAME_TOKEN,
+  SCRIPTS_TOKEN,
+  type TreeWrite,
+} from '../../../../verify/constants';
 import { type Drawn } from '../../../read/drawer/drawerReader';
 import { type Share } from '../../../utils/shareUtils';
 import { VERSIONS } from '../constants';
 
 import {
+  isCatalogued,
   namedOf,
   overriddenBy,
   rootToolingOf,
@@ -60,6 +67,15 @@ describe('namedOf', () => {
     expect(plain).toEqual([writeOf('apps/web/package.json', 'web'), writeOf('README.md', '# web')]);
   });
 
+  it.each([
+    ['apps/web', '../../scripts'],
+    ['.', 'scripts'],
+  ])('fills the scripts token with the way from %s to the root\'s scripts', (dir, expected) => {
+    const named = namedOf([writeOf('a.js', SCRIPTS_TOKEN)], 'web', 'web', dir);
+
+    expect(named).toEqual([writeOf('a.js', expected)]);
+  });
+
   it('leaves bytes that spell the token alone', () => {
     const bytes = Buffer.from(`\u00FF${NAME_TOKEN}`, 'latin1');
     const image: TreeWrite = {
@@ -83,6 +99,17 @@ const hostOf = (packageManager: PackageManager): Host => {
   return host;
 };
 
+const plannedOf = (packageManager: PackageManager): PlannedWorkspace => {
+  const planned: PlannedWorkspace = {
+    name: 'shop',
+    packageName: 'shop',
+    isMonorepo: true,
+    ...hostOf(packageManager),
+  };
+
+  return planned;
+};
+
 const drawnOf = (share: Share): Drawn => {
   const drawn: Drawn = {
     name: 'demo',
@@ -103,6 +130,31 @@ const contentsOf = (writes: readonly TreeWrite[]): Record<string, string> => {
 
   return Object.fromEntries(entries);
 };
+
+it.each<[PackageManager, boolean, boolean]>([
+  [
+    'pnpm',
+    true,
+    true,
+  ],
+  [
+    'npm',
+    true,
+    false,
+  ],
+  [
+    'pnpm',
+    false,
+    false,
+  ],
+])('reads whether %s holds a catalog, in a monorepo: %s', (packageManager, isMonorepo, expected) => {
+  const catalogued = isCatalogued({
+    ...plannedOf(packageManager),
+    isMonorepo,
+  });
+
+  expect(catalogued).toBe(expected);
+});
 
 it('has every project install what one shell pins', () => {
   const projects = [{ share: { dependencies: ['react'] } }, { share: { versions: { react: '19.3.0' } } }];
@@ -140,13 +192,15 @@ describe('workspaceWritesOf', () => {
     },
   ];
 
-  const writtenBy = (packageManager: PackageManager, common: Share): Record<string, string> => {
+  const writtenBy = (packageManager: PackageManager, ignored: Share): Record<string, string> => {
     const workspace = {
-      root: drawnOf({ package: { name: 'shop-workspace' } }),
+      root: drawnOf({
+        package: { name: 'shop-workspace' },
+        ...ignored,
+      }),
       project: drawnOf({}),
-      common,
     };
-    const writes = workspaceWritesOf(hostOf(packageManager), workspace, PROJECTS, [writeOf('tsconfig.json', '{}')]);
+    const writes = workspaceWritesOf(plannedOf(packageManager), workspace, PROJECTS, [writeOf('tsconfig.json', '{}')]);
 
     return contentsOf(writes);
   };
@@ -190,6 +244,39 @@ describe('workspaceWritesOf', () => {
   });
 });
 
+it.each<[PackageManager, string]>([
+  ['pnpm', 'pnpm-workspace.yaml'],
+  ['bun', 'bunfig.toml'],
+])('writes a single repo\'s package once under %s, with no catalog', (packageManager, managerFile) => {
+  const share: Share = {
+    package: { name: 'shop' },
+    dependencies: ['react'],
+    allowBuilds: ['msw'],
+  };
+  const tooling = drawnOf({ devDependencies: ['husky'] });
+  const host: PlannedWorkspace = {
+    ...plannedOf(packageManager),
+    isMonorepo: false,
+  };
+  const project = {
+    project: tooling,
+    share,
+  };
+  const workspace = {
+    root: drawnOf(share),
+    project: tooling,
+  };
+  const written = contentsOf(workspaceWritesOf(host, workspace, [project], []));
+  const paths = Object.keys(written);
+  const everything = Object.values(written).join('');
+
+  expect(paths).toEqual(['package.json', managerFile]);
+  expect(written['package.json']).toContain(`"react": "${String(VERSIONS['react'])}"`);
+  expect(written['package.json']).toContain(`"husky": "${String(VERSIONS['husky'])}"`);
+  expect(everything).not.toMatch(/catalog|workspaces|packages:/u);
+  expect(everything).toContain('msw');
+});
+
 describe('workspaceWritesOf with inlang', () => {
   const NONE = drawnOf({});
   const PLAIN = {
@@ -216,9 +303,8 @@ describe('workspaceWritesOf with inlang', () => {
     const workspace = {
       root: NONE,
       project: NONE,
-      common: {},
     };
-    const writes = workspaceWritesOf(hostOf('npm'), workspace, projects, []);
+    const writes = workspaceWritesOf(plannedOf('npm'), workspace, projects, []);
     const packageJson = contentsOf(writes)['package.json'];
     const installed = packageJson?.includes('"@inlang/plugin-message-format"');
 

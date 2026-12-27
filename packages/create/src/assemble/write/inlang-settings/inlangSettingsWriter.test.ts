@@ -7,12 +7,15 @@ import {
 import { inlangSettingsWriter } from './inlangSettingsWriter';
 
 describe('inlangSettingsWriter', () => {
-  it('lists the languages and reads the plugin from the root', () => {
+  it.each([
+    ['apps/web', '../..'],
+    ['.', '.'],
+  ])('lists the languages and reads the plugin of a project in %s from the root', (dir, root) => {
     const text = inlangSettingsWriter([
       'en',
       'ar',
       'ja',
-    ], 'src/i18n', 'apps/web');
+    ], 'src/i18n', dir);
 
     const expected = [
       '{',
@@ -24,7 +27,7 @@ describe('inlangSettingsWriter', () => {
       '    "ja"',
       '  ],',
       '  "modules": [',
-      '    "../../node_modules/@inlang/plugin-message-format/dist/index.js"',
+      `    "${root}/node_modules/@inlang/plugin-message-format/dist/index.js"`,
       '  ],',
       '  "plugin.inlang.messageFormat": {',
       '    "pathPattern": "./src/i18n/locales/{locale}/common.json"',

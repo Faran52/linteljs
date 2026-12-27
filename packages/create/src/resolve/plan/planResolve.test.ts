@@ -40,6 +40,7 @@ it('plans one project in the target directory with every default filled and all 
     workspace: {
       name: 'my-app',
       packageName: 'my-app',
+      isMonorepo: true,
       ...HOST,
     },
     projects: [
@@ -71,6 +72,27 @@ it('plans one project in the target directory with every default filled and all 
     typeSafety: 'strict',
     testing: 'vitest',
   });
+});
+
+it.each([
+  ['vite-react', '@me/app'],
+  ['typescript', 'core'],
+])('plans the one %s project of a single layout at the root, under its own name', async (target, workspaceName) => {
+  const shellCatalog = await catalogReader(questions, TEMPLATES_ROOT, target);
+  const plan = planResolve({
+    ...RAW,
+    workspaceName,
+    projects: [{ answered: { target, layout: 'single' } }],
+  }, questions, () => {
+    return shellCatalog;
+  });
+
+  expect(plan.workspace.isMonorepo).toBe(false);
+
+  expect(plan.projects).toMatchObject([{
+    packageName: workspaceName,
+    dir: '.',
+  }]);
 });
 
 it('leaves install out without dropping the fix that needs it', () => {
@@ -122,6 +144,7 @@ it('takes the host keys from the host, not from the answers', () => {
   expect(plan.workspace).toEqual({
     name: 'my-app',
     packageName: 'my-app',
+    isMonorepo: true,
     ...HOST,
   });
 });

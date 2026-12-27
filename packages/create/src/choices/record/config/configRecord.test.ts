@@ -162,7 +162,9 @@ it('records a resolved plan that reads back with the project under its name', as
   const [project] = config.projects;
 
   expect(project.name).toBe('app');
+  expect(config.layout).toBe('monorepo');
   expect(text).not.toContain('"dir"');
+  expect(text).not.toContain('isMonorepo');
 });
 
 it('records every project of a plan, in order, under one set of workspace answers', async () => {

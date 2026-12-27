@@ -44,6 +44,9 @@ export interface Finding {
 // A plain file's stand-in for the project name, replaced in every write.
 export const NAME_TOKEN = 'linteljs-project-name';
 
+// The root's scripts folder, which a project's files name from its own directory.
+export const SCRIPTS_TOKEN = 'linteljs-root-scripts';
+
 export const CODE_FILE = /\.(?:[cm]?[jt]sx?|vue|svelte|astro)$/u;
 
 // The spellings TypeScript tries after a bare path; a `.vue`, `.svelte` or `.astro` import names its extension.

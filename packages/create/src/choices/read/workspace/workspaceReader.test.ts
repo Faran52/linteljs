@@ -122,6 +122,18 @@ it.each<[string, Answered]>([
   expect(again).toBe(text);
 });
 
+it('reads a 2.0 config, which records no layout, as a monorepo', async () => {
+  const text = await written({});
+  const recorded = text.replace('  "layout": "monorepo",\n', '');
+
+  await writeFile(join(root, 'linteljs.config.json'), recorded);
+
+  const { answers } = await workspaceReader(root, questions, catalogOf);
+
+  expect(recorded).not.toContain('layout');
+  expect(answers.layout).toBe('monorepo');
+});
+
 it('reads the name of the root package.json, and none where no manifest has one', async () => {
   await written({});
 

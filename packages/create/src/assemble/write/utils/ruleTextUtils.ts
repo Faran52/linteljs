@@ -1,3 +1,5 @@
+import { posix } from 'node:path';
+
 import {
   BLANK_LINES,
   HEADING,
@@ -86,7 +88,7 @@ export const globsOf = (group: RuleGroup, fragments: ReadonlyMap<string, string>
     .flatMap((glob) => {
       return group.projects
         .map(({ dir }) => {
-          return `${dir}/${glob}`;
+          return posix.join(dir, glob);
         });
     })
     .join(',');

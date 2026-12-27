@@ -18,6 +18,7 @@ const planOf = (first: PlannedProject, ...rest: PlannedProject[]): Plan => {
     workspace: {
       name: 'shop',
       packageName: 'shop',
+      isMonorepo: true,
       packageManager: 'pnpm',
       packageManagerVersion: '12.0.0',
       nodeVersion: '26',

@@ -1,10 +1,13 @@
 import { posix } from 'node:path';
 
+import { partition } from 'es-toolkit';
+
 import { RUN_PREFIX } from '@config/constants';
 import { type PackageManager } from '@config/types';
 
 import { REFERENCES_DIR } from '../rule-references/constants';
 import {
+  isAtRoot,
   kindOf,
   picksOf,
   ruleGroupsOf,
@@ -15,6 +18,7 @@ import {
   BLOCK_BEGIN,
   BLOCK_END,
   BLOCK_NOTE,
+  EVERY_PROJECT,
   INSTRUCTIONS,
 } from './constants';
 
@@ -52,14 +56,24 @@ const instructionsOf = (facts: AgentsMdFacts): string => {
       return picksOf(answers, 'agents');
     });
 
-  return INSTRUCTIONS
-    .filter(({ script, agent }) => {
-      const picked = agent === undefined || agents.includes(agent);
+  const isSingle = facts.projects.some(isAtRoot);
+  const every = isSingle ? '' : EVERY_PROJECT;
 
-      return picked && (script === undefined || hasScript(facts, '.', script));
+  return INSTRUCTIONS
+    .filter(({
+      script,
+      agent,
+      monorepo,
+    }) => {
+      const picked = agent === undefined || agents.includes(agent);
+      const placed = monorepo === undefined || !isSingle;
+
+      return picked && placed && (script === undefined || hasScript(facts, '.', script));
     })
     .map(({ text }) => {
-      return text.replaceAll('{run}', RUN_PREFIX[facts.manager]);
+      return text
+        .replaceAll('{run}', RUN_PREFIX[facts.manager])
+        .replace('{every}', every);
     })
     .join('\n');
 };
@@ -68,23 +82,26 @@ const projectLineOf = ({ dir, answers }: RuleProject): string => {
   return `- \`${dir}\` - ${kindOf(answers)}, ${String(answers.target)}`;
 };
 
-const projectFactsOf = (facts: AgentsMdFacts, { dir, answers }: RuleProject): string => {
+const projectFactsOf = (facts: AgentsMdFacts, project: RuleProject): string => {
+  const { dir, answers } = project;
+  const isSingle = isAtRoot(project);
   const check = `${RUN_PREFIX[facts.manager]} check`;
-  const checks = hasScript(facts, dir, 'check')
+  const checks = !isSingle && hasScript(facts, dir, 'check')
     ? [`- \`${check}\` run here checks this project alone; before a commit, run it at the repository root.`]
     : [];
   const rules = ruleGroupsOf(facts.projects)
     .filter(({ projects }) => {
       return projects
-        .some((project) => {
-          return project.dir === dir;
+        .some((ruled) => {
+          return ruled.dir === dir;
         });
     })
     .map(({ name }) => {
       return `  - \`${name}\``;
     });
+  const place = isSingle ? 'at the repository root' : `in \`${dir}\``;
   const lines = [
-    `- Kind: ${kindOf(answers)} on ${String(answers.target)}, in \`${dir}\`.`,
+    `- Kind: ${kindOf(answers)} on ${String(answers.target)}, ${place}.`,
     ...checks,
     `- Its rule files, in \`${REFERENCES_DIR}/\` at the repository root:`,
     ...rules,
@@ -93,17 +110,27 @@ const projectFactsOf = (facts: AgentsMdFacts, { dir, answers }: RuleProject): st
   return lines.join('\n');
 };
 
-// The root's instructions, and each project's facts beside its package.json.
+// The root's instructions, and each project's facts beside its package.json, in one file where both sit at the root.
 export const agentsMdWriter = (facts: AgentsMdFacts): AgentsMd[] => {
-  const instructions = ['# LintelJS project', instructionsOf(facts)];
-  const projectLines = facts.projects.map(projectLineOf);
-  const root = blockOf('AGENTS.md', [
-    ...instructions,
+  const [atRoot, apart] = partition(facts.projects, isAtRoot);
+  const rootFacts = atRoot
+    .map((project) => {
+      return projectFactsOf(facts, project);
+    });
+  const listed = [
     '## Projects',
     'Each has its own `AGENTS.md` naming its rule files.',
-    projectLines.join('\n'),
+    apart
+      .map(projectLineOf)
+      .join('\n'),
+  ];
+  const root = blockOf('AGENTS.md', [
+    '# LintelJS project',
+    instructionsOf(facts),
+    ...rootFacts,
+    ...(apart.length === 0 ? [] : listed),
   ]);
-  const own = facts.projects
+  const own = apart
     .map((project) => {
       const path = posix.join(project.dir, 'AGENTS.md');
 

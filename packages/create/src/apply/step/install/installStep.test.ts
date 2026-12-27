@@ -26,6 +26,7 @@ const CONTEXT: StepContext = {
     workspace: {
       name: 'app',
       packageName: 'app',
+      isMonorepo: true,
       packageManager: 'yarn',
       packageManagerVersion: '4.9.0',
       nodeVersion: '26.0.0',

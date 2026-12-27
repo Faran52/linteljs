@@ -30,12 +30,18 @@ export const recordedRead = async (root: string, questions: readonly Question[])
 // On the workspace's own name and package manager, whatever the directory and the manager that runs this.
 export const recordedRawOf = (
   directory: string,
-  { rootName, host }: RecordedWorkspace,
+  {
+    rootName,
+    answers,
+    host,
+  }: RecordedWorkspace,
   projects: RawProjects,
 ): RawAnswers => {
+  // Only a monorepo's root package carries the suffix.
+  const workspaceName = answers.layout === 'single' ? rootName : rootName?.replace(/-workspace$/u, '');
   const raw: RawAnswers = {
     directory,
-    ...(rootName === undefined ? {} : { workspaceName: rootName.replace(/-workspace$/u, '') }),
+    ...(workspaceName === undefined ? {} : { workspaceName }),
     projects,
     host,
   };

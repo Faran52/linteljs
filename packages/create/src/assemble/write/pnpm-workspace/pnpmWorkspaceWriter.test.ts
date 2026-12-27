@@ -21,6 +21,12 @@ it('writes the globs, the catalog and the release age policy for an empty share'
   expect(text).toBe(`${OPENING}${RELEASE_AGE}`);
 });
 
+it('leaves out the globs and the catalog of a single repo', () => {
+  const text = pnpmWorkspaceWriter({ allowBuilds: ['sharp'] }, VERSIONS, [], {});
+
+  expect(text).toBe(`allowBuilds:\n  'sharp': true\n\n${RELEASE_AGE}`);
+});
+
 it('excludes linteljs then each named package at the lowest version of its range, sorted', () => {
   const text = pnpmWorkspaceWriter({ releaseAgeExclude: [
     'typescript',

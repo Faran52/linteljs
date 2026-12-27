@@ -7,6 +7,7 @@ import type {
   Form,
   HostedFramework,
   Language,
+  Layout,
   Library,
   Mocking,
   PackageManager,
@@ -49,13 +50,15 @@ export interface Answers {
   typeSafety: TypeSafety;
   agents: Agent[];
   plugins: Plugin[];
+  layout: Layout;
   // One manifest each: Chrome rejects `browser_specific_settings` and AMO requires it.
   browsers?: Browser[];
 }
 
 // Asked or recorded once for the whole repository; every other answer is a project's own.
 export type WorkspaceKey
-  = 'packageManager'
+  = 'layout'
+    | 'packageManager'
     | 'packageManagerVersion'
     | 'nodeVersion'
     | 'typeSafety'
@@ -84,6 +87,7 @@ export type {
   Form,
   HostedFramework,
   Language,
+  Layout,
   Library,
   Mocking,
   PackageManager,

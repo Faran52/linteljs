@@ -42,6 +42,8 @@ export interface PlannedWorkspace {
   readonly name: string;
   // As given, so a scope reaches package.json, which the directory and the titles drop.
   readonly packageName: string;
+  // Whether the projects sit in directories under a root package of its own.
+  readonly isMonorepo: boolean;
   readonly packageManager: PackageManager;
   readonly packageManagerVersion: string;
   readonly nodeVersion: string;

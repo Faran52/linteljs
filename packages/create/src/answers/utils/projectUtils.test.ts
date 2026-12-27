@@ -12,6 +12,7 @@ import type { Answers } from '@config/types';
 
 const ANSWERS: Answers = {
   target: 'typescript',
+  layout: 'monorepo',
   testing: 'vitest',
   packageManager: 'pnpm',
   packageManagerVersion: '12.9.0',

@@ -41,7 +41,7 @@ const blockOf = (key: string, entries: readonly string[]): string => {
   return `${key}:\n${entries.join('')}`;
 };
 
-// Builds and overrides are left out when there are none.
+// Builds and overrides are left out when there are none, and a single repo has no globs and no catalog.
 export const pnpmWorkspaceWriter = (
   share: Share,
   versions: Readonly<Record<string, string>>,
@@ -59,9 +59,9 @@ export const pnpmWorkspaceWriter = (
   const releaseAge = `minimumReleaseAge: 2880\n${excluded}`;
   const builds = allowBuilds.length === 0 ? [] : [blockOf('allowBuilds', allowBuilds)];
   const pins = overrides.length === 0 ? [] : [blockOf('overrides', overrides)];
+  const shared = globs.length === 0 ? [] : [blockOf('packages', globs), blockOf('catalog', catalogEntries)];
   const blocks = [
-    blockOf('packages', globs),
-    blockOf('catalog', catalogEntries),
+    ...shared,
     ...builds,
     releaseAge,
     ...pins,

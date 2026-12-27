@@ -61,6 +61,11 @@ export const projectsWith = (projects: readonly RuleProject[], agent: Agent): Ru
     });
 };
 
+// A single repo's project, which has no directory of its own.
+export const isAtRoot = ({ dir }: RuleProject): boolean => {
+  return dir === '.';
+};
+
 export const kindOf = (answers: Answered): 'package' | 'app' => {
   return shellRulesOf(answers).library ? 'package' : 'app';
 };

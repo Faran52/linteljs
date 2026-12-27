@@ -92,7 +92,7 @@ const resolves = (files: Files, configs: Configs, path: string, specifier: strin
 const virtualPrefixesOf = (tree: Tree, path: string): string[] => {
   return tree.projects
     .filter(({ dir }) => {
-      return path.startsWith(`${dir}/`);
+      return dir === '.' || path.startsWith(`${dir}/`);
     })
     .flatMap(({ shares }) => {
       return shares;

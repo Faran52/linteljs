@@ -14,6 +14,7 @@ import {
   CLI_OPTIONS,
   PROJECT_DIR_NAME_RULE,
   PROJECT_NAME_RULE,
+  PROJECT_NEEDS_MONOREPO,
   USAGE_HEAD,
   USAGE_TAIL,
 } from './constants';
@@ -158,6 +159,10 @@ const projectsError = (options: CliOptions): string | undefined => {
 
   if (strayFlags.length > 0) {
     return `${strayFlags.join(', ')} before the first --project: a project's flags follow its --project.`;
+  }
+
+  if (projects.length > 0 && options.answers.layout === 'single') {
+    return PROJECT_NEEDS_MONOREPO;
   }
 
   if (projects.length > MAX_PROJECTS) {

@@ -45,6 +45,7 @@ it('fills each asked question with its offered default and skips the unasked', a
 
   expect(actual).toEqual({
     target: 'vite-react',
+    layout: 'monorepo',
     testing: 'vitest',
     styling: 'css',
     form: 'react-actions',

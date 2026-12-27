@@ -10,9 +10,9 @@ const config = {
       .join(' ');
 
     const commands = [
-      `node ../../scripts/checkBannedPatterns.ts ${files}`,
+      `node linteljs-root-scripts/checkBannedPatterns.ts ${files}`,
       `eslint ${files} --fix`,
-      `node ../../scripts/typecheckStaged.ts ${files}`,
+      `node linteljs-root-scripts/typecheckStaged.ts ${files}`,
     ];
 
     return commands;

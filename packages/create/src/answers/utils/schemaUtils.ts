@@ -162,6 +162,11 @@ export const schemaFor = (
       return !isWorkspaceKey(key);
     });
 
+  const required = WORKSPACE_KEYS
+    .filter((key) => {
+      return key !== 'layout';
+    });
+
   const schema = {
     $schema: 'https://json-schema.org/draft/2020-12/schema',
     $id: CONFIG_SCHEMA_URL,
@@ -171,7 +176,7 @@ export const schemaFor = (
     required: [
       '$schema',
       'schemaVersion',
-      ...WORKSPACE_KEYS,
+      ...required,
       'projects',
     ],
     properties: {
@@ -187,7 +192,7 @@ export const schemaFor = (
           required: ['name', 'target'],
           properties: {
             name: {
-              description: 'The project\'s directory under apps/ or packages/.',
+              description: 'The project\'s directory under apps/ or packages/; a single repo has it at the root.',
               type: 'string',
               pattern: PROJECT_NAME_PATTERN,
             },
@@ -197,6 +202,11 @@ export const schemaFor = (
         },
       },
     },
+    if: {
+      required: ['layout'],
+      properties: { layout: { const: 'single' } },
+    },
+    then: { properties: { projects: { maxItems: 1 } } },
   };
 
   return `${JSON.stringify(schema, null, 2)}\n`;

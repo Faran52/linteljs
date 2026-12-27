@@ -2,9 +2,13 @@ import { posix } from 'node:path';
 
 import { isEqual, pick } from 'es-toolkit';
 
-import { type Host } from '@config/types';
+import { type PlannedWorkspace } from '@resolve/types';
 
-import { NAME_TOKEN, type TreeWrite } from '../../../../verify/constants';
+import {
+  NAME_TOKEN,
+  SCRIPTS_TOKEN,
+  type TreeWrite,
+} from '../../../../verify/constants';
 import { type Drawn } from '../../../read/drawer/drawerReader';
 import { installRecordedOf, installShareOf } from '../../../utils/installUtils';
 import {
@@ -16,7 +20,11 @@ import {
   workspacesCataloguedOf,
 } from '../../../utils/shareUtils';
 import { INLANG_PLUGIN } from '../../../write/inlang-settings/constants';
-import { CATALOG_MANAGERS, VERSIONS } from '../constants';
+import {
+  CATALOG_MANAGERS,
+  VERSIONS,
+  WORKSPACE_GLOBS,
+} from '../constants';
 
 import {
   keyedOf,
@@ -25,11 +33,11 @@ import {
   rewrittenOf,
 } from './generatedUtils';
 
-// What is written at the workspace root and into each project's dir, and the share the root .gitignore reads.
+// What is written at the workspace root, whose share is the project's own where it sits there, and into each project's
+// dir.
 export interface WorkspaceRead {
   root: Drawn;
   project: Drawn;
-  common: Share;
 }
 
 // The project folder as one project reads it, and that project's folded share.
@@ -62,14 +70,24 @@ const pathsOf = (writes: readonly TreeWrite[]): Set<string> => {
 };
 
 // The name token in the root's files is the workspace's name, and in a project's its own; a package.json keeps the
-// scope.
-export const namedOf = (writes: readonly TreeWrite[], name: string, packageName = name): TreeWrite[] => {
+// scope. The scripts token is the way from `dir` to the root's scripts.
+export const namedOf = (
+  writes: readonly TreeWrite[],
+  name: string,
+  packageName = name,
+  dir = '.',
+): TreeWrite[] => {
+  const toRoot = posix.relative(dir, '');
+  const scripts = posix.join(toRoot, 'scripts');
+
   return writes
     .map((write) => {
       const isManifest = posix.basename(write.path) === 'package.json';
 
       return rewrittenOf(write, (text) => {
-        return text.replaceAll(NAME_TOKEN, isManifest ? packageName : name);
+        return text
+          .replaceAll(NAME_TOKEN, isManifest ? packageName : name)
+          .replaceAll(SCRIPTS_TOKEN, scripts);
       });
     });
 };
@@ -153,34 +171,43 @@ export const withSharedPins = <T extends Shared>(projects: readonly T[]): T[] =>
     });
 };
 
+// A catalog serves several packages, so a single repo states its versions in package.json.
+export const isCatalogued = ({ isMonorepo, packageManager }: PlannedWorkspace): boolean => {
+  return isMonorepo && CATALOG_MANAGERS.includes(packageManager);
+};
+
 // The workspace root's files, the manager's, and those generated from the root share: the workspace root's and the
 // project folder's.
 export const workspaceWritesOf = (
-  host: Host,
-  { root, common }: WorkspaceRead,
+  host: PlannedWorkspace,
+  { root }: WorkspaceRead,
   projects: readonly WorkspaceProject[],
   rootFiles: readonly TreeWrite[],
 ): TreeWrite[] => {
-  const shares = projects
+  // A single repo's project share is the root's.
+  const members = host.isMonorepo ? projects : [];
+  const shares = members
     .map(({ share }) => {
       return share;
     });
-  const ignoredShare = mergedShare(pick(common, ['gitignore']), root.share);
-  const installedShare = mergedShare(ignoredShare, inlangShareOf(shares));
+  const installedShare = mergedShare(root.share, inlangShareOf(shares));
   const rootShare = projects
     .map(({ project }) => {
       return project.share;
     })
     .reduce(mergedShare, installedShare);
-  const catalogued = CATALOG_MANAGERS.includes(host.packageManager);
-  const catalog = catalogOf([...shares, rootShare], VERSIONS);
-  const rootPackageShare = host.packageManager === 'bun' ? workspacesCataloguedOf(rootShare, catalog) : rootShare;
+  const everyShare = [...shares, rootShare];
+  const catalogued = isCatalogued(host);
+  const catalog = catalogued ? catalogOf(everyShare, VERSIONS) : {};
+  const isBunCatalogued = catalogued && host.packageManager === 'bun';
+  const rootPackageShare = isBunCatalogued ? workspacesCataloguedOf(rootShare, catalog) : rootShare;
   const hostRecorded = hostRecordedOf(rootPackageShare, host);
-  const recordedRootShare = installRecordedOf(hostRecorded, installShareOf(shares), VERSIONS, host.packageManager);
+  const recordedRootShare = installRecordedOf(hostRecorded, installShareOf(everyShare), VERSIONS, host.packageManager);
+  const globs = host.isMonorepo ? WORKSPACE_GLOBS : [];
   const workspaceWrites = [
     ...rootFiles,
     packageJsonOf(recordedRootShare, host, catalogued),
-    ...managerFilesOf([...shares, rootShare], host, catalog),
+    ...managerFilesOf(everyShare, host, globs, catalog),
     ...keyedOf(rootShare),
   ];
 

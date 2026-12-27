@@ -62,6 +62,16 @@ it('keeps a -workspace that does not end the name', () => {
   expect(workspaceName).toBe('shop-workspace-tools');
 });
 
+it('keeps the whole name of a single repo', () => {
+  const { workspaceName } = recordedRawOf('/work/checkout', {
+    ...WORKSPACE,
+    answers: { layout: 'single' },
+    rootName: '@me/shop-workspace',
+  }, WORKSPACE.projects);
+
+  expect(workspaceName).toBe('@me/shop-workspace');
+});
+
 it('leaves the name to the directory where the root has none', () => {
   const raw = recordedRawOf('/work/checkout', WORKSPACE, WORKSPACE.projects);
 

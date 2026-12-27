@@ -43,6 +43,7 @@ const contextWith = (steps: readonly Step[]): StepContext => {
       workspace: {
         name: 'app',
         packageName: 'app',
+        isMonorepo: true,
         packageManager: 'pnpm',
         packageManagerVersion: '12.9.0',
         nodeVersion: '26.0.0',
