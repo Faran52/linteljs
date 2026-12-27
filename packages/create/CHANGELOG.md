@@ -6,6 +6,16 @@ when a version's change lives in a sibling it is described there instead:
 - [`@linteljs/eslint-config`](../eslint-config/CHANGELOG.md)
 - [`@linteljs/eslint-plugin`](../eslint-plugin/CHANGELOG.md)
 
+## 2.1.0
+
+### Added
+
+- **`--layout single` writes one package at the root**, with no `apps/` or `packages/`. Its source, configs, git hooks,
+  CI workflow and agent files sit there, every version is in its one `package.json`, and its scripts run directly. A
+  terminal run asks for the layout after the name. `monorepo` stays the default.
+- **`linteljs.config.json` records `layout`**, and one without it is a monorepo. `sync` updates either layout. `--add` in
+  a single package is refused, and so is `--project` beside `--layout single`.
+
 ## 2.0.0
 
 ### Breaking

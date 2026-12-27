@@ -99,6 +99,7 @@ the target offers it. Passing any answer flag makes the run non-interactive, wit
 | Question | Flag | Choices | Default |
 | --- | --- | --- | --- |
 | Project name | positional | a valid npm package name, scoped or not; the directory drops the scope | asked in a terminal, else the directory's |
+| Repository layout | `--layout` | `single`, one package at the root; `monorepo`, apps in `apps/` and packages in `packages/` | `monorepo` |
 | Framework | `--target` | `vite-react`, `next`, `vite-vue`, `nuxt`, `sveltekit`, `vite-solid`, `angular-cli`, `astro`, `vite-crx`, `expo`, `typescript` | `vite-react` |
 | Browser | `--browser` | `chrome`, `firefox` (vite-crx) | `chrome` |
 | Package for | `--browsers` | `chrome`, `firefox` (vite-crx); each one past the main browser gets its own manifest | the main browser |
@@ -130,10 +131,10 @@ npx @linteljs/create my-app --target sveltekit --libraries zod,es-toolkit
 
   --no-install      skip the install
   --yes, -y         accept the defaults, ask nothing; sync: accept every step
-  --add <name>      in the workspace's root: write one more project, record it in linteljs.config.json
+  --add <name>      in a monorepo's root: write one more project, record it in linteljs.config.json
                     and install it; it takes the project answers;
                     sync --add is the same run
-  --project <name>  open a project (repeatable); the project answers after it apply
+  --project <name>  open a monorepo project (repeatable); the project answers after it apply
                     to it alone
   --version, -v
   --help, -h
@@ -142,16 +143,40 @@ npx @linteljs/create my-app --target sveltekit --libraries zod,es-toolkit
 Without a terminal, a run needs `--yes` or an answer flag; a name alone writes nothing and exits 1. With no name
 a terminal run asks for one, and `--yes` or a run that asks nothing takes the directory's. A first argument of `sync` is the command, never a project's name. Ctrl+C writes nothing.
 
-## Projects
+## Layouts
 
-`create` writes a monorepo of 1 to 20 projects, each an app in `apps/<name>/` or a TypeScript package in
-`packages/<name>/`. The run's name is the workspace's, and names the root package `<name>-workspace`. Without
-`--project` it holds one project under that same name. A project name is kebab-case, unique, and not the root package's.
-It may have a scope: `--project @me/ui` writes `packages/ui/` or `apps/ui/`, and `@me/ui` is the name in its
-`package.json` and in the commands of the README. `linteljs.config.json` records `ui`, so two projects cannot differ by
-scope alone. `create @me/shop` names its one project `@me/shop` too.
+A terminal run asks for the repository layout after the name. `--layout` answers it for a run that asks nothing.
+`linteljs.config.json` records it as `layout`.
 
-In a terminal, `create` asks how many projects there are, then each one's name, framework and questions in turn,
+- **`monorepo`**, the default, holds 1 to 20 projects in `apps/` and `packages/`, under a root package that holds the
+  tooling they share. `create --add` gives it one more.
+- **`single`** is one package at the root of the repository, of any target.
+
+```bash
+npx @linteljs/create my-app --layout single --target next
+```
+
+### A single package
+
+Everything sits at the root: the source, the configs, `package.json`, `linteljs.config.json`, the git hooks, the CI
+workflow and the agent files. `package.json` takes the run's name, with its scope: `create @me/thing --layout single`
+writes `@me/thing` in `thing/`. It holds each version itself, with no catalog, and its scripts are the project's own, so
+`dev`, `build`, `test` and `check` run directly. On pnpm a `pnpm-workspace.yaml` still holds the install settings, and
+names no packages.
+
+The questions are the same as for a monorepo's project. `sync` updates it. `--project` beside `--layout single` is
+refused, and so is `--add` in a project that records it.
+
+### A monorepo
+
+Each project is an app in `apps/<name>/` or a TypeScript package in `packages/<name>/`. The run's name is the
+workspace's, and names the root package `<name>-workspace`. Without `--project` it holds one project under that same
+name. A project name is kebab-case, unique, and not the root package's. It may have a scope: `--project @me/ui` writes
+`packages/ui/` or `apps/ui/`, and `@me/ui` is the name in its `package.json` and in the commands of the README.
+`linteljs.config.json` records `ui`, so two projects cannot differ by scope alone. `create @me/shop` names its one
+project `@me/shop` too.
+
+In a terminal, `create` asks how many projects a monorepo has, then each one's name, framework and questions in turn,
 and the type safety, agents and plugins questions once. A count of 1 is that one project under the run's name.
 
 ```bash
@@ -192,8 +217,8 @@ pnpm dlx @linteljs/create sync
 pnpm dlx @linteljs/create sync --yes
 ```
 
-linteljs sets up new projects only: `create` writes a workspace, `create --add` gives it one more project, and
-`sync` brings it up to date. A project from 1.x is not read.
+linteljs sets up new projects only: `create` writes a monorepo or a single package, `create --add` gives a monorepo one
+more project, and `sync` brings either up to date. A project from 1.x is not read.
 
 Run `sync` through the project's own manager, `pnpm dlx`, `npx`, `yarn dlx` or `bunx`: npm refuses `npx` in a
 project whose `devEngines` names another manager, as a generated one does. The generated README names the one to use.
@@ -203,8 +228,8 @@ pnpm holds `pnpm-lock.yaml` to it as well, so where yours has a newer release th
 `pnpm purge --lockfile`, which deletes the lockfile and `node_modules`, and install again, or wait until that release is
 two days old. `create <name>` and `create --add` say so when they add the rule beside a `pnpm-lock.yaml`.
 
-`create` over a workspace linteljs wrote, one with a `linteljs.config.json`, writes nothing and exits 1, whatever its
-answers: `create --add <name>` writes a new project there, and `sync` updates it.
+`create` over a project linteljs wrote, one with a `linteljs.config.json`, writes nothing and exits 1, whatever its
+answers. `sync` updates it, and in a monorepo `create --add <name>` writes a new project.
 
 `create <name>` over any other directory that holds files writes each file it lacks. `package.json`, `.gitignore` and
 the package manager's file are merged; `.vscode/extensions.json` gains the recommendations it lacks, never one it lists
@@ -253,31 +278,32 @@ each file, its range and the one to write. Otherwise it takes four steps:
 `app.config.ts` of an Expo project is yours too: where it lacks a language you added to `linteljs.config.json`, `sync`
 prints the lines to add and where they go, and leaves the file as it is.
 
-Every step is asked before the first write, so Ctrl+C at one leaves the workspace as it was. `--yes` accepts every
+Every step is asked before the first write, so Ctrl+C at one leaves the repository as it was. `--yes` accepts every
 step. Without a terminal and without `--yes`, a step that would ask writes nothing, the run says so on stderr and
 exits 1. Declining a step exits 0. Nothing else is touched: your other dependencies and
 scripts, every `tsconfig.json`, `.github/workflows/ci.yml`, the build and test configs, a `CLAUDE.md` with text of your own (a
 missing one is written), the text of an `AGENTS.md` outside its linteljs block, `linteljs.config.json`, your README and the
 starter source are yours after `create`.
 
-`sync` covers every project, then the root, each with its own questions. A project the config records whose folder is
-gone, or holds no `package.json`, gets nothing written: the run names it, and you take it out of `projects` in
-`linteljs.config.json` or restore its folder. `--add` does the same.
+In a monorepo `sync` covers every project, then the root, each with its own questions. A project the config records
+whose folder is gone, or holds no `package.json`, gets nothing written: the run names it, and you take it out of
+`projects` in `linteljs.config.json` or restore its folder. `--add` does the same.
 
-`create --add <name>` or `sync --add <name>` writes a new project: a TypeScript package to `packages/<name>/` for
-`--target typescript`, any other target's app to `apps/<name>/`. It writes the project's own files, appends the project
-to the `projects` of `linteljs.config.json`, adds what the project needs to the root files every project shares (the
-root `package.json`, `.gitignore`, `.vscode/extensions.json` and the package manager's own file), rewrites the agent
-files for every project, then runs `<pm> install` so the lockfile takes it (`--no-install` skips that) and
-`eslint --fix` over the new project alone. No other project's source or config is touched. The root `package.json` and
-the catalog of a pnpm or Bun workspace only gain what they lack: every script, dependency, field and catalog version
-keeps its value, but for a pin on `typescript` that would install another than the setup takes, which moves as
-under `create <name>`. Where the new project needs an exact or tilde version and your catalog holds another, as with Expo's, its
-own `package.json` says that version instead of `catalog:`. A workspace with an Expo project runs on the one React that
-Expo pins: a new React project takes it, and adding Expo prints which of your projects must move to which version and
-leaves them as they are. A `.yarnrc.yml` or `bunfig.toml` is merged the same way, without asking: it takes the keys and
-list entries it lacks. `<name>` is kebab-case, with a scope or not, and the run refuses a directory with no `linteljs.config.json`, a name the config already records or `apps/` or `packages/` already holds, the root package's name, and a 21st
-project.
+In a monorepo, `create --add <name>` or `sync --add <name>` writes a new project: a TypeScript package to
+`packages/<name>/` for `--target typescript`, any other target's app to `apps/<name>/`. It writes the project's own
+files, appends the project to the `projects` of `linteljs.config.json`, adds what the project needs to the root files
+every project shares (the root `package.json`, `.gitignore`, `.vscode/extensions.json` and the package manager's own
+file), rewrites the agent files for every project, then runs `<pm> install` so the lockfile takes it (`--no-install`
+skips that) and `eslint --fix` over the new project alone. No other project's source or config is touched. The root
+`package.json` and the catalog of a pnpm or Bun workspace only gain what they lack: every script, dependency, field
+and catalog version keeps its value, but for a pin on `typescript` that would install another than the setup takes,
+which moves as under `create <name>`. Where the new project needs an exact or tilde version and your catalog holds
+another, as with Expo's, its own `package.json` says that version instead of `catalog:`. A workspace with an Expo
+project runs on the one React that Expo pins: a new React project takes it, and adding Expo prints which of your
+projects must move to which version and leaves them as they are. A `.yarnrc.yml` or `bunfig.toml` is merged the same
+way, without asking: it takes the keys and list entries it lacks. `<name>` is kebab-case, with a scope or not, and the
+run refuses a directory with no `linteljs.config.json`, a single package, a name the config already records or `apps/`
+or `packages/` already holds, the root package's name, and a 21st project.
 
 ## Agents
 

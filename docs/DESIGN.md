@@ -23,7 +23,7 @@ For a rule, layer or target designer:
 - [Versions](#versions)
 - [React Native](#react-native)
 - [Package managers](#package-managers)
-- [The workspace and its projects](#the-workspace-and-its-projects)
+- [Layouts and projects](#layouts-and-projects)
 - [What a project owns](#what-a-project-owns)
 - [The agent hooks](#the-agent-hooks)
 - [Comments](#comments)
@@ -915,21 +915,33 @@ the project's Node first, and `cache: yarn` asks the yarn it brings for the cach
 `yarn` means Berry, floor 4.0.0. Yarn 1 reads no `.yarnrc.yml`, has no `packageExtensions`, no `dlx` and no
 install-script gate, so supporting it meant a row in every manager table. The floor refuses it by name.
 
-## The workspace and its projects
+## Layouts and projects
 
-`create` writes a monorepo of N projects, 1 to 20, each an App (a framework target) or a Package (the `typescript`
-target), root tooling aside. There is no other layout: a project alone is a workspace of one, so it grows by `--add`. A project's kind and directory derive from its `target`, never recorded, so no state
-can disagree: an App lives in `apps/<name>/`, a Package in `packages/<name>/`. A project is built at bare paths, then
-moved under its directory, so nothing that writes a file knows where it lands.
+`create` writes one of two layouts. A `monorepo`, the default, holds N projects, 1 to 20, each an App (a framework
+target) or a Package (the `typescript` target), root tooling aside. A `single` is one project at the root.
 
-- **Workspace keys and project keys.** the manager and its version, the Node version, `typeSafety`,
+- **One pipeline.** A single is a plan of one project whose directory is `.`. `planResolve` derives the directory and
+  `isMonorepo` from the `layout` answer once, and the Tree is built from those. A template only one layout takes sits in
+  a folder named for it (`layout/monorepo/`). A project is built at bare paths, then moved under its directory, so
+  nothing that writes a file knows where it lands.
+- **Kind and directory derive from `target` and `layout`**, never recorded, so no state can disagree: in a monorepo an
+  App lives in `apps/<name>/`, a Package in `packages/<name>/`.
+- **A single has no root package beside its own.** The root's share is the project's, so its tooling and its scripts are
+  in one `package.json` with every version in it: no `-workspace` name, workspace globs, catalog or recursive scripts.
+- **A single does not grow.** `--add` is refused there, since one more project would move the first one's files. A
+  project meant to grow is a monorepo of one.
+- **The monorepo is the default**, and what a `linteljs.config.json` with no `layout` reads as.
+
+The rest is about a monorepo, except where it names a single.
+
+- **Workspace keys and project keys.** The layout, the manager and its version, the Node version, `typeSafety`,
   `agents` and `plugins` are asked once and sit at the top of `linteljs.config.json`; every other answer belongs
   to a project under `projects`. `plugins` is offered with any agent.
 - **Names.** The workspace name follows the npm-name rule and names the root `<name>-workspace`. A project name is
   kebab-case, unique, and not the root's, since it is both the directory and the package name. A scope goes into its
   `package.json` and the README's commands alone. The record holds the folder's name, without it: `sync` and `--add`
   never rewrite a project's `package.json` name, so nothing that reads the record needs the scope.
-- **A terminal asks one project after another**: how many projects, then each one's name, framework and
+- **A terminal asks the layout, then one project after another**: how many projects, then each one's name, framework and
   questions, then the workspace questions. A count of 1 asks no name and takes the workspace's.
 - **`--project <name>` groups the answer flags after it**, repeatable, so N projects are one non-interactive run.
   A run with `--project` asks nothing, `--yes` or not.
@@ -958,7 +970,7 @@ moved under its directory, so nothing that writes a file knows where it lands.
   later is killed. It reads the root `package.json`'s own globs, so a project added by hand starts too.
 - **The root has no `start`.** It is Expo's dev server, and the production server of Next and of React Router's
   framework mode, which needs a build first.
-- **A `create` over a workspace is refused**, told by its `linteljs.config.json`: the answers of that run would replace
+- **A `create` over either layout is refused**, told by its `linteljs.config.json`: the answers of that run would replace
   the record, and `create --project web` dropped every other project from it. The same answers are refused too.
 - **An app copies msw's worker itself**, from its own install script ([The api edge](#the-api-edge)).
 - **`sync` covers every project**, each in its own directory, and the agent files for all of them at once. A recorded
@@ -976,10 +988,10 @@ moved under its directory, so nothing that writes a file knows where it lands.
 
 ## What a project owns
 
-2.0 sets up new projects only: `create` writes a workspace, `create --add` gives it one more, and `sync`
-brings it up to date. A project from 1.x, or one linteljs did not write, has no way in: that would mean rewriting its
-versions, compiler options and scripts, which only its owner can judge.
-`lintel.config.v1.schema.json` stays published because old files name it in `$schema`.
+linteljs sets up new projects only: `create` writes one, `create --add` gives a monorepo one more, and `sync` brings
+either layout up to date. A project from 1.x, or one linteljs did not write, has no way in: that would mean rewriting
+its versions, compiler options and scripts, which only its owner can judge. `lintel.config.v1.schema.json` stays
+published because old files name it in `$schema`.
 
 Every run builds the whole Tree, every file of every project, from the answers; `reconcile/` compares it with what is
 on disk, and `apply/` writes the difference.
@@ -1008,7 +1020,7 @@ on disk, and `apply/` writes the difference.
   and compares the plugin and the agent files (`reconcile/run/agent-files/`), then the `@linteljs/*` ranges and the
   lint peers, in each manifest and the root catalog, and the ESLint configs. No script, other dependency,
   workflow or build config is compared, since each is the project's after its birth.
-- `sync --add <name>` is a birth: `create --add <name>` under another name ([The workspace and its projects](#the-workspace-and-its-projects)).
+- `sync --add <name>` is a birth: `create --add <name>` under another name ([Layouts and projects](#layouts-and-projects)).
 
 `sync` reads `linteljs.config.json` and, but for `--add`, never writes it, so a reformatted config keeps its bytes.
 ### What `sync` writes, and what it asks first
@@ -1227,7 +1239,7 @@ A copy is deduplicated per framework: `repo-structure` and `testing` are
 `<rule>.<framework|package>.md`, and every other rule is one file globbed, root-relative, over the project
 directories it serves. A copy keeps a line any of its projects writes, and when only some do, it names their
 directories on the line (`apps/site` only: ...), so a shared copy is true for each project.
-A workspace of one has these names too, so
+A repository of one project has these names too, so
 `sync --add` orphans no copy. The skill points at `<rule>.<framework>.md`, and a project's `AGENTS.md` names its own. Claude Code keeps the skill references,
 scoped by each project's nested `CLAUDE.md`, with no nested `.claude/rules/`. Antigravity's root-relative
 `globs:` are unverified.
@@ -1255,7 +1267,7 @@ the export (`baseLayer.ts` exports `base`): renaming an export would be a breaki
 and publishes.
 
 **`templates/` is laid out as the destination.** `project/` is the tooling the root gets once for every project,
-`workspace/root/` the root's own files, `workspace/project/` what each project gets beside its target's, `shells/` each target's files, `fragments/` the rule bodies, `schemas/` the published mirror.
+`workspace/root/` a monorepo root's own files, `workspace/project/` what each project gets beside its target's, `shells/` each target's files, `fragments/` the rule bodies, `schemas/` the published mirror.
 
 ### One code file, one test file
 
@@ -1333,7 +1345,11 @@ passed on inputs identical to this tree's.
 off, since one shard covers about a quarter. The `coverage` job merges them with `test:merge`, which applies the one
 global 100%. Four, because the slowest single file sets the floor past that and every shard pays its own install.
 
-### `verify:shells` reads exports, `create` does not
+### What `verify:shells` covers, and what it alone reads
+
+It builds a covering set of answers, in which the layout is one more answer, and each other manager's first of either
+layout. `--all` adds every legal combo of a monorepo: all of a single's too would double the longest CI job, and the
+covering set already pairs `single` with each other answer.
 
 The checks in `checksRun` run on every project `create` plans as well as in `verify:shells`. `missing-export`, which
 finds a name imported from a file of the Tree that does not export it, runs in `verify:shells` alone: it reads code with
@@ -1345,9 +1361,13 @@ finds a name imported from a file of the Tree that does not export it, runs in `
 `e2e.yml` publishes the packed packages to a local Verdaccio, and `scripts/e2e/` creates projects with the packed CLI,
 then installs, lints, checks and builds them. It never runs on a pull request or a laptop: every case is a real install.
 
-- pnpm takes `verify:shells`' covering set in eight shards. Combos hold languages, agents and plugins at their
+- pnpm takes a covering set of a monorepo's answers in eight shards. Combos hold languages, agents and plugins at their
   defaults, so every other case takes all their values. npm, yarn and bun take each target's defaults.
-- `windows-latest` takes two small cases by name, `vite-react-quick` on pnpm and `typescript-quick` on npm: create runs
+- Six of those cases are a single package instead (`SINGLE` in `scripts/e2e/constants.ts`): next and expo on pnpm,
+  vite-react and typescript on npm, sveltekit on yarn, nuxt on bun. Each target still runs as a monorepo on another
+  manager or in another case. A single ends in a `sync` that must write nothing.
+- `windows-latest` takes two small cases by name, a monorepo, `vite-react-quick` on pnpm, and a single,
+  `typescript-quick` on npm: create runs
   the install itself, and `sync` must write nothing in a clone made with `core.autocrlf=true`.
 - One Playwright case a target, and one a router, runs its suite, and so does every manager's workspace of several projects. They take turns,
   as two apps would serve on one port.
