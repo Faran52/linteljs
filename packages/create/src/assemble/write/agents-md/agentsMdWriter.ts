@@ -50,13 +50,11 @@ const hasScript = ({ scripts }: AgentsMdFacts, dir: string, script: string): boo
     ?.includes(script) === true;
 };
 
-const instructionsOf = (facts: AgentsMdFacts): string => {
+const instructionsOf = (facts: AgentsMdFacts, isSingle: boolean): string => {
   const agents = facts.projects
     .flatMap(({ answers }) => {
       return picksOf(answers, 'agents');
     });
-
-  const isSingle = facts.projects.some(isAtRoot);
   const every = isSingle ? '' : EVERY_PROJECT;
 
   return INSTRUCTIONS
@@ -66,9 +64,9 @@ const instructionsOf = (facts: AgentsMdFacts): string => {
       monorepo,
     }) => {
       const picked = agent === undefined || agents.includes(agent);
-      const placed = monorepo === undefined || !isSingle;
+      const misplaced = monorepo === true && isSingle;
 
-      return picked && placed && (script === undefined || hasScript(facts, '.', script));
+      return picked && !misplaced && (script === undefined || hasScript(facts, '.', script));
     })
     .map(({ text }) => {
       return text
@@ -113,6 +111,7 @@ const projectFactsOf = (facts: AgentsMdFacts, project: RuleProject): string => {
 // The root's instructions, and each project's facts beside its package.json, in one file where both sit at the root.
 export const agentsMdWriter = (facts: AgentsMdFacts): AgentsMd[] => {
   const [atRoot, apart] = partition(facts.projects, isAtRoot);
+  const isSingle = apart.length === 0;
   const rootFacts = atRoot
     .map((project) => {
       return projectFactsOf(facts, project);
@@ -126,9 +125,9 @@ export const agentsMdWriter = (facts: AgentsMdFacts): AgentsMd[] => {
   ];
   const root = blockOf('AGENTS.md', [
     '# LintelJS project',
-    instructionsOf(facts),
+    instructionsOf(facts, isSingle),
     ...rootFacts,
-    ...(apart.length === 0 ? [] : listed),
+    ...(isSingle ? [] : listed),
   ]);
   const own = apart
     .map((project) => {

@@ -24,6 +24,7 @@ import {
   namedOf,
   overriddenBy,
   rootToolingOf,
+  scriptsFrom,
   withSharedPins,
   workspaceWritesOf,
 } from './workspaceUtils';
@@ -57,6 +58,17 @@ describe('overriddenBy', () => {
   });
 });
 
+describe('scriptsFrom', () => {
+  it.each([
+    ['apps/web', '../../scripts'],
+    ['.', 'scripts'],
+  ])('leads from %s to the root\'s scripts', (dir, expected) => {
+    const scripts = scriptsFrom(dir);
+
+    expect(scripts).toBe(expected);
+  });
+});
+
 describe('namedOf', () => {
   it('fills the token with the package name in a package.json, and with the name elsewhere', () => {
     const writes = [writeOf('apps/web/package.json', NAME_TOKEN), writeOf('README.md', `# ${NAME_TOKEN}`)];
@@ -67,13 +79,13 @@ describe('namedOf', () => {
     expect(plain).toEqual([writeOf('apps/web/package.json', 'web'), writeOf('README.md', '# web')]);
   });
 
-  it.each([
-    ['apps/web', '../../scripts'],
-    ['.', 'scripts'],
-  ])('fills the scripts token with the way from %s to the root\'s scripts', (dir, expected) => {
-    const named = namedOf([writeOf('a.js', SCRIPTS_TOKEN)], 'web', 'web', dir);
+  it('fills the scripts token with the way given, and with the root\'s own otherwise', () => {
+    const writes = [writeOf('a.js', SCRIPTS_TOKEN)];
+    const member = namedOf(writes, 'web', 'web', '../../scripts');
+    const root = namedOf(writes, 'web');
 
-    expect(named).toEqual([writeOf('a.js', expected)]);
+    expect(member).toEqual([writeOf('a.js', '../../scripts')]);
+    expect(root).toEqual([writeOf('a.js', 'scripts')]);
   });
 
   it('leaves bytes that spell the token alone', () => {

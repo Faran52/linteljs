@@ -1,4 +1,5 @@
 import {
+  mkdir,
   mkdtemp,
   readdir,
   readFile,
@@ -21,6 +22,7 @@ import {
   vi,
 } from 'vitest';
 
+import { CONFIG_PATH } from '@answers/constants';
 import { Refused } from '@choices/errors/refused/refusedError';
 import { manifestReader } from '@choices/read/manifest/manifestReader';
 import { packageManagerSpawn } from '@spawns';
@@ -234,6 +236,22 @@ describe('a create run', () => {
     const second = await textsUnder(app);
 
     expect(second).toEqual(first);
+  });
+
+  it('writes nothing over a config that does not read', async () => {
+    const app = join(root, 'app');
+    const configPath = join(app, CONFIG_PATH);
+
+    await mkdir(app);
+    await writeFile(configPath, '{ not json');
+
+    const again = main(CREATE, depsOf());
+
+    await expect(again).rejects.toThrow(`Nothing was written: ${app} is a workspace linteljs wrote.`);
+
+    const files = await filesUnder(app);
+
+    expect(files).toEqual([CONFIG_PATH]);
   });
 
   it('keeps the scope beside --project in the root package.json alone', async () => {

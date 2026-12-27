@@ -69,17 +69,21 @@ const pathsOf = (writes: readonly TreeWrite[]): Set<string> => {
   return new Set(paths);
 };
 
+// The way from a project's directory to the root's scripts.
+export const scriptsFrom = (dir: string): string => {
+  const toRoot = posix.relative(dir, '');
+
+  return posix.join(toRoot, 'scripts');
+};
+
 // The name token in the root's files is the workspace's name, and in a project's its own; a package.json keeps the
-// scope. The scripts token is the way from `dir` to the root's scripts.
+// scope.
 export const namedOf = (
   writes: readonly TreeWrite[],
   name: string,
   packageName = name,
-  dir = '.',
+  scripts = 'scripts',
 ): TreeWrite[] => {
-  const toRoot = posix.relative(dir, '');
-  const scripts = posix.join(toRoot, 'scripts');
-
   return writes
     .map((write) => {
       const isManifest = posix.basename(write.path) === 'package.json';

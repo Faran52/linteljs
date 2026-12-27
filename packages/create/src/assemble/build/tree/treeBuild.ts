@@ -83,6 +83,7 @@ import {
   namedOf,
   overriddenBy,
   rootToolingOf,
+  scriptsFrom,
   withSharedPins,
   type WorkspaceRead,
   workspaceWritesOf,
@@ -475,7 +476,9 @@ const memberWritesOf = (
       return writeOf(path, write.content, write.source);
     });
 
-  return namedOf(moved, name, packageName, dir);
+  const scripts = scriptsFrom(dir);
+
+  return namedOf(moved, name, packageName, scripts);
 };
 
 const treeProjectOf = ({

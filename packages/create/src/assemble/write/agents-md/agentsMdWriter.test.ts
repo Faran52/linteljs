@@ -91,11 +91,13 @@ Each has its own \`AGENTS.md\` naming its rule files.
       ],
     });
     const [root] = files;
+    const sections = root?.content.split('\n\n');
     const closing = `- Kind: app on vite-react, at the repository root.
 - Its rule files, in \`plugins/linteljs/skills/linteljs/references/\` at the repository root:
 `;
 
     expect(files).toHaveLength(1);
+    expect(sections).toHaveLength(4);
     expect(root?.path).toBe('AGENTS.md');
     expect(root?.content).toContain('- Run `npm run lint:fix`, not lint without fixes.\n');
     expect(root?.content).toContain(closing);
