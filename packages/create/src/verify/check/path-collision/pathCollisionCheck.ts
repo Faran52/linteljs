@@ -3,7 +3,6 @@ import { groupBy } from 'es-toolkit';
 import {
   type Finding,
   type Tree,
-  type TreeWrite,
 } from '../../constants';
 
 // Every path is written once: a second writer fails even with the same bytes.
@@ -18,7 +17,7 @@ export const pathCollisionCheck = (tree: Tree): Finding[] => {
     })
     .map(([path, writes]) => {
       const sources = writes
-        .map((write: TreeWrite) => {
+        .map((write) => {
           return write.source;
         });
 

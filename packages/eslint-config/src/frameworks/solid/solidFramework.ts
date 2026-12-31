@@ -15,7 +15,7 @@ import { isSolidOne } from './utils/solidVersionUtils';
 
 import type { Layer, SolidOptions } from '../../types';
 
-export const solidGroup: string[] = SOLID_GROUP;
+export const solidGroup = SOLID_GROUP;
 
 // Scoped, since the preset carries no `files` glob.
 const BUILD_OUTPUT = ['dist/**'];

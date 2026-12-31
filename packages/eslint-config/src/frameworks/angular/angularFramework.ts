@@ -7,7 +7,7 @@ import { presetOf, sonarjsRules } from '../../utils/presetUtils';
 import type { Linter } from 'eslint';
 import type { Layer } from '../../types';
 
-export const angularGroup: string[] = ANGULAR_GROUP;
+export const angularGroup = ANGULAR_GROUP;
 
 const TS_FILES = ['**/*.ts'];
 

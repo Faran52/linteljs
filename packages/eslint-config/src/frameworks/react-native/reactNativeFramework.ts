@@ -3,7 +3,7 @@ import { reactCore, reactGroup } from '../utils/reactCoreUtils';
 
 import type { Layer } from '../../types';
 
-export const reactNativeGroup: string[] = reactGroup;
+export const reactNativeGroup = reactGroup;
 
 // `jsx-a11y-x` keys on lowercase DOM names, so it reads React Native markup as custom components and skips it.
 const BUILD_OUTPUT = ['android/app/build/**'];

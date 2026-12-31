@@ -391,7 +391,7 @@ it.each([
   });
   const record: unknown = JSON.parse(text);
   // A reviver returning undefined drops the key; only the project carries it.
-  const without: unknown = JSON.parse(text, (key: string, value: unknown) => {
+  const without: unknown = JSON.parse(text, (key, value: unknown) => {
     return key === offered ? undefined : value;
   });
 

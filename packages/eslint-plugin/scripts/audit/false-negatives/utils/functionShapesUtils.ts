@@ -184,7 +184,7 @@ const arrowDeclarationCase = (
   };
 };
 
-export const functionDeclarationCase: Build = arrowDeclarationCase(
+export const functionDeclarationCase = arrowDeclarationCase(
   declarationSkipReason,
   (state, node, found) => {
     const declaration = writeFunction(state, found.arrow, `function ${found.name}`);
@@ -193,7 +193,7 @@ export const functionDeclarationCase: Build = arrowDeclarationCase(
   },
 );
 
-export const functionExpressionCase: Build = arrowDeclarationCase(
+export const functionExpressionCase = arrowDeclarationCase(
   (state, _node, found) => {
     return arrowBodySkipReason(state, found.arrow, found.arrow.range[0]);
   },

@@ -2,7 +2,7 @@ import { NUXT_GROUP } from '../../config/constants';
 
 import type { Layer } from '../../types';
 
-export const nuxtGroup: string[] = NUXT_GROUP;
+export const nuxtGroup = NUXT_GROUP;
 
 const ROUTE_FILES = [
   '**/pages/**/*.vue',

@@ -8,7 +8,7 @@ import { presetOf, sonarjsRules } from '../../utils/presetUtils';
 import type { Linter } from 'eslint';
 import type { Layer } from '../../types';
 
-export const vueGroup: string[] = VUE_GROUP;
+export const vueGroup = VUE_GROUP;
 
 const VUE_EXTENSION = '.vue';
 

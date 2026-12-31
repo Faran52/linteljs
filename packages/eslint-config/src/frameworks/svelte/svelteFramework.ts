@@ -6,7 +6,7 @@ import { presetOf } from '../../utils/presetUtils';
 
 import type { Layer } from '../../types';
 
-export const svelteGroup: string[] = SVELTE_GROUP;
+export const svelteGroup = SVELTE_GROUP;
 
 const SVELTEKIT_ROUTE_FILES = [
   '**/routes/**/+*.svelte',

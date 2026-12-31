@@ -14,7 +14,7 @@ import { presetOf, sonarjsRules } from '../../utils/presetUtils';
 import type { Linter } from 'eslint';
 import type { Layer } from '../../types';
 
-export const reactGroup: string[] = REACT_GROUP;
+export const reactGroup = REACT_GROUP;
 
 // `sonarjs/recommended`'s React rules, which `base` turns off.
 const REACT_SONARJS_RULES = {

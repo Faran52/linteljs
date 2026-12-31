@@ -6,7 +6,7 @@ import type { Layer } from '../../types';
 
 // Not `eslint-config-next`: its bundled `eslint-plugin-react` throws on ESLint 10.
 
-export const nextGroup: string[] = NEXT_GROUP;
+export const nextGroup = NEXT_GROUP;
 
 const BUILD_OUTPUT = [
   '.next/**',
