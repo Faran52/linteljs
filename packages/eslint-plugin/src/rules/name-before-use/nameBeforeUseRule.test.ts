@@ -44,6 +44,16 @@ tsRuleTester.run('name-before-use', nameBeforeUse, {
     'const lines = [[alpha].join(\' \'), beta];',
     'const value = { data: flag ? [alpha].join(\' \') : beta };',
 
+    // StyleX takes a dynamic style only as an arrow whose body is the object.
+    {
+      code: 'const styles = stylex.create({ bar: (width: string) => ({ width }) });',
+      options: IGNORE_ARGUMENTS,
+    },
+    {
+      code: 'const styles = stylex.create({ bar: (width: string) => ({ width, \':hover\': { width: 0 } }) });',
+      options: IGNORE_ARGUMENTS,
+    },
+
     // A type wrapper stands where its value does.
     'const items = [alpha] as const;',
     'const config = { alpha } satisfies Config;',
@@ -80,6 +90,49 @@ tsRuleTester.run('name-before-use', nameBeforeUse, {
     },
   ],
   invalid: [
+    {
+      code: 'const read = (width) => ({ width });',
+      errors: [literalError],
+    },
+    {
+      code: 'const styles = { bar: (width) => ({ width }) };',
+      errors: [literalError],
+    },
+    {
+      code: 'const styles = other.create({ bar: (width) => ({ width }) });',
+      options: IGNORE_ARGUMENTS,
+      errors: [literalError],
+    },
+    {
+      code: 'const styles = stylex.create({ bar: (width) => ({ width }) as const });',
+      options: IGNORE_ARGUMENTS,
+      errors: [literalError],
+    },
+    {
+      code: 'const styles = stylex.create({ bar: (width) => [width] });',
+      options: IGNORE_ARGUMENTS,
+      errors: [literalError],
+    },
+    {
+      code: 'const styles = stylex.create({ bar: (width) => (flag ? { width } : fallback) });',
+      options: IGNORE_ARGUMENTS,
+      errors: [literalError],
+    },
+    {
+      code: 'const styles = stylex.create({ bar: (width) => { return { width }; } });',
+      options: IGNORE_ARGUMENTS,
+      errors: [literalError],
+    },
+    {
+      code: 'const styles = stylex.create({ bar: async (width) => ({ width: await load(width) }) });',
+      options: IGNORE_ARGUMENTS,
+      errors: [awaitError],
+    },
+    {
+      code: 'const styles = stylex.create({ bar: (width) => ({ width: format(parse(width)) }) });',
+      options: IGNORE_ARGUMENTS,
+      errors: [callError],
+    },
     {
       code: 'if (await settles(fetch(origin))) {\n  run();\n}',
       errors: [awaitError],

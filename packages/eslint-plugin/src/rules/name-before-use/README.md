@@ -32,6 +32,10 @@ A literal that a chain of calls starts from stands where the chain does, so
 chain that stands in a literal is part of that literal, so in `{ code: [alpha, bravo].join('\n') }` the outer
 literal's position decides.
 
+The object an arrow in `stylex.create()` returns directly is allowed: StyleX takes a dynamic style only as
+`(width) => ({ width })`, and a block body fails its build. Awaits and nested calls inside it still report. The call
+has to read `stylex.create`, so an import under another name or a named `create` import reports.
+
 ## Examples of incorrect code for this rule
 
 ```ts
@@ -123,6 +127,13 @@ const sample = { name: 'join', code: [header, body].join('\n') };
 ```ts
 // correct: a conditional spread is part of the named literal
 const options = { ...(flag ? { alpha } : {}), size };
+```
+
+```ts
+// correct with ignoreLiteralArguments: the one form StyleX compiles for a dynamic style
+const styles = stylex.create({
+  bar: (width: string) => ({ width }),
+});
 ```
 
 ```ts

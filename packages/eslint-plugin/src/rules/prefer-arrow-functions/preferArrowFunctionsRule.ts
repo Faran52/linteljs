@@ -1,6 +1,5 @@
 import {
   createRule,
-  isIdentifierNamed,
   type MaybeNamedNode,
   mustFind,
   optionsOf,
@@ -10,6 +9,7 @@ import {
   type RuleNode,
   type TypedNode,
 } from '../../utils/ruleUtils.ts';
+import { isStylexStyle } from '../../utils/stylexUtils.ts';
 
 import {
   isSafeToConvert,
@@ -79,20 +79,6 @@ const isUsedAsClass = (variable: Scope.Variable): boolean => {
 
       return isClassUse(identifier);
     });
-};
-
-// StyleX takes a dynamic style only as `(x) => ({ ... })`; a block body fails its build.
-const isStylexStyle = (fn: FunctionLike): boolean => {
-  if (fn.parent.type !== 'Property') {
-    return false;
-  }
-
-  const call = mustFind(fn.parent.parent.parent);
-
-  return call.type === 'CallExpression'
-    && call.callee.type === 'MemberExpression'
-    && isIdentifierNamed(call.callee.object, 'stylex')
-    && isIdentifierNamed(call.callee.property, 'create');
 };
 
 const buildFrame = (fn: FunctionLike): FunctionFrame => {

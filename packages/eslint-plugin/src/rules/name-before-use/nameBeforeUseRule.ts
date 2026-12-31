@@ -4,6 +4,7 @@ import {
   optionsOf,
   type RuleNode,
 } from '../../utils/ruleUtils.ts';
+import { isStylexStyle } from '../../utils/stylexUtils.ts';
 
 import type { Rule } from 'eslint';
 
@@ -147,6 +148,13 @@ const isCallArgument = (node: RuleNode): boolean => {
   return CALL_TYPES.has(parent.type);
 };
 
+// Only the object itself: StyleX refuses a wrapped one, such as `({ width }) as const`, too.
+const isStylexBody = (node: LiteralNode): boolean => {
+  const parent = mustFind(node.parent);
+
+  return node.type === 'ObjectExpression' && parent.type === 'ArrowFunctionExpression' && isStylexStyle(parent);
+};
+
 export const nameBeforeUse = createRule('name-before-use', {
   meta: {
     type: 'suggestion',
@@ -191,7 +199,7 @@ export const nameBeforeUse = createRule('name-before-use', {
     const reportLiteral = (node: LiteralNode): void => {
       const chainEnd = chainEndOf(node);
 
-      if (isInsideLiteral(chainEnd) || standsNamed(chainEnd) || isIgnoredLiteral(node)) {
+      if (isInsideLiteral(chainEnd) || standsNamed(chainEnd) || isIgnoredLiteral(node) || isStylexBody(node)) {
         return;
       }
 
