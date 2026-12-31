@@ -1380,6 +1380,12 @@ describe('gitSafetyReason', () => {
     expect(reason).toContain(advice);
   });
 
+  it('tells the agent to name each path when a substitution holds them', () => {
+    const reason = gitSafetyReason('git add $(cat files.txt)', 'bash');
+
+    expect(reason).toContain('name each path in the command');
+  });
+
   it('tells the agent why it cannot read a command and how to run git instead', () => {
     const reason = gitSafetyReason('git push $(date)', 'bash');
 
