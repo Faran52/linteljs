@@ -91,6 +91,10 @@ tsRuleTester.run('name-before-use', nameBeforeUse, {
   ],
   invalid: [
     {
+      code: 'const styles = stylex.create({ bar: format({ width }) });',
+      errors: [literalError, literalError],
+    },
+    {
       code: 'const read = (width) => ({ width });',
       errors: [literalError],
     },
