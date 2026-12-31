@@ -47,12 +47,12 @@ export const VERSIONS: Record<string, string> = {
   // Angular's only route onto vitest.
   '@analogjs/vite-plugin-angular': '^3.2.1',
   '@astrojs/check': '^0.9.12',
-  '@astrojs/node': '^11.2.2',
+  '@astrojs/node': '^11.2.3',
   '@astrojs/react': '^7.1.11',
   '@astrojs/solid-js': '^8.0.1',
   '@astrojs/svelte': '^9.1.7',
   '@astrojs/vue': '^7.1.7',
-  'vite': '^8.4.5',
+  'vite': '^8.4.6',
   // The major babel-preset-expo peers on; `latest` is 8.
   '@babel/runtime': '^7.29.20',
   '@commitlint/cli': '^21.3.0',
@@ -90,7 +90,7 @@ export const VERSIONS: Record<string, string> = {
   '@nanostores/vue': '^1.1.0',
   'nanostores': '^1.5.5',
   '@reduxjs/toolkit': '^2.17.0',
-  'react-redux': '^9.3.2',
+  'react-redux': '^9.3.3',
   '@tanstack/react-store': '^0.11.4',
   '@tanstack/solid-store': '^0.11.3',
   '@tanstack/svelte-store': '^0.12.4',
@@ -101,7 +101,7 @@ export const VERSIONS: Record<string, string> = {
   '@stylexjs/unplugin': '^0.19.2',
   // The major that `@stylexjs/unplugin` peers.
   'unplugin': '^2.3.11',
-  '@solid-primitives/i18n': '^3.0.1',
+  '@solid-primitives/i18n': '^3.0.2',
   // Exact, and a prerelease: the first release that peers Solid 2.
   '@solidjs/testing-library': '1.0.0-rc.2',
   // The bare plugin, for a host that owns its entry; `sveltekit()` would take it over.
@@ -109,17 +109,17 @@ export const VERSIONS: Record<string, string> = {
   // The PostCSS half, for a target with no vite.config.ts.
   '@tailwindcss/postcss': '^4.3.5',
   '@tailwindcss/vite': '^4.3.5',
-  '@tanstack/angular-query': '^5.108.9',
-  '@tanstack/eslint-plugin-query': '^5.108.9',
-  '@tanstack/react-query': '^5.108.9',
+  '@tanstack/angular-query': '^5.109.0',
+  '@tanstack/eslint-plugin-query': '^5.109.0',
+  '@tanstack/react-query': '^5.109.0',
   // Exact, and a prerelease: the first release that peers Solid 2.
   '@tanstack/solid-query': '6.0.0-rc.7',
-  '@tanstack/svelte-query': '^6.4.12',
-  '@tanstack/vue-query': '^5.108.9',
+  '@tanstack/svelte-query': '^6.4.15',
+  '@tanstack/vue-query': '^5.109.0',
   // An unbundled peer of the React binding; inherited, pnpm leaves the first render() unresolved.
   '@testing-library/dom': '^10.4.2',
   '@testing-library/react': '^16.3.3',
-  '@testing-library/react-native': '^14.1.1',
+  '@testing-library/react-native': '^14.2.0',
   '@testing-library/svelte': '^5.4.2',
   '@types/chrome': '^0.3.10',
   '@types/firefox-webext-browser': '^143.0.1',
@@ -130,11 +130,11 @@ export const VERSIONS: Record<string, string> = {
   // `@astrojs/react` peers `<0.157.0`.
   'oxc-transform-react': '~0.156.0',
   '@vitest/coverage-v8': '^5.1.2',
-  '@vitest/eslint-plugin': '^1.6.28',
+  '@vitest/eslint-plugin': '^1.6.30',
   '@vue/test-utils': '^2.6.0',
   '@nuxt/test-utils': '^4.5.0',
   'angular-eslint': '^22.9.0',
-  'astro': '^7.5.3',
+  'astro': '^7.5.4',
   'astro-eslint-parser': '^3.2.0',
   'eslint': '^10.17.0',
   // Not `eslint-config-next`, which bundles plugins the layers already cover.
@@ -168,7 +168,7 @@ export const VERSIONS: Record<string, string> = {
   '@react-native/jest-preset': '0.88.2',
   'jest': '^30.5.2',
   '@types/jest': '^30.0.0',
-  'eslint-plugin-jest': '^29.18.3',
+  'eslint-plugin-jest': '^29.18.15',
   '@playwright/test': '^1.66.1',
   'eslint-plugin-playwright': '^2.12.3',
   'expo-router': '~58.1.2',
@@ -196,7 +196,7 @@ export const VERSIONS: Record<string, string> = {
   'stylelint-config-tailwindcss': '^1.0.1',
   // A peer of stylelint-config-recess-order that pnpm does not install on its own.
   'stylelint-order': '^9.0.0',
-  'svelte': '^5.63.0',
+  'svelte': '^5.63.1',
   // Its own template installs the kit and the adapter rather than inheriting them from `sv create`.
   '@sveltejs/kit': '^3.7.0',
   '@sveltejs/adapter-auto': '^10.0.0',
@@ -204,7 +204,7 @@ export const VERSIONS: Record<string, string> = {
   'svelte-eslint-parser': '^1.13.0',
   'tailwindcss': '^4.3.5',
   'test-renderer': '^1.3.4',
-  'tsdown': '^0.23.12',
+  'tsdown': '^0.23.13',
   // Tilde: `typescript-eslint` peers `<6.1.0`, so a caret would admit a compiler the type-aware layer refuses.
   'typescript': '~6.0.3',
   // Answers requests, never ships in a build.
@@ -217,17 +217,17 @@ export const VERSIONS: Record<string, string> = {
   'vue': '^3.5.48',
   'nuxt': '^4.7.1',
   // The line vite 8.4 depends on, inside nuxt's `^1.1.5` peer.
-  'rolldown': '~1.5.1',
-  'vue-i18n': '^11.5.3',
+  'rolldown': '~1.6.0',
+  'vue-i18n': '^11.7.3',
   // A Vue application routes, and this target asks no router question.
-  'vue-router': '^5.7.6',
+  'vue-router': '^5.7.7',
   'pinia': '^4.1.1',
   '@pinia/nuxt': '^1.0.4',
   '@vue/devtools-api': '^8.2.1',
   'vue-eslint-parser': '^10.5.1',
-  'vue-tsc': '^3.4.4',
+  'vue-tsc': '^3.4.5',
   'zod': '^4.6.7',
-  '@hookform/resolvers': '^7.0.26',
+  '@hookform/resolvers': '^7.1.0',
   '@t3-oss/env-core': '^0.13.11',
   '@t3-oss/env-nextjs': '^0.13.11',
   '@tanstack/angular-form': '^1.33.6',
@@ -244,8 +244,8 @@ export const VERSIONS: Record<string, string> = {
   'nativewind': '5.0.0-rc.2',
   'postcss': '^8.5.35',
   'react-hook-form': '^7.94.0',
-  'i18next': '^27.2.16',
-  'react-i18next': '^18.0.4',
+  'i18next': '^27.2.17',
+  'react-i18next': '^18.0.5',
   // Exact, and a prerelease: `nativewind@5.0.0-rc.2` peers this one version.
   'react-native-css': '4.0.0-rc.1',
   // NativeWind 5's documented pin: react-native-css fails to deserialize global.css under 1.32 and 1.33.
@@ -255,7 +255,7 @@ export const VERSIONS: Record<string, string> = {
   '@react-router/dev': '^8.5.5',
   '@react-router/node': '^8.5.5',
   '@react-router/serve': '^8.5.5',
-  'isbot': '^5.2.6',
+  'isbot': '^5.2.11',
   'ts-pattern': '^5.9.2',
   'zustand': '^5.1.1',
 };
