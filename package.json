@@ -54,7 +54,7 @@
     "tsx": "catalog:",
     "typescript": "catalog:",
     "typescript-eslint": "catalog:",
-    "verdaccio": "^7.2.0",
+    "verdaccio": "^7.2.1",
     "vitest": "catalog:"
   }
 }

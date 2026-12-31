@@ -184,13 +184,13 @@ settings:
 catalogs:
   default:
     '@anthropic-ai/claude-code':
-      specifier: 2.1.357
-      version: 2.1.357
+      specifier: 2.1.358
+      version: 2.1.358
     '@stryker-mutator/core':
-      specifier: ^10.2.0
+      specifier: ^10.3.0
       version: 10.3.0
     '@stryker-mutator/vitest-runner':
-      specifier: ^10.2.0
+      specifier: ^10.3.0
       version: 10.3.0
     '@types/node':
       specifier: ^26.6.12
@@ -202,7 +202,7 @@ catalogs:
       specifier: ^3.5.48
       version: 3.5.48
     ajv:
-      specifier: ^8.20.0
+      specifier: ^8.21.0
       version: 8.21.0
     astro-eslint-parser:
       specifier: ^3.2.0
@@ -223,22 +223,22 @@ catalogs:
       specifier: ^2.7.0
       version: 2.7.0
     svelte:
-      specifier: ^5.63.0
-      version: 5.63.0
+      specifier: ^5.63.1
+      version: 5.63.1
     svelte-eslint-parser:
       specifier: ^1.13.0
       version: 1.13.0
     tsdown:
-      specifier: ^0.23.11
+      specifier: ^0.23.13
       version: 0.23.13
     tsx:
-      specifier: ^4.23.16
-      version: 4.23.16
+      specifier: ^4.23.18
+      version: 4.23.18
     typescript:
       specifier: ~6.0.3
       version: 6.0.3
     typescript-eslint:
-      specifier: ^8.77.0
+      specifier: ^8.79.0
       version: 8.79.0
     vitest:
       specifier: ^5.1.2
@@ -253,7 +253,7 @@ importers:
     devDependencies:
       '@anthropic-ai/claude-code':
         specifier: 'catalog:'
-        version: 2.1.357
+        version: 2.1.358
       '@commitlint/cli':
         specifier: ^21.3.0
         version: 21.3.0(conventional-commits-parser@7.1.6)(typescript@6.0.3)
@@ -298,10 +298,10 @@ importers:
         version: 41.1.0(stylelint@18.3.0)
       tsdown:
         specifier: 'catalog:'
-        version: 0.23.13(tsx@4.23.16)(typescript@6.0.3)
+        version: 0.23.13(tsx@4.23.18)(typescript@6.0.3)
       tsx:
         specifier: 'catalog:'
-        version: 4.23.16
+        version: 4.23.18
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -309,11 +309,11 @@ importers:
         specifier: 'catalog:'
         version: 8.79.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2)
       verdaccio:
-        specifier: ^7.2.0
+        specifier: ^7.2.1
         version: 7.2.1(bare-buffer@3.7.4)(typanion@3.14.0)
       vitest:
         specifier: 'catalog:'
-        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
 
   packages/compose:
     devDependencies:
@@ -333,7 +333,7 @@ importers:
   packages/create:
     dependencies:
       '@inquirer/prompts':
-        specifier: ^10.0.2
+        specifier: ^10.0.3
         version: 10.0.3(@types/node@26.6.12)
       es-toolkit:
         specifier: 'catalog:'
@@ -353,10 +353,10 @@ importers:
         version: 8.21.0
       tsdown:
         specifier: 'catalog:'
-        version: 0.23.13(tsx@4.23.16)(typescript@6.0.3)
+        version: 0.23.13(tsx@4.23.18)(typescript@6.0.3)
       tsx:
         specifier: 'catalog:'
-        version: 4.23.16
+        version: 4.23.18
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -367,7 +367,7 @@ importers:
         specifier: workspace:*
         version: link:../eslint-plugin
       '@stylistic/eslint-plugin':
-        specifier: ^5.10.0 || ^6.1.1
+        specifier: ^5.10.0 || ^6.1.2
         version: 6.1.2(eslint@10.17.0(jiti@2.7.0))
       eslint-import-resolver-typescript:
         specifier: ^4.4.6
@@ -376,7 +376,7 @@ importers:
         specifier: ^3.3.2
         version: 3.3.2(eslint@10.17.0(jiti@2.7.0))
       eslint-plugin-import-x:
-        specifier: ^4.20.4
+        specifier: ^4.20.5
         version: 4.20.5(@typescript-eslint/parser@8.79.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2))(@typescript-eslint/utils@8.79.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2))(eslint@10.17.0(jiti@2.7.0))
       eslint-plugin-simple-import-sort:
         specifier: ^14.0.0
@@ -413,17 +413,17 @@ importers:
         specifier: ^0.19.2
         version: 0.19.2
       '@tanstack/eslint-plugin-query':
-        specifier: ^5.108.9
+        specifier: ^5.109.0
         version: 5.109.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2)
       '@tanstack/eslint-plugin-router':
-        specifier: ^1.163.0
+        specifier: ^1.163.1
         version: 1.163.1(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
       '@vitest/eslint-plugin':
-        specifier: ^1.6.28
-        version: 1.6.29(@typescript-eslint/eslint-plugin@8.79.0(@typescript-eslint/parser@8.79.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2))(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2))(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2)(vitest@5.1.2)
+        specifier: ^1.6.30
+        version: 1.6.30(@typescript-eslint/eslint-plugin@8.79.0(@typescript-eslint/parser@8.79.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2))(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2))(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2)(vitest@5.1.2)
       angular-eslint:
         specifier: ^22.9.0
         version: 22.9.0(eslint@10.17.0(jiti@2.7.0))(typescript-eslint@8.79.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2))(typescript@6.0.3)(typescript@7.1.2)
@@ -440,7 +440,7 @@ importers:
         specifier: ^4.12.0
         version: 4.12.0(eslint@10.17.0(jiti@2.7.0))(tailwindcss@4.3.5)(typescript@6.0.3)
       eslint-plugin-jest:
-        specifier: ^29.18.3
+        specifier: ^29.18.15
         version: 29.18.15(@typescript-eslint/eslint-plugin@8.79.0(@typescript-eslint/parser@8.79.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2))(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2))(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2)
       eslint-plugin-jsx-a11y-x:
         specifier: ^0.2.1
@@ -456,7 +456,7 @@ importers:
         version: 0.20.1(eslint@10.17.0(jiti@2.7.0))
       eslint-plugin-svelte:
         specifier: ^3.24.1
-        version: 3.24.1(eslint@10.17.0(jiti@2.7.0))(svelte@5.63.0(@typescript-eslint/types@8.79.0))
+        version: 3.24.1(eslint@10.17.0(jiti@2.7.0))(svelte@5.63.1(@typescript-eslint/types@8.79.0))
       eslint-plugin-vue:
         specifier: ^10.14.0
         version: 10.14.0(@stylistic/eslint-plugin@6.1.2(eslint@10.17.0(jiti@2.7.0)))(@typescript-eslint/parser@8.79.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2))(eslint@10.17.0(jiti@2.7.0))(vue-eslint-parser@10.5.1(eslint@10.17.0(jiti@2.7.0)))
@@ -474,16 +474,16 @@ importers:
         version: 4.3.5
       tsdown:
         specifier: 'catalog:'
-        version: 0.23.13(tsx@4.23.16)(typescript@6.0.3)
+        version: 0.23.13(tsx@4.23.18)(typescript@6.0.3)
       tsx:
         specifier: 'catalog:'
-        version: 4.23.16
+        version: 4.23.18
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
       vitest:
         specifier: 'catalog:'
-        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
       vue-eslint-parser:
         specifier: 'catalog:'
         version: 10.5.1(eslint@10.17.0(jiti@2.7.0))
@@ -516,16 +516,16 @@ importers:
         version: 4.2.3(eslint@10.17.0(jiti@2.7.0))
       svelte:
         specifier: 'catalog:'
-        version: 5.63.0(@typescript-eslint/types@8.79.0)
+        version: 5.63.1(@typescript-eslint/types@8.79.0)
       svelte-eslint-parser:
         specifier: 'catalog:'
-        version: 1.13.0(svelte@5.63.0(@typescript-eslint/types@8.79.0))
+        version: 1.13.0(svelte@5.63.1(@typescript-eslint/types@8.79.0))
       tsdown:
         specifier: 'catalog:'
-        version: 0.23.13(tsx@4.23.16)(typescript@6.0.3)
+        version: 0.23.13(tsx@4.23.18)(typescript@6.0.3)
       tsx:
         specifier: 'catalog:'
-        version: 4.23.16
+        version: 4.23.18
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -534,7 +534,7 @@ importers:
         version: 8.79.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2)
       vitest:
         specifier: 'catalog:'
-        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
       vue-eslint-parser:
         specifier: 'catalog:'
         version: 10.5.1(eslint@10.17.0(jiti@2.7.0))
@@ -600,52 +600,52 @@ packages:
       eslint: ^9.0.0 || ^10.0.0
       typescript: '*'
 
-  '@anthropic-ai/claude-code-darwin-arm64@2.1.357':
-    resolution: {integrity: sha512-oiO8S5BKdb2Tg21ZLjBt03IaaZHLi0yjDXkEIbEjJ5nr2T5ZTy9YEQkiZFvYFvwMkZLmSs44T/YYfPveiep5Aw==}
+  '@anthropic-ai/claude-code-darwin-arm64@2.1.358':
+    resolution: {integrity: sha512-ygAGn2BPSlrr3kACiuPG5P3keIb4MEJaUFVWIdquH2Y+3cTrIwWKCowp1HqBfQi3UUS+q0YCMK0v3LqucM0Q2A==}
     cpu: [arm64]
     os: [darwin]
 
-  '@anthropic-ai/claude-code-darwin-x64@2.1.357':
-    resolution: {integrity: sha512-zRi1glWGlbMZnWpWQNP0TnSsX5UeVCPhHR6hgnUBpNYcPwCK4k9luNijjPjptmnjxHspi5Oe2qKb+byp803CSA==}
+  '@anthropic-ai/claude-code-darwin-x64@2.1.358':
+    resolution: {integrity: sha512-4+KFh39Rxp5rUTftGUZS4abMb0rtfyhvRVd/6NWoktIBsE+lmfMMVMmGipq1NKS+oUIRRyvpqfkBM54PYA9quw==}
     cpu: [x64]
     os: [darwin]
 
-  '@anthropic-ai/claude-code-linux-arm64-musl@2.1.357':
-    resolution: {integrity: sha512-kFNalfFJDJbd71ACdGErKimAiMFTYO9hWmIT9+75GsPX7EheR26z77aFHq37r+2OOh90KV8+25nEcmU/+J/Ohw==}
+  '@anthropic-ai/claude-code-linux-arm64-musl@2.1.358':
+    resolution: {integrity: sha512-5Pep2fW9+VIUCm02ZZGPMealGtbLFRvCQQFboxEml0q3SxGb4UXFzBtRb5LKW27aqBVRjmW40K/06P6ADmOGdA==}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@anthropic-ai/claude-code-linux-arm64@2.1.357':
-    resolution: {integrity: sha512-nlk6ddY0na3Gk3u70eyLv/kJPeAUZ+eJqGSY377alL2zvZ+3yJbCriHhmQGgBD9QsiAgLjrAqYufE8Di++14pg==}
+  '@anthropic-ai/claude-code-linux-arm64@2.1.358':
+    resolution: {integrity: sha512-Ygp6cwBQruDgABJMGuNqU9vzBke06TY2XnS6TWr+7LgQfiKSBwqrrTFmKCICdVQRZIw1+Z8OToxAMqvUq+caEg==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@anthropic-ai/claude-code-linux-x64-musl@2.1.357':
-    resolution: {integrity: sha512-Usmx4SJexu9aoA+tccecTJuzkQpfchHfAk+jFY25t6udNjRJ8c/KdUGoysnrvlzD3LthCdrfo20Rr2OxZRy7rw==}
+  '@anthropic-ai/claude-code-linux-x64-musl@2.1.358':
+    resolution: {integrity: sha512-4tCEWyxuCRkLzTjMtkGpLcbHZPBKBbZ0Wv/EgXGQEln1CGYOmo1Vv6lJ50dzXUAMryX0qF7YQp/BMDDna7eqxA==}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@anthropic-ai/claude-code-linux-x64@2.1.357':
-    resolution: {integrity: sha512-J15D4dJr5UXTR8/wfz6nZYPaxizPnRlVGAeWnGrAhjxUjOzpt8tLeK41AXpTbH5XkxzvdhqcpxskewfLPh9kwg==}
+  '@anthropic-ai/claude-code-linux-x64@2.1.358':
+    resolution: {integrity: sha512-hJzq7K+oWwLZAe6VlpCAvk2WE3ZQKybzSveBE3a+9VD5ICQHkoc+J5wu1aiabJuTafMImHES9i9CQYI6LfF1KA==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@anthropic-ai/claude-code-win32-arm64@2.1.357':
-    resolution: {integrity: sha512-SnXP/dhFE+eYHAPtcJDmce8eTb301xMsZ4SksjHPm55WlO7BsYxYnD9+RUEOJvAnfI10zzU10FlDcdqQ48/tvA==}
+  '@anthropic-ai/claude-code-win32-arm64@2.1.358':
+    resolution: {integrity: sha512-+49l2YkBogKLJ8BRJD4VqlEIyvonG7vhBbvnN4OM09Pjd8XiIo3/aPL+nqFIJG4TW9Y18brgp6+AH8H4NNX0IQ==}
     cpu: [arm64]
     os: [win32]
 
-  '@anthropic-ai/claude-code-win32-x64@2.1.357':
-    resolution: {integrity: sha512-/Jf+46Z2miDNGQZzYuGNApikSv7ZmhOxAzMw2z102vpl7Sy7EyIG0AbV2ClhqY6zKRvdR5IbABqTHfih5ifYAg==}
+  '@anthropic-ai/claude-code-win32-x64@2.1.358':
+    resolution: {integrity: sha512-b9yS5gEnQTGbNsu3FIhbqlgQ9g7Yplc9VCZWuOHR2Y4Wc996iZ/u8+3BE8W2IkPGn0+iqnaX/7gQ+NZbL3OHGA==}
     cpu: [x64]
     os: [win32]
 
-  '@anthropic-ai/claude-code@2.1.357':
-    resolution: {integrity: sha512-FURqRAJvE7gh6YCTYqwDacKOzvd16MTTddCtRtzD0tkE6zg4Bnpm/NIFAE5XWtiNKXE34LTcsfNLmVXkqTSlhw==}
+  '@anthropic-ai/claude-code@2.1.358':
+    resolution: {integrity: sha512-vOhjx8df1dHH0dG1bIX7ww+xQaYmbZYbAgwHYNZzLPq78/iDfGthO9tBUbtu2sSuLacgtzAUTRrjlXWq/KfX6A==}
     engines: {node: '>=18.0.0'}
     hasBin: true
 
@@ -2726,8 +2726,8 @@ packages:
       '@vitest/browser':
         optional: true
 
-  '@vitest/eslint-plugin@1.6.29':
-    resolution: {integrity: sha512-nojyFLAi37+aRzr7S4bQwi5fTygSxxf+FrqZukMRk3xaEUf+hBHgjQfqb/2J3nsAa1bXmPe025SyCSHAr7wPaQ==}
+  '@vitest/eslint-plugin@1.6.30':
+    resolution: {integrity: sha512-PC8rqzXAoXGp3e9ScM6zglCh6zCKhv1ta9i/VqEWkzYcb+JLnfhrgL3dGh2LdW4GgDzpTIVcOkhT8ghPyX1XfQ==}
     engines: {node: '>=22'}
     peerDependencies:
       '@typescript-eslint/eslint-plugin': '*'
@@ -2879,10 +2879,6 @@ packages:
   argue-cli@3.2.1:
     resolution: {integrity: sha512-h8QG03KSAympQnbZe0k5h/mnQCCkoKO9rVQ0L+F99+NNTV4vm18Lq70WwIKE0aLN3mM1EUf42l960bl6Dd0jOw==}
     engines: {node: '>=22'}
-
-  aria-query@5.3.1:
-    resolution: {integrity: sha512-Z/ZeOgVl7bcSYZ/u/rh0fOpvEpq//LZmdbkXyc7syVzjPAhfOa9ebsdTSjEBDU4vs5nC98Kfduj1uFo0qyET3g==}
-    engines: {node: '>= 0.4'}
 
   aria-query@5.3.2:
     resolution: {integrity: sha512-COROpnaoap1E2F000S62r6A60uHZnmlvomhfyT2DlTcrY1OrBKn2UhH7qn5wTC9zMvD0AY7csdPSNwKP+7WiQw==}
@@ -4946,8 +4942,8 @@ packages:
       svelte:
         optional: true
 
-  svelte@5.63.0:
-    resolution: {integrity: sha512-tCXMsu5zRW6DY8VEoHUhC+FQrrq9zNWW0/TijEaP4RJVYildSl2M5MwWtYyE+NPBS45/sI571jeT6OGDH5Ts5Q==}
+  svelte@5.63.1:
+    resolution: {integrity: sha512-ys/bO8a/+ce7ajuKtTl+4b/mvfEHv5I6y73wbEIrGIp4G4fTARYLW9J3Yh4tfGT4m0GnWAvQ4lc1TJA39dBPUQ==}
     engines: {node: '>=18'}
 
   synckit@0.12.6:
@@ -5076,8 +5072,8 @@ packages:
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
 
-  tsx@4.23.16:
-    resolution: {integrity: sha512-AdAQF29QXfohymtFo7DAJVTfkiWrfPNVxlfs0vrS9Sly/FZfPBJRG308k51LNHY6lxPCdjIlxKwCGVY2kyqmKA==}
+  tsx@4.23.18:
+    resolution: {integrity: sha512-nnoZb/d0N0Ix36f3lezKPIpiT2LGhUkEHuxApoHhHr4O6qujuljcjdTKmkqPFUAUABUn5pT0BArUZVPMKDK5Wg==}
     engines: {node: '>=18.0.0'}
     hasBin: true
 
@@ -5493,40 +5489,40 @@ snapshots:
       eslint: 10.17.0(jiti@2.7.0)
       typescript: 6.0.3
 
-  '@anthropic-ai/claude-code-darwin-arm64@2.1.357':
+  '@anthropic-ai/claude-code-darwin-arm64@2.1.358':
     optional: true
 
-  '@anthropic-ai/claude-code-darwin-x64@2.1.357':
+  '@anthropic-ai/claude-code-darwin-x64@2.1.358':
     optional: true
 
-  '@anthropic-ai/claude-code-linux-arm64-musl@2.1.357':
+  '@anthropic-ai/claude-code-linux-arm64-musl@2.1.358':
     optional: true
 
-  '@anthropic-ai/claude-code-linux-arm64@2.1.357':
+  '@anthropic-ai/claude-code-linux-arm64@2.1.358':
     optional: true
 
-  '@anthropic-ai/claude-code-linux-x64-musl@2.1.357':
+  '@anthropic-ai/claude-code-linux-x64-musl@2.1.358':
     optional: true
 
-  '@anthropic-ai/claude-code-linux-x64@2.1.357':
+  '@anthropic-ai/claude-code-linux-x64@2.1.358':
     optional: true
 
-  '@anthropic-ai/claude-code-win32-arm64@2.1.357':
+  '@anthropic-ai/claude-code-win32-arm64@2.1.358':
     optional: true
 
-  '@anthropic-ai/claude-code-win32-x64@2.1.357':
+  '@anthropic-ai/claude-code-win32-x64@2.1.358':
     optional: true
 
-  '@anthropic-ai/claude-code@2.1.357':
+  '@anthropic-ai/claude-code@2.1.358':
     optionalDependencies:
-      '@anthropic-ai/claude-code-darwin-arm64': 2.1.357
-      '@anthropic-ai/claude-code-darwin-x64': 2.1.357
-      '@anthropic-ai/claude-code-linux-arm64': 2.1.357
-      '@anthropic-ai/claude-code-linux-arm64-musl': 2.1.357
-      '@anthropic-ai/claude-code-linux-x64': 2.1.357
-      '@anthropic-ai/claude-code-linux-x64-musl': 2.1.357
-      '@anthropic-ai/claude-code-win32-arm64': 2.1.357
-      '@anthropic-ai/claude-code-win32-x64': 2.1.357
+      '@anthropic-ai/claude-code-darwin-arm64': 2.1.358
+      '@anthropic-ai/claude-code-darwin-x64': 2.1.358
+      '@anthropic-ai/claude-code-linux-arm64': 2.1.358
+      '@anthropic-ai/claude-code-linux-arm64-musl': 2.1.358
+      '@anthropic-ai/claude-code-linux-x64': 2.1.358
+      '@anthropic-ai/claude-code-linux-x64-musl': 2.1.358
+      '@anthropic-ai/claude-code-win32-arm64': 2.1.358
+      '@anthropic-ai/claude-code-win32-x64': 2.1.358
 
   '@apidevtools/json-schema-ref-parser@14.2.1(@types/json-schema@7.0.15)':
     dependencies:
@@ -7023,7 +7019,7 @@ snapshots:
       '@stryker-mutator/util': 10.3.0
       semver: 7.8.6
       tslib: 2.8.1
-      vitest: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
 
   '@stylexjs/eslint-plugin@0.19.2':
     dependencies:
@@ -7599,9 +7595,9 @@ snapshots:
       obug: 3.0.0
       std-env: 4.3.0
       tinyrainbow: 3.2.1
-      vitest: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
 
-  '@vitest/eslint-plugin@1.6.29(@typescript-eslint/eslint-plugin@8.79.0(@typescript-eslint/parser@8.79.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2))(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2))(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2)(vitest@5.1.2)':
+  '@vitest/eslint-plugin@1.6.30(@typescript-eslint/eslint-plugin@8.79.0(@typescript-eslint/parser@8.79.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2))(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2))(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2)(vitest@5.1.2)':
     dependencies:
       '@typescript-eslint/scope-manager': 8.79.0
       '@typescript-eslint/utils': 8.79.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2)
@@ -7609,7 +7605,7 @@ snapshots:
     optionalDependencies:
       '@typescript-eslint/eslint-plugin': 8.79.0(@typescript-eslint/parser@8.79.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2))(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2)
       typescript: 6.0.3
-      vitest: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
@@ -7621,14 +7617,14 @@ snapshots:
     dependencies:
       '@vitest/istanbul-lib-coverage': 2.2.0
 
-  '@vitest/mocker@5.1.2(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))':
+  '@vitest/mocker@5.1.2(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.5.4
     optionalDependencies:
-      vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+      vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
 
   '@vitest/spy@5.1.2': {}
 
@@ -7702,7 +7698,7 @@ snapshots:
 
   ajv-formats@3.0.1:
     dependencies:
-      ajv: 8.20.0
+      ajv: 8.21.0
 
   ajv@6.15.1:
     dependencies:
@@ -7758,8 +7754,6 @@ snapshots:
   argparse@3.0.5: {}
 
   argue-cli@3.2.1: {}
-
-  aria-query@5.3.1: {}
 
   aria-query@5.3.2: {}
 
@@ -8440,7 +8434,7 @@ snapshots:
       typescript: 6.0.3
       yaml: 2.9.1
 
-  eslint-plugin-svelte@3.24.1(eslint@10.17.0(jiti@2.7.0))(svelte@5.63.0(@typescript-eslint/types@8.79.0)):
+  eslint-plugin-svelte@3.24.1(eslint@10.17.0(jiti@2.7.0))(svelte@5.63.1(@typescript-eslint/types@8.79.0)):
     dependencies:
       '@eslint-community/eslint-utils': 4.10.1(eslint@10.17.0(jiti@2.7.0))
       '@jridgewell/sourcemap-codec': 1.6.0
@@ -8452,9 +8446,9 @@ snapshots:
       postcss-load-config: 3.1.4(postcss@8.5.35)
       postcss-safe-parser: 7.1.0(postcss@8.5.35)
       semver: 7.8.6
-      svelte-eslint-parser: 1.13.0(svelte@5.63.0(@typescript-eslint/types@8.79.0))
+      svelte-eslint-parser: 1.13.0(svelte@5.63.1(@typescript-eslint/types@8.79.0))
     optionalDependencies:
-      svelte: 5.63.0(@typescript-eslint/types@8.79.0)
+      svelte: 5.63.1(@typescript-eslint/types@8.79.0)
     transitivePeerDependencies:
       - ts-node
 
@@ -9866,7 +9860,7 @@ snapshots:
       tinyglobby: 0.2.17
       write-file-atomic: 8.0.0
 
-  svelte-eslint-parser@1.13.0(svelte@5.63.0(@typescript-eslint/types@8.79.0)):
+  svelte-eslint-parser@1.13.0(svelte@5.63.1(@typescript-eslint/types@8.79.0)):
     dependencies:
       eslint-scope: 8.4.0
       eslint-visitor-keys: 4.2.1
@@ -9876,17 +9870,15 @@ snapshots:
       postcss-selector-parser: 7.2.1
       semver: 7.8.6
     optionalDependencies:
-      svelte: 5.63.0(@typescript-eslint/types@8.79.0)
+      svelte: 5.63.1(@typescript-eslint/types@8.79.0)
 
-  svelte@5.63.0(@typescript-eslint/types@8.79.0):
+  svelte@5.63.1(@typescript-eslint/types@8.79.0):
     dependencies:
       '@jridgewell/remapping': 2.3.5
       '@jridgewell/sourcemap-codec': 1.6.0
       '@sveltejs/acorn-typescript': 1.0.13(acorn@8.19.2)
       '@types/estree': 1.0.11
       acorn: 8.19.2
-      aria-query: 5.3.1
-      axobject-query: 4.1.0
       devalue: 6.0.4
       esm-env: 1.2.2
       esrap: 2.4.2(@typescript-eslint/types@8.79.0)
@@ -9975,7 +9967,7 @@ snapshots:
 
   ts-pattern@5.9.2: {}
 
-  tsdown@0.23.13(tsx@4.23.16)(typescript@6.0.3):
+  tsdown@0.23.13(tsx@4.23.18)(typescript@6.0.3):
     dependencies:
       cac: 7.1.1
       defu: 6.1.7
@@ -9992,7 +9984,7 @@ snapshots:
       unconfig-core: 7.5.0
       verkit: 0.5.0
     optionalDependencies:
-      tsx: 4.23.16
+      tsx: 4.23.18
       typescript: 6.0.3
     transitivePeerDependencies:
       - '@volar/typescript'
@@ -10006,7 +9998,7 @@ snapshots:
   tslib@2.9.1:
     optional: true
 
-  tsx@4.23.16:
+  tsx@4.23.18:
     dependencies:
       esbuild: 0.28.2
     optionalDependencies:
@@ -10202,7 +10194,7 @@ snapshots:
 
   verkit@0.5.0: {}
 
-  vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1):
+  vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -10215,13 +10207,13 @@ snapshots:
       fsevents: 2.3.3
       jiti: 2.7.0
       napi-windows-process-start-time: 0.1.0
-      tsx: 4.23.16
+      tsx: 4.23.18
       yaml: 2.9.1
 
-  vitest@5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)):
+  vitest@5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+      '@vitest/mocker': 5.1.2(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -10232,7 +10224,7 @@ snapshots:
       tinybench: 6.2.6
       tinyexec: 1.6.0
       tinyglobby: 0.2.17
-      vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+      vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(yaml@2.9.1)
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@types/node': 26.6.12
