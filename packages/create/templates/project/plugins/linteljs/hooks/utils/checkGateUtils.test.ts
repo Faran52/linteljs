@@ -509,6 +509,18 @@ describe('startCheck and finishCheck', () => {
     expect(finished).toBe('failed');
   });
 
+  it('passes a finished run whose result names no background task', async () => {
+    const response = {
+      ...FINISHED_BASH,
+      backgroundTaskId: undefined,
+    };
+    await startCheck(nodeSystem, shell('pnpm check'));
+    await finishCheck(nodeSystem, shellResult(root, 'pnpm check', 'PostToolUse', response));
+    const state = await checkState(nodeSystem, root);
+
+    expect(state).toBe('passed');
+  });
+
   it('records the tree taken as the check started', async () => {
     await startCheck(nodeSystem, shell('pnpm check'));
     writeFileSync(join(root, 'during.ts'), 'x');

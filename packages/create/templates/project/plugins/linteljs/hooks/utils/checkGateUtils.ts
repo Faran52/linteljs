@@ -421,7 +421,7 @@ const outcomeOf = (payload: object): Result => {
     return 'failed';
   }
 
-  if ('backgroundTaskId' in response) {
+  if (textAt(response, 'backgroundTaskId') !== undefined) {
     return 'running';
   }
 
