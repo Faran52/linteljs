@@ -140,7 +140,7 @@ export const VERSIONS: Record<string, string> = {
   // Not `eslint-config-next`, which bundles plugins the layers already cover.
   '@next/eslint-plugin-next': '^16.5.3',
   // `utils/packageJsonUtils.test.ts` fails the moment the sibling package diverges.
-  '@linteljs/eslint-config': '^2.1.0',
+  '@linteljs/eslint-config': '^2.1.1',
   'eslint-plugin-react-hooks': '^7.1.1',
   'eslint-plugin-astro': '^3.2.3',
   'eslint-plugin-jsx-a11y-x': '^0.2.1',

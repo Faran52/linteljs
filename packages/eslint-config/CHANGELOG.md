@@ -6,6 +6,15 @@ when a version's change lives in a sibling it is described there instead:
 - [`@linteljs/create`](../create/CHANGELOG.md)
 - [`@linteljs/eslint-plugin`](../eslint-plugin/CHANGELOG.md)
 
+## 2.1.1
+
+### Changed
+
+- **Newer floors for the bundled plugins**: `typescript-eslint` `^8.79.0`, `eslint-plugin-import-x` `^4.20.5`, and
+  `@stylistic/eslint-plugin` `^6.1.2` beside `^5.10.0`.
+- **`typescript` reports three more rules**, which the newer `typescript-eslint` adds to its strict preset:
+  `no-unnecessary-type-annotations`, `no-unsafe-never` and `restrict-comparison-operands`.
+
 ## 2.1.0
 
 No config changes. The version moves with `@linteljs/create`.

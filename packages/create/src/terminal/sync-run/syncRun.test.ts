@@ -394,7 +394,7 @@ it.each([
   expect(synced).toBe(planned);
 
   expect(notices).toStrictEqual([
-    '@linteljs/* versions behind:\n  @linteljs/eslint-config  ^1.0.0 -> ^2.1.0',
+    '@linteljs/* versions behind:\n  @linteljs/eslint-config  ^1.0.0 -> ^2.1.1',
     `Wrote ${file}`,
   ]);
 });

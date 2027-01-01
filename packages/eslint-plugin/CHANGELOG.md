@@ -6,6 +6,14 @@ when a version's change lives in a sibling it is described there instead:
 - [`@linteljs/create`](../create/CHANGELOG.md)
 - [`@linteljs/eslint-config`](../eslint-config/CHANGELOG.md)
 
+## 2.1.1
+
+### Fixed
+
+- **`name-before-use` accepts StyleX dynamic styles.** The object an arrow in `stylex.create()` returns directly,
+  as in `bar: (width) => ({ width })`, no longer reports: StyleX compiles a dynamic style in that form only. Awaits
+  and nested calls inside it still report, and the call has to read `stylex.create`.
+
 ## 2.1.0
 
 No rule changes. The version moves with `@linteljs/create`.

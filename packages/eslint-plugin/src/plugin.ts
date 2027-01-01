@@ -20,7 +20,7 @@ export const PLUGIN_NAME = '@linteljs';
 // Named as well as default: a `.cjs` flat config reaches this through `require`'s namespace.
 export const meta = {
   name: '@linteljs/eslint-plugin',
-  version: '2.1.0',
+  version: '2.1.1',
 };
 
 const plugin = {

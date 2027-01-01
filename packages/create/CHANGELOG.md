@@ -6,6 +6,20 @@ when a version's change lives in a sibling it is described there instead:
 - [`@linteljs/eslint-config`](../eslint-config/CHANGELOG.md)
 - [`@linteljs/eslint-plugin`](../eslint-plugin/CHANGELOG.md)
 
+## 2.1.1
+
+### Fixed
+
+- **The commit gate sees a finished check pass.** In Claude Code, a passing `check` stayed recorded as running, so each
+  commit asked for approval. The project's `linteljs` Claude Code plugin moves to 1.1.1 with the fix. In a project
+  that 2.x wrote, run `sync` to get it.
+- **A blocked `git add` says what to run instead**: name each path in the command.
+
+### Changed
+
+- **New projects start on newer versions**, among them TanStack Query 5.109, `@hookform/resolvers` 7.1, vue-i18n 11.7,
+  `@testing-library/react-native` 14.2, and Vite 8.4.6 with Rolldown 1.6.
+
 ## 2.1.0
 
 ### Added
