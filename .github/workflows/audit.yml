@@ -33,7 +33,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           # Pinned to the patch: a floating `26` resolved below the declared `>=26.10.0`.
-          node-version: 26.10.0
+          node-version: 26.15.1
           cache: pnpm
 
       # The audits import `src/rules/registry.ts`, and `node_modules` is the first corpus source.
@@ -110,7 +110,7 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@v7
         with:
-          node-version: 26.10.0
+          node-version: 26.15.1
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
@@ -152,7 +152,7 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@v7
         with:
-          node-version: 26.10.0
+          node-version: 26.15.1
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       # Suites import the sibling packages through their built `exports`.
@@ -195,7 +195,7 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@v7
         with:
-          node-version: 26.10.0
+          node-version: 26.15.1
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       # Suites import the sibling packages through their built `exports`.
@@ -237,7 +237,7 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@v7
         with:
-          node-version: 26.10.0
+          node-version: 26.15.1
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 

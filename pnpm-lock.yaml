@@ -223,8 +223,8 @@ catalogs:
       specifier: ^2.7.0
       version: 2.7.0
     svelte:
-      specifier: ^5.63.1
-      version: 5.63.1
+      specifier: ^5.64.0
+      version: 5.64.0
     svelte-eslint-parser:
       specifier: ^1.13.0
       version: 1.13.0
@@ -455,8 +455,8 @@ importers:
         specifier: ^0.20.1
         version: 0.20.1(eslint@10.17.0(jiti@2.7.0))
       eslint-plugin-svelte:
-        specifier: ^3.24.1
-        version: 3.24.1(eslint@10.17.0(jiti@2.7.0))(svelte@5.63.1(@typescript-eslint/types@8.79.0))
+        specifier: ^3.25.0
+        version: 3.25.0(eslint@10.17.0(jiti@2.7.0))(svelte@5.64.0(@typescript-eslint/types@8.79.0))
       eslint-plugin-vue:
         specifier: ^10.14.0
         version: 10.14.0(@stylistic/eslint-plugin@6.1.2(eslint@10.17.0(jiti@2.7.0)))(@typescript-eslint/parser@8.79.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(typescript@7.1.2))(eslint@10.17.0(jiti@2.7.0))(vue-eslint-parser@10.5.1(eslint@10.17.0(jiti@2.7.0)))
@@ -516,10 +516,10 @@ importers:
         version: 4.2.3(eslint@10.17.0(jiti@2.7.0))
       svelte:
         specifier: 'catalog:'
-        version: 5.63.1(@typescript-eslint/types@8.79.0)
+        version: 5.64.0(@typescript-eslint/types@8.79.0)
       svelte-eslint-parser:
         specifier: 'catalog:'
-        version: 1.13.0(svelte@5.63.1(@typescript-eslint/types@8.79.0))
+        version: 1.13.0(svelte@5.64.0(@typescript-eslint/types@8.79.0))
       tsdown:
         specifier: 'catalog:'
         version: 0.23.13(tsx@4.23.18)(typescript@6.0.3)
@@ -3519,8 +3519,8 @@ packages:
     peerDependencies:
       eslint: ^8.0.0 || ^9.0.0 || ^10.0.0
 
-  eslint-plugin-svelte@3.24.1:
-    resolution: {integrity: sha512-XYzp318u8UkDH4ZdRkdSomOYnwMTeJP2Zw9u6DuBj3mViFZD8zS+mhfTYq34plm3SH9eF7ZaiYJfQYq2xMhPHg==}
+  eslint-plugin-svelte@3.25.0:
+    resolution: {integrity: sha512-SEhyy93EdghZz+Xdx1q5W8l2aa7W/ibPw3vYK/BO2yxQTrPg+f/U0hA2u1EFEZBexl76IuXrq0HNRmTjANCx+g==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
       eslint: ^8.57.1 || ^9.0.0 || ^10.0.0
@@ -4942,8 +4942,8 @@ packages:
       svelte:
         optional: true
 
-  svelte@5.63.1:
-    resolution: {integrity: sha512-ys/bO8a/+ce7ajuKtTl+4b/mvfEHv5I6y73wbEIrGIp4G4fTARYLW9J3Yh4tfGT4m0GnWAvQ4lc1TJA39dBPUQ==}
+  svelte@5.64.0:
+    resolution: {integrity: sha512-NBYzKfTyB0hUqW0JF5Ql5pLq/gJ4B8srUea1/rKucon2j9zqBiZ0777uJ+3OHoUgTYmbcjo80vzcrt3TMi0x5g==}
     engines: {node: '>=18'}
 
   synckit@0.12.6:
@@ -8434,7 +8434,7 @@ snapshots:
       typescript: 6.0.3
       yaml: 2.9.1
 
-  eslint-plugin-svelte@3.24.1(eslint@10.17.0(jiti@2.7.0))(svelte@5.63.1(@typescript-eslint/types@8.79.0)):
+  eslint-plugin-svelte@3.25.0(eslint@10.17.0(jiti@2.7.0))(svelte@5.64.0(@typescript-eslint/types@8.79.0)):
     dependencies:
       '@eslint-community/eslint-utils': 4.10.1(eslint@10.17.0(jiti@2.7.0))
       '@jridgewell/sourcemap-codec': 1.6.0
@@ -8446,9 +8446,9 @@ snapshots:
       postcss-load-config: 3.1.4(postcss@8.5.35)
       postcss-safe-parser: 7.1.0(postcss@8.5.35)
       semver: 7.8.6
-      svelte-eslint-parser: 1.13.0(svelte@5.63.1(@typescript-eslint/types@8.79.0))
+      svelte-eslint-parser: 1.13.0(svelte@5.64.0(@typescript-eslint/types@8.79.0))
     optionalDependencies:
-      svelte: 5.63.1(@typescript-eslint/types@8.79.0)
+      svelte: 5.64.0(@typescript-eslint/types@8.79.0)
     transitivePeerDependencies:
       - ts-node
 
@@ -9860,7 +9860,7 @@ snapshots:
       tinyglobby: 0.2.17
       write-file-atomic: 8.0.0
 
-  svelte-eslint-parser@1.13.0(svelte@5.63.1(@typescript-eslint/types@8.79.0)):
+  svelte-eslint-parser@1.13.0(svelte@5.64.0(@typescript-eslint/types@8.79.0)):
     dependencies:
       eslint-scope: 8.4.0
       eslint-visitor-keys: 4.2.1
@@ -9870,9 +9870,9 @@ snapshots:
       postcss-selector-parser: 7.2.1
       semver: 7.8.6
     optionalDependencies:
-      svelte: 5.63.1(@typescript-eslint/types@8.79.0)
+      svelte: 5.64.0(@typescript-eslint/types@8.79.0)
 
-  svelte@5.63.1(@typescript-eslint/types@8.79.0):
+  svelte@5.64.0(@typescript-eslint/types@8.79.0):
     dependencies:
       '@jridgewell/remapping': 2.3.5
       '@jridgewell/sourcemap-codec': 1.6.0

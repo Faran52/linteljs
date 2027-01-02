@@ -147,7 +147,7 @@ export const VERSIONS: Record<string, string> = {
   'eslint-plugin-better-tailwindcss': '^4.12.0',
   '@stylexjs/eslint-plugin': '^0.19.2',
   'eslint-plugin-solid': '^0.20.1',
-  'eslint-plugin-svelte': '^3.24.1',
+  'eslint-plugin-svelte': '^3.25.0',
   '@vitejs/plugin-vue': '^6.1.2',
   'eslint-plugin-vue': '^10.14.0',
   'eslint-plugin-vuejs-accessibility': '^2.6.3',
@@ -196,7 +196,7 @@ export const VERSIONS: Record<string, string> = {
   'stylelint-config-tailwindcss': '^1.0.1',
   // A peer of stylelint-config-recess-order that pnpm does not install on its own.
   'stylelint-order': '^9.0.0',
-  'svelte': '^5.63.1',
+  'svelte': '^5.64.0',
   // Its own template installs the kit and the adapter rather than inheriting them from `sv create`.
   '@sveltejs/kit': '^3.7.0',
   '@sveltejs/adapter-auto': '^10.0.0',
